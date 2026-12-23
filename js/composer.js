@@ -199,7 +199,7 @@ function setupFonts21(){
  for(const f of [...TITLE_FONTS,...BADGE_FONTS,...KANJI_FONTS]){
   const rows=localFaces21[f.family];if(!rows)continue;
   f.url=null;
-  if(f.family!=='Yuji Boku'){f.dataUrl=(rows.find(row=>row[0]===f.weight)||rows.at(-1))[1];f.format='woff'}
+  if(!rows[0][2]){f.dataUrl=(rows.find(row=>row[0]===f.weight)||rows.at(-1))[1];f.format='woff'}
  }
 }
 function curves21(host,original,live,geometry,redraw){

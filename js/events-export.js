@@ -60,6 +60,7 @@ function applyPrintShopPreset(key) {
   ui.outlineText = p.outlineText;
   ui.cropMarks = p.cropMarks;
   ui.exportTransparent = p.transparent;
+  commitHistoryNow();
   syncAllControls();
   renderStage();
   toast(`Applied ${p.name} print specs`);
@@ -92,7 +93,7 @@ function initExportEvents() {
       ui.stickerMm = parseInt(e.target.value, 10) || 48;
       syncAllControls();
       renderStage();
-      scheduleAutosave();
+      commitHistoryNow();
       toast(`Sticker seal size set to ${ui.stickerMm}×${ui.stickerMm}mm`);
     });
   }
@@ -122,9 +123,11 @@ function initExportEvents() {
 
   document.getElementById('chkExportTransparent').addEventListener('change', (e) => {
     ui.exportTransparent = e.target.checked;
+    commitHistoryNow();
   });
   document.getElementById('chkExportArt').addEventListener('change', (e) => {
     ui.exportArt = e.target.checked;
+    commitHistoryNow();
   });
 
   const syncEmbedToggle = (checked) => {
@@ -535,10 +538,10 @@ function initExportEvents() {
   });
 
   // Promo Video & Series Lineup
-  bindExportClick('btnExpPromoVideo', 'Recording 3s…', async () => {
+  bindExportClick('btnExpPromoVideo', 'Rendering 3s…', async () => {
     const s = stickers[ui.activeIdx];
     const withTilt = document.getElementById('chkVideoTilt').checked;
-    toast('Recording 3s foil shimmer clip…');
+    toast('Rendering 3s foil shimmer clip…');
     const blob = await exportPromoVideoWebm(ui.activeIdx, withTilt);
     if (blob) {
       downloadBlob(blob, `${s.titleText}_${s.badgeNum}_Shimmer_${s.holoStyle || 'prism'}.webm`);

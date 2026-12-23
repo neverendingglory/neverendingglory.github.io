@@ -192,14 +192,14 @@ const TPL_STICKER_PANES = `
               <input id="sPlateText" type="text" maxlength="28" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs font-semibold text-sumi" />
               <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="font-serif text-[10.5px] font-bold text-oxblood">Tategaki / Ofuda <span id="vTategakiCount" class="font-mono text-[9.5px] text-sumi-muted">(4/8)</span></span>
+                  <span class="font-serif text-[10.5px] font-bold text-oxblood">Tategaki / Ofuda <span id="vTategakiCount" class="font-mono text-[9.5px] text-sumi-muted">(4/12)</span></span>
                   <select id="sTategakiSide" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] text-sumi">
                     <option value="none">Off</option>
                     <option value="left">Left Margin</option>
                     <option value="right">Right Margin</option>
                   </select>
                 </div>
-                <input id="sTategakiText" type="text" maxlength="8" placeholder="怪獣標本" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 font-serif text-xs font-bold text-sumi" />
+                <input id="sTategakiText" type="text" maxlength="12" placeholder="怪獣標本" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 font-serif text-xs font-bold text-sumi" />
               </div>
             </div>
 

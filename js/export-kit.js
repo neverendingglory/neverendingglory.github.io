@@ -125,21 +125,23 @@ async function runPreflightPrintCheck() {
   }
   if (missingArt === 0) passes.push(`All ${stickers.length} plates have head art loaded.`);
 
-  if (card.showQr) {
+  if (/made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test([card.hcMaterial,card.footerText,card.hcStampBottom].join(' ')))
+    issues.push({level:'warn',text:'Check the country of manufacture on the card and header before printing.'});
+  if (card.showQr || card.hcShowBackQr) {
     const url = (card.qrUrl || '').trim();
     if (!url || !/^https?:\/\//i.test(url)) {
       issues.push({ level: 'error', text: 'Card Back QR URL is missing or lacks https://.' });
-    } else if (url === INITIAL_IDENTITY.qrUrl || url.includes('badpulltoys')) {
-      issues.push({ level: 'warn', text: `Card Back QR still points to default/generated URL (${url}). Confirm before printing.` });
+    } else if (url === INITIAL_IDENTITY.qrUrl || /instagram\.com|badpulltoys/i.test(url)) {
+      issues.push({ level: 'warn', text: `Verify the QR destination before printing (${url}).` });
     } else {
       passes.push(`Card Back QR URL set (${url}).`);
     }
   }
 
   const stMm = getStickerMm();
-  if (stMm > 48) {
-    issues.push({ level: 'info', text: `Seal size is ${stMm}×${stMm}mm — exceeds the standard 50×50mm backing card pocket (fits solo sleeves or custom bags).` });
-  }
+  const fit=pocket24();
+  if(fit.warning)issues.push({level:'warn',text:fit.message});
+  else passes.push(fit.message);
   if (!ui.exportTransparent) {
     issues.push({ level: 'warn', text: 'Sticker export transparency is OFF — imitation backdrop will be baked into print PNGs.' });
   } else {
@@ -350,6 +352,7 @@ async function exportCompleteReleaseKit() {
 
   const outPx=Math.round(stickerRes*stOutMm/stMm);
   zip.file('plate_manifest.json',JSON.stringify(stickers.map((s,i)=>({
+    sealMm:stMm, pocketMm:pocket24().width, fittedPocket:card.fitPocket24===true,
     filePrefix:pressName(s,i), title:s.titleText, badge:s.badgeNum, finishPreview:s.holoStyle,
     colourway:s.colourway||null, rarity:s.rarity||null, dieCut:s.dieCutShape||'square',
     gangRunCopies:s.printQty??(stickers.some(p=>p.printQty!=null)?0:'auto')
@@ -358,6 +361,7 @@ async function exportCompleteReleaseKit() {
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
     `1. STICKERS: ${stMm} x ${stMm} mm trim box. See plate_manifest.json for shapes and run counts${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
+    `   - Backing card pocket: ${pocket24().width} mm square. ${pocket24().message}`,
     `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
     `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,

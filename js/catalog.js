@@ -55,6 +55,7 @@ function getQrMatrix(text, ecc) {
 const TITLE_FONTS = [
   { family: 'Alfa Slab One', weight: 400, url: 'Alfa+Slab+One' },
   { family: 'Dela Gothic One', weight: 400, url: 'Dela+Gothic+One' },
+  { family: 'Yuji Boku', weight: 400, url: 'Yuji+Boku' },
   { family: 'Reggae One', weight: 400, url: 'Reggae+One' },
   { family: 'Ultra', weight: 400, url: 'Ultra' },
   { family: 'Bungee', weight: 400, url: 'Bungee' },
@@ -171,19 +172,24 @@ async function injectEmbeddedFontsIntoSvg(svgStr, fontSpecs) {
   return svgStr.replace(/(<svg[^>]*>)/, `$1<defs>${styleTag}</defs>`);
 }
 
+function fallback29(parts){
+  const text=parts.join('').match(/[　-ヿ㐀-鿿＀-￯]/gu)?.join('');
+  return text?[{family:'Dela Gothic One',list:TITLE_FONTS,text}]:[];
+}
 function getStickerFontSpecs(s) {
   return [
+    ...fallback29([s.titleText,s.subTitleText,s.plateText,s.reading29,s.tategakiText,s.kanjiText]),
     { family: s.titleFont, list: TITLE_FONTS, text: (s.titleText || 'TOY') + ' ' },
     { family: s.kanjiFont, list: KANJI_FONTS, text: `${s.kanjiText || '首'}${s.tategakiText || ''} ` },
     { family: s.badgeFont, list: BADGE_FONTS, text: `${s.badgePrefix || ''}${s.badgeNum || ''}${s.plateText || ''}0123456789` },
   ];
 }
 
-function getCardFontSpecs() {
-  const s = stickers[ui.activeIdx] || stickers[0];
-  const credText = card.credits.map((c) => `${c.label}${c.value}`).join('');
+function getCardFontSpecs(s=stickers[ui.activeIdx] || stickers[0]) {
+  const credText = card.credits.map((c) => `${c.label}${c.linkedTitle20?s.titleText:c.value}`).join('');
   return [
-    { family: card.headFont, list: TITLE_FONTS, text: `${card.brandLeft || ''}${card.brandRight || ''}${card.backTitle || ''}×` },
+    ...fallback29([credText,s?.titleText, ...Object.values(card).filter(v=>typeof v==='string'&&v.length<2000)]),
+    { family: card.headFont, list: TITLE_FONTS, text: `${card.brandLeft || ''}${card.brandRight || ''}${card.backTitle || ''}${s?.titleText||''}×` },
     { family: s ? s.kanjiFont : 'Yuji Boku', list: KANJI_FONTS, text: `${(s && s.kanjiText) || '首'}${card.rakkanText || ''}` },
     { family: 'Montserrat', list: BADGE_FONTS, text: `${credText}${card.eggCaption || ''}${card.qrCaption || ''}${card.footerText || ''}×0123456789` },
   ];
@@ -445,9 +451,9 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Yuji Boku',
     creditsLabels: { toy: 'TOY:', char: 'CHARACTER:', series: 'SERIES:' },
     seriesVal: 'PRISM SEAL 01',
-    footerText: 'MADE IN JAPAN • EDITION OF ___',
+    footerText: 'EDITION OF ___',
     hcColorway: '1ST COLOR',
-    hcMaterial: 'PVC / SOFT VINYL · MADE IN JAPAN',
+    hcMaterial: 'PVC / SOFT VINYL',
     hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
     hcCautionBody: 'Small parts. Keep away from young children. Avoid direct sunlight and high heat to prevent soft vinyl warping.',
     hcStampTop: 'LIMITED EDITION',
@@ -461,13 +467,13 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Yuji Boku',
     creditsLabels: { toy: '製作:', char: '怪獣名:', series: 'シリーズ:' },
     seriesVal: 'プリズムシール 01',
-    footerText: '日本製 • 限定 ___ 体',
+    footerText: '限定 ___ 体',
     hcColorway: '1期カラー',
-    hcMaterial: 'ソフビ製 (PVC) · 日本製',
+    hcMaterial: 'ソフビ製 (PVC)',
     hcAgeNote: '対象年齢15歳以上 / ADULT COLLECTORS 15+',
     hcCautionBody: '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
     hcStampTop: 'LIMITED EDITION',
-    hcStampBottom: '日本製ソフビ',
+    hcStampBottom: 'ソフビ',
     hcStampCenter: '限定',
   },
   'zh-TW': {
@@ -477,9 +483,9 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Noto Serif TC',
     creditsLabels: { toy: '品牌:', char: '角色:', series: '系列:' },
     seriesVal: '閃卡貼紙 01',
-    footerText: '日本製 • 限量 ___ 體',
+    footerText: '限量 ___ 體',
     hcColorway: '初版配色',
-    hcMaterial: '軟膠 (PVC) · 日本製',
+    hcMaterial: '軟膠 (PVC)',
     hcAgeNote: '適用年齡15歲以上 / ADULT COLLECTORS 15+',
     hcCautionBody: '本產品含細小零件，請勿讓幼童放入口中以免誤食。請避免陽光直射與高溫環境，以防軟膠變形。',
     hcStampTop: 'LIMITED EDITION',
@@ -493,9 +499,9 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Noto Serif SC',
     creditsLabels: { toy: '品牌:', char: '角色:', series: '系列:' },
     seriesVal: '闪卡贴纸 01',
-    footerText: '日本制 • 限量 ___ 体',
+    footerText: '限量 ___ 体',
     hcColorway: '初版配色',
-    hcMaterial: '软胶 (PVC) · 日本制',
+    hcMaterial: '软胶 (PVC)',
     hcAgeNote: '适用年龄15岁以上 / ADULT COLLECTORS 15+',
     hcCautionBody: '本产品含细小零件，请勿让幼童放入口中以免误食。请避免阳光直射与高温环境，以防软胶变形。',
     hcStampTop: 'LIMITED EDITION',
@@ -509,9 +515,9 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Noto Serif KR',
     creditsLabels: { toy: '제작:', char: '캐릭터:', series: '시리즈:' },
     seriesVal: '프리즘 씰 01',
-    footerText: '일본 제조 • 한정 ___ 체',
+    footerText: '한정 ___ 체',
     hcColorway: '1기 컬러',
-    hcMaterial: '소프비 (PVC) · 일본 제조',
+    hcMaterial: '소프비 (PVC)',
     hcAgeNote: '사용연령 15세 이상 / ADULT COLLECTORS 15+',
     hcCautionBody: '작은 부품이 포함되어 있으므로 어린이의 손이 닿지 않는 곳에 보관하세요. 직사광선과 고온을 피해 보관하세요.',
     hcStampTop: 'LIMITED EDITION',
@@ -525,9 +531,9 @@ const LOCALIZED_SOFUBI_DATA = {
     kanjiFont: 'Chonburi',
     creditsLabels: { toy: 'สตูดิโอ:', char: 'ตัวละคร:', series: 'ซีรีส์:' },
     seriesVal: 'สติกเกอร์โฮโล 01',
-    footerText: 'ผลิตในญี่ปุ่น • จำนวนจำกัด ___',
+    footerText: 'จำนวนจำกัด ___',
     hcColorway: 'สีรุ่นแรก',
-    hcMaterial: 'ซอฟบี (PVC) · ผลิตในญี่ปุ่น',
+    hcMaterial: 'ซอฟบี (PVC)',
     hcAgeNote: 'สำหรับนักสะสมอายุ 15 ปีขึ้นไป / AGES 15+',
     hcCautionBody: 'มีชิ้นส่วนขนาดเล็ก ควรเก็บให้พ้นมือเด็กเล็ก หลีกเลี่ยงแสงแดดและความร้อนสูงเพื่อป้องกันซอฟบีเสียรูป',
     hcStampTop: 'LIMITED EDITION',
@@ -542,7 +548,6 @@ function generateSofubiIdentity(langOpt) {
 
   let studioName = '';
   let toyName = '';
-  let slug = 'hakupress';
 
   if (lang === 'en' || !locData.studios) {
     let pre = pickRand(SOFUBI_STORE_PREFIX);
@@ -573,24 +578,20 @@ function generateSofubiIdentity(langOpt) {
       tSuf = pickRand(SOFUBI_TOY_SUFFIX);
     }
     toyName = `${tPre}${tSuf}`;
-    slug = studioName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'hakupress';
   } else {
     studioName = pickRand(locData.studios);
     toyName = pickRand(locData.toys);
-    slug = `${pickRand(SOFUBI_STORE_PREFIX)}${pickRand(SOFUBI_STORE_SUFFIX)}`.toLowerCase().replace(/[^a-z0-9]+/g, '');
   }
 
   return {
     lang,
     studioName,
     toyName,
-    slug,
     titleFont: locData.titleFont,
     kanjiFont: locData.kanjiFont,
     creditsLabels: locData.creditsLabels,
     seriesVal: locData.seriesVal,
-    qrUrl: `https://www.instagram.com/${slug}`,
-    qrCaption: `www.instagram.com/${slug}`,
+    qrUrl: '', qrCaption: '',
     eggCaption: `${studioName} • ${locData.seriesVal}`,
     footerText: locData.footerText,
     hcColorway: locData.hcColorway,
@@ -603,7 +604,7 @@ function generateSofubiIdentity(langOpt) {
   };
 }
 
-const INITIAL_IDENTITY = generateSofubiIdentity('en');
+const INITIAL_IDENTITY = {...LOCALIZED_SOFUBI_DATA.en,lang:'en',studioName:'HAKU PRESS',toyName:'WANYUDO',eggCaption:'HAKU PRESS',qrUrl:'',qrCaption:''};
 
 // Built-in public-domain yokai sample monster heads (Toriyama Sekien woodblocks)
 const DEFAULT_SAMPLE_HEADS = {

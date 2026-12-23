@@ -574,9 +574,18 @@ function initArtEditorModal() {
     edDrawing = false;
   };
 
+  const redo23=[];
+  const sync23=()=>{
+    document.getElementById('btnEdUndo').disabled=!edUndoStack.length;
+    document.getElementById('btnEdRedo').disabled=!redo23.length;
+  };
+  const matte=document.getElementById('matte23');
+  matte.onchange=()=>edCanvas.style.background=matte.value;
   const pushEdUndo = () => {
-    if (edUndoStack.length > 20) edUndoStack.shift();
-    edUndoStack.push(edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height));
+    redo23.length=0;
+    const cap=Math.max(1,Math.min(20,Math.floor(100663296/(edCanvas.width*edCanvas.height*4))));
+    while(edUndoStack.length>=cap)edUndoStack.shift();
+    edUndoStack.push(edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height));sync23();
   };
 
   const applyEdZoomDisplay = () => {
@@ -631,8 +640,9 @@ function initArtEditorModal() {
     const r0 = d[startP], g0 = d[startP + 1], b0 = d[startP + 2];
     const tol = parseInt(document.getElementById('edWandTol').value, 10) || 34;
     const n = w * h;
-    const visited = new Uint8Array(n);
-    const queue = new Int32Array(n);
+    const all=document.getElementById('edAll23').checked;
+    const visited = all?null:new Uint8Array(n);
+    const queue = all?null:new Int32Array(n);
     let qh = 0, qt = 0, cleared = 0;
 
     const matches = (idx) => {
@@ -641,6 +651,11 @@ function initArtEditorModal() {
       return Math.abs(d[p] - r0) <= tol && Math.abs(d[p + 1] - g0) <= tol && Math.abs(d[p + 2] - b0) <= tol;
     };
 
+    if(all){
+      for(let i=0;i<n;i++)if(matches(i)){d[4*i+3]=0;cleared++}
+      edCtx.putImageData(imgData,0,0);
+      toast('Cleared '+cleared.toLocaleString()+' matching pixels');return;
+    }
     const seed = y0 * w + x0;
     visited[seed] = 1;
     queue[qt++] = seed;
@@ -689,8 +704,7 @@ function initArtEditorModal() {
       prepareRawRestorePattern(s, img.width, img.height);
       edLassoPts = [];
       edLassoBase = null;
-      edUndoStack = [];
-      pushEdUndo();
+      edUndoStack = [];redo23.length=0;sync23();
       edFitMode = true;
       edModal.classList.remove('hidden');
       requestAnimationFrame(applyEdZoomDisplay);
@@ -746,6 +760,7 @@ function initArtEditorModal() {
   const btnChk = document.getElementById('btnEdToggleChecker');
   if (btnChk) {
     btnChk.addEventListener('click', () => {
+      matte.value='';matte.onchange();
       edDarkChecker = !edDarkChecker;
       edCanvas.classList.toggle('stage-checker', !edDarkChecker);
       edCanvas.classList.toggle('stage-checker-dark', edDarkChecker);
@@ -772,9 +787,9 @@ function initArtEditorModal() {
       edSpaceDown = true;
       edViewport.classList.add('is-panning');
       if (edCursor) edCursor.style.display = 'none';
-    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    } else if ((e.ctrlKey || e.metaKey) && ['z','y'].includes(e.key.toLowerCase())) {
       e.preventDefault();
-      document.getElementById('btnEdUndo').click();
+      document.getElementById(e.shiftKey||e.key.toLowerCase()==='y'?'btnEdRedo':'btnEdUndo').click();
     } else if ((e.key === '[' || e.key === ']') && (!document.activeElement || document.activeElement.tagName !== 'INPUT')) {
       e.preventDefault();
       const rng = document.getElementById('edSize');
@@ -974,19 +989,22 @@ function initArtEditorModal() {
     cmpBtn.addEventListener('pointercancel', stopCompare);
   }
 
-  document.getElementById('btnEdUndo').addEventListener('click', () => {
-    cancelEdLasso();
-    if (edUndoStack.length > 1) edCtx.putImageData(edUndoStack.pop(), 0, 0);
-    else if (edUndoStack.length === 1) edCtx.putImageData(edUndoStack[0], 0, 0);
-  });
-  document.getElementById('btnEdReset').addEventListener('click', async () => {
-    cancelEdLasso();
-    const s = stickers[ui.activeIdx];
-    s.artEditedAssetId = null;
-    await processHeadArt(s);
-    openArtEditor();
-    toast('Reset manual brush edits');
-  });
+  function rewind23(from,to){
+    stopCompare();cancelEdLasso();
+    if(!from.length)return;
+    to.push(edCtx.getImageData(0,0,edCanvas.width,edCanvas.height));
+    edCtx.putImageData(from.pop(),0,0);sync23();
+  }
+  document.getElementById('btnEdUndo').onclick=()=>rewind23(edUndoStack,redo23);
+  document.getElementById('btnEdRedo').onclick=()=>rewind23(redo23,edUndoStack);
+  document.getElementById('btnEdReset').onclick=()=>{
+    stopCompare();cancelEdLasso();
+    if(!edRawPattern)return toast('Original image unavailable');
+    pushEdUndo();edCtx.save();
+    edCtx.clearRect(0,0,edCanvas.width,edCanvas.height);
+    edCtx.fillStyle=edRawPattern;edCtx.fillRect(0,0,edCanvas.width,edCanvas.height);edCtx.restore();
+    toast('Original restored on the canvas. Apply to keep changes.');
+  };
   document.getElementById('btnEdDownload').addEventListener('click', () => {
     edCanvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, `${stickers[ui.activeIdx].titleText}_${stickers[ui.activeIdx].badgeNum}_edited_head.png`);

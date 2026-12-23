@@ -116,6 +116,9 @@ function initCardEvents() {
   });
   bindCard('cLogoRScale', 'logoRightScale', parseFloat, 'vLogoR', (v) => v.toFixed(2) + '×');
 
+  document.getElementById('fitPocket24').onchange=e=>{
+    card.fitPocket24=e.target.checked;commitHistoryNow();syncAllControls();renderStage();
+  };
   bindCard('cPreviewSleeve', 'previewSleeve');
   bindCard('cShowThroughClear', 'showThroughClear');
   document.getElementById('cEggEmblem').addEventListener('change', (e) => {

@@ -75,9 +75,11 @@ function pressSplit(art,s,prefix,layers){
   }
   return out;
 }
-const extraFoils={'oil':'Oil slick','scale':'Dragon scales','confetti':'Gold confetti','aurora':'Aurora','dotfoil':'Micro dots','phosphor':'Glow in the dark'};
+const extraFoils={ice22:'Fractured opal',lathe22:'Spun silver','oil':'Oil slick','scale':'Dragon scales','confetti':'Gold confetti','aurora':'Aurora','dotfoil':'Micro dots','phosphor':'Glow in the dark'};
 function pressFoil(p,style){
   const colours={
+    ice22:['#383069','#b4e6ff','#fdb8db','#ffedac','#56cfc8','#433479'],
+    lathe22:['#41425a','#edf3fa','#8489a2','#faf6ee','#807483'],
     oil:['#170f35','#4e207a','#10a69b','#15375a','#b03190','#271635'],
     scale:['#102445','#18a498','#e9df9d','#426e97','#0d3452'],
     confetti:['#8b4925','#f6cf69','#fff4c1','#b58032','#fff6a2'],
@@ -89,7 +91,17 @@ function pressFoil(p,style){
   const stops=colours.map((c,i)=>'<stop offset="'+i/(colours.length-1)+'" stop-color="'+c+'"/>').join('');
   const gradient=style==='phosphor'?'<radialGradient id="'+id+'" r=".72">'+stops+'</radialGradient>':'<linearGradient id="'+id+'" x2="1" y2=".65">'+stops+'</linearGradient>';
   let texture='',w=100,h=100;
-  if(style==='scale'){
+  if(style==='ice22'){
+    w=h=400;
+    for(let x=0;x<400;x+=100)for(let y=0;y<400;y+=100){
+     const a=x+25+(x*13+y*17)%51,b=y+25+(y*7+x*19)%51;
+     const corners=[[x,y],[x+100,y],[x+100,y+100],[x,y+100]];
+     corners.forEach((pt,i)=>texture+='<path d="M'+pt+' L'+corners[(i+1)%4]+' '+a+','+b+'Z" fill="'+colours[(x/100+3*y/100+i)%6]+'" opacity=".44" stroke="#ffffff66" stroke-width=".9"/>');
+    }
+  }else if(style==='lathe22'){
+    w=h=200;
+    for(let r=2;r<144;r+=3)texture+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+(r%2?'#fff':'#252530')+'" stroke-width="1.3" opacity=".32"/>';
+  }else if(style==='scale'){
     h=64; texture='<path d="M-50 0 Q0 64 50 0 Q100 64 150 0 M0 32 Q50 96 100 32" fill="#082542" fill-opacity=".25" stroke="#e3ffff" stroke-width="4"/>';
   }else if(style==='confetti'){
     w=h=240;
@@ -100,7 +112,8 @@ function pressFoil(p,style){
     w=h=1000;
     for(let i=0;i<27;i++) texture+='<path d="M -30 '+(i*60-300)+' q 300 -420 530 0 t 530 0" fill="none" stroke="'+colours[i%6]+'" opacity=".31" stroke-width="'+(style==='oil'?12+i%4*11:70)+'"/>';
   }
-  return '<g id="'+p+'backdrop"><defs>'+gradient+'<pattern id="'+id+'tile" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'">'+texture+'</pattern></defs><rect width="1000" height="1000" fill="url(#'+id+')"/><rect width="1000" height="1000" fill="url(#'+id+'tile)"/></g>';
+  const gloss=['ice22','lathe22'].includes(style)?`<svg width="1000" height="1000" overflow="hidden"><defs><linearGradient id="${id}light" x2="1" y2=".54"><stop stop-color="#061224"/><stop offset=".28" stop-color="#328dd6"/><stop offset=".42" stop-color="#f6afff"/><stop offset=".49" stop-color="#fffcdb"/><stop offset=".58" stop-color="#f18566"/><stop offset=".75" stop-color="#11484b"/><stop offset="1" stop-color="#190841"/></linearGradient></defs><rect class="spectral22" x="-500" y="-500" width="2000" height="2000" opacity=".26" fill="url(#${id}light)"/></svg>`:'';
+  return '<g id="'+p+'backdrop"><defs>'+gradient+'<pattern id="'+id+'tile" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'">'+texture+'</pattern></defs><rect width="1000" height="1000" fill="url(#'+id+')"/><rect width="1000" height="1000" fill="url(#'+id+'tile)"/>'+gloss+'</g>';
 }
 
 const labEl=id=>document.getElementById(id);
@@ -130,7 +143,7 @@ function pressVariation(s){
     Foil:{holoStyle:pickRand(labOptions('sHoloStyle').filter(o=>!['reverse','cosmos','oil','custom21'].includes(o.value))).value,holoTexture:pickRand(labOptions('sHoloTexture')).value},
     Background:{backdrop:pickRand(['holo','holo','transparent','white']),starburstMode:pickRand(['none','rays','speedlines'])}
   };
-  for(const [key,patch] of Object.entries(groups))if(!pressLocks.has(key))Object.assign(style,patch);
+  for(const [key,patch] of Object.entries(groups))if(!pressLocks.has(key)&&!(s.lockStock23&&['Foil','Background'].includes(key)))Object.assign(style,patch);
   return style;
 }
 function labSave(msg){
@@ -149,33 +162,52 @@ function installWorkshop(){
   }
   const dlg=document.createElement('dialog');
   dlg.id='pressLab';
-  dlg.innerHTML='<header><strong>箔 &nbsp; Design Lab</strong><small>HAKU PRESS &nbsp; 21.0</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
+  dlg.innerHTML='<header><strong>箔 &nbsp; Design Lab</strong><small>HAKU PRESS &nbsp; 29.0</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
   document.body.append(dlg);
   dlg.onkeydown=e=>e.stopPropagation();
   dlg.onclose=()=>{if(!dlg.open)dlg.querySelector('section').replaceChildren()};
   labEl('labClose').onclick=()=>dlg.close();
-  const tabs=['Variations','Layers','Borders','Kit themes','Colourways','Foil','Rarity','Artwork','Builder','Vectors','Cuts','Mockups','Releases','Print run','ICC proof','History'];
+  const tabs=['Variations','Layers','Lettering','Surfaces','Card fit','Borders','Kit themes','Colourways','Foil','Light table','Rarity','Artwork','Builder','Vectors','Cuts','Bag Studio','Mockups','Releases','Print run','Print check','ICC proof','History'];
   const nav=dlg.querySelector('nav'), area=dlg.querySelector('section');
   for(const tab of tabs){
     const b=document.createElement('button');b.dataset.panel=tab;b.textContent=tab;b.onclick=()=>open(tab);nav.append(b);
   }
   labEl('explore').onclick=()=>open(tabs[0]);
+  labEl('comparePocket24').onclick=()=>open('Card fit');
   labEl('runSetup').onclick=()=>open('Print run');
   labEl('layers21').onclick=()=>open('Layers');
   install20(open,dlg);
+  const expand=document.createElement('button');
+  expand.id='expand22';expand.textContent='Expand';
+  labEl('stageSubInfo').before(expand);
+  expand.onclick=()=>{
+    const on=document.querySelector('main').classList.toggle('large22');
+    expand.textContent=on?'Shrink':'Expand';
+    requestAnimationFrame(applyFitZoom);
+  };
+  const menu=document.createElement('select');menu.id='menu22';menu.setAttribute('aria-label','Design Lab tools');
+  for(const b of nav.children)menu.add(new Option(b.textContent,b.dataset.panel));
+  menu.onchange=()=>open(menu.value);nav.before(menu);
   function open(tab){
     if(!dlg.open)dlg.showModal();
+    menu.value=tab;
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.panel===tab));
     area.scrollTop=0;
     const s=stickers[ui.activeIdx];
+    if(tab==='Lettering')return lettering29(area,s);
+    if(tab==='Light table')return lightTable28(area,s).catch(error20);
+    if(tab==='Surfaces')return surfaces23(area,s);
+    if(tab==='Card fit')return fitPanel24(area);
     if(tab==='Layers')return compose21(area,s);
     if(tab==='History')return history21(area).catch(error20);
     if(tab==='Builder')return builder20(area,s);
     if(tab==='Vectors')return vectors20(area,s);
     if(tab==='Cuts')return contour20(area,s);
     if(tab==='Releases')return release20(area,s);
+    if(tab==='Bag Studio')return bagStudio25(area,s).catch(error20);
     if(tab==='Mockups')return mockup20(area,s);
     if(tab==='ICC proof')return proof20(area,s);
+    if(tab==='Print check')return check22(area);
     if(tab==='Print run')return pressRun(area);
     if(tab==='Artwork')return pressArt(area,s);
     let items=[],desc='Select a look to preview it on your artwork.';
@@ -389,4 +421,198 @@ function pressArt(area,s){
   };
   labEl('labUse').onclick=()=>{Object.assign(s,draft);labSave('Artwork applied')};
   draw();
+}
+
+// Registration proof uses the same trim resolution and choke as individual exports.
+function check22(area){
+ const idx=ui.activeIdx,mm=getStickerMm(),res=+labEl('selStickerRes').value||2048;
+ const pic=block20(area,'Print check',`<p>${mm} mm square · ${res} px · ${Math.round(res*25.4/mm)} ppi at trim</p>
+ <p>${ui.exportTransparent?'Transparent stock areas':'Background included where the selected surface provides one'} · ${ui.stickerBleed?'2 mm bleed enabled':'Bleed off'} · ${ui.chokeMm} mm choke</p>
+ <p>${ui.exportArt?'':'Artwork export is switched off. '}${stickers[idx].backdrop==='holo'&&ui.exportTransparent?'Foil is supplied by the stock and will be omitted from the colour file.':''}</p>
+ <label>Inspection view ${select20('view22',['Colour','White mask','White overlay'])}</label>
+ <p>Pink shows spot white in overlay view. Check fine teeth, lettering and edges at full size.</p>
+ <button id="proof22" disabled>Registration PDF · A4</button>
+ <p>Print both pages at actual size. Measure the 100 mm bars, then hold the pages together against a light to compare the crosshairs. These trim proofs exclude bleed.</p>
+ <label>Measured width (mm) <input type="number" step=".1" min="1" id="measure22"></label><output id="delta22"></output>`);
+ const button=labEl('proof22'),msg=labEl('message20'),view=labEl('view22');
+ labEl('measure22').oninput=e=>{
+  const m=+e.target.value;
+  labEl('delta22').textContent=m>0?'Width error '+(m-100).toFixed(2)+'% · Expected seal '+(m*mm/100).toFixed(2)+' mm':'';
+ };
+ msg.textContent='Rendering separations…';
+ (async()=>{
+  const colour=await makeStickerPng(idx,res,false);
+  if(!button.isConnected)return;
+  const mask=await makeWhiteUnderbaseCanvas(idx,res,ui.chokeMm,null,false);
+  const ink=await createImageBitmap(colour),canvas=canvas20(ink.width,ink.height),ctx=canvas.getContext('2d');
+  const pixels=mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
+  let count=0;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i])count++;
+  msg.textContent=count?'Spot white covers '+(count*100/(pixels.length/4)).toFixed(1)+'% of the trim square.':'White mask is empty. Check layer settings.';
+  pic.replaceChildren(canvas);canvas.style.width='100%';
+  view.onchange=()=>{
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   if(view.selectedIndex!==1)ctx.drawImage(ink,0,0);
+   if(view.selectedIndex===1)ctx.drawImage(mask,0,0);
+   if(view.selectedIndex===2){
+    const tint=canvas20(mask.width,mask.height),g=tint.getContext('2d');
+    g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ff008899';g.fillRect(0,0,tint.width,tint.height);ctx.drawImage(tint,0,0);
+   }
+  };
+  view.onchange();button.disabled=false;
+  button.onclick=async()=>{
+   button.disabled=true;
+   try{
+    const pdf=await PDFLib.PDFDocument.create(),u=72/25.4;
+    for(const white of [false,true]){
+     const page=pdf.addPage([210*u,297*u]);
+     const img=await pdf.embedPng(white?mask.toDataURL():await colour.arrayBuffer());
+     page.drawImage(img,{x:(105-mm/2)*u,y:(149-mm/2)*u,width:mm*u,height:mm*u});
+     const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.45});
+     for(const x of [55,155])for(const y of [99,199]){line(x-3,y,x+3,y);line(x,y-3,x,y+3)}
+     line(55,60,155,60);line(30,99,30,199);
+     for(let i=0;i<=10;i++){line(55+i*10,58,55+i*10,62);line(28,99+i*10,32,99+i*10)}
+     page.drawText('HAKU PRESS   /   '+(white?'02   SPOT WHITE IN BLACK':'01   COLOUR')+'   /   '+mm+' mm',{x:55*u,y:238*u,size:13});
+     page.drawText('100 mm on each axis    /    Print at 100%    /    Trim proof only',{x:55*u,y:50*u,size:10});
+    }
+    downloadBlob(new Blob([await pdf.save()],{type:'application/pdf'}),'Registration_'+mm+'mm.pdf');
+   }catch(e){error20(e)}finally{button.disabled=false}
+  };
+ })().catch(error20);
+}
+
+function surfaces23(area,s){
+ const index=ui.activeIdx,mm=getStickerMm();
+ const label=st=>isClearSurface(st)?'Clear':st.backdrop==='holo'?'Foil · '+(labOptions('sHoloStyle').find(o=>o.value===(st.holoStyle||'prism'))?.name||st.holoStyle):st.backdrop;
+ const stock=st=>({backdrop:isClearSurface(st)?'transparent':st.backdrop,starburstMode:st.starburstMode||'none',
+  ...(st.backdrop==='holo'?{holoStyle:st.holoStyle||'prism',holoTexture:st.holoTexture||'diamond',
+    ...(st.holoStyle==='custom21'?{foilAsset21:st.foilAsset21,tile21:st.tile21||250}:{})}:{})});
+ const matches=stickers.filter(t=>JSON.stringify(stock(t))===JSON.stringify(stock(s))).length;
+ const prefix='surface'+(++pressSequence)+'-';
+ area.innerHTML=`<h3>${escXml(s.titleText)} · ${mm} mm · ${escXml(label(s))}</h3>
+ <div class="compare23">
+ <figure><figcaption>Sticker</figcaption>${renderStickerSVG(s,prefix+'desk-',{includeBackdrop:true,includeArt:true,showChecker:true})}</figure>
+ <figure><figcaption>Card sleeve</figcaption>${renderCardFrontSVG(prefix+'card-',{showSleeve:true,includeBleed:false,deskPreview:true})}</figure>
+ <figure><figcaption>PNG at trim</figcaption><canvas class="stage-checker" id="out23" width="640" height="640"></canvas></figure>
+ </div>
+ <p id="note23" role="status"></p>
+ <div class="labTools"><label><input id="transparent23" type="checkbox"> Omit background in print exports</label>
+ <label><input id="lock23" type="checkbox"> Keep this surface during Shuffle and Variations</label></div>
+ <p>Checks indicate transparency. Sleeve lighting and moving reflections are preview effects. ${ui.exportArt?'':'Artwork export is off.'}</p>
+ ${pocket24().warning?'<p class="warn23">'+pocket24().message+'</p>':''}
+ <p>${matches} of ${stickers.length} plates use the same surface settings. Copying includes the background, starburst, foil style and texture where applicable. Each plate keeps its own ink colours.</p>
+ <div class="labTools"><button class="primary" id="save23">Save settings</button><button id="series23">Copy surface and lock setting to series</button></div>`;
+ const canvas=labEl('out23'),box=labEl('transparent23'),lock=labEl('lock23'),note=labEl('note23');
+ lock.checked=!!s.lockStock23;box.checked=ui.exportTransparent;
+ let seq=0;
+ async function refresh(){
+  const token=++seq,clear=box.checked;
+  note.textContent='Rendering PNG…';
+  try{
+   const img=await createImageBitmap(await makeStickerPng(index,640,false,clear));
+   if(canvas.isConnected&&token===seq){
+    const g=canvas.getContext('2d');g.clearRect(0,0,640,640);g.drawImage(img,0,0);
+    const pixels=g.getImageData(0,0,640,640).data;
+    let n=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]===0)n++;
+    note.textContent=(100*n/409600).toFixed(1)+'% fully transparent pixels at preview resolution. '+(clear&&!isClearSurface(s)?'Your preview stock is excluded from the PNG.':'');
+   }
+   img.close();
+  }catch(e){if(token===seq)note.textContent=e.message}
+ }
+ box.onchange=refresh;refresh();
+ function save(all){
+  ui.exportTransparent=box.checked;
+  const patch=stock(s);
+  if(all)for(const t of stickers)Object.assign(t,patch,{lockStock23:lock.checked});
+  else s.lockStock23=lock.checked;
+  labSave(all?'Series surfaces matched':'Surface settings saved');
+ }
+ labEl('save23').onclick=()=>save(false);labEl('series23').onclick=()=>save(true);
+}
+
+// Compare sizes without changing the project until the user applies a choice.
+function fitPanel24(area){
+ const sizes=[48,52,60],index=ui.activeIdx;
+ let selected=getStickerMm();
+ area.innerHTML=`<h3>Card fit · ${escXml(stickers[index].titleText)}</h3>
+ <div class="labTools">
+ <label><input type="checkbox" id="adapt24"> Fit pocket to seal</label>
+ <label><input type="checkbox" id="sleeve24" checked> Show seal</label>
+ <label id="clearView24"><input type="checkbox" id="through24"> Show card through clear areas</label>
+ <label><input type="checkbox" id="guides24"> Print guides</label>
+ </div>
+ <div id="sizes24"></div>
+ <p id="status24" role="status"></p>
+ <div class="labTools"><button id="use24" class="primary"></button>
+ <button id="pdf24">A4 fitting sheet · all sizes</button></div>
+ <p>The size and pocket setting apply to the whole project. Cards stay 63 × 88 mm. Fit adjusts the printed frame and leaves 1 mm around the seal. It does not change the physical sleeve.</p>
+ <p>Print the sheet at 100% on landscape A4. Measure the 100 mm bar, cut out the separate samples and place each seal over its matching card. The samples show the simulated stock and omit bleed.</p>`;
+ const fit=labEl('adapt24'),sleeve=labEl('sleeve24'),guides=labEl('guides24'),grid=labEl('sizes24');
+ const apply=labEl('use24'),pdf=labEl('pdf24'),status=labEl('status24');
+ const through=labEl('through24');
+ through.checked=!!card.showThroughClear;
+ labEl('clearView24').hidden=!isClearSurface(stickers[index]);
+ fit.checked=!!card.fitPocket24;
+ function choose(mm){
+  selected=mm;
+  Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sizes[i]===mm)));
+  const pocket=pocket24(mm,fit.checked);
+  apply.textContent='Apply '+mm+' mm seal · '+pocket.width+' mm pocket';
+  status.textContent=pocket.message;
+  status.classList.toggle('warn23',pocket.warning);
+ }
+ function draw(){
+  through.disabled=!sleeve.checked;
+  grid.replaceChildren();
+  for(const mm of sizes){
+   const pocket=pocket24(mm,fit.checked);
+   const tile=button20('',()=>choose(mm));
+   tile.innerHTML='<strong>'+mm+' mm seal</strong>'+renderCardFrontSVG('compare'+mm+'-',{
+    includeBleed:false,deskPreview:true,showThrough24:through.checked,showSleeve:sleeve.checked,sealSize24:mm,fitPocket24:fit.checked,includeGuides:guides.checked
+   })+'<span>'+pocket.width+' mm pocket'+(pocket.warning?' · Check fit':'')+'</span>';
+   grid.append(tile);
+  }
+  choose(selected);
+ }
+ fit.onchange=through.onchange=sleeve.onchange=guides.onchange=draw;
+ apply.onclick=()=>{
+  ui.stickerMm=selected;card.fitPocket24=fit.checked;card.showThroughClear=through.checked;
+  labSave('Card fit saved for the series');
+ };
+ pdf.onclick=async()=>{
+  const fitted=fit.checked;
+  pdf.disabled=apply.disabled=fit.disabled=true;
+  pdf.textContent='Rendering samples…';
+  try{
+   const doc=await PDFLib.PDFDocument.create(),u=72/25.4,page=doc.addPage([297*u,210*u]);
+   const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.42});
+   const text=(t,x,y,size=9)=>page.drawText(t,{x:x*u,y:y*u,size});
+   const sample=await doc.embedPng(await (await makeStickerPng(index,900,false,false)).arrayBuffer());
+   if(!ui.exportArt)throw Error('Enable artwork export to include the head in fitting samples.');
+   for(const [i,mm] of sizes.entries()){
+    if(!pdf.isConnected)return;
+    const x=56.5+92*i,pocket=pocket24(mm,fitted);
+    const svg=await makeCardSvg('front','fit'+mm+'-',{
+     includeBleed:false,showSleeve:false,sealSize24:mm,fitPocket24:fitted,widthAttr:'945px',heightAttr:'1320px'
+    });
+    const front=await doc.embedPng(await (await svgToPngBlob(svg,945,1320)).arrayBuffer());
+    const draw=(img,w,h,cy)=>{
+     const left=x-w/2,bottom=cy-h/2;
+     page.drawImage(img,{x:left*u,y:bottom*u,width:w*u,height:h*u});
+     for(const dx of [-1,1])for(const dy of [-1,1]){
+      const a=x+dx*w/2,b=cy+dy*h/2;
+      line(a+.4*dx,b,a+2*dx,b);line(a,b+.4*dy,a,b+2*dy);
+     }
+    };
+    draw(front,63,88,146);draw(sample,mm,mm,61);
+    text(mm+' mm seal   /   '+pocket.width+' mm pocket'+(pocket.warning?'   /   CHECK FIT':''),x-31.5,195,10);
+   }
+   line(17,16,117,16);
+   for(let i=0;i<=10;i++)line(17+i*10,14,17+i*10,i%5?17:19);
+   text('100 mm     /     HAKU PRESS     /     A4 at actual size     /     Trim samples only',125,15);
+   downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Haku_Fit_'+(fitted?'adaptive':'classic')+'.pdf');
+  }catch(e){status.textContent=e.message}
+  finally{pdf.disabled=apply.disabled=fit.disabled=false;pdf.textContent='A4 fitting sheet · all sizes'}
+ };
+ draw();
 }

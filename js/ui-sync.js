@@ -317,6 +317,8 @@ function syncAllControls() {
   document.getElementById('cLogoRScale').value = card.logoRightScale;
   document.getElementById('vLogoR').textContent = card.logoRightScale.toFixed(2) + '×';
 
+  document.getElementById('fitPocket24').checked=card.fitPocket24===true;
+  document.getElementById('notePocket24').textContent=pocket24().message;
   document.getElementById('cPreviewSleeve').checked = card.previewSleeve;
   document.getElementById('cShowThroughClear').checked = !!card.showThroughClear;
   document.getElementById('cEggEmblem').value = card.eggEmblem;
@@ -524,7 +526,7 @@ function syncAllControls() {
   const tatTxtEl = document.getElementById('sTategakiText');
   if (tatTxtEl) tatTxtEl.value = s.tategakiText || '';
   const tatCnt = document.getElementById('vTategakiCount');
-  if (tatCnt) tatCnt.textContent = `(${Array.from((s.tategakiText || '').trim()).length}/8)`;
+  if (tatCnt) tatCnt.textContent = `(${Array.from((s.tategakiText || '').trim()).length}/12)`;
 
   document.getElementById('sTitleFill').value = s.titleFill;
   document.getElementById('sCol1').value = s.col1;
@@ -740,7 +742,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     }
     if (prop === 'tategakiText') {
       const tatCnt = document.getElementById('vTategakiCount');
-      if (tatCnt) tatCnt.textContent = `(${Array.from(String(val || '').trim()).length}/8)`;
+      if (tatCnt) tatCnt.textContent = `(${Array.from(String(val || '').trim()).length}/12)`;
     }
     if (needsFontReload) loadActiveFonts().then(renderStage);
     else renderStage();

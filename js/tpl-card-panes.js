@@ -192,7 +192,10 @@ const TPL_CARD_PANES = `
 
             <!-- 50x50mm Sticker Pocket & Easter Egg -->
             <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">50×50mm Sticker Pocket Window</span>
+              <span class="folio-head">Sticker pocket</span>
+              <label class="flex items-center gap-2 text-xs"><input id="fitPocket24" type="checkbox" class="folio-chk"> Fit pocket to seal size</label>
+              <p id="notePocket24" class="text-xs"></p>
+              <button type="button" class="ink-btn px-2 py-1 text-xs" id="comparePocket24">Compare sizes &amp; print fitting sheet</button>
               <label class="flex items-center gap-2 text-xs font-medium text-sumi cursor-pointer" title="Uncheck to inspect the hidden Easter egg printed behind the sticker">
                 <input id="cPreviewSleeve" type="checkbox" checked class="folio-chk" />
                 Preview Active Sticker in Clear Sleeve
@@ -375,7 +378,7 @@ const TPL_CARD_PANES = `
             <!-- Footer Edition Line -->
             <div class="folio-card p-2.5 space-y-1.5">
               <span class="folio-head">Optional Footer Edition Line</span>
-              <input id="cFooterText" type="text" class="folio-field" placeholder="MADE IN JAPAN • EDITION OF ___" />
+              <input id="cFooterText" type="text" class="folio-field" placeholder="EDITION OF ___" />
             </div>
           </div>
 
@@ -532,7 +535,7 @@ const TPL_CARD_PANES = `
               </div>
               <div>
                 <label class="text-[10px] text-sumi-soft block mb-0.5">Material &amp; Origin Line</label>
-                <input id="hcMaterial" type="text" maxlength="48" class="folio-field font-mono text-[10.5px]" placeholder="PVC / SOFT VINYL · MADE IN JAPAN" />
+                <input id="hcMaterial" type="text" maxlength="48" class="folio-field font-mono text-[10.5px]" placeholder="PVC / SOFT VINYL" />
               </div>
               <div>
                 <label class="text-[10px] text-sumi-soft block mb-0.5">Copyright Line (blank = © Studio Name)</label>

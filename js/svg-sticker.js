@@ -241,6 +241,24 @@ function buildStickerCornerSVG(c, outer, b, bw, kl) {
   </g>`;
 }
 
+function dieShape28(c,inset){
+    const dcShape=c.dieCutShape||'square';
+    const pad = inset || 0;
+    const sz = 1000 - pad * 2;
+    if(newCut20(dcShape))return `<polygon points="${cutPoints20(dcShape,pad).map(p=>p.join(',')).join(' ')}"/>`;
+    if (dcShape === 'circle') {
+      return `<circle cx="500" cy="500" r="${(500 - pad).toFixed(1)}"/>`;
+    }
+    if (dcShape === 'octagon') {
+      const k = +(290 + pad * 0.414).toFixed(1);
+      return `<polygon points="${k},${pad} ${(1000 - k).toFixed(1)},${pad} ${1000 - pad},${k} ${1000 - pad},${(1000 - k).toFixed(1)} ${(1000 - k).toFixed(1)},${1000 - pad} ${k},${1000 - pad} ${pad},${(1000 - k).toFixed(1)} ${pad},${k}"/>`;
+    }
+    if (dcShape === 'shield') {
+      return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
+    }
+    return `<rect x="${pad}" y="${pad}" width="${sz}" height="${sz}"${c.dieCutCorners ? ' rx="25" ry="25"' : ''}/>`;
+}
+
 function renderStickerSVG(c, idPrefix, opts) {
   const {
     includeBackdrop = true,
@@ -270,23 +288,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const inCut = +Math.max(0, b - railW - gap - 2).toFixed(1);
   const kl = c.keyline || 3.0;
   const dcShape = c.dieCutShape || 'square';
-  const getDieCutGeom = (inset) => {
-    const pad = inset || 0;
-    const sz = 1000 - pad * 2;
-    if(newCut20(dcShape))return `<polygon points="${cutPoints20(dcShape,pad).map(p=>p.join(',')).join(' ')}"/>`;
-    if (dcShape === 'circle') {
-      return `<circle cx="500" cy="500" r="${(500 - pad).toFixed(1)}"/>`;
-    }
-    if (dcShape === 'octagon') {
-      const k = +(290 + pad * 0.414).toFixed(1);
-      return `<polygon points="${k},${pad} ${(1000 - k).toFixed(1)},${pad} ${1000 - pad},${k} ${1000 - pad},${(1000 - k).toFixed(1)} ${(1000 - k).toFixed(1)},${1000 - pad} ${k},${1000 - pad} ${pad},${(1000 - k).toFixed(1)} ${pad},${k}"/>`;
-    }
-    if (dcShape === 'shield') {
-      return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
-    }
-    return `<rect x="${pad}" y="${pad}" width="${sz}" height="${sz}"${c.dieCutCorners ? ' rx="25" ry="25"' : ''}/>`;
-  };
-
+  const getDieCutGeom = inset=>dieShape28(c,inset);
   // Title fill gradient stops
   let gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col1}"/>`;
   if (c.titleFill === 'gradient') {
@@ -422,8 +424,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   const kFont = findFont(c.kanjiFont, KANJI_FONTS);
   let crestInner = '';
   if (c.crestMode === 'kanji') {
-    const kText = escXml(c.kanjiText || '首');
-    const kSize = (c.kanjiText || '首').length > 1 ? 66 : (isHanko ? 84 : 92);
+    const kText = escXml(c.kanjiText ?? '首');
+    const kSize = (c.kanjiText || '首').length > 1 ? 116 / Array.from(c.kanjiText).length : (isHanko ? 84 : 92);
     const kSw = +(c.kanjiThick || 3.5).toFixed(1);
     if (isHanko) {
       crestInner = `<text x="${crestX}" y="${crestY + (c.crestShape === 'hanko-gourd' ? 14 : 4)}" filter="url(#${idPrefix}hankoFilter)" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${kSize}" fill="#FAF3E3" stroke="#FAF3E3" stroke-width="${Math.max(1, kSw * 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${kText}</text>`;
@@ -440,7 +442,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   const tFont = findFont(c.titleFont, TITLE_FONTS);
   const bFont = findFont(c.badgeFont, BADGE_FONTS);
   const minShapeTy = newCut20(dcShape)?296:dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 206 : 0;
-  const ty = Math.max(minShapeTy, c.titleY || 188);
+  const hasReading29 = c.reading29 && c.titleText===c.jpName29 && c.letterMode29==='ja';
+  const ty = Math.max(minShapeTy, c.titleY || 188, hasReading29 ? inOff + 160 : 0);
   const arch = c.arch || 18;
   const hasCrest = c.crestMode !== 'none';
   const hasBadge = !!(c.badgePrefix || c.badgeNum);
@@ -477,7 +480,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const ext = Math.max(0, Math.round(c.extrude || 18));
   const rawOutW = c.outline || 16;
   const rawTrack = c.titleTrack || 6;
-  const rawTitleSize = c.titleSize || 136;
+  const rawTitleSize = hasReading29 ? Math.min(c.titleSize||136, Math.max(40,ty-arch*.6-inOff-56)) : c.titleSize||136;
 
   // Auto-fit arched title inside available span using real font metrics + full outer stroke width
   const maxArcW = archHalfSpan * 1.92;
@@ -526,6 +529,10 @@ function renderStickerSVG(c, idPrefix, opts) {
     titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}amiTenPat)" opacity="0.34"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
 
+  if(hasReading29){
+    const y = ty - arch*.6 - effTitleSize*.93 - outW*.5 - 6;
+    titleLayers += `<text x="${archCx}" y="${y}" text-anchor="middle" font-family="Dela Gothic One" font-size="27" letter-spacing="3" fill="#181519" stroke="#fff8df" stroke-width="6" paint-order="stroke fill">${escXml(c.reading29)}</text>`;
+  }
   // Optional Secondary Arched Subtitle under the main title
   const rawSub = (c.subTitleText || '').trim();
   const subTy = +(ty + effTitleSize * 0.54 + 26).toFixed(1);
@@ -537,7 +544,7 @@ function renderStickerSVG(c, idPrefix, opts) {
       ? fitSvgTextToWidth(rawSub, 34, archHalfSpan * 1.72, 2.5, 18, bFont.family, bFont.weight)
       : { fontSize: 30, tracking: 2.5 };
     const subEsc = escXml(rawSub);
-    subTitleLayer = `<g id="${idPrefix}sub-title" font-family="'${bFont.family}', sans-serif" font-weight="${bFont.weight}" font-size="${subFit.fontSize}" letter-spacing="${subFit.tracking}">
+    subTitleLayer = `<g id="${idPrefix}sub-title" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${subFit.fontSize}" letter-spacing="${subFit.tracking}">
       <text fill="none" stroke="#0a0a0c" stroke-width="9" stroke-linejoin="round"><textPath href="#${idPrefix}subArchPath" startOffset="50%" text-anchor="middle">${subEsc}</textPath></text>
       <text fill="${c.gold}"><textPath href="#${idPrefix}subArchPath" startOffset="50%" text-anchor="middle">${subEsc}</textPath></text>
     </g>`;
@@ -546,7 +553,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
   const tatSide = c.tategakiSide || 'none';
-  const tatChars = Array.from((c.tategakiText || '').trim()).slice(0, 8);
+  const tatChars = Array.from((c.tategakiText || '').trim().normalize('NFC')).slice(0, 12);
   if (tatSide !== 'none' && tatChars.length) {
     const boxW = 74;
     const charStep = Math.min(58, Math.floor(430 / tatChars.length));
@@ -558,7 +565,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     let charsSvg = '';
     tatChars.forEach((ch, idx) => {
       const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
-      charsSvg += `<text x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+      const turn='ー「」『』（）【】〜…'.includes(ch)?`rotate(90 ${cx} ${cy})`:'、。'.includes(ch)?`translate(${fSize*.38} ${-fSize*.38})`:'';
+      charsSvg += `<text transform="${turn}" x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
     });
     tategakiLayer = `<g id="${idPrefix}tategaki-daisen">
       <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
@@ -689,10 +697,10 @@ function renderStickerSVG(c, idPrefix, opts) {
     </g>`) : ''}
     ${splitArt.frame}
     ${showCrestBadgeLayer && c.crestMode !== 'none' ? `<g id="${idPrefix}kanji-crest">${crestFrame}${crestInner}</g>` : ''}
-    ${showTitleLayer ? `<g id="${idPrefix}main-title" font-family="'${tFont.family}', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}` : ''}
+    ${showTitleLayer ? `<g id="${idPrefix}main-title" font-family="'${tFont.family}', 'Dela Gothic One', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}` : ''}
     ${splitArt.front}
     ${extras('top')}
-    ${showCrestBadgeLayer ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
+    ${showCrestBadgeLayer ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
       ${c.badgePrefix ? `<text x="0" y="-26" font-size="36" fill="none" stroke="#0a0a0c" stroke-width="11">${escXml(c.badgePrefix)}</text><text x="0" y="-26" font-size="36" fill="#ffffff">${escXml(c.badgePrefix)}</text>` : ''}
       ${c.badgeNum ? (() => {
         const bFit = typeof fitSvgTextToWidth === 'function'
@@ -709,7 +717,7 @@ function renderStickerSVG(c, idPrefix, opts) {
       const py = newCut20(dcShape)?755:dcShape === 'shield' ? 790 : dcShape === 'circle' ? 842 : 882;
       const pw = newCut20(dcShape)?300:dcShape === 'shield' ? 320 : dcShape === 'circle' ? 360 : 420;
       const px = 500 - pw / 2;
-      return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
+      return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
     })() : ''}` : ''}
     </g>
     ${includeCutContour ? `<g id="CutContour" fill="none" stroke="#EC008C" stroke-width="1.5">${getDieCutGeom(0.5)}</g>` : ''}

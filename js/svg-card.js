@@ -2,8 +2,7 @@
 
 // 63x88mm backing card svg generator (69x94mm with 3mm bleed) + header card & ofuda strip
 // inspired by thomas w. cutler's 1880 grammar of japanese ornament (public domain goldmine)
-function getCardColors() {
-  const s = stickers[ui.activeIdx];
+function getCardColors(s=stickers[ui.activeIdx]) {
   if (card.palettePreset === 'sync' && s) {
     return { baseBg: '#141518', gold: s.gold, accent: s.col1, patInk: s.gold, textCol: '#f5f2ea' };
   }
@@ -258,8 +257,7 @@ function getCardHeaderBottomY(isBack) {
   return ty + fs * 0.6;
 }
 
-function buildCardHeaderSVG(cols, centerY, isBack) {
-  const s = stickers[ui.activeIdx];
+function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
   const hFont = findFont(card.headFont, TITLE_FONTS);
   const sc = Math.max(0.6, Math.min(1.5, card.headSize || 1.0));
   const maxBottomY = CARD_HEADER_MAX_BOTTOM_Y;
@@ -271,7 +269,7 @@ function buildCardHeaderSVG(cols, centerY, isBack) {
     const embY = Math.max(12.2, ty - fit.fontSize * 0.6 - 4.5);
     const embR = Math.min(4.3, Math.max(2.9, (ty - fit.fontSize * 0.55 - 8.6) * 0.52));
     const emb = hasEmb ? buildCutlerEmblemSVG(card.backEmblem, 34.5, embY, embR, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont) : '';
-    return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.backTitle)}</text></g>`;
+    return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.backTitle)}</text></g>`;
   }
 
   if (card.headerMode === 'logos') {
@@ -291,7 +289,7 @@ function buildCardHeaderSVG(cols, centerY, isBack) {
     const wR = Math.min(19.5, 20 * card.logoRightScale), hR = Math.min(16.0, 13 * card.logoRightScale);
     return `<g id="card-header">
       ${hasL ? `<image href="${logoL}" x="${(20.5 - wL / 2).toFixed(2)}" y="${(centerY - hL / 2).toFixed(2)}" width="${wL.toFixed(2)}" height="${hL.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>` : ''}
-      <text x="34.5" y="${centerY}" font-family="Montserrat, sans-serif" font-weight="900" font-size="5.2" fill="${card.collabXCol}" text-anchor="middle" dominant-baseline="central">×</text>
+      <text x="34.5" y="${centerY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="900" font-size="5.2" fill="${card.collabXCol}" text-anchor="middle" dominant-baseline="central">×</text>
       ${hasR ? `<image href="${logoR}" x="${(48.5 - wR / 2).toFixed(2)}" y="${(centerY - hR / 2).toFixed(2)}" width="${wR.toFixed(2)}" height="${hR.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>` : ''}
     </g>`;
   }
@@ -302,9 +300,9 @@ function buildCardHeaderSVG(cols, centerY, isBack) {
     const fitR = fitSvgTextToWidth(card.brandRight, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
     const sharedFs = Math.min(fitL.fontSize, fitR.fontSize);
     const xFs = Math.min(5.4, sharedFs * 1.24).toFixed(2);
-    return `<g id="card-header" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" text-anchor="middle" dominant-baseline="central">
+    return `<g id="card-header" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" text-anchor="middle" dominant-baseline="central">
       <text x="20.5" y="${centerY}" font-size="${sharedFs}" fill="${cols.gold}"${fitL.textLengthAttr}>${escXml(card.brandLeft)}</text>
-      <text x="34.5" y="${centerY}" font-family="Montserrat, sans-serif" font-weight="900" font-size="${xFs}" fill="${card.collabXCol}">×</text>
+      <text x="34.5" y="${centerY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="900" font-size="${xFs}" fill="${card.collabXCol}">×</text>
       <text x="48.5" y="${centerY}" font-size="${sharedFs}" fill="${cols.textCol}"${fitR.textLengthAttr}>${escXml(card.brandRight)}</text>
     </g>`;
   }
@@ -315,15 +313,28 @@ function buildCardHeaderSVG(cols, centerY, isBack) {
   const embY = Math.max(12.2, ty - fit.fontSize * 0.6 - 4.5);
   const embR = Math.min(4.3, Math.max(2.9, (ty - fit.fontSize * 0.55 - 8.6) * 0.52));
   const emb = hasEmb ? buildCutlerEmblemSVG(card.headEmblem, 34.5, embY, embR, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont) : '';
-  return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.brandLeft)}</text></g>`;
+  return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.brandLeft)}</text></g>`;
 }
 
-function buildCardGuidesSVG(showPocket) {
+// Coordinates include 3 mm of bleed. Trim is x=3..66, y=3..91.
+function pocket24(size=getStickerMm(),fit=card.fitPocket24===true){
+ const width=fit?size+2:50;
+ const cy=width===62?58.5:59.5;
+ const x=(69-width)/2,y=cy-width/2;
+ const sx=(69-size)/2,sy=Math.min(cy-size/2,90-size);
+ const box=(offset=0)=>`x="${+(x-offset).toFixed(2)}" y="${+(y-offset).toFixed(2)}" width="${width+2*offset}" height="${width+2*offset}"`;
+ const message=size>width?`The ${size} mm seal extends beyond the 50 mm pocket. Choose Fit to seal or use separate packaging.`:
+ width===62?'The 62 mm frame is only 0.5 mm from trim on each side, outside the 57 mm safe width. Check registration with your printer.':
+ `${width} mm pocket · ${(width-size)/2} mm clearance per side.`;
+ return {size,width,cy,x,y,sx,sy,box,message,warning:size>width||width===62};
+}
+
+function buildCardGuidesSVG(showPocket,pocket=pocket24()) {
   return `<g id="print-guides" pointer-events="none">
     <rect x="0.2" y="0.2" width="68.6" height="93.6" fill="none" stroke="#ef4444" stroke-width="0.25" stroke-dasharray="1.6,1"/>
     <rect x="3" y="3" width="63" height="88" fill="none" stroke="#00ebff" stroke-width="0.28"/>
     <rect x="6" y="6" width="57" height="82" fill="none" stroke="#facc15" stroke-width="0.22" stroke-dasharray="1.2,0.9"/>
-    ${showPocket ? `<rect x="9.5" y="34.5" width="50" height="50" fill="none" stroke="#34d399" stroke-width="0.24" stroke-dasharray="1.2,0.8"/>` : ''}
+    ${showPocket ? `<rect ${pocket.box()} fill="none" stroke="#34d399" stroke-width="0.24" stroke-dasharray="1.2,0.8"/>` : ''}
     <rect x="3.2" y="0.55" width="56" height="2.2" rx="0.4" fill="rgba(10,10,14,0.82)"/>
     <text x="4.0" y="2.1" font-family="'Noto Sans JP', Inter, sans-serif" font-size="1.4" font-weight="700" fill="#00ebff">${escXml(typeof tUi === 'function' ? tUi('TRIM 63×88mm · BLEED 3mm (RED) · SAFE 57×82mm (YELLOW)') : 'TRIM 63×88mm · BLEED 3mm (RED) · SAFE 57×82mm (YELLOW)')}</text>
   </g>`;
@@ -343,27 +354,33 @@ function buildCardCropMarksSVG() {
 
 function renderCardFrontSVG(idPrefix, opts) {
   const { includeBleed = true, includeGuides = false, includeCropMarks = false, includeCutContour = false, showSleeve = false, widthAttr = '100%', heightAttr = '100%' } = opts || {};
-  const cols = getCardColors();
-  const s = stickers[ui.activeIdx];
+  const s = opts?.plate26 || stickers[ui.activeIdx];
+  const cols = getCardColors(s);
   const base = buildCardBaseLayers(idPrefix, cols, includeBleed);
 
+  const pocket=pocket24(opts?.sealSize24,opts?.fitPocket24);
+  const jumbo=pocket.width===62;
   const eggOp = (card.eggOp / 100).toFixed(2);
   const customEggHref = getCardEggCustomUrl();
   const eggSvg = `<g id="${idPrefix}pocket-easter-egg" opacity="${eggOp}">
     ${card.eggEmblem === 'custom-egg' && customEggHref
       ? `<image href="${customEggHref}" x="19.5" y="42.5" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>`
       : buildCutlerEmblemSVG(card.eggEmblem, 34.5, 57.5, 13.5, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont)}
-    ${card.eggCaption ? `<text x="34.5" y="77.5" font-family="Montserrat, sans-serif" font-weight="700" font-size="2.3" fill="${cols.gold}" text-anchor="middle" letter-spacing="0.35">${escXml(card.eggCaption)}</text>` : ''}
+    ${card.eggCaption ? `<text x="34.5" y="77.5" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="2.3" fill="${cols.gold}" text-anchor="middle" letter-spacing="0.35">${escXml(card.eggCaption)}</text>` : ''}
   </g>`;
 
   let sleeveSvg = '';
   if (showSleeve) {
     // Checkerboard is an editor aid only. Exported clear windows reveal the card.
-    const check = opts?.deskPreview && !card.showThroughClear && isClearSurface(s);
-    const innerSticker = renderStickerSVG(s, `${idPrefix}st-`, { includeBackdrop: true, showChecker:check, includeGuides: false, includeArt: true, widthAttr: '48', heightAttr: '48' });
+    const check = opts?.deskPreview && !(opts.showThrough24 ?? card.showThroughClear) && isClearSurface(s);
+    const {size,sx,sy}=pocket;
+    const innerSticker = renderStickerSVG(s, `${idPrefix}st-`, { includeBackdrop: true, showChecker:check, includeGuides: false, includeArt: true, widthAttr: String(size), heightAttr: String(size) });
     sleeveSvg = `<g id="${idPrefix}sleeve-preview">
-      <g transform="translate(10.5,35.5)">${innerSticker}</g>
-      <rect x="9.8" y="34.8" width="49.4" height="49.4" rx="0.5" fill="${check ? 'none' : 'url(#'+idPrefix+'sheen)'}" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
+      <g transform="translate(${sx},${sy})">
+        ${opts?.whitePreview25&&isClearSurface(s)?`<image href="${escXml(opts.whitePreview25)}" width="${size}" height="${size}"/>`:''}
+        ${innerSticker}
+      </g>
+      <rect x="${sx-.7}" y="${sy-.7}" width="${size+1.4}" height="${size+1.4}" rx="0.5" fill="${check ? 'none' : 'url(#'+idPrefix+'sheen)'}" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
     </g>`;
   }
 
@@ -378,16 +395,16 @@ function renderCardFrontSVG(idPrefix, opts) {
       </linearGradient>
     </defs>
     ${base.layers}
-    ${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, false)}
+    <g transform="${jumbo?'translate(34.5 16.9) scale(.8) translate(-34.5 -19.2)':'translate(0 0)'}">${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, false,s)}</g>
     <g id="${idPrefix}sticker-pocket">
-      <rect x="9.5" y="34.5" width="50" height="50" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.55"/>
-      <rect x="8.6" y="33.6" width="51.8" height="51.8" fill="none" stroke="${cols.accent}" stroke-width="0.32"/>
-      ${eggSvg}
+      <rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="${jumbo ? .22 : .55}"/>
+      ${jumbo?'':`<rect ${pocket.box(.9)} fill="none" stroke="${cols.accent}" stroke-width="0.32"/>`}
+      <g transform="translate(0 ${pocket.cy-59.5})">${eggSvg}</g>
     </g>
     ${sleeveSvg}
     ${includeCutContour ? (() => { const cr = Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5))); return `<g id="CutContour"><rect x="3" y="3" width="63" height="88"${cr > 0 ? ` rx="${cr}" ry="${cr}"` : ''} fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`; })() : ''}
     ${includeBleed && includeCropMarks ? buildCardCropMarksSVG() : ''}
-    ${includeGuides ? buildCardGuidesSVG(true) : ''}
+    ${includeGuides ? buildCardGuidesSVG(true,pocket) : ''}
   </svg>`;
 }
 
@@ -473,7 +490,7 @@ function computeCardBackLayout() {
   let qrY = +(Math.max(afterLoreY, 44.5)).toFixed(2);
   let boxSize = card.qrSize;
   let overlapWarning = '';
-  if (card.showQr) {
+  if (card.showQr && card.qrUrl?.trim()) {
     const maxBottom = (card.footerText ? 81.2 : 85.0) - edBoxReserve - barcodeReserve;
     const captionH = card.qrCaption ? 4.2 : 0;
     const availableH = +(maxBottom - captionH - qrY).toFixed(2);
@@ -519,15 +536,16 @@ function getCardBackOverlapWarning() {
 
 function renderCardBackSVG(idPrefix, opts) {
   const { includeBleed = true, includeGuides = false, includeCropMarks = false, includeCutContour = false, widthAttr = '100%', heightAttr = '100%' } = opts || {};
-  const cols = getCardColors();
+  const plate26=opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
+  const cols = getCardColors(plate26);
   const base = buildCardBaseLayers(idPrefix, cols, includeBleed);
   const layout = computeCardBackLayout();
   const { credStartY, lineH, divY, loreLines, edBoxReserve, qrY, boxSize } = layout;
 
   // Two-column tracked credits (auto-fits per row so label & value never collide across center)
-  let credSvg = `<g id="${idPrefix}credits-block" font-family="Montserrat, sans-serif" font-weight="700">`;
+  let credSvg = `<g id="${idPrefix}credits-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700">`;
   card.credits.forEach((row, i) => {
-    if(row.linkedTitle20)row={...row,value:stickers[ui.activeIdx].titleText};
+    if(row.linkedTitle20)row={...row,value:plate26.titleText};
     const y = +(credStartY + i * lineH).toFixed(2);
     const estL = measureSvgTextWidth(row.label, 'Montserrat', 700, card.credSize, card.credTrack);
     const estR = measureSvgTextWidth(row.value, 'Montserrat', 700, card.credSize, card.credTrack);
@@ -571,7 +589,7 @@ function renderCardBackSVG(idPrefix, opts) {
       ${barSvg}
     </g>`;
   } else if (loreLines.length) {
-    loreSvg = `<g id="${idPrefix}lore-block" font-family="Montserrat, sans-serif" font-weight="500" font-size="1.85" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
+    loreSvg = `<g id="${idPrefix}lore-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="500" font-size="1.85" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
       loreLines.map((ln, idx) => `<text x="34.5" y="${(divY + 3.4 + idx * 2.7).toFixed(2)}">${escXml(ln)}</text>`).join('') +
       `</g>`;
   }
@@ -583,9 +601,9 @@ function renderCardBackSVG(idPrefix, opts) {
     const edTotal = escXml((card.editionTotal || '50').trim() || '50');
     editionBoxSvg = `<g id="${idPrefix}edition-box">
       <rect x="21.5" y="${boxY}" width="26" height="5.2" rx="0.5" fill="none" stroke="${cols.gold}" stroke-width="0.35"/>
-      ${card.serial20?`<text x="34.5" y="${boxY+3.4}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.85" text-anchor="middle" fill="${cols.textCol}" textLength="19" lengthAdjust="spacingAndGlyphs">${escXml(card.serial20)}</text>`:`<text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
+      ${card.serial20?`<text x="34.5" y="${boxY+3.4}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" text-anchor="middle" fill="${cols.textCol}" textLength="19" lengthAdjust="spacingAndGlyphs">${escXml(card.serial20)}</text>`:`<text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
       <line x1="29.5" y1="${(boxY + 3.9).toFixed(2)}" x2="38.2" y2="${(boxY + 3.9).toFixed(2)}" stroke="${cols.textCol}" stroke-width="0.25" opacity="0.75"/>
-      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>`}
+      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>`}
     </g>`;
   }
 
@@ -609,7 +627,7 @@ function renderCardBackSVG(idPrefix, opts) {
 
   // Vector QR code block (Classic / Rounded / Dots / Kaiju Ink Creatures + Center Kaiju Emblem)
   let qrSvg = '';
-  if (card.showQr) {
+  if (card.showQr && card.qrUrl?.trim()) {
     const qrStyle = card.qrStyle || (card.qrRounded ? 'rounded' : 'classic');
     const qrFg = card.qrFgCol || '#0c0d10';
     const qrBg = card.qrBgCol || '#ffffff';
@@ -787,7 +805,7 @@ function renderCardBackSVG(idPrefix, opts) {
           <path d="M9.6,16.7 L10.3,15.1 L11.0,16.9 M13.0,16.9 L13.7,15.1 L14.4,16.7" fill="${qrBg}"/>
         </g>`;
       } else if (centerIcon === 'kanji') {
-        const s = stickers[ui.activeIdx] || stickers[0];
+        const s = plate26;
         const kf = findFont((s && s.kanjiFont) || 'Yuji Boku', KANJI_FONTS);
         const kTxt = escXml((s && s.kanjiText) || '首');
         iconInner = `<text x="${cx}" y="${(cy + 0.15).toFixed(2)}" font-family="'${kf.family}', serif" font-weight="${kf.weight}" font-size="${(badgeS * 0.62).toFixed(2)}" fill="${qrFg}" text-anchor="middle" dominant-baseline="central">${kTxt}</text>`;
@@ -809,7 +827,7 @@ function renderCardBackSVG(idPrefix, opts) {
       ${centerBadgeSvg}
       ${card.qrCaption ? (() => {
         const qFit = fitSvgTextToWidth(card.qrCaption, 2.05, 47.5, 0.18, 1.3, 'Montserrat', 600);
-        return `<text x="34.5" y="${capY}" font-family="Montserrat, sans-serif" font-weight="600" font-size="${qFit.fontSize}" fill="${cols.textCol}" text-anchor="middle" letter-spacing="${qFit.tracking}"${qFit.textLengthAttr}>${escXml(card.qrCaption)}</text>`;
+        return `<text x="34.5" y="${capY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${qFit.fontSize}" fill="${cols.textCol}" text-anchor="middle" letter-spacing="${qFit.tracking}"${qFit.textLengthAttr}>${escXml(card.qrCaption)}</text>`;
       })() : ''}
     </g>`;
   }
@@ -824,7 +842,7 @@ function renderCardBackSVG(idPrefix, opts) {
         <image href="${customRak}" x="-3.8" y="-3.8" width="7.6" height="7.6" preserveAspectRatio="xMidYMid meet"/>
       </g>`;
     } else {
-      const s = stickers[ui.activeIdx] || stickers[0];
+      const s = plate26;
       const kf = findFont((s && s.kanjiFont) || 'Yuji Boku', KANJI_FONTS);
       const rTxt = escXml((card.rakkanText || '首').trim() || '首');
       const rSize = rTxt.length > 1 ? 3.2 : 4.4;
@@ -843,7 +861,7 @@ function renderCardBackSVG(idPrefix, opts) {
   // Optional Print-Shop Quality Inspection Stamp (検 · Okuzuke, bottom-left)
   let kenSvg = '';
   if (card.showKenStamp) {
-    const s = stickers[ui.activeIdx] || stickers[0];
+    const s = plate26;
     const kf = findFont((s && s.kanjiFont) || 'Yuji Boku', KANJI_FONTS);
     kenSvg = `<g id="${idPrefix}ken-stamp" transform="translate(12.8,79.8)" opacity="0.88">
       <circle cx="0" cy="0" r="2.75" fill="none" stroke="${cols.gold}" stroke-width="0.3"/>
@@ -856,14 +874,14 @@ function renderCardBackSVG(idPrefix, opts) {
   const footerSvg = card.footerText
     ? (() => {
         const fFit = fitSvgTextToWidth(card.footerText, 1.65, footerMaxW, 0.32, 1.15, 'Montserrat', 700);
-        return `<text id="${idPrefix}footer-line" x="34.5" y="84.4" font-family="Montserrat, sans-serif" font-weight="700" font-size="${fFit.fontSize}" fill="${cols.gold}" opacity="0.85" text-anchor="middle" letter-spacing="${fFit.tracking}"${fFit.textLengthAttr}>${escXml(card.footerText)}</text>`;
+        return `<text id="${idPrefix}footer-line" x="34.5" y="84.4" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fFit.fontSize}" fill="${cols.gold}" opacity="0.85" text-anchor="middle" letter-spacing="${fFit.tracking}"${fFit.textLengthAttr}>${escXml(card.footerText)}</text>`;
       })()
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${base.vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>${base.defs}${rakkanDef}</defs>
     ${base.layers}
-    ${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, true)}
+    ${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, true,plate26)}
     ${credSvg}
     ${divider}
     ${loreSvg}
@@ -1032,7 +1050,7 @@ function buildHeaderTitleSVG(idPrefix, titleStr, cx, cy, maxW, desiredFs, hFont,
   const fit = fitSvgTextToWidth(titleStr, desiredFs, maxW, 0.22, 3.2, hFont.family, hFont.weight);
   const esc = escXml(titleStr);
   const risoGhost = risoOn
-    ? `<text x="${(cx + 0.55).toFixed(2)}" y="${(cy + 0.45).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.48" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>`
+    ? `<text x="${(cx + 0.55).toFixed(2)}" y="${(cy + 0.45).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.48" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>`
     : '';
 
   if (warpMode === 'arch') {
@@ -1041,12 +1059,12 @@ function buildHeaderTitleSVG(idPrefix, titleStr, cx, cy, maxW, desiredFs, hFont,
     const pathId = `${idPrefix}hcTitleArc`;
     const d = `M ${(cx - hw).toFixed(2)},${(cy + lift * 0.48).toFixed(2)} Q ${cx.toFixed(2)},${(cy - lift).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy + lift * 0.48).toFixed(2)}`;
     const risoArc = risoOn
-      ? `<text transform="translate(0.55,0.45)" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.48"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`
+      ? `<text transform="translate(0.55,0.45)" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.48"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`
       : '';
     return `<defs><path id="${pathId}" d="${d}" fill="none"/></defs>
       ${risoArc}
-      <text transform="translate(0,0.85)" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#0a0a0c" stroke="#0a0a0c" stroke-width="0.95" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>
-      <text font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`;
+      <text transform="translate(0,0.85)" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#0a0a0c" stroke="#0a0a0c" stroke-width="0.95" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>
+      <text font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`;
   }
 
   if (warpMode === 'wave') {
@@ -1055,24 +1073,24 @@ function buildHeaderTitleSVG(idPrefix, titleStr, cx, cy, maxW, desiredFs, hFont,
     const pathId = `${idPrefix}hcTitleWave`;
     const d = `M ${(cx - hw).toFixed(2)},${(cy + amp * 0.3).toFixed(2)} C ${(cx - hw * 0.35).toFixed(2)},${(cy - amp).toFixed(2)} ${(cx + hw * 0.35).toFixed(2)},${(cy + amp).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy - amp * 0.3).toFixed(2)}`;
     const risoWave = risoOn
-      ? `<text transform="translate(0.55,0.45)" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#00A6A6" opacity="0.46"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`
+      ? `<text transform="translate(0.55,0.45)" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#00A6A6" opacity="0.46"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`
       : '';
     return `<defs><path id="${pathId}" d="${d}" fill="none"/></defs>
       ${risoWave}
-      <text transform="translate(0.45,0.75)" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.accent}" stroke="#0a0a0c" stroke-width="0.85" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>
-      <text font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`;
+      <text transform="translate(0.45,0.75)" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.accent}" stroke="#0a0a0c" stroke-width="0.85" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>
+      <text font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round"><textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${esc}</textPath></text>`;
   }
 
   if (warpMode === 'bulge') {
     return `<g transform="translate(${cx.toFixed(2)},${cy.toFixed(2)}) skewX(-9) scale(1.03,1.12)">
-      ${risoOn ? `<text x="0.65" y="0.5" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.52" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>` : ''}
-      <text x="0.55" y="1.1" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#0a0a0c" stroke="#0a0a0c" stroke-width="1.1" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
-      <text x="0.28" y="0.55" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.accent}" stroke="${cols.accent}" stroke-width="0.7" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
-      <text x="0" y="0" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
+      ${risoOn ? `<text x="0.65" y="0.5" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#E12553" opacity="0.52" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>` : ''}
+      <text x="0.55" y="1.1" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="#0a0a0c" stroke="#0a0a0c" stroke-width="1.1" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
+      <text x="0.28" y="0.55" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.accent}" stroke="${cols.accent}" stroke-width="0.7" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
+      <text x="0" y="0" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.55" paint-order="stroke fill" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>
     </g>`;
   }
 
-  return `${risoGhost}<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.5" paint-order="stroke fill" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>`;
+  return `${risoGhost}<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" stroke="#0a0a0c" stroke-width="0.5" paint-order="stroke fill" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${esc}</text>`;
 }
 
 function wrapTextToLines(str, maxWidthMm, fontFamily, fontWeight, fontSize, maxLines) {
@@ -1122,7 +1140,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const halfH = H / 2;
   const cx = W / 2;
 
-  const cols = getCardColors();
+  const cols = getCardColors(opts?.plate26);
   const backTheme = card.hcBackTheme || 'match';
   const bCols = backTheme === 'washi'
     ? { baseBg: '#F4ECDC', gold: '#8B2320', accent: '#B8862D', patInk: '#B89B66', textCol: '#1D1B18' }
@@ -1131,7 +1149,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     : backTheme === 'sumi'
     ? { baseBg: '#111114', gold: '#D6A842', accent: '#B82025', patInk: '#D6A842', textCol: '#F5F2EA' }
     : cols;
-  const s = stickers[ui.activeIdx] || stickers[0];
+  const s = opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
   const hFont = findFont(card.headFont, TITLE_FONTS);
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const patTile = parseFloat((5.5 * card.patScale).toFixed(2));
@@ -1162,7 +1180,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const fTitleStr = (s.titleText || 'TOY').trim();
   const fBrandStr = (card.brandLeft || 'SOFUBI STUDIO').trim();
   const colorwayStr = (card.hcColorway || '').trim();
-  const matStr = (card.hcMaterial || 'PVC / SOFT VINYL · MADE IN JAPAN').trim();
+  const matStr = (card.hcMaterial || 'PVC / SOFT VINYL').trim();
   const copyStr = (card.hcCopyright || `© ${fBrandStr}`).trim();
   const ageStr = (card.hcAgeNote || '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+').trim();
   const cautionBody = (card.hcCautionBody || '').trim();
@@ -1232,7 +1250,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
            ${!colorwayStr ? `<text x="${(W - 11.5).toFixed(1)}" y="9.8" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.4" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text>` : ''}`
         : buildCutlerEmblemSVG(card.headEmblem || 'kiku', cx, topSafe + 3.4, 3.4, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont);
       return `<g${wornFilterAttr}>${frame}${flank}${colorwayPill}${titleSvg}
-        <text x="${cx}" y="${brandY}" font-family="Montserrat, sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text></g>${frontStampSvg}`;
+        <text x="${cx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text></g>${frontStampSvg}`;
     }
 
     if (frontLayout === 'split-banner') {
@@ -1251,7 +1269,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       return `<g${wornFilterAttr}>${frame}
         <rect x="6" y="${bandY}" width="${(W - artSz - 16).toFixed(2)}" height="${bandH}" rx="1.2" fill="${cols.accent}" fill-opacity="0.88" stroke="${cols.gold}" stroke-width="0.4"/>
         ${titleSvg}
-        <text x="${textCx}" y="${(Math.min(botSafe - 1.5, bandY + bandH + 3.4)).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        <text x="${textCx}" y="${(Math.min(botSafe - 1.5, bandY + bandH + 3.4)).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
         <circle cx="${artCx}" cy="${artCy}" r="${(artSz * 0.48).toFixed(2)}" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.45"/>
         ${medArt}${colorwayPill}</g>${frontStampSvg}`;
     }
@@ -1273,7 +1291,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const titleSvg = buildHeaderTitleSVG(`${idPrefix}fl`, fTitleStr, textCx, titleY, textW, titleBase, hFont, cols, warpMode, risoOn);
     const fBrand = fitSvgTextToWidth(fBrandStr, Math.min(2.9, safeH * 0.13), textW, 0.32, 1.5, 'Montserrat', 700);
     return `<g${wornFilterAttr}>${frame}${artEl}${colorwayPill}${titleSvg}
-      <text x="${textCx}" y="${brandY}" font-family="Montserrat, sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+      <text x="${textCx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
       <text x="${(W - 9.2).toFixed(1)}" y="${(colorwayStr ? safeMidY + 3.2 : safeMidY).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.6" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text></g>${frontStampSvg}`;
   };
 
@@ -1287,7 +1305,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
     let miniQrSvg = '';
     let qrRightReserve = 0;
-    if (card.hcShowBackQr && backLayout !== 'retail') {
+    if (card.hcShowBackQr && card.qrUrl?.trim() && backLayout !== 'retail') {
       const qSz = Math.min(15.5, safeH * 0.72);
       qrRightReserve = qSz + 3.5;
       const qx = +(W - 6.8 - qSz).toFixed(2);
@@ -1319,8 +1337,8 @@ function renderHeaderCardSVG(idPrefix, opts) {
         : '';
       const brandY = +(hasHole ? topSafe + safeH * 0.28 : topSafe + safeH * 0.48).toFixed(2);
       return `<g${wornFilterAttr}>${frame}${emb}${miniQrSvg}
-        <text x="${contentCx}" y="${brandY}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
-        <text x="${contentCx}" y="${(brandY + 5.6).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fCopy.tracking}"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
+        <text x="${contentCx}" y="${brandY}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        <text x="${contentCx}" y="${(brandY + 5.6).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fCopy.tracking}"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
         <text x="${contentCx}" y="${(botSafe - 1.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="middle" dominant-baseline="central" letter-spacing="${fMat.tracking}"${fMat.textLengthAttr}>${escXml(matStr)}</text></g>${backStampSvg}`;
     }
 
@@ -1334,9 +1352,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
       let credHtml = '';
       credRows.forEach((row, idx) => {
         const ry = +(topSafe + 6.4 + idx * 3.4).toFixed(2);
-        const lineStr = `${row.label} ${row.value}`.trim();
+        const lineStr = `${row.label} ${row.linkedTitle20?s.titleText:row.value}`.trim();
         const rf = fitSvgTextToWidth(lineStr, 1.95, credW, 0.14, 1.25, 'Montserrat', 700);
-        credHtml += `<text x="${credStartX}" y="${ry}" font-family="Montserrat, sans-serif" font-weight="700" font-size="${rf.fontSize}" fill="${bCols.textCol}" text-anchor="start" letter-spacing="${rf.tracking}"${rf.textLengthAttr}>${escXml(lineStr)}</text>`;
+        credHtml += `<text x="${credStartX}" y="${ry}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${rf.fontSize}" fill="${bCols.textCol}" text-anchor="start" letter-spacing="${rf.tracking}"${rf.textLengthAttr}>${escXml(lineStr)}</text>`;
       });
       const edBoxY = +(botSafe - 8.4).toFixed(2);
       const customRak = typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
@@ -1350,13 +1368,13 @@ function renderHeaderCardSVG(idPrefix, opts) {
             <text x="0" y="0.2" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="4.4" fill="#FAF3E3" text-anchor="middle" dominant-baseline="central">${escXml((card.rakkanText || s.kanjiText || '首').trim())}</text>
           </g>`;
       return `<g${wornFilterAttr}>${frame}${miniQrSvg}
-        <text x="${credStartX}" y="${(topSafe + 2.2).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        <text x="${credStartX}" y="${(topSafe + 2.2).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
         ${credHtml}
         <g id="${idPrefix}hc-edition-box">
           <rect x="${credStartX}" y="${edBoxY}" width="26" height="4.8" rx="0.45" fill="none" stroke="${bCols.gold}" stroke-width="0.32"/>
-          <text x="${credStartX + 2.2}" y="${(edBoxY + 3.1).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.65" fill="${bCols.gold}">NO.</text>
+          <text x="${credStartX + 2.2}" y="${(edBoxY + 3.1).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.65" fill="${bCols.gold}">NO.</text>
           <line x1="${credStartX + 7.2}" y1="${(edBoxY + 3.6).toFixed(2)}" x2="${credStartX + 16.5}" y2="${(edBoxY + 3.6).toFixed(2)}" stroke="${bCols.textCol}" stroke-width="0.25" opacity="0.75"/>
-          <text x="${credStartX + 24.0}" y="${(edBoxY + 3.1).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.75" fill="${bCols.textCol}" text-anchor="end">/ ${edTotal}</text>
+          <text x="${credStartX + 24.0}" y="${(edBoxY + 3.1).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.75" fill="${bCols.textCol}" text-anchor="end">/ ${edTotal}</text>
         </g>
         ${rakEl}
         <text x="${credStartX}" y="${(botSafe - 0.8).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="start" letter-spacing="${fMat.tracking}"${fMat.textLengthAttr}>${escXml(matStr)}</text></g>${backStampSvg}`;
@@ -1376,9 +1394,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
       const valTxt = escXml((card.barcodeVal || '4589000100014').trim());
       const priceTxt = escXml((card.barcodePrice || '').trim());
       return `<g${wornFilterAttr}>${frame}
-        <text x="7.5" y="${(topSafe + 2.4).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        <text x="7.5" y="${(topSafe + 2.4).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
         <text x="7.5" y="${(topSafe + 7.2).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.textCol}" text-anchor="start"${fAge.textLengthAttr}>${escXml(ageStr)}</text>
-        <text x="7.5" y="${(botSafe - 4.2).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" opacity="0.88" text-anchor="start"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
+        <text x="7.5" y="${(botSafe - 4.2).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" opacity="0.88" text-anchor="start"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
         <text x="7.5" y="${(botSafe - 1.0).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="start"${fMat.textLengthAttr}>${escXml(matStr)}</text>
         <g id="${idPrefix}hc-retail-barcode">
           <rect x="${bcX}" y="${bcY}" width="${bcW.toFixed(2)}" height="${bcH}" rx="0.6" fill="#ffffff" stroke="${bCols.gold}" stroke-width="0.35"/>
@@ -1405,7 +1423,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const fMat = fitSvgTextToWidth(matStr, 1.75, boxW, 0.16, 1.2, 'IBM Plex Mono', 600);
 
     return `<g${wornFilterAttr}>${frame}${miniQrSvg}
-      <text x="${contentCx}" y="${(topSafe + 1.8).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(`${fBrandStr}  ·  ${copyStr}`)}</text>
+      <text x="${contentCx}" y="${(topSafe + 1.8).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(`${fBrandStr}  ·  ${copyStr}`)}</text>
       <g id="${idPrefix}hc-caution-box">
         <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="0.6" fill="${backTheme === 'washi' || backTheme === 'white' ? 'rgba(29,27,24,0.05)' : 'rgba(0,0,0,0.22)'}" stroke="${bCols.gold}" stroke-width="0.3"/>
         <text x="${contentCx}" y="${(boxY + 2.6).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fAge.tracking}"${fAge.textLengthAttr}>${escXml(`⚠ ${ageStr}`)}</text>
@@ -1430,7 +1448,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
         ${hasHole ? `<path d="${holeTopD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/><path d="${holeBotD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/>` : ''}
         ${(() => {
           const cnt = Number(card.hcStapleCount) || 2;
-          const xs = cnt === 1 ? [0.5] : cnt === 3 ? [0.18, 0.5, 0.82] : [0.22, 0.78];
+          const xs = staplePositions25(cnt);
           return xs.map((f) => `<line x1="${(W * f - 3).toFixed(1)}" y1="${(H - 4.5).toFixed(1)}" x2="${(W * f + 3).toFixed(1)}" y2="${(H - 4.5).toFixed(1)}" stroke="#34d399" stroke-width="0.45"/><line x1="${(W * f - 3).toFixed(1)}" y1="4.5" x2="${(W * f + 3).toFixed(1)}" y2="4.5" stroke="#34d399" stroke-width="0.45"/>`).join('');
         })()}
       </g>`
@@ -1509,12 +1527,13 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const bgW = useBleed ? 36 : 30;
   const bgH = useBleed ? 116 : 110;
 
-  const chars = Array.from((s.tategakiText || s.kanjiText || '怪獣封印').trim()).slice(0, 8);
+  const chars = Array.from((s.tategakiText || s.kanjiText || '怪獣封印').trim().normalize("NFC")).slice(0, 12);
   const step = Math.min(11.5, 64 / Math.max(1, chars.length));
   const startY = +(25 + (64 - (chars.length - 1) * step) / 2).toFixed(1);
   let vText = '';
   chars.forEach((ch, i) => {
-    vText += `<text x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+    const angle="ー「」『』（）【】〜…".includes(ch)?`rotate(90 15 ${startY+i*step})`:"";
+    vText += `<text transform="${angle}" x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
   });
 
   const guidesSvg = includeGuides

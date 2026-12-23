@@ -73,7 +73,9 @@ const parts20={
  Horns:['Twin','Crown','Antlers','None'],
  Eyes:['Angry','Cyclops','Trio','Swarm','Sleepy'],
  Nose:['Bat','Beak','Boar','Skull','None'],
- Mouth:['Fangs','Block teeth','Grin','Scream'],
+ Mouth:['Fangs','Block teeth','Grin','Scream','Wraparound'],
+ Skin:['Plain','Scales','Moon craters','Gill slits'],
+ Hair:['Bare','Flame crest','Shaggy fringe','Topknot'],
  Extras:['Tentacles','Spikes','Ears','Bolts','None']
 };
 function monster20(d){
@@ -100,9 +102,18 @@ function monster20(d){
  Horns:[pair(path('M217 293Q99 122 196 29Q206 150 345 199Z',light)+path('M186 179L245 135M201 231L291 166','none')),path('M270 242L309 53L406 156L500 20L594 156L691 53L730 242Z',hot),pair(path('M207 332L141 180L45 137L52 92L144 130L157 32L200 40L184 169L258 103L280 131L211 212L279 273Z',light)),''][d.Horns.n],
  Eyes:[pair(eye(344,408,105)+path('M192 288Q330 275 482 431L426 401Q241 358 192 288Z',ink)),eye(500,385,164),pair(eye(329,427,89))+eye(500,270,81),pair(eye(267,438,72)+eye(387,293,74)+eye(430,454,58)),pair(path('M217 375Q328 472 444 384Q317 533 217 375Z',light))][d.Eyes.n],
  Nose:[path('M375 501L475 531L500 484L525 531L625 501Q597 616 500 593Q403 616 375 501Z',hot)+pair(oval(464,555,10,18,ink)),path('M431 511Q500 429 569 511L500 635Z',hot),oval(500,551,115,61,hot)+pair(oval(452,550,17,27,ink)),pair(path('M477 494L433 566L485 567Z',ink)),''][d.Nose.n],
- Mouth:d.Mouth.n===3?oval(500,741,137,140,ink)+oval(500,798,109,60,hot):d.Mouth.n===2?path('M231 614Q500 803 769 614Q500 944 231 614Z',light):path('M201 585Q500 736 799 585Q813 857 500 849Q187 857 201 585Z',ink)+oval(500,795,126,43,hot)+teeth,
+ Skin:['',pair(Array.from({length:4},(_,i)=>path('M'+(201+i*12)+' '+(481+39*i)+'q35 54 70 0q-32 94 -70 0Z',i%2?hot:light)).join('')),
+ pair(oval(239,522,34,27,hot)+oval(246,516,14,10,ink)+oval(303,567,18,22,light)+oval(282,483,12,11,ink)+oval(380,217,23,18,hot)),
+ pair(path('M174 471Q227 521 300 501Q240 560 174 471ZM172 524Q238 578 321 544Q258 618 172 524ZM181 580Q236 617 314 594Q243 670 181 580Z',ink))][d.Skin.n],
+ Hair:['',path('M297 239Q234 180 283 71Q306 148 414 156Q389 65 526 15Q483 104 601 118L716 51Q692 254 539 272Z',hot)+path('M376 214L473 166L505 219L618 163L554 249Z',light),
+ path('M143 382Q161 64 488 88Q770 52 865 367L730 275L763 352L597 237L544 374L477 243L316 342L339 258Z',ink)+pair(path('M258 234Q312 121 471 132L353 171L364 192Z',hot)),
+ oval(500,92,137,72,ink)+oval(500,140,94,29,hot)+path('M190 290Q212 129 500 159Q788 129 810 290Q628 182 500 309Q372 182 190 290Z',ink)+pair(path('M275 213Q365 166 473 194L337 215Z',light))][d.Hair.n],
+ Mouth:d.Mouth.n===4?path('M108 545Q500 733 892 545Q859 896 500 877Q141 896 108 545Z',hot)+path('M139 598Q500 754 861 598Q767 857 500 837Q233 857 139 598Z',ink)+pair(Array.from({length:6},(_,i)=>{
+ const x=500-57*i,y=674-2*i*i;
+ return path('M'+x+' '+y+'l-57 -'+(4*i+2)+'q0 78 26 79q30 5 31 -'+(77-4*i)+'Z',light)
+ }).join('')+path('M499 823L499 763L440 765L433 817ZM432 817L427 754L371 753L365 800ZM364 800L352 740L296 733L310 777Z',light)):d.Mouth.n===3?oval(500,741,137,140,ink)+oval(500,798,109,60,hot):d.Mouth.n===2?path('M231 614Q500 803 769 614Q500 944 231 614Z',light):path('M201 585Q500 736 799 585Q813 857 500 849Q187 857 201 585Z',ink)+oval(500,795,126,43,hot)+teeth,
  Extras:pair([path('M225 833C45 1002 -49 567 95 607C170 625 114 765 86 675C43 776 164 812 179 723Z',hot),path('M181 671L23 636L150 565L14 443L179 456L44 248L219 315Z',light),path('M195 607Q28 553 30 295L231 404Z'),path('M182 546H88V598H30V394H88V445H182Z',light),''][d.Extras.n])};
- return xml20(`<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="15">`+['Extras','Head','Horns','Eyes','Nose','Mouth'].map(key=>{
+ return xml20(`<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="15">`+['Extras','Head','Skin','Horns','Hair','Eyes','Nose','Mouth'].map(key=>{
   const p=d[key];
   return `<g transform="translate(${500+Number(p.x)} ${500+Number(p.y)}) rotate(${Number(p.rot)}) scale(${Number(p.scale)/100}) translate(-500 -500)">${groups[key]}</g>`
  }).join('')+'</g>');
@@ -115,10 +126,26 @@ function builder20(area,s){
  const pic=block20(area,'Monster builder',
  '<div class="ink20">'+d.colours.map((c,i)=>`<input type="color" aria-label="Ink ${i+1}" value="${escXml(c)}">`).join('')+'</div>'+
  keys.map(k=>`<div class="row20"><label>${k}</label>${select20('piece'+k,parts20[k])}<label><input type="checkbox" id="pin${k}"> Lock</label></div>`).join('')+
- '<button id="mutate20">Mutate</button><hr><label>Adjust '+select20('adjust20',keys)+'</label>'+
+ '<p>Choose a part in Adjust and drag on the head to move it.</p><button id="mutate20">Mutate</button><hr><label>Adjust '+select20('adjust20',keys)+'</label>'+
  ['x','y','scale','rot'].map((k,i)=>`<label class="row20">${['X','Y','Size','Rotation'][i]} ${range20('p20'+k,k==='scale'?30:-160,160,0)}</label>`).join('')+
  '<button id="saveMonster20">Head SVG</button><button class="primary" id="useMonster20">Apply artwork</button>');
  const draw=()=>pic.innerHTML=monster20(d);
+ pic.style.touchAction='none';
+ let drag;
+ pic.onpointerdown=e=>{
+   const key=labEl('adjust20').value;
+   if(labEl('pin'+key).checked||drag)return;
+   const g=pic.querySelector('svg').getScreenCTM().inverse();
+   drag={id:e.pointerId,g,key,start:new DOMPoint(e.clientX,e.clientY).matrixTransform(g),...{x:d[key].x,y:d[key].y}};
+   pic.setPointerCapture(e.pointerId);
+ };
+ pic.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.g);
+   for(const k of ['x','y'])d[drag.key][k]=bound21(Math.round(drag[k]+pt[k]-drag.start[k]),-160,160);
+   sync();draw();
+ };
+ pic.onlostpointercapture=()=>drag=null;
  const part=labEl('adjust20');
  const sync=()=>['x','y','scale','rot'].forEach(k=>{
   const el=labEl('p20'+k);el.value=d[part.value][k];
@@ -764,7 +791,7 @@ Card exports|カード出力|匯出卡片|导出卡片|카드 출력|ส่ง�
 const originals20=new WeakMap();
 function translate20(){
  const idx=Math.max(0,STUDIO_LANGS.indexOf(studioLang));
- for(const el of document.querySelectorAll('#pressLab,#compact20,#explore,#workspace20')){
+ for(const el of document.querySelectorAll('#pressLab,#compact20,#explore,#workspace20,#layers21,#expand22')){
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
   let n;while(n=walker.nextNode()){
    if(n.parentElement.closest('svg,article,pre,#labRows,textarea'))continue;
@@ -780,3 +807,15 @@ function localise20(dlg){
  for(const el of [dlg,labEl('compact20')])observer.observe(el,{childList:true,subtree:true});
  translate20();
 }
+
+for(const [key,label] of Object.entries({
+ 'Front and back':'表と裏','Front':'表','Back':'裏','Insert':'封入物','Card with seal':'シール付き台紙','Loose seal':'シールのみ','Figure only':'フィギュアのみ','Clear stock':'透明素材','No white ink':'白インクなし','Spot white mask':'白版','Finish':'仕上げ','Clear cello':'透明フィルム','Frosted matte':'半透明マット','Tinted vinyl':'色付きビニール','Staples':'ホチキス留め','1 · Centre':'中央1か所','2 · Sides':'両端2か所','3 · Wide':'3か所','Background':'背景','Warm paper':'生成りの紙','Charcoal':'チャコール','Cool grey':'クールグレー','Transparent':'透明','Visible bag length':'袋の見える長さ','Shared photo':'共通写真','Photo size':'写真の大きさ','Remove shared photo':'共通写真を削除','All views ZIP':'全方向の画像（ZIP）','Save setup':'設定を保存','Match photos by filename':'ファイル名で写真を照合','PNG views':'PNGの構図','Front and back together':'表裏を並べる','Front only':'表のみ','Back only':'裏のみ','All three views':'全3種','Pixels':'ピクセル数','A4 contact sheet':'A4一覧表','Series ZIP':'シリーズ一括出力（ZIP）',
+ 'Card sleeve':'台紙入り','PNG at trim':'仕上がりサイズのPNG','Omit background in print exports':'印刷用データから背景を除く','Keep this surface during Shuffle and Variations':'シャッフルやバリエーション作成時も表面加工を維持','Save settings':'設定を保存','Copy surface and lock setting to series':'表面加工と固定設定をシリーズ全体に適用','Checks indicate transparency. Sleeve lighting and moving reflections are preview effects.':'市松模様は透明部分です。スリーブの照明や反射の動きはプレビュー専用です。',
+ 'Lettering':'和文レタリング','Surfaces':'表面加工','Card fit':'台紙合わせ','Light table':'透過・光沢確認','Bag Studio':'袋入り見本','Print check':'印刷チェック',
+ 'View':'表示','Seal':'シール','Sleeve':'台紙入り','Side by side':'並べて表示','Studio background':'撮影背景','Ivory':'アイボリー','Graphite':'墨色','Deep teal':'深緑',
+ 'Light position':'光の位置','Gloss':'光沢','Tilt with the light':'光に合わせて傾ける','Inspect spot white in pink':'白版をピンクで確認','Play':'再生','Pause':'一時停止','Loop GIF':'ループGIF',
+ 'Drag across the preview to move the light. Both views use the same seal. The card shows through clear areas. Controls affect these previews and downloads only.':'プレビューをドラッグすると光が動きます。透明部分から台紙が透けて見えます。設定はこの画面とここからの書き出しにのみ反映されます。',
+ 'Fit pocket to seal':'シールに枠を合わせる','Show seal':'シールを表示','Show card through clear areas':'透明部分に台紙を表示','Print guides':'印刷ガイド','A4 fitting sheet · all sizes':'全サイズの試し刷り（A4）',
+ 'Inspection view':'確認表示','Colour':'カラー','White mask':'白版','White overlay':'白版の重ね表示','Registration PDF · A4':'見当合わせ用PDF（A4）','Measured width (mm)':'実測幅（mm）',
+ 'Pink shows spot white in overlay view. Check fine teeth, lettering and edges at full size.':'重ね表示では白版がピンクで表示されます。細部や文字、輪郭を原寸でご確認ください。'
+}))if(!words20.has(key))words20.set(key,[key,label,key,key,key,key]);

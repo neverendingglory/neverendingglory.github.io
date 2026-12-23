@@ -34,6 +34,7 @@ const TPL_MODALS = `
         </div>
         <div id="edWandWrap" class="hidden flex items-center gap-1.5 bg-washi-sheet border border-brass-rule rounded-[2px] px-2.5 py-1">
           <span class="text-[11px] text-sumi-soft">Tol</span>
+          <label><input type="checkbox" id="edAll23"> All matches</label>
           <input id="edWandTol" type="range" min="5" max="95" value="34" class="w-20" />
           <span id="vEdWandTol" class="font-mono text-[11px] font-semibold text-oxblood w-6">34</span>
         </div>
@@ -45,9 +46,12 @@ const TPL_MODALS = `
           <button id="btnEdZoom100" type="button" class="px-1.5 py-0.5 bg-washi-well hover:bg-brass-wash border border-brass-hair text-[10px] font-mono" title="Actual 100% pixel zoom">100%</button>
         </div>
         <button id="btnEdSoftBrush" type="button" class="ink-btn px-2 py-1 text-[10.5px] font-mono font-semibold text-sumi" title="Toggle soft feathered brush &amp; eraser edge">Hard Edge</button>
+        <select id="matte23" class="ink-btn px-2 py-1" aria-label="Inspect edges against">
+          <option value="">Checker</option><option value="#ffffff">Paper</option><option value="#111111">Black</option><option value="#00ff82">Green</option><option value="#ff33bc">Pink</option></select>
         <button id="btnEdToggleChecker" type="button" class="ink-btn px-2 py-1 text-[10.5px] font-mono font-semibold text-sumi" title="Toggle dark checkerboard to spot faint white halos">Dark BG</button>
         <div class="flex items-center gap-1.5 ml-auto">
           <button id="btnEdCompareOrig" type="button" class="ink-btn px-2.5 py-1 font-semibold text-brass-dark select-none" title="Press and hold to view the uncleaned original image">Hold: Original</button>
+          <button id="btnEdRedo" class="ink-btn px-2 py-1 font-semibold">Redo</button>
           <button id="btnEdUndo" class="ink-btn px-2.5 py-1 font-semibold">Undo</button>
           <button id="btnEdReset" class="ink-btn px-2.5 py-1 text-oxblood border-oxblood/50 hover:bg-oxblood-wash font-semibold">Reset Edits</button>
         </div>

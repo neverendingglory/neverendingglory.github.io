@@ -28,7 +28,9 @@ function hashDataUrl(str) {
 
 function registerArtAsset(dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string') return null;
-  const id = hashDataUrl(dataUrl);
+  const base = hashDataUrl(dataUrl);
+  let id=base, n=0;
+  while(artAssets[id] && artAssets[id]!==dataUrl)id=base+'_'+(++n);
   if (!artAssets[id]) artAssets[id] = dataUrl;
   return id;
 }
@@ -89,8 +91,8 @@ function getCardHeaderArtUrl() {
 }
 
 const HEAD_ASSET_FIELDS = ['rawAssetId', 'editedAssetId', 'cleanAssetId'];
-const STICKER_ASSET_FIELDS = ['foilAsset21', 'artRawAssetId', 'artEditedAssetId', 'artCleanAssetId', 'crestCustomAssetId'];
-const CARD_ASSET_FIELDS = ['logoLeftAssetId', 'logoRightAssetId', 'eggCustomAssetId', 'rakkanCustomAssetId', 'groundTexAssetId', 'hcCustomArtAssetId'];
+const STICKER_ASSET_FIELDS = ['photo27', 'foilAsset21', 'artRawAssetId', 'artEditedAssetId', 'artCleanAssetId', 'crestCustomAssetId'];
+const CARD_ASSET_FIELDS = ['bagPhoto25', 'logoLeftAssetId', 'logoRightAssetId', 'eggCustomAssetId', 'rakkanCustomAssetId', 'groundTexAssetId', 'hcCustomArtAssetId'];
 
 function collectAssetIdsFromObject(targetSet, obj, fields) {
   if (!obj) return;
@@ -171,7 +173,7 @@ function normalizeCardState(rawCard) {
   if (!next.hcBackLayout) next.hcBackLayout = 'caution';
   if (!next.hcHoleType) next.hcHoleType = 'none';
   if (typeof next.hcColorway !== 'string') next.hcColorway = '1ST COLOR';
-  if (typeof next.hcMaterial !== 'string') next.hcMaterial = 'PVC / SOFT VINYL · MADE IN JAPAN';
+  if (typeof next.hcMaterial !== 'string') next.hcMaterial = 'PVC / SOFT VINYL';
   if (typeof next.hcCopyright !== 'string') next.hcCopyright = '';
   if (typeof next.hcAgeNote !== 'string') next.hcAgeNote = '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+';
   if (typeof next.hcCautionBody !== 'string') {
@@ -284,6 +286,8 @@ function buildSerializedStudioPayload() {
     stylePresets,
     activeIdx: ui.activeIdx,
     exportPrefs: {
+      exportTransparent: !!ui.exportTransparent,
+      exportArt: !!ui.exportArt,
       stickerMm: getStickerMm(),
       stickerBleed: !!ui.stickerBleed,
       gangStickerWhitePage: ui.gangStickerWhitePage !== false,
@@ -310,7 +314,7 @@ function applyLoadedStudioState(saved, opts) {
     stickers = saved.stickers.map((x) => makeSticker(x));
   }
   if (saved.card) {
-    card = normalizeCardState({ ...card, ...saved.card });
+    card = normalizeCardState({ ...card, bagPhoto25:null, bag25:null, ...saved.card, fitPocket24:saved.card.fitPocket24===true });
   }
   if (Array.isArray(saved.stylePresets)) {
     if (saved.stylePresets.length || replaceAssets) {
@@ -322,6 +326,10 @@ function applyLoadedStudioState(saved, opts) {
     ui.activeIdx = Math.max(0, Math.min(stickers.length - 1, saved.activeIdx));
   } else if (replaceAssets) {
     ui.activeIdx = 0;
+  }
+  for(const k of ['exportTransparent','exportArt']){
+    if(typeof saved.exportPrefs?.[k]==='boolean')ui[k]=saved.exportPrefs[k];
+    else if(replaceAssets)ui[k]=true;
   }
   if (saved.exportPrefs && typeof saved.exportPrefs === 'object') {
     if ([48, 52, 60].includes(Number(saved.exportPrefs.stickerMm))) {
@@ -666,7 +674,7 @@ function createDefaultCard(idObj) {
     logoLeftScale: 1.0,
     logoRightScale: 1.0,
 
-    previewSleeve: true,
+    fitPocket24: false, previewSleeve: true,
     showThroughClear: false,
     eggEmblem: 'crane-sun',
     eggCustomAssetId: null,
@@ -679,13 +687,13 @@ function createDefaultCard(idObj) {
 
     credits: [
       { label: 'TOY:', value: id.studioName },
-      { label: 'CHARACTER:', value: id.toyName },
+      { label: 'CHARACTER:', value: id.toyName, linkedTitle20:true },
       { label: 'SERIES:', value: 'PRISM SEAL 01' },
     ],
     credSize: 2.2,
     credTrack: 0.25,
 
-    showQr: true,
+    showQr: false,
     qrUrl: id.qrUrl,
     qrCaption: id.qrCaption,
     qrSize: 27,
@@ -713,7 +721,7 @@ function createDefaultCard(idObj) {
     hcBackLayout: 'caution',
     hcHoleType: 'none',
     hcColorway: '1ST COLOR',
-    hcMaterial: 'PVC / SOFT VINYL · MADE IN JAPAN',
+    hcMaterial: 'PVC / SOFT VINYL',
     hcCopyright: '',
     hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
     hcCautionBody: '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
@@ -755,12 +763,14 @@ function createDefaultCard(idObj) {
 
 // nuke the current session and start fresh (still easier than winning an ig lottery drop)
 async function resetStudioProject() {
-  const freshId = generateSofubiIdentity();
+  const freshId = INITIAL_IDENTITY;
   artAssets = {};
   headLibrary = createDefaultHeadLibrary();
   stickers = createDefaultStickers(freshId);
+  setDemo29();
   card = createDefaultCard(freshId);
   ui.activeIdx = 0;
+  ui.exportArt = ui.exportTransparent = true;
   ui.stickerMm = 48;
   ui.stickerBleed = false;
   ui.gangStickerWhitePage = true;
@@ -785,6 +795,7 @@ function resetActiveSticker() {
     badgeNum: cur.badgeNum,
     titleText: cur.titleText,
     plateText: cur.plateText,
+    photo27: cur.photo27,
     artLibraryId: cur.artLibraryId,
     artRawAssetId: cur.artRawAssetId,
     artEditedAssetId: cur.artEditedAssetId,
@@ -930,11 +941,15 @@ function makeSticker(o) {
 }
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
+function setDemo29(){
 ['WANYUDO','OUNI','TENGU','OUNI','TENGU'].forEach((name,i)=>{
   stickers[i].titleText=name;
+  stickers[i].kanjiText=['輪','妖','天','妖','天'][i];
   stickers[i].colourway=['Vermilion','Jade','Azure','Plum','Scarlet'][i];
 });
 
+}
+setDemo29();
 let card = {
   palettePreset: 'makie',
   baseBg: '#111114',
@@ -969,7 +984,7 @@ let card = {
   logoLeftScale: 1.0,
   logoRightScale: 1.0,
 
-  previewSleeve: true,
+  fitPocket24: false, previewSleeve: true,
   showThroughClear: false,
   eggEmblem: 'crane-sun',
   eggCustomAssetId: null,
@@ -988,7 +1003,7 @@ let card = {
   credSize: 2.2,
   credTrack: 0.25,
 
-  showQr: true,
+  showQr: false,
   qrUrl: INITIAL_IDENTITY.qrUrl,
   qrCaption: INITIAL_IDENTITY.qrCaption,
   qrSize: 27,
@@ -1016,7 +1031,7 @@ let card = {
   hcBackLayout: 'caution',
   hcHoleType: 'none',
   hcColorway: '1ST COLOR',
-  hcMaterial: 'PVC / SOFT VINYL · MADE IN JAPAN',
+  hcMaterial: 'PVC / SOFT VINYL',
   hcCopyright: '',
   hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
   hcCautionBody: '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
@@ -1092,6 +1107,9 @@ let historyDebounceTimer = null;
 
 function captureStudioSnapshot() {
   return {
+    exportTransparent: ui.exportTransparent,
+    exportArt: ui.exportArt,
+    stickerMm: getStickerMm(),
     activeIdx: ui.activeIdx,
     headLibrary: headLibrary.map((h) => ({ ...h })),
     stickers: stickers.map((s) => ({ ...s })),
@@ -1129,6 +1147,7 @@ function scheduleHistoryCommit() {
 
 function restoreSnapshot(snap) {
   if (!snap) return;
+  for(const k of ['exportTransparent','exportArt','stickerMm'])if(k in snap)ui[k]=snap[k];
   if (Array.isArray(snap.headLibrary) && snap.headLibrary.length) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
   }
@@ -1165,7 +1184,7 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
   if (!respectUserEdits) userEditedFields.clear();
 
   stickers.forEach((st) => {
-    if (canEdit('titleText')) st.titleText = idObj.toyName;
+    if (canEdit('titleText')) { st.titleText = idObj.toyName; delete st.reading29; delete st.jpName29; delete st.roman29; delete st.letterMode29; }
     if (canEdit('plateText')) st.plateText = idObj.studioName;
     if (idObj.titleFont && canEdit('titleFont')) st.titleFont = idObj.titleFont;
     if (idObj.kanjiFont && canEdit('kanjiFont')) st.kanjiFont = idObj.kanjiFont;
@@ -1176,13 +1195,8 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
   if (canEdit('backTitle')) card.backTitle = idObj.studioName;
   if (idObj.titleFont && canEdit('headFont')) card.headFont = idObj.titleFont;
   if (canEdit('eggCaption')) card.eggCaption = idObj.eggCaption;
-  if (!respectUserEdits) {
-    card.qrUrl = idObj.qrUrl;
-    card.qrCaption = idObj.qrCaption;
-  }
   if (canEdit('footerText')) card.footerText = idObj.footerText;
   if (idObj.hcColorway && canEdit('hcColorway')) card.hcColorway = idObj.hcColorway;
-  if (idObj.hcMaterial && canEdit('hcMaterial')) card.hcMaterial = idObj.hcMaterial;
   if (idObj.hcAgeNote && canEdit('hcAgeNote')) card.hcAgeNote = idObj.hcAgeNote;
   if (idObj.hcCautionBody && canEdit('hcCautionBody')) card.hcCautionBody = idObj.hcCautionBody;
   if (idObj.hcStampTop && canEdit('hcStampTop')) card.hcStampTop = idObj.hcStampTop;
@@ -1193,7 +1207,7 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
     const lbls = idObj.creditsLabels || { toy: 'TOY:', char: 'CHARACTER:', series: 'SERIES:' };
     card.credits = card.credits.map((row, idx) => {
       if (idx === 0) return { label: lbls.toy, value: canEdit('brandLeft') ? idObj.studioName : card.brandLeft };
-      if (idx === 1) return { label: lbls.char, value: canEdit('titleText') ? idObj.toyName : (stickers[ui.activeIdx] ? stickers[ui.activeIdx].titleText : idObj.toyName) };
+      if (idx === 1) return { label: lbls.char, linkedTitle20:row.linkedTitle20, value: canEdit('titleText') ? idObj.toyName : (stickers[ui.activeIdx] ? stickers[ui.activeIdx].titleText : idObj.toyName) };
       if (idx === 2) return { label: lbls.series, value: idObj.seriesVal || row.value };
       return row;
     });

@@ -89,17 +89,17 @@ async function makeCardSvg(side, idPrefix, opts) {
   let out = side === 'front' ? renderCardFrontSVG(idPrefix, finalOpts) : renderCardBackSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, getCardFontSpecs());
+    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(opts?.plate26),...(opts?.showSleeve?getStickerFontSpecs(opts.plate26||stickers[ui.activeIdx]):[])]);
   }
   return out;
 }
 
-async function makeStickerPng(idx, res, includeBleedOpt) {
+async function makeStickerPng(idx, res, includeBleedOpt, transparent = ui.exportTransparent) {
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : !!ui.stickerBleed;
   const mm = getStickerMm();
   const px = includeBleed ? Math.round(res * ((mm + 4) / mm)) : res;
   const svg = await makeStickerSvg(idx, `exps${idx}-`, {
-    includeBackdrop: !ui.exportTransparent,
+    includeBackdrop: !transparent,
     includeGuides: false,
     includeArt: ui.exportArt,
     includeBleed,
@@ -131,7 +131,7 @@ async function makeHeaderCardSvg(idPrefix, opts) {
   let out = renderHeaderCardSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, getCardFontSpecs());
+    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(opts?.plate26),...(opts?.showSleeve?getStickerFontSpecs(opts.plate26||stickers[ui.activeIdx]):[])]);
   }
   return out;
 }
@@ -141,7 +141,7 @@ async function makeOfudaStripSvg(idPrefix, opts) {
   let out = renderOfudaStripSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, getCardFontSpecs());
+    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(),...getStickerFontSpecs(stickers[ui.activeIdx])]);
   }
   return out;
 }
@@ -178,7 +178,7 @@ async function makeOfudaStripPng(dpi, includeBleed) {
 }
 
 // 2-pass morphological erosion shrinks the white mask cleanly. unchecked layers stay shiny foil.
-async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBleedOpt) {
+async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBleedOpt, artEnabled=ui.exportArt) {
   const layers = layersOpt || ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : false;
   const stMm = getStickerMm();
@@ -193,7 +193,7 @@ async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBle
   const svg = await makeStickerSvg(idx, `expwm${idx}-`, {
     includeBackdrop: false,
     includeGuides: false,
-    includeArt: ui.exportArt,
+    includeArt: artEnabled,
     includeBleed,
     layers:{...layers,whiteProof:true},
     widthAttr: `${px}px`,

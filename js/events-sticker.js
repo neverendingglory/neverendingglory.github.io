@@ -126,6 +126,7 @@ function initStickerEvents() {
       }
       const next = makeSticker({
         ...template,
+        photo27:null,
         badgeNum: num.slice(0, 6),
         titleText: title.slice(0, 20),
         name: `No. ${num} ${title}`.trim(),

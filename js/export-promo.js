@@ -2,21 +2,6 @@
 
 // social & promo exports: 1200px mockup, 3s webm foil shimmer clip, and series lineup
 // for posting teaser drops on ig before the copper molds even finish electroforming
-function traceRoundedRectPath(ctx, x, y, w, h, r) {
-  const rad = Math.max(0, Math.min(r || 0, Math.min(w, h) / 2));
-  ctx.beginPath();
-  if (rad <= 0) {
-    ctx.rect(x, y, w, h);
-    return;
-  }
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
-}
-
 async function loadSvgAsImage(svgStr, w, h) {
   const blob = await svgToPngBlob(svgStr, w, h);
   const u = URL.createObjectURL(blob);
@@ -98,265 +83,21 @@ function createHoloMicroTextureTile(tex, tileSize) {
   return c;
 }
 
-async function buildPromoFoilCanvas(stickerObj, size, idPrefix) {
-  const foilSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${size}px" height="${size}px">
-    <defs>
-      <linearGradient id="${idPrefix}holoSheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.22"/><stop offset="38%" stop-color="#ffeb8c" stop-opacity="0.10"/><stop offset="68%" stop-color="#78fff5" stop-opacity="0.16"/><stop offset="100%" stop-color="#fff" stop-opacity="0.20"/></linearGradient>
-      <linearGradient id="${idPrefix}rainbowGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="22%" stop-color="#ffd166"/><stop offset="45%" stop-color="#06d6a0"/><stop offset="68%" stop-color="#118ab2"/><stop offset="88%" stop-color="#9b5de5"/><stop offset="100%" stop-color="#ff4d6d"/></linearGradient>
-      <linearGradient id="${idPrefix}goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8861e"/><stop offset="28%" stop-color="#f3d479"/><stop offset="52%" stop-color="#c9972c"/><stop offset="78%" stop-color="#fae49e"/><stop offset="100%" stop-color="#9c6e14"/></linearGradient>
-      <linearGradient id="${idPrefix}silverFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b949e"/><stop offset="30%" stop-color="#eef2f6"/><stop offset="54%" stop-color="#9aa3ad"/><stop offset="78%" stop-color="#f5f7fa"/><stop offset="100%" stop-color="#78818b"/></linearGradient>
-    </defs>
-    ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle,stickerObj)}
-  </svg>`;
-
-  const baseImg = await loadSvgAsImage(foilSvg, size, size);
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(baseImg, 0, 0, size, size);
-
-  // Subtle dual rainbow refraction accents matching live stage optical stack
-  ctx.save();
-  ctx.globalCompositeOperation = stickerObj.holoStyle === 'radiant' ? 'hard-light' : 'color-dodge';
-  ctx.globalAlpha = 0.36;
-  const g1 = ctx.createRadialGradient(size * 0.28, size * 0.72, size * 0.04, size * 0.28, size * 0.72, size * 0.78);
-  g1.addColorStop(0.06, 'rgba(255,255,255,0)');
-  g1.addColorStop(0.24, 'hsla(5, 100%, 72%, 0.65)');
-  g1.addColorStop(0.42, 'hsla(150, 95%, 55%, 0.65)');
-  g1.addColorStop(0.60, 'hsla(215, 95%, 65%, 0.65)');
-  g1.addColorStop(0.80, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g1;
-  ctx.fillRect(0, 0, size, size);
-
-  const g2 = ctx.createRadialGradient(size * 0.72, size * 0.28, size * 0.04, size * 0.72, size * 0.28, size * 0.78);
-  g2.addColorStop(0.06, 'rgba(255,255,255,0)');
-  g2.addColorStop(0.22, 'hsla(320, 95%, 72%, 0.55)');
-  g2.addColorStop(0.40, 'hsla(48, 100%, 62%, 0.55)');
-  g2.addColorStop(0.58, 'hsla(190, 95%, 60%, 0.55)');
-  g2.addColorStop(0.78, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, size, size);
-  ctx.restore();
-
-  // Composite active holoTexture micro-pattern over foil
-  const tex = stickerObj.holoTexture || 'diamond';
-  if (tex !== 'none') {
-    const tile = createHoloMicroTextureTile(tex, Math.max(14, Math.round(size * 0.036)));
-    const pat = ctx.createPattern(tile, 'repeat');
-    if (pat) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'overlay';
-      ctx.globalAlpha = 0.34;
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, 0, size, size);
-      ctx.restore();
-    }
-  }
-
-  return canvas;
+async function exportPromoMockupPng(idx){
+ const layers=await lightLayers28(idx,1000);
+ const out=canvas20(1200);
+ drawProof28(out,layers,.08,{view:0,tilt:false,fill:.83333});
+ return png28(out);
 }
 
-async function loadPromoStickerLayers(stickerObj, size, idPrefix) {
-  const effBackdrop = stickerObj.backdrop;
-  const isHolo = effBackdrop === 'holo';
-  const mockSticker = { ...stickerObj, backdrop: effBackdrop };
-  const rawArt = renderStickerSVG(mockSticker, idPrefix, {
-    includeBackdrop: !isHolo,
-    includeGuides: false,
-    includeArt: true,
-    widthAttr: `${size}px`,
-    heightAttr: `${size}px`,
-  });
-  const embedded = await injectEmbeddedFontsIntoSvg(rawArt, getStickerFontSpecs(stickerObj));
-  const [foilCanvas, artImg] = await Promise.all([
-    isHolo ? buildPromoFoilCanvas(mockSticker, size, `${idPrefix}foil-`) : Promise.resolve(null),
-    loadSvgAsImage(embedded, size, size),
-  ]);
-  return { foilCanvas, artImg, isHolo, clear:isClearSurface(stickerObj), dieCut: !!stickerObj.dieCutCorners };
-}
-
-async function exportPromoMockupPng(idx) {
-  const s = stickers[idx];
-  const { foilCanvas, artImg, isHolo, dieCut, clear } = await loadPromoStickerLayers(s, 1000, `promo${idx}-`);
-
-  const out = document.createElement('canvas');
-  out.width = 1200;
-  out.height = 1200;
-  const ctx = out.getContext('2d');
-  const bgGrad = ctx.createRadialGradient(600, 520, 120, 600, 600, 820);
-  bgGrad.addColorStop(0, '#F5EFE3');
-  bgGrad.addColorStop(1, '#DCD1BE');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, 1200, 1200);
-
-  const cornerR = dieCut ? 25 : 0;
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(29, 27, 24, 0.34)';
-  ctx.shadowBlur = 36;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 18;
-  ctx.fillStyle = '#ffffff';
-  traceRoundedRectPath(ctx, 100, 100, 1000, 1000, cornerR);
-  if(!clear) ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  traceRoundedRectPath(ctx, 100, 100, 1000, 1000, cornerR);
-  ctx.clip();
-  if (foilCanvas) ctx.drawImage(foilCanvas, 100, 100, 1000, 1000);
-  ctx.drawImage(artImg, 100, 100, 1000, 1000);
-
-  // Subtle diagonal laminate gloss over the sticker
-  if (isHolo) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    const glare = ctx.createLinearGradient(100, 100, 1100, 1100);
-    glare.addColorStop(0, 'rgba(255,255,255,0)');
-    glare.addColorStop(0.42, 'rgba(255,255,255,0)');
-    glare.addColorStop(0.48, 'rgba(255,255,255,0.22)');
-    glare.addColorStop(0.54, 'rgba(255,255,255,0)');
-    glare.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glare;
-    ctx.fillRect(100, 100, 1000, 1000);
-    ctx.restore();
-  }
-  ctx.restore();
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 3;
-  traceRoundedRectPath(ctx, 101.5, 101.5, 997, 997, Math.max(0, cornerR - 1.5));
-  ctx.stroke();
-
-  return await new Promise((resolve, reject) => {
-    out.toBlob((b) => (b ? resolve(b) : reject(new Error('Promo mockup failed'))), 'image/png');
-  });
-}
-
-function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt) {
-  const { foilCanvas, artImg, isHolo, dieCut, clear } = layers;
-  const angle = p * Math.PI * 2;
-  const cardSz = Math.round(W * 0.75);
-  const half = cardSz / 2;
-  const scaleF = W / 720;
-  const cornerR = dieCut ? 13.5 * scaleF : 0;
-
-  const bgGrad = ctx.createRadialGradient(W / 2, H * 0.44, 60 * scaleF, W / 2, H / 2, 520 * scaleF);
-  bgGrad.addColorStop(0, '#F5EFE3');
-  bgGrad.addColorStop(1, '#DCD1BE');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.save();
-  ctx.translate(W / 2, H / 2);
-  if (withTilt) {
-    const sx = 1 - 0.045 * Math.abs(Math.sin(angle));
-    const skewY = 0.032 * Math.sin(angle);
-    ctx.transform(sx, skewY, 0, 1, 0, 0);
-  }
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(29, 27, 24, 0.34)';
-  ctx.shadowBlur = 28 * scaleF;
-  ctx.shadowOffsetX = withTilt ? -10 * scaleF * Math.sin(angle) : 0;
-  ctx.shadowOffsetY = 14 * scaleF;
-  ctx.fillStyle = '#ffffff';
-  traceRoundedRectPath(ctx, -half, -half, cardSz, cardSz, cornerR);
-  if(!clear) ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  traceRoundedRectPath(ctx, -half, -half, cardSz, cardSz, cornerR);
-  ctx.clip();
-
-  // Foil + micro-texture underlayer + animated rainbow refraction sweep UNDER printed ink
-  if (foilCanvas) {
-    ctx.drawImage(foilCanvas, -half, -half, cardSz, cardSz);
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    const sweep = -cardSz + p * cardSz * 2;
-    const foilSheen = ctx.createLinearGradient(sweep - 190 * scaleF, -half, sweep + 190 * scaleF, half);
-    foilSheen.addColorStop(0, 'rgba(255,255,255,0)');
-    foilSheen.addColorStop(0.28, 'rgba(255,110,165,0.34)');
-    foilSheen.addColorStop(0.46, 'rgba(255,235,140,0.44)');
-    foilSheen.addColorStop(0.62, 'rgba(110,255,235,0.42)');
-    foilSheen.addColorStop(0.78, 'rgba(155,120,255,0.32)');
-    foilSheen.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = foilSheen;
-    ctx.fillRect(-half, -half, cardSz, cardSz);
-    ctx.restore();
-  }
-
-  // Crisp printed ink artwork layer on top
-  ctx.drawImage(artImg, -half, -half, cardSz, cardSz);
-
-  // Subtle glossy laminate glare gliding OVER the ink
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  const glarePos = -cardSz + p * cardSz * 2;
-  const glare = ctx.createLinearGradient(glarePos - 140 * scaleF, -half, glarePos + 140 * scaleF, half);
-  glare.addColorStop(0, 'rgba(255,255,255,0)');
-  glare.addColorStop(0.45, 'rgba(255,255,255,0)');
-  glare.addColorStop(0.5, isHolo ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.45)');
-  glare.addColorStop(0.56, 'rgba(255,255,255,0)');
-  glare.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = glare;
-  ctx.fillRect(-half, -half, cardSz, cardSz);
-  ctx.restore();
-
-  ctx.restore();
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = Math.max(1, 2 * scaleF);
-  traceRoundedRectPath(ctx, -half + 1, -half + 1, cardSz - 2, cardSz - 2, Math.max(0, cornerR - 1));
-  ctx.stroke();
-  ctx.restore();
+function drawPromoShimmerFrame(ctx,W,H,p,layers,withTilt){
+ drawProof28(ctx.canvas,layers,p,{view:0,tilt:withTilt,fill:.75});
 }
 
 // records a 3s shimmer loop. tip: wiggle the foil in real life too, it's mandatory for sofubi.
 async function exportPromoVideoWebm(idx, withTilt) {
-  if (typeof MediaRecorder === 'undefined') {
-    toast('WebM video recording is not supported in this browser');
-    return null;
-  }
-  const s = stickers[idx];
-  const layers = await loadPromoStickerLayers(s, 600, `vid${idx}-`);
-  const W = 720, H = 720;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-  const stream = canvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
-  const chunks = [];
-  recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-  const done = new Promise((resolve) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
-  });
-
-  recorder.start();
-  const totalMs = 3000;
-  const t0 = performance.now();
-
-  await new Promise((resolve) => {
-    const drawFrame = (now) => {
-      const elapsed = now - t0;
-      const p = Math.min(1, elapsed / totalMs);
-      drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt);
-      if (elapsed < totalMs) {
-        requestAnimationFrame(drawFrame);
-      } else {
-        recorder.stop();
-        resolve();
-      }
-    };
-    requestAnimationFrame(drawFrame);
-  });
-
-  return await done;
+  if(!webmType28()){toast('WebM is unavailable. Choose GIF instead.');return null}
+  return record28(canvas20(720),await lightLayers28(idx,600),0,{view:0,tilt:withTilt,fill:.75});
 }
 
 // Pure-JS GIF89a encoder (median-cut 256-color global palette + 15-bit LUT + LZW + NETSCAPE2.0 loop)
@@ -584,7 +325,7 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
 
 async function exportPromoGif(idx, withTilt) {
   const s = stickers[idx];
-  const layers = await loadPromoStickerLayers(s, 420, `gif${idx}-`);
+  const layers = await lightLayers28(idx,420);
   const W = 400, H = 400;
   const frameCount = 24;
   const delayCs = 8; // 80ms/frame (~1.92s seamless loop)
@@ -645,29 +386,17 @@ async function exportSeriesLineupPng(aspect, includeCard) {
     ctx.drawImage(img, x, y, w, h);
   };
 
-  const drawShadowedSticker = (layer, x, y, sz) => {
-    const r = layer.dieCut ? sz * 0.025 : 0;
+  const drawShadowedSticker = (layer,x,y,sz)=>{
     ctx.save();
-    ctx.shadowColor = 'rgba(29, 27, 24, 0.30)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 12;
-    ctx.fillStyle = '#ffffff';
-    traceRoundedRectPath(ctx, x, y, sz, sz, r);
-    if(!layer.clear) ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    traceRoundedRectPath(ctx, x, y, sz, sz, r);
-    ctx.clip();
-    if (layer.foilCanvas) ctx.drawImage(layer.foilCanvas, x, y, sz, sz);
-    ctx.drawImage(layer.artImg, x, y, sz, sz);
+    ctx.shadowColor='rgba(29,27,24,.30)';
+    ctx.shadowBlur=24;ctx.shadowOffsetY=12;
+    ctx.drawImage(layer,x,y,sz,sz);
     ctx.restore();
   };
 
   const stickerLayers = [];
   for (let i = 0; i < stickers.length; i++) {
-    stickerLayers.push(await loadPromoStickerLayers(stickers[i], 600, `ln${i}-`));
+    stickerLayers.push(await stickerCanvas20(stickers[i],600,true));
   }
 
   let frontImg = null, backImg = null;

@@ -295,7 +295,7 @@ function buildHoloUnderHtml(stickerObj, idPrefix) {
     </defs>
     ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle,stickerObj)}
   </svg>`;
-  return `<div class="holo-fx-under" aria-hidden="true">
+  return `<div class="holo-fx-under stock-${escXml(stickerObj.holoStyle || "prism")}" aria-hidden="true">
     ${foilSvg}
     <div class="holo-refraction holo-refraction-1"></div>
     <div class="holo-refraction holo-refraction-2"></div>
@@ -467,7 +467,7 @@ function renderStageNow() {
   const cardCornerRadiusPx = ui.cardRoundedCorners ? Math.round(Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5))) * 4.2) : 0;
   const cardCornerStyle = cardCornerRadiusPx > 0 ? `border-radius:${cardCornerRadiusPx}px;` : '';
   const cardCornerCls = '';
-  const pocketNoteHtml = getStickerMm() > 48
+  const pocketNoteHtml = getStickerMm() > pocket24().width
     ? `<span class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-[2px] bg-sumi/85 text-[#facc15] font-mono text-[8.5px] whitespace-nowrap">${typeof tStageInfoText === 'function' ? tStageInfoText('pocketNote', { mm: getStickerMm() }) : `50×50mm Pocket · Seal is ${getStickerMm()}mm`}</span>`
     : '';
   const wrapProofSplit = (innerHtml) => {
@@ -631,7 +631,7 @@ function renderStageNow() {
         ? `<img src="${artHref}" alt="Bagged Toy" class="w-[62%] h-[68%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.22)] ${bagFinish === 'frosted' ? 'opacity-75' : 'opacity-90'} select-none pointer-events-none"/>`
         : `<span class="font-serif text-xs uppercase tracking-[0.18em] text-sumi/35 select-none">${escXml(typeof tUi === 'function' ? tUi('Sofubi Poly Bag') : 'Sofubi Poly Bag')}</span>`;
       const stCount = Number(card.hcStapleCount) || 2;
-      const stPositions = stCount === 1 ? ['45.5%'] : stCount === 3 ? ['13.5%', '45.5%', '77.5%'] : ['17.5%', '73.5%'];
+      const stPositions = staplePositions25(stCount).map(f=>(100*f-4.5)+'%');
       const staplesFrontHtml = stPositions.map((lp) => `<span class="hc-staple-front" style="left:${lp}"></span>`).join('');
       const staplesBackHtml = stPositions.map((lp) => `<span class="hc-staple-back" style="left:${lp}"></span>`).join('');
       const bagH = Math.round(230 * scale);
@@ -720,7 +720,7 @@ function renderStageNow() {
   const bSvg = renderCardBackSVG('spb-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks });
   mount.innerHTML = `
     <div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(_ts('recto', {}, 'Recto · Front (50×50mm Pocket)'))}</span>
+      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(_ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50',pocket24().width+'×'+pocket24().width))}</span>
       <div class="specimen-mount holo-3d-scene"><div ${sleeveHoloAttr} style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
     </div>
     <div class="flex flex-col items-center gap-1.5 shrink-0">
