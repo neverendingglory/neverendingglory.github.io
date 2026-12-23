@@ -55,7 +55,11 @@ function initMediaEvents() {
       readFileAsDataUrl(file, async (d) => {
         const s = stickers[idx];
         const isJpg = /\.(jpe?g)$/i.test(file.name) || /^image\/jpe?g$/i.test(file.type);
-        const libIdx = typeof slotIdx === 'number' ? slotIdx : idx < headLibrary.length ? idx : -1;
+        const libIdx = slotIdx>=headLibrary.length ? -1 : typeof slotIdx === 'number' ? slotIdx : idx < headLibrary.length ? idx : -1;
+        if(isPressSvg(d) || /\.svg$/i.test(file.name)) {
+          try { d=pressVector(d).data; }
+          catch(err){ toast(err.message); return resolve(false); }
+        }
         const rawId = registerArtAsset(d);
         const autoMode = isJpg ? 'auto' : 'none';
         s.artLibraryId = libIdx >= 0 ? headLibrary[libIdx].id : null;
@@ -65,6 +69,10 @@ function initMediaEvents() {
         s.artDefringe = true;
         s.artRemoveIslands = true;
         s.artAutoTrim = true;
+        if(isPressSvg(d)) pressResetVector(s);
+        s.builder20 = null;
+        s.pressMask = [];
+        s.pressDepth = 'behind';
         await processHeadArt(s);
         if (libIdx >= 0) {
           headLibrary[libIdx].rawAssetId = rawId;
@@ -80,7 +88,7 @@ function initMediaEvents() {
 
   const handleArtFile = async (file) => {
     if (!file) return;
-    await loadHeadIntoCard(file, ui.activeIdx);
+    if(await loadHeadIntoCard(file, ui.activeIdx)===false) return;
     openMonstersTab();
     commitHistoryNow();
     syncAllControls();
@@ -89,7 +97,7 @@ function initMediaEvents() {
     toast(
       stickers[ui.activeIdx].artBgMode && stickers[ui.activeIdx].artBgMode !== 'none'
         ? 'Head loaded + background & stray bits auto-cleaned!'
-        : 'Head art loaded & auto-trimmed!'
+        : isPressSvg(getStickerArtUrl(stickers[ui.activeIdx])) ? 'Vector head loaded' : 'Head art loaded & auto-trimmed!'
     );
   };
 
@@ -107,13 +115,13 @@ function initMediaEvents() {
       else if (n.includes('purple')) target = 3;
       else if (n.includes('red')) target = 4;
       if (target === -1 || target >= stickers.length || used.has(target)) {
+        target=-1;
         for (let k = 0; k < stickers.length; k++) {
           if (!used.has(k)) { target = k; break; }
         }
       }
       if (target >= 0 && target < stickers.length) {
-        used.add(target);
-        await loadHeadIntoCard(f, target, target);
+        if(await loadHeadIntoCard(f, target, target)!==false) used.add(target);
       }
     }
     openMonstersTab();
@@ -135,7 +143,7 @@ function initMediaEvents() {
     if (!file || pendingSlotUploadIdx === null) return;
     const slotIdx = pendingSlotUploadIdx;
     pendingSlotUploadIdx = null;
-    await loadHeadIntoCard(file, ui.activeIdx, slotIdx);
+    if(await loadHeadIntoCard(file, ui.activeIdx, slotIdx)===false) return;
     commitHistoryNow();
     syncAllControls();
     renderStage();

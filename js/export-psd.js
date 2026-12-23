@@ -325,17 +325,27 @@ async function makeStickerPsdBlob(idx, res) {
     layerSpecs.push({ name: 'Backdrop', canvas: await svgStringToCanvas(bgSvg, px, px), hidden: false });
   }
 
+  async function extras21(zone){
+    if(!ui.exportArt)return;
+    for(const [i,o] of objects21(s).entries()){
+      if(o.zone!==zone||o.hidden)continue;
+      const src=await makeStickerSvg(idx,'obj'+i+'-',{...baseOpts,includeBackdrop:false,includeArt:true,layers:{onlyObject:i,art:false,title:false,crestBadge:false,border:false}});
+      layerSpecs.push({name:'Layer_'+(i+1)+'_'+(o.name||o.text||o.motif),canvas:await svgStringToCanvas(src,px,px),hidden:false});
+    }
+  }
+  await extras21('base');
   // 2. Creature Art layer
   if (ui.exportArt && hasStickerArt(s)) {
     const artSvg = await makeStickerSvg(idx, `psdart${idx}-`, {
       ...baseOpts,
       includeBackdrop: false,
       includeArt: true,
-      layers: { art: true, border: false, crestBadge: false, title: false },
+      layers: { art: true, border: false, crestBadge: false, title: false, pressPart:"back" },
     });
     layerSpecs.push({ name: 'Creature_Art', canvas: await svgStringToCanvas(artSvg, px, px), hidden: false });
   }
 
+  await extras21('middle');
   // 3. Border & Frame layer
   const borderSvg = await makeStickerSvg(idx, `psdbord${idx}-`, {
     ...baseOpts,
@@ -345,6 +355,12 @@ async function makeStickerPsdBlob(idx, res) {
   });
   layerSpecs.push({ name: 'Border_and_Frame', canvas: await svgStringToCanvas(borderSvg, px, px), hidden: false });
 
+  async function appendForeground(part) {
+    if(!ui.exportArt || !hasStickerArt(s) || (s.pressDepth!=='paint' && s.pressDepth!==part) || (s.pressDepth==='paint' && part!=='front')) return;
+    const svg=await makeStickerSvg(idx,'psdpop'+idx+'-', {...baseOpts,includeBackdrop:false,includeArt:true,layers:{art:true,border:false,crestBadge:false,title:false,pressPart:part}});
+    layerSpecs.push({name:'Foreground_'+part,canvas:await svgStringToCanvas(svg,px,px),hidden:false});
+  }
+  await appendForeground('frame');
   // 4. Title, Crest & Badges layer
   const titleSvg = await makeStickerSvg(idx, `psdtit${idx}-`, {
     ...baseOpts,
@@ -354,6 +370,8 @@ async function makeStickerPsdBlob(idx, res) {
   });
   layerSpecs.push({ name: 'Title_Crest_Badges', canvas: await svgStringToCanvas(titleSvg, px, px), hidden: false });
 
+  await appendForeground("front");
+  await extras21("top");
   // 5. Registered Spot White Underbase layer (hidden by default so composite preview stays clean)
   const wmCanvas = await makeWhiteUnderbaseCanvas(idx, res, ui.chokeMm, null, includeBleed);
   layerSpecs.push({ name: `SpotWhite_${ui.chokeMm.toFixed(2)}mm_Choke`, canvas: wmCanvas, hidden: true });

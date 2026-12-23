@@ -37,6 +37,7 @@ function buildCutlerPatternDef(id, style, strokeCol, fillCol, tile, sw) {
   const h = t / 2;
   const q = t / 4;
 
+  if(Object.hasOwn(motifs20,style))return `<pattern id="${id}" width="${t}" height="${t}" viewBox="0 0 100 100" patternUnits="userSpaceOnUse">${motif20(style,strokeCol)}</pattern>`;
   if (style === 'raimon') {
     return `<pattern id="${id}" width="${t}" height="${t}" patternUnits="userSpaceOnUse">
       <g fill="none" stroke="${strokeCol}" stroke-width="${w}" stroke-linecap="square">

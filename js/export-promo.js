@@ -106,7 +106,7 @@ async function buildPromoFoilCanvas(stickerObj, size, idPrefix) {
       <linearGradient id="${idPrefix}goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8861e"/><stop offset="28%" stop-color="#f3d479"/><stop offset="52%" stop-color="#c9972c"/><stop offset="78%" stop-color="#fae49e"/><stop offset="100%" stop-color="#9c6e14"/></linearGradient>
       <linearGradient id="${idPrefix}silverFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b949e"/><stop offset="30%" stop-color="#eef2f6"/><stop offset="54%" stop-color="#9aa3ad"/><stop offset="78%" stop-color="#f5f7fa"/><stop offset="100%" stop-color="#78818b"/></linearGradient>
     </defs>
-    ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle)}
+    ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle,stickerObj)}
   </svg>`;
 
   const baseImg = await loadSvgAsImage(foilSvg, size, size);
@@ -158,7 +158,7 @@ async function buildPromoFoilCanvas(stickerObj, size, idPrefix) {
 }
 
 async function loadPromoStickerLayers(stickerObj, size, idPrefix) {
-  const effBackdrop = stickerObj.backdrop === 'transparent' ? 'holo' : stickerObj.backdrop;
+  const effBackdrop = stickerObj.backdrop;
   const isHolo = effBackdrop === 'holo';
   const mockSticker = { ...stickerObj, backdrop: effBackdrop };
   const rawArt = renderStickerSVG(mockSticker, idPrefix, {
@@ -173,12 +173,12 @@ async function loadPromoStickerLayers(stickerObj, size, idPrefix) {
     isHolo ? buildPromoFoilCanvas(mockSticker, size, `${idPrefix}foil-`) : Promise.resolve(null),
     loadSvgAsImage(embedded, size, size),
   ]);
-  return { foilCanvas, artImg, isHolo, dieCut: !!stickerObj.dieCutCorners };
+  return { foilCanvas, artImg, isHolo, clear:isClearSurface(stickerObj), dieCut: !!stickerObj.dieCutCorners };
 }
 
 async function exportPromoMockupPng(idx) {
   const s = stickers[idx];
-  const { foilCanvas, artImg, isHolo, dieCut } = await loadPromoStickerLayers(s, 1000, `promo${idx}-`);
+  const { foilCanvas, artImg, isHolo, dieCut, clear } = await loadPromoStickerLayers(s, 1000, `promo${idx}-`);
 
   const out = document.createElement('canvas');
   out.width = 1200;
@@ -199,7 +199,7 @@ async function exportPromoMockupPng(idx) {
   ctx.shadowOffsetY = 18;
   ctx.fillStyle = '#ffffff';
   traceRoundedRectPath(ctx, 100, 100, 1000, 1000, cornerR);
-  ctx.fill();
+  if(!clear) ctx.fill();
   ctx.restore();
 
   ctx.save();
@@ -235,7 +235,7 @@ async function exportPromoMockupPng(idx) {
 }
 
 function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt) {
-  const { foilCanvas, artImg, isHolo, dieCut } = layers;
+  const { foilCanvas, artImg, isHolo, dieCut, clear } = layers;
   const angle = p * Math.PI * 2;
   const cardSz = Math.round(W * 0.75);
   const half = cardSz / 2;
@@ -263,7 +263,7 @@ function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt) {
   ctx.shadowOffsetY = 14 * scaleF;
   ctx.fillStyle = '#ffffff';
   traceRoundedRectPath(ctx, -half, -half, cardSz, cardSz, cornerR);
-  ctx.fill();
+  if(!clear) ctx.fill();
   ctx.restore();
 
   ctx.save();
@@ -654,7 +654,7 @@ async function exportSeriesLineupPng(aspect, includeCard) {
     ctx.shadowOffsetY = 12;
     ctx.fillStyle = '#ffffff';
     traceRoundedRectPath(ctx, x, y, sz, sz, r);
-    ctx.fill();
+    if(!layer.clear) ctx.fill();
     ctx.restore();
 
     ctx.save();

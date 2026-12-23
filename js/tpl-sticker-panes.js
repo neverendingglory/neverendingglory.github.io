@@ -251,16 +251,16 @@ const TPL_STICKER_PANES = `
               <div class="grid grid-cols-2 gap-1.5">
                 <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
                   <span class="text-[11px] font-semibold text-sumi block">Add Head (This Card)</span>
-                  <span class="font-mono text-[9px] text-sumi-muted block">PNG / JPG / WebP</span>
-                  <input id="inpArtFile" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+                  <span class="font-mono text-[9px] text-sumi-muted block">PNG / JPG / WebP / SVG</span>
+                  <input id="inpArtFile" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
                 <label class="block border border-dashed border-oxblood hover:bg-oxblood-wash rounded-[2px] p-2 text-center cursor-pointer bg-oxblood-wash/40 transition">
                   <span class="text-[11px] font-semibold text-oxblood block">Bulk Add All 5 Heads</span>
                   <span class="font-mono text-[9px] text-sumi-muted block">Auto-matches colors</span>
-                  <input id="inpBulkArt" type="file" multiple accept="image/png,image/webp,image/jpeg" class="hidden" />
+                  <input id="inpBulkArt" type="file" multiple accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
               </div>
-              <input id="inpSlotArt" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+              <input id="inpSlotArt" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
 
               <!-- Monster Head Library Picker (Click any head to put it on the active card) -->
               <div class="bg-washi-well border border-brass-rule rounded-[2px] p-2 space-y-2">
@@ -324,6 +324,7 @@ const TPL_STICKER_PANES = `
                   </div>
                   <select id="sArtVinylFilter" class="folio-field-sm" title="One-click sofubi vinyl material preview">
                     <option value="none">Standard (Original Paint)</option>
+                    <option value="etching">Engraving</option><option value="manga">Manga ink</option><option value="riso">Risograph</option><option value="catalogue">Aged catalogue</option><option value="woodprint">Woodblock</option><option value="stamp">Red ink stamp</option><option value="stencil">Black stencil</option><option value="screen">Three ink screen print</option><option value="negative">Negative</option>
                     <option value="gid">GID (Glow-in-the-Dark)</option>
                     <option value="clear">Clear Vinyl (Translucent)</option>
                     <option value="blank">Unpainted Blank (Test Pull)</option>
@@ -497,7 +498,7 @@ const TPL_STICKER_PANES = `
               <div class="pt-1 border-t border-brass-hair space-y-1">
                 <label class="folio-check" title="Append Page 2 with the registered Spot White underbase mask + 4-corner registration marks">
                   <input id="chkGangStickerWhite" type="checkbox" checked class="folio-chk" />
-                  Gang-Run Page 2: Spot White Mask
+                  Spot white after each colour sheet
                 </label>
                 <div class="flex gap-1">
                   <select id="selGangPaperSticker" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 font-mono text-[10px] text-sumi">
@@ -505,7 +506,7 @@ const TPL_STICKER_PANES = `
                     <option value="a3">A3</option>
                     <option value="letter">Letter</option>
                   </select>
-                  <button id="btnExpGangStickersPdf" type="button" class="ink-btn flex-1 py-1.5 text-[11px] font-semibold text-sumi" title="Tile stickers onto a press sheet PDF with trim &amp; registration marks">Gang-Run Sheet (PDF)</button>
+                  <button type="button" id="runSetup" class="ink-btn px-2 text-xs">Quantities</button><button id="btnExpGangStickersPdf" type="button" class="ink-btn flex-1 py-1.5 text-[11px] font-semibold text-sumi" title="Tile stickers onto a press sheet PDF with trim &amp; registration marks">Gang-Run Sheet (PDF)</button>
                 </div>
               </div>
             </div>

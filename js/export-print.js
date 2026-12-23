@@ -184,7 +184,7 @@ async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBle
   const stMm = getStickerMm();
   const totalMm = includeBleed ? stMm + 4 : stMm;
   const px = includeBleed ? Math.round(res * (totalMm / stMm)) : res;
-  if (!layers.art && !layers.title && !layers.crestBadge && !layers.border) {
+  if (!layers.art && !layers.title && !layers.crestBadge && !layers.border && !objects21(stickers[idx]).some(o=>!o.hidden&&o.white!==false)) {
     const blank = document.createElement('canvas');
     blank.width = px;
     blank.height = px;
@@ -193,9 +193,9 @@ async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBle
   const svg = await makeStickerSvg(idx, `expwm${idx}-`, {
     includeBackdrop: false,
     includeGuides: false,
-    includeArt: ui.exportArt && layers.art !== false,
+    includeArt: ui.exportArt,
     includeBleed,
-    layers,
+    layers:{...layers,whiteProof:true},
     widthAttr: `${px}px`,
     heightAttr: `${px}px`,
   });
@@ -596,23 +596,30 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
 
   const pdfDoc = await PDFLib.PDFDocument.create();
   pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${cols * rows} × ${mm}mm Stickers${includeWhitePage ? ' + Spot White' : ''})`);
-  const tileRes = Math.min(1024, res || 1024);
+  const tileRes = res || 1024;
+  const jobs = pressJobs(cols * rows);
+  if (!jobs.length) { toast('Choose a positive quantity for at least one plate'); return null; }
+  const needed = new Set(jobs);
+  const capacity = cols * rows;
+  pdfDoc.setTitle(paper.label + ' / ' + jobs.length + ' seals / ' + mm + ' mm');
+  
 
   const colorImgs = [];
   for (let i = 0; i < stickers.length; i++) {
+    if (!needed.has(i)) continue;
     const pngBlob = await makeStickerPng(i, tileRes, includeBleed);
-    colorImgs.push(await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer())));
+    colorImgs[i] = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
   }
 
-  const drawSheet = (imgList) => {
+  const drawSheet = (imgList, batch) => {
     const page = pdfDoc.addPage([pageW, pageH]);
     const m = mmToPt(2.4);
-    for (let i = 0; i < cols * rows; i++) {
+    for (let i = 0; i < batch.length; i++) {
       const c = i % cols;
       const r = rows - 1 - Math.floor(i / cols);
       const x = startX + c * (drawSz + gap);
       const y = startY + r * (drawSz + gap);
-      page.drawImage(imgList[i % imgList.length], { x, y, width: drawSz, height: drawSz });
+      page.drawImage(imgList[batch[i]], { x, y, width: drawSz, height: drawSz });
       // Corner trim marks always align to the exact physical trim box (inset by bleedPt)
       const tx = x + bleedPt;
       const ty = y + bleedPt;
@@ -632,15 +639,18 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
     });
   };
 
-  drawSheet(colorImgs);
-
+  const whiteImgs = [];
   if (includeWhitePage) {
-    const whiteImgs = [];
     for (let i = 0; i < stickers.length; i++) {
+      if (!needed.has(i)) continue;
       const wmBlob = await makeWhiteUnderbasePng(i, tileRes, ui.chokeMm, includeBleed);
-      whiteImgs.push(await pdfDoc.embedPng(new Uint8Array(await wmBlob.arrayBuffer())));
+      whiteImgs[i] = await pdfDoc.embedPng(new Uint8Array(await wmBlob.arrayBuffer()));
     }
-    drawSheet(whiteImgs);
+  }
+  for (let pos = 0; pos < jobs.length; pos += capacity) {
+    const batch = jobs.slice(pos, pos + capacity);
+    drawSheet(colorImgs, batch);
+    if (includeWhitePage) drawSheet(whiteImgs, batch);
   }
 
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });

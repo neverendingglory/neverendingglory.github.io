@@ -358,11 +358,12 @@ function renderCardFrontSVG(idPrefix, opts) {
 
   let sleeveSvg = '';
   if (showSleeve) {
-    const sleeveSticker = card.sleeveHolo ? { ...s, backdrop: 'holo' } : { ...s, backdrop: 'transparent' };
-    const innerSticker = renderStickerSVG(sleeveSticker, `${idPrefix}st-`, { includeBackdrop: card.sleeveHolo, includeGuides: false, includeArt: true, widthAttr: '48', heightAttr: '48' });
+    // Checkerboard is an editor aid only. Exported clear windows reveal the card.
+    const check = opts?.deskPreview && !card.showThroughClear && isClearSurface(s);
+    const innerSticker = renderStickerSVG(s, `${idPrefix}st-`, { includeBackdrop: true, showChecker:check, includeGuides: false, includeArt: true, widthAttr: '48', heightAttr: '48' });
     sleeveSvg = `<g id="${idPrefix}sleeve-preview">
       <g transform="translate(10.5,35.5)">${innerSticker}</g>
-      <rect x="9.8" y="34.8" width="49.4" height="49.4" rx="0.5" fill="url(#${idPrefix}sheen)" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
+      <rect x="9.8" y="34.8" width="49.4" height="49.4" rx="0.5" fill="${check ? 'none' : 'url(#'+idPrefix+'sheen)'}" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
     </g>`;
   }
 
@@ -526,6 +527,7 @@ function renderCardBackSVG(idPrefix, opts) {
   // Two-column tracked credits (auto-fits per row so label & value never collide across center)
   let credSvg = `<g id="${idPrefix}credits-block" font-family="Montserrat, sans-serif" font-weight="700">`;
   card.credits.forEach((row, i) => {
+    if(row.linkedTitle20)row={...row,value:stickers[ui.activeIdx].titleText};
     const y = +(credStartY + i * lineH).toFixed(2);
     const estL = measureSvgTextWidth(row.label, 'Montserrat', 700, card.credSize, card.credTrack);
     const estR = measureSvgTextWidth(row.value, 'Montserrat', 700, card.credSize, card.credTrack);
@@ -581,9 +583,9 @@ function renderCardBackSVG(idPrefix, opts) {
     const edTotal = escXml((card.editionTotal || '50').trim() || '50');
     editionBoxSvg = `<g id="${idPrefix}edition-box">
       <rect x="21.5" y="${boxY}" width="26" height="5.2" rx="0.5" fill="none" stroke="${cols.gold}" stroke-width="0.35"/>
-      <text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
+      ${card.serial20?`<text x="34.5" y="${boxY+3.4}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.85" text-anchor="middle" fill="${cols.textCol}" textLength="19" lengthAdjust="spacingAndGlyphs">${escXml(card.serial20)}</text>`:`<text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
       <line x1="29.5" y1="${(boxY + 3.9).toFixed(2)}" x2="38.2" y2="${(boxY + 3.9).toFixed(2)}" stroke="${cols.textCol}" stroke-width="0.25" opacity="0.75"/>
-      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>
+      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>`}
     </g>`;
   }
 

@@ -354,7 +354,7 @@ function initExportEvents() {
     const zip = new JSZip();
     for (let i = 0; i < stickers.length; i++) {
       const s = stickers[i];
-      const base = `${s.titleText}_${s.badgeNum}`;
+      const base = pressName(s,i);
       const mm = getStickerMm();
       const bleed = !!ui.stickerBleed;
       const outMm = bleed ? mm + 4 : mm;
@@ -373,7 +373,7 @@ function initExportEvents() {
           forVectorExport: true,
         })
       );
-      zip.file(`white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`, await makeWhiteUnderbasePng(i, res, ui.chokeMm));
+      zip.file(`white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`, await makeWhiteUnderbasePng(i, res, ui.chokeMm, bleed));
     }
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Stickers_${res}px.zip`);
@@ -525,12 +525,12 @@ function initExportEvents() {
     const mm = getStickerMm();
     const withWhite = ui.gangStickerWhitePage !== false;
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
-    toast(`Building ${withWhite ? '2-Page ' : ''}A4 Gang-Run PDF (12 × ${mm}mm Stickers)…`);
+    toast(`Building ${getGangPaperSpec().label} Gang-Run PDF (${mm}mm Stickers)…`);
     const blob = await makeGangRunStickersPdfBlob(res, withWhite);
     if (blob) {
       const suffix = withWhite ? '_Color+SpotWhite' : '';
-      downloadBlob(blob, `${slug}_GangRun_A4_12x${mm}mm${suffix}.pdf`);
-      toast(`Downloaded ${withWhite ? '2-Page ' : ''}A4 Gang-Run (${mm}mm) PDF`);
+      downloadBlob(blob, `${slug}_GangRun_${getGangPaperSpec().label}_${mm}mm${suffix}.pdf`);
+      toast(`Downloaded ${getGangPaperSpec().label} Gang-Run (${mm}mm) PDF`);
     }
   });
 

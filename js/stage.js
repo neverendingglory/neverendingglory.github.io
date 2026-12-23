@@ -74,6 +74,9 @@ function bindInteractiveStageFeatures(mount) {
 
   // 2. Direct Drag to Position & Shift+Wheel to Scale Monster Head
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
+    bindMove21(box,s,()=>{commitHistoryNow();renderStage()});
+    inlineTitle21(box,s);
+    box.addEventListener("pointerdown",e=>{if(e.target.closest("g[id$=\"-main-title\"],g[id$=\"-number-badge\"],input"))e.stopImmediatePropagation()});
     if (!hasStickerArt(s)) return;
     box.classList.add('cursor-grab');
     let dragging = false;
@@ -153,8 +156,7 @@ function bindInteractiveStageFeatures(mount) {
       setSnapGuides(snappedX, snappedY, nx, ny, true);
       s.artX = nx;
       s.artY = ny;
-      const artG = box.querySelector('g[id$="creature-art"]');
-      if (artG) {
+      for (const artG of box.querySelectorAll('g[id$="creature-art"],g[id$="creature-art-back"],g[id$="creature-art-front"]')) {
         artG.setAttribute('transform', `translate(${(500 + nx).toFixed(1)},${(500 + ny).toFixed(1)}) rotate(${s.artRot || 0}) scale(${s.artFlipX ? -1 : 1},1)`);
       }
       const elX = document.getElementById('sArtX');
@@ -291,7 +293,7 @@ function buildHoloUnderHtml(stickerObj, idPrefix) {
       <linearGradient id="${idPrefix}goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8861e"/><stop offset="28%" stop-color="#f3d479"/><stop offset="52%" stop-color="#c9972c"/><stop offset="78%" stop-color="#fae49e"/><stop offset="100%" stop-color="#9c6e14"/></linearGradient>
       <linearGradient id="${idPrefix}silverFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b949e"/><stop offset="30%" stop-color="#eef2f6"/><stop offset="54%" stop-color="#9aa3ad"/><stop offset="78%" stop-color="#f5f7fa"/><stop offset="100%" stop-color="#78818b"/></linearGradient>
     </defs>
-    ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle)}
+    ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle,stickerObj)}
   </svg>`;
   return `<div class="holo-fx-under" aria-hidden="true">
     ${foilSvg}
@@ -390,7 +392,7 @@ function syncCardBackOverlapWarningUI() {
 }
 
 function getStickerBackdropClass(backdrop) {
-  if (backdrop === 'transparent') return 'stage-checker';
+  if (!backdrop || backdrop === 'transparent' || backdrop === 'checker') return 'stage-checker';
   if (backdrop === 'mat') return 'cutting-mat';
   if (backdrop === 'white') return 'bg-white';
   return 'bg-black';
@@ -408,10 +410,18 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const bgCls = getStickerBackdropClass(stickerObj.backdrop);
   const svg = renderStickerSVG(stickerObj, idPrefix, { includeBackdrop: !isHolo, includeGuides, includeArt: true, includeBleed: !!ui.stickerBleed });
   const underHtml = isHolo ? buildHoloUnderHtml(stickerObj, `${idPrefix}foil-`) : '';
-  const overHtml = isHolo ? buildHoloOverHtml() : '';
+  let overHtml = isHolo ? buildHoloOverHtml() : '';
+  if(isHolo&&ui.whiteMaskLayers){
+    const shiny=Object.fromEntries(Object.entries(ui.whiteMaskLayers).map(([k,on])=>[k,!on]));
+    if(Object.values(shiny).some(Boolean)||objects21(stickerObj).some(o=>!o.white)){
+      const alpha=renderStickerSVG(stickerObj,'shine20-',{includeBackdrop:false,includeArt:true,includeBleed:!!ui.stickerBleed,layers:{...shiny,foilPreview:true},widthAttr:900,heightAttr:900});
+      const mask=svgURL20(alpha).replaceAll("'",'%27');
+      overHtml+='<div class="reflect20" style="mask-image:url(&quot;'+mask+'&quot;)"></div>';
+    }
+  }
   const dcShape = stickerObj.dieCutShape || 'square';
   const cssClip = !ui.stickerBleed
-    ? dcShape === 'circle'
+    ? newCut20(dcShape)?cutCSS20(dcShape):dcShape === 'circle'
       ? 'clip-path:circle(50% at 50% 50%);'
       : dcShape === 'octagon'
       ? 'clip-path:polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);'
@@ -445,10 +455,11 @@ function renderStageNow() {
   const scale = ui.zoom / 100;
   const maxW = scale <= 1 ? 'max-width:calc(100vw - 2.5rem);' : '';
   const px = (base) => `width:${Math.round(base * scale)}px;${maxW}`;
-  const isCard3d = card.previewSleeve && ui.holo3dTilt;
+  const sleeveFoil = card.previewSleeve && s.backdrop === 'holo';
+  const isCard3d = sleeveFoil && ui.holo3dTilt;
   const cardFrontCls = isCard3d ? `holo-3d-card holo-tilt-on${ui.autoShimmer ? ' is-shimmering' : ''}` : '';
-  const cardOverHtml = card.previewSleeve ? buildHoloOverHtml() : '';
-  const sleeveHoloAttr = card.previewSleeve && card.sleeveHolo ? 'data-holo-interactive="1"' : '';
+  const cardOverHtml = sleeveFoil ? buildHoloOverHtml() : '';
+  const sleeveHoloAttr = sleeveFoil ? 'data-holo-interactive="1"' : '';
   const splitOn = !!(ui.proofSplit && (ui.cmykProof || ui.matteProof));
   const cmykCls = !splitOn && ui.cmykProof ? 'cmyk-soft-proof' : '';
   const matteCls = !splitOn ? [ui.matteProof ? 'matte-proof-sim' : '', cmykCls].filter(Boolean).join(' ') : '';
@@ -493,7 +504,7 @@ function renderStageNow() {
     const bgLabel = _locBg(s.backdrop || 'transparent');
     info.textContent = _ts('kit', { mm: stMm, bg: bgLabel }, `Full Release Kit · ${stMm}×${stMm} Sticker (${bgLabel}) + 63×88 Backing Card Front & Back`);
     const stickerBox = buildStickerStageCardHtml(s, 'kitst-', { sizeStyle: px(288), draggable: true, includeGuides: ui.stickerGuides, overlayHtml: emptyArtOverlay, cmykCls });
-    const fSvg = renderCardFrontSVG('kitcf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve });
+    const fSvg = renderCardFrontSVG('kitcf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve, deskPreview:true });
     const bSvg = renderCardBackSVG('kitcb-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks });
     mount.innerHTML = `
       <div class="flex flex-col items-center gap-1.5 shrink-0">
@@ -590,7 +601,7 @@ function renderStageNow() {
 
   if (ui.mode === 'card-front') {
     info.textContent = _ts('cardFront', {}, '63×88mm Trading Card Backing — FRONT (with 3mm Press Bleed)');
-    const svg = renderCardFrontSVG('cf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve });
+    const svg = renderCardFrontSVG('cf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve, deskPreview:true });
     mount.innerHTML = `<div class="specimen-mount holo-3d-scene shrink-0"><div ${sleeveHoloAttr} style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(svg)}${cardOverHtml}${pocketNoteHtml}</div></div>`;
     bindInteractiveStageFeatures(mount);
     return;
@@ -705,7 +716,7 @@ function renderStageNow() {
 
   // Front & Back Spread
   info.textContent = _ts('spread', {}, '63×88mm Trading Card Backing — FRONT & BACK SPREAD (3mm Bleed)');
-  const fSvg = renderCardFrontSVG('spf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve });
+  const fSvg = renderCardFrontSVG('spf-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks, showSleeve: card.previewSleeve, deskPreview:true });
   const bSvg = renderCardBackSVG('spb-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks });
   mount.innerHTML = `
     <div class="flex flex-col items-center gap-1.5 shrink-0">

@@ -117,7 +117,7 @@ function initCardEvents() {
   bindCard('cLogoRScale', 'logoRightScale', parseFloat, 'vLogoR', (v) => v.toFixed(2) + '×');
 
   bindCard('cPreviewSleeve', 'previewSleeve');
-  bindCard('cSleeveHolo', 'sleeveHolo');
+  bindCard('cShowThroughClear', 'showThroughClear');
   document.getElementById('cEggEmblem').addEventListener('change', (e) => {
     card.eggEmblem = e.target.value;
     syncAllControls();

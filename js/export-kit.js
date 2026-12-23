@@ -106,11 +106,18 @@ async function runPreflightPrintCheck() {
         im.onerror = () => resolve(null);
         im.src = artUrl;
       });
-      const minPx = Math.round(((getStickerMm() / 25.4) * 300) * ((s.artScale || 68) / 100));
-      if (dims && Math.max(dims.w, dims.h) < minPx) {
+      const minPx = Math.round(((getStickerMm() / 25.4) * 300) * (0.76 * (s.artScale || 68) / 100));
+      if (!dims) issues.push({level:'warn',text:'Unreadable artwork on '+label});
+      if (dims && !isPressSvg(artUrl) && Math.max(dims.w, dims.h) < minPx) {
         issues.push({ level: 'warn', text: `Plate ${label} head art is ${dims.w}×${dims.h}px (recommend ≥ ${minPx}px for crisp 300 DPI at ${s.artScale}% scale).` });
       }
     }
+    const lineMm=(s.keyline||3)*getStickerMm()/1000;
+    if(lineMm<.1)issues.push({level:'warn',text:'Plate '+label+' keyline is '+lineMm.toFixed(3)+' mm. Check the printer minimum.'});
+    const sizing=renderStickerSVG(s,'pf20-',{includeArt:false,includeBackdrop:false,layers:{art:false,border:false,title:true,crestBadge:false}});
+    const fs=Number(sizing.match(/id="pf20-main-title"[^>]*font-size="([0-9.]+)"/)?.[1]);
+    if(fs&&fs*getStickerMm()/1000<2)issues.push({level:'warn',text:'Plate '+label+' fitted title is below 2 mm. Review legibility.'});
+    if(newCut20(s.dieCutShape))issues.push({level:'info',text:'Plate '+label+' uses a shaped cut. Check text, corner clearance and blade radius with your printer.'});
     const neonCols = [s.col1, s.col2, s.accent].filter(isNeonOutOfCmykGamut);
     if (neonCols.length) {
       issues.push({ level: 'info', text: `Plate ${label} uses bright RGB neon (${neonCols.join(', ')}) — expect slight dulling when converted to CMYK ink.` });
@@ -150,8 +157,7 @@ async function runPreflightPrintCheck() {
   const colsCheck = [
     ['Card Ground', card.baseBg],
     ['Card Accent', card.accent],
-    ['Active Sticker Col 1', stickers[ui.activeIdx]?.col1],
-    ['Active Sticker Col 2', stickers[ui.activeIdx]?.col2],
+    ...stickers.flatMap((s,i)=>['col1','col2','accent','gold','centerFillCol','starburstCol'].map(k=>['Plate '+(i+1)+' '+k,s[k]])), 
   ];
   const overTac = [];
   colsCheck.forEach(([lbl, hex]) => {
@@ -161,9 +167,9 @@ async function runPreflightPrintCheck() {
     }
   });
   if (overTac.length) {
-    issues.push({ level: 'warn', text: `Total Ink Coverage > 300% limit: ${overTac.join(', ')}. Ask printer to apply 280–300% GCR/UCR profile on matte 350gsm stock.` });
+    issues.push({ level: 'warn', text: `Estimated palette ink coverage > 300%: ${overTac.join(', ')}. Ask printer to apply 280–300% GCR/UCR profile on matte 350gsm stock.` });
   } else {
-    passes.push('CMYK Total Ink Coverage (TAC) within 300% matte stock limit.');
+    passes.push('Estimated ink coverage ≤300% for sampled palette colours only. Images and printer profiles excluded.');
   }
 
   // Live jsQR scan verification on rasterized Card Back
@@ -212,7 +218,7 @@ async function exportCompleteReleaseKit() {
   const stTag = stBleed ? `bleed_${stOutMm}mm` : `${stMm}mm`;
   for (let i = 0; i < stickers.length; i++) {
     const s = stickers[i];
-    const base = `${s.titleText || 'TOY'}_${s.badgeNum || i + 1}`;
+    const base = pressName(s,i);
     zip.file(`stickers/${base}_${stTag}_${stickerRes}px.png`, await makeStickerPng(i, stickerRes, stBleed));
     zip.file(
       `stickers/${base}_${stTag}.svg`,
@@ -241,7 +247,7 @@ async function exportCompleteReleaseKit() {
       for (let i = 0; i < stickers.length; i++) {
         ui.activeIdx = i;
         const s = stickers[i];
-        const base = `${s.titleText || 'TOY'}_${s.badgeNum || i + 1}`;
+        const base = pressName(s,i);
         zip.file(`backing_card/${base}_card_front_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('front', cardDpi, cardBleed));
         zip.file(`backing_card/${base}_card_back_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('back', cardDpi, cardBleed));
         zip.file(
@@ -342,12 +348,18 @@ async function exportCompleteReleaseKit() {
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}.svg`, ofSvg);
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}_300dpi.png`, await makeOfudaStripPng(300, packBleed));
 
+  const outPx=Math.round(stickerRes*stOutMm/stMm);
+  zip.file('plate_manifest.json',JSON.stringify(stickers.map((s,i)=>({
+    filePrefix:pressName(s,i), title:s.titleText, badge:s.badgeNum, finishPreview:s.holoStyle,
+    colourway:s.colourway||null, rarity:s.rarity||null, dieCut:s.dieCutShape||'square',
+    gangRunCopies:s.printQty??(stickers.some(p=>p.printQty!=null)?0:'auto')
+  })),null,2));
   const specs = [
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
-    `1. STICKERS: ${stMm} x ${stMm} mm square prism holo sticker stock${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
+    `1. STICKERS: ${stMm} x ${stMm} mm trim box. See plate_manifest.json for shapes and run counts${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
     `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
-    `   - Exported PNGs: ${stickerRes} x ${stickerRes} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
+    `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,
     `   - Spot White underbased layers (opaque ink): ${getWhiteMaskSummary().solidLabel}.`,
     `   - Foil knockout layers (metallic shine-through): ${getWhiteMaskSummary().foilLabel}.`,
@@ -359,7 +371,7 @@ async function exportCompleteReleaseKit() {
     `   - Bleed setting: ${cardBleed ? '69 x 94 mm (3 mm bleed all sides)' : '63 x 88 mm (exact trim)'} at ${cardDpi} DPI.`,
     `   - Corner crop marks: ${ui.cropMarks && cardBleed ? 'Included outside trim' : 'None'}.`,
     '   - Recommended stock: 350-400 gsm cardstock with matte laminate both sides.',
-    '   - Front sticker pocket: 50 x 50 mm centered window for a 48 x 48 mm sticker in inner sleeve.',
+    '   - Check sleeve clearance against the selected trim size before production.',
     '   - Ornamental motifs derived from Thomas W. Cutler (1880), A Grammar of Japanese Ornament and Design (Public Domain).',
   ].join('\n');
   zip.file('print_specs.txt', specs);
@@ -378,20 +390,20 @@ async function exportCleanedHeadsZip() {
   if (!items.length) {
     stickers.forEach((s, i) => {
       const url = getStickerArtUrl(s);
-      if (url) items.push({ name: `${s.titleText || 'TOY'}_${s.badgeNum || i + 1}_head_clean.png`, url });
+      if (url) items.push({ name: `${pressName(s,i)}_head_clean.png`, url });
     });
   }
   if (!items.length) return toast('Load your monster heads first (+ Load All 5 Heads)');
 
-  toast(`Packaging ${items.length} cleaned transparent PNG head(s)…`);
+  toast(`Packaging ${items.length} cleaned head(s)…`);
   const zip = new JSZip();
   for (const it of items) {
     const blob = await (await fetch(it.url)).blob();
-    zip.file(it.name, blob);
+    zip.file(isPressSvg(it.url) ? it.name.replace(/png$/, 'svg') : it.name, blob);
   }
   const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
   downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Cleaned_Monster_Heads.zip`);
-  toast(`Downloaded ${items.length} cleaned head PNGs (.ZIP)`);
+  toast(`Downloaded ${items.length} cleaned heads (.ZIP)`);
 }
 
 function downloadStandaloneHtmlWithHeads() {
@@ -403,6 +415,8 @@ function downloadStandaloneHtmlWithHeads() {
   }
   try {
     const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('#pressLab')?.remove();
+    clone.querySelector('#faces21')?.remove();
     clone.querySelectorAll('link[data-dyn-font="1"]').forEach((n) => n.remove());
     ['previewMount', 'seriesStrip', 'creditsList', 'kanjiChips', 'headLibraryGrid', 'cardPanes', 'stickerPanes', 'modalsMount', 'stageRulerTop', 'stageRulerLeft'].forEach((id) => {
       const el = clone.querySelector('#' + id);

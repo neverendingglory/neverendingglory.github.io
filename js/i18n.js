@@ -267,7 +267,7 @@ const I18N_TEXT_MAP = {
   'Nishiki-e Plate Misregistration (0.2mm Shift)': ['錦絵の版ズレ (0.2mm)', '錦繪套色微偏移 (0.2mm)', '锦绘套色微偏移 (0.2mm)', '판화 핀트 어긋남 (0.2mm)', 'สีพิมพ์เหลื่อมสไตล์นิชิกิเอะ (0.2mm)'],
   'Matte 350gsm Print Proof Simulation (Preview Only)': ['マット350g紙 校正プレビュー', '霧面350g紙質模擬 (僅預覽)', '哑光350g纸质模拟 (仅预览)', '무광 350g 인쇄 시뮬레이션', 'จำลองพิมพ์กระดาษด้าน 350g'],
   'Preview Active Sticker in Clear Sleeve': ['透明スリーブ入りシールを表示', '預覽透明袋內的貼紙', '预览透明袋内的贴纸', '투명 슬리브 씰 미리보기', 'แสดงตัวอย่างสติกเกอร์ในซองใส'],
-  'Imitation Prism Holo inside Sleeve Preview': ['スリーブ内の疑似ホロ表示', '袋內顯示模擬雷射光', '袋内显示模拟镭射光', '슬리브 내 홀로그램 미리보기', 'จำลองฟอยล์โฮโลในซอง'],
+  'Show card through clear sticker areas': ['透明部分に台紙を表示', '透明區域顯示底卡', '透明区域显示底卡', '투명 영역에 카드 표시', 'แสดงการ์ดผ่านส่วนใสของสติกเกอร์'],
   'Mirror Front Header on Back': ['表面の見出しを裏面にも反映', '背面同步正面標題', '背面同步正面标题', '앞면 헤더를 뒷면에 복사', 'ใช้หัวข้อด้านหน้ากับด้านหลัง'],
   'Show QR': ['QR表示', '顯示 QR', '显示 QR', 'QR 표시', 'แสดง QR'],
   'Show': ['表示', '顯示', '显示', '표시', 'แสดง'],
@@ -997,6 +997,7 @@ function translateAllPlaceholders(idx) {
 function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
+  translate20();
   document.title = LANG_TITLES[studioLang] || LANG_TITLES.en;
 
   const langSel = document.getElementById('selStudioLang');
@@ -1051,9 +1052,6 @@ function setStudioLanguage(lang) {
   try {
     localStorage.setItem('haku_press_lang_v1', studioLang);
   } catch (e) {}
-  if (typeof generateSofubiIdentity === 'function' && typeof applySofubiIdentity === 'function') {
-    applySofubiIdentity(generateSofubiIdentity(lang), true, true);
-  }
   if (typeof syncAllControls === 'function') syncAllControls();
   else applyStudioLanguage();
   if (typeof loadActiveFonts === 'function' && typeof renderStage === 'function') {

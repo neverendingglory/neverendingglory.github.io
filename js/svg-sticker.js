@@ -2,7 +2,10 @@
 
 // square prism seal svg generator (48mm classic, 52mm big seal, 60mm jumbo)
 // fun fact: original lotte bikkuriman prism stickers used a square-grid foil pattern
-function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle) {
+function isClearSurface(sticker) {
+  return !sticker.backdrop || ['transparent','checker'].includes(sticker.backdrop);
+}
+function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj) {
   if (!backdrop || backdrop === 'checker' || backdrop === 'transparent') return '';
   if (backdrop === 'white') return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#ffffff"/>`;
   if (backdrop === 'black') return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#0d0e11"/>`;
@@ -10,7 +13,9 @@ function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle) {
     return `<g id="${idPrefix}backdrop"><rect width="1000" height="1000" fill="#113a31"/><rect width="1000" height="1000" fill="url(#${idPrefix}matGrid)"/></g>`;
   }
   const style = holoStyle || 'prism';
+  if(style==='custom21' && getArtAsset(stickerObj?.foilAsset21))return customStock21(stickerObj,idPrefix);
   const hue = hexToHue(col1);
+  if(Object.hasOwn(extraFoils,style)) return pressFoil(idPrefix,style);
 
   if (style === 'cosmos') {
     let stars = '';
@@ -166,6 +171,7 @@ function buildStickerCornerSVG(c, outer, b, bw, kl) {
   const s = b * 0.72;
   const sw = Math.max(4, bw * 5.2);
 
+  if(Object.hasOwn(motifs20,cStyle))return `${inlay}<g transform="translate(${x0} ${y0}) scale(${s/100})">${motif20(cStyle,c.gold)}</g>`;
   if (cStyle === 'raimon') {
     return `<g>${inlay}
       <path d="M${x0.toFixed(1)},${(y0+s).toFixed(1)} V${y0.toFixed(1)} H${(x0+s).toFixed(1)} V${(y0+s*0.82).toFixed(1)} H${(x0+s*0.2).toFixed(1)} V${(y0+s*0.2).toFixed(1)} H${(x0+s*0.78).toFixed(1)} V${(y0+s*0.62).toFixed(1)} H${(x0+s*0.4).toFixed(1)} V${(y0+s*0.42).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="square"/>
@@ -247,7 +253,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     heightAttr = '100%',
     layers = null,
   } = opts || {};
-  const showArtLayer = includeArt && (!layers || layers.art !== false);
+  const showArtLayer = includeArt && (!layers || layers.art !== false) && layers?.onlyObject==null;
+  const extras=zone=>includeArt && (!layers||layers.whiteProof||layers.foilPreview||layers.onlyObject!=null)?stack21(c,zone,layers):'';
   const showBorderLayer = !layers || layers.border !== false;
   const showCrestBadgeLayer = !layers || layers.crestBadge !== false;
   const showTitleLayer = !layers || layers.title !== false;
@@ -266,6 +273,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const getDieCutGeom = (inset) => {
     const pad = inset || 0;
     const sz = 1000 - pad * 2;
+    if(newCut20(dcShape))return `<polygon points="${cutPoints20(dcShape,pad).map(p=>p.join(',')).join(' ')}"/>`;
     if (dcShape === 'circle') {
       return `<circle cx="500" cy="500" r="${(500 - pad).toFixed(1)}"/>`;
     }
@@ -361,7 +369,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   if (artHref) {
     const sz = +(760 * ((c.artScale || 68) / 100)).toFixed(1);
     const ax = +(500 + (c.artX || 0)).toFixed(1);
-    const ay = +(500 + (c.artY || 95)).toFixed(1);
+    const ay = +(500 + (c.artY ?? 95)).toFixed(1);
     const sh = !layers ? Math.max(0, Number(c.artShadow) || 0) : 0;
     let shAttr = '';
     if (sh > 0) {
@@ -375,12 +383,19 @@ function renderStickerSVG(c, idPrefix, opts) {
     </g>`;
   }
 
+  if(artLayer && isPressSvg(artHref)) {
+    const side=760*((c.artScale||68)/100);
+    try { artLayer=artLayer.replace(/<image [^>]*\/>/,()=>pressVector(artHref).place(side)); }
+    catch { artLayer=''; }
+  }
+  const splitArt = pressSplit(artLayer,c,idPrefix,layers);
+  if(c.tint21)for(const k of ['back','frame','front'])splitArt[k]=tint21(c,idPrefix+k,splitArt[k]);
   // Top-left seal crest
-  const crestX = dcShape === 'circle' ? 248 : dcShape === 'octagon' ? 226 : dcShape === 'shield' ? 202 : 186;
-  const crestY = dcShape === 'circle' ? 258 : dcShape === 'octagon' ? 224 : dcShape === 'shield' ? 206 : 182;
-  const crestR = dcShape === 'circle' ? 60 : dcShape === 'octagon' ? 64 : dcShape === 'shield' ? 66 : 72;
-  const badgeX = dcShape === 'circle' ? 768 : dcShape === 'octagon' ? 790 : dcShape === 'shield' ? 814 : 834;
-  const badgeY = dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 204 : 180;
+  const crestX = newCut20(dcShape)?270:dcShape === 'circle' ? 248 : dcShape === 'octagon' ? 226 : dcShape === 'shield' ? 202 : 186;
+  const crestY = newCut20(dcShape)?300:dcShape === 'circle' ? 258 : dcShape === 'octagon' ? 224 : dcShape === 'shield' ? 206 : 182;
+  const crestR = newCut20(dcShape)?52:dcShape === 'circle' ? 60 : dcShape === 'octagon' ? 64 : dcShape === 'shield' ? 66 : 72;
+  const badgeX = newCut20(dcShape)?730:dcShape === 'circle' ? 768 : dcShape === 'octagon' ? 790 : dcShape === 'shield' ? 814 : 834;
+  const badgeY = newCut20(dcShape)?296:dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 204 : 180;
   let crestFrame = '';
   if (c.crestShape === 'double-circle') {
     crestFrame = `<circle cx="${crestX}" cy="${crestY}" r="${crestR}" fill="#0a0a0c" stroke="${c.gold}" stroke-width="11"/><circle cx="${crestX}" cy="${crestY}" r="${crestR - 14}" fill="#ffffff" stroke="#0a0a0c" stroke-width="5"/>`;
@@ -424,7 +439,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Arched extruded title: measure exact clearance from crest shape & number badge so strokes never touch
   const tFont = findFont(c.titleFont, TITLE_FONTS);
   const bFont = findFont(c.badgeFont, BADGE_FONTS);
-  const minShapeTy = dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 206 : 0;
+  const minShapeTy = newCut20(dcShape)?296:dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 206 : 0;
   const ty = Math.max(minShapeTy, c.titleY || 188);
   const arch = c.arch || 18;
   const hasCrest = c.crestMode !== 'none';
@@ -597,8 +612,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     : '';
   const backdropMarkup = includeBackdrop
     ? includeBleed
-      ? `<g transform="translate(${(-bleedU).toFixed(2)},${(-bleedU).toFixed(2)}) scale(${((1000 + bleedU * 2) / 1000).toFixed(4)})">${buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle)}</g>`
-      : buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle)
+      ? `<g transform="translate(${(-bleedU).toFixed(2)},${(-bleedU).toFixed(2)}) scale(${((1000 + bleedU * 2) / 1000).toFixed(4)})">${buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle,c)}</g>`
+      : buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle,c)
     : '';
 
 
@@ -641,10 +656,13 @@ function renderStickerSVG(c, idPrefix, opts) {
       <g id="${idPrefix}cornerMotif">${buildStickerCornerSVG(c, outer, b, bw, kl)}</g>
     </defs>
     <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}>
+    ${opts?.showChecker && isClearSurface(c) ? `<defs><pattern id="${idPrefix}preview-checker" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#efe8dc"/><path d="M0 0H32V32H0Z M32 32H64V64H32Z" fill="#dfd5c4"/></pattern></defs><rect width="1000" height="1000" fill="url(#${idPrefix}preview-checker)"/>` : ''}
     ${backdropMarkup}
     ${showBorderLayer ? centerFillLayer : ''}
     ${showBorderLayer ? starburstLayer : ''}
-    ${artLayer}
+    ${extras('base')}
+    ${splitArt.back}
+    ${extras('middle')}
     ${showBorderLayer ? (dcShape === 'square' ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${c.accent}" stroke-width="${kl}" stroke-linejoin="round">
       <rect x="${outer + cut}" y="${outer}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer + cut}" y="${1000 - outer - railW}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
@@ -669,8 +687,11 @@ function renderStickerSVG(c, idPrefix, opts) {
       <g stroke="${c.accent}" stroke-width="${(innerW + kl * 1.4).toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${innerW.toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
     </g>`) : ''}
+    ${splitArt.frame}
     ${showCrestBadgeLayer && c.crestMode !== 'none' ? `<g id="${idPrefix}kanji-crest">${crestFrame}${crestInner}</g>` : ''}
     ${showTitleLayer ? `<g id="${idPrefix}main-title" font-family="'${tFont.family}', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}` : ''}
+    ${splitArt.front}
+    ${extras('top')}
     ${showCrestBadgeLayer ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
       ${c.badgePrefix ? `<text x="0" y="-26" font-size="36" fill="none" stroke="#0a0a0c" stroke-width="11">${escXml(c.badgePrefix)}</text><text x="0" y="-26" font-size="36" fill="#ffffff">${escXml(c.badgePrefix)}</text>` : ''}
       ${c.badgeNum ? (() => {
@@ -685,8 +706,8 @@ function renderStickerSVG(c, idPrefix, opts) {
       const pFit = typeof fitSvgTextToWidth === 'function'
         ? fitSvgTextToWidth(c.plateText, 26, 384, 0, 14, bFont.family, bFont.weight)
         : { fontSize: 26, textLengthAttr: '' };
-      const py = dcShape === 'shield' ? 790 : dcShape === 'circle' ? 842 : 882;
-      const pw = dcShape === 'shield' ? 320 : dcShape === 'circle' ? 360 : 420;
+      const py = newCut20(dcShape)?755:dcShape === 'shield' ? 790 : dcShape === 'circle' ? 842 : 882;
+      const pw = newCut20(dcShape)?300:dcShape === 'shield' ? 320 : dcShape === 'circle' ? 360 : 420;
       const px = 500 - pw / 2;
       return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
     })() : ''}` : ''}

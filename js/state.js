@@ -89,11 +89,12 @@ function getCardHeaderArtUrl() {
 }
 
 const HEAD_ASSET_FIELDS = ['rawAssetId', 'editedAssetId', 'cleanAssetId'];
-const STICKER_ASSET_FIELDS = ['artRawAssetId', 'artEditedAssetId', 'artCleanAssetId', 'crestCustomAssetId'];
+const STICKER_ASSET_FIELDS = ['foilAsset21', 'artRawAssetId', 'artEditedAssetId', 'artCleanAssetId', 'crestCustomAssetId'];
 const CARD_ASSET_FIELDS = ['logoLeftAssetId', 'logoRightAssetId', 'eggCustomAssetId', 'rakkanCustomAssetId', 'groundTexAssetId', 'hcCustomArtAssetId'];
 
 function collectAssetIdsFromObject(targetSet, obj, fields) {
   if (!obj) return;
+  if(fields===STICKER_ASSET_FIELDS)for(const o of objects21(obj))if(o.asset)targetSet.add(o.asset);
   for (const f of fields) {
     if (obj[f]) targetSet.add(obj[f]);
   }
@@ -482,17 +483,19 @@ async function updateProjectIndexEntry(id, nameOverride) {
 async function persistStudioState() {
   try {
     const payload = buildSerializedStudioPayload();
+    const slot=activeProjectId;
     const db = await openStudioDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction('state', 'readwrite');
       const store = tx.objectStore('state');
       store.put(payload, 'autosave');
-      if (activeProjectId) store.put(payload, activeProjectId);
+      if (slot) store.put(payload, slot);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-    if (activeProjectId) {
+    saveVersion21(payload,slot).catch(()=>toast("Snapshot storage unavailable. Save JSON to keep a copy."));
+    if (activeProjectId===slot&&slot) {
       await updateProjectIndexEntry(activeProjectId, null);
     }
   } catch (err) {
@@ -562,6 +565,8 @@ async function duplicateSavedProject(id) {
 async function deleteSavedProject(id) {
   const list = await listSavedProjects();
   const next = list.filter((p) => p.id !== id);
+  await versionQueue21;
+  await idbDeleteKey(historyKey21(id));
   await idbDeleteKey(id);
   await idbPutKey('projects_index', next);
   if (activeProjectId === id) setActiveProjectId(null);
@@ -608,8 +613,8 @@ function createDefaultHeadLibrary() {
     { id: 'pink', label: '01 Wanyudo', swatch: '#E01B24', rawAssetId: ids.wanyudoId, editedAssetId: null, cleanAssetId: ids.wanyudoId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
     { id: 'green', label: '02 Ouni', swatch: '#15A34A', rawAssetId: ids.ouniId, editedAssetId: null, cleanAssetId: ids.ouniId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
     { id: 'blue', label: '03 Tengu', swatch: '#0099CC', rawAssetId: ids.tenguId, editedAssetId: null, cleanAssetId: ids.tenguId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'purple', label: '04 Purple', swatch: '#E31888', rawAssetId: null, editedAssetId: null, cleanAssetId: null, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'red', label: '05 Red', swatch: '#FF2A55', rawAssetId: null, editedAssetId: null, cleanAssetId: null, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
+    { id: 'purple', label: '04 Ouni • Plum', swatch: '#E31888', rawAssetId: ids.ouniId, editedAssetId: null, cleanAssetId: ids.ouniId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
+    { id: 'red', label: '05 Tengu • Red', swatch: '#FF2A55', rawAssetId: ids.tenguId, editedAssetId: null, cleanAssetId: ids.tenguId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
   ];
 }
 
@@ -617,11 +622,11 @@ function createDefaultStickers(idObj) {
   const id = idObj || INITIAL_IDENTITY;
   const ids = seedDefaultSampleAssets();
   return [
-    makeSticker({ name: 'No. 01 Wanyudo', badgeNum: '01', titleText: id.toyName, plateText: id.studioName, borderStyle: 'raimon', col1: '#E01B24', col2: '#990C15', gold: '#DDB241', accent: '#8E1616', artLibraryId: ids.wanyudoId ? 'pink' : null, artRawAssetId: ids.wanyudoId, artCleanAssetId: ids.wanyudoId, artScale: 72, artY: 90 }),
-    makeSticker({ name: 'No. 02 Ouni', badgeNum: '02', titleText: id.toyName, plateText: id.studioName, borderStyle: 'kikko', col1: '#15A34A', col2: '#09632B', gold: '#DDB241', accent: '#0A6B30', artLibraryId: ids.ouniId ? 'green' : null, artRawAssetId: ids.ouniId, artCleanAssetId: ids.ouniId, artScale: 68, artY: 95 }),
-    makeSticker({ name: 'No. 03 Tengu', badgeNum: '03', titleText: id.toyName, plateText: id.studioName, borderStyle: 'asanoha', titleFill: 'chrome', col1: '#0099CC', col2: '#15B3B8', gold: '#C99824', accent: '#0B3B5E', artLibraryId: ids.tenguId ? 'blue' : null, artRawAssetId: ids.tenguId, artCleanAssetId: ids.tenguId, artScale: 68, artY: 95 }),
-    makeSticker({ name: 'No. 04 Purple Chain', badgeNum: '04', titleText: id.toyName, plateText: id.studioName, borderStyle: 'hanabishi', col1: '#E31888', col2: '#6D1168', gold: '#C99B2E', accent: '#531166', cornerInlay: true, cornerInlayCol: '#531166' }),
-    makeSticker({ name: 'No. 05 Red Spear', badgeNum: '05', titleText: id.toyName, plateText: id.studioName, borderStyle: 'sayagata', titleFill: 'sunset', col1: '#FF2A55', col2: '#8B0B2A', gold: '#E5B83B', accent: '#6B0D22', cornerInlay: true, cornerInlayCol: '#4a0818' }),
+    makeSticker({ name: 'No. 01 Wanyudo', badgeNum: '01', titleText: id.toyName, plateText: id.studioName, borderStyle: 'raimon', col1: '#E01B24', col2: '#990C15', gold: '#DDB241', accent: '#8E1616', artLibraryId: ids.wanyudoId ? 'pink' : null, artRawAssetId: ids.wanyudoId, artCleanAssetId: ids.wanyudoId, artScale: 100, artY: 65 }),
+    makeSticker({ name: 'No. 02 Ouni', badgeNum: '02', titleText: id.toyName, plateText: id.studioName, borderStyle: 'kikko', col1: '#15A34A', col2: '#09632B', gold: '#DDB241', accent: '#0A6B30', artLibraryId: ids.ouniId ? 'green' : null, artRawAssetId: ids.ouniId, artCleanAssetId: ids.ouniId, artScale: 95, artY: 70 }),
+    makeSticker({ name: 'No. 03 Tengu', badgeNum: '03', titleText: id.toyName, plateText: id.studioName, borderStyle: 'asanoha', titleFill: 'chrome', col1: '#0099CC', col2: '#15B3B8', gold: '#C99824', accent: '#0B3B5E', artLibraryId: ids.tenguId ? 'blue' : null, artRawAssetId: ids.tenguId, artCleanAssetId: ids.tenguId, artScale: 95, artY: 70 }),
+    makeSticker({ name: 'No. 04 Ouni • Plum', artLibraryId:'purple', artRawAssetId:ids.ouniId, artCleanAssetId:ids.ouniId, artFlipX:true, artScale:94, badgeNum: '04', titleText: id.toyName, plateText: id.studioName, borderStyle: 'hanabishi', col1: '#E31888', col2: '#6D1168', gold: '#C99B2E', accent: '#531166', cornerInlay: true, cornerInlayCol: '#531166' }),
+    makeSticker({ name: 'No. 05 Tengu • Red', artLibraryId:'red', artRawAssetId:ids.tenguId, artCleanAssetId:ids.tenguId, artFlipX:true, artScale:94, badgeNum: '05', titleText: id.toyName, plateText: id.studioName, borderStyle: 'sayagata', titleFill: 'sunset', col1: '#FF2A55', col2: '#8B0B2A', gold: '#E5B83B', accent: '#6B0D22', cornerInlay: true, cornerInlayCol: '#4a0818' }),
   ];
 }
 
@@ -662,7 +667,7 @@ function createDefaultCard(idObj) {
     logoRightScale: 1.0,
 
     previewSleeve: true,
-    sleeveHolo: true,
+    showThroughClear: false,
     eggEmblem: 'crane-sun',
     eggCustomAssetId: null,
     eggCaption: id.eggCaption,
@@ -902,6 +907,7 @@ function makeSticker(o) {
     ...src,
   };
 
+  st.objects21=structuredClone(objects21(st)).filter(o=>o && ['image','label','motif'].includes(o.kind) && ['base','middle','top'].includes(o.zone));
   // Migrate legacy inline base64 properties into deduplicated artAssets store
   if (!st.artRawAssetId && st.artRawDataUrl) st.artRawAssetId = registerArtAsset(st.artRawDataUrl);
   if (!st.artEditedAssetId && st.artEditedDataUrl) st.artEditedAssetId = registerArtAsset(st.artEditedDataUrl);
@@ -924,6 +930,10 @@ function makeSticker(o) {
 }
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
+['WANYUDO','OUNI','TENGU','OUNI','TENGU'].forEach((name,i)=>{
+  stickers[i].titleText=name;
+  stickers[i].colourway=['Vermilion','Jade','Azure','Plum','Scarlet'][i];
+});
 
 let card = {
   palettePreset: 'makie',
@@ -960,7 +970,7 @@ let card = {
   logoRightScale: 1.0,
 
   previewSleeve: true,
-  sleeveHolo: true,
+  showThroughClear: false,
   eggEmblem: 'crane-sun',
   eggCustomAssetId: null,
   eggCaption: INITIAL_IDENTITY.eggCaption,
@@ -972,7 +982,7 @@ let card = {
 
   credits: [
     { label: 'TOY:', value: INITIAL_IDENTITY.studioName },
-    { label: 'CHARACTER:', value: INITIAL_IDENTITY.toyName },
+    { label: 'CHARACTER:', value: stickers[0].titleText, linkedTitle20:true },
     { label: 'SERIES:', value: 'PRISM SEAL 01' },
   ],
   credSize: 2.2,
@@ -1000,7 +1010,7 @@ let card = {
   barcodeFormat: 'CODE128',
   barcodeVal: '4589000100014',
   barcodePrice: '¥1,200 · ED-01',
-  footerText: INITIAL_IDENTITY.footerText,
+  footerText: '',
   hcSize: '100x80',
   hcFrontLayout: 'left-art',
   hcBackLayout: 'caution',

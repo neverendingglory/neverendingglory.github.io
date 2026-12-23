@@ -30,7 +30,7 @@ function renderSeriesStrip() {
         ? 'bg-sumi text-washi-sheet font-semibold border-sumi'
         : 'bg-washi-sheet text-sumi-soft hover:border-sumi border-brass-rule';
       return `<button draggable="true" data-sidx="${i}" title="Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
-        <span class="w-2.5 h-2.5 rounded-[1px] border border-sumi/40" style="background:${item.col1}"></span>
+        <span class="plate20" style="background:${escXml(item.col1)}">${getStickerArtUrl(item)?`<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>`:''}</span>
         <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
         <span>· ${escXml(item.titleText)}</span>
       </button>`;
@@ -173,6 +173,7 @@ async function assignLibraryHeadToCard(slotIdx) {
   s.artBgTol = typeof slot.bgTol === 'number' ? slot.bgTol : 42;
   s.artRemoveIslands = true;
   s.artAutoTrim = true;
+  if(isPressSvg(getStickerSourceArtUrl(s))) pressResetVector(s);
   await processHeadArt(s);
   commitHistoryNow();
   syncAllControls();
@@ -182,6 +183,7 @@ async function assignLibraryHeadToCard(slotIdx) {
 }
 
 function renderCreditsEditor() {
+  for(const row of card.credits)if(row.linkedTitle20)row.value=stickers[ui.activeIdx].titleText;
   const el = document.getElementById('creditsList');
   el.innerHTML = card.credits
     .map(
@@ -198,6 +200,7 @@ function renderCreditsEditor() {
   el.querySelectorAll('input[data-cfield]').forEach((inp) => {
     inp.addEventListener('input', () => {
       const i = parseInt(inp.dataset.cidx, 10);
+      if(inp.dataset.cfield==='value')delete card.credits[i].linkedTitle20;
       card.credits[i][inp.dataset.cfield] = inp.value;
       if (typeof userEditedFields !== 'undefined') userEditedFields.add('credits');
       renderStage();
@@ -253,6 +256,7 @@ function renderStylePresetSelect() {
 }
 
 function syncAllControls() {
+  if(labEl('simpleTitle20'))labEl('simpleTitle20').value=stickers[ui.activeIdx].titleText;
   const s = stickers[ui.activeIdx];
   renderSeriesStrip();
   renderHeadLibraryGrid();
@@ -314,7 +318,7 @@ function syncAllControls() {
   document.getElementById('vLogoR').textContent = card.logoRightScale.toFixed(2) + '×';
 
   document.getElementById('cPreviewSleeve').checked = card.previewSleeve;
-  document.getElementById('cSleeveHolo').checked = card.sleeveHolo;
+  document.getElementById('cShowThroughClear').checked = !!card.showThroughClear;
   document.getElementById('cEggEmblem').value = card.eggEmblem;
   const boxCEgg = document.getElementById('boxCustomEgg');
   if (boxCEgg) boxCEgg.classList.toggle('hidden', card.eggEmblem !== 'custom-egg');
@@ -632,6 +636,8 @@ function syncAllControls() {
   const shimBtn = document.getElementById('btnAutoShimmer');
   const isFoil = (s.backdrop || 'transparent') === 'holo';
   if (holoSel) {
+    const own=holoSel.querySelector('[value="custom21"]');
+    if(own)own.disabled=!s.foilAsset21;
     holoSel.value = s.holoStyle || 'prism';
     holoSel.classList.toggle('hidden', !isFoil);
   }
@@ -646,11 +652,11 @@ function syncAllControls() {
       (!isFoil ? ' hidden' : '');
   }
   if (shimBtn) {
-    shimBtn.classList.toggle('hidden', !isFoil && !(ui.mode === 'kit' && card.previewSleeve && card.sleeveHolo));
+    shimBtn.classList.toggle('hidden', !isFoil);
     shimBtn.className = (ui.autoShimmer
       ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-oxblood text-washi-sheet border border-oxblood'
       : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule') +
-      (!isFoil && !(ui.mode === 'kit' && card.previewSleeve && card.sleeveHolo) ? ' hidden' : '');
+      (!isFoil ? ' hidden' : '');
   }
 
   // Sync always-visible Sticker Preview Backdrop buttons

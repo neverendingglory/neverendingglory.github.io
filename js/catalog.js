@@ -119,11 +119,12 @@ function arrayBufferToBase64(buf) {
 
 async function fetchEmbeddedFontFaceCss(fontObj, sampleText) {
   if (!fontObj) return '';
+  if(Object.hasOwn(localFaces21,fontObj.family)&&!LOCAL_FONTS.includes(fontObj))return faceCSS21(fontObj.family,sampleText);
   if (fontObj.dataUrl) {
     const fmt = fontObj.format || 'truetype';
     return `@font-face{font-family:'${fontObj.family}';font-weight:${fontObj.weight || 400};font-style:normal;src:url('${fontObj.dataUrl}') format('${fmt}');}`;
   }
-  if (!fontObj.url) return '';
+  if (!fontObj.url||!navigator.onLine) return '';
   const uniq = Array.from(new Set((sampleText || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-×•首').split(''))).sort().join('');
   const cacheKey = `${fontObj.url}|${uniq}`;
   if (fontEmbedCssCache.has(cacheKey)) return fontEmbedCssCache.get(cacheKey);
@@ -208,7 +209,7 @@ async function ensureFontLoaded(fontObj, sampleText) {
     badge.className = 'font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-oxblood-wash text-oxblood border border-oxblood/40';
   }
   try {
-    if (fontObj.url && !loadedUrls.has(fontObj.url)) {
+    if (navigator.onLine && fontObj.url && !loadedUrls.has(fontObj.url)) {
       loadedUrls.add(fontObj.url);
       await new Promise((resolve) => {
         const link = document.createElement('link');

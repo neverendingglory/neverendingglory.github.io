@@ -143,8 +143,10 @@ function syncModeUI() {
 
 // wake everything up. like pulling a fresh unpainted blank straight out of the copper mold.
 function init() {
+  setupFonts21();
   // Mount modular sidebar panes & modals synchronously before binding controls
   if (typeof mountStudioTemplates === 'function') mountStudioTemplates();
+  installWorkshop();
 
   // Populate Font & Cutler Emblem dropdowns
   populateFontDropdowns();
@@ -199,22 +201,11 @@ function init() {
   });
   document.getElementById('btnShuffleStyle').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    const borders = ['raimon', 'kikko', 'sayagata', 'asanoha', 'shippo', 'tatewaku', 'hanabishi', 'kakutsunagi', 'meiji', 'seigaiha'];
-    const crests = ['double-circle', 'octagon', 'hanko', 'hanko-gourd', 'diamond'];
-    const sw = pickRand(DENTOSHOKU_SWATCHES);
-    s.borderStyle = pickRand(borders);
-    s.layoutMode = Math.random() > 0.5 ? 'band' : 'rails';
-    s.titleFont = pickRand(TITLE_FONTS).family;
-    s.kanjiFont = pickRand(KANJI_FONTS).family;
-    s.crestShape = pickRand(crests);
-    s.col1 = sw.col1;
-    s.col2 = sw.col2;
-    s.accent = sw.accent;
-    s.gold = sw.gold;
+    Object.assign(s, pressVariation(s));
     commitHistoryNow();
     syncAllControls();
     loadActiveFonts().then(renderStage);
-    toast(`Shuffled: ${s.borderStyle} · ${sw.name} (${sw.jp})`);
+    toast('Shuffled unlocked styles');
   });
   document.getElementById('btnMainUndo').addEventListener('click', performUndo);
   document.getElementById('btnMainRedo').addEventListener('click', performRedo);

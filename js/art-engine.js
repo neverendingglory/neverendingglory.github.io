@@ -41,6 +41,10 @@ function sampleCornerBackgroundColor(d, w, h) {
 function processHeadArt(sticker) {
   return new Promise((resolve) => {
     const src = getStickerSourceArtUrl(sticker);
+    if (isPressSvg(src) && sticker.artBgMode==='none' && !sticker.artOutlineW && !sticker.artHue && !sticker.artTemp && sticker.artVibrance===100 && sticker.artContrast===100 && sticker.artVinylFilter==='none' && !sticker.artAutoTrim && !sticker.artDefringe && !sticker.artRemoveIslands) {
+      sticker.artCleanAssetId=registerArtAsset(src);
+      return resolve(src);
+    }
     if (!src) {
       sticker.artCleanAssetId = null;
       return resolve(null);
@@ -334,6 +338,7 @@ function processHeadArt(sticker) {
         if (temp !== 0 || vinyl !== 'none') {
           const gImg = gctx.getImageData(0, 0, cropW, cropH);
           const gd = gImg.data;
+          const original20=['etching','manga','riso','catalogue','woodprint'].includes(vinyl)?gd.slice():null;
           const tNorm = Math.max(-1, Math.min(1, temp / 100));
           const cell = Math.max(5, Math.round(Math.max(cropW, cropH) / 140));
           const invCell = 1 / cell;
@@ -365,7 +370,28 @@ function processHeadArt(sticker) {
                 b = b < 0 ? 0 : b > 255 ? 255 : b;
               }
 
-              if (vinyl === 'gid') {
+              if(original20){
+                const grey=(i)=>.3*original20[i]+.59*original20[i+1]+.11*original20[i+2];
+                const l=grey(p),edge=Math.abs(l-grey(x?p-4:p))+Math.abs(l-grey(y?p-cropW*4:p));
+                const grain=((x*73856093 ^ y*19349663)>>>0)%47-23;
+                const step=Math.max(4,Math.round(cropW/105));
+                if(vinyl==='manga') [r,g,b]=l<94||edge>44?[12,10,20]:l<168?[178,176,183]:[255,253,246];
+                if(vinyl==='etching') [r,g,b]=edge>43||(x+y)%step/step<1-l/255||(l<106&&(x+cropH-y)%step<step*.34)?[48,36,26]:[244,226,195];
+                if(vinyl==='riso'){
+                  const m=(255-l+grain)/255,t=(255-grey(x>=step?p-4*step:p)-grain)/255;
+                  [r,g,b]=[255-206*m,240-138*t-76*m,214-134*t+10*m];
+                }
+                if(vinyl==='catalogue')[r,g,b]=[l*.79+53+grain,l*.72+43+grain,l*.63+31+grain];
+                if(vinyl==='woodprint')[r,g,b]=edge>35||l<72?[32,40,50]:l+grain<142?[42,108,130]:l<190?[201,80,46]:[240,214,170];
+              } else if (vinyl === 'stamp'  || vinyl==='stencil') {
+                if (.299*r+.587*g+.114*b>150) gd[p+3]=0;
+                [r,g,b]=vinyl==='stamp'?[171,36,23]:[16,15,18];
+              } else if (vinyl==='screen') {
+                const light=.299*r+.587*g+.114*b;
+                [r,g,b]=light<88?[28,23,43]:light<176?[209,57,37]:[255,225,155];
+              } else if (vinyl==='negative') {
+                [r,g,b]=[255-r,255-g,255-b];
+              } else if (vinyl === 'gid') {
                 // Glow-in-the-Dark (Chikou) phosphor ramp: deep moss -> bright glowing lime-mint
                 const lum = Math.pow((0.299 * r + 0.587 * g + 0.114 * b) / 255, 0.85);
                 if (lum < 0.5) {

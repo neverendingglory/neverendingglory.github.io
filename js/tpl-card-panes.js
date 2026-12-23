@@ -198,8 +198,8 @@ const TPL_CARD_PANES = `
                 Preview Active Sticker in Clear Sleeve
               </label>
               <label class="flex items-center gap-2 text-[11px] text-sumi-soft cursor-pointer pl-4">
-                <input id="cSleeveHolo" type="checkbox" checked class="folio-chk" />
-                Imitation Prism Holo inside Sleeve Preview
+                <input id="cShowThroughClear" type="checkbox" class="folio-chk" />
+                Show card through clear sticker areas
               </label>
               <div>
                 <span class="block text-[10px] text-sumi-muted mb-0.5">Hidden Window Cutler Emblem</span>
