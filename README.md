@@ -1,8 +1,82 @@
-# Haku Press Studio 21.0
+# Haku Press Studio 29.0
 
 Open index.html in a current desktop browser or serve the extracted directory as a static site. For GitHub Pages keep index.html, styles.css, js/ and vendor/ together at the site root. No build is required. Run python bundle.py to generate the portable HTML edition.
 
 The portable edition and source include the core libraries, demo artwork and default fonts. Optional fonts may need an internet connection. Save JSON before switching browsers, files or website addresses. Each may have separate browser storage.
+
+## New in 29.0
+
+Design Lab → Lettering (和文レタリング) stores a Japanese name, optional reading and Latin name on each plate. Choose the printed name independently of the interface. Check the suggested readings on the three sample characters. For custom names enter your own reading after editing the name. The reading appears above the title when Japanese is selected. Switch to Latin to recover the Latin title. Check the available space after changing the cut shape, border or title height.
+
+Dela Gothic One and Yuji Boku work offline. Rare characters and custom fonts may require other fonts. Vertical labels and the paper seal strip support up to 12 ordinary Japanese characters. Common brackets and prolonged sound marks rotate for vertical text. Verify unusual punctuation and small lettering at actual size.
+
+QR codes start off with no URL. Set your own URL before enabling them. Inspect legacy Instagram links, manufacturing origin, edition and safety copy before printing. Rolling a name preserves the current URL, QR caption and material field. Existing projects keep their saved artwork. Japanese interface coverage includes all Design Lab tabs and selected controls. Some longer instructions, output reports and alerts remain in English.
+
+## New in 28.0
+
+Open Design Lab → Light table to see the active plate on its own, in its backing card sleeve or beside the sleeve. Drag across the image, adjust the light position or press Play. Studio backgrounds, tilt, foil strength, gloss and white simulation are local to this view. Choose a foil stock on the desk to see the foil control. Clear areas reveal the surface or actual card underneath.
+
+The spot-white preview uses the current white ink layers and choke. On foil, white ink blocks the spectral reflection while the laminate can still catch light. On clear stock the mask puts a white layer beneath the colour. The pink inspection overlay pauses playback and disables downloads until cleared. This is an illustration of the effect. Proof ink opacity and foil with the actual stock.
+
+- PNG saves the current angle at 2000 × 2000 px or 2500 × 1600 px for paired views.
+- Loop GIF creates 30 frames over three seconds. WebM renders 72 frames over three seconds where VP8 WebP encoding is supported. On browsers with only real-time WebM capture, keep the tab visible. Availability depends on browser support.
+- The existing promotional export buttons now follow the seal cut geometry. Lineup images use the underlying sticker artwork with the selected surface.
+- Run python tests/light.py with Playwright, Chromium and Pillow to check GIF decoding, mask controls, cut edges, looping and project integrity.
+
+## New in 27.0
+
+Open Design Lab → Bag Studio → Series export. Add a PNG, JPEG or WebP figure photo beside a plate. It overrides the shared figure in single previews and series exports. Click × to restore the shared fallback. Photo changes enter project history immediately. Close the panel and use the main Undo or Redo controls to reverse an assignment or a whole import. Use Save setup for the shared figure and bag controls.
+
+- Match photos by filename accepts multiple files. Names can be the sticker badge (03.png), title (Tengu.webp) or both (03_Tengu.jpg). Separators and letter case are normalised. Suggestions use the printed badge even after reordering. Duplicate or unclear matches are skipped until you choose a plate. Review the thumbnails and apply the assignments together.
+- Preview and export plate chooses a single package without changing the active desk selection. Series exports still use the ticked rows.
+- Duplicating a sticker copies the photo assignment. Replacing either copy’s photo leaves the other unchanged. Fresh CSV rows start without a figure. Images stay in the project JSON, so save a local backup before changing files or browsers. Large photo collections can exceed browser storage. Exports from v26 cannot recover photos that were only in memory.
+- Run python tests/photos.py with Playwright and Chromium for import, undo, duplication, reordering, project restoration, preview switching and export tests.
+
+## New in 26.0
+
+Go to Design Lab → Bag Studio → Series export. Choose the plates, select the PNG views and set the square image size to 1200 or 2400 pixels. Each plate uses its own seal, header title, linked character credit, foil and synchronised ink colours. Shared card settings, custom header art and manually edited credits are retained. The current Bag Studio settings apply to the selection without needing to save them first.
+
+Starting in 27.0, individual overrides persist with the project. The photo dimensions are estimated from the available bag space. Check the resulting visual proof before ordering stock.
+
+- A4 contact sheet produces a PDF of front and back pairs. Short pages of up to three packages also show the seal detail when a seal is included. These images are visual references and do not have a physical scale.
+- Series ZIP adds the requested PNGs in numbered folders and a Series.json manifest. The manifest lists plate numbers, titles, stock, file names and photo choices. Original photo files are excluded.
+- Cancel stops after the current render and discards the incomplete download. Large exports hold compressed images in browser memory. Select fewer plates per run if needed.
+- Run python tests/series.py with Playwright and Chromium for cancellation, pagination, subset selection, image dimensions, photo overrides, linked titles and project integrity.
+
+## New in 25.0
+
+Design Lab → Bag Studio renders the front and back of the active package. Choose a card and seal, a loose seal or a figure photograph. Set the header dimensions in the Header inspector. The bag width follows the header. Visible bag length starts below the fold-over header. This is a flat mockup. Check actual bag depth, seams, toy thickness, hole position and trim with a physical sample.
+
+- Clear stock offers a spot-white preview using the current mask layers and choke. The backing card shows through unprinted areas. Foil shows the selected simulation. These product photos include art irrespective of the artwork print switch.
+- Front and back share the same scale, folded header, staple placement and insert size. The loose seal uses a plain liner. The rear view mirrors the figure photo. Allow space for the photo above the insert. PNG with transparency works best.
+- Save setup keeps your settings and uploaded image in the project, including its JSON. It also updates the header finish and staples. The separate Header flip preview and six older Mockups scenes retain their own layouts.
+- PNG creates a 2400 px square. All views ZIP includes the pair and both individual sides. Transparent removes the studio background and keeps the simulated film.
+- Run python tests/bag.py with Playwright and Chromium to exercise mask changes, photo storage, size warnings and downloads.
+
+## New in 24.0
+
+Open Design Lab → Card fit. The three cards show the active artwork at 48, 52 and 60 mm. Select a card, check Fit pocket to seal and apply to update the whole series. Turn off Show seal to inspect the printed artwork beneath. Print guides and the temporary sleeve visibility switch affect only this comparison. The clear-area switch follows the desk preference and saves with Apply.
+
+The standard 63 × 88 mm card keeps its 50 mm pocket unless you enable fitting. Older projects also retain this layout. With fitting enabled the printed pocket follows the seal size with 1 mm on each side. The 60 mm seal uses a single 62 mm frame and a smaller front header. Its frame centreline sits 0.5 mm from the side trim, outside the 57 mm safe width. Confirm trim tolerance with your printer. The physical bag or sleeve is unchanged.
+
+The A4 fitting sheet uses the active artwork and the comparison panel’s current fit setting. Print at actual size on landscape A4, check the 100 mm bar and cut out the six samples. The PDF simulates the surface, excludes bleed and keeps seals separate from cards. Production cards still omit the seal. The kit manifest includes seal and pocket sizes. Use python tests/fit.py to check the comparison, clear preview, size controls, project compatibility, PDF generation and narrow layouts.
+
+## New in 23.0
+
+- Open Design Lab → Surfaces to compare the sticker, sleeve and a 640 px trim PNG rendered by the export code. Checks mark fully transparent areas. Foil reflections on the desk can move while a PNG has fixed lighting. The transparency checkbox affects print exports across the project. Save settings to commit changes.
+- Protect a plate’s surface from Shuffle and Variations or copy its surface settings to the series. This keeps other plates’ ink palettes. Some foil patterns take their hue from the ink palette. Explicit surface or theme selections can still change a protected surface.
+- The 63 × 88 mm backing card retains the original 50 mm pocket. Sleeve previews now show actual 48, 52 and 60 mm seal sizes. Larger seals overlap the pocket. The 60 mm seal is raised slightly to keep its sleeve inside trim. Check for overlap with the header.
+- Project JSON, local snapshots and history store transparency and artwork export choices. Older projects without these fields default to exporting artwork with transparent stock areas when opened as a replacement project.
+- Head Art Touch-Up adds redo, solid inspection backgrounds and an All matches wand option for disconnected regions. Solid inspection colours stay out of the file. Reset restores the original at canvas size and can be undone before applying. Cancel discards the draft. Use Ctrl/Cmd+Z for undo and Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y for redo.
+- Run python tests/surfaces.py with Python Playwright and Chromium to test sleeve sizing, transparency, surface locking, undo, redo, wand scope and project reload.
+
+## New in 22.0
+
+- On narrow screens use Expand or Shrink in the preview bar. The Design Lab menu replaces the horizontal tab strip.
+- Builder adds Hair and Skin, plus a wraparound mouth. Choose a part under Adjust and drag on the preview. Lock it to exclude it from dragging and mutation.
+- Foil adds Fractured opal and Spun silver. Their moving highlights simulate light on the desk. Static artwork uses a fixed highlight when background export is enabled.
+- Print check shows the active plate at trim, the spot white mask and a pink overlay. Its A4 registration PDF has matching colour and mask pages. Print at actual size on separate sheets and check both 100 mm bars. The measurement field estimates the printed seal width without changing your design. Check actual ink, registration and stock with your printer.
+- Run python tests/mobile.py with Playwright and Chromium to exercise the mobile preview, builder, paired foil and PDF download.
 
 ## Working in 21.0
 

@@ -1065,3 +1065,91 @@ body.theme-sumi-night #stageRulerLeft {
 #versions21>div{padding:14px 0;border-bottom:1px solid #b79668}
 @media(max-width:760px){.layout21{grid-template-columns:minmax(0,1fr)}.layout21>div:first-child{position:static}#canvas21{width:min(70vw,320px);margin:auto}#pressLab .layout21 .tools20{padding:0}}
 
+#expand22,#menu22{display:none}
+#previewMount .spectral22{
+ transform:translate(calc(var(--holo-px,0)*32%),calc(var(--holo-py,0)*25%));
+ opacity:calc(.53 * var(--lab-glare,1));mix-blend-mode:screen
+}
+@media(max-width:760px){
+ body main.workbench-desk{flex:0 0 44dvh;height:44dvh;max-height:44dvh}
+ body main.large22{flex-basis:78dvh;height:78dvh;max-height:78dvh}
+ #expand22{display:inline-block;background:#31251c;color:white;border-radius:3px;padding:5px 9px}
+ #pressLab #menu22{display:block;width:calc(100% - 20px);margin:8px 10px;min-height:40px;font-size:16px}
+ #pressLab nav,#pressLab header small{display:none}
+ #pressLab{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+ #pressLab section{min-width:0;overflow:auto}
+ #pressLab .labArt>* ,#pressLab .layout21>*{min-width:0}
+ #pressLab :is(button,select){min-height:38px;max-width:100%}
+ #pressLab :is(input,select){max-width:100%}
+ #pressLab .row20{flex-wrap:wrap}
+ #pressLab #preview20{width:min(100%,34dvh)}
+ #pressLab .labGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #studioSidebar :is(.ctab-btn,.stab-btn){min-height:38px}
+}
+.compare23{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:center;margin:16px auto;max-width:970px}
+.compare23 figure{margin:0;text-align:center}
+.compare23 figcaption{font:600 13px Georgia,serif;margin-bottom:9px}
+.compare23 figure>svg,.compare23 canvas{display:block;max-width:100%}
+.compare23 figure>svg,.compare23 canvas{width:100%;height:auto}
+.compare23 figure:nth-child(2)>svg{max-width:76%;margin:auto}
+.warn23{border-left:4px solid #af331b;padding:8px;background:#ffe6d6}
+#btnEdRedo:disabled,#btnEdUndo:disabled{opacity:.45}
+@media(max-width:760px){
+ .compare23{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare23 figure:nth-child(2){grid-column:1/-1;grid-row:2;max-width:190px;margin:auto}
+ #artEditorModal>div>div:nth-child(2){max-height:28dvh;overflow:auto;padding:6px}
+ #artEditorModal>div>div:nth-child(2)>div{flex-wrap:wrap;max-width:100%}
+ #artEditorModal>div>div:first-child p{display:none}
+}
+#sizes24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:850px;margin:12px auto}
+#sizes24 button{display:grid;gap:8px;justify-items:center;padding:10px;white-space:normal;border:2px solid #c8b79c}
+#sizes24 button[aria-pressed=true]{background:#f7e7ce;color:#7d211b;border-color:#982718;box-shadow:inset 0 0 0 2px #fff}
+#sizes24 button>svg{display:block;width:100%;height:auto;aspect-ratio:63/88}
+#sizes24 strong{font:700 16px Georgia,serif}
+#sizes24 span{font-size:12px}
+@media(max-width:650px){
+ #sizes24{gap:4px}
+ #sizes24 button{padding:3px;align-content:start}
+ #sizes24 strong,#sizes24 span{font-size:11px}
+}
+#pressLab .bag25{align-items:start;margin-top:12px}
+#pressLab .bag25 #preview20{position:sticky;top:8px}
+#pressLab .bag25 .tools20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+#pressLab .bag25 .tools20>:is(p,h3,.labTools){grid-column:1/-1;margin:0}
+#pressLab .bag25 .tools20>label{display:block;font-size:12px;font-weight:600}
+#pressLab .bag25 .tools20 label>:is(select,input){width:100%;display:block;margin-top:5px}
+#pressLab .bag25 .tools20 input[type=file]{font-size:11px}
+#pressLab .bag25 #remove25{align-self:end}
+@media(max-width:760px){
+ #pressLab .bag25 #preview20{position:static}
+ #pressLab .bag25 .tools20{padding:0;gap:8px}
+}
+#series26{grid-column:1/-1;min-width:0;border:1px solid #bbab8d;padding:10px;background:#fff9ef}
+#series26 summary{cursor:pointer;font:bold 16px Georgia,serif;color:#842318}
+#series26 summary:focus-visible{outline:2px solid #842318}
+#series26 #rows26{max-height:240px;overflow:auto;margin:10px 0}
+#series26 #rows26>div{display:grid;align-items:center;gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,42%) 32px;padding:4px 0;border-bottom:1px solid #d5cab8}
+#series26 #rows26 label{overflow-wrap:anywhere}
+#series26 progress{width:100%;accent-color:#842318}
+#series26 .labTools{margin:8px 0;align-items:center}
+#series26 button:disabled{opacity:.5}
+#series26 #rows26 .pick27,#series26 .import27{position:relative;display:flex;align-items:center;gap:6px;cursor:pointer;border:1px solid #c6b698;padding:5px 8px;background:#fffaf2;border-radius:3px;min-height:37px;overflow:hidden}
+#series26 #rows26 .pick27 input,#series26 .import27 input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#series26 .pick27:focus-within,#series26 .import27:focus-within{outline:2px solid #912418}
+#series26 img{width:36px;height:36px;object-fit:contain;background:#e7dfd1;flex-shrink:0}
+#series26 img:not([src]){display:none}
+#series26 .has27 .pick27{color:#72321c;background:#f4e9d5}
+#series26 .matches27{max-height:255px;overflow:auto}
+#series26 .matches27 label{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,46%);align-items:center;gap:6px;margin:5px 0}
+#series26 .matches27 span{overflow-wrap:anywhere}
+#series26 .matches27 select{min-width:0}
+#series26 #review27{padding:8px;background:#ede4d5}
+@media(max-width:550px){#series26 #rows26 .pick27{flex-wrap:wrap;padding:3px;font-size:11px}#series26 img{height:28px;width:28px}}
+#pressLab .bag25 .proof27{position:sticky;top:0;min-width:0}
+#pressLab .proof27>label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;padding:0 0 10px}
+#pressLab .proof27 select{flex:1;min-width:0}
+#pressLab .proof27 #preview20{position:static}
+#pressLab #series26 #rows26 label:first-child{display:flex;gap:7px;align-items:center;min-width:0}
+#pressLab #series26 #rows26 label:first-child input{width:auto;flex-shrink:0;margin:0}
+#pressLab #series26 #rows26 small{display:block;color:#765738;font-weight:400}
+@media(max-width:760px){#pressLab .bag25 .proof27{position:static}}
