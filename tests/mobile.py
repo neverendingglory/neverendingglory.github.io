@@ -1,0 +1,32 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import os, tempfile
+work=tempfile.TemporaryDirectory()
+with sync_playwright() as x:
+ b=x.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+ p.on('pageerror',lambda e:print(e))
+ p.context.set_offline(True)
+ p.goto((Path(__file__).resolve().parents[1]/'index.html').absolute().as_uri())
+ p.wait_for_timeout(400)
+ p.screenshot(path=work.name+'/mobile.png')
+ print(p.evaluate('[document.body.scrollWidth,innerWidth,document.body.scrollHeight]'))
+ p.set_default_timeout(60000)
+ p.tap('#expand22')
+ p.tap('#explore')
+ p.select_option('#menu22','Builder')
+ p.select_option('#pieceMouth','Wraparound')
+ p.select_option('#pieceHair','Flame crest')
+ p.select_option('#pieceSkin','Scales')
+ p.screenshot(path=work.name+'/b22.png')
+ p.tap('#useMonster20')
+ p.wait_for_selector('#pressLab',state='hidden')
+ p.evaluate("()=>{ui.mode='kit';card.previewSleeve=true;Object.assign(stickers[0],{backdrop:'holo',holoStyle:'ice22'});renderStageNow()}")
+ assert p.locator('#previewMount .spectral22').count()==2
+ p.tap('#explore')
+ p.select_option('#menu22','Print check')
+ p.wait_for_selector('#proof22:enabled')
+ p.select_option('#view22','White overlay')
+ print(p.inner_text('#message20'))
+ with p.expect_download() as e:p.tap('#proof22')
+ e.value.save_as(work.name+'/registration.pdf')
