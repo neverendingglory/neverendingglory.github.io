@@ -1,8 +1,84 @@
-# Haku Press Studio 29.0
+# Haku Press Studio 38.0
 
 Open index.html in a current desktop browser or serve the extracted directory as a static site. For GitHub Pages keep index.html, styles.css, js/ and vendor/ together at the site root. No build is required. Run python bundle.py to generate the portable HTML edition.
 
 The portable edition and source include the core libraries, demo artwork and default fonts. Optional fonts may need an internet connection. Save JSON before switching browsers, files or website addresses. Each may have separate browser storage.
+
+## New in 38.0
+
+Design Lab → Foil includes eight new simulated finishes numbered 19–26. The same numbered options appear in the sticker stock menu. The patterns are deterministic so repeated previews use the same arrangement.
+
+Open Design Lab → Compare foils to view two stocks on the active sticker. Drag around the centre of either preview or use Light angle to change the lighting on both. On card shows the matching card. Spot white uses your current mask settings. Tilt and the light controls affect the comparison only. Reset light returns the angle to 30 degrees. PNG · A + B saves a labelled 1660 × 910 preview.
+
+Each new finish supports Centre light, a soft highlight beneath the artwork. Set it to zero to see the stock alone. Apply to plate saves the chosen stock and its centre setting on the active sticker. Changing stock through the ordinary foil menu retains the plate’s custom brightness. Use Surfaces to copy the surface to the series. Existing opaque centre fills or artwork can obscure the foil. Transparent print exports omit the simulated stock and its highlight.
+
+The previews approximate reflection, leaf and embossing on screen. They do not generate embossing dies or foil tooling. Check stock and white coverage on a physical proof.
+
+## New in 37.0
+
+Open Design Lab → Rarity. Choose a faction and select one of seven tiers. Keep current factions changes only rarity and the selected rarity treatments. The four styling switches control the badge prefix, stock and frame finish, faction stamp, and faction colours with border pattern. Uncheck any treatment to keep the corresponding settings. Applying a tier leaves print counts unchanged, even for 1/1. Set the actual quantity in Print run.
+
+Preview 12 across all factions creates a draft based on the active head. The starting faction sets the rotation. The studio mix is four Common, three Uncommon, two Rare, one Super rare, one Ultra rare and one Secret. The optional light wash on Super rare and Secret adds a printable centre fill if no fill is present and stock styling is enabled. Turn this off to leave that area clear. Contact sheet PNG includes the secret artwork. Use Releases → Collector checklist → Hide secrets for a spoiler-free sheet.
+
+Add 12 plates appends independently editable copies with new three-digit numbers, skipping existing numeric badges. It leaves originals intact. New copies get one print each in an exact-count project or follow automatic imposition otherwise. Undo removes the set in one step. The shared card layout stays unchanged. Check individual placements with Layout check before printing.
+
+Faction names and rarity appear in the collector catalogue and series proofs. The release kit plate manifest includes faction, badge prefix and rarity. Factions and rarity distribution are studio design choices.
+
+## New in 36.0
+
+Choose Design Lab → Layout check or use the button by the main title controls. Set a gap in millimetres. Red shows possible conflicts on the active sticker. Switch off Show guides to review without boxes. Guides stay out of exports.
+
+Preview fixes can restore automatic title fitting and move unlocked layers. Allow smaller ornaments permits motif reduction down to 40% of the starting size, with a 90-unit minimum for reductions. The main artwork stays put unless you allow centring and shrinking. Use Reset to discard the proposed changes or Apply fixes to commit them as one undo step. Apply is enabled only when the total warning count drops. Review remaining warnings before printing.
+
+The checker uses rectangular bounds with padding and samples the inner cut shape. Rotations, transparent margins, curved lettering and intentional overlaps may generate warnings. Shadows, fine stroke details and unusual cut shapes may escape detection. Brocade backgrounds and hidden layers are excluded. The checker does not test contrast, print line weights or card layouts. Panel instructions use Japanese in Japanese mode and English otherwise.
+
+## New in 35.0
+
+Open Design Lab → Layers → Brocade backgrounds. Choose a repeat and palette, select Add background, then Apply layers. New backgrounds go behind the existing artwork. Hide or remove a previous opaque background to see a new one below it. Size adjusts the repeat interval. Use the X and Y sliders to shift the pattern. Pattern strength starts at 32% for legibility. Opacity affects the whole layer. Choose Transparent ground to show underlying artwork or stock between the lines. For a transparent export also disable any other opaque fills. The six-tile SVG pack uses the selected palette at full strength.
+
+The six repeats are geometric interpretations of Cutler plates A, 46, 47, 56, 57 and 58. The palette pairs approximate the descriptions of plates 47, 49 and 56 and the appearance of plate 57. They are studio colours, without historical colour calibration.
+
+The ornament list now includes four one-colour tracings from Plate XXI (PDF page 105), a dragon, frog and two crabs. Select an ornament and choose Add ornament. The SVG pack now includes all 12 ornaments. Check fine lines on a physical proof, particularly the dragon scales. The crest catalogue from 34.0 is unchanged.
+
+## New in 34.0
+
+Open Design Lab → Crests to search 125 vector tracings by number or name and filter by Cutler plate 45, 51, 52 or 54. Numbers 10–25 retain their previous designs. The 109 additions occupy 26–134. Apply a selection to a sticker, series or card. The SVG archive includes a source manifest. The separate A4 reference guide follows the book’s row order. Print at 100% and measure the scale bar before judging fine detail.
+
+English and Japanese names describe the drawings and do not establish family associations. The other four languages group new crests by category and number. Fine details reflect the quality of the original scan. Proof at final size before production.
+
+Open Design Lab → Layers and select a cloud (B1–B4) or water motif (G1–G4) from plates B and G. Choose Add ornament, adjust the colour, angle, size and placement, then choose Apply layers. The eight standalone SVGs are also available as a ZIP.
+
+## New in 33.0
+
+Open Design Lab → Crests for 16 vector tracings numbered 10–25, adapted from the supplied 1880 scan of Thomas W. Cutler’s A Grammar of Japanese Ornament and Design (Caroline Simpson Library, Museums of History NSW, Internet Archive Cutler38289).
+
+Crests 10–13 come from Plate 45 (PDF p. 153), 14–17 from Plate 51 (p. 165), 18–21 from Plate 52 (p. 167) and 22–25 from Plate 54 (p. 171). These are descriptive studio labels, not identifications of historic families. The original nine emblem choices are unchanged.
+
+Select a crest to preview it on the active plate. Apply to one sticker or the series. The shared card emblem menus also include the new designs. Export any crest as a transparent one-colour SVG or download all 16 with source notes. The supplied paths use even-odd fill. Proof delicate shapes on the target stock before production.
+
+## New in 32.0
+
+Patterns 01–28 now share their numbers across sticker borders, corners, card backgrounds, Layers and Design Lab. Card backgrounds also offer 29 and 30. Match Border Style and No pattern are unnumbered actions. Other menus use their own numbering.
+
+Open Design Lab → Borders. Search for a number, Japanese spelling, phonetic reading, English description or romanised name. The old word “horror” also finds the ten monster designs. Each gold strip previews the corner and band. Pattern guide PNG exports a bilingual reference for all 28 borders. Contact sheet PNG uses the filtered designs on your active sticker.
+
+All six interface languages use the same internal pattern keys. The two corner drawings for Tatewaku and Kaku-tsunagi now differ from Sayagata, so those corners may appear different on previously saved projects. Foil, cut, filter, theme and card style lists also use consistent numbering. Historical references are retained in option tooltips where supported.
+
+## New in 31.0
+
+In Main Title & Arch, “Keep title clear of frame and artwork” starts enabled, including on older projects. It uses the frame, corners, stamp, badge, artwork bounds and text metrics to fit the title, reading and subtitle together. It preserves the requested slider values and does not move artwork. Turn it off for intentional overlap. Measurements in mm are nominal font sizes at the selected trim size.
+
+When space is tight, use “Shrink art to make room” to fit the head under the title. This changes the active artwork size and placement, and can be undone. A warning appears when the estimated space is too small. Print preflight also flags small lettering. The same title transform is used for previews, sleeve artwork and separate print layers.
+
+The fit uses the rotated artwork rectangle, including transparent pixels. Check unusually shaped cuts, decorative overlays, custom layers and fonts by eye. Anton Latin is included for offline use.
+
+## New in 30.0
+
+Design Lab → Series names (シリーズ名簿) shows six plates per page. Edit names and readings, select Japanese or Latin across the project, then override individual plates. Enter any missing names before applying. Applying changes creates one undo step. The PNG proof uses the current draft page and shows simulated stock, including any secret plates. Clear areas sit over cream paper. Use the print exports for production.
+
+In the collaboration card header, optionally link the right side to each sticker title. Switching the link off restores the stored partner name. Independent header text and custom credits remain unchanged.
+
+Design Lab → Surfaces copies centre fills, burst colour, opacity and foil tint across the series. Copying freezes the source foil tint independently of each title colour. To restore palette-driven tint, clear the independent tint and surface lock for that plate and save settings. Transparent exports still omit stock. Clear windows can show the underlying card in packaging previews.
 
 ## New in 29.0
 

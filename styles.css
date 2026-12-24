@@ -1153,3 +1153,45 @@ body.theme-sumi-night #stageRulerLeft {
 #pressLab #series26 #rows26 label:first-child input{width:auto;flex-shrink:0;margin:0}
 #pressLab #series26 #rows26 small{display:block;color:#765738;font-weight:400}
 @media(max-width:760px){#pressLab .bag25 .proof27{position:static}}
+#grid30{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}
+#grid30 article{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:12px;padding:12px;background:#fff9ec;color:#312620;border:1px solid #ccb894;border-radius:6px}
+#grid30 article.missing30{border:2px solid #b32a20}
+#grid30 label{display:block;font-size:12px;margin-top:4px}
+#grid30 input{display:block;background:white;border:1px solid #ab9c84;color:#221f21;padding:4px 6px;width:100%;min-width:0;font:15px sans-serif}
+#grid30 article>div{min-width:0}
+#grid30 select{max-width:72%;margin-left:6px}
+.thumb30{aspect-ratio:1}
+.thumb30 svg{display:block;width:100%;height:auto}
+#status30{color:#a42019}
+#pressLab input#search32{min-width:0;width:clamp(145px,28vw,260px);background:#fffdf6;border:1px solid #b4a488;color:#321b14;border-radius:4px;padding:7px 9px;font-size:14px}
+#pressLab .labGrid article[hidden]{display:none}
+#pressLab .labGrid .strip32{width:100%;height:auto;border-radius:2px}
+#pressLab .labGrid article button:first-child span:last-child{line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+#pressLab #decoration21{width:100%;max-width:100%;min-width:0}
+#pressLab #order21 button{white-space:normal;overflow-wrap:anywhere}
+#crests33{display:grid;grid-template-columns:minmax(240px,32%) 1fr;gap:22px;align-items:start}
+#crests33>div:first-child{position:sticky;top:0}
+#tiles33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#tiles33 button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;line-height:1.35;white-space:normal;font-size:12px;padding:10px 5px}
+#tiles33 svg{width:100%;max-width:125px}
+#tiles33 button[aria-pressed=true]{background:#83251b;color:white}
+#crests33 h3{margin-top:14px}
+@media(max-width:810px){#crests33{display:block}#crests33>div:first-child{position:static}#seal33{max-width:210px;margin:auto}#tiles33{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}}
+#browser34{min-width:0}
+#query34{width:150px;max-width:100%}
+#swatch34{display:flex;align-items:center;gap:14px;background:#fbf4e3;padding:5px 8px;color:#493528}
+#swatch34 svg{width:120px;max-width:48%;height:52px}
+#pressLab #orn34{min-width:0;max-width:100%}
+#tiles33 button{overflow-wrap:anywhere}
+.compare38{margin:16px auto;max-width:1060px}
+.pair38{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.pair38>div{text-align:center;min-width:0}
+.pair38 label,.angle38{display:flex;align-items:center;gap:10px;font-weight:700}
+.pair38 select,.angle38 input{min-width:0;flex:1}
+.pair38 canvas{display:block;width:100%;max-width:min(100%,49vh);height:auto;aspect-ratio:1;margin:10px auto;touch-action:none;cursor:crosshair;border-radius:5px;background:#201f22}
+.angle38 output{min-width:4em}
+@media(max-width:640px){.pair38{gap:6px}#pressLab .pair38 select,#pressLab .pair38 button{font-size:11px;padding:7px 3px;white-space:normal}.pair38 label{gap:3px}}
+
+.pair38 .lift38{margin:10px 0;flex-wrap:wrap;font-size:13px;gap:6px}
+.lift38 input{min-width:55px;flex:1}
+.lift38 output{min-width:3em}
