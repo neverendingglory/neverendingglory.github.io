@@ -137,7 +137,7 @@ function getArtAssetsStats() {
     ? `${Math.round(bytes / 1024)} KB`
     : `${bytes} B`;
   const count = keys.length;
-  const label = typeof tAssetStats === 'function' ? tAssetStats(count, sizeLabel) : (count ? `${count} img · ${sizeLabel}` : '0 imgs');
+  const label = tAssetStats(count, sizeLabel);
   return { count, bytes, sizeLabel, label };
 }
 
@@ -377,7 +377,7 @@ const STYLE_PRESET_KEYS = [
   'titleFont', 'arch', 'titleSize', 'titleTrack', 'titleY', 'extrude', 'outline', 'titleHalftone', 'titleJitter', 'dieCutCorners', 'inkBleed',
   'crestMode', 'kanjiFont', 'kanjiThick', 'kamonType', 'crestShape',
   'badgePrefix', 'badgeFont', 'showPlate', 'tategakiSide', 'tategakiText',
-  'titleFill', 'centerFillMode', 'centerFillCol', 'centerFillOp',
+  'titleFill', 'centerFillMode', 'centerFillCol', 'centerFillOp', 'centerFillPattern', 'centerFillScale', 'centerFillInvert', 'centerFillFoilMode',
 ];
 const SYNC_CARD_EXTRA_KEYS = ['plateText', 'artScale', 'artX', 'artY', 'artRot', 'artFlipX', 'artShadow'];
 let stylePresets = [];
@@ -387,10 +387,10 @@ try {
     const _parsed = JSON.parse(_rawPresets);
     if (Array.isArray(_parsed)) stylePresets = _parsed;
   }
-} catch (e) {}
+} catch (e) { console.warn('[js/state.js]', e); }
 
 function saveStylePresetsToLocal() {
-  try { localStorage.setItem('prism_seal_style_presets_v1', JSON.stringify(stylePresets)); } catch (e) {}
+  try { localStorage.setItem('prism_seal_style_presets_v1', JSON.stringify(stylePresets)); } catch (e) { console.warn('[js/state.js]', e); }
 }
 
 function openStudioDB() {
@@ -411,14 +411,14 @@ const ACTIVE_PROJECT_LS_KEY = 'haku_press_active_project_id_v1';
 let activeProjectId = null;
 try {
   activeProjectId = localStorage.getItem(ACTIVE_PROJECT_LS_KEY) || null;
-} catch (e) {}
+} catch (e) { console.warn('[js/state.js]', e); }
 
 function setActiveProjectId(id) {
   activeProjectId = id || null;
   try {
     if (activeProjectId) localStorage.setItem(ACTIVE_PROJECT_LS_KEY, activeProjectId);
     else localStorage.removeItem(ACTIVE_PROJECT_LS_KEY);
-  } catch (e) {}
+  } catch (e) { console.warn('[js/state.js]', e); }
 }
 
 async function idbGetKey(key) {
@@ -502,13 +502,11 @@ async function persistStudioState() {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-    saveVersion21(payload,slot).catch(()=>toast("Snapshot storage unavailable. Save JSON to keep a copy."));
+    saveStudioSnapshot(payload,slot).catch(()=>toast("Snapshot storage unavailable. Save JSON to keep a copy."));
     if (activeProjectId===slot&&slot) {
       await updateProjectIndexEntry(activeProjectId, null);
     }
-  } catch (err) {
-    // Ignore storage restrictions in private/sandboxed frames
-  }
+  } catch (err) { console.warn('[js/state.js]', err); }
 }
 
 async function saveCurrentAsNewProject(rawName) {
@@ -573,8 +571,8 @@ async function duplicateSavedProject(id) {
 async function deleteSavedProject(id) {
   const list = await listSavedProjects();
   const next = list.filter((p) => p.id !== id);
-  await versionQueue21;
-  await idbDeleteKey(historyKey21(id));
+  await snapshotSaveQueue;
+  await idbDeleteKey(SNAPSHOT_DB_KEY(id));
   await idbDeleteKey(id);
   await idbPutKey('projects_index', next);
   if (activeProjectId === id) setActiveProjectId(null);
@@ -610,9 +608,7 @@ async function clearPersistedStudioState() {
   setActiveProjectId(null);
   try {
     await idbDeleteKey('autosave');
-  } catch (err) {
-    // Ignore storage restrictions in private/sandboxed frames
-  }
+  } catch (err) { console.warn('[js/state.js]', err); }
 }
 
 function createDefaultHeadLibrary() {
@@ -767,7 +763,7 @@ async function resetStudioProject() {
   artAssets = {};
   headLibrary = createDefaultHeadLibrary();
   stickers = createDefaultStickers(freshId);
-  setDemo29();
+  applyDemoMonsterNames();
   card = createDefaultCard(freshId);
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;
@@ -886,7 +882,11 @@ function makeSticker(o) {
     holoTexture: 'diamond',
     centerFillMode: 'none',
     centerFillCol: '#111114',
-    centerFillOp: 35,
+    centerFillOp: 85,
+    centerFillPattern: 'rays',
+    centerFillScale: 100,
+    centerFillInvert: false,
+    centerFillFoilMode: 'block',
     starburstMode: 'none',
     starburstCol: '#ffffff',
     starburstOp: 22,
@@ -941,7 +941,7 @@ function makeSticker(o) {
 }
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
-function setDemo29(){
+function applyDemoMonsterNames(){
 ['WANYUDO','OUNI','TENGU','OUNI','TENGU'].forEach((name,i)=>{
   stickers[i].titleText=name;
   stickers[i].kanjiText=['輪','妖','天','妖','天'][i];
@@ -949,7 +949,7 @@ function setDemo29(){
 });
 
 }
-setDemo29();
+applyDemoMonsterNames();
 let card = {
   palettePreset: 'makie',
   baseBg: '#111114',
@@ -1223,4 +1223,4 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
 
 try {
   ui.darkMode = localStorage.getItem('haku_press_theme_v1') === 'night';
-} catch (e) {}
+} catch (e) { console.warn('[js/state.js]', e); }

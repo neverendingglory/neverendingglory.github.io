@@ -1,356 +1,371 @@
 'use strict';
-
-// Design Lab • shared production helpers
+// design lab shared production helpers, print-run math, and release manifests
+// keeping your 50-piece indie drop organized like a tokyo toy show booth
 function pressName(s,i) {
-  return String(i+1).padStart(3,'0')+'_'+[s.titleText||'TOY',s.badgeNum||i+1,s.colourway,s.rarity]
-    .filter(Boolean).join('_').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,105);
+    return String(i+1).padStart(3,'0')+'_'+[s.titleText||'TOY',s.badgeNum||i+1,s.colourway,s.rarity]
+        .filter(Boolean).join('_').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,105);
 }
 function pressJobs(capacity) {
-  if(stickers.every(s=>s.printQty==null)) return Array.from({length:Math.max(capacity,stickers.length)},(_,i)=>i%stickers.length);
-  return stickers.flatMap((s,i)=>Array(Math.min(9999,Math.max(0,parseInt(s.printQty,10)||0))).fill(i));
+    if (stickers.every(s=>s.printQty==null)) return Array.from({length:Math.max(capacity,stickers.length)},(_,i)=>i%stickers.length);
+    return stickers.flatMap((s,i)=>Array(Math.min(9999,Math.max(0,parseInt(s.printQty,10)||0))).fill(i));
 }
-function isPressSvg(d){return /^data:image\/svg\+xml[;,]/i.test(d||'')}
-function pressResetVector(s){
-  Object.assign(s,{artAutoTrim:false,artDefringe:false,artRemoveIslands:false,artBgMode:'none',artOutlineW:0,artTemp:0,artHue:0,artContrast:100,artVibrance:100,artVinylFilter:'none'});
+function isPressSvg(d) {return /^data:image\/svg\+xml[;,]/i.test(d||'')}
+function pressResetVector(s) {
+    Object.assign(s,{artAutoTrim:false,artDefringe:false,artRemoveIslands:false,artBgMode:'none',artOutlineW:0,artTemp:0,artHue:0,artContrast:100,artVibrance:100,artVinylFilter:'none'});
 }
 const vectorCache=new Map();
-function pressVector(src){
-  if(vectorCache.has(src))return vectorCache.get(src);
-  const invalid=()=>{throw Error('Use a plain SVG with outlined paths, basic shapes and flat colours.')};
-  if(src.length>12000000)invalid();
-  const data=src.slice(src.indexOf(',')+1);
-  const xml=/;base64,/i.test(src)?new TextDecoder().decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0))):decodeURIComponent(data);
-  if(/<!DOCTYPE|<!ENTITY/i.test(xml))invalid();
-  const root=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
-  if(root.localName!=='svg')invalid();
-  const vb=(root.getAttribute('viewBox')||('0 0 '+parseFloat(root.getAttribute('width'))+' '+parseFloat(root.getAttribute('height')))).trim().split(/[\s,]+/).map(Number);
-  if(vb.length!==4||!vb.every(Number.isFinite)||Math.min(...vb.slice(2))<=0) invalid();
-  let count=0;
-  // Rebuild a small static geometry vocabulary. Never inject uploaded DOM or CSS.
-  function build(el,depth=0){
-    if(depth>70||++count>30000)invalid();
-    const tag=el.localName;
-    if(['metadata','desc','title','namedview'].includes(tag))return '';
-    if(depth && !['g','path','rect','circle','ellipse','line','polyline','polygon'].includes(tag))invalid();
-    const props=new Map(Array.from(el.attributes,a=>[a.name,a.value]));
-    if(props.has('class') || props.has('clip-path') || props.has('mask') || props.has('filter'))invalid();
-    for(const prop of (props.get('style')||'').split(';')){
-      const [k,v]=prop.split(':'); if(v)props.set(k.trim(),v.trim());
+function pressVector(src) {
+    if (vectorCache.has(src))return vectorCache.get(src);
+    const invalid=()=>{throw Error('Use a plain SVG with outlined paths, basic shapes and flat colours.')};
+    if (src.length>12000000)invalid();
+    const data=src.slice(src.indexOf(',')+1);
+    const xml=/;base64,/i.test(src)?new TextDecoder().decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0))):decodeURIComponent(data);
+    if (/<!DOCTYPE|<!ENTITY/i.test(xml))invalid();
+    const root=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
+    if (root.localName!=='svg')invalid();
+    const vb=(root.getAttribute('viewBox')||('0 0 '+parseFloat(root.getAttribute('width'))+' '+parseFloat(root.getAttribute('height')))).trim().split(/[\s,]+/).map(Number);
+    if (vb.length!==4||!vb.every(Number.isFinite)||Math.min(...vb.slice(2))<=0) invalid();
+    let count=0;
+    // Rebuild a small static geometry vocabulary. Never inject uploaded DOM or CSS.
+    function build(el,depth=0) {
+        if (depth>70||++count>30000)invalid();
+        const tag=el.localName;
+        if (['metadata','desc','title','namedview'].includes(tag))return '';
+        if (depth && !['g','path','rect','circle','ellipse','line','polyline','polygon'].includes(tag))invalid();
+        const props=new Map(Array.from(el.attributes,a=>[a.name,a.value]));
+        if (props.has('class') || props.has('clip-path') || props.has('mask') || props.has('filter'))invalid();
+        for (const prop of (props.get('style')||'').split(';')) {
+            const [k,v]=prop.split(':'); if (v)props.set(k.trim(),v.trim());
+        }
+        let attrs='';
+        for (const [k,v] of props) {
+            if (!/^(d|transform|x|y|x1|x2|y1|y2|points|width|height|rx|ry|r|cx|cy|opacity|fill|fill-rule|fill-opacity|stroke|stroke-width|stroke-linecap|stroke-linejoin|stroke-miterlimit|stroke-opacity|stroke-dasharray|stroke-dashoffset|color|display|visibility)$/.test(k))continue;
+            if (!depth&&['width','height','x','y'].includes(k))continue;
+            if (!/^[a-z0-9.,%#() +\s\-]*$/i.test(v)||/url/i.test(v))invalid();
+            attrs+=' '+k+'="'+v+'"';
+        }
+        const t=depth?tag:'g';
+        return '<'+t+attrs+'>'+Array.from(el.children,x=>build(x,depth+1)).join('')+'</'+t+'>';
     }
-    let attrs='';
-    for(const [k,v] of props){
-      if(!/^(d|transform|x|y|x1|x2|y1|y2|points|width|height|rx|ry|r|cx|cy|opacity|fill|fill-rule|fill-opacity|stroke|stroke-width|stroke-linecap|stroke-linejoin|stroke-miterlimit|stroke-opacity|stroke-dasharray|stroke-dashoffset|color|display|visibility)$/.test(k))continue;
-      if(!depth&&['width','height','x','y'].includes(k))continue;
-      if(!/^[a-z0-9.,%#() +\s\-]*$/i.test(v)||/url/i.test(v))invalid();
-      attrs+=' '+k+'="'+v+'"';
-    }
-    const t=depth?tag:'g';
-    return '<'+t+attrs+'>'+Array.from(el.children,x=>build(x,depth+1)).join('')+'</'+t+'>';
-  }
-  const body=build(root);
-  if(!/<(path|rect|circle|ellipse|line|polyline|polygon)\b/.test(body))invalid();
-  const place=size=>'<svg xmlns="http://www.w3.org/2000/svg" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="'+vb.join(' ')+'">'+body+'</svg>';
-  const result={place,data:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(place(2048).replace(' x="-1024" y="-1024"',''))};
-  if(vectorCache.size>=10)vectorCache.delete(vectorCache.keys().next().value);
-  vectorCache.set(src,result);
-  return result;
+    const body=build(root);
+    if (!/<(path|rect|circle|ellipse|line|polyline|polygon)\b/.test(body))invalid();
+    const place=size=>'<svg xmlns="http://www.w3.org/2000/svg" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="'+vb.join(' ')+'">'+body+'</svg>';
+    const result={place,data:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(place(2048).replace(' x="-1024" y="-1024"',''))};
+    if (vectorCache.size>=10)vectorCache.delete(vectorCache.keys().next().value);
+    vectorCache.set(src,result);
+    return result;
 }
-function pressSplit(art,s,prefix,layers){
-  const out={back:'',frame:'',front:''};
-  if(!art)return out;
-  const part=layers?.pressPart;
-  const put=(key,v)=>{if(!part||part===key)out[key]=v};
-  if(s.pressDepth!=='paint'){
-    put(['front','frame'].includes(s.pressDepth)?s.pressDepth:'back',art);
+function pressSplit(art,s,prefix,layers) {
+    const out={back:'',frame:'',front:''};
+    if (!art)return out;
+    const part=layers?.pressPart;
+    const put=(key,v)=>{if (!part||part===key)out[key]=v};
+    if (s.pressDepth!=='paint') {
+        put(['front','frame'].includes(s.pressDepth)?s.pressDepth:'back',art);
+        return out;
+    }
+    // Both halves use the same plate-space brush path, including on white separations.
+    for (const key of ['back','front']) {
+        const id=prefix+'pop'+key;
+        const brush=(s.pressMask||[]).map(line=>{
+            if (!/^[ML0-9 ,.-]+$/.test(line.d))return '';
+            return '<path fill="none" stroke="'+((!!line.erase)===(key==='back')?'white':'black')+'" stroke-width="'+(Number(line.w)||70)+'" stroke-linecap="round" stroke-linejoin="round" d="'+line.d+'"/>';
+        }).join('');
+        put(key,'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="1200"><rect x="-100" y="-100" width="1200" height="1200" fill="'+(key==='back'?'white':'black')+'"/>'+brush+'</mask><g mask="url(#'+id+')">'+art.replace('creature-art','creature-art-'+key)+'</g>');
+    }
     return out;
-  }
-  // Both halves use the same plate-space brush path, including on white separations.
-  for(const key of ['back','front']){
-    const id=prefix+'pop'+key;
-    const brush=(s.pressMask||[]).map(line=>{
-      if(!/^[ML0-9 ,.-]+$/.test(line.d))return '';
-      return '<path fill="none" stroke="'+((!!line.erase)===(key==='back')?'white':'black')+'" stroke-width="'+(Number(line.w)||70)+'" stroke-linecap="round" stroke-linejoin="round" d="'+line.d+'"/>';
-    }).join('');
-    put(key,'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="1200"><rect x="-100" y="-100" width="1200" height="1200" fill="'+(key==='back'?'white':'black')+'"/>'+brush+'</mask><g mask="url(#'+id+')">'+art.replace('creature-art','creature-art-'+key)+'</g>');
-  }
-  return out;
 }
 const extraFoils={ice22:'Fractured opal',lathe22:'Spun silver','oil':'Oil slick','scale':'Dragon scales','confetti':'Gold confetti','aurora':'Aurora','dotfoil':'Micro dots','phosphor':'Glow in the dark'};
-function pressFoil(p,style){
-  const colours={
-    ice22:['#383069','#b4e6ff','#fdb8db','#ffedac','#56cfc8','#433479'],
-    lathe22:['#41425a','#edf3fa','#8489a2','#faf6ee','#807483'],
-    oil:['#170f35','#4e207a','#10a69b','#15375a','#b03190','#271635'],
-    scale:['#102445','#18a498','#e9df9d','#426e97','#0d3452'],
-    confetti:['#8b4925','#f6cf69','#fff4c1','#b58032','#fff6a2'],
-    aurora:['#47769e','#52f6d1','#c7f4fc','#b198ff','#ffcbca','#72d3ff'],
-    dotfoil:['#747588','#e4eaf1','#ad89e4','#74e4e3','#f8edba'],
-    phosphor:['#efffdd','#caff91','#73d991','#143d37']
-  }[style];
-  const id=p+'stock';
-  const stops=colours.map((c,i)=>'<stop offset="'+i/(colours.length-1)+'" stop-color="'+c+'"/>').join('');
-  const gradient=style==='phosphor'?'<radialGradient id="'+id+'" r=".72">'+stops+'</radialGradient>':'<linearGradient id="'+id+'" x2="1" y2=".65">'+stops+'</linearGradient>';
-  let texture='',w=100,h=100;
-  if(style==='ice22'){
-    w=h=400;
-    for(let x=0;x<400;x+=100)for(let y=0;y<400;y+=100){
-     const a=x+25+(x*13+y*17)%51,b=y+25+(y*7+x*19)%51;
-     const corners=[[x,y],[x+100,y],[x+100,y+100],[x,y+100]];
-     corners.forEach((pt,i)=>texture+='<path d="M'+pt+' L'+corners[(i+1)%4]+' '+a+','+b+'Z" fill="'+colours[(x/100+3*y/100+i)%6]+'" opacity=".44" stroke="#ffffff66" stroke-width=".9"/>');
+function pressFoil(p,style) {
+    const colours={
+        ice22:['#383069','#b4e6ff','#fdb8db','#ffedac','#56cfc8','#433479'],
+        lathe22:['#41425a','#edf3fa','#8489a2','#faf6ee','#807483'],
+        oil:['#170f35','#4e207a','#10a69b','#15375a','#b03190','#271635'],
+        scale:['#102445','#18a498','#e9df9d','#426e97','#0d3452'],
+        confetti:['#8b4925','#f6cf69','#fff4c1','#b58032','#fff6a2'],
+        aurora:['#47769e','#52f6d1','#c7f4fc','#b198ff','#ffcbca','#72d3ff'],
+        dotfoil:['#747588','#e4eaf1','#ad89e4','#74e4e3','#f8edba'],
+        phosphor:['#efffdd','#caff91','#73d991','#143d37']
+    }[style];
+    const id=p+'stock';
+    const stops=colours.map((c,i)=>'<stop offset="'+i/(colours.length-1)+'" stop-color="'+c+'"/>').join('');
+    const gradient=style==='phosphor'?'<radialGradient id="'+id+'" r=".72">'+stops+'</radialGradient>':'<linearGradient id="'+id+'" x2="1" y2=".65">'+stops+'</linearGradient>';
+    let texture='',w=100,h=100;
+    if (style==='ice22') {
+        w=h=400;
+        for (let x=0;x<400;x+=100)for (let y=0;y<400;y+=100) {
+          const a=x+25+(x*13+y*17)%51,b=y+25+(y*7+x*19)%51;
+          const corners=[[x,y],[x+100,y],[x+100,y+100],[x,y+100]];
+          corners.forEach((pt,i)=>texture+='<path d="M'+pt+' L'+corners[(i+1)%4]+' '+a+','+b+'Z" fill="'+colours[(x/100+3*y/100+i)%6]+'" opacity=".44" stroke="#ffffff66" stroke-width=".9"/>');
+        }
+    } else if (style==='lathe22') {
+        w=h=200;
+        for (let r=2;r<144;r+=3)texture+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+(r%2?'#fff':'#252530')+'" stroke-width="1.3" opacity=".32"/>';
+    } else if (style==='scale') {
+        h=64; texture='<path d="M-50 0 Q0 64 50 0 Q100 64 150 0 M0 32 Q50 96 100 32" fill="#082542" fill-opacity=".25" stroke="#e3ffff" stroke-width="4"/>';
+    } else if (style==='confetti') {
+        w=h=240;
+        for (let i=1;i<=38;i++)texture+='<rect width="'+(6+i%13)+'" height="'+(4+i%8)+'" transform="translate('+(i*71%234)+' '+(i*i*23%232)+') rotate('+i*37+')" fill="'+colours[i%5]+'"/>';
+    } else if (style==='dotfoil') {
+        w=h=16;texture='<circle cx="8" cy="8" r="5" fill="#fff" opacity=".7"/><circle cx="7" cy="6" r="4" fill="#223377" opacity=".36"/>';
+    } else if (style==='oil'||style==='aurora') {
+        w=h=1000;
+        for (let i=0;i<27;i++) texture+='<path d="M -30 '+(i*60-300)+' q 300 -420 530 0 t 530 0" fill="none" stroke="'+colours[i%6]+'" opacity=".31" stroke-width="'+(style==='oil'?12+i%4*11:70)+'"/>';
     }
-  }else if(style==='lathe22'){
-    w=h=200;
-    for(let r=2;r<144;r+=3)texture+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+(r%2?'#fff':'#252530')+'" stroke-width="1.3" opacity=".32"/>';
-  }else if(style==='scale'){
-    h=64; texture='<path d="M-50 0 Q0 64 50 0 Q100 64 150 0 M0 32 Q50 96 100 32" fill="#082542" fill-opacity=".25" stroke="#e3ffff" stroke-width="4"/>';
-  }else if(style==='confetti'){
-    w=h=240;
-    for(let i=1;i<=38;i++)texture+='<rect width="'+(6+i%13)+'" height="'+(4+i%8)+'" transform="translate('+(i*71%234)+' '+(i*i*23%232)+') rotate('+i*37+')" fill="'+colours[i%5]+'"/>';
-  }else if(style==='dotfoil'){
-    w=h=16;texture='<circle cx="8" cy="8" r="5" fill="#fff" opacity=".7"/><circle cx="7" cy="6" r="4" fill="#223377" opacity=".36"/>';
-  }else if(style==='oil'||style==='aurora'){
-    w=h=1000;
-    for(let i=0;i<27;i++) texture+='<path d="M -30 '+(i*60-300)+' q 300 -420 530 0 t 530 0" fill="none" stroke="'+colours[i%6]+'" opacity=".31" stroke-width="'+(style==='oil'?12+i%4*11:70)+'"/>';
-  }
-  const gloss=['ice22','lathe22'].includes(style)?`<svg width="1000" height="1000" overflow="hidden"><defs><linearGradient id="${id}light" x2="1" y2=".54"><stop stop-color="#061224"/><stop offset=".28" stop-color="#328dd6"/><stop offset=".42" stop-color="#f6afff"/><stop offset=".49" stop-color="#fffcdb"/><stop offset=".58" stop-color="#f18566"/><stop offset=".75" stop-color="#11484b"/><stop offset="1" stop-color="#190841"/></linearGradient></defs><rect class="spectral22" x="-500" y="-500" width="2000" height="2000" opacity=".26" fill="url(#${id}light)"/></svg>`:'';
-  return '<g id="'+p+'backdrop"><defs>'+gradient+'<pattern id="'+id+'tile" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'">'+texture+'</pattern></defs><rect width="1000" height="1000" fill="url(#'+id+')"/><rect width="1000" height="1000" fill="url(#'+id+'tile)"/>'+gloss+'</g>';
+    const gloss=['ice22','lathe22'].includes(style)?`<svg width="1000" height="1000" overflow="hidden"><defs><linearGradient id="${id}light" x2="1" y2=".54"><stop stop-color="#061224"/><stop offset=".28" stop-color="#328dd6"/><stop offset=".42" stop-color="#f6afff"/><stop offset=".49" stop-color="#fffcdb"/><stop offset=".58" stop-color="#f18566"/><stop offset=".75" stop-color="#11484b"/><stop offset="1" stop-color="#190841"/></linearGradient></defs><rect class="foil-spectral" x="-500" y="-500" width="2000" height="2000" opacity=".26" fill="url(#${id}light)"/></svg>`:'';
+    return '<g id="'+p+'backdrop"><defs>'+gradient+'<pattern id="'+id+'tile" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'">'+texture+'</pattern></defs><rect width="1000" height="1000" fill="url(#'+id+')"/><rect width="1000" height="1000" fill="url(#'+id+'tile)"/>'+gloss+'</g>';
 }
 
 const labEl=id=>document.getElementById(id);
 const pressPalettes=[
-  ['Marble GLO flesh','ffc2ae','dd7568','dbff9d','493445'],
-  ['Unpainted flesh','ffdcc0','dc9374','fff3ce','592d27'],
-  ['Toxic sludge','b6ff28','267b31','bf9aff','360b53'],
-  ['Funeral gold','ecd38a','ae7d39','d8b16e','17151c'],
-  ['Strawberry milk','fff4d9','fa91ab','ffcee3','a51138'],
-  ['Rotten flesh','d0c657','8b8038','ecb978','502b4c'],
-  ['Ghost','ffffff','a3e2ea','e9faf2','315263'],
-  ['Blood moon','ff451a','911420','ffbd52','210f16'],
-  ['Funeral jade','9bd8b8','13615b','c48059','14282a'],
-  ['Oil spill','bf81ff','1a87a2','00eec3','27133a'],
-  ['Vintage vinyl','ff4731','b4232d','dadfe9','143b7a'],
-  ['Prototype','e0e0dc','88898d','bcbdbe','343435']
+    ['Marble GLO flesh','ffc2ae','dd7568','dbff9d','493445'],
+    ['Unpainted flesh','ffdcc0','dc9374','fff3ce','592d27'],
+    ['Toxic sludge','b6ff28','267b31','bf9aff','360b53'],
+    ['Funeral gold','ecd38a','ae7d39','d8b16e','17151c'],
+    ['Strawberry milk','fff4d9','fa91ab','ffcee3','a51138'],
+    ['Rotten flesh','d0c657','8b8038','ecb978','502b4c'],
+    ['Ghost','ffffff','a3e2ea','e9faf2','315263'],
+    ['Blood moon','ff451a','911420','ffbd52','210f16'],
+    ['Funeral jade','9bd8b8','13615b','c48059','14282a'],
+    ['Oil spill','bf81ff','1a87a2','00eec3','27133a'],
+    ['Vintage vinyl','ff4731','b4232d','dadfe9','143b7a'],
+    ['Prototype','e0e0dc','88898d','bcbdbe','343435']
 ].map(([name,a,b,g,d])=>({name,style:{colourway:name,col1:'#'+a,col2:'#'+b,gold:'#'+g,accent:'#'+d,titleFill:'gradient',borderFill:'solid'}}));
 const pressLocks=new Set();
 const labOptions=id=>Array.from(labEl(id).options,o=>({name:o.text,value:o.value}));
-function pressVariation(s){
-  const sw=pickRand(DENTOSHOKU_SWATCHES), style={};
-  const groups={
-    Border:{borderStyle:pickRand(labOptions('sBorderStyle')).value,cornerStyle:'match',borderFill:pickRand(['solid','gold-grad','silver-grad','copper-grad','rainbow-grad'])},
-    Layout:{layoutMode:pickRand(['band','rails']),crestShape:pickRand(['diamond','octagon','hanko','double-circle','hanko-gourd'])},
-    Type:{titleFont:pickRand(/[ぁ-ヿ一-龯]/.test(s.titleText)?TITLE_FONTS.filter(f=>['Yuji Boku','Dela Gothic One'].includes(f.family)):TITLE_FONTS).family,kanjiFont:pickRand(KANJI_FONTS).family,titleFill:pickRand(['gradient','solid','chrome','sunset','gold'])},
-    Palette:{col1:sw.col1,col2:sw.col2,accent:sw.accent,gold:sw.gold,colourway:sw.name},
-    Foil:{holoStyle:pickRand(labOptions('sHoloStyle').filter(o=>!['reverse','cosmos','oil','custom21'].includes(o.value))).value,holoTexture:pickRand(labOptions('sHoloTexture')).value},
-    Background:{backdrop:pickRand(['holo','holo','transparent','white']),starburstMode:pickRand(['none','rays','speedlines'])}
-  };
-  for(const [key,patch] of Object.entries(groups))if(!pressLocks.has(key)&&!(s.lockStock23&&['Foil','Background'].includes(key)))Object.assign(style,patch);
-  return style;
+function pressVariation(s) {
+    const sw=pickRand(DENTOSHOKU_SWATCHES), style={};
+    const groups={
+        Border:{borderStyle:pickRand(labOptions('sBorderStyle')).value,cornerStyle:'match',borderFill:pickRand(['solid','gold-grad','silver-grad','copper-grad','rainbow-grad'])},
+        Layout:{layoutMode:pickRand(['band','rails']),crestShape:pickRand(['diamond','octagon','hanko','double-circle','hanko-gourd'])},
+        Type:{titleFont:pickRand(/[ぁ-ヿ一-龯]/.test(s.titleText)?TITLE_FONTS.filter(f=>['Yuji Boku','Dela Gothic One'].includes(f.family)):TITLE_FONTS).family,kanjiFont:pickRand(KANJI_FONTS).family,titleFill:pickRand(['gradient','solid','chrome','sunset','gold'])},
+        Palette:{col1:sw.col1,col2:sw.col2,accent:sw.accent,gold:sw.gold,colourway:sw.name},
+        Foil:{holoStyle:pickRand(labOptions('sHoloStyle').filter(o=>!['reverse','cosmos','oil','custom21'].includes(o.value))).value,holoTexture:pickRand(labOptions('sHoloTexture')).value},
+        Background:(()=>{const bd=pickRand(['holo','holo','transparent','white']);const usePat=bd==='holo'&&Math.random()<0.45;return{backdrop:bd,starburstMode:'none',centerFillMode:usePat?'pattern':'none',centerFillPattern:pickRand(['rays','speedlines','halftone','rings','stripes','seigaiha']),centerFillFoilMode:pickRand(['block','tint']),centerFillInvert:Math.random()<0.35,centerFillCol:sw.accent,centerFillOp:usePat?85:35};})()
+    };
+    for (const [key,patch] of Object.entries(groups))if (!pressLocks.has(key)&&!(s.lockStock23&&['Foil','Background'].includes(key)))Object.assign(style,patch);
+    return style;
 }
-function labSave(msg){
-  labEl('pressLab').close();
-  commitHistoryNow();syncAllControls();renderStage();loadActiveFonts().then(renderStage);persistStudioState();toast(msg);
+function pressCardVariation() {
+    const palKey=pickRand(Object.keys(CARD_PALETTES));
+    const patOpts=labOptions('cPattern').filter(o=>o.value!=='none');
+    const embOpts=labOptions('cHeadEmblem').filter(o=>o.value!=='none');
+    const style={};
+    const groups={
+        Palette:{palettePreset:palKey,...CARD_PALETTES[palKey]},
+        Border:{frameStyle:pickRand(labOptions('cFrameStyle')).value},
+        Background:{pattern:pickRand(patOpts).value,groundStyle:pickRand(labOptions('cGroundStyle')).value,overlay:pickRand(labOptions('cOverlay')).value,groundHalftone:Math.random()<0.35,washiGrain:Math.random()<0.45},
+        Type:{headFont:pickRand(labOptions('cHeadFont')).value},
+        Layout:{headEmblem:pickRand(embOpts).value,backEmblem:pickRand(embOpts).value}
+    };
+    for (const [key,patch] of Object.entries(groups))if (!pressLocks.has(key))Object.assign(style,patch);
+    return style;
+}
+function labSave(msg) {
+    labEl('pressLab').close();
+    commitHistoryNow();syncAllControls();renderStage();loadActiveFonts().then(renderStage);persistStudioState();toast(msg);
 }
 let pressSequence=0;
-function labPreview(s){
-  return renderStickerSVG(s,'lab'+(++pressSequence)+'-',{includeBackdrop:true,includeArt:true});
+function labPreview(s) {
+    return renderStickerSVG(s,'lab'+(++pressSequence)+'-',{includeBackdrop:true,includeArt:true});
 }
-function installWorkshop(){
+function installWorkshop() {
 
-  if(labEl('pressLab'))labEl('pressLab').remove();
-  for(const [key,name] of Object.entries({...extraFoils,...stocks38})){
-    if(!labOptions('sHoloStyle').some(o=>o.value===key))labEl('sHoloStyle').add(new Option(name,key));
-  }
-  const dlg=document.createElement('dialog');
-  if(!labOptions('sHoloStyle').some(o=>o.value==='custom21'))labEl('sHoloStyle').add(new Option('Custom foil','custom21'));
-  dlg.id='pressLab';
-  dlg.innerHTML='<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS &nbsp; 38.0</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
-  document.body.append(dlg);
-  dlg.onkeydown=e=>e.stopPropagation();
-  dlg.onclose=()=>{if(!dlg.open)dlg.querySelector('section').replaceChildren()};
-  labEl('labClose').onclick=()=>dlg.close();
-  const tabs=['Variations','Layers','Layout check','Lettering','Series names','Surfaces','Card fit','Borders','Crests','Kit themes','Colourways','Foil','Compare foils','Light table','Rarity','Artwork','Builder','Vectors','Cuts','Bag Studio','Mockups','Releases','Print run','Print check','ICC proof','History'];
-  const nav=dlg.querySelector('nav'), area=dlg.querySelector('section');
-  for(const tab of tabs){
-    const b=document.createElement('button');b.dataset.panel=tab;b.textContent=tab;b.onclick=()=>open(tab);nav.append(b);
-  }
-  labEl('explore').onclick=()=>open(tabs[0]);
-  labEl('comparePocket24').onclick=()=>open('Card fit');
-  labEl('runSetup').onclick=()=>open('Print run');
-  labEl('layers21').onclick=()=>open('Layers');
-  labEl('check36').onclick=()=>open('Layout check');
-  install20(open,dlg);
-  const expand=document.createElement('button');
-  expand.id='expand22';expand.textContent='Expand';
-  labEl('stageSubInfo').before(expand);
-  expand.onclick=()=>{
-    const on=document.querySelector('main').classList.toggle('large22');
-    expand.textContent=on?'Shrink':'Expand';
-    requestAnimationFrame(applyFitZoom);
-  };
-  const menu=document.createElement('select');menu.id='menu22';menu.setAttribute('aria-label','Design Lab tools');
-  for(const b of nav.children)menu.add(new Option(b.textContent,b.dataset.panel));
-  menu.onchange=()=>open(menu.value);nav.before(menu);
-  function open(tab){
-    if(!dlg.open)dlg.showModal();
-    menu.value=tab;
-    for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.panel===tab));
-    area.scrollTop=0;
-    const s=stickers[ui.activeIdx];
-    if(tab==='Series names')return seriesNames30(area);
-    if(tab==='Crests')return crestPanel33(area,s);
-    if(tab==='Lettering')return lettering29(area,s);
-    if(tab==='Compare foils')return compare38(area,s).catch(error20);
-    if(tab==='Light table')return lightTable28(area,s).catch(error20);
-    if(tab==='Surfaces')return surfaces23(area,s);
-    if(tab==='Card fit')return fitPanel24(area);
-    if(tab==='Layout check')return layout36(area,s).catch(error20);
-    if(tab==='Layers')return compose21(area,s);
-    if(tab==='History')return history21(area).catch(error20);
-    if(tab==='Builder')return builder20(area,s);
-    if(tab==='Vectors')return vectors20(area,s);
-    if(tab==='Cuts')return contour20(area,s);
-    if(tab==='Releases')return release20(area,s);
-    if(tab==='Bag Studio')return bagStudio25(area,s).catch(error20);
-    if(tab==='Mockups')return mockup20(area,s);
-    if(tab==='ICC proof')return proof20(area,s);
-    if(tab==='Print check')return check22(area);
-    if(tab==='Print run')return pressRun(area);
-    if(tab==='Artwork')return pressArt(area,s);
-    let items=[],desc='Select a look to preview it on your artwork.';
-    if(tab==='Borders')items=labOptions('sBorderStyle').map(o=>({name:o.name,style:{borderStyle:o.value,cornerStyle:'match',layoutMode:'band'}}));
-    if(tab==='Kit themes'){
-      items=FULL_KIT_PRESETS.map(t=>({name:labOptions('sKitThemeSelect').find(o=>o.value===t.id)?.name||tUi(t.name),style:t.sticker,card:t.card}));
-      desc='The seal is shown here. Applying a kit also changes the shared backing card.';
+    if (labEl('pressLab'))labEl('pressLab').remove();
+    for (const [key,name] of Object.entries({...extraFoils,...FOIL_STOCK_NAMES})) {
+        if (!labOptions('sHoloStyle').some(o=>o.value===key))labEl('sHoloStyle').add(new Option(name,key));
     }
-    if(tab==='Colourways'){items=pressPalettes.map(p=>({...p,style:{...p.style,tint21:!!s.tint21}}));desc='Change the frame and lettering. Optionally map the main head’s shading to the same palette.'}
-    if(tab==='Foil'){
-      items=labOptions('sHoloStyle').filter(o=>o.value!=='custom21').map(o=>({name:o.name,style:{holoStyle:o.value,backdrop:'holo'}}));
-      desc='Select a stock, then move over your seal on the desk. Transparent exports omit the simulated stock.';
+    const dlg=document.createElement('dialog');
+    if (!labOptions('sHoloStyle').some(o=>o.value==='custom21'))labEl('sHoloStyle').add(new Option('Custom foil','custom21'));
+    dlg.id='pressLab';
+    dlg.innerHTML='<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
+    document.body.append(dlg);
+    dlg.onkeydown=e=>e.stopPropagation();
+    dlg.onclose=()=>{if (!dlg.open)dlg.querySelector('section').replaceChildren()};
+    labEl('labClose').onclick=()=>dlg.close();
+    const tabs=['Variations','Layers','Layout check','Lettering','Series names','Surfaces','Card fit','Borders','Crests','Kit themes','Colourways','Foil','Compare foils','Light table','Rarity','Artwork','Builder','Vectors','Cuts','Bag Studio','Mockups','Releases','Print run','Print check','ICC proof','History'];
+    const nav=dlg.querySelector('nav'), area=dlg.querySelector('section');
+    for (const tab of tabs) {
+        const b=document.createElement('button');b.dataset.panel=tab;b.textContent=tab;b.onclick=()=>open(tab);nav.append(b);
     }
-    if(tab==='Rarity')return collection37(area,s);
-    if(tab==='Variations'){
-      items=Array.from({length:24},(_,i)=>({name:'Study '+String(i+1).padStart(2,'0'),style:pressVariation(s)}));
-      desc='Lock settings for the next roll and toolbar shuffle. Head artwork and wording stay fixed.';
-    }
-    area.innerHTML='<p>'+desc+'</p><div class="labTools"></div><div class="labActions"><span id="labChoice">Choose a design</span><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
-    const tools=area.querySelector('.labTools'), grid=area.querySelector('.labGrid');
-    if(tab==='Borders')labEl('labChoice').textContent=label32(s.borderStyle);
-    if(tab==='Colourways'){
-      tools.innerHTML='<label><input type="checkbox" id="tint21"> Recolour main head</label>';
-      const box=labEl('tint21');box.checked=!!s.tint21;
-      box.onchange=()=>items.forEach((item,i)=>{
-        item.style.tint21=box.checked;
-        grid.children[i].querySelector('.labThumb').innerHTML=labPreview({...s,...item.style});
-      });
-    }
-    if(tab==='Variations'){
-      for(const k of ['Border','Layout','Type','Palette','Foil','Background']){
-        const label=document.createElement('label'),cb=document.createElement('input');
-        cb.type='checkbox'; cb.checked=pressLocks.has(k);
-        cb.onchange=()=>cb.checked?pressLocks.add(k):pressLocks.delete(k);
-        label.append(cb,' '+k);tools.append(label);
-      }
-      const roll=document.createElement('button');roll.textContent='Roll 24';roll.onclick=()=>open(tab);tools.append(roll);
-      const keep=document.createElement('button');keep.textContent='Add starred as plates';
-      keep.onclick=()=>{
-        const picks=items.filter((_,i)=>grid.children[i].classList.contains('starred'));
-        if(!picks.length){labEl('labChoice').textContent='Star one or more studies first';return}
-        const custom=stickers.some(st=>st.printQty!=null);
-        for(const item of picks){
-          const badgeNum=String(stickers.length+1).padStart(2,'0');
-          stickers.push(makeSticker({...s,...item.style,badgeNum,name:badgeNum+' '+s.titleText,printQty:custom?1:null}));
+    labEl('explore').onclick=()=>open(tabs[0]);
+    labEl('comparePocket24').onclick=()=>open('Card fit');
+    labEl('runSetup').onclick=()=>open('Print run');
+    labEl('btnLayers').onclick=()=>open('Layers');
+    labEl('check36').onclick=()=>open('Layout check');
+    installLabShell(open,dlg);
+    const expand=document.createElement('button');
+    expand.id='btnExpandStage';expand.textContent='Expand';
+    labEl('stageSubInfo').before(expand);
+    expand.onclick=()=>{
+        const on=document.querySelector('main').classList.toggle('stage-expanded');
+        expand.textContent=on?'Shrink':'Expand';
+        requestAnimationFrame(applyFitZoom);
+    };
+    const menu=document.createElement('select');menu.id='labMobileMenu';menu.setAttribute('aria-label','Design Lab tools');
+    for (const b of nav.children)menu.add(new Option(b.textContent,b.dataset.panel));
+    menu.onchange=()=>open(menu.value);nav.before(menu);
+    function open(tab) {
+        if (!dlg.open)dlg.showModal();
+        menu.value=tab;
+        for (const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.panel===tab));
+        area.scrollTop=0;
+        const s=stickers[ui.activeIdx];
+        if (tab==='Series names')return renderSeriesNamesPanel(area);
+        if (tab==='Crests')return ensureCutlerVectorsLoaded().then(()=>renderCrestBrowserPanel(area,s)).catch(showLabError);
+        if (tab==='Lettering')return renderLetteringPanel(area,s);
+        if (tab==='Compare foils')return renderFoilComparePanel(area,s).catch (showLabError);
+        if (tab==='Light table')return renderLightTablePanel(area,s).catch (showLabError);
+        if (tab==='Surfaces')return renderSurfacesPanel(area,s);
+        if (tab==='Card fit')return renderCardFitPanel(area);
+        if (tab==='Layout check')return renderLayoutCheckPanel(area,s).catch (showLabError);
+        if (tab==='Layers')return ensureCutlerVectorsLoaded().then(()=>renderLayersPanel(area,s)).catch(showLabError);
+        if (tab==='History')return renderHistoryPanel(area).catch (showLabError);
+        if (tab==='Builder')return builder20(area,s);
+        if (tab==='Vectors')return renderVectorPanel(area,s);
+        if (tab==='Cuts')return renderCutPanel(area,s);
+        if (tab==='Releases')return renderReleasePanel(area,s);
+        if (tab==='Bag Studio')return renderBagStudioPanel(area,s).catch (showLabError);
+        if (tab==='Mockups')return renderMockupPanel(area,s);
+        if (tab==='ICC proof')return renderIccProofPanel(area,s);
+        if (tab==='Print check')return renderPrintCheckPanel(area);
+        if (tab==='Print run')return pressRun(area);
+        if (tab==='Artwork')return pressArt(area,s);
+        let items=[],desc='Select a look to preview it on your artwork.';
+        if (tab==='Borders')items=labOptions('sBorderStyle').map(o=>({name:o.name,style:{borderStyle:o.value,cornerStyle:'match',layoutMode:'band'}}));
+        if (tab==='Kit themes') {
+            items=FULL_KIT_PRESETS.map(t=>({name:labOptions('sKitThemeSelect').find(o=>o.value===t.id)?.name||tUi(t.name),style:t.sticker,card:t.card}));
+            desc='The seal is shown here. Applying a kit also changes the shared backing card.';
         }
-        ui.activeIdx=stickers.length-1;
-        labSave('Added '+picks.length+' new plates');
-      };tools.append(keep);
-      const compare=document.createElement('button');compare.textContent='Show starred';
-      compare.onclick=()=>{compare.textContent=grid.classList.toggle('starsOnly')?'Show all':'Show starred'};tools.append(compare);
+        if (tab==='Colourways') {items=pressPalettes.map(p=>({...p,style:{...p.style,tint21:!!s.tint21}}));desc='Change the frame and lettering. Optionally map the main head’s shading to the same palette.'}
+        if (tab==='Foil') {
+            items=labOptions('sHoloStyle').filter(o=>o.value!=='custom21').map(o=>({name:o.name,style:{holoStyle:o.value,backdrop:'holo'}}));
+            desc='Select a stock, then move over your seal on the desk. Transparent exports omit the simulated stock.';
+        }
+        if (tab==='Rarity')return renderRarityPanel(area,s);
+        if (tab==='Variations') {
+            items=Array.from({length:24},(_,i)=>({name:'Study '+String(i+1).padStart(2,'0'),style:pressVariation(s)}));
+            desc='Lock settings for the next roll and toolbar shuffle. Head artwork and wording stay fixed.';
+        }
+        area.innerHTML='<p>'+desc+'</p><div class="labTools"></div><div class="labActions"><span id="labChoice">Choose a design</span><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
+        const tools=area.querySelector('.labTools'), grid=area.querySelector('.labGrid');
+        if (tab==='Borders')labEl('labChoice').textContent=formatPatternLabel(s.borderStyle);
+        if (tab==='Colourways') {
+            tools.innerHTML='<label><input type="checkbox" id="tint21"> Recolour main head</label>';
+            const box=labEl('tint21');box.checked=!!s.tint21;
+            box.onchange=()=>items.forEach((item,i)=>{
+                item.style.tint21=box.checked;
+                grid.children[i].querySelector('.labThumb').innerHTML=labPreview({...s,...item.style});
+            });
+        }
+        if (tab==='Variations') {
+            for (const k of ['Border','Layout','Type','Palette','Foil','Background']) {
+                const label=document.createElement('label'),cb=document.createElement('input');
+                cb.type='checkbox'; cb.checked=pressLocks.has(k);
+                cb.onchange=()=>cb.checked?pressLocks.add(k):pressLocks.delete(k);
+                label.append(cb,' '+k);tools.append(label);
+            }
+            const roll=document.createElement('button');roll.textContent='Roll 24';roll.onclick=()=>open(tab);tools.append(roll);
+            const keep=document.createElement('button');keep.textContent='Add starred as plates';
+            keep.onclick=()=>{
+                const picks=items.filter((_,i)=>grid.children[i].classList.contains('starred'));
+                if (!picks.length) {labEl('labChoice').textContent='Star one or more studies first';return}
+                const custom=stickers.some(st=>st.printQty!=null);
+                for (const item of picks) {
+                    const badgeNum=String(stickers.length+1).padStart(2,'0');
+                    stickers.push(makeSticker({...s,...item.style,badgeNum,name:badgeNum+' '+s.titleText,printQty:custom?1:null}));
+                }
+                ui.activeIdx=stickers.length-1;
+                labSave('Added '+picks.length+' new plates');
+            };tools.append(keep);
+            const compare=document.createElement('button');compare.textContent='Show starred';
+            compare.onclick=()=>{compare.textContent=grid.classList.toggle('starsOnly')?'Show all':'Show starred'};tools.append(compare);
+        }
+        if (tab==='Foil') {
+            tools.innerHTML='<label>Desk reflection &nbsp; <input type="range" min="0" max="100" id="labGlare"></label>';
+            tools.append(makeLabButton('Motion tilt',toggleMotionTilt));
+            tools.prepend(makeLabButton(tUi('Compare foils'),()=>open('Compare foils')));
+            const own=makeLabButton('Custom foil',()=>{area.replaceChildren();renderCustomFoilPanel(area,s)});
+            own.id='custom21';tools.append(own);
+            const bar=document.createElement('div');bar.className='labTools';
+            bar.textContent='Reflective layers · changes spot white for all plates';
+            for (const [key,title,id] of [['art','Head','chkWmArt'],['border','Border','chkWmBorder'],['title','Type','chkWmTitle'],['crestBadge','Badge','chkWmCrestBadge']]) {
+                const label=document.createElement('label'),box=document.createElement('input');
+                box.type='checkbox';box.checked=!ui.whiteMaskLayers[key];
+                box.onchange=()=>{const source=labEl(id);source.checked=!box.checked;source.dispatchEvent(new Event('change',{bubbles:true}));renderStage()};
+                label.append(box,' '+title);bar.append(label);
+            }
+            tools.after(bar);
+            const light=labEl('labGlare');light.value=100*(document.documentElement.style.getPropertyValue('--lab-glare')||1);
+            light.oninput=()=>document.documentElement.style.setProperty('--lab-glare',light.value/100);
+        }
+        const sheet=document.createElement('button');
+        if (tab==='Borders')mountBorderSearchBar(tools,grid,items,sheet);
+        sheet.textContent='Contact sheet PNG';
+        sheet.onclick=async()=>{
+            const chosen=items.filter((_,i)=>grid.children[i].classList.contains('starred'));
+            sheet.disabled=true;
+            try{
+                const views=tab==='Borders'?items.filter((_,i)=>!grid.children[i].hidden):chosen.length?chosen:items;
+                await exportContactSheet(s,views,sheet,tab);
+            } catch (e) {alert('Could not create contact sheet. '+e.message)}
+            finally{sheet.disabled=false;sheet.textContent=pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'))}
+        };
+        tools.append(sheet);
+        let selected=null;
+        const apply=all=>{
+            if (!selected)return;
+            for (const target of all?stickers:[s]) Object.assign(target,selected.style);
+            if (selected.card)Object.assign(card,selected.card);
+            labSave(studioLang==='ja'?selected.name+(all?' をシリーズに適用しました':' をシールに適用しました'):selected.name+' applied to '+(all?'series':'plate'));
+        };
+        labEl('labApply').onclick=()=>apply(false);
+        labEl('labAll').onclick=()=>apply(true);
+        items.forEach(item=>{
+            const tile=document.createElement('article'),btn=document.createElement('button');
+            const model={...s,...item.style};
+            if (item.style.titleFont)ensureFontLoaded(findFont(model.titleFont,TITLE_FONTS),model.titleText);
+            if (item.style.kanjiFont)ensureFontLoaded(findFont(model.kanjiFont,KANJI_FONTS),model.kanjiText);
+            btn.innerHTML='<span class="labThumb">'+labPreview(model)+'</span><span>'+escXml(item.name)+'</span>';
+            if (tab==='Borders')btn.querySelector('.labThumb').after(renderPatternQuickStrip(item.style.borderStyle));
+            btn.onclick=()=>{
+                grid.querySelector('.selected')?.classList.remove('selected');tile.classList.add('selected');
+                selected=item;labEl('labChoice').textContent=item.name;
+                labEl('labApply').disabled=labEl('labAll').disabled=false;
+            };
+            tile.append(btn);grid.append(tile);
+            if (tab==='Variations') {
+                const pin=document.createElement('button');pin.className='labPin';pin.textContent='☆';pin.title='Star for comparison until next roll';
+                pin.onclick=()=>{pin.textContent=tile.classList.toggle('starred')?'★':'☆'};tile.append(pin);
+            }
+        });
     }
-    if(tab==='Foil'){
-      tools.innerHTML='<label>Desk reflection &nbsp; <input type="range" min="0" max="100" id="labGlare"></label>';
-      tools.append(button20('Motion tilt',motion20));
-      tools.prepend(button20(tUi('Compare foils'),()=>open('Compare foils')));
-      const own=button20('Custom foil',()=>{area.replaceChildren();foilPanel21(area,s)});
-      own.id='custom21';tools.append(own);
-      const bar=document.createElement('div');bar.className='labTools';
-      bar.textContent='Reflective layers · changes spot white for all plates';
-      for(const [key,title,id] of [['art','Head','chkWmArt'],['border','Border','chkWmBorder'],['title','Type','chkWmTitle'],['crestBadge','Badge','chkWmCrestBadge']]){
-        const label=document.createElement('label'),box=document.createElement('input');
-        box.type='checkbox';box.checked=!ui.whiteMaskLayers[key];
-        box.onchange=()=>{const source=labEl(id);source.checked=!box.checked;source.dispatchEvent(new Event('change',{bubbles:true}));renderStage()};
-        label.append(box,' '+title);bar.append(label);
-      }
-      tools.after(bar);
-      const light=labEl('labGlare');light.value=100*(document.documentElement.style.getPropertyValue('--lab-glare')||1);
-      light.oninput=()=>document.documentElement.style.setProperty('--lab-glare',light.value/100);
-    }
-    const sheet=document.createElement('button');
-    if(tab==='Borders')filterBorders32(tools,grid,items,sheet);
-    sheet.textContent='Contact sheet PNG';
-    sheet.onclick=async()=>{
-      const chosen=items.filter((_,i)=>grid.children[i].classList.contains('starred'));
-      sheet.disabled=true;
-      try{
-        const views=tab==='Borders'?items.filter((_,i)=>!grid.children[i].hidden):chosen.length?chosen:items;
-        await sheet37(s,views,sheet,tab);
-      }catch(e){alert('Could not create contact sheet. '+e.message)}
-      finally{sheet.disabled=false;sheet.textContent=local32(words20.get('Contact sheet PNG'))}
-    };
-    tools.append(sheet);
-    let selected=null;
-    const apply=all=>{
-      if(!selected)return;
-      for(const target of all?stickers:[s]) Object.assign(target,selected.style);
-      if(selected.card)Object.assign(card,selected.card);
-      labSave(studioLang==='ja'?selected.name+(all?' をシリーズに適用しました':' をシールに適用しました'):selected.name+' applied to '+(all?'series':'plate'));
-    };
-    labEl('labApply').onclick=()=>apply(false);
-    labEl('labAll').onclick=()=>apply(true);
-    items.forEach(item=>{
-      const tile=document.createElement('article'),btn=document.createElement('button');
-      const model={...s,...item.style};
-      if(item.style.titleFont)ensureFontLoaded(findFont(model.titleFont,TITLE_FONTS),model.titleText);
-      if(item.style.kanjiFont)ensureFontLoaded(findFont(model.kanjiFont,KANJI_FONTS),model.kanjiText);
-      btn.innerHTML='<span class="labThumb">'+labPreview(model)+'</span><span>'+escXml(item.name)+'</span>';
-      if(tab==='Borders')btn.querySelector('.labThumb').after(patternStrip32(item.style.borderStyle));
-      btn.onclick=()=>{
-        grid.querySelector('.selected')?.classList.remove('selected');tile.classList.add('selected');
-        selected=item;labEl('labChoice').textContent=item.name;
-        labEl('labApply').disabled=labEl('labAll').disabled=false;
-      };
-      tile.append(btn);grid.append(tile);
-      if(tab==='Variations'){
-        const pin=document.createElement('button');pin.className='labPin';pin.textContent='☆';pin.title='Star for comparison until next roll';
-        pin.onclick=()=>{pin.textContent=tile.classList.toggle('starred')?'★':'☆'};tile.append(pin);
-      }
-    });
-  }
 }
-function pressRun(area){
-  area.innerHTML='<p>Set exact quantities per plate. Zero skips a design. The PDF uses the paper, bleed, resolution and white ink settings in Export.</p><div class="labActions"><span id="labTotal"></span><button id="labFill">Reset to automatic</button><button id="labKeep">Save counts</button><button class="primary" id="labPrint">Save & export PDF</button></div><div id="labRows"></div>';
-  const exact=stickers.some(s=>s.printQty!=null);
-  const inputs=stickers.map((s,i)=>{
-    const row=document.createElement('label');row.className='labRow';
-    row.innerHTML='<span class="labThumb">'+labPreview(s)+'</span><span>'+escXml(pressName(s,i))+'</span><input type="number" min="0" max="9999" step="1" required>';
-    const n=row.querySelector('input');n.value=s.printQty??(exact?0:1);n.oninput=update;labEl('labRows').append(row);return n;
-  });
-  function update(){
-    const total=inputs.reduce((a,n)=>a+Number(n.value),0);
-    const paper=getGangPaperSpec(),size=getStickerMm()+(ui.stickerBleed?4:0),gap=size>=62?4:6;
-    const cap=[paper.w,paper.h].reduce((v,dim)=>v*Math.floor((dim-16+gap)/(size+gap)),1);
-    const sheets=Math.ceil(total/cap);
-    labEl('labTotal').textContent=total+' seals · '+sheets+' × '+paper.label+' · '+sheets*(ui.gangStickerWhitePage===false?1:2)+' PDF pages';
-    labEl('labKeep').disabled=labEl('labPrint').disabled=total<1||inputs.some(n=>!n.validity.valid);
-  }
-  update();
-  labEl('labFill').onclick=()=>{stickers.forEach(s=>delete s.printQty);labSave('Automatic sheet filling restored')};
-  labEl('labKeep').onclick=()=>{inputs.forEach((n,i)=>stickers[i].printQty=Number(n.value));labSave('Print quantities saved')};
-  labEl('labPrint').onclick=()=>{labEl('labKeep').click();labEl('btnExpGangStickersPdf').click()};
+function pressRun(area) {
+    area.innerHTML='<p>Set exact quantities per plate. Zero skips a design. The PDF uses the paper, bleed, resolution and white ink settings in Export.</p><div class="labActions"><span id="labTotal"></span><button id="labFill">Reset to automatic</button><button id="labKeep">Save counts</button><button class="primary" id="labPrint">Save & export PDF</button></div><div id="labRows"></div>';
+    const exact=stickers.some(s=>s.printQty!=null);
+    const inputs=stickers.map((s,i)=>{
+        const row=document.createElement('label');row.className='labRow';
+        row.innerHTML='<span class="labThumb">'+labPreview(s)+'</span><span>'+escXml(pressName(s,i))+'</span><input type="number" min="0" max="9999" step="1" required>';
+        const n=row.querySelector('input');n.value=s.printQty??(exact?0:1);n.oninput=update;labEl('labRows').append(row);return n;
+    });
+    function update() {
+        const total=inputs.reduce((a,n)=>a+Number(n.value),0);
+        const paper=getGangPaperSpec(),size=getStickerMm()+(ui.stickerBleed?4:0),gap=size>=62?4:6;
+        const cap=[paper.w,paper.h].reduce((v,dim)=>v*Math.floor((dim-16+gap)/(size+gap)),1);
+        const sheets=Math.ceil(total/cap);
+        labEl('labTotal').textContent=total+' seals · '+sheets+' × '+paper.label+' · '+sheets*(ui.gangStickerWhitePage===false?1:2)+' PDF pages';
+        labEl('labKeep').disabled=labEl('labPrint').disabled=total<1||inputs.some(n=>!n.validity.valid);
+    }
+    update();
+    labEl('labFill').onclick=()=>{stickers.forEach(s=>delete s.printQty);labSave('Automatic sheet filling restored')};
+    labEl('labKeep').onclick=()=>{inputs.forEach((n,i)=>stickers[i].printQty=Number(n.value));labSave('Print quantities saved')};
+    labEl('labPrint').onclick=()=>{labEl('labKeep').click();labEl('btnExpGangStickersPdf').click()};
 }
 
-function pressArt(area,s){
-  const draft={...s,pressMask:[...(s.pressMask||[])]};
-  area.innerHTML=`<div class="labArt"><div id="labCanvas" class="labThumb"></div>
+function pressArt(area,s) {
+    const draft={...s,pressMask:[...(s.pressMask||[])]};
+    area.innerHTML=`<div class="labArt"><div id="labCanvas" class="labThumb"></div>
   <div><h3>Monster breakout</h3><p>Set the head above the frame or title. In brush mode paint the parts to bring forward. The mask stays fixed on the seal when you move the head.</p>
   <select id="labDepth"><option value="behind">Behind frame</option><option value="frame">Over frame</option><option value="front">Over frame and title</option><option value="paint">Paint foreground</option></select>
   <div id="labBrush"><label>Brush <input id="labWidth" type="range" min="10" max="240" value="85"></label> <label><input type="checkbox" id="labErase"> Erase</label>
@@ -362,138 +377,143 @@ function pressArt(area,s){
   <button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg">Save head SVG</button>
   <p id="labError" role="status"></p>
   <button class="primary" id="labUse">Apply artwork</button></div></div>`;
-  const canvas=labEl('labCanvas'),depth=labEl('labDepth'),scale=labEl('labScale'),trace=labEl('labTrace');
-  depth.value=draft.pressDepth||'behind';scale.value=draft.artScale;
-  function draw(){
-    canvas.innerHTML=labPreview(draft);
-    labEl('labBrush').hidden=depth.value!=='paint';
-    canvas.style.cursor=depth.value==='paint'?'crosshair':'default';
-    const vector=isPressSvg(getStickerArtUrl(draft));
-    labEl('labInfo').textContent=!hasStickerArt(draft)?'Add a head on the desk first.':vector?'Vector paths active. Pixel filters will create a raster copy.':'Trace the current head into flat colours. Preview before applying.';
-    labEl('labSvg').disabled=!vector;
-    labEl('labRaw').disabled=!isPressSvg(getStickerRawArtUrl(draft));
-    trace.disabled=!hasStickerArt(draft);
-  }
-  depth.onchange=()=>{draft.pressDepth=depth.value;draw()};
-  scale.oninput=()=>{draft.artScale=Number(scale.value);draw()};
-  let stroke;
-  function point(e){
-    const r=canvas.getBoundingClientRect();
-    return Math.round((e.clientX-r.left)*1000/r.width)+' '+Math.round((e.clientY-r.top)*1000/r.height);
-  }
-  canvas.onpointerdown=e=>{
-    if(depth.value!=='paint'||!e.isPrimary)return;
-    canvas.setPointerCapture(e.pointerId);
-    stroke={d:'M'+point(e)+'L'+point(e),erase:labEl('labErase').checked,w:Number(labEl('labWidth').value)};
-    draft.pressMask.push(stroke);draw();
-  };
-  canvas.onpointermove=e=>{
-    if(!stroke||!e.isPrimary)return;
-    stroke.d+='L'+point(e);
-    canvas.querySelectorAll('mask[id*="pop"]').forEach(m=>m.lastElementChild.setAttribute('d',stroke.d));
-  };
-  canvas.onlostpointercapture=()=>stroke=null;
-  labEl('labUndo').onclick=()=>{draft.pressMask.pop();draw()};
-  labEl('labClear').onclick=()=>{draft.pressMask=[];draw()};
-  labEl('labRaw').onclick=()=>{draft.artEditedAssetId=null;draft.artCleanAssetId=draft.artRawAssetId;pressResetVector(draft);draw()};
-  labEl('labSvg').onclick=()=>downloadBlob(new Blob([decodeURIComponent(pressVector(getStickerArtUrl(draft)).data.split(',')[1])],{type:'image/svg+xml'}),pressName(s,ui.activeIdx)+'.svg');
-  trace.onclick=async()=>{
-    const err=labEl('labError');
-    trace.disabled=true;err.textContent='Tracing…';
-    try{
-      const img=new Image();img.src=getStickerArtUrl(draft);await img.decode();
-      if(!canvas.isConnected)return;
-      const c=document.createElement('canvas'),factor=Math.min(1,900/Math.max(img.width,img.height));
-      c.width=Math.max(1,img.width*factor);c.height=Math.max(1,img.height*factor);
-      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
-      const xml=ImageTracer.imagedataToSVG(ctx.getImageData(0,0,c.width,c.height),{numberofcolors:Number(labEl('labColours').value),pathomit:Number(labEl('labOmit').value),viewbox:true,strokewidth:0,roundcoords:2});
-      const url=pressVector('data:image/svg+xml,'+encodeURIComponent(xml)).data;
-      draft.artEditedAssetId=draft.artCleanAssetId=registerArtAsset(url);
-      pressResetVector(draft);err.textContent='Trace ready. Check fine details and transparency.';draw();
-    }catch(e){err.textContent='Trace failed. '+e.message}
-    finally{trace.disabled=false}
-  };
-  labEl('labUse').onclick=()=>{Object.assign(s,draft);labSave('Artwork applied')};
-  draw();
+    const canvas=labEl('labCanvas'),depth=labEl('labDepth'),scale=labEl('labScale'),trace=labEl('labTrace');
+    depth.value=draft.pressDepth||'behind';scale.value=draft.artScale;
+    function draw() {
+        canvas.innerHTML=labPreview(draft);
+        labEl('labBrush').hidden=depth.value!=='paint';
+        canvas.style.cursor=depth.value==='paint'?'crosshair':'default';
+        const vector=isPressSvg(getStickerArtUrl(draft));
+        labEl('labInfo').textContent=!hasStickerArt(draft)?'Add a head on the desk first.':vector?'Vector paths active. Pixel filters will create a raster copy.':'Trace the current head into flat colours. Preview before applying.';
+        labEl('labSvg').disabled=!vector;
+        labEl('labRaw').disabled=!isPressSvg(getStickerRawArtUrl(draft));
+        trace.disabled=!hasStickerArt(draft);
+    }
+    depth.onchange=()=>{draft.pressDepth=depth.value;draw()};
+    scale.oninput=()=>{draft.artScale=Number(scale.value);draw()};
+    let stroke;
+    function point(e) {
+        const r=canvas.getBoundingClientRect();
+        return Math.round((e.clientX-r.left)*1000/r.width)+' '+Math.round((e.clientY-r.top)*1000/r.height);
+    }
+    canvas.onpointerdown=e=>{
+        if (depth.value!=='paint'||!e.isPrimary)return;
+        canvas.setPointerCapture(e.pointerId);
+        stroke={d:'M'+point(e)+'L'+point(e),erase:labEl('labErase').checked,w:Number(labEl('labWidth').value)};
+        draft.pressMask.push(stroke);draw();
+    };
+    canvas.onpointermove=e=>{
+        if (!stroke||!e.isPrimary)return;
+        stroke.d+='L'+point(e);
+        canvas.querySelectorAll('mask[id*="pop"]').forEach(m=>m.lastElementChild.setAttribute('d',stroke.d));
+    };
+    canvas.onlostpointercapture=()=>stroke=null;
+    labEl('labUndo').onclick=()=>{draft.pressMask.pop();draw()};
+    labEl('labClear').onclick=()=>{draft.pressMask=[];draw()};
+    labEl('labRaw').onclick=()=>{draft.artEditedAssetId=null;draft.artCleanAssetId=draft.artRawAssetId;pressResetVector(draft);draw()};
+    labEl('labSvg').onclick=()=>downloadBlob(new Blob([decodeURIComponent(pressVector(getStickerArtUrl(draft)).data.split(',')[1])],{type:'image/svg+xml'}),pressName(s,ui.activeIdx)+'.svg');
+    trace.onclick=async()=>{
+        const err=labEl('labError');
+        trace.disabled=true;err.textContent='Tracing…';
+        try{
+            const img=new Image();img.src=getStickerArtUrl(draft);await img.decode();
+            if (!canvas.isConnected)return;
+            const c=document.createElement('canvas'),factor=Math.min(1,900/Math.max(img.width,img.height));
+            c.width=Math.max(1,img.width*factor);c.height=Math.max(1,img.height*factor);
+            const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+            await ensureLib('ImageTracer','vendor/imagetracer_v1.2.6.min.js');
+            const xml=ImageTracer.imagedataToSVG(ctx.getImageData(0,0,c.width,c.height),{numberofcolors:Number(labEl('labColours').value),pathomit:Number(labEl('labOmit').value),viewbox:true,strokewidth:0,roundcoords:2});
+            const url=pressVector('data:image/svg+xml,'+encodeURIComponent(xml)).data;
+            draft.artEditedAssetId=draft.artCleanAssetId=registerArtAsset(url);
+            pressResetVector(draft);err.textContent='Trace ready. Check fine details and transparency.';draw();
+        } catch (e) {err.textContent='Trace failed. '+e.message}
+        finally{trace.disabled=false}
+    };
+    labEl('labUse').onclick=()=>{Object.assign(s,draft);labSave('Artwork applied')};
+    draw();
 }
 
 // Registration proof uses the same trim resolution and choke as individual exports.
-function check22(area){
- const idx=ui.activeIdx,mm=getStickerMm(),res=+labEl('selStickerRes').value||2048;
- const pic=block20(area,'Print check',`<p>${mm} mm square · ${res} px · ${Math.round(res*25.4/mm)} ppi at trim</p>
+function renderPrintCheckPanel(area) {
+  const idx=ui.activeIdx,mm=getStickerMm(),res=+labEl('selStickerRes').value||2048;
+  const pic=makeLabBlock(area,'Print check',`<p>${mm} mm square · ${res} px · ${Math.round(res*25.4/mm)} ppi at trim</p>
  <p>${ui.exportTransparent?'Transparent stock areas':'Background included where the selected surface provides one'} · ${ui.stickerBleed?'2 mm bleed enabled':'Bleed off'} · ${ui.chokeMm} mm choke</p>
  <p>${ui.exportArt?'':'Artwork export is switched off. '}${stickers[idx].backdrop==='holo'&&ui.exportTransparent?'Foil is supplied by the stock and will be omitted from the colour file.':''}</p>
- <label>Inspection view ${select20('view22',['Colour','White mask','White overlay'])}</label>
+ <label>Inspection view ${makeLabSelect('view22',['Colour','White mask','White overlay'])}</label>
  <p>Pink shows spot white in overlay view. Check fine teeth, lettering and edges at full size.</p>
  <button id="proof22" disabled>Registration PDF · A4</button>
  <p>Print both pages at actual size. Measure the 100 mm bars, then hold the pages together against a light to compare the crosshairs. These trim proofs exclude bleed.</p>
  <label>Measured width (mm) <input type="number" step=".1" min="1" id="measure22"></label><output id="delta22"></output>`);
- const button=labEl('proof22'),msg=labEl('message20'),view=labEl('view22');
- labEl('measure22').oninput=e=>{
-  const m=+e.target.value;
-  labEl('delta22').textContent=m>0?'Width error '+(m-100).toFixed(2)+'% · Expected seal '+(m*mm/100).toFixed(2)+' mm':'';
- };
- msg.textContent='Rendering separations…';
- (async()=>{
-  const colour=await makeStickerPng(idx,res,false);
-  if(!button.isConnected)return;
-  const mask=await makeWhiteUnderbaseCanvas(idx,res,ui.chokeMm,null,false);
-  const ink=await createImageBitmap(colour),canvas=canvas20(ink.width,ink.height),ctx=canvas.getContext('2d');
-  const pixels=mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
-  let count=0;
-  for(let i=3;i<pixels.length;i+=4)if(pixels[i])count++;
-  msg.textContent=count?'Spot white covers '+(count*100/(pixels.length/4)).toFixed(1)+'% of the trim square.':'White mask is empty. Check layer settings.';
-  pic.replaceChildren(canvas);canvas.style.width='100%';
-  view.onchange=()=>{
-   ctx.clearRect(0,0,canvas.width,canvas.height);
-   if(view.selectedIndex!==1)ctx.drawImage(ink,0,0);
-   if(view.selectedIndex===1)ctx.drawImage(mask,0,0);
-   if(view.selectedIndex===2){
-    const tint=canvas20(mask.width,mask.height),g=tint.getContext('2d');
-    g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ff008899';g.fillRect(0,0,tint.width,tint.height);ctx.drawImage(tint,0,0);
-   }
+  const button=labEl('proof22'),msg=labEl('message20'),view=labEl('view22');
+  labEl('measure22').oninput=e=>{
+    const m=+e.target.value;
+    labEl('delta22').textContent=m>0?'Width error '+(m-100).toFixed(2)+'% · Expected seal '+(m*mm/100).toFixed(2)+' mm':'';
   };
-  view.onchange();button.disabled=false;
-  button.onclick=async()=>{
-   button.disabled=true;
-   try{
-    const pdf=await PDFLib.PDFDocument.create(),u=72/25.4;
-    for(const white of [false,true]){
-     const page=pdf.addPage([210*u,297*u]);
-     const img=await pdf.embedPng(white?mask.toDataURL():await colour.arrayBuffer());
-     page.drawImage(img,{x:(105-mm/2)*u,y:(149-mm/2)*u,width:mm*u,height:mm*u});
-     const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.45});
-     for(const x of [55,155])for(const y of [99,199]){line(x-3,y,x+3,y);line(x,y-3,x,y+3)}
-     line(55,60,155,60);line(30,99,30,199);
-     for(let i=0;i<=10;i++){line(55+i*10,58,55+i*10,62);line(28,99+i*10,32,99+i*10)}
-     page.drawText('HAKU PRESS   /   '+(white?'02   SPOT WHITE IN BLACK':'01   COLOUR')+'   /   '+mm+' mm',{x:55*u,y:238*u,size:13});
-     page.drawText('100 mm on each axis    /    Print at 100%    /    Trim proof only',{x:55*u,y:50*u,size:10});
-    }
-    downloadBlob(new Blob([await pdf.save()],{type:'application/pdf'}),'Registration_'+mm+'mm.pdf');
-   }catch(e){error20(e)}finally{button.disabled=false}
-  };
- })().catch(error20);
+  msg.textContent='Rendering separations…';
+  (async()=>{
+    const colour=await makeStickerPng(idx,res,false);
+    if (!button.isConnected)return;
+    const mask=await makeWhiteUnderbaseCanvas(idx,res,ui.chokeMm,null,false);
+    const ink=await createImageBitmap(colour),canvas=createCanvas(ink.width,ink.height),ctx=canvas.getContext('2d');
+    const pixels=mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
+    let count=0;
+    for (let i=3;i<pixels.length;i+=4)if (pixels[i])count++;
+    msg.textContent=count?'Spot white covers '+(count*100/(pixels.length/4)).toFixed(1)+'% of the trim square.':'White mask is empty. Check layer settings.';
+    pic.replaceChildren(canvas);canvas.style.width='100%';
+    view.onchange=()=>{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if (view.selectedIndex!==1)ctx.drawImage(ink,0,0);
+      if (view.selectedIndex===1)ctx.drawImage(mask,0,0);
+      if (view.selectedIndex===2) {
+        const tint=createCanvas(mask.width,mask.height),g=tint.getContext('2d');
+        g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ff008899';g.fillRect(0,0,tint.width,tint.height);ctx.drawImage(tint,0,0);
+      }
+    };
+    view.onchange();button.disabled=false;
+    button.onclick=async()=>{
+      button.disabled=true;
+      try{
+        await ensureLib('PDFLib','vendor/pdf-lib.min.js');
+        const pdf=await PDFLib.PDFDocument.create(),u=72/25.4;
+        for (const white of [false,true]) {
+          const page=pdf.addPage([210*u,297*u]);
+          const img=await pdf.embedPng(white?mask.toDataURL():await colour.arrayBuffer());
+          page.drawImage(img,{x:(105-mm/2)*u,y:(149-mm/2)*u,width:mm*u,height:mm*u});
+          const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.45});
+          for (const x of [55,155])for (const y of [99,199]) {line(x-3,y,x+3,y);line(x,y-3,x,y+3)}
+          line(55,60,155,60);line(30,99,30,199);
+          for (let i=0;i<=10;i++) {line(55+i*10,58,55+i*10,62);line(28,99+i*10,32,99+i*10)}
+          page.drawText('HAKU PRESS   /   '+(white?'02   SPOT WHITE IN BLACK':'01   COLOUR')+'   /   '+mm+' mm',{x:55*u,y:238*u,size:13});
+          page.drawText('100 mm on each axis    /    Print at 100%    /    Trim proof only',{x:55*u,y:50*u,size:10});
+        }
+        downloadBlob(new Blob([await pdf.save()],{type:'application/pdf'}),'Registration_'+mm+'mm.pdf');
+      } catch (e) {showLabError(e)} finally{button.disabled=false}
+    };
+  })().catch (showLabError);
 }
 
-function surface30(st){
- const base={backdrop:isClearSurface(st)?'transparent':st.backdrop,starburstMode:st.starburstMode||'none',
-  starburstCol:st.starburstCol||'#ffffff',starburstOp:st.starburstOp??22,centerFillMode:st.centerFillMode||'none',
-  centerFillCol:st.centerFillCol||'#111114',centerFillOp:st.centerFillOp??35,foilTint30:null};
- if(st.backdrop==='holo'){
-  Object.assign(base,{foilLift38:st.foilLift38??null,holoStyle:st.holoStyle||'prism',holoTexture:st.holoTexture||'diamond',foilTint30:st.foilTint30||st.col1});
-  if(st.holoStyle==='custom21')Object.assign(base,{foilAsset21:st.foilAsset21,tile21:st.tile21||250});
- }
- return base;
+function extractPlateSurface(st) {
+  const base={backdrop:isClearSurface(st)?'transparent':st.backdrop,starburstMode:st.starburstMode||'none',
+    starburstCol:st.starburstCol||'#ffffff',starburstOp:st.starburstOp??22,centerFillMode:st.centerFillMode||'none',
+    centerFillCol:st.centerFillCol||'#111114',centerFillOp:st.centerFillOp??35,foilTint30:null};
+  if (st.centerFillMode==='pattern') {
+    Object.assign(base,{centerFillPattern:st.centerFillPattern||'rays',centerFillScale:st.centerFillScale??100,centerFillInvert:!!st.centerFillInvert,centerFillFoilMode:st.centerFillFoilMode||'block'});
+  }
+  if (st.backdrop==='holo') {
+    Object.assign(base,{foilLift38:st.foilLift38??null,holoStyle:st.holoStyle||'prism',holoTexture:st.holoTexture||'diamond',foilTint30:st.foilTint30||st.col1});
+    if (st.holoStyle==='custom21')Object.assign(base,{foilAsset21:st.foilAsset21,tile21:st.tile21||250});
+  }
+  return base;
 }
-function surfaces23(area,s){
- const index=ui.activeIdx,mm=getStickerMm();
- const label=st=>isClearSurface(st)?'Clear':st.backdrop==='holo'?'Foil · '+(labOptions('sHoloStyle').find(o=>o.value===(st.holoStyle||'prism'))?.name||st.holoStyle):st.backdrop;
- const ja=studioLang==='ja';
- const stock=surface30;
- const matches=stickers.filter(t=>JSON.stringify(stock(t))===JSON.stringify(stock(s))).length;
- const prefix='surface'+(++pressSequence)+'-';
- area.innerHTML=`<h3>${escXml(s.titleText)} · ${mm} mm · ${escXml(label(s))}</h3>
- <div class="compare23">
+function renderSurfacesPanel(area,s) {
+  const index=ui.activeIdx,mm=getStickerMm();
+  const label=st=>isClearSurface(st)?'Clear':st.backdrop==='holo'?'Foil · '+(labOptions('sHoloStyle').find(o=>o.value===(st.holoStyle||'prism'))?.name||st.holoStyle):st.backdrop;
+  const ja=studioLang==='ja';
+  const stock=extractPlateSurface;
+  const matches=stickers.filter(t=>JSON.stringify(stock(t))===JSON.stringify(stock(s))).length;
+  const prefix='surface'+(++pressSequence)+'-';
+  area.innerHTML=`<h3>${escXml(s.titleText)} · ${mm} mm · ${escXml(label(s))}</h3>
+ <div class="surfaceCompare">
  <figure><figcaption>Sticker</figcaption>${renderStickerSVG(s,prefix+'desk-',{includeBackdrop:true,includeArt:true,showChecker:true})}</figure>
  <figure><figcaption>Card sleeve</figcaption>${renderCardFrontSVG(prefix+'card-',{showSleeve:true,includeBleed:false,deskPreview:true})}</figure>
  <figure><figcaption>PNG at trim</figcaption><canvas class="stage-checker" id="out23" width="640" height="640"></canvas></figure>
@@ -503,123 +523,124 @@ function surfaces23(area,s){
  <label><input id="lock23" type="checkbox"> Keep this surface during Shuffle and Variations</label></div>
  <label ${s.backdrop!=="holo"?"hidden":""}><input id="tint30" type="checkbox" ${s.foilTint30?'checked':''}> ${ja?'箔の色をインクの色から独立させる':'Keep foil tint independent of ink colours'}</label>
  <p>Checks indicate transparency. Sleeve lighting and moving reflections are preview effects. ${ui.exportArt?'':'Artwork export is off.'}</p>
- ${pocket24().warning?'<p class="warn23">'+pocket24().message+'</p>':''}
+ ${getCardPocketMetrics().warning?'<p class="surface-warn">'+getCardPocketMetrics().message+'</p>':''}
  <p>${ja?`全${stickers.length}枚中${matches}枚の背景設定が一致しています。背景、集中線、内側の塗り、箔の色と質感をまとめてコピーします。文字や枠のインク色は変わりません。`:`${matches} of ${stickers.length} plates match. Copying includes the centre fill, burst, foil tint and texture. Title and frame ink colours stay separate.`}</p>
  <div class="labTools"><button class="primary" id="save23">Save settings</button><button id="series23">Copy surface and lock setting to series</button></div>`;
- const canvas=labEl('out23'),box=labEl('transparent23'),lock=labEl('lock23'),note=labEl('note23');
- lock.onchange=()=>{if(lock.checked)labEl('tint30').checked=true};
- labEl('tint30').onchange=e=>{if(!e.target.checked)lock.checked=false};
- lock.checked=!!s.lockStock23;box.checked=ui.exportTransparent;
- let seq=0;
- async function refresh(){
-  const token=++seq,clear=box.checked;
-  note.textContent=ja?'PNGを生成中…':'Rendering PNG…';
-  try{
-   const img=await createImageBitmap(await makeStickerPng(index,640,false,clear));
-   if(canvas.isConnected&&token===seq){
-    const g=canvas.getContext('2d');g.clearRect(0,0,640,640);g.drawImage(img,0,0);
-    const pixels=g.getImageData(0,0,640,640).data;
-    let n=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]===0)n++;
-    note.textContent=ja?`完全に透明な部分は${(100*n/409600).toFixed(1)}%です。${clear&&!isClearSurface(s)?'プレビューの背景はPNGに含まれません。':''}`:(100*n/409600).toFixed(1)+'% fully transparent pixels at preview resolution. '+(clear&&!isClearSurface(s)?'Your preview stock is excluded from the PNG.':'');
-   }
-   img.close();
-  }catch(e){if(token===seq)note.textContent=e.message}
- }
- box.onchange=refresh;refresh();
- function save(all){
-  ui.exportTransparent=box.checked;
-  const patch=stock(s);
-  if(all)for(const t of stickers)Object.assign(t,patch,{lockStock23:lock.checked});
-  else {s.lockStock23=lock.checked;s.foilTint30=lock.checked||labEl('tint30').checked?patch.foilTint30:null;}
-  labSave(ja?(all?'シリーズの背景を統一しました':'背景設定を保存しました'):(all?'Series surfaces matched':'Surface settings saved'));
- }
- labEl('save23').onclick=()=>save(false);labEl('series23').onclick=()=>save(true);
+  const canvas=labEl('out23'),box=labEl('transparent23'),lock=labEl('lock23'),note=labEl('note23');
+  lock.onchange=()=>{if (lock.checked)labEl('tint30').checked=true};
+  labEl('tint30').onchange=e=>{if (!e.target.checked)lock.checked=false};
+  lock.checked=!!s.lockStock23;box.checked=ui.exportTransparent;
+  let seq=0;
+  async function refresh() {
+    const token=++seq,clear=box.checked;
+    note.textContent=ja?'PNGを生成中…':'Rendering PNG…';
+    try{
+      const img=await createImageBitmap(await makeStickerPng(index,640,false,clear));
+      if (canvas.isConnected&&token===seq) {
+        const g=canvas.getContext('2d');g.clearRect(0,0,640,640);g.drawImage(img,0,0);
+        const pixels=g.getImageData(0,0,640,640).data;
+        let n=0;for (let i=3;i<pixels.length;i+=4)if (pixels[i]===0)n++;
+        note.textContent=ja?`完全に透明な部分は${(100*n/409600).toFixed(1)}%です。${clear&&!isClearSurface(s)?'プレビューの背景はPNGに含まれません。':''}`:(100*n/409600).toFixed(1)+'% fully transparent pixels at preview resolution. '+(clear&&!isClearSurface(s)?'Your preview stock is excluded from the PNG.':'');
+      }
+      img.close();
+    } catch (e) {if (token===seq)note.textContent=e.message}
+  }
+  box.onchange=refresh;refresh();
+  function save(all) {
+    ui.exportTransparent=box.checked;
+    const patch=stock(s);
+    if (all)for (const t of stickers)Object.assign(t,patch,{lockStock23:lock.checked});
+    else {s.lockStock23=lock.checked;s.foilTint30=lock.checked||labEl('tint30').checked?patch.foilTint30:null;}
+    labSave(ja?(all?'シリーズの背景を統一しました':'背景設定を保存しました'):(all?'Series surfaces matched':'Surface settings saved'));
+  }
+  labEl('save23').onclick=()=>save(false);labEl('series23').onclick=()=>save(true);
 }
 
 // Compare sizes without changing the project until the user applies a choice.
-function fitPanel24(area){
- const ja=studioLang==='ja';
- const sizes=[48,52,60],index=ui.activeIdx;
- let selected=getStickerMm();
- area.innerHTML=`<h3>${ja?"台紙合わせ":"Card fit"} · ${escXml(stickers[index].titleText)}</h3>
+function renderCardFitPanel(area) {
+  const ja=studioLang==='ja';
+  const sizes=[48,52,60],index=ui.activeIdx;
+  let selected=getStickerMm();
+  area.innerHTML=`<h3>${ja?"台紙合わせ":"Card fit"} · ${escXml(stickers[index].titleText)}</h3>
  <div class="labTools">
  <label><input type="checkbox" id="adapt24"> Fit pocket to seal</label>
  <label><input type="checkbox" id="sleeve24" checked> Show seal</label>
  <label id="clearView24"><input type="checkbox" id="through24"> Show card through clear areas</label>
  <label><input type="checkbox" id="guides24"> Print guides</label>
  </div>
- <div id="sizes24"></div>
+ <div id="cardFitSizes"></div>
  <p id="status24" role="status"></p>
  <div class="labTools"><button id="use24" class="primary"></button>
  <button id="pdf24">A4 fitting sheet · all sizes</button></div>
  <p>${ja?"サイズと枠の設定はシリーズ全体に適用されます。台紙は63 × 88 mmのままです。自動調整では印刷枠の内側に各辺1 mmの余白を設けます。実際の袋の大きさは変わりません。":"The size and pocket setting apply to the whole project. Cards stay 63 × 88 mm. Fit adjusts the printed frame and leaves 1 mm around the seal. It does not change the physical sleeve."}</p>
  <p>${ja?"A4横・倍率100%で印刷し、100 mmの目盛りを確認してください。見本を切り分けて対応する台紙に重ねます。見本は素材を模擬したもので、塗り足しは含みません。":"Print the sheet at 100% on landscape A4. Measure the 100 mm bar, cut out the separate samples and place each seal over its matching card. The samples show the simulated stock and omit bleed."}</p>`;
- const fit=labEl('adapt24'),sleeve=labEl('sleeve24'),guides=labEl('guides24'),grid=labEl('sizes24');
- const apply=labEl('use24'),pdf=labEl('pdf24'),status=labEl('status24');
- const through=labEl('through24');
- through.checked=!!card.showThroughClear;
- labEl('clearView24').hidden=!isClearSurface(stickers[index]);
- fit.checked=!!card.fitPocket24;
- function choose(mm){
-  selected=mm;
-  Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sizes[i]===mm)));
-  const pocket=pocket24(mm,fit.checked);
-  apply.textContent=ja?`シール ${mm} mm・枠 ${pocket.width} mm を適用`:'Apply '+mm+' mm seal · '+pocket.width+' mm pocket';
-  status.textContent=pocket.message;
-  status.classList.toggle('warn23',pocket.warning);
- }
- function draw(){
-  through.disabled=!sleeve.checked;
-  grid.replaceChildren();
-  for(const mm of sizes){
-   const pocket=pocket24(mm,fit.checked);
-   const tile=button20('',()=>choose(mm));
-   tile.innerHTML='<strong>'+mm+(ja?' mm シール':' mm seal')+'</strong>'+renderCardFrontSVG('compare'+mm+'-',{
-    includeBleed:false,deskPreview:true,showThrough24:through.checked,showSleeve:sleeve.checked,sealSize24:mm,fitPocket24:fit.checked,includeGuides:guides.checked
-   })+'<span>'+pocket.width+(ja?' mm 枠':' mm pocket')+(pocket.warning?(ja?'・要確認':' · Check fit'):'')+'</span>';
-   grid.append(tile);
+  const fit=labEl('adapt24'),sleeve=labEl('sleeve24'),guides=labEl('guides24'),grid=labEl('cardFitSizes');
+  const apply=labEl('use24'),pdf=labEl('pdf24'),status=labEl('status24');
+  const through=labEl('through24');
+  through.checked=!!card.showThroughClear;
+  labEl('clearView24').hidden=!isClearSurface(stickers[index]);
+  fit.checked=!!card.fitPocket24;
+  function choose(mm) {
+    selected=mm;
+    Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sizes[i]===mm)));
+    const pocket=getCardPocketMetrics(mm,fit.checked);
+    apply.textContent=ja?`シール ${mm} mm・枠 ${pocket.width} mm を適用`:'Apply '+mm+' mm seal · '+pocket.width+' mm pocket';
+    status.textContent=pocket.message;
+    status.classList.toggle('surface-warn',pocket.warning);
   }
-  choose(selected);
- }
- fit.onchange=through.onchange=sleeve.onchange=guides.onchange=draw;
- apply.onclick=()=>{
-  ui.stickerMm=selected;card.fitPocket24=fit.checked;card.showThroughClear=through.checked;
-  labSave(ja?'台紙の設定を保存しました':'Card fit saved for the series');
- };
- pdf.onclick=async()=>{
-  const fitted=fit.checked;
-  pdf.disabled=apply.disabled=fit.disabled=true;
-  pdf.textContent='Rendering samples…';
-  try{
-   const doc=await PDFLib.PDFDocument.create(),u=72/25.4,page=doc.addPage([297*u,210*u]);
-   const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.42});
-   const text=(t,x,y,size=9)=>page.drawText(t,{x:x*u,y:y*u,size});
-   const sample=await doc.embedPng(await (await makeStickerPng(index,900,false,false)).arrayBuffer());
-   if(!ui.exportArt)throw Error('Enable artwork export to include the head in fitting samples.');
-   for(const [i,mm] of sizes.entries()){
-    if(!pdf.isConnected)return;
-    const x=56.5+92*i,pocket=pocket24(mm,fitted);
-    const svg=await makeCardSvg('front','fit'+mm+'-',{
-     includeBleed:false,showSleeve:false,sealSize24:mm,fitPocket24:fitted,widthAttr:'945px',heightAttr:'1320px'
-    });
-    const front=await doc.embedPng(await (await svgToPngBlob(svg,945,1320)).arrayBuffer());
-    const draw=(img,w,h,cy)=>{
-     const left=x-w/2,bottom=cy-h/2;
-     page.drawImage(img,{x:left*u,y:bottom*u,width:w*u,height:h*u});
-     for(const dx of [-1,1])for(const dy of [-1,1]){
-      const a=x+dx*w/2,b=cy+dy*h/2;
-      line(a+.4*dx,b,a+2*dx,b);line(a,b+.4*dy,a,b+2*dy);
-     }
-    };
-    draw(front,63,88,146);draw(sample,mm,mm,61);
-    text(mm+' mm seal   /   '+pocket.width+' mm pocket'+(pocket.warning?'   /   CHECK FIT':''),x-31.5,195,10);
-   }
-   line(17,16,117,16);
-   for(let i=0;i<=10;i++)line(17+i*10,14,17+i*10,i%5?17:19);
-   text('100 mm     /     HAKU PRESS     /     A4 at actual size     /     Trim samples only',125,15);
-   downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Haku_Fit_'+(fitted?'adaptive':'classic')+'.pdf');
-  }catch(e){status.textContent=e.message}
-  finally{pdf.disabled=apply.disabled=fit.disabled=false;pdf.textContent='A4 fitting sheet · all sizes'}
- };
- draw();
+  function draw() {
+    through.disabled=!sleeve.checked;
+    grid.replaceChildren();
+    for (const mm of sizes) {
+      const pocket=getCardPocketMetrics(mm,fit.checked);
+      const tile=makeLabButton('',()=>choose(mm));
+      tile.innerHTML='<strong>'+mm+(ja?' mm シール':' mm seal')+'</strong>'+renderCardFrontSVG('compare'+mm+'-',{
+        includeBleed:false,deskPreview:true,showThrough24:through.checked,showSleeve:sleeve.checked,sealSize24:mm,fitPocket24:fit.checked,includeGuides:guides.checked
+      })+'<span>'+pocket.width+(ja?' mm 枠':' mm pocket')+(pocket.warning?(ja?'・要確認':' · Check fit'):'')+'</span>';
+      grid.append(tile);
+    }
+    choose(selected);
+  }
+  fit.onchange=through.onchange=sleeve.onchange=guides.onchange=draw;
+  apply.onclick=()=>{
+    ui.stickerMm=selected;card.fitPocket24=fit.checked;card.showThroughClear=through.checked;
+    labSave(ja?'台紙の設定を保存しました':'Card fit saved for the series');
+  };
+  pdf.onclick=async()=>{
+    const fitted=fit.checked;
+    pdf.disabled=apply.disabled=fit.disabled=true;
+    pdf.textContent='Rendering samples…';
+    try{
+      await ensureLib('PDFLib','vendor/pdf-lib.min.js');
+      const doc=await PDFLib.PDFDocument.create(),u=72/25.4,page=doc.addPage([297*u,210*u]);
+      const line=(x,y,a,b)=>page.drawLine({start:{x:x*u,y:y*u},end:{x:a*u,y:b*u},thickness:.42});
+      const text=(t,x,y,size=9)=>page.drawText(t,{x:x*u,y:y*u,size});
+      const sample=await doc.embedPng(await (await makeStickerPng(index,900,false,false)).arrayBuffer());
+      if (!ui.exportArt)throw Error('Enable artwork export to include the head in fitting samples.');
+      for (const [i,mm] of sizes.entries()) {
+        if (!pdf.isConnected)return;
+        const x=56.5+92*i,pocket=getCardPocketMetrics(mm,fitted);
+        const svg=await makeCardSvg('front','fit'+mm+'-',{
+          includeBleed:false,showSleeve:false,sealSize24:mm,fitPocket24:fitted,widthAttr:'945px',heightAttr:'1320px'
+        });
+        const front=await doc.embedPng(await (await svgToPngBlob(svg,945,1320)).arrayBuffer());
+        const draw=(img,w,h,cy)=>{
+          const left=x-w/2,bottom=cy-h/2;
+          page.drawImage(img,{x:left*u,y:bottom*u,width:w*u,height:h*u});
+          for (const dx of [-1,1])for (const dy of [-1,1]) {
+            const a=x+dx*w/2,b=cy+dy*h/2;
+            line(a+.4*dx,b,a+2*dx,b);line(a,b+.4*dy,a,b+2*dy);
+          }
+        };
+        draw(front,63,88,146);draw(sample,mm,mm,61);
+        text(mm+' mm seal   /   '+pocket.width+' mm pocket'+(pocket.warning?'   /   CHECK FIT':''),x-31.5,195,10);
+      }
+      line(17,16,117,16);
+      for (let i=0;i<=10;i++)line(17+i*10,14,17+i*10,i%5?17:19);
+      text('100 mm     /     HAKU PRESS     /     A4 at actual size     /     Trim samples only',125,15);
+      downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Haku_Fit_'+(fitted?'adaptive':'classic')+'.pdf');
+    } catch (e) {status.textContent=e.message}
+    finally{pdf.disabled=apply.disabled=fit.disabled=false;pdf.textContent='A4 fitting sheet · all sizes'}
+  };
+  draw();
 }

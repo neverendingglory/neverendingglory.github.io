@@ -1,6 +1,7 @@
 'use strict';
-// Keep machine keys stable for JSON, undo and presets. Rows 29–30 are card-only.
-const patterns32=`raimon|Raimon|Key fret|雷紋|らいもん|雷紋|雷纹|뇌문|ลายสายฟ้าก้นหอย
+// 30 traditional pattern names across 6 languages (rows 29-30 are card-only)
+// machine keys stay stable so old json saves don't turn into hedorah sludge
+const PATTERN_CATALOG_TSV=`raimon|Raimon|Key fret|雷紋|らいもん|雷紋|雷纹|뇌문|ลายสายฟ้าก้นหอย
 kikko|Bishamon Kikkō|Linked hexagons|毘沙門亀甲|びしゃもんきっこう|毘沙門龜甲|毗沙门龟甲|비사문 귀갑|ลายกระดองเต่าบิชามอน
 sayagata|Sayagata|Interlocking fret|紗綾形|さやがた|紗綾形|纱绫形|사야가타|ลายซายางาตะ
 asanoha|Asanoha|Hemp leaf|麻の葉|あさのは|麻葉紋|麻叶纹|삼잎|ลายใบกัญชง
@@ -30,38 +31,38 @@ skull20|Dokuro|Skulls|髑髏|どくろ|骷髏|骷髅|해골|กะโหลก
 bat20|Kōmori|Bats|蝙蝠|こうもり|蝙蝠|蝙蝠|박쥐|ค้างคาว
 yoroke|Yoroke-jima|Wavy stripes|よろけ縞|よろけじま|波狀條紋|波状条纹|물결 줄무늬|ลายเส้นคลื่น
 blotted47|Kasumi|Cloud breaks|霞|かすみ|雲霞|云霞|안개|หมอก`.split('\n').map((line,i)=>{
- const [key,roman,en,jp,kana,...others]=line.split('|');
- const number=String(i+1).padStart(2,'0');
- return {key,number,labels:[roman+' · '+en+' ('+jp+')',jp+'（'+kana+'）',...others]};
+  const [key,roman,en,jp,kana,...others]=line.split('|');
+  const number=String(i+1).padStart(2,'0');
+  return {key,number,labels:[roman+' · '+en+' ('+jp+')',jp+'（'+kana+'）',...others]};
 });
-const patternMap32=new Map(patterns32.map(p=>[p.key,p]));
-const local32=labels=>labels[Math.max(0,STUDIO_LANGS.indexOf(studioLang))];
-function label32(key){
- const p=patternMap32.get(key);
- return p?p.number+'. '+local32(p.labels):'';
+const PATTERN_CATALOG_MAP=new Map(PATTERN_CATALOG_TSV.map(p=>[p.key,p]));
+const pickLocaleLabel=labels=>labels[Math.max(0,STUDIO_LANGS.indexOf(studioLang))];
+function formatPatternLabel(key) {
+  const p=PATTERN_CATALOG_MAP.get(key);
+  return p?p.number+'. '+pickLocaleLabel(p.labels):'';
 }
-function setPatterns32(el){
- const special=el.id==='sCornerStyle'?'match':el.id==='cPattern'?'none':'';
- const count=el.id==='cPattern'?30:28;
- const keys=patterns32.slice(0,count).map(p=>p.key);
- if(special)keys.unshift(special);
- if(el.options.length!==keys.length||keys.some((k,i)=>k!==el.options[i].value)){
-  const saved=el.value;
-  el.replaceChildren(...keys.map(key=>new Option('',key)));
-  if(keys.includes(saved))el.value=saved;
- }
- for(const opt of el.options){
-  const name=opt.value==='match'?tUi('Match Border Style'):opt.value==='none'?local32(['No pattern','無地','無圖案','无图案','무늬 없음','ไม่มีลาย']):label32(opt.value);
-  if(opt.textContent!==name)opt.textContent=name;
- }
+function localizePatternSelect(el) {
+  const special=el.id==='sCornerStyle'?'match':el.id==='cPattern'?'none':'';
+  const count=el.id==='cPattern'?30:28;
+  const keys=PATTERN_CATALOG_TSV.slice(0,count).map(p=>p.key);
+  if (special)keys.unshift(special);
+  if (el.options.length!==keys.length||keys.some((k,i)=>k!==el.options[i].value)) {
+    const saved=el.value;
+    el.replaceChildren(...keys.map(key=>new Option('',key)));
+    if (keys.includes(saved))el.value=saved;
+  }
+  for (const opt of el.options) {
+    const name=opt.value==='match'?tUi('Match Border Style'):opt.value==='none'?pickLocaleLabel(['No pattern','無地','無圖案','无图案','무늬 없음','ไม่มีลาย']):formatPatternLabel(opt.value);
+    if (opt.textContent!==name)opt.textContent=name;
+  }
 }
-function syncPatterns32(){
- for(const id of ['sBorderStyle','sCornerStyle','cPattern','decoration21']){
-  const el=document.getElementById(id);
-  if(el)setPatterns32(el);
- }
+function syncAllPatternMenus() {
+  for (const id of ['sBorderStyle','sCornerStyle','cPattern','motifPicker']) {
+    const el=document.getElementById(id);
+    if (el)localizePatternSelect(el);
+  }
 }
-const extraNames32=`Fractured opal|砕けたオパール|碎蛋白石|碎蛋白石|오팔 조각|โอปอลแตก
+const EXTRA_SURFACE_LABELS=`Fractured opal|砕けたオパール|碎蛋白石|碎蛋白石|오팔 조각|โอปอลแตก
 Spun silver|銀の同心円|銀色同心圓|银色同心圆|은빛 동심원|วงกลมสีเงิน
 Oil slick|油膜|油膜|油膜|기름막|คราบน้ำมัน
 Dragon scales|龍の鱗|龍鱗|龙鳞|용 비늘|เกล็ดมังกร
@@ -104,61 +105,61 @@ All patterns|すべての模様|所有圖案|所有图案|모든 무늬|ลา�
 No matching patterns|該当する模様はありません|找不到圖案|找不到图案|일치하는 무늬 없음|ไม่พบลาย
 Classic patterns|伝統模様|傳統圖案|传统图案|전통 무늬|ลายดั้งเดิม
 Monster motifs|怪奇模様|怪奇圖案|怪奇图案|괴기 무늬|ลายสัตว์ประหลาด`;
-for(const line of extraNames32.split('\n')){
- const row=line.split('|');
- I18N_TEXT_MAP[row[0]]=row.slice(1);
- words20.set(row[0],row);
+for (const line of EXTRA_SURFACE_LABELS.split('\n')) {
+  const row=line.split('|');
+  I18N_TEXT_MAP[row[0]]=row.slice(1);
+  LAB_I18N_WORDS.set(row[0],row);
 }
 
-function patternStrip32(key){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- const id='strip32-'+(++pressSequence);
- const gold='#eac568',ink='#29211f';
- svg.setAttribute('viewBox','0 0 240 42');
- svg.setAttribute('aria-hidden','true');
- svg.setAttribute('class','strip32');
- svg.innerHTML=`<defs>${buildCutlerPatternDef(id,key,ink,ink,32,2)}</defs>
+function renderPatternQuickStrip(key) {
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  const id='strip32-'+(++pressSequence);
+  const gold='#eac568',ink='#29211f';
+  svg.setAttribute('viewBox','0 0 240 42');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class','patternQuickStrip');
+  svg.innerHTML=`<defs>${buildCutlerPatternDef(id,key,ink,ink,32,2)}</defs>
  <rect width="240" height="42" fill="${gold}"/>
  <rect transform="translate(45 5)" width="192" height="32" fill="url(#${id})"/>
  ${buildStickerCornerSVG({cornerStyle:key,gold,accent:ink},1,40,.7,1)}`;
- return svg;
+  return svg;
 }
-function filterBorders32(tools,grid,items,sheet){
- const input=document.createElement('input'),groups=document.createElement('select'),count=document.createElement('output');
- input.type='search';input.id='search32';input.placeholder=tUi('Search patterns');
- input.setAttribute('aria-label',input.placeholder);
- groups.id='groups32';groups.setAttribute('aria-label',tUi('All patterns'));
- ['All patterns','Classic patterns','Monster motifs'].forEach((k,i)=>groups.add(new Option(tUi(k),String(i))));
- const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim();
- const keys=items.map((item,i)=>norm(patternMap32.get(item.style.borderStyle).labels.join(' ')+(i>=18?' horror monster 怪奇':'')));
- const update=()=>{
-  const q=norm(input.value);
-  let n=0;
-  items.forEach((item,i)=>{
-   const p=patternMap32.get(item.style.borderStyle);
-   const match=(!q||(/^\d+$/.test(q)?+p.number===+q:keys[i].includes(q)))&&
-    (groups.value==='0'||(groups.value==='1'?+p.number<=18:+p.number>18));
-   grid.children[i].hidden=!match;
-   if(match)n++;
+function mountBorderSearchBar(tools,grid,items,sheet) {
+  const input=document.createElement('input'),groups=document.createElement('select'),count=document.createElement('output');
+  input.type='search';input.id='borderSearchInput';input.placeholder=tUi('Search patterns');
+  input.setAttribute('aria-label',input.placeholder);
+  groups.id='groups32';groups.setAttribute('aria-label',tUi('All patterns'));
+  ['All patterns','Classic patterns','Monster motifs'].forEach((k,i)=>groups.add(new Option(tUi(k),String(i))));
+  const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim();
+  const keys=items.map((item,i)=>norm(PATTERN_CATALOG_MAP.get(item.style.borderStyle).labels.join(' ')+(i>=18?' horror monster 怪奇':'')));
+  const update=()=>{
+    const q=norm(input.value);
+    let n=0;
+    items.forEach((item,i)=>{
+      const p=PATTERN_CATALOG_MAP.get(item.style.borderStyle);
+      const match=(!q||(/^\d+$/.test(q)?+p.number===+q:keys[i].includes(q)))&&
+        (groups.value==='0'||(groups.value==='1'?+p.number<=18:+p.number>18));
+      grid.children[i].hidden=!match;
+      if (match)n++;
+    });
+    count.textContent=n?n+' / '+items.length:tUi('No matching patterns');
+    sheet.disabled=!n;
+    if (grid.querySelector('.selected[hidden]')) {
+      grid.querySelector('.selected').classList.remove('selected');
+      labEl('labChoice').textContent=pickLocaleLabel(LAB_I18N_WORDS.get('Choose a design')||['Choose a design','デザインを選択','選擇設計','选择设计','디자인 선택','เลือกแบบ']);
+      labEl('labApply').disabled=labEl('labAll').disabled=true;
+    }
+  };
+  input.oninput=groups.onchange=update;
+  count.textContent=items.length+' / '+items.length;
+  const guide=makeLabButton(tUi('Pattern guide PNG'),async()=>{
+    guide.disabled=true;
+    try{await exportPatternGuidePng()} catch (e) {alert(e.message)} finally{guide.disabled=false}
   });
-  count.textContent=n?n+' / '+items.length:tUi('No matching patterns');
-  sheet.disabled=!n;
-  if(grid.querySelector('.selected[hidden]')){
-   grid.querySelector('.selected').classList.remove('selected');
-   labEl('labChoice').textContent=local32(words20.get('Choose a design')||['Choose a design','デザインを選択','選擇設計','选择设计','디자인 선택','เลือกแบบ']);
-   labEl('labApply').disabled=labEl('labAll').disabled=true;
-  }
- };
- input.oninput=groups.onchange=update;
- count.textContent=items.length+' / '+items.length;
- const guide=button20(tUi('Pattern guide PNG'),async()=>{
-  guide.disabled=true;
-  try{await guide32()}catch(e){alert(e.message)}finally{guide.disabled=false}
- });
- guide.id='guide32';
- tools.append(input,groups,count,guide);
+  guide.id='exportPatternGuidePng';
+  tools.append(input,groups,count,guide);
 }
-const controls32=`Engraving|銅版画|銅版畫|铜版画|동판화|ภาพแกะสลัก
+const syncFoilControlLabels=`Engraving|銅版画|銅版畫|铜版画|동판화|ภาพแกะสลัก
 Manga ink|漫画のペン画|漫畫墨線|漫画墨线|만화 펜화|เส้นหมึกมังงะ
 Risograph|リソグラフ|孔版印刷|孔版印刷|리소 인쇄|พิมพ์ริโซ
 Aged catalogue|古いカタログ風|老舊型錄|老旧图册|빈티지 카탈로그|แคตตาล็อกเก่า
@@ -184,49 +185,49 @@ Pattern guide PNG|模様見本 PNG|圖案指南 PNG|图案指南 PNG|무늬 안�
 Select a look to preview it on your artwork.|原画に合わせてデザインを選んでください。|選擇設計以預覽效果。|选择设计以预览效果。|디자인을 선택해 미리 보세요.|เลือกแบบเพื่อดูตัวอย่าง
 The seal is shown here. Applying a kit also changes the shared backing card.|シールのプレビューです。セットを適用すると共通の台紙も変わります。|此處預覽貼紙，套用時也會變更共用底卡。|此处预览贴纸，应用时也会更改共用底卡。|적용하면 공용 카드도 변경됩니다.|การใช้ชุดจะเปลี่ยนการ์ดร่วมด้วย
 Select a stock, then move over your seal on the desk. Transparent exports omit the simulated stock.|素材を選択し、シールの上でポインターを動かしてください。透明書き出しでは素材を除きます。|選擇材質後移動游標。透明匯出會略過材質。|选择材质后移动光标。透明导出会略过材质。|소재를 선택하세요. 투명 출력 시 소재는 제외됩니다.|เลือกวัสดุ การส่งออกแบบโปร่งใสจะไม่รวมวัสดุ`;
-for(const line of controls32.split('\n')){
- const row=line.split('|');I18N_TEXT_MAP[row[0]]=row.slice(1);words20.set(row[0],row);
+for (const line of syncFoilControlLabels.split('\n')) {
+  const row=line.split('|');I18N_TEXT_MAP[row[0]]=row.slice(1);LAB_I18N_WORDS.set(row[0],row);
 }
 // Keep historical source references in tooltips, distinct from catalogue numbers.
-function syncFinishes32(){
- for(const id of ['sDieCutShape','sHoloStyle','sArtVinylFilter','cFrameStyle','cOverlay','cPalettePreset','sKitThemeSelect','sKamonType','cHeadEmblem','cEggEmblem','cBackEmblem']){
-  const sel=labEl(id);if(!sel)continue;
-  const crests=id.endsWith('Emblem')||id==='sKamonType';
-  const keys=crests?CUTLER_EMBLEMS.filter(o=>!['none','custom-egg','kanji','monster-egg'].includes(o.id)).map(o=>o.id):
-   [...sel.options].map(o=>o.value).filter(k=>k&&!['none','sync','custom21'].includes(k));
-  for(const opt of sel.options){
-   const n=keys.indexOf(opt.value);
-   if(n<0)continue;
-   const orig=tUi(opt.dataset.i18nEn||opt.textContent);
-   const name=crestMap33.has(opt.value)?local32(crestMap33.get(opt.value).labels):opt.value==='clouds6'?local32(['Rolling clouds','雲模様','雲紋','云纹','구름무늬','ลายเมฆ']):orig.replace(/^(?:Cover & )?Plate (?:\d+|[A-Z])\s+/,'').replace(/^(?:Page |p\.)(?:\d+)\s+|^Title-Page /,'')
-    .replace(/\s+— (?:p\.|Pl\.|Plate) [^)]+\)/,')').replace(/\s*\((?:Plate |Pl\. )[^)]+\)/,'').replace(/^Dentōshoku · /,'');
-   const label=String(n+1).padStart(2,'0')+'. '+name;
-   if(opt.textContent!==label)opt.textContent=label;
-   opt.title=orig;
+function syncFinishDropdowns() {
+  for (const id of ['sDieCutShape','sHoloStyle','sArtVinylFilter','cFrameStyle','cOverlay','cPalettePreset','sKitThemeSelect','sKamonType','cHeadEmblem','cEggEmblem','cBackEmblem']) {
+    const sel=labEl(id);if (!sel)continue;
+    const crests=id.endsWith('Emblem')||id==='sKamonType';
+    const keys=crests?CUTLER_EMBLEMS.filter(o=>!['none','custom-egg','kanji','monster-egg'].includes(o.id)).map(o=>o.id):
+      [...sel.options].map(o=>o.value).filter(k=>k&&!['none','sync','custom21'].includes(k));
+    for (const opt of sel.options) {
+      const n=keys.indexOf(opt.value);
+      if (n<0)continue;
+      const orig=tUi(opt.dataset.i18nEn||opt.textContent);
+      const name=cutlerCrestMap.has(opt.value)?pickLocaleLabel(cutlerCrestMap.get(opt.value).labels):opt.value==='clouds6'?pickLocaleLabel(['Rolling clouds','雲模様','雲紋','云纹','구름무늬','ลายเมฆ']):orig.replace(/^(?:Cover & )?Plate (?:\d+|[A-Z])\s+/,'').replace(/^(?:Page |p\.)(?:\d+)\s+|^Title-Page /,'')
+        .replace(/\s+— (?:p\.|Pl\.|Plate) [^)]+\)/,')').replace(/\s*\((?:Plate |Pl\. )[^)]+\)/,'').replace(/^Dentōshoku · /,'');
+      const label=String(n+1).padStart(2,'0')+'. '+name;
+      if (opt.textContent!==label)opt.textContent=label;
+      opt.title=orig;
+    }
   }
- }
 }
-async function guide32(){
- const canvas=canvas20(2000,2152),g=canvas.getContext('2d');
- const plates=patterns32.slice(0,28);
- const glyphs=plates.map(p=>p.labels[1]).join('')+'枠模様見本';
- await Promise.all([document.fonts.load('32px "Dela Gothic One"',glyphs),document.fonts.load('700 28px Montserrat'),document.fonts.load('400 22px Montserrat')]);
- g.fillStyle='#f6f1e6';g.fillRect(0,0,2000,2152);
- g.fillStyle='#241e1b';g.fillRect(0,0,2000,166);
- g.fillStyle='#f8ead2';g.font='900 56px Montserrat';g.fillText('HAKU PRESS',70,105);
- g.fillStyle='#eac568';g.font='48px "Dela Gothic One"';g.fillText('枠模様見本',610,105);
- g.font='700 27px Montserrat';g.textAlign='right';g.fillText('BORDER PATTERNS    /    01 – 28',1932,99);g.textAlign='left';
- for(const [i,p] of plates.entries()){
-  const x=70+i%4*474,y=220+Math.floor(i/4)*276;
-  const svg=patternStrip32(p.key);
-  svg.setAttribute('width','1296');svg.setAttribute('height','227');
-  const image=await image20(svgURL20(new XMLSerializer().serializeToString(svg)));
-  g.drawImage(image,x,y,438,77);
-  g.fillStyle='#9e3628';g.font='700 32px Montserrat';g.fillText(p.number,x,y+130);
-  g.fillStyle='#281f1b';g.font='700 30px Montserrat';g.fillText(p.labels[0].split(' · ')[0],x+69,y+130,363);
-  g.font='25px "Dela Gothic One"';g.fillText(p.labels[1],x,y+176,437);
-  g.fillStyle='#755741';g.font='400 25px Montserrat';g.fillText(p.labels[0].split(' · ')[1].split(' (')[0],x,y+215,436);
-  g.fillStyle='#cbbda3';g.fillRect(x,y+245,438,2);
- }
- exportCanvas20(canvas,'Haku_Border_Guide');
+async function exportPatternGuidePng() {
+  const canvas=createCanvas(2000,2152),g=canvas.getContext('2d');
+  const plates=PATTERN_CATALOG_TSV.slice(0,28);
+  const glyphs=plates.map(p=>p.labels[1]).join('')+'枠模様見本';
+  await Promise.all([document.fonts.load('32px "Dela Gothic One"',glyphs),document.fonts.load('700 28px Montserrat'),document.fonts.load('400 22px Montserrat')]);
+  g.fillStyle='#f6f1e6';g.fillRect(0,0,2000,2152);
+  g.fillStyle='#241e1b';g.fillRect(0,0,2000,166);
+  g.fillStyle='#f8ead2';g.font='900 56px Montserrat';g.fillText('HAKU PRESS',70,105);
+  g.fillStyle='#eac568';g.font='48px "Dela Gothic One"';g.fillText('枠模様見本',610,105);
+  g.font='700 27px Montserrat';g.textAlign='right';g.fillText('BORDER PATTERNS    /    01 – 28',1932,99);g.textAlign='left';
+  for (const [i,p] of plates.entries()) {
+    const x=70+i%4*474,y=220+Math.floor(i/4)*276;
+    const svg=renderPatternQuickStrip(p.key);
+    svg.setAttribute('width','1296');svg.setAttribute('height','227');
+    const image=await loadImageElement(svgToDataUrl(new XMLSerializer().serializeToString(svg)));
+    g.drawImage(image,x,y,438,77);
+    g.fillStyle='#9e3628';g.font='700 32px Montserrat';g.fillText(p.number,x,y+130);
+    g.fillStyle='#281f1b';g.font='700 30px Montserrat';g.fillText(p.labels[0].split(' · ')[0],x+69,y+130,363);
+    g.font='25px "Dela Gothic One"';g.fillText(p.labels[1],x,y+176,437);
+    g.fillStyle='#755741';g.font='400 25px Montserrat';g.fillText(p.labels[0].split(' · ')[1].split(' (')[0],x,y+215,436);
+    g.fillStyle='#cbbda3';g.fillRect(x,y+245,438,2);
+  }
+  downloadCanvasPng(canvas,'Haku_Border_Guide');
 }

@@ -751,7 +751,7 @@ function initArtEditorModal() {
     btnSoft.addEventListener('click', () => {
       edSoftBrush = !edSoftBrush;
       btnSoft.dataset.active = edSoftBrush ? '1' : '0';
-      btnSoft.textContent = typeof tUi === 'function' ? tUi(edSoftBrush ? 'Soft Edge' : 'Hard Edge') : (edSoftBrush ? 'Soft Edge' : 'Hard Edge');
+      btnSoft.textContent = tUi(edSoftBrush ? 'Soft Edge' : 'Hard Edge');
       btnSoft.className = edSoftBrush
         ? 'px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-sumi text-washi-sheet border border-sumi'
         : 'ink-btn px-2 py-1 text-[10.5px] font-mono font-semibold text-sumi';
@@ -765,7 +765,7 @@ function initArtEditorModal() {
       edCanvas.classList.toggle('stage-checker', !edDarkChecker);
       edCanvas.classList.toggle('stage-checker-dark', edDarkChecker);
       btnChk.dataset.active = edDarkChecker ? '1' : '0';
-      btnChk.textContent = typeof tUi === 'function' ? tUi(edDarkChecker ? 'Light BG' : 'Dark BG') : (edDarkChecker ? 'Light BG' : 'Dark BG');
+      btnChk.textContent = tUi(edDarkChecker ? 'Light BG' : 'Dark BG');
       btnChk.className = edDarkChecker
         ? 'px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-sumi text-washi-sheet border border-sumi'
         : 'ink-btn px-2 py-1 text-[10.5px] font-mono font-semibold text-sumi';

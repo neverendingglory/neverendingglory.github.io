@@ -375,34 +375,40 @@ const TPL_STICKER_PANES = `
                 <option value="none">None / Fully Transparent (Default)</option>
                 <option value="wash">Translucent Tint Wash</option>
                 <option value="solid">Solid Color Fill</option>
+                <option value="pattern">Foil Knockout Pattern</option>
               </select>
               <div id="boxCenterFillOpts" class="hidden space-y-2 pt-1">
                 <label class="folio-swatch">
                   <span class="text-[10px] text-sumi-soft">Center Color</span>
                   <input id="sCenterFillCol" type="color" class="w-5 h-5" value="#111114" />
                 </label>
-                <div id="boxCenterFillOp">
-                  <div class="folio-range-row"><span>Wash Opacity</span><span id="vCenterFillOp" class="folio-val">35%</span></div>
-                  <input id="sCenterFillOp" type="range" min="5" max="95" value="35" class="w-full" />
-                </div>
-              </div>
-              <div class="pt-2 border-t border-brass-hair space-y-1.5">
-                <div class="flex items-center justify-between gap-1.5">
-                  <span class="text-[10.5px] font-semibold text-oxblood">Showa Starburst</span>
-                  <select id="sStarburstMode" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] text-sumi">
-                    <option value="none">None</option>
-                    <option value="rays">Radial Sunburst</option>
-                    <option value="speedlines">Comic Speedlines</option>
-                  </select>
-                </div>
-                <div id="boxStarburstOpts" class="hidden space-y-1.5">
-                  <div class="flex items-center gap-2">
-                    <input id="sStarburstCol" type="color" class="w-6 h-6 shrink-0" value="#ffffff" />
-                    <div class="flex-1">
-                      <div class="folio-range-row"><span>Opacity</span><span id="vStarburstOp" class="folio-val">22%</span></div>
-                      <input id="sStarburstOp" type="range" min="5" max="80" value="22" class="w-full" />
-                    </div>
+                <div id="boxCenterPatOpts" class="hidden space-y-2">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <select id="sCenterFillPattern" class="folio-field" title="Bold graphic pattern placed below the monster and above the foil">
+                      <option value="rays">Sunburst Rays</option>
+                      <option value="speedlines">Radial Speedlines</option>
+                      <option value="halftone">Chunky Halftone</option>
+                      <option value="rings">Concentric Rings</option>
+                      <option value="stripes">Diagonal Stripes</option>
+                      <option value="seigaiha">Seigaiha Waves</option>
+                    </select>
+                    <select id="sCenterFillFoilMode" class="folio-field" title="Block Foil prints Spot White underneath; Tint Foil prints translucent ink straight on metallic stock">
+                      <option value="block">Block Foil (Spot White)</option>
+                      <option value="tint">Tint Foil (Metallic)</option>
+                    </select>
                   </div>
+                  <div>
+                    <div class="folio-range-row"><span>Pattern Scale</span><span id="vCenterFillScale" class="folio-val">100%</span></div>
+                    <input id="sCenterFillScale" type="range" min="40" max="220" value="100" class="w-full" />
+                  </div>
+                  <label class="flex items-center gap-1.5 text-[10.5px] text-sumi cursor-pointer select-none">
+                    <input id="sCenterFillInvert" type="checkbox" class="accent-oxblood" />
+                    <span>Invert (Pattern Reveals Foil)</span>
+                  </label>
+                </div>
+                <div id="boxCenterFillOp">
+                  <div class="folio-range-row"><span>Ink Opacity</span><span id="vCenterFillOp" class="folio-val">85%</span></div>
+                  <input id="sCenterFillOp" type="range" min="5" max="100" value="85" class="w-full" />
                 </div>
               </div>
               <label class="flex items-center gap-2 text-xs font-medium text-brass-dark cursor-pointer pt-1 border-t border-brass-hair">

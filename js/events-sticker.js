@@ -94,7 +94,7 @@ function initStickerEvents() {
         renderStage();
         toast(`Sampled ${res.sRGBHex} into Primary color`);
       }
-    } catch (e) {}
+    } catch (e) { console.warn('[js/events-sticker.js]', e); }
   });
 
   // Batch Text / CSV Series Plate Importer
@@ -406,6 +406,10 @@ function initStickerEvents() {
   });
   bindSticker('sCenterFillCol', 'centerFillCol');
   bindSticker('sCenterFillOp', 'centerFillOp', parseInt, 'vCenterFillOp', (v) => v + '%');
+  bindSticker('sCenterFillPattern', 'centerFillPattern');
+  bindSticker('sCenterFillFoilMode', 'centerFillFoilMode');
+  bindSticker('sCenterFillScale', 'centerFillScale', parseInt, 'vCenterFillScale', (v) => v + '%');
+  bindSticker('sCenterFillInvert', 'centerFillInvert');
   document.getElementById('sGuides').addEventListener('change', (e) => {
     ui.stickerGuides = e.target.checked;
     renderStage();

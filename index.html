@@ -3,19 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haku Press Studio — Japanese Prism Seal &amp; Backing Card Press</title>
+  <meta name="theme-color" content="#F5EFE3" />
+  <meta name="description" content="Free browser-based prepress studio for sofubi header cards, 63x88mm backing cards, and 48-60mm holographic prism stickers." />
+  <meta property="og:title" content="Haku Press Studio — Sofubi Prism Seal &amp; Header Card Press" />
+  <meta property="og:description" content="Design 48-60mm prism stickers, 63x88mm backing cards, folded bag headers, and print-ready Spot White masks locally in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%238E1616'/%3E%3Crect x='5' y='5' width='54' height='54' rx='3' fill='none' stroke='%23FAF6EE' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-weight='700' font-size='34' fill='%23FAF6EE'%3E%E7%AE%94%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%238E1616'/%3E%3Crect x='5' y='5' width='54' height='54' rx='3' fill='none' stroke='%23FAF6EE' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-weight='700' font-size='34' fill='%23FAF6EE'%3E%E7%AE%94%3C/text%3E%3C/svg%3E" />
+  <title>Haku Press Studio — Sofubi Prism Seal &amp; Backing Card Press</title>
 
   <link rel="stylesheet" href="vendor/layout.css" />
-  <script src="vendor/paths.js"></script>
-  <!-- JSZip, QRCode Generator, pdf-lib (Print PDFs) & opentype.js (SVG Text Outlines) -->
-  <script src="vendor/jszip.min.js"></script>
-  <script src="vendor/qrcode.min.js"></script>
-  <script src="vendor/pdf-lib.min.js"></script>
-  <script src="vendor/opentype.min.js"></script>
-  <script src="vendor/rough.js"></script>
-  <script src="vendor/imagetracer_v1.2.6.min.js"></script>
-  <script src="vendor/JsBarcode.all.min.js"></script>
-  <script src="vendor/jsQR.min.js"></script>
+  <script defer src="vendor/paths.js"></script>
+  <!-- Core startup libraries (heavy export/prepress libs load on demand via ensureLib) -->
+  <script defer src="vendor/qrcode.min.js"></script>
+  <script defer src="vendor/rough.js"></script>
+  <script defer src="vendor/JsBarcode.all.min.js"></script>
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -25,12 +30,12 @@
   <!-- Offscreen Font Probe for CJK Glyph Loading -->
   <div id="fontProbe" aria-hidden="true">首鬼怪獣魔龍妖魂毒呪牙頭TOY01</div>
 
-  <!-- TOP HEADER + ALWAYS-VISIBLE DEDICATED MODE SWITCHER -->
+  <!-- Header and mode switcher -->
   <header class="double-rule-b washi-texture shrink-0 z-30">
-    <!-- Row 1: Editorial Folio Masthead + Project Actions -->
+    <!-- Row 1: Masthead and project actions -->
     <div class="px-3 sm:px-4 py-1 flex flex-wrap items-center justify-between gap-2 border-b border-brass-hair">
       <div class="flex items-center gap-2.5">
-        <!-- Hanko-style Vermilion/Oxblood Stamp -->
+        <!-- Hanko stamp -->
         <div class="w-7 h-7 rounded-[2px] bg-oxblood border border-oxblood-deep flex items-center justify-center text-washi-sheet font-serif font-extrabold text-sm leading-none shadow-[inset_0_0_0_2px_rgba(250,246,238,0.35)]" title="Haku (箔) — Metallic Foil Leaf">
           箔
         </div>
@@ -41,16 +46,16 @@
               Sofubi · Prism Seals
             </span>
           </h1>
-          <p id="mastheadSubTitle" class="hidden sm:block font-mono text-[9.5px] text-sumi-muted tracking-tight">63×88mm Backing Card (3mm Bleed) · 48–60mm Prism Seals · Pure Vector Press</p>
+          <p id="mastheadSubTitle" class="hidden sm:block font-mono text-[9.5px] text-sumi-muted tracking-tight">63×88mm Backing Card (3mm Bleed) · 48–60mm Prism Seals · Vector Prepress</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1 flex-nowrap overflow-x-auto no-scrollbar max-w-full lg:flex-wrap lg:overflow-visible mobile-compact-bar">
         <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-        <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Randomize the sticker border, Dentōshoku pigment &amp; typography on the active plate">Shuffle Style</button>
-        <select class="ink-btn text-[11px] px-1 py-1" aria-label="Workspace" id="workspace20"><option value="Studio">Studio</option><option value="Simple">Simple</option><option value="Production">Production</option></select>
+        <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Randomize borders, colors, and typography on the active plate">Shuffle Style</button>
+        <select class="ink-btn text-[11px] px-1 py-1" aria-label="Workspace" id="selWorkspace"><option value="Studio">Studio</option><option value="Simple">Simple</option><option value="Production">Production</option></select>
         <button type="button" id="explore" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold">Design Lab</button>
-        <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="layers21">Layers</button>
+        <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
         <div class="flex items-center gap-0.5 border border-brass-rule bg-washi-well p-0.5 rounded-[2px]">
           <button id="btnMainUndo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Undo (Ctrl+Z)">↶ Undo</button>
           <button id="btnMainRedo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Redo (Ctrl+Y)">↷ Redo</button>
@@ -73,13 +78,14 @@
           <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
         <button id="btnCopyPng" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy active plate PNG directly to clipboard">Copy PNG</button>
+        <button id="btnSharePng" type="button" class="hidden ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Share active plate PNG to Photos or apps">Share PNG</button>
         <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide">
           Quick Export PNG
         </button>
       </div>
     </div>
 
-    <!-- Row 2: Dedicated, Unmistakable, Always-Visible Workspace Mode Switcher -->
+    <!-- Row 2: Workspace mode switcher -->
     <div class="px-2.5 sm:px-4 py-1 bg-washi-ground/90 flex flex-nowrap overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible items-center justify-between gap-1.5 mobile-compact-bar">
       <div class="flex flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
         <button id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button>
@@ -123,10 +129,10 @@
       </div>
     </div>
   </header>
-  <!-- MAIN WORKSPACE (Preview pinned on top for mobile, side-by-side on desktop) -->
+  <!-- Main workspace -->
   <div class="flex-1 flex flex-col-reverse lg:flex-row min-h-0">
 
-    <!-- LEFT INSPECTOR SIDEBAR -->
+    <!-- Inspector sidebar -->
     <aside id="studioSidebar" class="w-full lg:w-[356px] xl:w-[370px] border-t lg:border-t-0 double-rule-r washi-texture flex flex-col min-h-0 shrink-0">
 
       <!-- Active Sticker Series Strip -->
@@ -146,7 +152,7 @@
         <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
       </div>
 
-      <!-- ALWAYS-VISIBLE SIDEBAR EDITOR TARGET SWITCHER (STICKER vs BACKING CARD) -->
+      <!-- Editor target switcher (sticker vs card) -->
       <div class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
         <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi">
           <span id="lblSideStickerBtn">Edit 48×48 Sticker</span>
@@ -156,7 +162,7 @@
         </button>
       </div>
 
-      <!-- BACKING CARD & HEADER TABS -->
+      <!-- Card & header tabs -->
       <div id="cardTabsNav" class="hidden grid-cols-5 border-b border-brass-rule bg-washi-ground text-[9.5px] font-semibold tracking-wide shrink-0">
         <button data-ctab="style" class="ctab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet">1. Style</button>
         <button data-ctab="front" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi">2. Front</button>
@@ -165,7 +171,7 @@
         <button data-ctab="cexport" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi">5. Export</button>
       </div>
 
-      <!-- STICKER TABS (Visible in Sticker mode) -->
+      <!-- Sticker tabs -->
       <div id="stickerTabsNav" class="grid grid-cols-4 border-b border-brass-rule bg-washi-ground text-[10px] font-semibold tracking-wide shrink-0">
         <button data-stab="border" class="stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet">1. Border</button>
         <button data-stab="text" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi">2. Text &amp; Fonts</button>
@@ -173,18 +179,18 @@
         <button data-stab="export" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi">4. Export</button>
       </div>
 
-      <!-- SCROLLABLE INSPECTOR BODY -->
+      <!-- Inspector body -->
       <div class="flex-1 overflow-y-auto min-h-0 p-2.5 space-y-2.5">
 
-        <!-- ==================== BACKING CARD PANES ==================== -->
+        <!-- Backing card panes -->
         <div id="cardPanes" class="hidden space-y-2.5"></div>
 
-        <!-- ==================== STICKER PANES ==================== -->
+        <!-- Sticker panes -->
         <div id="stickerPanes" class="space-y-2.5"></div>
       </div>
     </aside>
 
-    <!-- RIGHT LIVE SVG PREVIEW STAGE (PRINTMAKER PROOFING DESK — STICKY ON MOBILE) -->
+    <!-- Live SVG proofing stage -->
     <main class="sticky top-0 z-20 h-[44vh] max-h-[44vh] overflow-hidden lg:static lg:h-auto lg:max-h-none lg:overflow-visible flex-1 flex flex-col min-h-0 workbench-desk relative border-b-2 border-brass lg:border-b-0">
       <!-- Slim Merged Desk Bar 1: Proof Info + Proofing Surface -->
       <div class="px-2.5 sm:px-3 py-1 border-b border-brass-hair bg-washi-panel/95 flex flex-nowrap overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible items-center justify-between gap-1.5 text-[11px] text-sumi-muted shrink-0 mobile-compact-bar">
@@ -194,7 +200,7 @@
           <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Sticker · Transparent (Clear)</span>
         </div>
 
-        <!-- ALWAYS-VISIBLE STICKER PREVIEW BACKDROP TOOLBAR (MERGED INLINE) -->
+        <!-- Sticker preview surface controls -->
         <div id="stickerBackdropBar" class="flex flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
           <span id="lblStageSurface" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Surface:</span>
           <button data-bg="transparent" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition bg-sumi text-washi-sheet border border-sumi">Clear</button>
@@ -279,7 +285,7 @@
   <!-- Workbench Modals (mounted synchronously on startup by js/tpl-modals.js) -->
   <div id="modalsMount"></div>
 
-  <!-- Archival Ink Stamp Toast -->
+  <!-- Status toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-[2px] bg-sumi border border-brass text-xs font-medium text-washi-sheet shadow-[3px_3px_0_rgba(29,27,24,0.28)] translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
     <span class="w-2 h-2 bg-oxblood border border-washi-sheet/60 shrink-0"></span>
     <span id="toastMsg">Ready</span>
@@ -291,44 +297,41 @@
   </script>
 
   <!-- Studio Modules (classic scripts in dependency order — works by double-clicking index.html) -->
-  <script src="js/catalog.js"></script>
-  <script src="js/typefaces.js"></script>
-  <script src="js/composer.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/art-engine.js"></script>
-  <script src="js/svg-patterns.js"></script>
-  <script src="js/svg-sticker.js"></script>
-  <script src="js/svg-card.js"></script>
-  <script src="js/stage.js"></script>
-  <script src="js/export-outlines.js"></script>
-  <script src="js/export-print.js"></script>
-  <script src="js/export-psd.js"></script>
-  <script src="js/export-promo.js"></script>
-  <script src="js/light.js"></script>
-  <script src="js/export-kit.js"></script>
-  <script src="js/ui-sync.js"></script>
-  <script src="js/events-card.js"></script>
-  <script src="js/events-sticker.js"></script>
-  <script src="js/events-media.js"></script>
-  <script src="js/events-export.js"></script>
-  <script src="js/tpl-card-panes.js"></script>
-  <script src="js/tpl-sticker-panes.js"></script>
-  <script src="js/tpl-modals.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/colour-engine.js"></script>
-  <script src="js/atelier.js"></script>
-  <script src="js/pattern-names.js"></script>
-  <script src="js/crest-paths.js"></script>
-  <script src="js/creatures.js"></script>
-  <script src="js/textiles.js"></script>
-  <script src="js/crests.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/collection.js"></script>
-  <script src="js/photos.js"></script>
-  <script src="js/bag.js"></script>
-  <script src="js/japanese.js"></script>
-  <script src="js/foils.js"></script>
-  <script src="js/workshop.js"></script>
-  <script src="js/app.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/typefaces.js"></script>
+  <script defer src="js/composer.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/art-engine.js"></script>
+  <script defer src="js/svg-patterns.js"></script>
+  <script defer src="js/svg-sticker.js"></script>
+  <script defer src="js/svg-card.js"></script>
+  <script defer src="js/stage.js"></script>
+  <script defer src="js/export-outlines.js"></script>
+  <script defer src="js/export-print.js"></script>
+  <script defer src="js/export-psd.js"></script>
+  <script defer src="js/export-promo.js"></script>
+  <script defer src="js/light.js"></script>
+  <script defer src="js/export-kit.js"></script>
+  <script defer src="js/ui-sync.js"></script>
+  <script defer src="js/events-card.js"></script>
+  <script defer src="js/events-sticker.js"></script>
+  <script defer src="js/events-media.js"></script>
+  <script defer src="js/events-export.js"></script>
+  <script defer src="js/tpl-card-panes.js"></script>
+  <script defer src="js/tpl-sticker-panes.js"></script>
+  <script defer src="js/tpl-modals.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/atelier.js"></script>
+  <script defer src="js/pattern-names.js"></script>
+  <script defer src="js/textiles.js"></script>
+  <script defer src="js/crests.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/collection.js"></script>
+  <script defer src="js/photos.js"></script>
+  <script defer src="js/bag.js"></script>
+  <script defer src="js/japanese.js"></script>
+  <script defer src="js/foils.js"></script>
+  <script defer src="js/workshop.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

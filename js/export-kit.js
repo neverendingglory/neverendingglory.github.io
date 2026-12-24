@@ -41,6 +41,7 @@ function rgbToCmykTac(hex) {
 }
 
 async function verifyCardBackQrScannable() {
+  await ensureLib('jsQR', 'vendor/jsQR.min.js');
   if (typeof jsQR === 'undefined') {
     return { status: 'skip', msg: 'Live QR decoder (jsQR) unavailable offline — test with phone camera.' };
   }
@@ -118,7 +119,7 @@ async function runPreflightPrintCheck() {
     const fs=Number(sizing.match(/data-fit31="([0-9.]+)"/)?.[1]);
     if(sizing.includes('data-conflict31="1"'))issues.push({level:'warn',text:studioLang==='ja'?label+' のタイトルと絵や枠の重なりを確認してください。':'Plate '+label+' may have overlapping lettering. Check the frame and artwork.'});
     if(fs&&fs*getStickerMm()/1000<2)issues.push({level:'warn',text:'Plate '+label+' fitted title is below 2 mm. Review legibility.'});
-    if(newCut20(s.dieCutShape))issues.push({level:'info',text:'Plate '+label+' uses a shaped cut. Check text, corner clearance and blade radius with your printer.'});
+    if(isCustomCut(s.dieCutShape))issues.push({level:'info',text:'Plate '+label+' uses a shaped cut. Check text, corner clearance and blade radius with your printer.'});
     const neonCols = [s.col1, s.col2, s.accent].filter(isNeonOutOfCmykGamut);
     if (neonCols.length) {
       issues.push({ level: 'info', text: `Plate ${label} uses bright RGB neon (${neonCols.join(', ')}) — expect slight dulling when converted to CMYK ink.` });
@@ -140,7 +141,7 @@ async function runPreflightPrintCheck() {
   }
 
   const stMm = getStickerMm();
-  const fit=pocket24();
+  const fit=getCardPocketMetrics();
   if(fit.warning)issues.push({level:'warn',text:fit.message});
   else passes.push(fit.message);
   if (!ui.exportTransparent) {
@@ -149,7 +150,7 @@ async function runPreflightPrintCheck() {
     passes.push(`Sticker PNG export is set to Transparent (${stMm}×${stMm}mm) for real prism foil stock.`);
   }
 
-  const backWarn = typeof getCardBackOverlapWarning === 'function' ? getCardBackOverlapWarning() : '';
+  const backWarn = getCardBackOverlapWarning();
   if (backWarn) {
     issues.push({ level: 'warn', text: `Card Back: ${backWarn}` });
   } else {
@@ -205,6 +206,7 @@ async function runPreflightPrintCheck() {
 }
 
 async function exportCompleteReleaseKit() {
+  await ensureLib('JSZip', 'vendor/jszip.min.js');
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
   toast('Building Complete Release Kit (.ZIP)…');
   const zip = new JSZip();
@@ -308,6 +310,7 @@ async function exportCompleteReleaseKit() {
       })
     );
   }
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib !== 'undefined') {
     const cardPdf = await makeCardPrintPdfBlob(cardDpi, cardBleed);
     if (cardPdf) zip.file(`backing_card/${studioSlug}_Card_FrontBack_${cardDpi}dpi_${bleedTag}.pdf`, cardPdf);
@@ -353,7 +356,7 @@ async function exportCompleteReleaseKit() {
 
   const outPx=Math.round(stickerRes*stOutMm/stMm);
   zip.file('plate_manifest.json',JSON.stringify(stickers.map((s,i)=>({
-    sealMm:stMm, pocketMm:pocket24().width, fittedPocket:card.fitPocket24===true,
+    sealMm:stMm, pocketMm:getCardPocketMetrics().width, fittedPocket:card.fitPocket24===true,
     filePrefix:pressName(s,i), title:s.titleText, badge:s.badgeNum, finishPreview:s.holoStyle,
     colourway:s.colourway||null, rarity:s.rarity||null, faction:s.faction37||null, badgePrefix:s.badgePrefix||null, dieCut:s.dieCutShape||'square',
     gangRunCopies:s.printQty??(stickers.some(p=>p.printQty!=null)?0:'auto')
@@ -362,7 +365,7 @@ async function exportCompleteReleaseKit() {
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
     `1. STICKERS: ${stMm} x ${stMm} mm trim box. See plate_manifest.json for shapes and run counts${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
-    `   - Backing card pocket: ${pocket24().width} mm square. ${pocket24().message}`,
+    `   - Backing card pocket: ${getCardPocketMetrics().width} mm square. ${getCardPocketMetrics().message}`,
     `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
     `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,
@@ -386,6 +389,7 @@ async function exportCompleteReleaseKit() {
 }
 
 async function exportCleanedHeadsZip() {
+  await ensureLib('JSZip', 'vendor/jszip.min.js');
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
   const items = [];
   headLibrary.forEach((slot, i) => {

@@ -87,8 +87,8 @@ function bindInteractiveStageFeatures(mount) {
 
   // 2. Direct Drag to Position & Shift+Wheel to Scale Monster Head
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
-    bindMove21(box,s,()=>{commitHistoryNow();renderStage()});
-    inlineTitle21(box,s);
+    bindStageLayerDrag(box,s,()=>{commitHistoryNow();renderStage()});
+    bindInlineTitleEdit(box,s);
     box.addEventListener("pointerdown",e=>{if(e.target.closest("g[id$=\"-main-title\"],g[id$=\"-number-badge\"],input"))e.stopImmediatePropagation()});
     if (!hasStickerArt(s)) return;
     box.classList.add('cursor-grab');
@@ -141,11 +141,11 @@ function bindInteractiveStageFeatures(mount) {
           box.appendChild(pill);
         }
         const tag = snapX && snapY
-          ? (typeof tUi === 'function' ? tUi('CENTER X=0 · Y=0') : 'CENTER X=0 · Y=0')
+          ? tUi('CENTER X=0 · Y=0')
           : snapX
-          ? `${typeof tUi === 'function' ? tUi('CENTER X=0') : 'CENTER X=0'} · Y=${curY}`
+          ? `${tUi('CENTER X=0')} · Y=${curY}`
           : snapY
-          ? `X=${curX} · ${typeof tUi === 'function' ? tUi('CENTER Y=0') : 'CENTER Y=0'}`
+          ? `X=${curX} · ${tUi('CENTER Y=0')}`
           : `X=${curX} · Y=${curY}`;
         pill.textContent = tag;
         pill.classList.toggle('is-snapped', !!(snapX || snapY));
@@ -391,13 +391,13 @@ function syncStageRulerScale(scale) {
 
 function syncCardBackOverlapWarningUI() {
   const warnEl = document.getElementById('cardBackOverlapWarn');
-  if (warnEl && typeof getCardBackOverlapWarning === 'function') {
+  if (warnEl) {
     const warning = getCardBackOverlapWarning();
     warnEl.textContent = warning;
     warnEl.classList.toggle('hidden', !warning);
   }
   const qEl = document.getElementById('qrContrastWarn');
-  if (qEl && typeof getQrContrastWarning === 'function') {
+  if (qEl) {
     const qMsg = getQrContrastWarning();
     qEl.textContent = qMsg;
     qEl.classList.toggle('hidden', !qMsg);
@@ -428,13 +428,13 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     const shiny=Object.fromEntries(Object.entries(ui.whiteMaskLayers).map(([k,on])=>[k,!on]));
     if(Object.values(shiny).some(Boolean)||objects21(stickerObj).some(o=>!o.white)){
       const alpha=renderStickerSVG(stickerObj,'shine20-',{includeBackdrop:false,includeArt:true,includeBleed:!!ui.stickerBleed,layers:{...shiny,foilPreview:true},widthAttr:900,heightAttr:900});
-      const mask=svgURL20(alpha).replaceAll("'",'%27');
-      overHtml+='<div class="reflect20" style="mask-image:url(&quot;'+mask+'&quot;)"></div>';
+      const mask=svgToDataUrl(alpha).replaceAll("'",'%27');
+      overHtml+='<div class="foil-reflect-on" style="mask-image:url(&quot;'+mask+'&quot;)"></div>';
     }
   }
   const dcShape = stickerObj.dieCutShape || 'square';
   const cssClip = !ui.stickerBleed
-    ? newCut20(dcShape)?cutCSS20(dcShape):dcShape === 'circle'
+    ? isCustomCut(dcShape)?getCustomCutClipPath(dcShape):dcShape === 'circle'
       ? 'clip-path:circle(50% at 50% 50%);'
       : dcShape === 'octagon'
       ? 'clip-path:polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);'
@@ -480,8 +480,8 @@ function renderStageNow() {
   const cardCornerRadiusPx = ui.cardRoundedCorners ? Math.round(Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5))) * 4.2) : 0;
   const cardCornerStyle = cardCornerRadiusPx > 0 ? `border-radius:${cardCornerRadiusPx}px;` : '';
   const cardCornerCls = '';
-  const pocketNoteHtml = getStickerMm() > pocket24().width
-    ? `<span class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-[2px] bg-sumi/85 text-[#facc15] font-mono text-[8.5px] whitespace-nowrap">${typeof tStageInfoText === 'function' ? tStageInfoText('pocketNote', { mm: getStickerMm() }) : `50×50mm Pocket · Seal is ${getStickerMm()}mm`}</span>`
+  const pocketNoteHtml = getStickerMm() > getCardPocketMetrics().width
+    ? `<span class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-[2px] bg-sumi/85 text-[#facc15] font-mono text-[8.5px] whitespace-nowrap">${tStageInfoText('pocketNote', { mm: getStickerMm() })}</span>`
     : '';
   const wrapProofSplit = (innerHtml) => {
     if (!splitOn) return innerHtml;
@@ -491,7 +491,7 @@ function renderStageNow() {
       <div class="proof-split-right absolute inset-0 ${proofFilterCls} pointer-events-none" style="clip-path:inset(0 0 0 ${pct}%)">${innerHtml}</div>
       <div class="proof-split-line absolute top-0 bottom-0 z-30 w-[2px] bg-oxblood cursor-ew-resize" style="left:${pct}%">
         <span class="absolute top-1.5 right-1.5 px-1 rounded-[1px] bg-sumi/85 text-washi-sheet font-mono text-[8px] pointer-events-none">RGB</span>
-        <span class="absolute top-1.5 left-1.5 px-1 rounded-[1px] bg-oxblood/90 text-washi-sheet font-mono text-[8px] pointer-events-none">${escXml(typeof tUi === 'function' ? tUi('PROOF') : 'PROOF')}</span>
+        <span class="absolute top-1.5 left-1.5 px-1 rounded-[1px] bg-oxblood/90 text-washi-sheet font-mono text-[8px] pointer-events-none">${escXml(tUi('PROOF'))}</span>
       </div>
     </div>`;
   };
@@ -504,14 +504,14 @@ function renderStageNow() {
 
   const emptyArtOverlay = !hasStickerArt(s)
     ? `<button type="button" class="btn-drop-head-prompt absolute bottom-[16%] left-1/2 -translate-x-1/2 max-w-[90%] truncate px-2 sm:px-3 py-1 sm:py-1.5 rounded-[2px] bg-washi-sheet/95 hover:bg-oxblood text-sumi hover:text-washi-sheet border border-dashed border-oxblood text-[10px] sm:text-[11px] font-semibold shadow-[2px_2px_0_rgba(29,27,24,0.25)] transition">
-         ${escXml(typeof tUi === 'function' ? tUi('+ Click or Drop Monster Head') : '+ Click or Drop Monster Head')}
+         ${escXml(tUi('+ Click or Drop Monster Head'))}
        </button>`
     : '';
 
   const stMm = getStickerMm();
   const _bgLocMap = { transparent: 'Transparent (Clear)', white: 'White', black: 'Black', holo: 'Foil', mat: 'Mat' };
-  const _locBg = (b) => (typeof tUi === 'function' ? tUi(_bgLocMap[b] || b) : (_bgLocMap[b] || b));
-  const _ts = (k, v, fb) => (typeof tStageInfoText === 'function' ? tStageInfoText(k, v) : fb);
+  const _locBg = (b) => tUi(_bgLocMap[b] || b);
+  const _ts = (k, v) => tStageInfoText(k, v);
 
   if (ui.mode === 'kit') {
     const bgLabel = _locBg(s.backdrop || 'transparent');
@@ -556,12 +556,12 @@ function renderStageNow() {
       info.textContent = _ts('compare', { a: s.badgeNum, b: other.badgeNum }, `Compare Mode · ${s.badgeNum} vs ${other.badgeNum}`);
       mount.innerHTML = `
         <div class="flex flex-col items-center gap-1.5 shrink-0">
-          <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-oxblood">${escXml(typeof tUi === 'function' ? tUi('Active') : 'Active')} · ${escXml(s.badgeNum)} ${escXml(s.titleText)}</span>
+          <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-oxblood">${escXml(tUi('Active'))} · ${escXml(s.badgeNum)} ${escXml(s.titleText)}</span>
           <div class="specimen-mount holo-3d-scene">${boxA}</div>
         </div>
         <div class="flex flex-col items-center gap-1.5 shrink-0">
           <div class="flex items-center gap-1.5">
-            <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(typeof tUi === 'function' ? tUi('Compare:') : 'Compare:')}</span>
+            <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(tUi('Compare:'))}</span>
             <select id="selComparePlate" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 font-mono text-[10.5px] text-sumi">${optsHtml}</select>
           </div>
           <div class="specimen-mount holo-3d-scene">${boxB}</div>
@@ -637,14 +637,14 @@ function renderStageNow() {
       info.textContent = _ts('hc3d', { w: d.w, halfH }, `${d.w}×${halfH}mm Interactive 3D Bagged Header Card`);
       const frontSvg = renderHeaderCardSVG('hc3df-', { includeGuides: false, viewMode: 'folded-front' });
       const backSvg = renderHeaderCardSVG('hc3db-', { includeGuides: false, viewMode: 'folded-back' });
-      const artHref = (typeof getCardHeaderArtUrl === 'function' && getCardHeaderArtUrl()) || getStickerArtUrl(s);
+      const artHref = getCardHeaderArtUrl() || getStickerArtUrl(s);
       const bagFinish = card.hcBagFinish || 'clear';
       const bagFinishCls = bagFinish === 'frosted' ? 'hc-poly-bag-frosted' : bagFinish === 'tinted' ? 'hc-poly-bag-tinted' : '';
       const bagArtHtml = artHref
         ? `<img src="${artHref}" alt="Bagged Toy" class="w-[62%] h-[68%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.22)] ${bagFinish === 'frosted' ? 'opacity-75' : 'opacity-90'} select-none pointer-events-none"/>`
-        : `<span class="font-serif text-xs uppercase tracking-[0.18em] text-sumi/35 select-none">${escXml(typeof tUi === 'function' ? tUi('Sofubi Poly Bag') : 'Sofubi Poly Bag')}</span>`;
+        : `<span class="font-serif text-xs uppercase tracking-[0.18em] text-sumi/35 select-none">${escXml(tUi('Sofubi Poly Bag'))}</span>`;
       const stCount = Number(card.hcStapleCount) || 2;
-      const stPositions = staplePositions25(stCount).map(f=>(100*f-4.5)+'%');
+      const stPositions = getStaplePositions(stCount).map(f=>(100*f-4.5)+'%');
       const staplesFrontHtml = stPositions.map((lp) => `<span class="hc-staple-front" style="left:${lp}"></span>`).join('');
       const staplesBackHtml = stPositions.map((lp) => `<span class="hc-staple-back" style="left:${lp}"></span>`).join('');
       const bagH = Math.round(230 * scale);
@@ -652,7 +652,7 @@ function renderStageNow() {
       mount.innerHTML = `<div class="flex flex-col items-center gap-2 shrink-0">
         <div class="flex items-center gap-2">
           <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(_ts('hc3dLbl', { w: d.w, halfH }, `3D Bagged Header · ${d.w}×${halfH}mm`))}</span>
-          <button id="btnFlip3dHeader" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-mono font-semibold">${escXml(typeof tUi === 'function' ? tUi('↻ Flip Front / Back') : '↻ Flip Front / Back')}</button>
+          <button id="btnFlip3dHeader" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-mono font-semibold">${escXml(tUi('↻ Flip Front / Back'))}</button>
         </div>
         <div class="hc-3d-scene flex flex-col items-center">
           <div id="hc3dFlipper" class="hc-3d-flipper${flippedCls}" style="${px(380)}">
@@ -733,7 +733,7 @@ function renderStageNow() {
   const bSvg = renderCardBackSVG('spb-', { includeBleed: true, includeGuides: card.showGuides, includeCropMarks: ui.cropMarks });
   mount.innerHTML = `
     <div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(_ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50',pocket24().width+'×'+pocket24().width))}</span>
+      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(_ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50',getCardPocketMetrics().width+'×'+getCardPocketMetrics().width))}</span>
       <div class="specimen-mount holo-3d-scene"><div ${sleeveHoloAttr} style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
     </div>
     <div class="flex flex-col items-center gap-1.5 shrink-0">

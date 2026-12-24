@@ -59,7 +59,7 @@ function applyStudioTheme() {
   document.body.classList.toggle('theme-sumi-night', night);
   const btn = document.getElementById('btnToggleTheme');
   if (btn) {
-    btn.textContent = typeof tUi === 'function' ? tUi(night ? 'Washi' : 'Night') : (night ? 'Washi' : 'Night');
+    btn.textContent = tUi(night ? 'Washi' : 'Night');
     btn.title = night ? 'Switch to light Washi paper mode' : 'Switch to Sumi Night dark mode';
   }
 }
@@ -69,7 +69,7 @@ function applySidebarCollapsedUI() {
   const btn = document.getElementById('btnToggleSidebar');
   const collapsed = !!ui.sidebarCollapsed;
   if (aside) aside.classList.toggle('is-sidebar-collapsed', collapsed);
-  if (btn) btn.textContent = typeof tUi === 'function' ? tUi(collapsed ? '▶ Panel' : '◀ Panel') : (collapsed ? '▶ Panel' : '◀ Panel');
+  if (btn) btn.textContent = tUi(collapsed ? '▶ Panel' : '◀ Panel');
 }
 
 async function renderProjectsModalList() {
@@ -81,10 +81,10 @@ async function renderProjectsModalList() {
   if (statusEl) {
     statusEl.textContent = activeMeta
       ? `Active: ${activeMeta.name} (${activeMeta.plateCount} plates)`
-      : (typeof tUi === 'function' ? tUi('Active: Unsaved Draft (autosaved locally)') : 'Active: Unsaved Draft (autosaved locally)');
+      : tUi('Active: Unsaved Draft (autosaved locally)');
   }
   if (!projects.length) {
-    const msg = typeof tUi === 'function' ? tUi('No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.') : 'No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.';
+    const msg = tUi('No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.');
     listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">${escXml(msg)}</div>`;
     return;
   }
@@ -98,15 +98,15 @@ async function renderProjectsModalList() {
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
           <span class="font-semibold text-sumi truncate">${escXml(p.name)}</span>
-          ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(typeof tUi === 'function' ? tUi('Active') : 'Active')}</span>` : ''}
+          ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
         </div>
         <div class="font-mono text-[9.5px] text-sumi-muted truncate">${escXml(p.studioName || '')} · ${p.plateCount || 0} plates · ${escXml(fmtDate(p.updatedAt))}</div>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-1 text-[10px] font-semibold">${escXml(typeof tUi === 'function' ? tUi('Load') : 'Load')}</button>`}
-        <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Rename">${escXml(typeof tUi === 'function' ? tUi('Ren') : 'Ren')}</button>
-        <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Duplicate">${escXml(typeof tUi === 'function' ? tUi('Dup') : 'Dup')}</button>
-        <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px] text-oxblood" title="Delete">${escXml(typeof tUi === 'function' ? tUi('Del') : 'Del')}</button>
+        ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-1 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
+        <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Rename">${escXml(tUi('Ren'))}</button>
+        <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Duplicate">${escXml(tUi('Dup'))}</button>
+        <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px] text-oxblood" title="Delete">${escXml(tUi('Del'))}</button>
       </div>
     </div>`;
   }).join('');
@@ -143,9 +143,9 @@ function syncModeUI() {
 
 // wake everything up. like pulling a fresh unpainted blank straight out of the copper mold.
 function init() {
-  setupFonts21();
+  initLocalFontFaces();
   // Mount modular sidebar panes & modals synchronously before binding controls
-  if (typeof mountStudioTemplates === 'function') mountStudioTemplates();
+  mountStudioTemplates();
   installWorkshop();
 
   // Populate Font & Cutler Emblem dropdowns
@@ -201,7 +201,12 @@ function init() {
   });
   document.getElementById('btnShuffleStyle').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    Object.assign(s, pressVariation(s));
+    if (ui.mode === 'sticker' || ui.mode === 'kit') {
+      Object.assign(s, pressVariation(s));
+    }
+    if (ui.mode !== 'sticker') {
+      Object.assign(card, pressCardVariation());
+    }
     commitHistoryNow();
     syncAllControls();
     loadActiveFonts().then(renderStage);
@@ -210,7 +215,7 @@ function init() {
   document.getElementById('btnMainUndo').addEventListener('click', performUndo);
   document.getElementById('btnMainRedo').addEventListener('click', performRedo);
   const langSel = document.getElementById('selStudioLang');
-  if (langSel && typeof setStudioLanguage === 'function') {
+  if (langSel) {
     langSel.value = studioLang;
     langSel.addEventListener('change', (e) => setStudioLanguage(e.target.value));
   }
@@ -228,7 +233,7 @@ function init() {
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       ui.darkMode = !ui.darkMode;
-      try { localStorage.setItem('haku_press_theme_v1', ui.darkMode ? 'night' : 'washi'); } catch (e) {}
+      try { localStorage.setItem('haku_press_theme_v1', ui.darkMode ? 'night' : 'washi'); } catch (e) { console.warn('[js/app.js]', e); }
       applyStudioTheme();
     });
   }
@@ -553,7 +558,61 @@ function init() {
     });
     window.addEventListener('blur', clearStageSpace);
 
+    let pinchState = null;
+    let pinchRaf = null;
+    let pendingPinchZoom = null;
+
+    stageScrollEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 2) return;
+        const t0 = e.touches[0], t1 = e.touches[1];
+        pinchState = {
+          dist: Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+          zoom: ui.zoom,
+          midX: (t0.clientX + t1.clientX) / 2,
+          midY: (t0.clientY + t1.clientY) / 2,
+          sl: stageScrollEl.scrollLeft,
+          st: stageScrollEl.scrollTop,
+        };
+      },
+      { passive: true }
+    );
+    stageScrollEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length !== 2 || !pinchState) return;
+        e.preventDefault();
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const dist = Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        const midX = (t0.clientX + t1.clientX) / 2;
+        const midY = (t0.clientY + t1.clientY) / 2;
+        stageScrollEl.scrollLeft = pinchState.sl - (midX - pinchState.midX);
+        stageScrollEl.scrollTop = pinchState.st - (midY - pinchState.midY);
+        const nextZoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * (dist / pinchState.dist))));
+        if (Math.abs(nextZoom - ui.zoom) >= 2) {
+          pendingPinchZoom = nextZoom;
+          if (!pinchRaf) {
+            pinchRaf = requestAnimationFrame(() => {
+              pinchRaf = null;
+              if (pendingPinchZoom !== null) {
+                updateZoom(pendingPinchZoom, false);
+                pendingPinchZoom = null;
+              }
+            });
+          }
+        }
+      },
+      { passive: false }
+    );
+    const clearPinch = (e) => {
+      if (!e.touches || e.touches.length < 2) pinchState = null;
+    };
+    stageScrollEl.addEventListener('touchend', clearPinch, { passive: true });
+    stageScrollEl.addEventListener('touchcancel', clearPinch, { passive: true });
+
     stageScrollEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || pinchState) return;
       const isMiddle = e.button === 1;
       const isSpacePan = !!ui.stageSpaceDown && e.button === 0;
       const onInteractive = !!e.target.closest('.specimen-mount, button, select, input, a, .proof-split-line, #hc3dFlipper');

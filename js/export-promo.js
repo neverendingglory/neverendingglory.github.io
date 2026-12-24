@@ -84,20 +84,20 @@ function createHoloMicroTextureTile(tex, tileSize) {
 }
 
 async function exportPromoMockupPng(idx){
- const layers=await lightLayers28(idx,1000);
- const out=canvas20(1200);
- drawProof28(out,layers,.08,{view:0,tilt:false,fill:.83333});
- return png28(out);
+ const layers=await renderLightTableLayers(idx,1000);
+ const out=createCanvas(1200);
+ drawLitProofCanvas(out,layers,.08,{view:0,tilt:false,fill:.83333});
+ return exportLitCanvasPng(out);
 }
 
 function drawPromoShimmerFrame(ctx,W,H,p,layers,withTilt){
- drawProof28(ctx.canvas,layers,p,{view:0,tilt:withTilt,fill:.75});
+ drawLitProofCanvas(ctx.canvas,layers,p,{view:0,tilt:withTilt,fill:.75});
 }
 
 // records a 3s shimmer loop. tip: wiggle the foil in real life too, it's mandatory for sofubi.
 async function exportPromoVideoWebm(idx, withTilt) {
-  if(!webmType28()){toast('WebM is unavailable. Choose GIF instead.');return null}
-  return record28(canvas20(720),await lightLayers28(idx,600),0,{view:0,tilt:withTilt,fill:.75});
+  if(!isVp8WebmSupported()){toast('WebM is unavailable. Choose GIF instead.');return null}
+  return recordShimmerLoop(createCanvas(720),await renderLightTableLayers(idx,600),0,{view:0,tilt:withTilt,fill:.75});
 }
 
 // Pure-JS GIF89a encoder (median-cut 256-color global palette + 15-bit LUT + LZW + NETSCAPE2.0 loop)
@@ -325,7 +325,7 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
 
 async function exportPromoGif(idx, withTilt) {
   const s = stickers[idx];
-  const layers = await lightLayers28(idx,420);
+  const layers = await renderLightTableLayers(idx,420);
   const W = 400, H = 400;
   const frameCount = 24;
   const delayCs = 8; // 80ms/frame (~1.92s seamless loop)
@@ -396,7 +396,7 @@ async function exportSeriesLineupPng(aspect, includeCard) {
 
   const stickerLayers = [];
   for (let i = 0; i < stickers.length; i++) {
-    stickerLayers.push(await stickerCanvas20(stickers[i],600,true));
+    stickerLayers.push(await renderStickerCanvas(stickers[i],600,true));
   }
 
   let frontImg = null, backImg = null;

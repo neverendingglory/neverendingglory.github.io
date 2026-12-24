@@ -60,9 +60,7 @@ function ensureWawoff2Loaded() {
           return finish(window.Module);
         }
         return; // Wait for onRuntimeInitialized callback
-      } catch (e) {
-        // Try fallback CDN
-      }
+      } catch (e) { console.warn('[js/export-outlines.js]', e); }
     }
     clearTimeout(timer);
     finish(null);
@@ -84,6 +82,7 @@ async function parseOpentypeBuffer(arrayBuf) {
 }
 
 async function loadOpentypeFont(familyName, sampleText) {
+  await ensureLib('opentype', 'vendor/opentype.min.js');
   if (typeof opentype === 'undefined') return null;
   const cleanFam = (familyName || '').replace(/^['"]|['"]$/g, '').split(',')[0].trim();
   if (!cleanFam) return null;
@@ -262,9 +261,9 @@ function buildCurvedGlyphsPathData(font, rawText, fSize, track, curve, startOffs
 }
 
 async function convertSvgTextToOutlines(svgStr) {
-  if (!ui.outlineText || typeof opentype === 'undefined' || typeof DOMParser === 'undefined') {
-    return svgStr;
-  }
+  if (!ui.outlineText || typeof DOMParser === 'undefined') return svgStr;
+  await ensureLib('opentype', 'vendor/opentype.min.js');
+  if (typeof opentype === 'undefined') return svgStr;
   try {
     const parser = new DOMParser();
     const doc = parser.parseFromString(svgStr, 'image/svg+xml');

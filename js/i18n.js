@@ -7,7 +7,7 @@ let studioLang = 'en';
 try {
   const savedLang = localStorage.getItem('haku_press_lang_v1');
   if (STUDIO_LANGS.includes(savedLang)) studioLang = savedLang;
-} catch (e) {}
+} catch (e) { console.warn('[js/i18n.js]', e); }
 
 // Order for ID map: [en, ja, zh-TW, zh-CN, ko, th]
 const I18N_ID_MAP = {
@@ -20,7 +20,7 @@ const I18N_ID_MAP = {
     'ฮาคุเพรส สตูดิโอ',
   ],
   mastheadSubTitle: [
-    '63×88mm Backing Card (3mm Bleed) · 48–60mm Prism Seals · Pure Vector Press',
+    '63×88mm Backing Card (3mm Bleed) · 48–60mm Prism Seals · Vector Prepress',
     '63×88mm 台紙 (塗足3mm) · 48–60mm プリズムシール · ベクター製版',
     '63×88mm 背卡 (出血3mm) · 48–60mm 閃卡貼紙 · 純向量製版',
     '63×88mm 背卡 (出血3mm) · 48–60mm 闪卡贴纸 · 纯矢量制版',
@@ -35,6 +35,7 @@ const I18N_ID_MAP = {
   btnSaveJson: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
   lblLoadJsonText: ['Load JSON', 'JSON読込', '載入 JSON', '载入 JSON', 'JSON 열기', 'เปิด JSON'],
   btnCopyPng: ['Copy PNG', 'PNGコピー', '複製 PNG', '复制 PNG', 'PNG 복사', 'คัดลอก PNG'],
+  btnSharePng: ['Share PNG', 'PNG共有', '分享 PNG', '分享 PNG', 'PNG 공유', 'แชร์ PNG'],
   btnQuickExport: ['Quick Export PNG', 'クイックPNG書出', '快速輸出 PNG', '快速导出 PNG', '빠른 PNG 내보내기', 'ส่งออก PNG ด่วน'],
   btnModeKit: ['Full Kit (Sticker + Card)', 'フルキット (シール+台紙)', '完整套組 (貼紙+背卡)', '完整套组 (贴纸+背卡)', '풀 키트 (씰+배경카드)', 'ชุดเต็ม (สติกเกอร์+การ์ด)'],
   btnModeCardFront: ['Card Front (63×88)', '台紙 表面 (63×88)', '背卡正面 (63×88)', '背卡正面 (63×88)', '카드 앞면 (63×88)', 'การ์ดหน้า (63×88)'],
@@ -304,6 +305,18 @@ const I18N_TEXT_MAP = {
   'Smooth Rounded Contour': ['滑らかな丸フチ輪郭', '平滑圓角外框', '平滑圆角外框', '부드러운 둥근 외곽선', 'ขอบมนเรียบเนียน'],
   'Head Placement': ['頭部配置', '頭雕位置', '头雕位置', '헤드 배치', 'ตำแหน่งภาพหัว'],
   'Showa Starburst': ['昭和集中線・サンバースト', '昭和光芒 / 集中線', '昭和光芒 / 集中线', '쇼와 집중선·선버스트', 'แสงรัศมีสไตล์โชวะ'],
+  'Foil Knockout Pattern': ['箔抜きパターン', '局部遮箔紋樣', '局部遮箔纹样', '포일 넉아웃 패턴', 'ลายบังฟอยล์บางส่วน'],
+  'Sunburst Rays': ['放射サンバースト', '放射光芒', '放射光芒', '선버스트 광선', 'แสงรัศมี'],
+  'Radial Speedlines': ['集中スピード線', '放射速度線', '放射速度线', '방사형 집중선', 'เส้นสปีดไลน์'],
+  'Chunky Halftone': ['大粒ハーフトーン', '粗網點', '粗网点', '굵은 하프톤', 'ลายจุดฮาล์ฟโทน'],
+  'Concentric Rings': ['同心円リング', '同心圓環', '同心圆环', '동심원 링', 'วงแหวนซ้อน'],
+  'Diagonal Stripes': ['斜めストライプ', '斜向條紋', '斜向条纹', '대각선 줄무늬', 'ลายทางทแยง'],
+  'Seigaiha Waves': ['青海波ウェーブ', '青海波浪', '青海波浪', '세이가이하 파도', 'ลายคลื่นเซไกฮะ'],
+  'Block Foil (Spot White)': ['箔を遮る (白版あり)', '遮蓋箔面 (加白墨)', '遮盖箔面 (加白墨)', '포일 차단 (화이트 포함)', 'บังฟอยล์ (รองพื้นขาว)'],
+  'Tint Foil (Metallic)': ['箔を染める (メタリック)', '透箔染色 (金屬感)', '透箔染色 (金属感)', '포일 착색 (메탈릭)', 'ย้อมสีฟอยล์ (เมทัลลิก)'],
+  'Pattern Scale': ['紋様スケール', '紋樣縮放', '纹样缩放', '패턴 크기', 'ขนาดลวดลาย'],
+  'Ink Opacity': ['インク濃度', '墨色不透明度', '墨色不透明度', '잉크 불투명도', 'ความทึบหมึก'],
+  'Invert (Pattern Reveals Foil)': ['反転 (紋様部分のみ箔露出)', '反轉 (紋樣處露出箔面)', '反转 (纹样处露出箔面)', '반전 (패턴 부분만 포일 노출)', 'กลับด้าน (โชว์ฟอยล์ตามลาย)'],
   'Export with Transparent Background': ['透過PNGとして書出す', '以透明背景輸出', '以透明背景输出', '투명 배경으로 내보내기', 'ส่งออกพื้นหลังโปร่งใส'],
   'Keep checked for printing on real prism holo sticker paper — imitation holo and checkerboard are never exported.': ['実際のプリズム箔シール用紙に印刷する際はオンのままにしてください (疑似ホロや市松模様は書出されません)。', '印製在真實雷射貼紙上請保持勾選 (模擬雷射與棋盤格不會輸出)。', '印制在真实镭射贴纸上请保持勾选 (模拟镭射与棋盘格不会输出)。', '실제 홀로그램 용지 인쇄 시 체크를 유지하세요 (가상 홀로와 체크무늬는 저장되지 않습니다).', 'เปิดไว้เสมอเมื่อพิมพ์บนสติกเกอร์โฮโลจริง (พื้นลายจำลองจะไม่ถูกส่งออก)'],
   'Include Uploaded Creature Art': ['アップロード頭部画像を含める', '包含上傳的頭雕圖檔', '包含上传的头雕图档', '업로드한 헤드 아트 포함', 'รวมภาพหัวที่อัปโหลด'],
@@ -686,7 +699,7 @@ const I18N_PLACEHOLDER_MAP = {
 };
 
 const LANG_TITLES = {
-  en: 'Haku Press Studio — Japanese Prism Seal & Backing Card Press',
+  en: 'Haku Press Studio — Sofubi Prism Seal & Backing Card Press',
   ja: '箔プレス工房 — プリズムシール＆台紙スタジオ',
   'zh-TW': '箔印工房 — 閃卡貼紙與背卡工作室',
   'zh-CN': '箔印工坊 — 闪卡贴纸与背卡工作室',
@@ -925,7 +938,7 @@ const _i18nSkipIds = new Set([
   'lblStickerModeBtn', 'lblSideStickerBtn', 'lblStickerExportHead', 'lblStickerGuides',
 ]);
 const _i18nSkipSelectIds = new Set([
-  'sBorderStyle','sCornerStyle','cPattern','decoration21',
+  'sBorderStyle','sCornerStyle','cPattern','motifPicker',
   'sTitleFont', 'sKanjiFont', 'sBadgeFont', 'cHeadFont', 'selStudioLang', 'selComparePlate',
 ]);
 
@@ -999,7 +1012,7 @@ function translateAllPlaceholders(idx) {
 function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
-  translate20();
+  translateLabDom();
   document.title = LANG_TITLES[studioLang] || LANG_TITLES.en;
 
   const langSel = document.getElementById('selStudioLang');
@@ -1013,11 +1026,11 @@ function applyStudioLanguage() {
 
   translateAllDomTextNodes(idx);
   translateAllSelectOptions(idx);
-  syncPatterns32();
-  syncFinishes32();
+  syncAllPatternMenus();
+  syncFinishDropdowns();
   translateAllPlaceholders(idx);
 
-  const mm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+  const mm = getStickerMm();
   const lblMode = document.getElementById('lblStickerModeBtn');
   if (lblMode) {
     const modeMap = [`${mm}×${mm} Sticker`, `${mm}×${mm} シール`, `${mm}×${mm} 貼紙`, `${mm}×${mm} 贴纸`, `${mm}×${mm} 씰`, `สติกเกอร์ ${mm}×${mm}`];
@@ -1045,7 +1058,7 @@ function applyStudioLanguage() {
   const fontBadge = document.getElementById('fontStatusBadge');
   if (fontBadge) fontBadge.textContent = tUi(fontBadge.dataset.loading === '1' ? 'Loading…' : 'Ready');
   const statsEl = document.getElementById('headAssetStats');
-  if (statsEl && typeof getArtAssetsStats === 'function') {
+  if (statsEl) {
     statsEl.textContent = getArtAssetsStats().label;
   }
 }
@@ -1055,13 +1068,8 @@ function setStudioLanguage(lang) {
   studioLang = lang;
   try {
     localStorage.setItem('haku_press_lang_v1', studioLang);
-  } catch (e) {}
-  if (typeof syncAllControls === 'function') syncAllControls();
-  else applyStudioLanguage();
-  if (typeof loadActiveFonts === 'function' && typeof renderStage === 'function') {
-    loadActiveFonts().then(renderStage);
-  } else if (typeof renderStage === 'function') {
-    renderStage();
-  }
+  } catch (e) { console.warn('[js/i18n.js]', e); }
+  syncAllControls();
+  loadActiveFonts().then(renderStage);
   toast(LANG_TOASTS[studioLang] || LANG_TOASTS.en);
 }

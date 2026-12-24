@@ -248,38 +248,51 @@ function initExportEvents() {
     }
   });
 
-  // Quick Export PNG
-  bindExportClick('btnQuickExport', 'Exporting…', async () => {
+  async function renderActivePlatePng() {
     if (ui.mode === 'sticker') {
       const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
       const s = stickers[ui.activeIdx];
       toast('Embedding fonts & rendering PNG…');
-      downloadBlob(await makeStickerPng(ui.activeIdx, res), `${s.titleText}_${s.badgeNum}_${res}px.png`);
-      toast('Exported Sticker PNG');
+      return { blob: await makeStickerPng(ui.activeIdx, res), filename: `${s.titleText}_${s.badgeNum}_${res}px.png`, label: 'Sticker PNG' };
     } else if (ui.mode === 'header-card') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       const bleed = !!ui.packBleed;
       const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
       toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
-      downloadBlob(await makeHeaderCardPng(300, bleed), `${slug}_HeaderCard_${tag}_300dpi.png`);
-      toast('Exported Header Card PNG');
+      return { blob: await makeHeaderCardPng(300, bleed), filename: `${slug}_HeaderCard_${tag}_300dpi.png`, label: 'Header Card PNG' };
     } else if (ui.mode === 'ofuda') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       const bleed = !!ui.packBleed;
       const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
       toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
-      downloadBlob(await makeOfudaStripPng(300, bleed), `${slug}_OfudaStrip_${tag}_300dpi.png`);
-      toast('Exported Ofuda Strip PNG');
+      return { blob: await makeOfudaStripPng(300, bleed), filename: `${slug}_OfudaStrip_${tag}_300dpi.png`, label: 'Ofuda Strip PNG' };
     } else {
       const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
       const bleed = document.getElementById('chkCardBleed').checked;
       const side = ui.mode === 'card-back' ? 'back' : 'front';
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       toast('Embedding fonts & rendering Card PNG…');
-      downloadBlob(await makeCardPng(side, dpi, bleed), `${slug}_Card_${side}_${dpi}dpi.png`);
-      toast(`Exported Card ${side} PNG`);
+      return { blob: await makeCardPng(side, dpi, bleed), filename: `${slug}_Card_${side}_${dpi}dpi.png`, label: `Card ${side} PNG` };
     }
+  }
+
+  // Quick Export PNG
+  bindExportClick('btnQuickExport', 'Exporting…', async () => {
+    const out = await renderActivePlatePng();
+    downloadBlob(out.blob, out.filename);
+    toast(`Exported ${out.label}`);
   });
+
+  // Mobile native Share Sheet button (only revealed when browser supports file sharing)
+  const shareBtn = document.getElementById('btnSharePng');
+  if (shareBtn && canNativeShareFile('plate.png', 'image/png')) {
+    shareBtn.classList.remove('hidden');
+    bindExportClick('btnSharePng', 'Preparing…', async () => {
+      const out = await renderActivePlatePng();
+      const shared = await shareOrDownloadBlob(out.blob, out.filename);
+      if (shared) toast(`Shared ${out.label}`);
+    });
+  }
 
   // Sticker exports
   bindExportClick('btnExpStickerPng', 'Rendering PNG…', async () => {
@@ -351,6 +364,7 @@ function initExportEvents() {
   });
 
   bindExportClick('btnExpAllStickersZip', 'Building ZIP…', async () => {
+    await ensureLib('JSZip', 'vendor/jszip.min.js');
     if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     toast('Building Stickers ZIP…');
@@ -675,6 +689,8 @@ function initExportEvents() {
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
     const sizeTag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    await ensureLib('JSZip', 'vendor/jszip.min.js');
+    if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
     const zip = new JSZip();
     const origColorway = card.hcColorway;
     try {

@@ -21,6 +21,31 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function canNativeShareFile(filename, mime) {
+  try {
+    if (!navigator.share || !navigator.canShare) return false;
+    const probe = new File([new Uint8Array([0])], filename || 'preview.png', { type: mime || 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function shareOrDownloadBlob(blob, filename) {
+  try {
+    const file = new File([blob], filename, { type: blob.type || 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      return true;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return false;
+    console.warn('[js/export-print.js]', e);
+  }
+  downloadBlob(blob, filename);
+  return false;
+}
+
 function svgToPngBlob(svgStr, width, height) {
   return new Promise((resolve, reject) => {
     const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
@@ -52,9 +77,11 @@ function svgToPngBlob(svgStr, width, height) {
   });
 }
 
-function traceImageToSvgDataUrl(dataUrl) {
+async function traceImageToSvgDataUrl(dataUrl) {
+  if (!dataUrl) return null;
+  await ensureLib('ImageTracer', 'vendor/imagetracer_v1.2.6.min.js');
   return new Promise((resolve) => {
-    if (!dataUrl || typeof ImageTracer === 'undefined') return resolve(null);
+    if (typeof ImageTracer === 'undefined') return resolve(null);
     try {
       ImageTracer.imageToSVG(
         dataUrl,
@@ -443,6 +470,7 @@ async function printHomeProofSheet(paperKey) {
 }
 
 async function makeCardPrintPdfBlob(dpi, includeBleed) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable (check internet connection)');
     return null;
@@ -460,7 +488,7 @@ async function makeCardPrintPdfBlob(dpi, includeBleed) {
 
   const pdfDoc = await PDFLib.PDFDocument.create();
   pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — 63×88mm Backing Card`);
-  pdfDoc.setCreator('Prism Seal & Backing Card Studio');
+  pdfDoc.setCreator('Haku Press Studio');
 
   const fImg = await pdfDoc.embedPng(frontBytes);
   const p1 = pdfDoc.addPage([ptW, ptH]);
@@ -475,6 +503,7 @@ async function makeCardPrintPdfBlob(dpi, includeBleed) {
 }
 
 async function makeHomeProofPdfBlob(paperKey) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable (check internet connection)');
     return null;
@@ -492,7 +521,7 @@ async function makeHomeProofPdfBlob(paperKey) {
 
   const pdfDoc = await PDFLib.PDFDocument.create();
   pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — 1:1 Proof Sheet (${isLetter ? 'US Letter' : 'A4'})`);
-  pdfDoc.setCreator('Prism Seal & Backing Card Studio');
+  pdfDoc.setCreator('Haku Press Studio');
 
   for (const svgStr of pages) {
     const pngBlob = await svgToPngBlob(svgStr, pxW, pxH);
@@ -518,6 +547,7 @@ function getGangPaperSpec(paperKeyOpt) {
 }
 
 async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
     return null;
@@ -570,6 +600,7 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
 }
 
 async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
     return null;
@@ -657,6 +688,7 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
 }
 
 async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
     return null;
@@ -676,6 +708,7 @@ async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
 
 
 async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
     return null;

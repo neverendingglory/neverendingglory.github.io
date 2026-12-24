@@ -30,7 +30,7 @@ function renderSeriesStrip() {
         ? 'bg-sumi text-washi-sheet font-semibold border-sumi'
         : 'bg-washi-sheet text-sumi-soft hover:border-sumi border-brass-rule';
       return `<button draggable="true" data-sidx="${i}" title="Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
-        <span class="plate20" style="background:${escXml(item.col1)}">${getStickerArtUrl(item)?`<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>`:''}</span>
+        <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item)?`<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>`:''}</span>
         <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
         <span>· ${escXml(item.titleText)}</span>
       </button>`;
@@ -76,7 +76,7 @@ function renderSeriesStrip() {
 
 function renderHeadLibraryGrid() {
   const statsEl = document.getElementById('headAssetStats');
-  if (statsEl && typeof getArtAssetsStats === 'function') {
+  if (statsEl) {
     statsEl.textContent = getArtAssetsStats().label;
   }
   const el = document.getElementById('headLibraryGrid');
@@ -103,7 +103,7 @@ function renderHeadLibraryGrid() {
       return `<div class="relative group">
         <button type="button" data-hslot="${i}" title="Click to load ${escXml(slot.label)} head" class="w-full aspect-square rounded-[2px] border border-dashed border-brass-dark hover:border-oxblood bg-washi-sheet flex flex-col items-center justify-center gap-0.5 transition">
           <span class="w-2.5 h-2.5 rounded-[1px] border border-sumi/30" style="background:${slot.swatch}"></span>
-          <span class="font-mono text-[9px] font-semibold text-sumi">${escXml(typeof tUi === 'function' ? tUi('+Add') : '+Add')}</span>
+          <span class="font-mono text-[9px] font-semibold text-sumi">${escXml(tUi('+Add'))}</span>
         </button>
         ${delBtn}
         <button type="button" data-hrename="${i}" title="Click to rename slot" class="block w-full font-mono text-[9px] text-center truncate mt-0.5 hover:underline text-sumi-faint">${escXml(slot.label)}</button>
@@ -247,7 +247,7 @@ function renderStylePresetSelect() {
   if (!sel) return;
   const prev = sel.value;
   if (!stylePresets.length) {
-    const noLbl = typeof tUi === 'function' ? tUi('No saved presets yet') : 'No saved presets yet';
+    const noLbl = tUi('No saved presets yet');
     sel.innerHTML = `<option value="">${escXml(noLbl)}</option>`;
     return;
   }
@@ -322,7 +322,7 @@ function syncAllControls() {
   document.getElementById('vLogoR').textContent = card.logoRightScale.toFixed(2) + '×';
 
   document.getElementById('fitPocket24').checked=card.fitPocket24===true;
-  document.getElementById('notePocket24').textContent=pocket24().message;
+  document.getElementById('notePocket24').textContent=getCardPocketMetrics().message;
   document.getElementById('cPreviewSleeve').checked = card.previewSleeve;
   document.getElementById('cShowThroughClear').checked = !!card.showThroughClear;
   document.getElementById('cEggEmblem').value = card.eggEmblem;
@@ -588,12 +588,19 @@ function syncAllControls() {
   document.getElementById('sArtRot').value = s.artRot;
   document.getElementById('vArtRot').textContent = s.artRot + '°';
 
-  document.getElementById('sCenterFillMode').value = s.centerFillMode || 'none';
-  document.getElementById('boxCenterFillOpts').classList.toggle('hidden', (s.centerFillMode || 'none') === 'none');
-  document.getElementById('boxCenterFillOp').classList.toggle('hidden', s.centerFillMode !== 'wash');
+  const cfMode = s.centerFillMode || 'none';
+  document.getElementById('sCenterFillMode').value = cfMode;
+  document.getElementById('boxCenterFillOpts').classList.toggle('hidden', cfMode === 'none');
+  document.getElementById('boxCenterPatOpts').classList.toggle('hidden', cfMode !== 'pattern');
+  document.getElementById('boxCenterFillOp').classList.toggle('hidden', cfMode !== 'wash' && cfMode !== 'pattern');
   document.getElementById('sCenterFillCol').value = s.centerFillCol || '#111114';
-  document.getElementById('sCenterFillOp').value = s.centerFillOp ?? 35;
-  document.getElementById('vCenterFillOp').textContent = (s.centerFillOp ?? 35) + '%';
+  document.getElementById('sCenterFillOp').value = s.centerFillOp ?? 85;
+  document.getElementById('vCenterFillOp').textContent = (s.centerFillOp ?? 85) + '%';
+  document.getElementById('sCenterFillPattern').value = s.centerFillPattern || 'rays';
+  document.getElementById('sCenterFillFoilMode').value = s.centerFillFoilMode || 'block';
+  document.getElementById('sCenterFillScale').value = s.centerFillScale ?? 100;
+  document.getElementById('vCenterFillScale').textContent = (s.centerFillScale ?? 100) + '%';
+  document.getElementById('sCenterFillInvert').checked = !!s.centerFillInvert;
   document.getElementById('sGuides').checked = ui.stickerGuides;
   document.getElementById('chkExportTransparent').checked = ui.exportTransparent;
   document.getElementById('chkExportArt').checked = ui.exportArt;
@@ -678,7 +685,7 @@ function syncAllControls() {
   const loadedCount = stickers.filter((item) => hasStickerArt(item)).length;
   const headStatus = document.getElementById('stageHeadStatus');
   if (headStatus) {
-    headStatus.textContent = typeof tStageCount === 'function' ? tStageCount(loadedCount, stickers.length) : `${loadedCount} / ${stickers.length} heads`;
+    headStatus.textContent = tStageCount(loadedCount, stickers.length);
   }
   const deskSel = document.getElementById('selDeskSurface');
   if (deskSel) deskSel.value = ui.deskSurface || 'washi';
@@ -700,7 +707,7 @@ function syncAllControls() {
   const mm = getStickerMm();
   const selMm = document.getElementById('selStickerMm');
   if (selMm) selMm.value = String(mm);
-  if (typeof applyStudioLanguage === 'function') applyStudioLanguage();
+  applyStudioLanguage();
   const cmykBtn = document.getElementById('btnCmykProof');
   if (cmykBtn) {
     cmykBtn.className = ui.cmykProof
@@ -729,8 +736,8 @@ function syncAllControls() {
       ? 'px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-sumi text-washi-sheet border border-sumi'
       : 'px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule';
   }
-  if (typeof applyStudioTheme === 'function') applyStudioTheme();
-  if (typeof applySidebarCollapsedUI === 'function') applySidebarCollapsedUI();
+  applyStudioTheme();
+  applySidebarCollapsedUI();
 }
 
 function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {

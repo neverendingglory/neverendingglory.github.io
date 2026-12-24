@@ -1,147 +1,148 @@
 'use strict';
-// All measurements use the original 1000-unit seal coordinate system.
-function bounds36(root,node,pad=0){
- const b=node.getBBox(),m=root.getScreenCTM().inverse().multiply(node.getScreenCTM());
- if(!b.width||!b.height)return null;
- const dx=m.a*(b.x+b.width/2)+m.c*(b.y+b.height/2)+m.e;
- const dy=m.b*(b.x+b.width/2)+m.d*(b.y+b.height/2)+m.f;
- return {x:dx,y:dy,w:(Math.abs(m.a*b.width)+Math.abs(m.c*b.height))/2+pad,
- h:(Math.abs(m.b*b.width)+Math.abs(m.d*b.height))/2+pad};
+// seal layout clearance and overlap checks in 1000-unit space
+// making sure your monster's horns don't headbutt the title text
+function getSvgNodeBounds(root,node,pad=0) {
+  const b=node.getBBox(),m=root.getScreenCTM().inverse().multiply(node.getScreenCTM());
+  if (!b.width||!b.height)return null;
+  const dx=m.a*(b.x+b.width/2)+m.c*(b.y+b.height/2)+m.e;
+  const dy=m.b*(b.x+b.width/2)+m.d*(b.y+b.height/2)+m.f;
+  return {x:dx,y:dy,w:(Math.abs(m.a*b.width)+Math.abs(m.c*b.height))/2+pad,
+  h:(Math.abs(m.b*b.width)+Math.abs(m.d*b.height))/2+pad};
 }
-function meets36(a,b,gap){
- return Math.abs(a.x-b.x)<a.w+b.w+gap&&Math.abs(a.y-b.y)<a.h+b.h+gap;
+function boxesOverlap(a,b,gap) {
+  return Math.abs(a.x-b.x)<a.w+b.w+gap&&Math.abs(a.y-b.y)<a.h+b.h+gap;
 }
-function inside36(shape,b,gap){
- for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0]])
-  if(!shape.isPointInFill(new DOMPoint(b.x+i*(b.w+gap),b.y+j*(b.h+gap))))return false;
- return true;
+function boxWithinSafeArea(shape,b,gap) {
+  for (const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0]])
+    if (!shape.isPointInFill(new DOMPoint(b.x+i*(b.w+gap),b.y+j*(b.h+gap))))return false;
+  return true;
 }
-function inspect36(root,s,gap,t){
- const boxes=[],issues=[],shape=root.querySelector('clipPath[id$="innerArtClip"] > *');
- const add=(node,name,key,pad=5,index=-1)=>{
-  if(!node)return;
-  const box=bounds36(root,node,pad);
-  if(box)boxes.push({...box,name,key,index});
- };
- add(root.querySelector('[data-fit31]'),t('Title','タイトル'),'title',12);
- for(const [suffix,en,ja] of [['kanji-crest','Seal','印'],['number-badge','Number','番号'],['tategaki-daisen','Vertical text','縦書き'],['bottom-plate','Caption','銘板']])
-  add(root.querySelector('[id$="-'+suffix+'"]'),t(en,ja),suffix,6);
- add(root.querySelector('[id*="-creature-art"]'),t('Artwork','原画'),'art',0);
- root.querySelectorAll('[id$="-corner-ornaments"] > use').forEach(n=>add(n,t('Corner','四隅'),'corner',0));
- root.querySelectorAll('[data-object21]').forEach(n=>{
-  const i=+n.dataset.object21,o=s.objects21[i];
-  if(!o||textileIndex35(o)>=0||+o.opacity===0)return;
-  add(n,t('Layer ','レイヤー ')+(i+1)+(o.locked?' 🔒':''),'layer',4,i);
- });
- function warn(a,b){
-  a.hit=true;if(b)b.hit=true;
-  issues.push([a,b]);
- }
- boxes.forEach((a,i)=>{
-  if(a.key!=='corner'&&!inside36(shape,a,gap+10))warn(a);
-  for(const b of boxes.slice(0,i)){
-   if(a.key==='corner'&&b.key==='corner')continue;
-   if(meets36(a,b,gap))warn(a,b);
+function inspectPlateLayout(root,s,gap,t) {
+  const boxes=[],issues=[],shape=root.querySelector('clipPath[id$="innerArtClip"] > *');
+  const add=(node,name,key,pad=5,index=-1)=>{
+    if (!node)return;
+    const box=getSvgNodeBounds(root,node,pad);
+    if (box)boxes.push({...box,name,key,index});
+  };
+  add(root.querySelector('[data-fit31]'),t('Title','タイトル'),'title',12);
+  for (const [suffix,en,ja] of [['kanji-crest','Seal','印'],['number-badge','Number','番号'],['tategaki-daisen','Vertical text','縦書き'],['bottom-plate','Caption','銘板']])
+    add(root.querySelector('[id$="-'+suffix+'"]'),t(en,ja),suffix,6);
+  add(root.querySelector('[id*="-creature-art"]'),t('Artwork','原画'),'art',0);
+  root.querySelectorAll('[id$="-corner-ornaments"] > use').forEach(n=>add(n,t('Corner','四隅'),'corner',0));
+  root.querySelectorAll('[data-object21]').forEach(n=>{
+    const i=+n.dataset.object21,o=s.objects21[i];
+    if (!o||getTextileIndex(o)>=0||+o.opacity===0)return;
+    add(n,t('Layer ','レイヤー ')+(i+1)+(o.locked?' 🔒':''),'layer',4,i);
+  });
+  function warn(a,b) {
+    a.hit=true;if (b)b.hit=true;
+    issues.push([a,b]);
   }
- });
- return {boxes,issues,shape};
+  boxes.forEach((a,i)=>{
+    if (a.key!=='corner'&&!boxWithinSafeArea(shape,a,gap+10))warn(a);
+    for (const b of boxes.slice(0,i)) {
+      if (a.key==='corner'&&b.key==='corner')continue;
+      if (boxesOverlap(a,b,gap))warn(a,b);
+    }
+  });
+  return {boxes,issues,shape};
 }
 // Try nearby positions first, retaining the original artwork and offsets.
-function place36(report,s,gap,resize){
- const fixed=[],moving=[];
- for(const b of report.boxes){
-  const o=s.objects21[b.index];
-  (b.hit&&o&&!o.locked?moving:fixed).push(b);
- }
- const priority=b=>s.objects21[b.index].kind==='label'?1:0;
- moving.sort((a,b)=>priority(b)-priority(a)||b.w*b.h-a.w*a.h);
- for(const b of moving){
-  const o=s.objects21[b.index];
-  let best=null,cost=Infinity;
-  const sizes=resize&&o.kind==='motif'?[1,.85,.7,.55,.4]:[1];
-  for(const scale of sizes){
-   const size=Math.round(o.size*scale);
-   if(scale<1&&size<90)continue;
-   const penalty=400*(1-scale);
-   if(penalty>=cost)continue;
-   for(let y=50;y<=950;y+=25)for(let x=50;x<=950;x+=25){
-    const d=Math.hypot(x-o.x,y-o.y)+penalty;
-    if(d>=cost)continue;
-    const q={x:x+(b.x-o.x)*scale,y:y+(b.y-o.y)*scale,w:b.w*scale+2,h:b.h*scale+2};
-    if(fixed.some(f=>meets36(q,f,gap))||!inside36(report.shape,q,gap+10))continue;
-    best={x,y,size,q};cost=d;
-   }
+function autoPlaceLayerObject(report,s,gap,resize) {
+  const fixed=[],moving=[];
+  for (const b of report.boxes) {
+    const o=s.objects21[b.index];
+    (b.hit&&o&&!o.locked?moving:fixed).push(b);
   }
-  if(best){Object.assign(o,{x:best.x,y:best.y,size:best.size});fixed.push(best.q)}
-  else fixed.push(b);
- }
+  const priority=b=>s.objects21[b.index].kind==='label'?1:0;
+  moving.sort((a,b)=>priority(b)-priority(a)||b.w*b.h-a.w*a.h);
+  for (const b of moving) {
+    const o=s.objects21[b.index];
+    let best=null,cost=Infinity;
+    const sizes=resize&&o.kind==='motif'?[1,.85,.7,.55,.4]:[1];
+    for (const scale of sizes) {
+      const size=Math.round(o.size*scale);
+      if (scale<1&&size<90)continue;
+      const penalty=400*(1-scale);
+      if (penalty>=cost)continue;
+      for (let y=50;y<=950;y+=25)for (let x=50;x<=950;x+=25) {
+        const d=Math.hypot(x-o.x,y-o.y)+penalty;
+        if (d>=cost)continue;
+        const q={x:x+(b.x-o.x)*scale,y:y+(b.y-o.y)*scale,w:b.w*scale+2,h:b.h*scale+2};
+        if (fixed.some(f=>boxesOverlap(q,f,gap))||!boxWithinSafeArea(report.shape,q,gap+10))continue;
+        best={x,y,size,q};cost=d;
+      }
+    }
+    if (best) {Object.assign(o,{x:best.x,y:best.y,size:best.size});fixed.push(best.q)}
+    else fixed.push(b);
+  }
 }
-async function layout36(area,original){
- const t=(en,ja)=>studioLang==='ja'?ja:en;
- area.innerHTML=`<div class="layout21"><div><div id="proof36" class="labThumb"></div>
+async function renderLayoutCheckPanel(area,original) {
+  const t=(en,ja)=>studioLang==='ja'?ja:en;
+  area.innerHTML=`<div class="layerStudio"><div><div id="proof36" class="labThumb"></div>
  <label><input type="checkbox" id="overlay36" checked> ${t('Show guides','ガイドを表示')}</label></div>
- <div class="tools20"><h3>${t('Layout check','配置チェック')}</h3>
- <label class="row20">${t('Gap','間隔')} ${range20('gap36',0,15,4)} <output id="mm36"></output></label>
+ <div class="lab-tools-col"><h3>${t('Layout check','配置チェック')}</h3>
+ <label class="lab-row">${t('Gap','間隔')} ${makeLabRange('gap36',0,15,4)} <output id="mm36"></output></label>
  <label><input type="checkbox" id="resize36" checked> ${t('Allow smaller ornaments','装飾の縮小を許可')}</label>
  <label><input type="checkbox" id="art36"> ${t('Allow shrinking and centring the main artwork','原画の縮小と中央揃えを許可')}</label>
  <p>${t('Checks rectangular bounds, including clear pixels. Red marks possible overlaps or frame risks. Intentional overlaps can stay.','透明部分を含む矩形で判定します。赤は重なりや枠への接近です。意図した重なりはそのままにできます。')}</p>
  <div class="labTools"><button id="fix36">${t('Preview fixes','修正をプレビュー')}</button><button id="reset36">${t('Reset','元に戻す')}</button><button class="primary" disabled id="apply36">${t('Apply fixes','修正を適用')}</button></div>
  <strong id="result36" aria-live="polite"></strong><div id="issues36"></div><p id="diff36"></p></div></div>`;
- const el=id=>area.querySelector('#'+id+'36'),view=el('proof'),apply=el('apply');
- el('fix').disabled=true;
- await loadActiveFonts();await document.fonts.ready;
- if(!view.isConnected)return;
- let draft,gap;
- function scan(){
-  view.innerHTML=labPreview(draft);
-  return inspect36(view.querySelector('svg'),draft,gap,t);
- }
- function refresh(fix=false){
-  draft={...original,objects21:structuredClone(objects21(original))};
-  gap=+el('gap').value*100/getStickerMm();
-  el('mm').textContent=(+el('gap').value/10).toFixed(1)+' mm';
-  let r=scan();
-  const before=r.issues.length;
-  if(fix&&before){
-   if(r.boxes.some(b=>b.key==='title'&&b.hit)&&draft.autoTitle31===false){
-    draft.autoTitle31=true;r=scan();
-   }
-   if(el('art').checked&&r.boxes.some(b=>b.key==='art'&&b.hit)){
-    const top=Math.max(260,+(view.querySelector('[data-room31]')?.dataset.room31||0),...r.boxes.filter(b=>['kanji-crest','number-badge','title'].includes(b.key)).map(b=>b.y+b.h))+gap+5;
-    const labels=r.boxes.filter(b=>b.index>=0&&b.hit&&draft.objects21[b.index].kind==='label');
-    const reserve=Math.min(200,labels.reduce((sum,b)=>sum+2*b.h+gap+22,0));
-    const bottom=890-gap-reserve;
-    const rad=(draft.artRot||0)*Math.PI/180;
-    draft.artScale=Math.min(draft.artScale||68,Math.max(20,Math.floor((bottom-top)/(7.6*(Math.abs(Math.cos(rad))+Math.abs(Math.sin(rad)))))));
-    draft.artX=0;draft.artY=Math.min(300,Math.round((bottom+top)/2-500));r=scan();
-   }
-   place36(r,draft,gap,el('resize').checked);r=scan();
-   if(r.issues.length>=before){draft={...original,objects21:structuredClone(objects21(original))};r=scan()}
+  const el=id=>area.querySelector('#'+id+'36'),view=el('proof'),apply=el('apply');
+  el('fix').disabled=true;
+  await loadActiveFonts();await document.fonts.ready;
+  if (!view.isConnected)return;
+  let draft,gap;
+  function scan() {
+    view.innerHTML=labPreview(draft);
+    return inspectPlateLayout(view.querySelector('svg'),draft,gap,t);
   }
-  const improved=r.issues.length<before;
-  apply.disabled=!improved;
-  el('result').textContent=(improved?before+' → ':'')+r.issues.length+t(' possible conflicts',' 件の要確認箇所');
-  const changes=[];
-  if(draft.autoTitle31!==original.autoTitle31)changes.push(t('Title fit enabled','タイトルの自動調整'));
-  if(['artX','artY','artScale'].some(k=>draft[k]!==original[k]))changes.push(t('Artwork centred','原画を中央配置')+' · '+draft.artScale+'%');
-  draft.objects21.forEach((o,i)=>{
-   const prev=original.objects21[i];
-   if(['x','y','size'].some(k=>o[k]!==prev[k]))changes.push(t('Layer ','レイヤー ')+(i+1)+' → ('+o.x+', '+o.y+')'+(o.size!==prev.size?' · '+Math.round(100*o.size/prev.size)+'%':''));
-  });
-  el('diff').textContent=changes.join(' / ')||(fix&&before?t('No improvement found. Try editing Layers or allowing artwork adjustments.','改善できませんでした。レイヤーや原画の設定をご確認ください。'):'');
-  const list=el('issues');list.replaceChildren();
-  for(const [i,[a,b]] of r.issues.entries()){
-   const line=document.createElement('div');
-   line.textContent=(i+1)+'. '+a.name+' × '+(b?.name||t('Frame','枠'));list.append(line);
+  function refresh(fix=false) {
+    draft={...original,objects21:structuredClone(objects21(original))};
+    gap=+el('gap').value*100/getStickerMm();
+    el('mm').textContent=(+el('gap').value/10).toFixed(1)+' mm';
+    let r=scan();
+    const before=r.issues.length;
+    if (fix&&before) {
+      if (r.boxes.some(b=>b.key==='title'&&b.hit)&&draft.autoTitle31===false) {
+        draft.autoTitle31=true;r=scan();
+      }
+      if (el('art').checked&&r.boxes.some(b=>b.key==='art'&&b.hit)) {
+        const top=Math.max(260,+(view.querySelector('[data-room31]')?.dataset.room31||0),...r.boxes.filter(b=>['kanji-crest','number-badge','title'].includes(b.key)).map(b=>b.y+b.h))+gap+5;
+        const labels=r.boxes.filter(b=>b.index>=0&&b.hit&&draft.objects21[b.index].kind==='label');
+        const reserve=Math.min(200,labels.reduce((sum,b)=>sum+2*b.h+gap+22,0));
+        const bottom=890-gap-reserve;
+        const rad=(draft.artRot||0)*Math.PI/180;
+        draft.artScale=Math.min(draft.artScale||68,Math.max(20,Math.floor((bottom-top)/(7.6*(Math.abs(Math.cos(rad))+Math.abs(Math.sin(rad)))))));
+        draft.artX=0;draft.artY=Math.min(300,Math.round((bottom+top)/2-500));r=scan();
+      }
+      autoPlaceLayerObject(r,draft,gap,el('resize').checked);r=scan();
+      if (r.issues.length>=before) {draft={...original,objects21:structuredClone(objects21(original))};r=scan()}
+    }
+    const improved=r.issues.length<before;
+    apply.disabled=!improved;
+    el('result').textContent=(improved?before+' → ':'')+r.issues.length+t(' possible conflicts',' 件の要確認箇所');
+    const changes=[];
+    if (draft.autoTitle31!==original.autoTitle31)changes.push(t('Title fit enabled','タイトルの自動調整'));
+    if (['artX','artY','artScale'].some(k=>draft[k]!==original[k]))changes.push(t('Artwork centred','原画を中央配置')+' · '+draft.artScale+'%');
+    draft.objects21.forEach((o,i)=>{
+      const prev=original.objects21[i];
+      if (['x','y','size'].some(k=>o[k]!==prev[k]))changes.push(t('Layer ','レイヤー ')+(i+1)+' → ('+o.x+', '+o.y+')'+(o.size!==prev.size?' · '+Math.round(100*o.size/prev.size)+'%':''));
+    });
+    el('diff').textContent=changes.join(' / ')||(fix&&before?t('No improvement found. Try editing Layers or allowing artwork adjustments.','改善できませんでした。レイヤーや原画の設定をご確認ください。'):'');
+    const list=el('issues');list.replaceChildren();
+    for (const [i,[a,b]] of r.issues.entries()) {
+      const line=document.createElement('div');
+      line.textContent=(i+1)+'. '+a.name+' × '+(b?.name||t('Frame','枠'));list.append(line);
+    }
+    const svg=view.querySelector('svg');
+    svg.insertAdjacentHTML('beforeend','<g id="marks36">'+r.boxes.map(b=>`<rect x="${b.x-b.w}" y="${b.y-b.h}" width="${2*b.w}" height="${2*b.h}" fill="${b.hit?'#ff3050':'none'}" fill-opacity=".15" stroke="${b.hit?'#ff3050':'#27e4cb'}" stroke-width="${b.hit?6:3}" stroke-dasharray="${b.hit?'none':'12 6'}"/>`).join('')+'</g>');
+    el('overlay').onchange();
   }
-  const svg=view.querySelector('svg');
-  svg.insertAdjacentHTML('beforeend','<g id="marks36">'+r.boxes.map(b=>`<rect x="${b.x-b.w}" y="${b.y-b.h}" width="${2*b.w}" height="${2*b.h}" fill="${b.hit?'#ff3050':'none'}" fill-opacity=".15" stroke="${b.hit?'#ff3050':'#27e4cb'}" stroke-width="${b.hit?6:3}" stroke-dasharray="${b.hit?'none':'12 6'}"/>`).join('')+'</g>');
-  el('overlay').onchange();
- }
- el('overlay').onchange=()=>{el('marks').style.display=el('overlay').checked?'':'none'};
- el('fix').disabled=false;el('fix').onclick=()=>refresh(true);
- el('reset').onclick=()=>refresh();
- for(const k of ['resize','gap','art'])el(k).oninput=()=>refresh();
- apply.onclick=()=>{for(const k of ['autoTitle31','artX','artY','artScale','objects21'])if(draft[k]!==undefined)original[k]=draft[k];labSave(t('Layout updated','配置を更新しました'))};
- refresh();
+  el('overlay').onchange=()=>{el('marks').style.display=el('overlay').checked?'':'none'};
+  el('fix').disabled=false;el('fix').onclick=()=>refresh(true);
+  el('reset').onclick=()=>refresh();
+  for (const k of ['resize','gap','art'])el(k).oninput=()=>refresh();
+  apply.onclick=()=>{for (const k of ['autoTitle31','artX','artY','artScale','objects21'])if (draft[k]!==undefined)original[k]=draft[k];labSave(t('Layout updated','配置を更新しました'))};
+  refresh();
 }

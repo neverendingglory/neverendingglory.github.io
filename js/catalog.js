@@ -1,5 +1,28 @@
 'use strict';
 
+// On-demand loader for heavy export/prepress libraries (works on GitHub Pages, file://, and standalone bundle)
+const _lazyLibCache = new Map();
+function ensureLib(globalName, src) {
+  if (typeof window !== 'undefined' && typeof window[globalName] !== 'undefined') {
+    return Promise.resolve(window[globalName]);
+  }
+  if (_lazyLibCache.has(src)) return _lazyLibCache.get(src);
+  const p = new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.async = true;
+    sc.onload = () => resolve(window[globalName] || null);
+    sc.onerror = (err) => {
+      console.warn('[lazy-load]', src, err);
+      _lazyLibCache.delete(src);
+      resolve(null);
+    };
+    document.head.appendChild(sc);
+  });
+  _lazyLibCache.set(src, p);
+  return p;
+}
+
 // qr matrix helper (uses cdn qrcode-generator, falls back to a tiny hash grid offline)
 // if someone opens this on a flight to tokyo for wonder festival with no wifi, fallback matrix still draws
 function getQrMatrix(text, ecc) {
@@ -120,7 +143,7 @@ function arrayBufferToBase64(buf) {
 
 async function fetchEmbeddedFontFaceCss(fontObj, sampleText) {
   if (!fontObj) return '';
-  if(Object.hasOwn(localFaces21,fontObj.family)&&!LOCAL_FONTS.includes(fontObj))return faceCSS21(fontObj.family,sampleText);
+  if(Object.hasOwn(localFontFaces,fontObj.family)&&!LOCAL_FONTS.includes(fontObj))return await resolveFontFaceCss(fontObj.family,sampleText);
   if (fontObj.dataUrl) {
     const fmt = fontObj.format || 'truetype';
     return `@font-face{font-family:'${fontObj.family}';font-weight:${fontObj.weight || 400};font-style:normal;src:url('${fontObj.dataUrl}') format('${fmt}');}`;
@@ -148,9 +171,7 @@ async function fetchEmbeddedFontFaceCss(fontObj, sampleText) {
         const mime = fResp.headers.get('content-type') || 'font/woff2';
         const dataUri = `data:${mime};base64,${arrayBufferToBase64(fBuf)}`;
         css = css.split(rawUrl).join(dataUri);
-      } catch (e) {
-        // Skip unreachable glyph file gracefully
-      }
+      } catch (e) { console.warn('[js/catalog.js]', e); }
     }
     fontEmbedCssCache.set(cacheKey, css);
     return css;
@@ -172,13 +193,13 @@ async function injectEmbeddedFontsIntoSvg(svgStr, fontSpecs) {
   return svgStr.replace(/(<svg[^>]*>)/, `$1<defs>${styleTag}</defs>`);
 }
 
-function fallback29(parts){
+function collectFallbackFonts(parts){
   const text=parts.join('').match(/[　-ヿ㐀-鿿＀-￯]/gu)?.join('');
   return text?[{family:'Dela Gothic One',list:TITLE_FONTS,text}]:[];
 }
 function getStickerFontSpecs(s) {
   return [
-    ...fallback29([s.titleText,s.subTitleText,s.plateText,s.reading29,s.tategakiText,s.kanjiText]),
+    ...collectFallbackFonts([s.titleText,s.subTitleText,s.plateText,s.reading29,s.tategakiText,s.kanjiText]),
     { family: s.titleFont, list: TITLE_FONTS, text: (s.titleText || 'TOY') + ' ' },
     { family: s.kanjiFont, list: KANJI_FONTS, text: `${s.kanjiText || '首'}${s.tategakiText || ''} ` },
     { family: s.badgeFont, list: BADGE_FONTS, text: `${s.badgePrefix || ''}${s.badgeNum || ''}${s.plateText || ''}0123456789` },
@@ -188,7 +209,7 @@ function getStickerFontSpecs(s) {
 function getCardFontSpecs(s=stickers[ui.activeIdx] || stickers[0]) {
   const credText = card.credits.map((c) => `${c.label}${c.linkedTitle20?s.titleText:c.value}`).join('');
   return [
-    ...fallback29([credText,s?.titleText, ...Object.values(card).filter(v=>typeof v==='string'&&v.length<2000)]),
+    ...collectFallbackFonts([credText,s?.titleText, ...Object.values(card).filter(v=>typeof v==='string'&&v.length<2000)]),
     { family: card.headFont, list: TITLE_FONTS, text: `${card.brandLeft || ''}${card.brandRight || ''}${card.backTitle || ''}${s?.titleText||''}×` },
     { family: s ? s.kanjiFont : 'Yuji Boku', list: KANJI_FONTS, text: `${(s && s.kanjiText) || '首'}${card.rakkanText || ''}` },
     { family: 'Montserrat', list: BADGE_FONTS, text: `${credText}${card.eggCaption || ''}${card.qrCaption || ''}${card.footerText || ''}×0123456789` },
@@ -211,7 +232,7 @@ async function ensureFontLoaded(fontObj, sampleText) {
   const badge = document.getElementById('fontStatusBadge');
   if (badge) {
     badge.dataset.loading = '1';
-    badge.textContent = typeof tUi === 'function' ? tUi('Loading…') : 'Loading…';
+    badge.textContent = tUi('Loading…');
     badge.className = 'font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-oxblood-wash text-oxblood border border-oxblood/40';
   }
   try {
@@ -241,7 +262,7 @@ async function ensureFontLoaded(fontObj, sampleText) {
   }
   if (badge) {
     badge.dataset.loading = '0';
-    badge.textContent = typeof tUi === 'function' ? tUi('Ready') : 'Ready';
+    badge.textContent = tUi('Ready');
     badge.className = 'font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass';
   }
 }

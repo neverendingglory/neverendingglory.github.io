@@ -6,14 +6,15 @@ Automatically discovers module order from the <script src="js/..."> tags in inde
 
 # glues the 21 js modules + css back into one portable html file (slush-casting for web apps)
 from pathlib import Path
+import base64
 import re
 
 ROOT = Path(__file__).resolve().parent
 OUT_FILE = ROOT / "prism_seal_studio_bundled.html"
 
-SCRIPT_TAG_RE = re.compile(r'<script\s+src="(js/[^"]+\.js)"\s*></script>')
+SCRIPT_TAG_RE = re.compile(r'<script\s+(?:defer\s+)?src="(js/[^"]+\.js)"\s*></script>')
 SCRIPT_BLOCK_RE = re.compile(
-    r'(?:\s*<!--\s*Studio Modules[^\n]*-->)?(?:\s*(?:<!--[^\n]*-->\s*)?<script\s+src="js/[^"]+\.js"\s*></script>)+'
+    r'(?:\s*<!--\s*Studio Modules[^\n]*-->)?(?:\s*(?:<!--[^\n]*-->\s*)?<script\s+(?:defer\s+)?src="js/[^"]+\.js"\s*></script>)+'
 )
 STYLE_LINK_RE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>')
 
@@ -38,8 +39,17 @@ def main():
 
     # Combine JS files into one <script> block (keeping EMBEDDED_STATE inline right above it)
     parts = ["  <script>\n    (function () {\n      'use strict';\n"]
+    def inline_font(match):
+        fpath = ROOT / match.group(1)
+        if not fpath.is_file():
+            return match.group(0)
+        b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
+        return f'"data:font/woff;base64,{b64}"'
+
     for rel in js_order:
         code = (ROOT / rel).read_text(encoding="utf-8")
+        if rel == "js/typefaces.js":
+            code = re.sub(r'"(fonts/[^"]+\.woff)"', inline_font, code)
         code = re.sub(r"^\s*'use strict';\s*", "", code, count=1)
         parts.append(f"\n      /* === {rel} === */\n{code}\n")
     parts.append("    })();\n  </script>")
@@ -53,11 +63,29 @@ def main():
     def vendor(match):
         code = (ROOT / match.group(1)).read_text(encoding="utf-8")
         return "<script>\n" + code.replace("</script", "<\\/script") + "\n</script>"
-    new_html = re.sub(r'<script src="(vendor/[^"]+.js)"></script>',vendor,new_html)
+    new_html = re.sub(r'<script (?:defer )?src="(vendor/[^"]+\.js)"></script>', vendor, new_html)
+
+    # Inline on-demand lazy libraries so the single-file bundle remains 100% offline
+    lazy_libs = [
+        "vendor/jszip.min.js",
+        "vendor/pdf-lib.min.js",
+        "vendor/opentype.min.js",
+        "vendor/imagetracer_v1.2.6.min.js",
+        "vendor/jsQR.min.js",
+        "js/colour-engine.js",
+        "js/crest-paths.js",
+        "js/creatures.js",
+    ]
+    lazy_tags = "\n".join(
+        "<script>\n" + (ROOT / lib).read_text(encoding="utf-8").replace("</script", "<\\/script") + "\n</script>"
+        for lib in lazy_libs
+        if (ROOT / lib).is_file()
+    )
+    new_html = new_html.replace("</head>", lazy_tags + "\n</head>", 1)
     css = (ROOT / "vendor/layout.css").read_text(encoding="utf-8")
     new_html = new_html.replace('<link rel="stylesheet" href="vendor/layout.css" />','<style>'+css+'</style>')
     notices=(ROOT / "vendor/NOTICES.txt").read_text(encoding="utf-8")
-    new_html=new_html.replace('</head>', '<script type="text/plain" id="licences21">'+notices.replace('</script','<\\/script')+'</script>\n</head>',1)
+    new_html=new_html.replace('</head>', '<script type="text/plain" id="vendorLicenses">'+notices.replace('</script','<\\/script')+'</script>\n</head>',1)
     OUT_FILE.write_text(new_html, encoding="utf-8")
     print(f"Bundled {len(js_order)} JS modules into: {OUT_FILE} ({OUT_FILE.stat().st_size:,} bytes)")
 

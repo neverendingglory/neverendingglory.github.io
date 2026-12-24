@@ -167,7 +167,7 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
   // Optional Nishiki-e Multi-Block Plate Misregistration (0.24mm / 0.18mm subtle hand-print shift)
   const misregAttr = card.woodblockOffset ? ' transform="translate(0.24,0.18)"' : '';
 
-  const customGroundTex = typeof getCardGroundTexUrl === 'function' ? getCardGroundTexUrl() : null;
+  const customGroundTex = getCardGroundTexUrl();
   const groundTexLayer = customGroundTex
     ? `<image id="${idPrefix}ground-tex" href="${customGroundTex}" x="0" y="0" width="69" height="94" preserveAspectRatio="xMidYMid slice" opacity="${((card.groundTexOp ?? 28) / 100).toFixed(2)}" pointer-events="none"/>`
     : '';
@@ -208,7 +208,7 @@ function measureSvgTextWidth(text, fontFamily, fontWeight, fontSize, letterSpaci
         return (rawPx / refSize) * fontSize + gaps * track;
       }
     }
-  } catch (e) {}
+  } catch (e) { console.warn('[js/svg-card.js]', e); }
   // Fallback heuristic if canvas unavailable
   let units = 0;
   for (const ch of chars) {
@@ -318,7 +318,7 @@ function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
 }
 
 // Coordinates include 3 mm of bleed. Trim is x=3..66, y=3..91.
-function pocket24(size=getStickerMm(),fit=card.fitPocket24===true){
+function getCardPocketMetrics(size=getStickerMm(),fit=card.fitPocket24===true){
  const width=fit?size+2:50;
  const cy=width===62?58.5:59.5;
  const x=(69-width)/2,y=cy-width/2;
@@ -330,14 +330,14 @@ function pocket24(size=getStickerMm(),fit=card.fitPocket24===true){
  return {size,width,cy,x,y,sx,sy,box,message,warning:size>width||width===62};
 }
 
-function buildCardGuidesSVG(showPocket,pocket=pocket24()) {
+function buildCardGuidesSVG(showPocket,pocket=getCardPocketMetrics()) {
   return `<g id="print-guides" pointer-events="none">
     <rect x="0.2" y="0.2" width="68.6" height="93.6" fill="none" stroke="#ef4444" stroke-width="0.25" stroke-dasharray="1.6,1"/>
     <rect x="3" y="3" width="63" height="88" fill="none" stroke="#00ebff" stroke-width="0.28"/>
     <rect x="6" y="6" width="57" height="82" fill="none" stroke="#facc15" stroke-width="0.22" stroke-dasharray="1.2,0.9"/>
     ${showPocket ? `<rect ${pocket.box()} fill="none" stroke="#34d399" stroke-width="0.24" stroke-dasharray="1.2,0.8"/>` : ''}
     <rect x="3.2" y="0.55" width="56" height="2.2" rx="0.4" fill="rgba(10,10,14,0.82)"/>
-    <text x="4.0" y="2.1" font-family="'Noto Sans JP', Inter, sans-serif" font-size="1.4" font-weight="700" fill="#00ebff">${escXml(typeof tUi === 'function' ? tUi('TRIM 63×88mm · BLEED 3mm (RED) · SAFE 57×82mm (YELLOW)') : 'TRIM 63×88mm · BLEED 3mm (RED) · SAFE 57×82mm (YELLOW)')}</text>
+    <text x="4.0" y="2.1" font-family="'Noto Sans JP', Inter, sans-serif" font-size="1.4" font-weight="700" fill="#00ebff">${escXml(tUi('TRIM 63×88mm · BLEED 3mm (RED) · SAFE 57×82mm (YELLOW)'))}</text>
   </g>`;
 }
 
@@ -359,7 +359,7 @@ function renderCardFrontSVG(idPrefix, opts) {
   const cols = getCardColors(s);
   const base = buildCardBaseLayers(idPrefix, cols, includeBleed);
 
-  const pocket=pocket24(opts?.sealSize24,opts?.fitPocket24);
+  const pocket=getCardPocketMetrics(opts?.sealSize24,opts?.fitPocket24);
   const jumbo=pocket.width===62;
   const eggOp = (card.eggOp / 100).toFixed(2);
   const customEggHref = getCardEggCustomUrl();
@@ -439,7 +439,7 @@ function buildBarcodeBarsSVG(value, format, x, y, w, h) {
         .join('');
       if (rects) return rects;
     }
-  } catch (e) {}
+  } catch (e) { console.warn('[js/svg-card.js]', e); }
 
   // Deterministic fallback bars if offline
   let out = '';
@@ -837,7 +837,7 @@ function renderCardBackSVG(idPrefix, opts) {
   let rakkanDef = '';
   let rakkanSvg = '';
   if (card.showRakkan) {
-    const customRak = typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
+    const customRak = getCardRakkanCustomUrl();
     if (customRak) {
       rakkanSvg = `<g id="${idPrefix}rakkan-stamp" transform="translate(56.2,79.8)">
         <image href="${customRak}" x="-3.8" y="-3.8" width="7.6" height="7.6" preserveAspectRatio="xMidYMid meet"/>
@@ -1135,7 +1135,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const showBackLayer = !layers || layers.back !== false;
   const showFrontLayer = !layers || layers.front !== false;
 
-  const dims = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+  const dims = getHeaderCardDims();
   const W = dims.w;
   const H = dims.h;
   const halfH = H / 2;
@@ -1218,7 +1218,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     ? buildHeaderCollectorStampSVG(`${idPrefix}b`, W - stampR - 6.0, topSafe + stampR - 0.5, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#A9261D', kFont)
     : '';
 
-  const hcArtHref = (typeof getCardHeaderArtUrl === 'function' && getCardHeaderArtUrl()) || getStickerArtUrl(s);
+  const hcArtHref = getCardHeaderArtUrl() || getStickerArtUrl(s);
   const buildFrontContent = () => {
     const risoFrameEcho = risoOn
       ? `<rect x="3.4" y="3.3" width="${W - 6}" height="${halfH - 6}" fill="none" stroke="#00A6A6" stroke-width="0.45" opacity="0.45"/>`
@@ -1358,7 +1358,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
         credHtml += `<text x="${credStartX}" y="${ry}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${rf.fontSize}" fill="${bCols.textCol}" text-anchor="start" letter-spacing="${rf.tracking}"${rf.textLengthAttr}>${escXml(lineStr)}</text>`;
       });
       const edBoxY = +(botSafe - 8.4).toFixed(2);
-      const customRak = typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
+      const customRak = getCardRakkanCustomUrl();
       const rakX = +(W - 12.2 - qrRightReserve).toFixed(2);
       const rakY = +(safeMidY + 0.8).toFixed(2);
       const rakEl = customRak
@@ -1445,11 +1445,11 @@ function renderHeaderCardSVG(idPrefix, opts) {
         <path d="${flatSilD}" fill="none" stroke="#00ebff" stroke-width="0.3"/>
         <line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00ebff" stroke-width="0.35" stroke-dasharray="2,1.2"/>
         <rect x="${(cx - 28).toFixed(1)}" y="${(halfH - 2.6).toFixed(1)}" width="56" height="2.2" rx="0.4" fill="rgba(10,10,14,0.82)"/>
-        <text x="${cx}" y="${(halfH - 1.0).toFixed(1)}" font-family="'Noto Sans JP', IBM Plex Mono, monospace" font-size="1.6" fill="#00ebff" text-anchor="middle">${escXml(typeof tUi === 'function' ? `${tUi('FOLD LINE')} (${W}×${halfH}mm ${tUi('FOLDED')}${useBleed ? ' · ' + tUi('3mm BLEED') : ''})` : `FOLD LINE (${W}×${halfH}mm FOLDED${useBleed ? ' · 3mm BLEED' : ''})`)}</text>
+        <text x="${cx}" y="${(halfH - 1.0).toFixed(1)}" font-family="'Noto Sans JP', IBM Plex Mono, monospace" font-size="1.6" fill="#00ebff" text-anchor="middle">${escXml(`${tUi('FOLD LINE')} (${W}×${halfH}mm ${tUi('FOLDED')}${useBleed ? ' · ' + tUi('3mm BLEED') : ''})`)}</text>
         ${hasHole ? `<path d="${holeTopD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/><path d="${holeBotD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/>` : ''}
         ${(() => {
           const cnt = Number(card.hcStapleCount) || 2;
-          const xs = staplePositions25(cnt);
+          const xs = getStaplePositions(cnt);
           return xs.map((f) => `<line x1="${(W * f - 3).toFixed(1)}" y1="${(H - 4.5).toFixed(1)}" x2="${(W * f + 3).toFixed(1)}" y2="${(H - 4.5).toFixed(1)}" stroke="#34d399" stroke-width="0.45"/><line x1="${(W * f - 3).toFixed(1)}" y1="4.5" x2="${(W * f + 3).toFixed(1)}" y2="4.5" stroke="#34d399" stroke-width="0.45"/>`).join('');
         })()}
       </g>`
