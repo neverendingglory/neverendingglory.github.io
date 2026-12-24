@@ -543,3 +543,78 @@ async function exportSeriesLineupPng(aspect, includeCard) {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Lineup PNG failed'))), 'image/png');
   });
 }
+
+// A presentation sheet is independent of the print separation and bleed switches.
+async function exportSet409() {
+  const index = ui.activeIdx, st = stickers[index], backing = card;
+  await loadActiveFonts();
+  if (st !== stickers[ui.activeIdx] || card !== backing) throw Error('Selection changed. Try again.');
+  const name = pressName(st,index);
+  const title = st.titleText || st.jpName29 || 'Sofubi';
+  const studio = backing.headerMode==='collab'
+    ? [backing.brandLeft,backing.linkRight30 ? title : backing.brandRight].filter(Boolean).join(' × ')
+    : backing.brandLeft || '';
+  const number = [st.badgePrefix,st.badgeNum || index+1].filter(Boolean).join(' ');
+  const mm = getStickerMm();
+  const ink = [st.col1,st.col2,st.accent,st.gold];
+  const common = {includeBleed:false,includeGuides:false,includeCropMarks:false,plate26:st};
+  // Generate the three SVGs before yielding so all use the same card and artwork.
+  const [seal,front,back] = await Promise.all([
+    makeStickerSvg(index,'set409s-',{...common,includeBackdrop:true,includeArt:true,widthAttr:960,heightAttr:960})
+      .then(svg=>svgStringToCanvas(svg,960,960)),
+    ...['front','back'].map(side=>makeCardSvg(side,'set409'+side+'-',{
+      ...common,showSleeve:side==='front',widthAttr:1008,heightAttr:1408
+    }).then(svg=>svgStringToCanvas(svg,1008,1408)))
+  ]);
+  const sheet=createCanvas(1800,1200), ctx=sheet.getContext('2d');
+  const paper=ctx.createLinearGradient(0,0,1650,1200);
+  paper.addColorStop(0,'#fffcf1');
+  paper.addColorStop(1,'#e6dac3');
+  ctx.fillStyle=paper;
+  ctx.fillRect(0,0,1800,1200);
+  const dark='#24231f', red='#992e20';
+  const serif='"Yuji Boku", Georgia, serif', sans='"Dela Gothic One", system-ui, sans-serif';
+  function label(text,x,y,w,size,colour=dark,font=sans,align='left') {
+    drawReleaseLabel(ctx,String(text),x,y,w,size,colour,font,align);
+  }
+  function rule(y) {
+    ctx.fillStyle=dark;
+    ctx.fillRect(74,y,1652,3);
+    ctx.fillRect(74,y+8,1652,1);
+  }
+  ctx.fillStyle=red;
+  ctx.fillRect(74,60,122,122);
+  ctx.strokeStyle='#fff4da';
+  ctx.lineWidth=2;
+  ctx.strokeRect(80,66,110,110);
+  label(number,135,121,100,42,'#fff4da',sans,'center');
+  label(title,228,125,924,85,dark,serif);
+  label(studio,1726,125,500,34,red,sans,'right');
+  rule(234);
+  const columns=[348,916,1476];
+  function mount(image,cx,w,h) {
+    ctx.save();
+    ctx.shadowColor='rgba(44,29,12,.32)';
+    ctx.shadowBlur=28;
+    ctx.shadowOffsetX=6;
+    ctx.shadowOffsetY=17;
+    ctx.drawImage(image,cx-w/2,637-h/2,w,h);
+    ctx.restore();
+  }
+  mount(seal,columns[0],468,468);
+  mount(front,columns[1],486,679);
+  mount(back,columns[2],486,679);
+  const labels=[
+    pickLocaleLabel(['STICKER','シール','貼紙','贴纸','스티커','สติกเกอร์']),
+    pickLocaleLabel(['CARD FRONT','台紙・表','卡片正面','卡片正面','카드 앞면','ด้านหน้า']),
+    pickLocaleLabel(['CARD BACK','台紙・裏','卡片背面','卡片背面','카드 뒷면','ด้านหลัง']),
+  ];
+  labels.forEach((text,i)=>label(text,columns[i],1037,450,24,dark,sans,'center'));
+  rule(1080);
+  label(mm+' × '+mm+' mm   /   63 × 88 mm',74,1137,780,23,dark,'monospace');
+  ink.forEach((colour,i)=>{
+    ctx.fillStyle=colour;
+    ctx.fillRect(1452+i*70,1121,64,32);
+  });
+  downloadBlob(await exportLitCanvasPng(sheet),name+'_Full_Set_1800x1200.png');
+}

@@ -314,15 +314,16 @@ function initExportEvents() {
     }
     try {
       toast('Rendering PNG to clipboard…');
+      const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407;
       let blob = null;
-      if (ui.mode === 'sticker') {
+      if (ui.mode === 'sticker' && !comparison) {
         blob = await makeStickerPng(ui.activeIdx, 1024);
       } else if (ui.mode === 'header-card') {
         blob = await makeHeaderCardPng(300, false);
       } else if (ui.mode === 'ofuda') {
         blob = await makeOfudaStripPng(300, false);
       } else {
-        const side = ui.mode === 'card-back' ? 'back' : 'front';
+        const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
         blob = await makeCardPng(side, 300, false);
       }
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
@@ -334,7 +335,8 @@ function initExportEvents() {
   });
 
   async function renderActivePlatePng() {
-    if (ui.mode === 'sticker') {
+    const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407;
+    if (ui.mode === 'sticker' && !comparison) {
       const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
       const s = stickers[ui.activeIdx];
       toast('Embedding fonts & rendering PNG…');
@@ -366,7 +368,7 @@ function initExportEvents() {
     } else {
       const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
       const bleed = document.getElementById('chkCardBleed').checked;
-      const side = ui.mode === 'card-back' ? 'back' : 'front';
+      const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       toast('Embedding fonts & rendering Card PNG…');
       return {

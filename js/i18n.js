@@ -95,6 +95,9 @@ const I18N_ID_MAP = {
   btnSyncAllCards: ['Sync Style', '書式統一', '同步樣式', '同步样式', '스타일 동기화', 'ซิงก์สไตล์'],
   btnBatchImport: ['Batch', '一括', '批次', '批量', '일괄', 'นำเข้าชุด'],
   btnAddCard: ['+ Add', '+ 追加', '+ 新增', '+ 新增', '+ 추가', '+ เพิ่ม'],
+  btnSet409: ['Full set mockup · 1800 × 1200 PNG','セット画像 · 1800 × 1200 PNG','整套預覽 · 1800 × 1200 PNG','整套预览 · 1800 × 1200 PNG','세트 이미지 · 1800 × 1200 PNG','ภาพทั้งชุด · 1800 × 1200 PNG'],
+  btnPromo408: ['Social mockup · 1200 × 1200 PNG','SNS用画像 · 1200 × 1200 PNG','社群預覽 · 1200 × 1200 PNG','社交预览 · 1200 × 1200 PNG','SNS 이미지 · 1200 × 1200 PNG','ภาพโซเชียล · 1200 × 1200 PNG'],
+  btnPair407: ['Compare','比較','比較','比较','비교','เปรียบเทียบ'],
   btnDupCard: ['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา'],
   btnResetPlate: ['Reset', '初期化', '重設', '重置', '초기화', 'รีเซ็ต'],
   btnResetBackingCard: ['Reset Card', '台紙初期化', '重設背卡', '重置背卡', '카드 초기화', 'รีเซ็ตการ์ด'],
@@ -2813,6 +2816,9 @@ function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
   window._syncArtLockButton?.();
+  window.labelLabGroups406?.();
+  window.labelCreate407?.();
+  window.labelLibrary408?.();
   translateLabDom();
   const filter = document.getElementById('inpLabFilter');
   if (filter) {
@@ -2831,7 +2837,9 @@ function applyStudioLanguage() {
   Object.keys(I18N_ID_MAP).forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
+    const sizes = el.querySelector(':scope > .gallery-size-wrap');
     el.textContent = I18N_ID_MAP[id][idx] || I18N_ID_MAP[id][0];
+    if (sizes) el.append(sizes);
   });
 
   translateAllDomTextNodes(idx);

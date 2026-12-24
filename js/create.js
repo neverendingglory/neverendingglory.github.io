@@ -357,21 +357,25 @@ function renderStylePairPreview(s, patch) {
     card = prior;
   }
 }
-function applyStylePatch(patch, all = false) {
-  const targets = all ? stickers : [stickers[ui.activeIdx]];
-  for (const st of targets) {
-    const style = { ...patch.style };
-    if (
-      patch.theme &&
-      /[ぁ-ヿ一-龯]/.test(st.titleText) &&
-      ['Anton', 'Alfa Slab One', 'Montserrat'].includes(style.titleFont)
-    )
-      style.titleFont = 'Dela Gothic One';
-    if (st.lockStock23)
-      for (const k of Object.keys(style))
-        if (/^(holo|foil|backdrop|centerFill|starburst)/.test(k)) delete style[k];
-    Object.assign(st, style);
+// Use the same effective treatment for tiles, proofs and the finished sticker.
+function effectiveLook(st, patch) {
+  const style = { ...patch.style };
+  if (patch.theme && /[ぁ-ヿ一-龯]/.test(st.titleText) &&
+      ['Anton','Alfa Slab One','Montserrat'].includes(style.titleFont))
+    style.titleFont = 'Dela Gothic One';
+  if (st.lockStock23)
+    for (const key of Object.keys(style))
+      if (/^(holo|foil|backdrop|centerFill|starburst)/.test(key)) delete style[key];
+  return style;
+}
+function applyStylePatch(patch, all = false, separate = false) {
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  const active = stickers[ui.activeIdx];
+  if (separate && !all && !active.cardOverride && Object.keys(patch.card).length) {
+    active.cardOverride = structuredClone(sharedCard);
+    syncActiveCardBinding();
   }
+  for (const st of all ? stickers : [active]) Object.assign(st, effectiveLook(st, patch));
   Object.assign(card, patch.card);
   if (all) {
     if (typeof sharedCard !== 'undefined' && sharedCard) Object.assign(sharedCard, patch.card);
@@ -441,22 +445,79 @@ function renderCollectionsPanel(area, s, source) {
   area.append(body);
   body.innerHTML = `<div class="collection-list"></div><div class="collection-proof"><div class="labTools"><button id="btnProofBefore">${pickEnJa('Before', '変更前')}</button><button id="btnProofAfter">${pickEnJa('After', '変更後')}</button><b id="lblCollectionName"></b></div><div id="collectionProofArt"></div><div class="labTools"><button class="primary" id="btnApplyCollection">${pickEnJa('Apply to plate', 'この版に適用')}</button><button id="btnApplyCollectionAll">${pickEnJa('Apply to series', '全シリーズに適用')}</button><button id="btnFavouriteCollection"></button></div></div>`;
   const choices = body.firstChild;
+  const controls = document.createElement('div');
+  controls.className = 'look-nav405';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.id = 'lookSearch405';
+  search.placeholder = pickLocaleLabel(['Find a look','スタイルを検索','搜尋風格','搜索风格','스타일 검색','ค้นหาสไตล์']);
+  search.setAttribute('aria-label',search.placeholder);
+  const counter = document.createElement('output');
+  counter.setAttribute('aria-live','polite');
   let current = 0;
+  let matches = items.map((_,i)=>i);
+  const previous = makeLabButton('‹',()=>step(-1));
+  const next = makeLabButton('›',()=>step(1));
+  previous.setAttribute('aria-label',pickLocaleLabel(['Previous look','前のスタイル','上一款','上一款','이전 스타일','ก่อนหน้า']));
+  next.setAttribute('aria-label',pickLocaleLabel(['Next look','次のスタイル','下一款','下一款','다음 스타일','ถัดไป']));
+  controls.append(search,previous,counter,next);
+  body.before(controls);
+  const empty = document.createElement('p');
+  empty.textContent = pickLocaleLabel(['No matches. Clear the search to see all looks.','検索結果なし。検索をクリアしてください。','沒有結果，請清除搜尋。','没有结果，请清除搜索。','검색 결과가 없습니다. 검색어를 지워 주세요.','ไม่พบผลลัพธ์ ล้างคำค้นเพื่อดูทั้งหมด']);
+  empty.hidden = true;
+  controls.after(empty);
+  const separate = makeLabButton(pickLocaleLabel(['Only this sticker + card','このシールと専用台紙のみ','僅此貼紙和背卡','仅此贴纸和背卡','이 스티커와 카드만','เฉพาะสติกเกอร์และการ์ดนี้']),()=>{
+    const item = items[current];
+    applyStylePatch({...extractStylePatch(item.style,item.card),name:item.name,theme:item.theme},false,true);
+  });
+  separate.id = 'applyOwn405';
+  labEl('btnApplyCollection').after(separate);
+  const fold = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  function step(delta) {
+    if (!matches.length) return;
+    current = matches[(matches.indexOf(current)+delta+matches.length)%matches.length];
+    paint(false);
+  }
+  search.oninput = () => {
+    const query = fold(search.value);
+    matches = [];
+    items.forEach((item,i)=>{
+      const show = fold(String(i+1).padStart(2,'0')+' '+item.name).includes(query);
+      choices.children[i].hidden = !show;
+      if (show) matches.push(i);
+    });
+    body.hidden = !matches.length;
+    empty.hidden = !!matches.length;
+    previous.disabled = next.disabled = matches.length < 2;
+    if (!matches.length) {counter.textContent = '0 / 0'; return;}
+    if (!matches.includes(current)) current = matches[0];
+    paint(false);
+  };
+  search.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      step(e.key === 'ArrowUp' ? -1 : 1);
+    } else if (e.key === 'Escape' && search.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      search.value = '';
+      search.oninput();
+    }
+  };
   function paint(before) {
     const choice = items[current],
       patch = before ? { style: {}, card: {} } : extractStylePatch(choice.style, choice.card);
-    if (
-      choice.theme &&
-      /[ぁ-ヿ一-龯]/.test(s.titleText) &&
-      ['Anton', 'Alfa Slab One', 'Montserrat'].includes(patch.style.titleFont)
-    )
-      patch.style.titleFont = 'Dela Gothic One';
+    patch.style = effectiveLook(s, {...patch,theme:choice.theme});
     if (patch.style.titleFont) ensureFontLoaded(findFont(patch.style.titleFont, TITLE_FONTS), s.titleText);
-    if (s.lockStock23)
-      for (const k of Object.keys(patch.style))
-        if (/^(holo|foil|backdrop|centerFill|starburst)/.test(k)) delete patch.style[k];
     labEl('collectionProofArt').innerHTML = renderStylePairPreview(s, patch);
     labEl('lblCollectionName').textContent = choice.name;
+    counter.textContent = (matches.indexOf(current)+1)+' / '+matches.length;
+    previous.disabled = next.disabled = matches.length < 2;
+    separate.hidden = isActiveCardIndependent() || !Object.keys(extractStylePatch(choice.style,choice.card).card).length;
+    labEl('btnApplyCollection').textContent = separate.hidden
+      ? pickEnJa('Apply to plate','この版に適用')
+      : pickLocaleLabel(['Sticker + shared card','シールと共通台紙','貼紙和共用背卡','贴纸和共用背卡','스티커와 공용 카드','สติกเกอร์และการ์ดร่วม']);
     labEl('btnProofBefore').setAttribute('aria-pressed', String(before));
     labEl('btnProofAfter').setAttribute('aria-pressed', String(!before));
     labEl('btnFavouriteCollection').textContent = saved ? pickEnJa('Remove', '削除') : '☆ ' + pickEnJa('Favourite', 'お気に入り');
@@ -469,10 +530,8 @@ function renderCollectionsPanel(area, s, source) {
       paint(false);
     });
     button.className = 'collection-thumb-btn';
-    const thumbModel = { ...s, ...extractStylePatch(choice.style, choice.card).style };
-    if (choice.theme && /[ぁ-ヿ一-龯]/.test(thumbModel.titleText) && ['Anton', 'Alfa Slab One', 'Montserrat'].includes(thumbModel.titleFont)) {
-      thumbModel.titleFont = 'Dela Gothic One';
-    }
+    button.title = choice.name;
+    const thumbModel = { ...s, ...effectiveLook(s, {...choice, ...extractStylePatch(choice.style,choice.card)}) };
     const thumbSvg = renderStickerSVG(thumbModel, 'cthumb' + (++pressSequence) + '-', {
       includeBackdrop: true,
       includeArt: true,
@@ -542,6 +601,8 @@ function mountCreateSidebar(box, open) {
  </div>
  <label>04　Save &amp; export</label>
  <button id="btnDownloadSticker">Download sticker PNG</button>
+ <button type="button" id="btnSet409">Full set mockup · 1800 × 1200 PNG</button>
+ <button type="button" id="btnPromo408">Social mockup · 1200 × 1200 PNG</button>
  <output id="kitSummary404"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
  <div class="create-btn-row"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
   function getFeaturedLooks() {
@@ -554,12 +615,12 @@ function mountCreateSidebar(box, open) {
   function renderFeaturedLooks() {
     const host = labEl('featuredLooksGrid');
     if (!host) return;
-    host.replaceChildren();
+    const previous = [...host.children];
     const active = stickers[ui.activeIdx];
     for (const i of getFeaturedLooks()) {
       const [ja, en] = STUDIO_COLLECTIONS[i];
       const patch = buildCollectionTheme(i, active);
-      const previewModel = { ...active, ...patch.style };
+      const previewModel = { ...active, ...effectiveLook(active, patch) };
       const button = makeLabButton('', () => {
         // Preserve any typing still waiting for its own undo entry.
         if (historyDebounceTimer !== null) commitHistoryNow();
@@ -573,7 +634,11 @@ function mountCreateSidebar(box, open) {
         includeArt: true,
       });
       button.innerHTML = '<div class="featured-mini-svg" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(pickEnJa(en, ja)) + '</span>';
-      host.append(button);
+      const old = previous.shift();
+      // Keep keyboard focus and pointer targets stable while refreshing artwork.
+      if (old && old.dataset.look === button.dataset.look) old.innerHTML = button.innerHTML;
+      else if (old) old.replaceWith(button);
+      else host.append(button);
     }
   }
   const lookLabel = labEl('featuredLooksGrid')?.previousElementSibling;
@@ -608,31 +673,27 @@ function mountCreateSidebar(box, open) {
           next[slot] = Number(sel.value);
           writeStudioPref('featuredLooks', next);
           renderFeaturedLooks();
-  let _featTimer = null;
-  let _featSig = '';
-  window.scheduleFeaturedLooksRefresh = () => {
-    const active = stickers[ui.activeIdx];
-    if (!active) return;
-    const sig = [
-      ui.activeIdx,
-      active.titleText,
-      active.badgeNum,
-      active.artCleanAssetId || active.artRawAssetId || '',
-      active.artFlipX ? 1 : 0,
-      active.artScale,
-    ].join('|');
-    if (sig === _featSig) return;
-    clearTimeout(_featTimer);
-    _featTimer = setTimeout(() => {
-      _featSig = sig;
-      renderFeaturedLooks();
-    }, 220);
-  };
         };
         picker.append(sel);
       });
     };
   }
+  let refreshTimer;
+  let lastSignature;
+  const grid = labEl('featuredLooksGrid');
+  window.scheduleFeaturedLooksRefresh = () => {
+    if (!grid.isConnected) return;
+    const active = stickers[ui.activeIdx];
+    if (!active) return;
+    const signature = JSON.stringify([studioLang,ui.activeIdx,active]);
+    clearTimeout(refreshTimer);
+    if (lastSignature === signature) return;
+    refreshTimer = setTimeout(() => {
+      if (!grid.isConnected) return;
+      lastSignature = signature;
+      renderFeaturedLooks();
+    },180);
+  };
   renderFeaturedLooks();
   const business = labEl('inpStudioBrand');
   business.value = card.brandLeft;
@@ -677,7 +738,8 @@ function mountCreateSidebar(box, open) {
     if (needsTrim && typeof processHeadArt === 'function') {
       await processHeadArt(s);
     }
-    await loadActiveFonts();
+    await Promise.all([loadActiveFonts(),refreshHeadBounds409(s)]);
+    if (stickers[ui.activeIdx]!==s) return;
     fitDefaultHead(s);
     syncAllControls();
     renderStage();
@@ -795,7 +857,17 @@ function mountCreateSidebar(box, open) {
     b.type = 'button';
     b.className = 'quick-look-swatch';
     b.title = sw.name + ' (' + sw.jp + ')';
-    b.style.background = `linear-gradient(135deg, ${sw.col1} 55%, ${sw.gold} 55%)`;
+    b.setAttribute('aria-label',b.title);
+    const strip = document.createElement('span');
+    strip.className = 'inkStrip407';
+    for (const key of ['col1','col2','accent','gold']) {
+      const ink = document.createElement('i');
+      ink.style.backgroundColor = sw[key];
+      strip.append(ink);
+    }
+    const caption = document.createElement('span');
+    caption.textContent = sw.jp+' '+sw.name;
+    b.append(strip,caption);
     b.onclick = () => {
       Object.assign(stickers[ui.activeIdx], {
         col1: sw.col1,
@@ -810,6 +882,59 @@ function mountCreateSidebar(box, open) {
       toast('Palette: ' + sw.name);
     };
     palBox.append(b);
+  }
+  const custom = document.createElement('div');
+  custom.id = 'customInks407';
+  palBox.parentElement.after(custom);
+  const link409=makeLabButton('',()=>{
+    if (card.palettePreset==='sync') return;
+    if (historyDebounceTimer!==null) commitHistoryNow();
+    card.palettePreset='sync';
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+    persistStudioState();
+  });
+  link409.id='match409';
+  custom.after(link409);
+  const channels = [
+    ['col1','sCol1',['Primary','主色','主色','主色','기본색','สีหลัก']],
+    ['col2','sCol2',['Secondary','副色','次色','次色','보조색','สีรอง']],
+    ['accent','sAccent',['Accent','差し色','點綴色','点缀色','강조색','สีเน้น']],
+    ['gold','sGold',['Gold','金色','金色','金色','금색','สีทอง']],
+  ];
+  for (const [key,id,labels] of channels) {
+    const label = document.createElement('label');
+    const colour = document.createElement('input');
+    colour.type = 'color';
+    colour.id = id+'Quick407';
+    const caption = document.createElement('span');
+    label.append(colour,caption);
+    custom.append(label);
+    colour.oninput = () => {
+      const source = labEl(id);
+      source.value = colour.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+      syncInks(stickers[ui.activeIdx]);
+    };
+  }
+  function syncInks(st) {
+    const synced=card.palettePreset==='sync';
+    link409.disabled=synced;
+    link409.textContent=(synced ?
+      pickLocaleLabel(['Matching sticker colours','シールの色と連動中','已配合貼紙顏色','已匹配贴纸颜色','스티커 색상 연동 중','จับคู่สีสติกเกอร์แล้ว']) :
+      pickLocaleLabel(['Match sticker colours','シールの色と連動','配合貼紙顏色','匹配贴纸颜色','스티커 색상 맞추기','จับคู่สีสติกเกอร์']))+' · '+
+      (isActiveCardIndependent()?pickEnJa('This card','専用台紙'):pickEnJa('Shared card','共通台紙'));
+    for (const [key,id,labels] of channels) {
+      const colour = labEl(id+'Quick407');
+      colour.value = st[key] || labEl(id).value;
+      colour.title = colour.value;
+      colour.nextElementSibling.textContent = pickLocaleLabel(labels);
+    }
+    for (const [i,b] of [...palBox.children].entries()) {
+      const sw = DENTOSHOKU_SWATCHES[i];
+      b.setAttribute('aria-pressed',String(channels.every(([key])=>st[key]?.toLowerCase()===sw[key].toLowerCase())));
+    }
   }
 
   // Instagram / website URL & QR configuration
@@ -846,6 +971,8 @@ function mountCreateSidebar(box, open) {
   };
 
   // Complete release kit export
+  bindExportClick('btnSet409',pickEnJa('Rendering…','作成中…'),exportSet409);
+  labEl('btnPromo408').onclick = () => labEl('btnExpPromoMockup').click();
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   window.syncCreatePane = () => {
@@ -870,6 +997,7 @@ function mountCreateSidebar(box, open) {
       if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
       foilQuick.value = s.holoStyle || 'prism';
     }
+    syncInks(s);
     for (const b of bgBox.children) {
       b.setAttribute('aria-pressed', String(b.dataset.bg === (s.backdrop || 'transparent')));
     }
@@ -888,6 +1016,39 @@ function mountCreateSidebar(box, open) {
   labEl('btnSurpriseStyle').onclick = btnSurpriseStyle;
   labEl('btnSaveStyle').onclick = saveCurrentStyle;
   const tour = labEl('createGuide');
+  const jumps = document.createElement('nav');
+  jumps.id = 'createSteps407';
+  jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
+  const steps = [
+    ['btnCreateUpload',['Art','原画','圖稿','图稿','그림','ภาพ']],
+    ['featuredLooksGrid',['Style','スタイル','風格','风格','스타일','สไตล์']],
+    ['inpCreateQrUrl',['QR','QR','QR','QR','QR','QR']],
+    ['btnDownloadSticker',['Save','保存','儲存','保存','저장','บันทึก']],
+  ];
+  for (const [id,labels] of steps) {
+    const jump = makeLabButton('',()=>{
+      const target = labEl(id);
+      const field = target.matches('button,input') ? target : target.querySelector('button');
+      field?.focus({preventScroll:true});
+      const pane = labEl('compactToolsBar');
+      if (pane.scrollHeight > pane.clientHeight) {
+        pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 42;
+      } else {
+        const stage = document.querySelector('main.workbench-desk');
+        const offset = getComputedStyle(stage).position === 'sticky' ? stage.offsetHeight : 0;
+        window.scrollBy(0,target.getBoundingClientRect().top-offset-48);
+      }
+    });
+    jump.type = 'button';
+    jumps.append(jump);
+  }
+  tour.closest('.create-intro').after(jumps);
+  window.labelCreate407 = () => {
+    if (!jumps.isConnected) return;
+    steps.forEach(([,labels],i)=>jumps.children[i].textContent = (i+1)+' '+pickLocaleLabel(labels));
+    syncInks(stickers[ui.activeIdx]);
+  };
+  window.labelCreate407();
   tour.open = readStudioPref('guide', false);
   tour.ontoggle = () => writeStudioPref('guide', tour.open);
   labEl('btnDownloadSticker').onclick = async (e) => {

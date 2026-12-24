@@ -496,7 +496,34 @@ function installWorkshop() {
   const menu = document.createElement('select');
   menu.id = 'labMobileMenu';
   menu.setAttribute('aria-label', 'Design Lab tools');
-  for (const b of nav.children) menu.add(new Option(b.textContent, b.dataset.panel));
+  const groups406 = {
+    Variations:['Explore','スタイル','探索','探索','탐색','สำรวจ'],
+    Layers:['Layout','レイアウト','排版','排版','레이아웃','จัดวาง'],
+    Borders:['Decoration','装飾','裝飾','装饰','장식','ตกแต่ง'],
+    Colourways:['Colour & foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์'],
+    Artwork:['Artwork','原画','圖稿','图稿','원화','ภาพต้นฉบับ'],
+    'Bag Studio':['Packaging & print','包装と印刷','包裝與印刷','包装与印刷','포장 및 인쇄','บรรจุภัณฑ์และพิมพ์'],
+    History:['Project','プロジェクト','專案','项目','프로젝트','โครงการ'],
+  };
+  const sections = [];
+  for (const b of [...nav.children]) {
+    const labels = groups406[b.dataset.panel];
+    if (labels) {
+      const head = document.createElement('strong');
+      head.className = 'lab-group406';
+      b.before(head);
+      const group = document.createElement('optgroup');
+      menu.append(group);
+      sections.push({head,group,labels,buttons:[]});
+    }
+    const section = sections.at(-1);
+    section.buttons.push(b);
+    section.group.append(new Option(b.textContent,b.dataset.panel));
+  }
+  window.labelLabGroups406 = () => {
+    for (const {head,group,labels} of sections) head.textContent = group.label = pickLocaleLabel(labels);
+  };
+  window.labelLabGroups406();
   menu.onchange = () => open(menu.value);
   const tools = document.createElement('div');
   tools.id = 'labNavRail';
@@ -505,15 +532,28 @@ function installWorkshop() {
   filter.id = 'inpLabFilter';
   filter.oninput = () => {
     const query = filter.value.trim().toLowerCase();
-    for (const b of nav.children)
-      b.hidden = !(b.textContent + ' ' + b.dataset.panel).toLowerCase().includes(query);
+    for (const {head,buttons} of sections) {
+      for (const b of buttons) b.hidden = !(b.textContent + ' ' + b.dataset.panel).toLowerCase().includes(query);
+      head.hidden = buttons.every(b => b.hidden);
+    }
+    noResults.hidden = !!nav.querySelector('button:not([hidden])');
+    noResults.textContent = pickLocaleLabel(['No matching tools','該当するツールなし','找不到工具','找不到工具','검색 결과 없음','ไม่พบเครื่องมือ']);
     nav.scrollTop = 0;
   };
   filter.onkeydown = (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape' && filter.value) {
+      e.preventDefault();
+      filter.value = '';
+      filter.oninput();
+    }
     if (e.key === 'Enter') nav.querySelector('button:not([hidden])')?.click();
   };
   nav.before(menu, tools);
-  tools.append(filter, nav);
+  const noResults = document.createElement('small');
+  noResults.hidden = true;
+  noResults.className = 'lab-group406';
+  tools.append(filter, noResults, nav);
   dlg.addEventListener('close', () => {
     filter.value = '';
     filter.oninput();
@@ -521,7 +561,7 @@ function installWorkshop() {
   function open(tab) {
     if (!dlg.open) dlg.showModal();
     menu.value = tab;
-    for (const b of nav.children) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
+    for (const b of nav.querySelectorAll("button")) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
     const activeTool = nav.querySelector('[aria-pressed=true]');
     if (activeTool) {
       if (activeTool.hidden) {

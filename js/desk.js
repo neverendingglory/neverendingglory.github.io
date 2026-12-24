@@ -73,7 +73,10 @@ function installDeskChrome() {
       menu.style.right = Math.max(8, Math.min(innerWidth - maxW - 8, innerWidth - rect.right)) + 'px';
     }
     menu.addEventListener('beforetoggle', (e) => {
-      if (e.newState === 'open') align();
+      if (e.newState === 'open') {
+        if (menu.id === 'menuExportPopover') labelOutputs406();
+        align();
+      }
     });
     window.addEventListener('resize', () => {
       if (menu.matches(':popover-open')) align();
@@ -112,6 +115,7 @@ function registerVisualGallery(id, label) {
   let lang;
   const grid = panel.lastElementChild;
   const fonts = id === 'sTitleFont';
+  const filter = galleryFilter406(grid, source);
   function sync() {
     for (const item of grid.children) {
       item.setAttribute('aria-pressed', String(item.dataset.value === source.value));
@@ -143,6 +147,7 @@ function registerVisualGallery(id, label) {
       grid.append(button);
     }
     sync();
+    filter();
     const current = grid.querySelector('[aria-pressed=true]');
     if (current) grid.scrollTop = current.offsetTop - grid.offsetTop;
   }
@@ -216,7 +221,7 @@ function initCollapsibleCards() {
 
     // Add a subtle per-section reset button when the section edits sticker/card fields
     const resettable = Array.from(bodyWrap.querySelectorAll('input[id], select[id], textarea[id]')).filter(
-      (el) => el.type !== 'file' && el.type !== 'hidden' && /^(s|c|hc)[A-Z]/.test(el.id)
+      (el) => el.type !== 'file' && el.type !== 'hidden' && el.type !== 'search' && /^(s|c|hc)[A-Z]/.test(el.id)
     );
     if (resettable.length) {
       const resetBtn = document.createElement('button');
@@ -234,6 +239,7 @@ function initCollapsibleCards() {
 
     cardEl.prepend(headerBar);
     if (collapsedMap[slug]) cardEl.classList.add('is-collapsed');
+    toggleBtn.setAttribute('aria-expanded',String(!collapsedMap[slug]));
 
     toggleBtn.onclick = () => {
       const isNowCollapsed = cardEl.classList.toggle('is-collapsed');
@@ -594,6 +600,12 @@ function initTouchColourBar() {
     bar.classList.add('hidden');
   };
   labEl('btnCloseTouchColour').onclick = hide;
+  document.addEventListener('pointerdown',e=>{
+    if (activeInput && !bar.contains(e.target) && e.target !== activeInput) hide();
+  },true);
+  document.addEventListener('keydown',e=>{
+    if (activeInput && e.key==='Escape') hide();
+  });
   bar.addEventListener('click', (e) => {
     const sw = e.target.closest('.touch-colour-swatch');
     if (!sw || !activeInput) return;
@@ -614,3 +626,72 @@ function initTouchColourBar() {
 }
 
 
+
+
+function galleryFilter406(grid, source) {
+  const box = document.createElement('div');
+  box.className = 'gallery-box406';
+  grid.before(box);
+  const bar = document.createElement('section');
+  bar.className = 'gallery-bar406';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.id = source.id + 'Search406';
+  const count = document.createElement('output');
+  count.setAttribute('aria-live','polite');
+  bar.append(search,count);
+  grid.classList.add('gallery-results406');
+  box.append(bar,grid);
+  const fold = v => v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  function filter() {
+    search.placeholder = pickLocaleLabel(['Filter previews','プレビューを検索','篩選預覽','筛选预览','미리보기 검색','ค้นหาตัวอย่าง']);
+    search.setAttribute('aria-label',search.placeholder);
+    const query = fold(search.value);
+    let visible = 0;
+    for (const b of grid.children) {
+      const label = b.lastChild?.textContent || '';
+      b.hidden = !fold(label+' '+b.dataset.value).includes(query);
+      if (!b.hidden) visible++;
+    }
+    count.textContent = visible+' / '+grid.childElementCount;
+    grid.scrollTop = 0;
+  }
+  search.oninput = filter;
+  search.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape' && search.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      search.value = '';
+      filter();
+    } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const hit = grid.querySelector('button:not([hidden])');
+      if (e.key === 'Enter') hit?.click();
+      else hit?.focus();
+    }
+  };
+  return filter;
+}
+
+function labelOutputs406() {
+  const label = (id,values) => {labEl(id).textContent = pickLocaleLabel(values);};
+  const px = labEl('selStickerRes').value || 2048;
+  const dpi = labEl('selCardDpi').value || 600;
+  label('outSticker406',['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
+  labEl('outSticker406').textContent += ' · '+px+' px';
+  label('outCard406',['Backing card','台紙','背卡','背卡','카드','การ์ด']);
+  labEl('outCard406').textContent += ' · '+dpi+' dpi';
+  label('outSeries406',['Series','シリーズ','系列','系列','시리즈','ซีรีส์']);
+  labEl('outSeries406').textContent += ' × '+stickers.length;
+  label('outSvg406',['Sticker SVG','シール SVG','貼紙 SVG','贴纸 SVG','스티커 SVG','สติกเกอร์ SVG']);
+  label('outPdf406',['Front + back PDF','表裏 PDF','正反面 PDF','正反面 PDF','앞뒷면 PDF','หน้าและหลัง PDF']);
+  const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
+  const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407
+    ? (ui.compareFace407===2 ? 'card-back' : 'card-front') : ui.mode;
+  const name = ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
+    : ui.mode==='ofuda' ? pickEnJa('Ofuda PNG','お札 PNG')
+    : labEl(ids[outputMode] || 'btnQuickFrontPng').textContent;
+  labEl('outActive406').textContent = name;
+  labEl('btnQuickExport').hidden = !['header-card','ofuda'].includes(ui.mode);
+}

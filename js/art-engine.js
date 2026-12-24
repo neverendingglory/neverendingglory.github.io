@@ -521,6 +521,7 @@ function processHeadArt(sticker) {
 
         const cleanedPng = outC.toDataURL('image/png');
         sticker.artCleanAssetId = registerArtAsset(cleanedPng);
+        measureHead409(sticker,outC);
         resolve(cleanedPng);
       } catch (err) {
         console.error('Head art filter error:', err);
@@ -1237,4 +1238,43 @@ function initArtEditorModal() {
     persistStudioState();
     toast('Applied touch-up edits to card & picker!');
   });
+}
+
+
+// Measure in the same square used by SVG's xMidYMid meet. Retain a safety
+// margin around the faint edges of thin horns, hair and outlines.
+function measureHead409(st,source) {
+  const size = 384;
+  const width=source.naturalWidth || source.width, height=source.naturalHeight || source.height;
+  if (!width || !height || !st.artCleanAssetId) return;
+  const ratio=size/Math.max(width,height);
+  const c=createCanvas(size);
+  const ctx=c.getContext('2d');
+  ctx.drawImage(source,(size-width*ratio)/2,(size-height*ratio)/2,width*ratio,height*ratio);
+  const rgba=ctx.getImageData(0,0,size,size).data;
+  let first=size,last=-1;
+  for(let y=0;y<size;y++) {
+    for(let x=0;x<size;x++) {
+      if(rgba[4*(y*size+x)+3]>0) {
+        first=Math.min(first,y);
+        last=y;
+        break;
+      }
+    }
+  }
+  if(last<first) return;
+  st.headBounds409={id:st.artCleanAssetId,top:Math.min(.5,Math.max(.05,.5-(first-3)/size)),
+    bottom:Math.min(.5,Math.max(.05,(last+4)/size-.5))};
+}
+
+async function refreshHeadBounds409(st) {
+  const id=st.artCleanAssetId;
+  const url=getArtAsset(id);
+  if(!url || isPressSvg(url) || st.headBounds409?.id===id) return;
+  try {
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+    if(st.artCleanAssetId===id) measureHead409(st,img);
+  } catch { /* Retain square clearance if the browser cannot read this image. */ }
 }

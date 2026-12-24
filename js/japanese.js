@@ -22,6 +22,11 @@ function renderLetteringPanel(area, s) {
  ${field('jp', tr('Japanese name', '日本語名'), 24)}
  ${field('reading', tr('Reading (optional)', 'ふりがな（任意）'), 12)}
  ${field('roman', tr('Latin name', 'ローマ字名'), 32)}
+ <label>${tr('Lettering style','文字スタイル')}<select id="pair29">
+ <option value="">${tr('Keep current styling','現在の設定')}</option>
+ <option value="poster">${tr('Poster · heavy gothic','ポスター・極太ゴシック')}</option>
+ <option value="brush">${tr('Brush · gold ink','筆文字・金色')}</option>
+ <option value="arc">${tr('Retro · chrome arch','レトロ・クロムのアーチ')}</option></select></label>
  <label>${tr('Japanese typeface', '和文書体')}${makeLabSelect('font29', ['Dela Gothic One', 'Yuji Boku'])}</label>
  ${field('crest', tr('Stamp', '印字'), 4)}
  <label>${tr('Vertical strip', '縦書きの位置')}<select id="side29"><option value="none">${tr('Hidden', '非表示')}</option><option value="left">${tr('Left', '左')}</option><option value="right">${tr('Right', '右')}</option></select></label>
@@ -43,11 +48,18 @@ function renderLetteringPanel(area, s) {
   };
   for (const [key, val] of Object.entries(initial)) el(key).value = val || '';
   if (!value('font')) el('font').selectedIndex = 0;
+  const pairs = {
+    poster:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:6,titleTrack:3,titleFill:'solid',titleHalftone:false},
+    brush:{font:'Yuji Boku',kanjiFont:'Yuji Boku',kanjiThick:1,arch:0,titleTrack:8,titleFill:'gold',titleHalftone:false},
+    arc:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:26,titleTrack:4,titleFill:'chrome',titleHalftone:true},
+  };
   const build = () => {
     const jp = value('mode') === 'ja',
       latinFont = isJa ? s.romanFont29 || 'Alfa Slab One' : s.titleFont;
+    const {font,...treatment}=pairs[value('pair')] || {};
     return {
       ...s,
+      ...treatment,
       letterMode29: value('mode'),
       jpName29: value('jp'),
       roman29: value('roman'),
@@ -70,6 +82,10 @@ function renderLetteringPanel(area, s) {
       : tr('Enter the selected name.', '選択した表記の名前を入力してください。');
   }
   area.querySelector('.lab-tools-col').oninput = (e) => {
+    if (e.target === el('pair')) {
+      el('font').value=pairs[value('pair')]?.font || initial.font;
+      if (value('pair') && value('jp')) el('mode').value='ja';
+    }
     if (e.target === el('jp'))
       el('reading').value = DEMO_YOKAI_NAMES.find((r) => r[1] === value('jp'))?.[2] || '';
     redraw();

@@ -56,8 +56,9 @@ function initMediaEvents() {
 
   const loadHeadIntoCard = (file, idx, slotIdx) =>
     new Promise((resolve) => {
+      const s = stickers[idx];
       readFileAsDataUrl(file, async (d) => {
-        const s = stickers[idx];
+        if (!s || !stickers.includes(s)) return resolve(false);
         const isJpg = /\.(jpe?g)$/i.test(file.name) || /^image\/jpe?g$/i.test(file.type);
         const libIdx =
           slotIdx >= headLibrary.length
@@ -102,18 +103,23 @@ function initMediaEvents() {
       });
     });
 
-  const handleArtFile = async (file) => {
+  const handleArtFile = async (file,idx=ui.activeIdx) => {
     if (!file) return;
-    if ((await loadHeadIntoCard(file, ui.activeIdx)) === false) return;
+    const target = stickers[idx];
+    if (!target) return;
+    if (!/^image\//i.test(file.type) && !/\.(png|jpe?g|webp|svg|gif|avif)$/i.test(file.name))
+      return toast(pickEnJa('Choose an image file.','画像を選択してください。'));
+    if (historyDebounceTimer!==null) commitHistoryNow();
+    if ((await loadHeadIntoCard(file, idx)) === false || !stickers.includes(target)) return;
     openMonstersTab();
     commitHistoryNow();
     syncAllControls();
     renderStage();
     persistStudioState();
     toast(
-      stickers[ui.activeIdx].artBgMode && stickers[ui.activeIdx].artBgMode !== 'none'
+      target.artBgMode && target.artBgMode !== 'none'
         ? 'Head loaded + background & stray bits auto-cleaned!'
-        : isPressSvg(getStickerArtUrl(stickers[ui.activeIdx]))
+        : isPressSvg(getStickerArtUrl(target))
           ? 'Vector head loaded'
           : 'Head art loaded & auto-trimmed!'
     );
@@ -182,16 +188,46 @@ function initMediaEvents() {
 
   // Stage drag-and-drop (heads or project JSON)
   const stageScroll = document.getElementById('stageScroll');
+  const hint = document.createElement('div');
+  hint.id = 'dropHint408';
+  hint.hidden = true;
+  stageScroll.parentElement.append(hint);
+  let marked;
+  function clearTarget() {
+    marked?.classList.remove('target408');
+    marked = null;
+    hint.hidden = true;
+  }
+  function dropIndex(e) {
+    const tile = e.target.closest('[data-gidx]');
+    if (tile) return Number(tile.dataset.gidx);
+    const pair = e.target.closest('.compareColumn407');
+    if (pair && pair===stageScroll.querySelectorAll('.compareColumn407')[1]) return ui.compareIdx;
+    return ui.activeIdx;
+  }
   stageScroll.addEventListener('dragover', (e) => {
+    if (!Array.from(e.dataTransfer?.types||[]).includes('Files')) return;
     e.preventDefault();
-    stageScroll.classList.add('ring-2', 'ring-inset', 'ring-oxblood');
+    e.dataTransfer.dropEffect='copy';
+    const box=e.target.closest('[data-gidx],.compareColumn407') || stageScroll;
+    if (marked!==box) {
+      clearTarget();
+      marked=box;
+      box.classList.add('target408');
+      const st=stickers[dropIndex(e)];
+      hint.textContent=e.dataTransfer.items.length===1 && st?.artLocked ?
+        pickEnJa('Artwork locked','原画ロック中') : e.dataTransfer.items.length>1 ? pickEnJa('Import multiple files','一括読み込み') :
+        pickEnJa('Artwork target · ','画像の配置先 · ')+(st?.badgeNum||'')+' '+(st?.titleText||'');
+      hint.hidden=false;
+    }
   });
-  stageScroll.addEventListener('dragleave', () => {
-    stageScroll.classList.remove('ring-2', 'ring-inset', 'ring-oxblood');
+  stageScroll.addEventListener('dragleave',e=>{
+    if (!stageScroll.contains(e.relatedTarget)) clearTarget();
   });
+  window.addEventListener('dragend',clearTarget);
   stageScroll.addEventListener('drop', (e) => {
     e.preventDefault();
-    stageScroll.classList.remove('ring-2', 'ring-inset', 'ring-oxblood');
+    clearTarget();
     const files = e.dataTransfer && e.dataTransfer.files;
     if (!files || !files.length) return;
     const jsonFile = Array.from(files).find((f) => /\.json$/i.test(f.name) || f.type === 'application/json');
@@ -199,8 +235,14 @@ function initMediaEvents() {
       loadProjectJsonFile(jsonFile);
       return;
     }
-    if (files.length === 1) handleArtFile(files[0]);
-    else handleBulkFiles(files);
+    if (files.length === 1) {
+      const idx = dropIndex(e);
+      if (stickers[idx]?.artLocked) {
+        toast(pickEnJa('Unlock the artwork before dropping a replacement.','原画のロックを解除してください。'));
+        return;
+      }
+      handleArtFile(files[0],idx);
+    } else handleBulkFiles(files);
   });
 
   const dropZone = document.getElementById('artDropZone');

@@ -118,6 +118,7 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
   if (!source || source.dataset.fontGalleryReady) return;
   source.dataset.fontGalleryReady = '1';
   const { panel, grid } = createCollapsibleGallery(source, summaryText, 'font-gallery');
+  const filter = galleryFilter406(grid,source);
   function sync() {
     const txt = (sampleFn() || '箔').slice(0, 14);
     for (const item of grid.children) {
@@ -147,7 +148,9 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
       grid.append(btn);
     }
     sync();
+    filter();
   }
+  panel.refreshGallery = paint;
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
   ['sTitleText', 'sKanjiText', 'sBadgeNum', 'cBrandLeft'].forEach((id) => {

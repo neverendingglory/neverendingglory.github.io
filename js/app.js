@@ -56,7 +56,7 @@ function applyFitZoom() {
     fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (sc.clientHeight - 68) / 322);
   } else if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
-      fit = Math.min(availW / 720, availH / 420);
+      fit = Math.min((availW-40) / 660, (availH-36) / (ui.compareFace407 ? 450 : 330));
     } else if (ui.stickerGrid) {
       const rows = Math.max(1, Math.ceil(stickers.length / 2));
       fit = Math.min(availW / 592, availH / (rows * 308));
@@ -73,7 +73,8 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  const cap = document.body.classList.contains('is-stage-focused') ? 180 : ui.mode === 'kit' ? 135 : 100;
+  const cap = document.body.classList.contains('is-stage-focused') ? 180 :
+    ui.mode === 'kit' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
 
@@ -129,11 +130,19 @@ function applySidebarCollapsedUI() {
   if (btn) btn.textContent = tUi(collapsed ? '▶ Panel' : '◀ Panel');
 }
 
+let libraryRevision408 = 0;
+let covers408;
 async function renderProjectsModalList() {
+  const revision = ++libraryRevision408;
+  covers408?.disconnect();
   const listEl = document.getElementById('projectsList');
   const statusEl = document.getElementById('lblActiveProjectStatus');
   if (!listEl) return;
   const projects = await listSavedProjects();
+  if (revision !== libraryRevision408) return;
+  const order = labEl('order408').value;
+  projects.sort((a,b)=>order === 'name' ? a.name.localeCompare(b.name,undefined,{numeric:true}) :
+    order === 'count' ? b.plateCount-a.plateCount : b.updatedAt-a.updatedAt);
   const activeMeta = activeProjectId ? projects.find((p) => p.id === activeProjectId) : null;
   if (statusEl) {
     statusEl.textContent = activeMeta
@@ -161,7 +170,7 @@ async function renderProjectsModalList() {
   };
   const q = (document.getElementById('inpProjectFilter')?.value || '').trim().toLowerCase();
   const filtered = q
-    ? projects.filter((p) => (p.name + ' ' + (p.studioName || '')).toLowerCase().includes(q))
+    ? projects.filter((p) => ([p.name,p.studioName,...(p.stickerNames || [])].join(' ')).toLowerCase().includes(q))
     : projects;
   if (!filtered.length) {
     listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No projects match "${escXml(q)}".</div>`;
@@ -172,30 +181,42 @@ async function renderProjectsModalList() {
     filtered
       .map((p) => {
         const isAct = p.id === activeProjectId;
-        const thumb = p.thumbSvg
-          ? `<div class="project-thumb">${p.thumbSvg}</div>`
-          : `<div class="project-thumb project-thumb-empty">箔</div>`;
+        const thumb = `<div class="libraryProof408" data-slot="${escXml(p.id)}">
+          <div class="project-thumb project-thumb-empty">箔</div>
+          <div class="proofNav408">
+            <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled>‹</button>
+            <output aria-live="polite">…</output>
+            <button type="button" data-step="1" aria-label="${pickEnJa('Next sticker','次のシール')}" disabled>›</button>
+          </div></div>`;
         return `<div class="project-card ${isAct ? 'is-active-project' : ''}">
         ${thumb}
         <div class="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-semibold text-sumi truncate">${escXml(p.name)}</span>
+              <span class="font-semibold text-sumi truncate" title="${escXml(p.name)}">${escXml(p.name)}</span>
               ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
             </div>
-            <div class="font-mono text-[9.5px] text-sumi-muted mt-0.5 truncate">${escXml(p.studioName || '')} · ${p.plateCount || 0} plates · ${escXml(fmtDate(p.updatedAt))}</div>
+            <div class="projectMeta408">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
           </div>
           <div class="flex items-center flex-wrap gap-1">
             ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
-            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(tUi('Ren'))}</button>
-            <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Duplicate entire collection">${escXml(tUi('Dup'))}</button>
-            <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger px-1.5 py-0.5 text-[10px]" title="Delete">${escXml(tUi('Del'))}</button>
+            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
+            <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Duplicate entire collection">${escXml(pickLocaleLabel(['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา']))}</button>
+            <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger px-1.5 py-0.5 text-[10px]" title="Delete">${escXml(pickLocaleLabel(['Delete', '削除', '刪除', '删除', '삭제', 'ลบ']))}</button>
           </div>
         </div>
       </div>`;
       })
       .join('') +
     '</div>';
+  covers408 = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      covers408.unobserve(entry.target);
+      showProjectCover408(entry.target,0);
+    }
+  },{root:listEl,rootMargin:'120px'});
+  listEl.querySelectorAll('.libraryProof408').forEach(el=>covers408.observe(el));
 }
 
 function syncModeUI() {
@@ -369,6 +390,8 @@ function init() {
 
   if (openProjBtn && projModal) {
     openProjBtn.addEventListener('click', async () => {
+      labEl('inpProjectFilter').value = '';
+      document.querySelector('#projectModalTabs [data-ptab=projects]').click();
       const inp = document.getElementById('inpNewProjectName');
       if (inp && !inp.value.trim()) inp.value = card.brandLeft || '';
       await renderProjectsModalList();
@@ -384,6 +407,7 @@ function init() {
       const name = (inp && inp.value.trim()) || card.brandLeft || 'Untitled Toy Line';
       try {
         const meta = await saveCurrentAsNewProject(name);
+        labEl('inpProjectFilter').value = '';
         if (inp) inp.value = '';
         await renderProjectsModalList();
         toast(`Saved project: ${meta.name}`);
@@ -617,7 +641,19 @@ function init() {
   });
 
   // Sticker Single / Compare 2 / All Grid toggle
+  const face = document.getElementById('compareFace407');
+  face.onchange = () => {
+    ui.compareFace407 = Number(face.value);
+    applyFitZoom();
+  };
   const setStickerViewMode = (view) => {
+    if (view === 'compare' && stickers.length < 2) {
+      toast(pickEnJa('Add or duplicate a sticker to compare two designs.','比較するにはシールを追加または複製してください。'));
+      return;
+    }
+    if (view !== 'compare') ui.compareFace407 = 0;
+    for (const [id,mode] of [['btnStickerSingle','single'],['btnStickerCompare','compare'],['btnStickerGrid','grid']])
+      document.getElementById(id).setAttribute('aria-pressed', String(mode === view));
     ui.stickerGrid = view === 'grid';
     ui.stickerCompare = view === 'compare';
     const onCls = 'px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold';
@@ -626,6 +662,14 @@ function init() {
     document.getElementById('btnStickerCompare').className = view === 'compare' ? onCls : offCls;
     document.getElementById('btnStickerGrid').className = view === 'grid' ? onCls : offCls;
     applyFitZoom();
+  };
+  document.getElementById('btnPair407').onclick = () => {
+    const previous = ui.mode;
+    if (stickers.length >= 2) {
+      document.getElementById('lblStickerModeBtn').click();
+      ui.compareFace407 = previous === 'card-back' ? 2 : previous === 'card-front' ? 1 : 0;
+    }
+    setStickerViewMode('compare');
   };
   document.getElementById('btnStickerSingle').addEventListener('click', () => setStickerViewMode('single'));
   document.getElementById('btnStickerCompare').addEventListener('click', () => setStickerViewMode('compare'));

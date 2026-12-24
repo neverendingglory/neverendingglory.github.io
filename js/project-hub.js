@@ -68,6 +68,31 @@ function initProjectsDashboard() {
     if (btn) showTab(btn.dataset.ptab);
   });
 
+  const list = labEl('projectsList');
+  const gallery = labEl('gallery408'), rows = labEl('rows408'), order = labEl('order408');
+  function view(compact) {
+    list.classList.toggle('rows408',compact);
+    gallery.setAttribute('aria-pressed',String(!compact));
+    rows.setAttribute('aria-pressed',String(compact));
+  }
+  view(readStudioPref('libraryRows408',false));
+  for (const btn of [gallery,rows]) btn.onclick = () => {
+    view(btn===rows);
+    writeStudioPref('libraryRows408',btn===rows);
+  };
+  order.value = readStudioPref('libraryOrder408','date');
+  order.onchange = () => {
+    writeStudioPref('libraryOrder408',order.value);
+    renderProjectsModalList();
+  };
+  window.labelLibrary408 = () => {
+    gallery.textContent = pickLocaleLabel(['Gallery','ギャラリー','圖庫','图库','갤러리','แกลเลอรี']);
+    rows.textContent = pickLocaleLabel(['List','一覧','清單','列表','목록','รายการ']);
+    order.options[0].textContent = pickLocaleLabel(['Recently edited','更新順','最近編輯','最近编辑','최근 편집','แก้ไขล่าสุด']);
+    order.options[1].textContent = pickLocaleLabel(['Name A–Z','名前順','名稱','名称','이름순','ชื่อ']);
+    order.options[2].textContent = pickLocaleLabel(['Most stickers','枚数順','貼紙數量','贴纸数量','스티커 수','จำนวนสติกเกอร์']);
+  };
+  window.labelLibrary408();
   const filterInp = labEl('inpProjectFilter');
   if (filterInp) {
     filterInp.addEventListener('input', () => renderProjectsModalList());
@@ -424,4 +449,43 @@ function renderHankoGenerator(area) {
   };
 
   redraw();
+}
+
+
+// Load only visible project covers. Never insert a saved SVG into the editor DOM.
+async function showProjectCover408(host,step) {
+  const output = host.querySelector('output');
+  const buttons = host.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  try {
+    const data = await idbGetKey(host.dataset.slot);
+    if (!host.isConnected) return;
+    const length = data.stickers.length;
+    const index = ((Number(host.dataset.index)||0)+step+length)%length;
+    const st = data.stickers[index];
+    const previous = artAssets;
+    let svg;
+    // Only the synchronous renderer needs access to this project's image store.
+    try {
+      artAssets = data.artAssets || {};
+      svg = renderStickerSVG(st,'cover408-',{
+        includeArt:true,includeBackdrop:true,widthAttr:360,heightAttr:360
+      });
+    } finally { artAssets=previous; }
+    const img = new Image();
+    img.alt = st.titleText || st.badgeNum || '';
+    img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    await img.decode();
+    if (!host.isConnected) return;
+    host.querySelector('.project-thumb').replaceChildren(img);
+    host.dataset.index = index;
+    output.textContent = (index+1)+' / '+length+' · '+img.alt;
+    output.title = output.textContent;
+    buttons.forEach(b=>{
+      b.disabled = length<2;
+      b.onclick = () => showProjectCover408(host,Number(b.dataset.step));
+    });
+  } catch {
+    output.textContent = pickEnJa('Preview unavailable','プレビュー不可');
+  }
 }

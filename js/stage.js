@@ -52,6 +52,13 @@ function bindInteractiveStageFeatures(mount) {
       }
       const grad = box.querySelector('linearGradient[id$="holoSheen"]');
       if (!grad) return;
+      const stops = grad.querySelectorAll('stop');
+      if (stops.length >= 4) {
+        stops[1].setAttribute('offset','38%');
+        stops[1].setAttribute('stop-opacity','0.10');
+        stops[2].setAttribute('offset','68%');
+        stops[2].setAttribute('stop-opacity','0.16');
+      }
       grad.setAttribute('x1', '0%');
       grad.setAttribute('y1', '0%');
       grad.setAttribute('x2', '100%');
@@ -418,7 +425,7 @@ function getStagePxPerMm(scale) {
   const stMm = getStickerMm();
   if (ui.mode === 'kit') return (288 * scale) / stMm;
   if (ui.mode === 'sticker') {
-    if (ui.stickerCompare) return (330 * scale) / stMm;
+    if (ui.stickerCompare) return (330 * scale) / (ui.compareFace407 ? 69 : stMm);
     if (ui.stickerGrid) return Math.max(100, (580 * scale - 16) / 2) / stMm;
     return (440 * scale) / stMm;
   }
@@ -537,6 +544,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
 }
 
 function renderStageNow() {
+  window.scheduleFeaturedLooksRefresh?.();
   const mount = document.getElementById('previewMount');
   const info = document.getElementById('stageInfo');
   const sub = document.getElementById('stageSubInfo');
@@ -549,6 +557,20 @@ function renderStageNow() {
     ['Card front', 'カード表', '卡片正面', '卡片正面', '카드 앞면', 'ด้านหน้า'],
     ['Card back', 'カード裏', '卡片背面', '卡片背面', '카드 뒷면', 'ด้านหลัง'],
   ].map((row) => row[locale]);
+  if (ui.stickerCompare && stickers.length < 2) {
+    document.getElementById('btnStickerSingle').click();
+    return;
+  }
+  const face = document.getElementById('compareFace407');
+  face.hidden = !(ui.mode==='sticker' && ui.stickerCompare);
+  if (!face.hidden) {
+    if (face.lang !== studioLang || !face.options.length) {
+      face.replaceChildren(...shortLabel.map((name,i)=>new Option(name,i)));
+      face.lang = studioLang;
+      face.setAttribute('aria-label',pickLocaleLabel(['Compare view','比較表示','比較檢視','比较视图','비교 보기','มุมมองเปรียบเทียบ']));
+    }
+    face.value = String(ui.compareFace407 || 0);
+  }
   const scale = ui.zoom / 100;
   const maxW = scale <= 1 ? 'max-width:calc(100vw - 2.5rem);' : '';
   const px = (base) => `width:${Math.round(base * scale)}px;${maxW}`;
@@ -660,48 +682,54 @@ function renderStageNow() {
 
   if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
-      if (stickers.length < 2) {
-        ui.compareIdx = 0;
-      } else if (ui.compareIdx >= stickers.length || ui.compareIdx === ui.activeIdx) {
+      if (ui.compareIdx >= stickers.length || ui.compareIdx === ui.activeIdx) {
         ui.compareIdx = (ui.activeIdx + 1) % stickers.length;
       }
       const other = stickers[ui.compareIdx] || s;
-      const boxA = buildStickerStageCardHtml(s, 'cmpA-', {
-        sizeStyle: px(330),
-        draggable: true,
-        includeGuides: showMarks && ui.stickerGuides,
-        overlayHtml: emptyArtOverlay,
-        cmykCls,
-      });
-      const boxB = buildStickerStageCardHtml(other, 'cmpB-', {
-        sizeStyle: px(330),
-        draggable: false,
-        includeGuides: showMarks && ui.stickerGuides,
-        cmykCls,
-      });
-      const optsHtml = stickers
-        .map(
-          (it, idx) =>
-            `<option value="${idx}"${idx === ui.compareIdx ? ' selected' : ''}>${escXml(it.badgeNum || idx + 1)} · ${escXml(it.titleText)}</option>`
-        )
-        .join('');
+      function proof(item, prefix, active) {
+        if (!ui.compareFace407) return buildStickerStageCardHtml(item,prefix,{
+          sizeStyle:px(330),draggable:active,includeGuides:showMarks && ui.stickerGuides,
+          overlayHtml:active ? emptyArtOverlay : '',cmykCls,
+        });
+        const previous = card;
+        try {
+          card = item.cardOverride || sharedCard;
+          const draw = ui.compareFace407 === 1 ? renderCardFrontSVG : renderCardBackSVG;
+          const svg = draw(prefix,{
+            plate26:item, includeBleed:true, includeGuides:showMarks && card.showGuides,
+            includeCropMarks:showMarks && ui.cropMarks,showSleeve:card.previewSleeve,deskPreview:true,
+          });
+          return `<div class="cardCompare407" style="${px(330)}">${svg}</div>`;
+        } finally { card = previous; }
+      }
+      const boxA = proof(s,'cmpA-',true);
+      const boxB = proof(other,'cmpB-',false);
+      const optsHtml = stickers.map((it,idx)=>
+        `<option value="${idx}"${idx===ui.compareIdx?' selected':''}${idx===ui.activeIdx?' disabled':''}>${escXml(it.badgeNum || idx+1)} · ${escXml(it.titleText)}</option>`
+      ).join('');
       info.textContent = _ts(
         'compare',
         { a: s.badgeNum, b: other.badgeNum },
         `Compare Mode · ${s.badgeNum} vs ${other.badgeNum}`
       );
       mount.innerHTML = `
-        <div class="flex flex-col items-center gap-1.5 shrink-0">
-          <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-oxblood">${escXml(tUi('Active'))} · ${escXml(s.badgeNum)} ${escXml(s.titleText)}</span>
+        <div class="compareColumn407" style="${px(330)}">
+          <div class="compareHeader407"><span>${escXml(s.badgeNum)} · ${escXml(s.titleText)}</span>
+          <button type="button" id="swap407" aria-label="${pickLocaleLabel(['Swap designs','左右を入れ替え','交換設計','交换设计','디자인 전환','สลับแบบ'])}" ${stickers.length<2?'disabled':''}>⇄</button></div>
           <div class="specimen-mount holo-3d-scene">${boxA}</div>
         </div>
-        <div class="flex flex-col items-center gap-1.5 shrink-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(tUi('Compare:'))}</span>
-            <select id="selComparePlate" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 font-mono text-[10.5px] text-sumi">${optsHtml}</select>
-          </div>
+        <div class="compareColumn407" style="${px(330)}">
+          <div class="compareHeader407"><select id="selComparePlate" aria-label="${escXml(tUi('Compare:'))}">${optsHtml}</select></div>
           <div class="specimen-mount holo-3d-scene">${boxB}</div>
         </div>`;
+      document.getElementById('swap407').onclick = () => {
+        const left = ui.activeIdx;
+        ui.activeIdx = ui.compareIdx;
+        ui.compareIdx = left;
+        syncAllControls();
+        renderStage();
+        loadActiveFonts().then(renderStage);
+      };
       const selCmp = document.getElementById('selComparePlate');
       if (selCmp) {
         selCmp.addEventListener('change', (e) => {
@@ -733,7 +761,7 @@ function renderStageNow() {
           includeGuides: false,
           cmykCls,
         });
-        html += `<button data-gidx="${idx}" class="p-1 bg-washi-sheet rounded-[2px] ${frame} holo-3d-scene transition hover:border-sumi">${tileBox}</button>`;
+        html += `<button aria-label="${escXml(item.badgeNum)} · ${escXml(item.titleText)}" aria-pressed="${idx===ui.activeIdx}" data-gidx="${idx}" class="p-1 bg-washi-sheet rounded-[2px] ${frame} holo-3d-scene transition hover:border-sumi">${tileBox}</button>`;
       });
       html += '</div>';
       mount.innerHTML = html;

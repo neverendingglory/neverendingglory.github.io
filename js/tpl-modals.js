@@ -174,6 +174,15 @@ const TPL_MODALS = `
             </div>
           </div>
         </div>
+        <div id="libraryTools408">
+          <button type="button" id="gallery408">Gallery</button>
+          <button type="button" id="rows408">List</button>
+          <select id="order408" aria-label="Sort projects">
+            <option value="date">Recently edited</option>
+            <option value="name">Name A–Z</option>
+            <option value="count">Most stickers</option>
+          </select>
+        </div>
         <div id="projectsList" class="flex-1 overflow-y-auto p-3 text-xs"></div>
       </div>
       <div id="projectPaneBrands" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>

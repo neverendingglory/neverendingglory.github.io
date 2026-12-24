@@ -566,27 +566,16 @@ async function listSavedProjects() {
   }
 }
 
-function buildProjectThumbSvg() {
-  try {
-    const first = stickers[0];
-    if (!first || typeof renderStickerSVG !== 'function') return '';
-    return renderStickerSVG(first, 'projthumb-', { includeBackdrop: true, includeArt: false });
-  } catch (e) {
-    return '';
-  }
-}
-
 async function updateProjectIndexEntry(id, nameOverride) {
   const list = await listSavedProjects();
   const now = Date.now();
   const existing = list.find((p) => p.id === id);
-  const thumbSvg = buildProjectThumbSvg() || (existing && existing.thumbSvg) || '';
   const meta = {
     id,
     name: (nameOverride || (existing && existing.name) || card.brandLeft || 'Untitled Project').trim(),
     studioName: (card.brandLeft || 'Studio').trim(),
     plateCount: stickers.length,
-    thumbSvg,
+    stickerNames: stickers.map(st => String(st.titleText || "")),
     updatedAt: now,
     openedAt: now,
   };

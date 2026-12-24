@@ -162,6 +162,13 @@ function buildRarityStyle(rank, f, opts) {
         titleFill: 'gradient',
       });
   }
+  if (opts.tierInk) {
+    const [titleFill,titleHalftone,roughBorder] = [
+      ['solid',false,false],['gradient',false,false],['gold',false,false],
+      ['sunset',true,true],['chrome',false,false],['chrome',true,true],['gold',true,true]
+    ][RARITY_TIERS.findIndex(r=>r[0]===badgePrefix)];
+    Object.assign(style,{titleFill,titleHalftone,roughBorder});
+  }
   return style;
 }
 function buildWaveSet(opts, base) {
@@ -215,6 +222,7 @@ function renderRarityPanel(area, s) {
         'เพิ่มสีขาวบางบนฟอยล์เข้ม'
       ),
     ],
+    ['tierInk', t('Tier lettering & border texture','レア度別の文字と枠の質感','稀有度字樣與框紋','稀有度文字与边框纹理','등급별 글자와 테두리','รูปแบบตัวอักษรและกรอบตามระดับ')],
     ['badge', t('Rarity prefix', 'レア度記号', '稀有度代號', '稀有度代号', '등급 기호', 'รหัสระดับ')],
     [
       'stock',
@@ -248,6 +256,7 @@ function renderRarityPanel(area, s) {
  <div class="labTools" style="margin:12px 0">${fields.map(([key, label]) => `<label><input type="checkbox" id="${key}37" checked> ${label}</label>`).join('')}</div>
  <p id="note37"></p>
  <div class="labActions"><span id="labChoice" aria-live="polite"></span><button id="exportContactSheet">${pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'))}</button><button id="labAll">${pickLocaleLabel(LAB_I18N_WORDS.get('Apply to series'))}</button><button id="labApply" class="primary"></button></div><div class="labGrid"></div>`;
+  labEl('tierInk37').checked=false;
   const batch = labEl('batch37'),
     team = labEl('team37'),
     grid = area.querySelector('.labGrid'),
