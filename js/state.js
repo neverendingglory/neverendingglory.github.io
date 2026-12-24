@@ -388,10 +388,12 @@ function applyLoadedStudioState(saved, opts) {
 
 function seedDefaultSampleAssets() {
   const samples = typeof DEFAULT_SAMPLE_HEADS !== 'undefined' ? DEFAULT_SAMPLE_HEADS : {};
+  const shared = samples.defaultHead || samples.wanyudo || null;
+  const sharedId = shared ? registerArtAsset(shared) : null;
   return {
-    wanyudoId: samples.wanyudo ? registerArtAsset(samples.wanyudo) : null,
-    ouniId: samples.ouni ? registerArtAsset(samples.ouni) : null,
-    tenguId: samples.tengu ? registerArtAsset(samples.tengu) : null,
+    wanyudoId: sharedId,
+    ouniId: sharedId,
+    tenguId: sharedId,
   };
 }
 
@@ -540,16 +542,29 @@ async function listSavedProjects() {
   }
 }
 
+function buildProjectThumbSvg399() {
+  try {
+    const first = stickers[0];
+    if (!first || typeof renderStickerSVG !== 'function') return '';
+    return renderStickerSVG(first, 'pthumb399-', { includeBackdrop: true, includeArt: false });
+  } catch (e) {
+    return '';
+  }
+}
+
 async function updateProjectIndexEntry(id, nameOverride) {
   const list = await listSavedProjects();
   const now = Date.now();
   const existing = list.find((p) => p.id === id);
+  const thumbSvg = buildProjectThumbSvg399() || (existing && existing.thumbSvg) || '';
   const meta = {
     id,
     name: (nameOverride || (existing && existing.name) || card.brandLeft || 'Untitled Project').trim(),
     studioName: (card.brandLeft || 'Studio').trim(),
     plateCount: stickers.length,
+    thumbSvg,
     updatedAt: now,
+    openedAt: now,
   };
   const next = [meta, ...list.filter((p) => p.id !== id)];
   await idbPutKey('projects_index', next);
@@ -557,6 +572,7 @@ async function updateProjectIndexEntry(id, nameOverride) {
 }
 
 async function persistStudioState() {
+  if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('saving');
   try {
     const payload = buildSerializedStudioPayload();
     const slot = activeProjectId;
@@ -576,8 +592,10 @@ async function persistStudioState() {
     if (activeProjectId === slot && slot) {
       await updateProjectIndexEntry(activeProjectId, null);
     }
+    if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('saved');
   } catch (err) {
     console.warn('[js/state.js]', err);
+    if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('error');
   }
 }
 
@@ -699,56 +717,12 @@ function createDefaultHeadLibrary() {
   const ids = seedDefaultSampleAssets();
   return [
     {
-      id: 'pink',
-      label: '01 Wanyudo',
+      id: 'sample',
+      label: '01 Sample Head',
       swatch: '#E01B24',
       rawAssetId: ids.wanyudoId,
       editedAssetId: null,
       cleanAssetId: ids.wanyudoId,
-      bgMode: 'none',
-      bgColor: '#ffffff',
-      bgTol: 42,
-    },
-    {
-      id: 'green',
-      label: '02 Ouni',
-      swatch: '#15A34A',
-      rawAssetId: ids.ouniId,
-      editedAssetId: null,
-      cleanAssetId: ids.ouniId,
-      bgMode: 'none',
-      bgColor: '#ffffff',
-      bgTol: 42,
-    },
-    {
-      id: 'blue',
-      label: '03 Tengu',
-      swatch: '#0099CC',
-      rawAssetId: ids.tenguId,
-      editedAssetId: null,
-      cleanAssetId: ids.tenguId,
-      bgMode: 'none',
-      bgColor: '#ffffff',
-      bgTol: 42,
-    },
-    {
-      id: 'purple',
-      label: '04 Ouni • Plum',
-      swatch: '#E31888',
-      rawAssetId: ids.ouniId,
-      editedAssetId: null,
-      cleanAssetId: ids.ouniId,
-      bgMode: 'none',
-      bgColor: '#ffffff',
-      bgTol: 42,
-    },
-    {
-      id: 'red',
-      label: '05 Tengu • Red',
-      swatch: '#FF2A55',
-      rawAssetId: ids.tenguId,
-      editedAssetId: null,
-      cleanAssetId: ids.tenguId,
       bgMode: 'none',
       bgColor: '#ffffff',
       bgTol: 42,
@@ -770,7 +744,7 @@ function createDefaultStickers(idObj) {
       col2: '#990C15',
       gold: '#DDB241',
       accent: '#8E1616',
-      artLibraryId: ids.wanyudoId ? 'pink' : null,
+      artLibraryId: ids.wanyudoId ? 'sample' : null,
       artRawAssetId: ids.wanyudoId,
       artCleanAssetId: ids.wanyudoId,
       artScale: 100,
@@ -786,7 +760,7 @@ function createDefaultStickers(idObj) {
       col2: '#09632B',
       gold: '#DDB241',
       accent: '#0A6B30',
-      artLibraryId: ids.ouniId ? 'green' : null,
+      artLibraryId: ids.ouniId ? 'sample' : null,
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
       artScale: 95,
@@ -803,7 +777,7 @@ function createDefaultStickers(idObj) {
       col2: '#15B3B8',
       gold: '#C99824',
       accent: '#0B3B5E',
-      artLibraryId: ids.tenguId ? 'blue' : null,
+      artLibraryId: ids.tenguId ? 'sample' : null,
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
       artScale: 95,
@@ -811,7 +785,7 @@ function createDefaultStickers(idObj) {
     }),
     makeSticker({
       name: 'No. 04 Ouni • Plum',
-      artLibraryId: 'purple',
+      artLibraryId: ids.ouniId ? 'sample' : null,
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
       artFlipX: true,
@@ -829,7 +803,7 @@ function createDefaultStickers(idObj) {
     }),
     makeSticker({
       name: 'No. 05 Tengu • Red',
-      artLibraryId: 'red',
+      artLibraryId: ids.tenguId ? 'sample' : null,
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
       artFlipX: true,
@@ -1131,6 +1105,7 @@ function makeSticker(o) {
     artX: 0,
     artY: 95,
     artRot: 0,
+    artLocked: false,
     artFlipX: false,
     ...src,
   };
@@ -1319,6 +1294,7 @@ const ui = {
   headerFlipped3d: false,
   sidebarCollapsed: false,
   darkMode: false,
+  theme: 'washi',
 };
 
 // 4a. main studio 30-step undo / redo history stack (lightweight id snapshots)
@@ -1461,7 +1437,9 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
 }
 
 try {
-  ui.darkMode = localStorage.getItem('haku_press_theme_v1') === 'night';
+  const _savedTheme = localStorage.getItem('haku_press_theme_v1') || 'washi';
+  ui.theme = _savedTheme === 'night' ? 'sumi' : ['washi', 'sumi', 'shiro', 'aizome'].includes(_savedTheme) ? _savedTheme : 'washi';
+  ui.darkMode = ui.theme === 'sumi' || ui.theme === 'aizome';
 } catch (e) {
   console.warn('[js/state.js]', e);
 }

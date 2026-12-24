@@ -324,6 +324,7 @@ function syncAllControls() {
   document.getElementById('boxCCollab').classList.toggle('hidden', card.headerMode !== 'collab');
   document.getElementById('boxCHeadEmblem').classList.toggle('hidden', card.headerMode !== 'brand');
   if (labEl('business39')) labEl('business39').value = card.brandLeft;
+  if (typeof window.syncCreatePane397 === 'function') window.syncCreatePane397();
   document.getElementById('cBrandLeft').value = card.brandLeft;
   document.getElementById('linkWrap30').hidden = card.headerMode !== 'collab';
   document.getElementById('linkLabel30').textContent =

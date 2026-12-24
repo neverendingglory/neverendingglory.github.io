@@ -449,6 +449,7 @@ function installWorkshop() {
     'Card fit',
     'Borders',
     'Crests',
+    'Hanko',
     'Kit themes',
     'Colourways',
     'Foil',
@@ -551,6 +552,7 @@ function installWorkshop() {
           if (menu.value === tab && dlg.open) renderLayersPanel(area, s);
         })
         .catch(showLabError);
+    if (tab === 'Hanko') return renderHankoGenerator399(area);
     if (tab === 'History') return renderHistoryPanel(area).catch(showLabError);
     if (tab === 'Builder') return builder20(area, s);
     if (tab === 'Vectors') return renderVectorPanel(area, s);

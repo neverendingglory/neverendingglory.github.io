@@ -10,11 +10,27 @@ function syncFitButtonUI() {
     : 'ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase';
 }
 
-function updateZoom(val, keepAutoFit) {
+function updateZoom(val, keepAutoFit, anchorPt) {
+  const prevZoom = ui.zoom || 100;
   if (!keepAutoFit) ui.autoFit = false;
   ui.zoom = Math.max(20, Math.min(180, val));
   document.getElementById('zoomLabel').textContent = ui.zoom + '%';
   syncFitButtonUI();
+  const sc = document.getElementById('stageScroll');
+  if (anchorPt && sc && prevZoom > 0 && ui.zoom !== prevZoom) {
+    const ratio = ui.zoom / prevZoom;
+    const rect = sc.getBoundingClientRect();
+    const ox = anchorPt.x - rect.left;
+    const oy = anchorPt.y - rect.top;
+    const targetLeft = (sc.scrollLeft + ox) * ratio - ox;
+    const targetTop = (sc.scrollTop + oy) * ratio - oy;
+    renderStage();
+    requestAnimationFrame(() => {
+      sc.scrollLeft = Math.max(0, targetLeft);
+      sc.scrollTop = Math.max(0, targetTop);
+    });
+    return;
+  }
   renderStage();
   requestAnimationFrame(centerDesk);
 }
@@ -61,15 +77,48 @@ function applyFitZoom() {
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
 
+const STUDIO_THEMES = [
+  { id: 'washi', label: 'Washi 和紙', meta: '#F5EFE3', dark: false },
+  { id: 'sumi', label: 'Sumi 墨', meta: '#1B1A18', dark: true },
+  { id: 'shiro', label: 'Shiro 白', meta: '#FFFFFF', dark: false },
+  { id: 'aizome', label: 'Aizome 藍染', meta: '#132238', dark: true },
+];
+
+function setStudioTheme(themeId) {
+  const clean = STUDIO_THEMES.some((t) => t.id === themeId) ? themeId : 'washi';
+  ui.theme = clean;
+  ui.darkMode = clean === 'sumi' || clean === 'aizome';
+  try {
+    localStorage.setItem('haku_press_theme_v1', clean);
+  } catch (e) {
+    console.warn('[js/app.js]', e);
+  }
+  applyStudioTheme();
+}
+
 function applyStudioTheme() {
-  const night = !!ui.darkMode;
-  document.documentElement.classList.toggle('theme-sumi-night', night);
-  document.body.classList.toggle('theme-sumi-night', night);
+  const themeId = STUDIO_THEMES.some((t) => t.id === ui.theme) ? ui.theme : ui.darkMode ? 'sumi' : 'washi';
+  ui.theme = themeId;
+  const info = STUDIO_THEMES.find((t) => t.id === themeId) || STUDIO_THEMES[0];
+  const isDark = info.dark;
+  ui.darkMode = isDark;
+
+  document.documentElement.dataset.theme = themeId;
+  document.body.dataset.theme = themeId;
+  document.documentElement.classList.toggle('theme-sumi-night', isDark);
+  document.body.classList.toggle('theme-sumi-night', isDark);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', info.meta);
+
   const btn = document.getElementById('btnToggleTheme');
   if (btn) {
-    btn.textContent = tUi(night ? 'Washi' : 'Night');
-    btn.title = night ? 'Switch to light Washi paper mode' : 'Switch to Sumi Night dark mode';
+    btn.textContent = info.label;
+    btn.title = 'Cycle interface theme (Washi · Sumi · Shiro · Aizome)';
   }
+  document.querySelectorAll('.theme-chip396').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.themePick === themeId));
+  });
 }
 
 function applySidebarCollapsedUI() {
@@ -110,26 +159,43 @@ async function renderProjectsModalList() {
       return '';
     }
   };
-  listEl.innerHTML = projects
-    .map((p) => {
-      const isAct = p.id === activeProjectId;
-      return `<div class="p-2.5 rounded-[2px] border ${isAct ? 'border-oxblood bg-oxblood-wash/40' : 'border-brass-rule bg-washi-sheet'} flex items-center justify-between gap-2">
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-1.5">
-          <span class="font-semibold text-sumi truncate">${escXml(p.name)}</span>
-          ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
+  const q = (document.getElementById('inpFilterProjects399')?.value || '').trim().toLowerCase();
+  const filtered = q
+    ? projects.filter((p) => (p.name + ' ' + (p.studioName || '')).toLowerCase().includes(q))
+    : projects;
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No projects match "${escXml(q)}".</div>`;
+    return;
+  }
+  listEl.innerHTML =
+    '<div class="proj-grid399">' +
+    filtered
+      .map((p) => {
+        const isAct = p.id === activeProjectId;
+        const thumb = p.thumbSvg
+          ? `<div class="proj-thumb399">${p.thumbSvg}</div>`
+          : `<div class="proj-thumb399 proj-thumb-empty399">箔</div>`;
+        return `<div class="proj-card399 ${isAct ? 'is-active399' : ''}">
+        ${thumb}
+        <div class="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-sumi truncate">${escXml(p.name)}</span>
+              ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
+            </div>
+            <div class="font-mono text-[9.5px] text-sumi-muted mt-0.5 truncate">${escXml(p.studioName || '')} · ${p.plateCount || 0} plates · ${escXml(fmtDate(p.updatedAt))}</div>
+          </div>
+          <div class="flex items-center flex-wrap gap-1">
+            ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
+            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(tUi('Ren'))}</button>
+            <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Duplicate entire collection">${escXml(tUi('Dup'))}</button>
+            <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger px-1.5 py-0.5 text-[10px]" title="Delete">${escXml(tUi('Del'))}</button>
+          </div>
         </div>
-        <div class="font-mono text-[9.5px] text-sumi-muted truncate">${escXml(p.studioName || '')} · ${p.plateCount || 0} plates · ${escXml(fmtDate(p.updatedAt))}</div>
-      </div>
-      <div class="flex items-center gap-1 shrink-0">
-        ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-1 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
-        <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Rename">${escXml(tUi('Ren'))}</button>
-        <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px]" title="Duplicate">${escXml(tUi('Dup'))}</button>
-        <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px] text-oxblood" title="Delete">${escXml(tUi('Del'))}</button>
-      </div>
-    </div>`;
-    })
-    .join('');
+      </div>`;
+      })
+      .join('') +
+    '</div>';
 }
 
 function syncModeUI() {
@@ -278,13 +344,10 @@ function init() {
   const themeBtn = document.getElementById('btnToggleTheme');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
-      ui.darkMode = !ui.darkMode;
-      try {
-        localStorage.setItem('haku_press_theme_v1', ui.darkMode ? 'night' : 'washi');
-      } catch (e) {
-        console.warn('[js/app.js]', e);
-      }
-      applyStudioTheme();
+      const idx = STUDIO_THEMES.findIndex((t) => t.id === (ui.theme || 'washi'));
+      const next = STUDIO_THEMES[(idx + 1) % STUDIO_THEMES.length];
+      setStudioTheme(next.id);
+      toast('Theme: ' + next.label);
     });
   }
   const sideToggleBtn = document.getElementById('btnToggleSidebar');
@@ -454,6 +517,10 @@ function init() {
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
       const s = stickers[ui.activeIdx];
       if (!hasStickerArt(s)) return;
+      if (s.artLocked) {
+        toast('Artwork is locked');
+        return;
+      }
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
       if (e.key === 'ArrowLeft') s.artX = Math.max(-300, (s.artX || 0) - step);
@@ -602,7 +669,7 @@ function init() {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         const step = e.deltaY < 0 ? 10 : -10;
-        updateZoom(ui.zoom + step, false);
+        updateZoom(ui.zoom + step, false, { x: e.clientX, y: e.clientY });
       },
       { passive: false }
     );
@@ -640,7 +707,7 @@ function init() {
 
     let pinchState = null;
     let pinchRaf = null;
-    let pendingPinchZoom = null;
+    let pendingPinch = null;
 
     stageScrollEl.addEventListener(
       'touchstart',
@@ -649,7 +716,7 @@ function init() {
         const t0 = e.touches[0],
           t1 = e.touches[1];
         pinchState = {
-          dist: Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+          dist: Math.max(14, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
           zoom: ui.zoom,
           midX: (t0.clientX + t1.clientX) / 2,
           midY: (t0.clientY + t1.clientY) / 2,
@@ -666,20 +733,21 @@ function init() {
         e.preventDefault();
         const t0 = e.touches[0],
           t1 = e.touches[1];
-        const dist = Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        const dist = Math.max(14, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
+        const nextZoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * (dist / pinchState.dist))));
+        // Two-finger pan immediately
         stageScrollEl.scrollLeft = pinchState.sl - (midX - pinchState.midX);
         stageScrollEl.scrollTop = pinchState.st - (midY - pinchState.midY);
-        const nextZoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * (dist / pinchState.dist))));
         if (Math.abs(nextZoom - ui.zoom) >= 2) {
-          pendingPinchZoom = nextZoom;
+          pendingPinch = { zoom: nextZoom, x: midX, y: midY };
           if (!pinchRaf) {
             pinchRaf = requestAnimationFrame(() => {
               pinchRaf = null;
-              if (pendingPinchZoom !== null) {
-                updateZoom(pendingPinchZoom, false);
-                pendingPinchZoom = null;
+              if (pendingPinch) {
+                updateZoom(pendingPinch.zoom, false, { x: pendingPinch.x, y: pendingPinch.y });
+                pendingPinch = null;
               }
             });
           }

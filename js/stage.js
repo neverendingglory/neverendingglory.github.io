@@ -112,6 +112,7 @@ function bindInteractiveStageFeatures(mount) {
     line.addEventListener('pointercancel', endSplit);
   });
 
+  if (typeof enhanceStageDirectEdit395 === 'function') enhanceStageDirectEdit395(mount);
   // 2. Direct Drag to Position & Shift+Wheel to Scale Monster Head
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
     bindStageLayerDrag(box, s, () => {
@@ -131,7 +132,11 @@ function bindInteractiveStageFeatures(mount) {
       origY = 0;
 
     box.addEventListener('pointerdown', (e) => {
-      if (ui.stageSpaceDown || e.button === 1 || e.target.closest('button')) return;
+      if (ui.stageSpaceDown || e.button === 1 || e.target.closest('button, .art-handle395')) return;
+      if (s.artLocked) {
+        toast('Artwork is locked — unlock to move');
+        return;
+      }
       e.preventDefault();
       box.setPointerCapture(e.pointerId);
       dragging = true;
@@ -635,15 +640,15 @@ function renderStageNow() {
     mount.innerHTML = `
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[0] : _ts('plate1', { mm: stMm }, `Plate I · ${stMm}×${stMm}mm Sticker`))} <span class="font-mono text-oxblood">(${escXml(s.badgeNum)})</span></span>
-        <div class="specimen-mount holo-3d-scene">${stickerBox}</div>
+        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="sticker" title="Double-click to enlarge sticker">${stickerBox}</div>
       </div>
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[1] : _ts('plate2', {}, 'Plate II · 63×88mm Card Front'))}</span>
-        <div class="specimen-mount holo-3d-scene"><div ${sleeveHoloAttr} style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
+        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="card-front" title="Double-click to enlarge card front"><div ${sleeveHoloAttr} style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
       </div>
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[2] : _ts('plate3', {}, 'Plate III · 63×88mm Card Back'))}</span>
-        <div class="specimen-mount"><div style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
+        <div class="specimen-mount" data-enlarge-mode="card-back" title="Double-click to enlarge card back"><div style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
       </div>`;
     mount.querySelectorAll('.btn-drop-head-prompt').forEach((btn) => {
       btn.addEventListener('click', () => document.getElementById('inpArtFile').click());

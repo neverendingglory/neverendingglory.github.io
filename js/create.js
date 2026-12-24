@@ -458,13 +458,27 @@ function designsPanel39(area, s, source) {
       b.setAttribute('aria-pressed', String(current === i));
   }
   items.forEach((choice, i) => {
-    const button = makeLabButton(String(i + 1).padStart(2, '0') + '   ' + choice.name, () => {
+    const button = makeLabButton('', () => {
       current = i;
       paint(false);
     });
-    const chip = document.createElement('i');
-    chip.style.background = colourSafe39(choice.style.col1);
-    button.prepend(chip);
+    button.className = 'choice-thumb394';
+    const thumbModel = { ...s, ...copy39(choice.style, choice.card).style };
+    if (choice.theme && /[ぁ-ヿ一-龯]/.test(thumbModel.titleText) && ['Anton', 'Alfa Slab One', 'Montserrat'].includes(thumbModel.titleFont)) {
+      thumbModel.titleFont = 'Dela Gothic One';
+    }
+    const thumbSvg = renderStickerSVG(thumbModel, 'cthumb' + (++pressSequence) + '-', {
+      includeBackdrop: true,
+      includeArt: true,
+    });
+    button.innerHTML =
+      '<span class="choice-mini394" aria-hidden="true">' +
+      thumbSvg +
+      '</span><span class="choice-meta394"><b>' +
+      String(i + 1).padStart(2, '0') +
+      '</b> ' +
+      escXml(choice.name) +
+      '</span>';
     choices.append(button);
   });
   labEl('before39').onclick = () => paint(true);
@@ -490,33 +504,110 @@ function colourSafe39(c) {
 }
 function createPane39(box, open) {
   box.innerHTML = `<div class="intro39"><small>HAKU PRESS　/　シール工房</small><h3>Make a sticker</h3>
- <details id="tour39"><summary>Quick guide</summary><p>Try a sample above or upload your artwork. Name the character, pick a collection and save your sticker. Switch to Studio for detailed editing or Production for printing.</p></details></div>
- <label for="simpleTitle20">01　Artwork & name</label>
- <button id="upload39">Upload artwork</button>
- <label class="field39" for="simpleTitle20">Character name</label>
- <input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off">
- <label class="field39" for="business39">Store / business name</label>
- <input id="business39" autocomplete="organization">
+ <details id="tour39"><summary>Quick guide</summary><p>Upload your monster artwork, set the character &amp; series details, pick a collection or foil, and download your sticker or full release kit. Badges show whether a setting affects <b>This plate</b> or the <b>Entire series</b>.</p></details></div>
+ <label for="simpleTitle20">01　Artwork &amp; identity</label>
+ <div class="row39"><button id="upload39">Upload artwork</button><button id="uploadLogo397" title="Upload your studio logo for the backing card header">Upload logo <em class="scope-badge397 scope-series397">Series</em></button></div>
+ <div class="row39"><button id="autoFitArt397" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="autoMatchCol397" title="Sample dominant colours from your artwork and apply to the seal">Auto-match colours</button></div>
+ <div class="grid2-397">
+  <div><label class="field39" for="simpleTitle20">Character name <em class="scope-badge397">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
+  <div><label class="field39" for="badgeNum397">Sticker No. <em class="scope-badge397">Plate</em></label><input aria-label="Sticker number" id="badgeNum397" maxlength="6" autocomplete="off"></div>
+ </div>
+ <label class="field39" for="jpName397">Japanese name / Kanji (optional) <em class="scope-badge397">Plate</em></label>
+ <input aria-label="Japanese character name" id="jpName397" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ <div class="grid2-397">
+  <div><label class="field39" for="business39">Store / brand <em class="scope-badge397 scope-series397">Series</em></label><input id="business39" autocomplete="organization"></div>
+  <div><label class="field39" for="seriesName397">Series name <em class="scope-badge397 scope-series397">Series</em></label><input id="seriesName397" maxlength="28" autocomplete="off"></div>
+ </div>
  <label>02　Choose a look</label>
  <div id="looks392"></div>
+ <div class="quick-look397">
+  <div class="ql-row397"><span>Background</span><div id="bgQuick397" class="ql-pills397"></div></div>
+  <div class="ql-row397"><span>Foil stock</span><select id="foilQuick397" aria-label="Quick foil stock"></select></div>
+  <div class="ql-row397"><span>Palette</span><div id="palQuick397" class="ql-swatches397"></div></div>
+ </div>
  <button id="themes39">Browse all 15 collections</button><div class="row39"><button id="surprise39">Surprise me</button><button id="save39">★ Save style</button></div>
  <div class="row39"><button id="shelf39">Favourites</button><button id="recent39">Recent</button></div>
  <div class="row39"><button id="borders39">Borders</button><button id="foil39">Foil</button></div>
- <label>03　Save your sticker</label>
- <button id="png39">Download sticker PNG</button><div class="row39"><button id="checkLook39">Layout check</button><button id="restore39">History</button></div>`;
-  for (const i of [11, 0, 5]) {
-    const [ja, en, motif, , , , , ink, paper] = designs39[i];
-    const button = makeLabButton('', () => {
-      // Preserve any typing still waiting for its own undo entry.
-      if (historyDebounceTimer !== null) commitHistoryNow();
-      write39('lastTheme', i);
-      commitLook39(theme39(i, stickers[ui.activeIdx]));
-    });
-    button.dataset.look = i;
-    const id = 'look392-' + i;
-    button.innerHTML = `<svg viewBox="0 0 104 54" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${buildCutlerPatternDef(id, motif, '#' + ink, '#' + ink, 31, 1.4)}</defs><rect width="104" height="54" fill="#${paper}"/><rect width="104" height="54" fill="url(#${id})" opacity=".85"/></svg><span>${tr39(en, ja)}</span>`;
-    labEl('looks392').append(button);
+ <label for="qrUrl397">03　Links &amp; QR <em class="scope-badge397 scope-series397">Series</em></label>
+ <input id="qrUrl397" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
+ <div class="qr-row397">
+  <label class="qr-chk397"><input type="checkbox" id="qrToggle397"> Show QR on card back</label>
+  <select id="qrStyle397" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
+ </div>
+ <label>04　Save &amp; export</label>
+ <button id="png39">Download sticker PNG</button>
+ <button id="kitZip397" class="kit-btn397" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
+ <div class="row39"><button id="checkLook39">Layout check</button><button id="restore39">History</button></div>`;
+  function getFeaturedLooks394() {
+    const saved = read39('featuredLooks', [11, 0, 5]);
+    const clean = Array.isArray(saved)
+      ? saved.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < designs39.length)
+      : [];
+    return clean.length === 3 ? clean : [11, 0, 5];
   }
+  function renderFeaturedLooks394() {
+    const host = labEl('looks392');
+    if (!host) return;
+    host.replaceChildren();
+    const active = stickers[ui.activeIdx];
+    for (const i of getFeaturedLooks394()) {
+      const [ja, en] = designs39[i];
+      const patch = theme39(i, active);
+      const previewModel = { ...active, ...patch.style };
+      const button = makeLabButton('', () => {
+        // Preserve any typing still waiting for its own undo entry.
+        if (historyDebounceTimer !== null) commitHistoryNow();
+        write39('lastTheme', i);
+        commitLook39(theme39(i, stickers[ui.activeIdx]));
+      });
+      button.dataset.look = i;
+      button.title = 'Apply ' + en + ' (' + ja + ')';
+      const miniSvg = renderStickerSVG(previewModel, 'feat394-' + i + '-' + (++pressSequence) + '-', {
+        includeBackdrop: true,
+        includeArt: true,
+      });
+      button.innerHTML = '<div class="feat-mini394" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(tr39(en, ja)) + '</span>';
+      host.append(button);
+    }
+  }
+  const lookLabel = labEl('looks392')?.previousElementSibling;
+  if (lookLabel && !labEl('btnEditFeatured394')) {
+    lookLabel.classList.add('look-head394');
+    const editFeat = document.createElement('button');
+    editFeat.type = 'button';
+    editFeat.id = 'btnEditFeatured394';
+    editFeat.className = 'feat-edit-btn394';
+    editFeat.textContent = tr39('Customise', '変更');
+    editFeat.title = 'Choose which 3 collections appear here';
+    lookLabel.append(editFeat);
+    const picker = document.createElement('div');
+    picker.id = 'featuredPicker394';
+    picker.className = 'feat-picker394 hidden';
+    labEl('looks392').after(picker);
+    editFeat.onclick = () => {
+      const nowHidden = picker.classList.toggle('hidden');
+      if (nowHidden) return;
+      const chosen = getFeaturedLooks394();
+      picker.replaceChildren();
+      [0, 1, 2].forEach((slot) => {
+        const sel = document.createElement('select');
+        sel.setAttribute('aria-label', 'Featured collection ' + (slot + 1));
+        designs39.forEach(([ja, en], idx) => {
+          const opt = new Option(String(idx + 1).padStart(2, '0') + ' · ' + tr39(en, ja), String(idx));
+          if (idx === chosen[slot]) opt.selected = true;
+          sel.add(opt);
+        });
+        sel.onchange = () => {
+          const next = getFeaturedLooks394();
+          next[slot] = Number(sel.value);
+          write39('featuredLooks', next);
+          renderFeaturedLooks394();
+        };
+        picker.append(sel);
+      });
+    };
+  }
+  renderFeaturedLooks394();
   const business = labEl('business39');
   business.value = card.brandLeft;
   business.oninput = () => {
@@ -544,6 +635,210 @@ function createPane39(box, open) {
     labEl('sTitleText').dispatchEvent(new Event('input', { bubbles: true }));
   };
   labEl('upload39').onclick = () => labEl('inpArtFile').click();
+  labEl('uploadLogo397').onclick = () => {
+    card.headerMode = 'logos';
+    const hm = labEl('cHeaderMode');
+    if (hm) hm.value = 'logos';
+    labEl('inpLogoLeft')?.click();
+  };
+
+  // Automatic artwork fitting
+  labEl('autoFitArt397').onclick = () => {
+    const s = stickers[ui.activeIdx];
+    if (!hasStickerArt(s)) return toast('Upload or pick a monster head first');
+    s.artX = 0;
+    s.artY = 60;
+    s.artScale = 96;
+    s.artRot = 0;
+    s.artAutoTrim = true;
+    const trimEl = labEl('sArtAutoTrim');
+    if (trimEl) trimEl.checked = true;
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+    toast('Fitted artwork to seal');
+  };
+
+  // Automatic colour matching from active head artwork
+  labEl('autoMatchCol397').onclick = async (e) => {
+    const s = stickers[ui.activeIdx];
+    const artUrl = getStickerArtUrl(s);
+    if (!artUrl) return toast('Upload or pick a monster head first');
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const pal = await samplePaletteFromHead(artUrl);
+      if (!pal) return toast('Could not sample colours from this image');
+      Object.assign(s, { col1: pal.col1, col2: pal.col2, accent: pal.accent, gold: pal.gold });
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+      toast('Matched seal colours to artwork');
+    } catch (err) {
+      showLabError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Editable sticker number, optional Japanese name, and series name
+  const badgeInp = labEl('badgeNum397');
+  badgeInp.oninput = () => {
+    stickers[ui.activeIdx].badgeNum = badgeInp.value;
+    const sb = labEl('sBadgeNum');
+    if (sb) sb.value = badgeInp.value;
+    renderSeriesStrip();
+    renderStage();
+    scheduleHistoryCommit();
+  };
+
+  const jpInp = labEl('jpName397');
+  jpInp.oninput = () => {
+    const s = stickers[ui.activeIdx];
+    s.kanjiText = jpInp.value;
+    s.jpName29 = jpInp.value;
+    const sk = labEl('sKanjiText');
+    if (sk) sk.value = jpInp.value;
+    loadActiveFonts().then(renderStage);
+    scheduleHistoryCommit();
+  };
+
+  const seriesInp = labEl('seriesName397');
+  seriesInp.oninput = () => {
+    if (!Array.isArray(card.credits)) card.credits = [];
+    let row = card.credits.find((r) => /series/i.test(r.label || ''));
+    if (!row) {
+      row = { label: 'SERIES:', value: '' };
+      card.credits.push(row);
+    }
+    row.value = seriesInp.value;
+    renderCreditsEditor();
+    renderStage();
+    scheduleHistoryCommit();
+  };
+
+  // Simple background pills
+  const bgBox = labEl('bgQuick397');
+  for (const [val, lbl] of [
+    ['holo', 'Foil'],
+    ['transparent', 'Clear'],
+    ['white', 'White'],
+    ['black', 'Black'],
+  ]) {
+    const b = makeLabButton(lbl, () => {
+      stickers[ui.activeIdx].backdrop = val;
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    });
+    b.type = 'button';
+    b.dataset.bg = val;
+    bgBox.append(b);
+  }
+
+  // Simple foil dropdown synced with #sHoloStyle
+  const foilQuick = labEl('foilQuick397');
+  function populateQuickFoils397() {
+    const src = labEl('sHoloStyle');
+    if (!src || !foilQuick) return;
+    foilQuick.replaceChildren();
+    for (const opt of src.options) {
+      if (!opt.value || opt.value === 'custom21') continue;
+      foilQuick.add(new Option(opt.textContent, opt.value));
+    }
+    foilQuick.value = stickers[ui.activeIdx]?.holoStyle || 'prism';
+  }
+  populateQuickFoils397();
+  foilQuick.onchange = () => {
+    const s = stickers[ui.activeIdx];
+    s.backdrop = 'holo';
+    s.holoStyle = foilQuick.value;
+    const src = labEl('sHoloStyle');
+    if (src) src.value = foilQuick.value;
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+
+  // Quick Dentōshoku colour palette swatches
+  const palBox = labEl('palQuick397');
+  for (const sw of DENTOSHOKU_SWATCHES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ql-sw397';
+    b.title = sw.name + ' (' + sw.jp + ')';
+    b.style.background = `linear-gradient(135deg, ${sw.col1} 55%, ${sw.gold} 55%)`;
+    b.onclick = () => {
+      Object.assign(stickers[ui.activeIdx], {
+        col1: sw.col1,
+        col2: sw.col2,
+        accent: sw.accent,
+        gold: sw.gold,
+        colourway: sw.name,
+      });
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+      toast('Palette: ' + sw.name);
+    };
+    palBox.append(b);
+  }
+
+  // Instagram / website URL & QR configuration
+  const qrUrlInp = labEl('qrUrl397');
+  const qrTog = labEl('qrToggle397');
+  const qrStyle = labEl('qrStyle397');
+  qrUrlInp.oninput = () => {
+    const val = qrUrlInp.value.trim();
+    card.qrUrl = val;
+    if (val && !card.showQr) {
+      card.showQr = true;
+      qrTog.checked = true;
+      const cShow = labEl('cShowQr');
+      if (cShow) cShow.checked = true;
+    }
+    const cUrl = labEl('cQrUrl');
+    if (cUrl) cUrl.value = val;
+    renderStage();
+    scheduleHistoryCommit();
+  };
+  qrTog.onchange = () => {
+    card.showQr = qrTog.checked;
+    const cShow = labEl('cShowQr');
+    if (cShow) cShow.checked = qrTog.checked;
+    renderStage();
+    commitHistoryNow();
+  };
+  qrStyle.onchange = () => {
+    card.qrStyle = qrStyle.value;
+    const cSt = labEl('cQrStyle');
+    if (cSt) cSt.value = qrStyle.value;
+    renderStage();
+    commitHistoryNow();
+  };
+
+  // Complete release kit export
+  labEl('kitZip397').onclick = () => labEl('btnExpReleaseKit1')?.click();
+
+  window.syncCreatePane397 = () => {
+    const s = stickers[ui.activeIdx];
+    if (!s) return;
+    if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
+    if (jpInp && document.activeElement !== jpInp) jpInp.value = s.kanjiText || s.jpName29 || '';
+    const serRow = Array.isArray(card.credits) ? card.credits.find((r) => /series/i.test(r.label || '')) : null;
+    if (seriesInp && document.activeElement !== seriesInp) seriesInp.value = serRow ? serRow.value : '';
+    if (qrUrlInp && document.activeElement !== qrUrlInp) qrUrlInp.value = card.qrUrl || '';
+    if (qrTog) qrTog.checked = !!card.showQr;
+    if (qrStyle) qrStyle.value = card.qrStyle || 'classic';
+    if (foilQuick) {
+      if (!foilQuick.options.length) populateQuickFoils397();
+      foilQuick.value = s.holoStyle || 'prism';
+    }
+    for (const b of bgBox.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.bg === (s.backdrop || 'transparent')));
+    }
+  };
+  window.syncCreatePane397();
   for (const [id, tab] of Object.entries({
     themes: 'Collections',
     shelf: 'Favourites',
@@ -650,7 +945,14 @@ function finder39(area, open) {
           labEl('btnToggleSidebar').click();
         labEl(isCard ? 'btnSideCard' : 'btnSideSticker').click();
         document.querySelector('[data-' + side + '="' + tab + '"]').click();
-        for (let a = el.parentElement; a; a = a.parentElement) if (a.tagName === 'DETAILS') a.open = true;
+        for (let a = el.parentElement; a; a = a.parentElement) {
+          if (a.tagName === 'DETAILS') a.open = true;
+          if (a.classList && a.classList.contains('is-collapsed')) {
+            a.classList.remove('is-collapsed');
+            const tog = a.querySelector('.folio-collapse-btn');
+            if (tog) tog.setAttribute('aria-expanded', 'true');
+          }
+        }
         requestAnimationFrame(() => {
           const target = el.getClientRects().length ? el : pane;
           target.scrollIntoView({ block: 'center' });

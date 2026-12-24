@@ -1,4 +1,4 @@
-# Haku Press Studio 39.2.1
+# Haku Press Studio 40.0
 
 [Open the studio](https://neverendingglory.github.io/)
 
@@ -59,3 +59,9 @@ Use **Before** and **After** to inspect a design. Applying it changes the shared
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.
 
 For Japanese ornament source details see the manifests in the SVG downloads. Third-party notices are in [vendor/NOTICES.txt](vendor/NOTICES.txt).
+
+## Themes & personalisation
+
+- **Four interface themes:** Switch between **Washi 和紙**, **Sumi 墨**, **Shiro 白**, and **Aizome 藍染** under **Menu**, alongside **Density** (`Compact` / `Std` / `Roomy`) and **Text size** (`A-` / `A` / `A+`).
+- **Direct canvas editing:** Drag artwork, use the corner resize and top rotation handles, click sticker elements to jump to their controls, double-click any plate in Full Kit to enlarge it, or right-click for quick actions.
+- **Projects, branding & hanko:** Save multiple toy lines with visual thumbnails in **Projects**, store reusable studio **Branding Profiles**, export/import **Portable Styles**, and carve custom seals in **Design Lab → Hanko**.
