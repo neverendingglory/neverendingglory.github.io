@@ -90,20 +90,21 @@ async function exportPromoMockupPng(idx) {
   return exportLitCanvasPng(out);
 }
 
-function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt) {
-  drawLitProofCanvas(ctx.canvas, layers, p, { view: 0, tilt: withTilt, fill: 0.75 });
+function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt, view = 0) {
+  drawLitProofCanvas(ctx.canvas, layers, p, { view, tilt: withTilt, fill: view === 0 ? 0.75 : 0.84 });
 }
 
 // records a 3s shimmer loop. tip: wiggle the foil in real life too, it's mandatory for sofubi.
-async function exportPromoVideoWebm(idx, withTilt) {
+async function exportPromoVideoWebm(idx, withTilt, view = 0) {
   if (!isVp8WebmSupported()) {
     toast('WebM is unavailable. Choose GIF instead.');
     return null;
   }
+  const v = Number(view) || 0;
   return recordShimmerLoop(createCanvas(720), await renderLightTableLayers(idx, 600), 0, {
-    view: 0,
+    view: v,
     tilt: withTilt,
-    fill: 0.75,
+    fill: v === 0 ? 0.75 : 0.84,
   });
 }
 
@@ -366,8 +367,8 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
   return new Blob(chunks, { type: 'image/gif' });
 }
 
-async function exportPromoGif(idx, withTilt) {
-  const s = stickers[idx];
+async function exportPromoGif(idx, withTilt, view = 0) {
+  const v = Number(view) || 0;
   const layers = await renderLightTableLayers(idx, 420);
   const W = 400,
     H = 400;
@@ -380,7 +381,7 @@ async function exportPromoGif(idx, withTilt) {
   const frames = [];
   for (let i = 0; i < frameCount; i++) {
     const p = i / frameCount;
-    drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt);
+    drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt, v);
     frames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data));
     if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0));
   }

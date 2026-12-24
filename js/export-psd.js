@@ -421,9 +421,14 @@ async function makeStickerPsdBlob(idx, res) {
 
   await appendForeground('front');
   await extras21('top');
-  // 5. Registered Spot White Underbase layer (hidden by default so composite preview stays clean)
+  // 5. Registered Spot White Underbase layer (uses StickerApp HPI-White naming when that preset is active)
+  const isStickerApp = ui.printShopPreset === 'stickerapp';
   const wmCanvas = await makeWhiteUnderbaseCanvas(idx, res, ui.chokeMm, null, includeBleed);
-  layerSpecs.push({ name: `SpotWhite_${ui.chokeMm.toFixed(2)}mm_Choke`, canvas: wmCanvas, hidden: true });
+  layerSpecs.push({
+    name: isStickerApp ? 'HPI-White' : `SpotWhite_${ui.chokeMm.toFixed(2)}mm_Choke`,
+    canvas: wmCanvas,
+    hidden: true,
+  });
 
   // 6. CutContour & Crop Marks guide layer
   const cutSvg = renderStickerSVG(s, `psdcut${idx}-`, {
@@ -435,7 +440,7 @@ async function makeStickerPsdBlob(idx, res) {
     layers: { art: false, border: false, crestBadge: false, title: false },
   });
   layerSpecs.push({
-    name: 'CutContour_Guide',
+    name: isStickerApp ? 'die cut' : 'CutContour',
     canvas: await svgStringToCanvas(cutSvg, px, px),
     hidden: false,
   });

@@ -429,6 +429,7 @@ function getStagePxPerMm(scale) {
     if (ui.stickerGrid) return Math.max(100, (580 * scale - 16) / 2) / stMm;
     return (440 * scale) / stMm;
   }
+  if (ui.mode === 'sticker-back') return (440 * scale) / stMm;
   if (ui.mode === 'card-front' || ui.mode === 'card-back') return (350 * scale) / 69;
   if (ui.mode === 'spread') return (305 * scale) / 69;
   if (ui.mode === 'header-card') {
@@ -499,7 +500,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const underHtml = isHolo ? buildHoloUnderHtml(stickerObj, `${idPrefix}foil-`) : '';
   let overHtml = isHolo ? buildHoloOverHtml() : '';
   if (isHolo && ui.whiteMaskLayers) {
-    const shiny = Object.fromEntries(Object.entries(ui.whiteMaskLayers).map(([k, on]) => [k, !on]));
+    const shiny = Object.fromEntries(Object.entries(normalizeWhiteMaskLayers(ui.whiteMaskLayers)).map(([k, lv]) => [k, lv < 100]));
     if (Object.values(shiny).some(Boolean) || objects21(stickerObj).some((o) => !o.white)) {
       const alpha = renderStickerSVG(stickerObj, 'shine20-', {
         includeBackdrop: false,
@@ -794,6 +795,18 @@ function renderStageNow() {
       bindInteractiveStageFeatures(mount);
       applyWhiteMaskPreviewOverlay(mount);
     }
+    return;
+  }
+
+  if (ui.mode === 'sticker-back') {
+    const stMm = getStickerMm();
+    info.textContent = `${s.badgeNum || ui.activeIdx + 1} · ${s.titleText || ''} · ${stMm}×${stMm}mm ${tUi('Sticker back')}`;
+    const svg = renderStickerBackSVG(s, 'stback-', {
+      includeBleed: !!ui.stickerBleed,
+      includeGuides: showMarks && ui.stickerGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
+    });
+    mount.innerHTML = `<div class="specimen-mount${cmykCls}" style="${px(440)}">${svg}</div>`;
     return;
   }
 

@@ -110,6 +110,7 @@ function applyPrintShopPreset(key) {
   ui.outlineText = p.outlineText;
   ui.cropMarks = p.cropMarks;
   ui.exportTransparent = p.transparent;
+  ui.printShopPreset = key;
   commitHistoryNow();
   syncAllControls();
   renderStage();
@@ -249,9 +250,9 @@ function initExportEvents() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('change', (e) => {
-      ui.whiteMaskLayers[key] = e.target.checked;
+      ui.whiteMaskLayers[key] = whiteMaskLevel(e.target.value);
       scheduleAutosave();
-      if (ui.previewWhiteMask) renderStage();
+      renderStage();
     });
   };
   bindWhiteMaskLayer('chkWmArt', 'art');
@@ -260,21 +261,24 @@ function initExportEvents() {
   bindWhiteMaskLayer('chkWmBorder', 'border');
 
   const applyWhiteMaskPreset = (layers, label) => {
-    ui.whiteMaskLayers = { ...layers };
+    ui.whiteMaskLayers = normalizeWhiteMaskLayers(layers);
     syncAllControls();
     scheduleAutosave();
-    if (ui.previewWhiteMask) renderStage();
+    renderStage();
     toast(`Spot White preset: ${label}`);
   };
   document.getElementById('btnWmAll').addEventListener('click', () => {
-    applyWhiteMaskPreset({ art: true, title: true, crestBadge: true, border: true }, 'All Solid Underbase');
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 100, border: 100 }, 'All Solid (100%)');
+  });
+  document.getElementById('btnWmSoft')?.addEventListener('click', () => {
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 30, border: 30 }, 'Frosted Frame (30%)');
   });
   document.getElementById('btnWmFoilFrame').addEventListener('click', () => {
-    applyWhiteMaskPreset({ art: true, title: true, crestBadge: true, border: false }, 'Metallic Foil Frame');
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 100, border: 0 }, 'Metallic Foil Frame');
   });
   document.getElementById('btnWmArtOnly').addEventListener('click', () => {
     applyWhiteMaskPreset(
-      { art: true, title: false, crestBadge: false, border: false },
+      { art: 100, title: 0, crestBadge: 0, border: 0 },
       'Opaque Art + Foil Graphics'
     );
   });
@@ -459,6 +463,27 @@ function initExportEvents() {
     toast('Downloaded White Underbase Mask PNG');
   });
 
+  bindExportClick('btnExpStickerBackPng', 'Building…', async () => {
+    const s = stickers[ui.activeIdx];
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const blob = await makeStickerBackPng(ui.activeIdx, res, !!ui.stickerBleed);
+    await shareOrDownloadBlob(blob, `${pressName(s, ui.activeIdx)}_StickerBack_${getStickerMm()}mm.png`);
+    toast('Downloaded Sticker Back PNG');
+  });
+  bindExportClick('btnExpStickerBackSvg', 'Building…', async () => {
+    const s = stickers[ui.activeIdx];
+    const stMm = getStickerMm();
+    const outMm = ui.stickerBleed ? stMm + 4 : stMm;
+    const svg = await makeStickerBackSvg(ui.activeIdx, 'expstbsvg-', {
+      includeBleed: !!ui.stickerBleed,
+      includeGuides: false,
+      includeCropMarks: !!ui.stickerBleed && ui.cropMarks,
+      widthAttr: `${outMm}mm`,
+      heightAttr: `${outMm}mm`,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_StickerBack_${stMm}mm.svg`);
+    toast('Downloaded Sticker Back SVG');
+  });
   bindExportClick('btnExpWhiteMaskSvg', 'Generating…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     const s = stickers[ui.activeIdx];
@@ -673,13 +698,15 @@ function initExportEvents() {
   });
 
   // Promo Video & Series Lineup
+  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : 'Sticker');
   bindExportClick('btnExpPromoVideo', 'Rendering 3s…', async () => {
     const s = stickers[ui.activeIdx];
     const withTilt = document.getElementById('chkVideoTilt').checked;
+    const view = parseInt(document.getElementById('selPromoView')?.value || '0', 10) || 0;
     toast('Rendering 3s foil shimmer clip…');
-    const blob = await exportPromoVideoWebm(ui.activeIdx, withTilt);
+    const blob = await exportPromoVideoWebm(ui.activeIdx, withTilt, view);
     if (blob) {
-      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_Shimmer_${s.holoStyle || 'prism'}.webm`);
+      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${getPromoViewTag(view)}_Shimmer_${s.holoStyle || 'prism'}.webm`);
       toast('Downloaded 3s Shimmer Clip (.WebM)');
     }
   });
@@ -687,10 +714,11 @@ function initExportEvents() {
   bindExportClick('btnExpPromoGif', 'Encoding GIF…', async () => {
     const s = stickers[ui.activeIdx];
     const withTilt = document.getElementById('chkVideoTilt').checked;
+    const view = parseInt(document.getElementById('selPromoView')?.value || '0', 10) || 0;
     toast('Encoding looping shimmer GIF (24 frames)…');
-    const blob = await exportPromoGif(ui.activeIdx, withTilt);
+    const blob = await exportPromoGif(ui.activeIdx, withTilt, view);
     if (blob) {
-      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_Shimmer_${s.holoStyle || 'prism'}.gif`);
+      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${getPromoViewTag(view)}_Shimmer_${s.holoStyle || 'prism'}.gif`);
       toast('Downloaded Looping Shimmer GIF');
     }
   });
@@ -764,7 +792,7 @@ function initExportEvents() {
       widthAttr: `${pxW}px`,
       heightAttr: `${pxH}px`,
     });
-    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Header Card`);
+    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Header Card`, bleed ? 3 : 0);
     if (blob) {
       downloadBlob(blob, `${slug}_HeaderCard_${tag}_300dpi.pdf`);
       toast('Downloaded Header Card PDF');
@@ -873,7 +901,7 @@ function initExportEvents() {
       widthAttr: `${pxW}px`,
       heightAttr: `${pxH}px`,
     });
-    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Ofuda Strip`);
+    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Ofuda Strip`, bleed ? 3 : 0);
     if (blob) {
       downloadBlob(blob, `${slug}_OfudaStrip_${tag}_300dpi.pdf`);
       toast('Downloaded Ofuda Strip PDF');

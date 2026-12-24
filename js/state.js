@@ -289,8 +289,27 @@ function getHeaderCardDims() {
   return HEADER_CARD_SIZES[card.hcSize] || HEADER_CARD_SIZES['100x80'];
 }
 
+function whiteMaskLevel(v) {
+  if (v === false || v === 0 || v === '0' || v === 'foil') return 0;
+  if (v === 'soft' || v === 30 || v === '30') return 30;
+  if (v === true || v === 100 || v === '100' || v === 'solid' || v == null) return 100;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 100;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function normalizeWhiteMaskLayers(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    art: whiteMaskLevel(src.art),
+    title: whiteMaskLevel(src.title),
+    crestBadge: whiteMaskLevel(src.crestBadge),
+    border: whiteMaskLevel(src.border),
+  };
+}
+
 function getWhiteMaskSummary(layersOpt) {
-  const L = layersOpt || ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
+  const L = normalizeWhiteMaskLayers(layersOpt || ui.whiteMaskLayers);
   const map = [
     ['art', 'Creature Art'],
     ['title', 'Title'],
@@ -298,16 +317,82 @@ function getWhiteMaskSummary(layersOpt) {
     ['border', 'Border & Center Fill'],
   ];
   const solid = [];
+  const soft = [];
   const foil = [];
   map.forEach(([k, lbl]) => {
-    if (L[k] !== false) solid.push(lbl);
+    const lv = L[k];
+    if (lv >= 80) solid.push(lbl);
+    else if (lv > 0) soft.push(`${lbl} (${lv}%)`);
     else foil.push(lbl);
   });
   return {
-    solidKeys: map.filter(([k]) => L[k] !== false).map(([k]) => k),
-    solidLabel: solid.length ? solid.join(', ') : 'None (Full Foil)',
-    foilLabel: foil.length ? foil.join(', ') : 'None (All Solid Underbase)',
+    solidKeys: map.filter(([k]) => L[k] >= 80).map(([k]) => k),
+    softKeys: map.filter(([k]) => L[k] > 0 && L[k] < 80).map(([k]) => k),
+    foilKeys: map.filter(([k]) => L[k] === 0).map(([k]) => k),
+    solidLabel: solid.length ? solid.join(', ') : 'None',
+    softLabel: soft.length ? soft.join(', ') : 'None',
+    foilLabel: foil.length ? foil.join(', ') : 'None (All Underbased)',
   };
+}
+
+function getCustomUploadedFonts() {
+  if (typeof LOCAL_FONTS === 'undefined' || !Array.isArray(LOCAL_FONTS)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const f of LOCAL_FONTS) {
+    if (!f || f.url || !f.dataUrl || !f.family || seen.has(f.family)) continue;
+    seen.add(f.family);
+    out.push({
+      family: f.family,
+      weight: f.weight || 400,
+      dataUrl: f.dataUrl,
+      format: f.format || 'truetype',
+    });
+  }
+  return out;
+}
+
+function restoreCustomFontsFromPayload(list) {
+  if (!Array.isArray(list) || !list.length || typeof LOCAL_FONTS === 'undefined') return;
+  const tasks = [];
+  for (const f of list) {
+    if (!f || !f.family || typeof f.dataUrl !== 'string' || !f.dataUrl.startsWith('data:')) continue;
+    const exists = LOCAL_FONTS.some((x) => x.family === f.family);
+    if (!exists) {
+      LOCAL_FONTS.unshift({
+        family: f.family,
+        weight: f.weight || 400,
+        url: null,
+        dataUrl: f.dataUrl,
+        format: f.format || 'truetype',
+      });
+    }
+    try {
+      const comma = f.dataUrl.indexOf(',');
+      if (comma < 0) continue;
+      const bin = atob(f.dataUrl.slice(comma + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const face = new FontFace(f.family, bytes.buffer);
+      tasks.push(
+        face
+          .load()
+          .then((loaded) => {
+            document.fonts.add(loaded);
+          })
+          .catch(() => {})
+      );
+    } catch (err) {
+      console.warn('Could not restore custom font:', f.family, err);
+    }
+  }
+  if (typeof populateFontDropdowns === 'function') populateFontDropdowns();
+  if (tasks.length) {
+    Promise.all(tasks).then(() => {
+      if (typeof syncAllControls === 'function') syncAllControls();
+      if (typeof renderStage === 'function') renderStage();
+    });
+  }
 }
 
 function cloneCardState(src) {
@@ -322,6 +407,7 @@ function buildSerializedStudioPayload() {
   return {
     version: 5,
     artAssets: getReferencedArtAssets(),
+    customFonts: getCustomUploadedFonts(),
     headLibrary: headLibrary.map((h) => ({ ...h })),
     stickers: structuredClone(stickers),
     card: cloneCardState(sharedCard || card),
@@ -335,7 +421,8 @@ function buildSerializedStudioPayload() {
       gangStickerWhitePage: ui.gangStickerWhitePage !== false,
       packBleed: !!ui.packBleed,
       chokeMm: ui.chokeMm,
-      whiteMaskLayers: { ...ui.whiteMaskLayers },
+      whiteMaskLayers: normalizeWhiteMaskLayers(ui.whiteMaskLayers),
+      printShopPreset: ui.printShopPreset || 'stickerapp',
     },
   };
 }
@@ -348,6 +435,9 @@ function applyLoadedStudioState(saved, opts) {
     Object.keys(saved.artAssets).forEach((id) => {
       if (typeof saved.artAssets[id] === 'string') artAssets[id] = saved.artAssets[id];
     });
+  }
+  if (Array.isArray(saved.customFonts) && saved.customFonts.length) {
+    restoreCustomFontsFromPayload(saved.customFonts);
   }
   if (Array.isArray(saved.headLibrary) && saved.headLibrary.length) {
     headLibrary = saved.headLibrary.map(normalizeHeadSlot);
@@ -397,12 +487,10 @@ function applyLoadedStudioState(saved, opts) {
       ui.chokeMm = Math.max(0, Math.min(0.5, saved.exportPrefs.chokeMm));
     }
     if (saved.exportPrefs.whiteMaskLayers && typeof saved.exportPrefs.whiteMaskLayers === 'object') {
-      ui.whiteMaskLayers = {
-        art: saved.exportPrefs.whiteMaskLayers.art !== false,
-        title: saved.exportPrefs.whiteMaskLayers.title !== false,
-        crestBadge: saved.exportPrefs.whiteMaskLayers.crestBadge !== false,
-        border: saved.exportPrefs.whiteMaskLayers.border !== false,
-      };
+      ui.whiteMaskLayers = normalizeWhiteMaskLayers(saved.exportPrefs.whiteMaskLayers);
+    }
+    if (typeof saved.exportPrefs.printShopPreset === 'string') {
+      ui.printShopPreset = saved.exportPrefs.printShopPreset;
     }
   }
   restoreProjectVectors(stickers, card);
@@ -980,7 +1068,7 @@ async function resetStudioProject() {
   ui.gangStickerWhitePage = true;
   ui.packBleed = false;
   ui.chokeMm = 0.2;
-  ui.whiteMaskLayers = { art: true, title: true, crestBadge: true, border: true };
+  ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
   historyPast.length = 0;
   historyFuture.length = 0;
   lastHistorySnapshot = captureStudioSnapshot();
@@ -1006,7 +1094,7 @@ async function startProjectFromTemplate(templateId) {
   ui.gangStickerWhitePage = true;
   ui.packBleed = false;
   ui.chokeMm = 0.2;
-  ui.whiteMaskLayers = { art: true, title: true, crestBadge: true, border: true };
+  ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
 
   let targetMode = window.innerWidth < 1024 ? 'sticker' : 'kit';
   let label = '5-Sticker Wave';
@@ -1406,7 +1494,8 @@ const ui = {
   packBleed: false,
   chokeMm: 0.2,
   previewWhiteMask: false,
-  whiteMaskLayers: { art: true, title: true, crestBadge: true, border: true },
+  whiteMaskLayers: { art: 100, title: 100, crestBadge: 100, border: 100 },
+  printShopPreset: 'stickerapp',
   kitPerCardBacking: false,
   autoShimmer: false,
   holo3dTilt: true,

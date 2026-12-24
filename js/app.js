@@ -132,7 +132,36 @@ function applySidebarCollapsedUI() {
 
 let projectLibraryRev = 0;
 let projectCoverIndices;
+async function updateStorageQuotaLabel() {
+  const el = document.getElementById('lblStorageQuota');
+  if (!el) return;
+  const fmtBytes = (b) =>
+    b >= 1024 * 1024 * 1024
+      ? `${(b / (1024 * 1024 * 1024)).toFixed(1)} GB`
+      : b >= 1024 * 1024
+        ? `${(b / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(b / 1024))} KB`;
+  try {
+    if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+      const est = await navigator.storage.estimate();
+      if (est && typeof est.usage === 'number') {
+        const pct = est.quota ? Math.round((est.usage / est.quota) * 100) : 0;
+        el.textContent = est.quota
+          ? `${tUi('Storage')}: ${fmtBytes(est.usage)} (${pct}%)`
+          : `${tUi('Storage')}: ${fmtBytes(est.usage)}`;
+        el.classList.toggle('text-oxblood', pct >= 80);
+        return;
+      }
+    }
+  } catch (err) {
+    // Fallback to active art asset estimate
+  }
+  const stats = typeof getArtAssetsStats === 'function' ? getArtAssetsStats() : null;
+  el.textContent = stats ? `${tUi('Storage')}: ${stats.sizeLabel}` : '';
+}
+
 async function renderProjectsModalList() {
+  updateStorageQuotaLabel();
   const revision = ++projectLibraryRev;
   projectCoverIndices?.disconnect();
   const listEl = document.getElementById('projectsList');
@@ -229,10 +258,14 @@ function syncModeUI() {
   });
   const isStickerMode = ui.mode === 'sticker';
   const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
+  const hasSurfaceBar = isStickerMode || showBackdropBar;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);
   document.getElementById('stickerBackdropBar').classList.toggle('flex', showBackdropBar);
+  const surfaceBar = document.getElementById('stageSurfaceBar');
+  if (surfaceBar) surfaceBar.hidden = !hasSurfaceBar;
+  document.body.classList.toggle('has-surface-bar', hasSurfaceBar);
 
   const editCard = ui.sidebarPanel === 'card';
   document.getElementById('btnSideSticker').className = !editCard

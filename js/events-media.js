@@ -54,6 +54,38 @@ function initMediaEvents() {
     persistStudioState();
   };
 
+  const MAX_HEAD_UPLOAD_PX = 2400;
+  const capRasterDataUrl = (dataUrl, maxDim = MAX_HEAD_UPLOAD_PX) =>
+    new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/') || dataUrl.startsWith('data:image/svg')) {
+        return resolve({ dataUrl, resized: false });
+      }
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h || Math.max(w, h) <= maxDim) {
+          return resolve({ dataUrl, resized: false, origW: w, origH: h });
+        }
+        const scale = maxDim / Math.max(w, h);
+        const nw = Math.max(1, Math.round(w * scale));
+        const nh = Math.max(1, Math.round(h * scale));
+        const c = document.createElement('canvas');
+        c.width = nw;
+        c.height = nh;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, nw, nh);
+        const isJpeg = dataUrl.startsWith('data:image/jpeg') || dataUrl.startsWith('data:image/jpg');
+        const out = isJpeg ? c.toDataURL('image/jpeg', 0.93) : c.toDataURL('image/png');
+        resolve({ dataUrl: out, resized: true, origW: w, origH: h, newW: nw, newH: nh });
+      };
+      img.onerror = () => resolve({ dataUrl, resized: false });
+      img.src = dataUrl;
+    });
+  window.capRasterDataUrl = capRasterDataUrl;
+
   const loadHeadIntoCard = (file, idx, slotIdx) =>
     new Promise((resolve) => {
       const s = stickers[idx];
@@ -74,6 +106,12 @@ function initMediaEvents() {
           } catch (err) {
             toast(err.message);
             return resolve(false);
+          }
+        } else {
+          const capped = await capRasterDataUrl(d, MAX_HEAD_UPLOAD_PX);
+          d = capped.dataUrl;
+          if (capped.resized) {
+            toast(`Resized ${capped.origW}×${capped.origH} upload to ${capped.newW}×${capped.newH} for fast local storage`);
           }
         }
         const rawId = registerArtAsset(d);

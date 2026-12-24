@@ -173,7 +173,10 @@ const TPL_MODALS = `
             <button id="btnSaveProjectAs" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold shrink-0">Save As</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-            <span id="lblActiveProjectStatus" class="font-mono text-sumi-muted truncate">Session: Unsaved Draft (autosaved)</span>
+            <div class="min-w-0 flex items-center gap-2">
+              <span id="lblActiveProjectStatus" class="font-mono text-sumi-muted truncate">Session: Unsaved Draft (autosaved)</span>
+              <span id="lblStorageQuota" class="font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-muted shrink-0" title="Estimated local browser storage used by saved projects and artwork"></span>
+            </div>
             <div class="flex items-center gap-1.5">
               <input id="inpProjectFilter" type="search" placeholder="Filter projects…" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-2 py-0.5 text-[10.5px] text-sumi w-36" />
               <button id="btnCreateBlankProject" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi shrink-0">+ New Blank</button>

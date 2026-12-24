@@ -778,12 +778,16 @@ function installWorkshop() {
         const label = document.createElement('label'),
           box = document.createElement('input');
         box.type = 'checkbox';
-        box.checked = !ui.whiteMaskLayers[key];
+        box.checked = whiteMaskLevel(ui.whiteMaskLayers[key]) === 0;
         box.onchange = () => {
           const source = labEl(id);
-          source.checked = !box.checked;
-          source.dispatchEvent(new Event('change', { bubbles: true }));
-          renderStage();
+          if (source) {
+            source.value = box.checked ? '0' : '100';
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+          } else {
+            ui.whiteMaskLayers[key] = box.checked ? 0 : 100;
+            renderStage();
+          }
         };
         label.append(box, ' ' + title);
         bar.append(label);

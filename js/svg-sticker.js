@@ -1121,3 +1121,127 @@ function renderStickerSVG(c, idPrefix, opts) {
     ${guidesLayer}
   </svg>`;
 }
+
+
+// Classic Japanese 48x48mm ura-seal (peel-off paper liner back) generator
+function renderStickerBackSVG(c, idPrefix, opts) {
+  const {
+    includeBleed = false,
+    includeGuides = false,
+    includeCropMarks = false,
+    widthAttr = '100%',
+    heightAttr = '100%',
+  } = opts || {};
+  const stMm = getStickerMm();
+  const bleedU = includeBleed ? (2 / stMm) * 1000 : 0;
+  const vbMin = -bleedU;
+  const vbSpan = 1000 + bleedU * 2;
+  const ink = '#241d19';
+  const accent = (c && c.accent) || '#8e1616';
+  const paper = '#f6eedb';
+  const numStr = `${(c && c.badgePrefix) || 'No.'} ${(c && c.badgeNum) || '01'}`.trim();
+  const titleStr = (c && c.titleText) || 'MONSTER';
+  const jpSub = (c && c.jpName29 && c.jpName29 !== titleStr) ? c.jpName29 : '';
+  const brandStr = (card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS';
+  const loreRaw =
+    (card && card.backLore && card.backLore.trim()) ||
+    `${titleStr} — ${card?.statOrigin || 'TOKYO BAY'} · HT ${card?.statHeight || '45m'} · WT ${card?.statWeight || '22,000t'}`;
+
+  // Word-wrap lore into up to 4 neat lines for the 48mm liner back
+  const wrapBack = (text, maxChars, maxLines) => {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    const words = clean.split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      if (!cur) {
+        cur = w;
+      } else if ((cur + ' ' + w).length <= maxChars) {
+        cur += ' ' + w;
+      } else {
+        lines.push(cur);
+        cur = w;
+        if (lines.length >= maxLines - 1) break;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    return lines;
+  };
+  const loreLines = wrapBack(loreRaw, 30, 4);
+
+  const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
+  const rakGlyph = (card && card.rakkanText) || (c && c.kanjiText) || '箔';
+  const hankoMarkup = rakUrl
+    ? `<image href="${rakUrl}" x="792" y="792" width="124" height="124" preserveAspectRatio="xMidYMid meet"/>`
+    : `<g transform="translate(854,854)">
+        <rect x="-48" y="-48" width="96" height="96" rx="8" fill="none" stroke="${accent}" stroke-width="8"/>
+        <text x="0" y="6" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="56" font-weight="700" fill="${accent}">${escXml(Array.from(rakGlyph)[0] || '箔')}</text>
+      </g>`;
+
+  const pwr = Math.max(0, Math.min(100, Number(card?.statPower ?? 85)));
+  const def = Math.max(0, Math.min(100, Number(card?.statDefense ?? 70)));
+  const spd = Math.max(0, Math.min(100, Number(card?.statSpeed ?? 60)));
+
+  const cropMarks = includeCropMarks && includeBleed
+    ? `<g stroke="#111111" stroke-width="3" fill="none">
+        <path d="M0,${-bleedU} V${-bleedU + 24} M1000,${-bleedU} V${-bleedU + 24} M0,${1000 + bleedU} V${1000 + bleedU - 24} M1000,${1000 + bleedU} V${1000 + bleedU - 24}"/>
+        <path d="M${-bleedU},0 H${-bleedU + 24} M${1000 + bleedU},0 H${1000 + bleedU - 24} M${-bleedU},1000 H${-bleedU + 24} M${1000 + bleedU},1000 H${1000 + bleedU - 24}"/>
+      </g>`
+    : '';
+  const guides = includeGuides
+    ? `<rect x="40" y="40" width="920" height="920" fill="none" stroke="#00a8e8" stroke-width="3" stroke-dasharray="12 10"/>`
+    : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbMin.toFixed(2)} ${vbMin.toFixed(2)} ${vbSpan.toFixed(2)} ${vbSpan.toFixed(2)}" width="${widthAttr}" height="${heightAttr}">
+    <rect x="${vbMin.toFixed(2)}" y="${vbMin.toFixed(2)}" width="${vbSpan.toFixed(2)}" height="${vbSpan.toFixed(2)}" fill="${paper}"/>
+    <rect x="44" y="44" width="912" height="912" rx="14" fill="none" stroke="${ink}" stroke-width="10"/>
+    <rect x="64" y="64" width="872" height="872" rx="8" fill="none" stroke="${accent}" stroke-width="4"/>
+
+    <!-- Header bar: Number & Series -->
+    <rect x="86" y="88" width="210" height="64" rx="6" fill="${ink}"/>
+    <text x="191" y="122" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="34" font-weight="700" fill="${paper}">${escXml(numStr)}</text>
+    <text x="908" y="122" text-anchor="end" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="600" letter-spacing="2" fill="${accent}">${escXml(brandStr.toUpperCase().slice(0, 22))}</text>
+    <line x1="86" y1="176" x2="914" y2="176" stroke="${ink}" stroke-width="4"/>
+
+    <!-- Character Name -->
+    <text x="500" y="252" text-anchor="middle" dominant-baseline="central" font-family="'Montserrat', 'IBM Plex Sans', sans-serif" font-size="68" font-weight="900" letter-spacing="3" fill="${ink}">${escXml(titleStr.slice(0, 18))}</text>
+    ${jpSub ? `<text x="500" y="314" text-anchor="middle" dominant-baseline="central" font-family="'Noto Serif JP', serif" font-size="34" font-weight="700" fill="${accent}">${escXml(jpSub.slice(0, 16))}</text>` : ''}
+    <line x1="120" y1="${jpSub ? 354 : 316}" x2="880" y2="${jpSub ? 354 : 316}" stroke="${accent}" stroke-width="3" stroke-dasharray="10 8"/>
+
+    <!-- Lore / Profile Box -->
+    <rect x="86" y="${jpSub ? 380 : 344}" width="828" height="236" rx="8" fill="#fbf6ea" stroke="${ink}" stroke-width="3"/>
+    ${loreLines
+      .map(
+        (ln, i) =>
+          `<text x="116" y="${(jpSub ? 434 : 398) + i * 48}" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="31" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+      )
+      .join('')}
+
+    <!-- Compact Stat Bars -->
+    <g font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" fill="${ink}">
+      <text x="88" y="676">PWR</text>
+      <rect x="166" y="656" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
+      <rect x="166" y="656" width="${Math.round(5.6 * pwr)}" height="24" rx="4" fill="${accent}"/>
+      <text x="744" y="676">${pwr}</text>
+
+      <text x="88" y="724">DEF</text>
+      <rect x="166" y="704" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
+      <rect x="166" y="704" width="${Math.round(5.6 * def)}" height="24" rx="4" fill="${ink}"/>
+      <text x="744" y="724">${def}</text>
+
+      <text x="88" y="772">SPD</text>
+      <rect x="166" y="752" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
+      <rect x="166" y="752" width="${Math.round(5.6 * spd)}" height="24" rx="4" fill="#9e7f40"/>
+      <text x="744" y="772">${spd}</text>
+    </g>
+
+    <!-- Footer & Hanko Seal -->
+    <line x1="86" y1="808" x2="770" y2="808" stroke="${ink}" stroke-width="3"/>
+    <text x="88" y="852" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="600" fill="${ink}">${escXml((card?.footerText || 'COLLECTIBLE PRISM SEAL').slice(0, 34))}</text>
+    <text x="88" y="892" font-family="'IBM Plex Mono', monospace" font-size="21" fill="#6b5e50">${stMm}×${stMm}mm URA-SEAL LINER BACK</text>
+    ${hankoMarkup}
+    ${guides}
+    ${cropMarks}
+  </svg>`;
+}

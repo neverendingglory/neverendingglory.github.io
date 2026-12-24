@@ -523,12 +523,19 @@ const TPL_STICKER_PANES = `
               <span class="folio-head">Social &amp; Promo Exports</span>
               <button id="btnExpPromoMockup" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-oxblood" title="Export a 1200×1200 social/promo mockup with your chosen foil stock &amp; drop shadow">Single Sticker Mockup PNG</button>
               <div class="flex items-center gap-1.5">
-                <button id="btnExpPromoVideo" type="button" class="ink-btn-sumi flex-1 py-1.5 text-[10.5px] font-semibold" title="Record a 3-second looping WebM foil shimmer video">3s WebM</button>
-                <button id="btnExpPromoGif" type="button" class="ink-btn flex-1 py-1.5 text-[10.5px] font-semibold text-oxblood" title="Export a pure-JS looping animated GIF (works on iPhone, Reddit, Discord &amp; LINE)">Looping GIF</button>
+                <select id="selPromoView" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 font-mono text-[10px] text-sumi" title="Choose whether the animated shimmer loop shows just the sticker, the card front with sticker, or the full kit">
+                  <option value="0">Loop: Sticker Only</option>
+                  <option value="1">Loop: Card + Sticker</option>
+                  <option value="2">Loop: Full Kit</option>
+                </select>
                 <label class="flex items-center gap-1 text-[10px] text-sumi cursor-pointer shrink-0 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1">
                   <input id="chkVideoTilt" type="checkbox" checked class="folio-chk" />
                   Tilt
                 </label>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnExpPromoVideo" type="button" class="ink-btn-sumi flex-1 py-1.5 text-[10.5px] font-semibold" title="Record a 3-second looping WebM foil shimmer video">3s WebM</button>
+                <button id="btnExpPromoGif" type="button" class="ink-btn flex-1 py-1.5 text-[10.5px] font-semibold text-oxblood" title="Export a pure-JS looping animated GIF (works on iPhone, Reddit, Discord &amp; LINE)">Looping GIF</button>
               </div>
               <div class="pt-1 border-t border-brass-hair space-y-1.5">
                 <div class="flex items-center gap-1.5">
@@ -550,19 +557,20 @@ const TPL_STICKER_PANES = `
                 <input id="chkPreviewWhiteMask" type="checkbox" class="folio-chk" />
                 Live Magenta Choke Overlay on Stage
               </label>
-              <div class="folio-subbox" title="Checked layers get opaque Spot White ink underneath. Unchecked layers print directly onto holographic foil for a metallic shine-through effect.">
+              <div class="folio-subbox" title="Solid 100% prints opaque white under ink; Soft 30% gives a frosted metallic shimmer; Raw Foil 0% knocks out white completely.">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Underbased Layers</span>
-                  <span class="font-mono text-[9px] text-sumi-muted">Uncheck = Foil</span>
+                  <span class="font-mono text-[9px] text-sumi-muted">100% / 30% / Foil</span>
                 </div>
-                <div class="grid grid-cols-2 gap-1 text-[11px] text-sumi">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkWmArt" type="checkbox" checked class="folio-chk" />Creature Art</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkWmTitle" type="checkbox" checked class="folio-chk" />Main Title</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkWmCrestBadge" type="checkbox" checked class="folio-chk" />Crest &amp; Badge</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkWmBorder" type="checkbox" checked class="folio-chk" />Border &amp; Fill</label>
+                <div class="grid grid-cols-2 gap-1.5 text-[10.5px] text-sumi">
+                  <label class="flex flex-col gap-0.5"><span>Creature Art</span><select id="chkWmArt" class="folio-field py-0.5 text-[10px]"><option value="100">Solid 100%</option><option value="30">Soft 30%</option><option value="0">Raw Foil 0%</option></select></label>
+                  <label class="flex flex-col gap-0.5"><span>Main Title</span><select id="chkWmTitle" class="folio-field py-0.5 text-[10px]"><option value="100">Solid 100%</option><option value="30">Soft 30%</option><option value="0">Raw Foil 0%</option></select></label>
+                  <label class="flex flex-col gap-0.5"><span>Crest &amp; Badge</span><select id="chkWmCrestBadge" class="folio-field py-0.5 text-[10px]"><option value="100">Solid 100%</option><option value="30">Soft 30%</option><option value="0">Raw Foil 0%</option></select></label>
+                  <label class="flex flex-col gap-0.5"><span>Border &amp; Fill</span><select id="chkWmBorder" class="folio-field py-0.5 text-[10px]"><option value="100">Solid 100%</option><option value="30">Soft 30%</option><option value="0">Raw Foil 0%</option></select></label>
                 </div>
-                <div class="grid grid-cols-3 gap-1 pt-0.5">
-                  <button id="btnWmAll" type="button" class="ink-btn py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Solid white underbase behind all printed artwork">All Solid</button>
+                <div class="grid grid-cols-2 gap-1 pt-0.5">
+                  <button id="btnWmAll" type="button" class="ink-btn py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Solid 100% white underbase behind all printed artwork">All Solid</button>
+                  <button id="btnWmSoft" type="button" class="ink-btn py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Solid art &amp; title with 30% frosted white under border &amp; badge">Frosted 30%</button>
                   <button id="btnWmFoilFrame" type="button" class="ink-btn py-0.5 text-[10px] font-mono font-semibold text-brass-dark" title="Knock out Border &amp; Fill so the gold frame shines as metallic foil">Foil Frame</button>
                   <button id="btnWmArtOnly" type="button" class="ink-btn py-0.5 text-[10px] font-mono font-semibold text-oxblood" title="Solid white underbase on Creature Art only; frame, title &amp; crest shine metallic">Art Only</button>
                 </div>
@@ -574,6 +582,10 @@ const TPL_STICKER_PANES = `
               <div class="grid grid-cols-2 gap-1.5" title="Outputs a solid black-on-clear Spot White ink silhouette choked inward so white underbase never peeks out on prism foil">
                 <button id="btnExpWhiteMaskPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">White Mask PNG</button>
                 <button id="btnExpWhiteMaskSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">White Mask SVG</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair" title="Export 48×48mm Bikkuriman-style peel-off liner back (ura-seal)">
+                <button id="btnExpStickerBackPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Sticker Back PNG</button>
+                <button id="btnExpStickerBackSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Sticker Back SVG</button>
               </div>
             </div>
             <div class="folio-card p-2.5 space-y-2">

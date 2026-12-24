@@ -32,10 +32,13 @@ function renderSeriesStrip() {
       const cls = active
         ? 'bg-sumi text-washi-sheet font-semibold border-sumi'
         : 'bg-washi-sheet text-sumi-soft hover:border-sumi border-brass-rule';
-      return `<button draggable="true" data-sidx="${i}" title="Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
+      const ownCardPip = item.cardOverride
+        ? '<span class="plate-indep-dot" title="Custom per-plate backing card"></span>'
+        : '';
+      return `<button draggable="true" data-sidx="${i}" title="${item.cardOverride ? 'Custom backing card · ' : ''}Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
         <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item) ? `<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>` : ''}</span>
         <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
-        <span>· ${escXml(item.titleText)}</span>
+        <span>· ${escXml(item.titleText)}</span>${ownCardPip}
       </button>`;
     })
     .join('');
@@ -85,6 +88,78 @@ function renderSeriesStrip() {
       toast('Reordered series plates');
     });
   });
+  renderStagePlateFilmstrip();
+}
+
+function renderStagePlateFilmstrip() {
+  const bar = document.getElementById('stagePlateFilmstrip');
+  if (!bar) return;
+  const hide =
+    stickers.length < 2 ||
+    ui.stickerGrid ||
+    ui.mode === 'header-card' ||
+    ui.mode === 'ofuda';
+  bar.hidden = hide;
+  if (hide) return;
+  bar.innerHTML =
+    stickers
+      .map((item, i) => {
+        const active = i === ui.activeIdx;
+        const art = getStickerArtUrl(item);
+        const label = `${item.badgeNum || i + 1} · ${item.titleText || ''}${item.cardOverride ? ' (Custom Card)' : ''}`.trim();
+        const ownPip = item.cardOverride ? '<span class="plate-indep-dot" aria-hidden="true"></span>' : '';
+        return `<button type="button" draggable="true" data-fidx="${i}" aria-pressed="${active}" title="${escXml(label)} · Drag to reorder">
+          <span class="film-thumb" style="background:${escXml(item.col1 || '#202421')};border-color:${escXml(item.gold || '#b89455')}">${art ? `<img alt="" src="${escXml(art)}" draggable="false"/>` : ''}</span>
+          <span class="film-num">${escXml(item.badgeNum || String(i + 1).padStart(2, '0'))}</span>${ownPip}
+        </button>`;
+      })
+      .join('') +
+    `<button type="button" class="film-add" id="btnFilmstripAdd" title="Add new plate">+</button>`;
+  bar.querySelectorAll('button[data-fidx]').forEach((b) => {
+    const idx = parseInt(b.dataset.fidx, 10);
+    b.addEventListener('click', () => {
+      if (Number.isNaN(idx) || idx === ui.activeIdx) return;
+      ui.activeIdx = idx;
+      syncAllControls();
+      loadActiveFonts().then(renderStage);
+    });
+    b.addEventListener('dragstart', (e) => {
+      _dragSeriesIdx = idx;
+      b.classList.add('series-plate-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    b.addEventListener('dragend', () => {
+      _dragSeriesIdx = null;
+      bar.querySelectorAll('button[data-fidx]').forEach((n) =>
+        n.classList.remove('series-plate-dragging', 'series-plate-over')
+      );
+    });
+    b.addEventListener('dragover', (e) => {
+      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
+      e.preventDefault();
+      b.classList.add('series-plate-over');
+    });
+    b.addEventListener('dragleave', () => b.classList.remove('series-plate-over'));
+    b.addEventListener('drop', (e) => {
+      e.preventDefault();
+      b.classList.remove('series-plate-over');
+      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
+      const [moved] = stickers.splice(_dragSeriesIdx, 1);
+      stickers.splice(idx, 0, moved);
+      ui.activeIdx = idx;
+      _dragSeriesIdx = null;
+      commitHistoryNow();
+      syncAllControls();
+      renderStage();
+      toast('Reordered series plates');
+    });
+  });
+  const addBtn = bar.querySelector('#btnFilmstripAdd');
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      document.getElementById('btnAddCard')?.click();
+    });
+  }
 }
 
 function renderHeadLibraryGrid() {
@@ -682,15 +757,19 @@ function syncAllControls() {
   if (vChoke) vChoke.textContent = ui.chokeMm.toFixed(2) + 'mm';
   const pwEl = document.getElementById('chkPreviewWhiteMask');
   if (pwEl) pwEl.checked = ui.previewWhiteMask;
-  const wm = ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
+  const wm = normalizeWhiteMaskLayers(ui.whiteMaskLayers);
   const wmArt = document.getElementById('chkWmArt');
   const wmTitle = document.getElementById('chkWmTitle');
   const wmCB = document.getElementById('chkWmCrestBadge');
   const wmBord = document.getElementById('chkWmBorder');
-  if (wmArt) wmArt.checked = wm.art !== false;
-  if (wmTitle) wmTitle.checked = wm.title !== false;
-  if (wmCB) wmCB.checked = wm.crestBadge !== false;
-  if (wmBord) wmBord.checked = wm.border !== false;
+  if (wmArt) wmArt.value = String(wm.art);
+  if (wmTitle) wmTitle.value = String(wm.title);
+  if (wmCB) wmCB.value = String(wm.crestBadge);
+  if (wmBord) wmBord.value = String(wm.border);
+  const ps1 = document.getElementById('selPrintShopPreset1');
+  const ps2 = document.getElementById('selPrintShopPreset2');
+  if (ps1 && ui.printShopPreset) ps1.value = ui.printShopPreset;
+  if (ps2 && ui.printShopPreset) ps2.value = ui.printShopPreset;
   const kp1 = document.getElementById('chkKitPerCard1');
   const kp2 = document.getElementById('chkKitPerCard2');
   const variants = stickers.some(st=>st.cardOverride);
@@ -805,6 +884,9 @@ function syncAllControls() {
   }
   applyStudioTheme();
   applySidebarCollapsedUI();
+  if (typeof syncAllRangeTracks === 'function') syncAllRangeTracks();
+  if (typeof syncAllColorSwatches === 'function') syncAllColorSwatches();
+  if (typeof renderStagePlateFilmstrip === 'function') renderStagePlateFilmstrip();
 }
 
 function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {

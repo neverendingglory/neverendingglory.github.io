@@ -94,6 +94,7 @@ function installDeskChrome() {
   installAppearancePanel();
   installMobileTabletUx();
   installProjectHub();
+  installVisualCraftBindings();
   const load = labEl('inpLoadJson').parentElement;
   load.tabIndex = 0;
   load.setAttribute('role', 'button');
@@ -690,7 +691,8 @@ function localizeOutputMenu() {
   const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
   const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace
     ? (ui.selCompareFace===2 ? 'card-back' : 'card-front') : ui.mode;
-  const name = ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
+  const name = ui.mode==='sticker-back' ? pickEnJa('Sticker Back PNG','シール裏面 PNG')
+    : ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
     : ui.mode==='ofuda' ? pickEnJa('Ofuda PNG','お札 PNG')
     : labEl(ids[outputMode] || 'btnQuickFrontPng').textContent;
   labEl('lblExportActive').textContent = name;
@@ -821,4 +823,92 @@ function installStudioSectionNav(pane, links) {
   };
   highlight(0);
   nav.refreshLabels();
+}
+
+
+// Keep vernier range slider active-track fills synced live across sidebar & dialogs
+function syncRangeTrack(el) {
+  if (!el || el.type !== 'range') return;
+  const min = el.min !== '' ? Number(el.min) : 0;
+  const max = el.max !== '' ? Number(el.max) : 100;
+  const val = Number(el.value);
+  const span = max - min;
+  const pct = span > 0 && Number.isFinite(val) ? Math.max(0, Math.min(100, ((val - min) / span) * 100)) : 0;
+  el.style.setProperty('--range-pct', pct.toFixed(1) + '%');
+}
+
+function syncAllRangeTracks(root = document) {
+  root.querySelectorAll('input[type="range"]').forEach(syncRangeTrack);
+}
+
+
+// Attach live copyable monospace hex readouts next to .folio-swatch color inputs
+function syncColorSwatchHex(input) {
+  if (!input || input.type !== 'color') return;
+  const host = input.closest('.folio-swatch');
+  if (!host) return;
+  let wrap = input.parentElement;
+  if (!wrap || !wrap.classList.contains('swatch-chip-wrap')) {
+    wrap = document.createElement('span');
+    wrap.className = 'swatch-chip-wrap';
+    const hexBtn = document.createElement('button');
+    hexBtn.type = 'button';
+    hexBtn.className = 'swatch-hex-btn';
+    hexBtn.title = 'Click to copy hex colour';
+    hexBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const val = String(input.value || '').toUpperCase();
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      hexBtn.dataset.copied = '1';
+      const prev = hexBtn.textContent;
+      hexBtn.textContent = 'COPIED';
+      setTimeout(() => {
+        delete hexBtn.dataset.copied;
+        hexBtn.textContent = String(input.value || prev).toUpperCase();
+      }, 750);
+    });
+    input.parentNode.insertBefore(wrap, input);
+    wrap.append(hexBtn, input);
+  }
+  const btn = wrap.querySelector('.swatch-hex-btn');
+  if (btn && !btn.dataset.copied) {
+    btn.textContent = String(input.value || '').toUpperCase();
+  }
+}
+
+function syncAllColorSwatches(root = document) {
+  root.querySelectorAll('.folio-swatch input[type="color"]').forEach(syncColorSwatchHex);
+}
+
+function installVisualCraftBindings() {
+  if (document.body.dataset.craftUiWired) return;
+  document.body.dataset.craftUiWired = '1';
+  syncAllRangeTracks();
+  syncAllColorSwatches();
+  const onCraftControl = (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.type === 'range') syncRangeTrack(t);
+    else if (t.type === 'color') syncColorSwatchHex(t);
+  };
+  document.addEventListener('input', onCraftControl, true);
+  document.addEventListener('change', onCraftControl, true);
+  const mo = new MutationObserver((muts) => {
+    for (const m of muts) {
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.matches && n.matches('input[type="range"]')) syncRangeTrack(n);
+        else if (n.matches && n.matches('input[type="color"]')) syncColorSwatchHex(n);
+        else if (n.querySelectorAll) {
+          n.querySelectorAll('input[type="range"]').forEach(syncRangeTrack);
+          n.querySelectorAll('.folio-swatch input[type="color"]').forEach(syncColorSwatchHex);
+        }
+      }
+    }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
 }

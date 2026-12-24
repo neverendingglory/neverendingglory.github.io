@@ -125,6 +125,27 @@ async function makeCardSvg(side, idPrefix, opts) {
   return out;
 }
 
+async function makeStickerBackSvg(idx, idPrefix, opts) {
+  const s = stickers[idx];
+  const raw = renderStickerBackSVG(s, idPrefix, opts);
+  return await injectEmbeddedFontsIntoSvg(raw, getStickerFontSpecs(s));
+}
+
+async function makeStickerBackPng(idx, res, includeBleedOpt) {
+  const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : !!ui.stickerBleed;
+  const stMm = getStickerMm();
+  const outMm = includeBleed ? stMm + 4 : stMm;
+  const px = Math.round((res * outMm) / stMm);
+  const svg = await makeStickerBackSvg(idx, `expstb${idx}-`, {
+    includeBleed,
+    includeGuides: false,
+    includeCropMarks: includeBleed && ui.cropMarks,
+    widthAttr: `${px}px`,
+    heightAttr: `${px}px`,
+  });
+  return await svgToPngBlob(svg, px, px);
+}
+
 async function makeStickerPng(idx, res, includeBleedOpt, transparent = ui.exportTransparent) {
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : !!ui.stickerBleed;
   const mm = getStickerMm();
@@ -214,39 +235,48 @@ async function makeOfudaStripPng(dpi, includeBleed) {
   return await svgToPngBlob(svg, pxW, pxH);
 }
 
-// 2-pass morphological erosion shrinks the white mask cleanly. unchecked layers stay shiny foil.
-async function makeWhiteUnderbaseCanvas(
-  idx,
-  res,
-  chokeMm,
-  layersOpt,
-  includeBleedOpt,
-  artEnabled = ui.exportArt
-) {
-  const layers = layersOpt ||
-    ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
-  const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : false;
-  const stMm = getStickerMm();
-  const totalMm = includeBleed ? stMm + 4 : stMm;
-  const px = includeBleed ? Math.round(res * (totalMm / stMm)) : res;
-  if (
-    !layers.art &&
-    !layers.title &&
-    !layers.crestBadge &&
-    !layers.border &&
-    !objects21(stickers[idx]).some((o) => !o.hidden && o.white !== false)
-  ) {
-    const blank = document.createElement('canvas');
-    blank.width = px;
-    blank.height = px;
-    return blank;
+// 2-pass morphological erosion shrinks the white mask cleanly. Supports Solid (100%), Soft (30%), and Foil (0%).
+function erodeBinaryMask(mask, px, r) {
+  if (r <= 0) return mask;
+  const n = px * px;
+  const hPass = new Uint8Array(n);
+  const tmp = new Int32Array(px);
+  for (let y = 0; y < px; y++) {
+    const row = y * px;
+    let dist = 0;
+    for (let x = 0; x < px; x++) {
+      dist = mask[row + x] ? dist + 1 : 0;
+      tmp[x] = dist;
+    }
+    dist = 0;
+    for (let x = px - 1; x >= 0; x--) {
+      dist = mask[row + x] ? dist + 1 : 0;
+      hPass[row + x] = Math.min(tmp[x], dist) > r ? 1 : 0;
+    }
   }
-  const svg = await makeStickerSvg(idx, `expwm${idx}-`, {
+  const outMask = new Uint8Array(n);
+  for (let x = 0; x < px; x++) {
+    let dist = 0;
+    for (let y = 0; y < px; y++) {
+      dist = hPass[y * px + x] ? dist + 1 : 0;
+      tmp[y] = dist;
+    }
+    dist = 0;
+    for (let y = px - 1; y >= 0; y--) {
+      dist = hPass[y * px + x] ? dist + 1 : 0;
+      outMask[y * px + x] = Math.min(tmp[y], dist) > r ? 1 : 0;
+    }
+  }
+  return outMask;
+}
+
+async function rasterizeWhiteMaskBits(idx, px, includeBleed, artEnabled, boolLayers, suffix) {
+  const svg = await makeStickerSvg(idx, `expwm${idx}${suffix}-`, {
     includeBackdrop: false,
     includeGuides: false,
     includeArt: artEnabled,
     includeBleed,
-    layers: { ...layers, whiteProof: true },
+    layers: { ...boolLayers, whiteProof: true },
     widthAttr: `${px}px`,
     heightAttr: `${px}px`,
   });
@@ -259,63 +289,101 @@ async function makeWhiteUnderbaseCanvas(
       im.onerror = reject;
       im.src = url;
     });
-    const canvas = document.createElement('canvas');
-    canvas.width = px;
-    canvas.height = px;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const c = document.createElement('canvas');
+    c.width = px;
+    c.height = px;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, px, px);
-    const imgData = ctx.getImageData(0, 0, px, px);
-    const d = imgData.data;
+    const d = ctx.getImageData(0, 0, px, px).data;
     const n = px * px;
     const mask = new Uint8Array(n);
     for (let i = 0; i < n; i++) mask[i] = d[i * 4 + 3] > 20 ? 1 : 0;
+    return mask;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
-    const r = chokeMm > 0 ? Math.max(1, Math.round((chokeMm / totalMm) * px)) : 0;
-    let outMask = mask;
-    if (r > 0) {
-      // Fast 2-pass separable morphological erosion (O(N), independent of radius)
-      const hPass = new Uint8Array(n);
-      const tmp = new Int32Array(px);
-      for (let y = 0; y < px; y++) {
-        const row = y * px;
-        let dist = 0;
-        for (let x = 0; x < px; x++) {
-          dist = mask[row + x] ? dist + 1 : 0;
-          tmp[x] = dist;
-        }
-        dist = 0;
-        for (let x = px - 1; x >= 0; x--) {
-          dist = mask[row + x] ? dist + 1 : 0;
-          hPass[row + x] = Math.min(tmp[x], dist) > r ? 1 : 0;
-        }
-      }
-      outMask = new Uint8Array(n);
-      for (let x = 0; x < px; x++) {
-        let dist = 0;
-        for (let y = 0; y < px; y++) {
-          dist = hPass[y * px + x] ? dist + 1 : 0;
-          tmp[y] = dist;
-        }
-        dist = 0;
-        for (let y = px - 1; y >= 0; y--) {
-          dist = hPass[y * px + x] ? dist + 1 : 0;
-          outMask[y * px + x] = Math.min(tmp[y], dist) > r ? 1 : 0;
-        }
-      }
-    }
+async function makeWhiteUnderbaseCanvas(
+  idx,
+  res,
+  chokeMm,
+  layersOpt,
+  includeBleedOpt,
+  artEnabled = ui.exportArt
+) {
+  const levels = normalizeWhiteMaskLayers(layersOpt || ui.whiteMaskLayers);
+  const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : false;
+  const stMm = getStickerMm();
+  const totalMm = includeBleed ? stMm + 4 : stMm;
+  const px = includeBleed ? Math.round(res * (totalMm / stMm)) : res;
+  const hasExtras = objects21(stickers[idx]).some((o) => !o.hidden && o.white !== false);
+  const hasSolid =
+    levels.art >= 80 || levels.title >= 80 || levels.crestBadge >= 80 || levels.border >= 80 || hasExtras;
+  const hasSoft =
+    (levels.art > 0 && levels.art < 80) ||
+    (levels.title > 0 && levels.title < 80) ||
+    (levels.crestBadge > 0 && levels.crestBadge < 80) ||
+    (levels.border > 0 && levels.border < 80);
 
-    for (let i = 0; i < n; i++) {
+  const canvas = document.createElement('canvas');
+  canvas.width = px;
+  canvas.height = px;
+  if (!hasSolid && !hasSoft) return canvas;
+
+  const r = chokeMm > 0 ? Math.max(1, Math.round((chokeMm / totalMm) * px)) : 0;
+  let solidMask = null;
+  let softMask = null;
+
+  if (hasSolid) {
+    const rawSolid = await rasterizeWhiteMaskBits(
+      idx,
+      px,
+      includeBleed,
+      artEnabled,
+      {
+        art: levels.art >= 80,
+        title: levels.title >= 80,
+        crestBadge: levels.crestBadge >= 80,
+        border: levels.border >= 80,
+      },
+      's'
+    );
+    solidMask = erodeBinaryMask(rawSolid, px, r);
+  }
+  if (hasSoft) {
+    const rawSoft = await rasterizeWhiteMaskBits(
+      idx,
+      px,
+      includeBleed,
+      artEnabled,
+      {
+        art: levels.art > 0 && levels.art < 80,
+        title: levels.title > 0 && levels.title < 80,
+        crestBadge: levels.crestBadge > 0 && levels.crestBadge < 80,
+        border: levels.border > 0 && levels.border < 80,
+      },
+      'f'
+    );
+    softMask = erodeBinaryMask(rawSoft, px, r);
+  }
+
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const imgData = ctx.createImageData(px, px);
+  const d = imgData.data;
+  const n = px * px;
+  for (let i = 0; i < n; i++) {
+    const a = solidMask && solidMask[i] ? 255 : softMask && softMask[i] ? 77 : 0;
+    if (a) {
       const p = i * 4;
       d[p] = 0;
       d[p + 1] = 0;
       d[p + 2] = 0;
-      d[p + 3] = outMask[i] ? 255 : 0;
+      d[p + 3] = a;
     }
-    ctx.putImageData(imgData, 0, 0);
-    return canvas;
-  } finally {
-    URL.revokeObjectURL(url);
   }
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
 }
 
 async function makeWhiteUnderbasePng(idx, res, chokeMm, includeBleedOpt) {
@@ -525,12 +593,18 @@ async function makeCardPrintPdfBlob(dpi, includeBleed, front, back) {
   pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — 63×88mm Backing Card`);
   pdfDoc.setCreator('Haku Press Studio');
 
+  const bleedPt = includeBleed ? mmToPt(3) : 0;
+  const trimW = mmToPt(63);
+  const trimH = mmToPt(88);
+
   const fImg = await pdfDoc.embedPng(frontBytes);
   const p1 = pdfDoc.addPage([ptW, ptH]);
+  setPdfPageBoxes(p1, trimW, trimH, bleedPt);
   p1.drawImage(fImg, { x: 0, y: 0, width: ptW, height: ptH });
 
   const bImg = await pdfDoc.embedPng(backBytes);
   const p2 = pdfDoc.addPage([ptW, ptH]);
+  setPdfPageBoxes(p2, trimW, trimH, bleedPt);
   p2.drawImage(bImg, { x: 0, y: 0, width: ptW, height: ptH });
 
   const pdfBytes = await pdfDoc.save();
@@ -760,7 +834,16 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
 }
 
-async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
+function setPdfPageBoxes(page, trimWpt, trimHpt, bleedPt) {
+  const b = Math.max(0, Number(bleedPt) || 0);
+  const fullW = trimWpt + b * 2;
+  const fullH = trimHpt + b * 2;
+  if (typeof page.setMediaBox === 'function') page.setMediaBox(0, 0, fullW, fullH);
+  if (typeof page.setBleedBox === 'function') page.setBleedBox(0, 0, fullW, fullH);
+  if (typeof page.setTrimBox === 'function') page.setTrimBox(b, b, trimWpt, trimHpt);
+}
+
+async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title, bleedMm = 0) {
   await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
@@ -774,8 +857,11 @@ async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
   const pngBlob = await svgToPngBlob(svgStr, pxW, pxH);
   const pdfDoc = await PDFLib.PDFDocument.create();
   pdfDoc.setTitle(title || 'Print Sheet');
+  pdfDoc.setCreator('Haku Press Studio');
   const img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
   const page = pdfDoc.addPage([ptW, ptH]);
+  const bPt = bleedMm > 0 ? mmToPt(bleedMm) : 0;
+  setPdfPageBoxes(page, ptW - bPt * 2, ptH - bPt * 2, bPt);
   page.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
 }
