@@ -735,7 +735,7 @@ function renderStageNow() {
           <div class="specimen-mount holo-3d-scene">${boxA}</div>
         </div>
         <div class="compare-column" style="${px(330)}">
-          <div class="compare-column-header"><select id="selComparePlate" aria-label="${escXml(tUi('Compare:'))}">${optsHtml}</select></div>
+          <div class="compare-column-header"><select id="selComparePlate" aria-label="${escXml(tUi('Compare:'))}">${optsHtml}</select><button type="button" id="btnExitCompare" title="${pickLocaleLabel(['Exit Compare (Esc)','比較を終了 (Esc)','結束比較 (Esc)','结束比较 (Esc)','비교 종료 (Esc)','ออกจากการเปรียบเทียบ (Esc)'])}" aria-label="Exit Compare">×</button></div>
           <div class="specimen-mount holo-3d-scene">${boxB}</div>
         </div>`;
       document.getElementById('btnSwapCompare').onclick = () => {
@@ -752,6 +752,10 @@ function renderStageNow() {
           ui.compareIdx = parseInt(e.target.value, 10) || 0;
           renderStage();
         });
+      }
+      const exitCmp = document.getElementById('btnExitCompare');
+      if (exitCmp) {
+        exitCmp.onclick = () => document.getElementById('btnStickerSingle')?.click();
       }
       mount.querySelectorAll('.btn-drop-head-prompt').forEach((btn) => {
         btn.addEventListener('click', () => document.getElementById('inpArtFile').click());

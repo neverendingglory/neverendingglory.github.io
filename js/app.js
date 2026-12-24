@@ -545,6 +545,11 @@ function init() {
       closeAllModals();
       return;
     }
+    if (e.key === 'Escape' && ui.mode === 'sticker' && ui.stickerCompare && !document.getElementById('pressLab')?.open) {
+      e.preventDefault();
+      document.getElementById('btnStickerSingle')?.click();
+      return;
+    }
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.key === '?') {
@@ -687,6 +692,8 @@ function init() {
     if (view !== 'compare') ui.selCompareFace = 0;
     for (const [id,mode] of [['btnStickerSingle','single'],['btnStickerCompare','compare'],['btnStickerGrid','grid']])
       document.getElementById(id).setAttribute('aria-pressed', String(mode === view));
+    const pairBtn = document.getElementById('btnComparePair');
+    if (pairBtn) pairBtn.setAttribute('aria-pressed', String(view === 'compare'));
     ui.stickerGrid = view === 'grid';
     ui.stickerCompare = view === 'compare';
     const onCls = 'px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold';
@@ -697,6 +704,10 @@ function init() {
     applyFitZoom();
   };
   document.getElementById('btnComparePair').onclick = () => {
+    if (ui.mode === 'sticker' && ui.stickerCompare) {
+      setStickerViewMode('single');
+      return;
+    }
     const previous = ui.mode;
     if (stickers.length >= 2) {
       document.getElementById('lblStickerModeBtn').click();
