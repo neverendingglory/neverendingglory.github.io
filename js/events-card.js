@@ -101,6 +101,8 @@ function initCardEvents() {
   document.getElementById('inpLogoLeft').addEventListener('change', (e) => {
     readFileAsDataUrl(e.target.files[0], (d) => {
       card.logoLeftAssetId = registerArtAsset(d);
+      card.headerMode = 'logos';
+      syncAllControls();
       commitHistoryNow();
       renderStage();
       toast('Uploaded Left Logo');

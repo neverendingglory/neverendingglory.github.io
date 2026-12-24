@@ -504,7 +504,7 @@ async function printHomeProofSheet(paperKey) {
   win.document.close();
 }
 
-async function makeCardPrintPdfBlob(dpi, includeBleed) {
+async function makeCardPrintPdfBlob(dpi, includeBleed, front, back) {
   await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable (check internet connection)');
@@ -516,8 +516,8 @@ async function makeCardPrintPdfBlob(dpi, includeBleed) {
   const ptW = mmToPt(mmW);
   const ptH = mmToPt(mmH);
 
-  const frontBlob = await makeCardPng('front', dpi, includeBleed);
-  const backBlob = await makeCardPng('back', dpi, includeBleed);
+  const frontBlob = front || await makeCardPng('front', dpi, includeBleed);
+  const backBlob = back || await makeCardPng('back', dpi, includeBleed);
   const frontBytes = new Uint8Array(await frontBlob.arrayBuffer());
   const backBytes = new Uint8Array(await backBlob.arrayBuffer());
 

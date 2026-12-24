@@ -1457,7 +1457,7 @@ body.theme-sumi-night #stageRulerLeft {
   overflow-wrap: anywhere;
   font-size: 12px;
 }
-#studioSidebar.compactToolsBar > :not(:first-child, #compactToolsBar) {
+#studioSidebar.compactToolsBar > :not(.mobile-sheet-handle,div:first-of-type, #compactToolsBar) {
   display: none !important;
 }
 #compactToolsBar {
@@ -3046,19 +3046,19 @@ body.is-resizing-sidebar {
   }
 }
 /* Series and inspector */
-#studioSidebar > div:first-child {
+#studioSidebar > div:first-of-type {
   padding: 12px 15px 8px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
-#studioSidebar > div:first-child > div:first-child {
+#studioSidebar > div:first-of-type > div:first-child {
   flex-wrap: wrap;
   gap: 5px;
 }
-#studioSidebar > div:first-child > div:first-child > div {
+#studioSidebar > div:first-of-type > div:first-child > div {
   flex-wrap: wrap;
 }
-#studioSidebar > div:first-child button {
+#studioSidebar > div:first-of-type button {
   border: 1px solid var(--line);
   border-radius: 5px;
   box-shadow: none;
@@ -3455,7 +3455,7 @@ body.is-resizing-sidebar {
 #workspaceTabs button + button {
   border-left: none;
 }
-#studioSidebar > div:first-child > div:first-child > div {
+#studioSidebar > div:first-of-type > div:first-child > div {
   max-width: 100%;
 }
 #studioSidebar #lblSeriesPlates {
@@ -5442,4 +5442,39 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   border-color: var(--red, #9e3023) !important;
   color: var(--red, #9e3023) !important;
   background: var(--wash, #f4e9d6) !important;
+}
+
+/* View controls use the desktop rail or a short touch menu, never two nav bars. */
+#kitSummary404 {font:600 12px system-ui;color:var(--muted)}
+#stageStatusRail #stageBenchGroup[popover]:not(:popover-open){display:none}
+#stageStatusRail #stageBenchGroup:popover-open{
+  position:fixed;inset:auto 9px var(--view-bottom) auto; margin:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  width:min(308px,94vw);max-height:48dvh;overflow:auto;padding:10px;
+  border:1px solid var(--line);background:var(--sheet);color:var(--ink);
+  box-shadow:0 9px 30px #20181030;border-radius:12px;
+}
+#stageStatusRail #stageBenchGroup:popover-open :is(button,select) {
+  font:600 12px system-ui;max-width:none;width:100%;height:40px;
+  border:1px solid var(--line);order:0;
+}
+#stageStatusRail #stageBenchGroup:popover-open #selDeskSurface {grid-column:1/-1}
+#stageStatusRail #viewTools404 {color:var(--red);border:1px solid var(--line);padding:0 9px}
+#viewTools404::after {content:' ▴'}
+#stageStatusRail #btnLockArtwork[aria-pressed=true]{background:var(--wash);color:var(--red)}
+#studioSidebar #compactToolsBar .create-grid-2 label {display:flex;align-items:center;flex-wrap:wrap;gap:3px;font:600 12px system-ui;color:var(--muted)}
+#studioSidebar .scope-badge {letter-spacing:.03em}
+@media(max-width:1023px){
+ body {padding-bottom:env(safe-area-inset-bottom,0px)}
+ #stageStatusRail {padding-inline:6px;gap:4px}
+ #stageStatusRail #stageZoomGroup {flex-shrink:0}
+ #stageStatusRail .stage-status-group {flex:1;min-width:0}
+ #stageStatusRail #stageSubInfo {display:none}
+ #stageStatusRail #btnAutosaveStatus {max-width:98px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #studioSidebar>div:first-of-type {padding:6px 12px}
+}
+@media(max-width:459px){
+ #stageStatusRail #btnAutosaveStatus:not(.is-autosave-error) {display:none}
+ #stageStatusRail #btnExpandStage {padding:0 3px}
+ #stageStatusRail #btnAutosaveStatus.is-autosave-error {position:absolute;top:2px;right:4px;background:var(--sheet);z-index:30}
 }

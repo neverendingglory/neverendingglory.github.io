@@ -251,10 +251,10 @@ function bindInteractiveStageFeatures(mount) {
     box.addEventListener(
       'wheel',
       (e) => {
-        if (!e.shiftKey) return;
+        if (!e.shiftKey || s.artLocked) return;
         e.preventDefault();
         const delta = e.deltaY < 0 ? 2 : -2;
-        s.artScale = Math.max(20, Math.min(125, Math.round((s.artScale || 68) + delta)));
+        s.artScale = Math.max(20, Math.min(125, Math.round((s.artScale || DEFAULT_HEAD_SCALE) + delta)));
         const elS = document.getElementById('sArtScale');
         const vS = document.getElementById('vArtScale');
         if (elS) elS.value = s.artScale;

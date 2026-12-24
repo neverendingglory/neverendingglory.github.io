@@ -89,6 +89,7 @@ function initMediaEvents() {
         s.pressMask = [];
         s.pressDepth = 'behind';
         await processHeadArt(s);
+        if (!s.artLocked) fitDefaultHead(s);
         if (libIdx >= 0) {
           headLibrary[libIdx].rawAssetId = rawId;
           headLibrary[libIdx].editedAssetId = null;
@@ -387,10 +388,7 @@ function initMediaEvents() {
 
   document.getElementById('btnResetHeadPos').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    s.artScale = 78;
-    s.artX = 0;
-    s.artY = 64;
-    s.artRot = 0;
+    fitDefaultHead(s);
     s.artFlipX = false;
     commitHistoryNow();
     syncAllControls();

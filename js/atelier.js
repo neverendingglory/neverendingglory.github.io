@@ -216,9 +216,7 @@ function applyCustomArt(s, xml, builder = null) {
   s.pressMask = [];
   s.builder20 = builder;
   pressResetVector(s);
-  s.artScale = 94;
-  s.artX = 0;
-  s.artY = 76;
+  fitDefaultHead(s);
   labSave('Vector head applied');
 }
 const MONSTER_PARTS = {
@@ -1732,6 +1730,27 @@ Ink limit %|総インキ量 %|總墨量 %|总墨量 %|잉크 한도 %|จำก�
 Make a sticker|シールを作る|製作貼紙|制作贴纸|스티커 만들기|สร้างสติกเกอร์
 Quick guide|使い方|快速指南|快速指南|빠른 안내|คู่มือย่อ
 Try a sample above or upload your artwork. Name the character, pick a collection and save your sticker. Switch to Studio for detailed editing or Production for printing.|上の見本か自分の画像を選び、名前とデザインを決めて保存します。細かい調整は編集、印刷は印刷準備へ。|選擇範例或上傳圖片，輸入名稱，挑選系列並儲存。進階編輯請選工作室，印刷請選印刷準備。|选择示例或上传图片，输入名称，挑选系列并保存。高级编辑请选择工作室，印刷请选择印刷准备。|샘플이나 그림을 고르고 이름과 디자인을 선택한 뒤 저장하세요. 편집은 스튜디오에서, 인쇄는 제작에서 하세요.|เลือกตัวอย่างหรืออัปโหลดภาพ ตั้งชื่อ เลือกชุดและบันทึก แก้ไขในสตูดิโอหรือเตรียมพิมพ์ในโหมดผลิต
+Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.|原画を選び、デザインを決めて書き出します。「個別」はこのシールのみ、「共通」は共通台紙に反映されます。|上傳圖片，選擇風格並匯出。單張僅更改目前貼紙，共用會更改共用背卡。|上传图片，选择风格并导出。单张仅更改当前贴纸，共用会更改共用背卡。|그림을 올리고 스타일을 고른 뒤 내보내세요. 개별은 현재 스티커에만, 공통은 공유 카드에 적용됩니다.|อัปโหลดภาพ เลือกสไตล์แล้วส่งออก แบบเดี่ยวใช้กับสติกเกอร์นี้ แบบรวมใช้กับการ์ดที่ใช้ร่วมกัน
+01　Artwork & identity|01　原画と名前|01　圖案與名稱|01　图案与名称|01　그림과 이름|01　ภาพและชื่อ
+03　Links & QR|03　リンクとQRコード|03　連結與 QR 碼|03　链接与二维码|03　링크 및 QR|03　ลิงก์และ QR
+04　Save & export|04　保存と書き出し|04　儲存與匯出|04　保存与导出|04　저장 및 내보내기|04　บันทึกและส่งออก
+Plate|個別|單張|单张|개별|เดี่ยว
+Series|共通|共用|共用|공통|รวม
+Sticker No.|シール番号|貼紙編號|贴纸编号|스티커 번호|เลขสติกเกอร์
+Japanese name / Kanji (optional)|日本語名・漢字（任意）|日文名稱／漢字（選填）|日文名称／汉字（选填）|일본어 이름 / 한자 (선택)|ชื่อญี่ปุ่น / คันจิ (ไม่บังคับ)
+Store / brand|店名・ブランド|店名／品牌|店名／品牌|상점 / 브랜드|ร้าน / แบรนด์
+Series name|シリーズ名|系列名稱|系列名称|시리즈 이름|ชื่อชุด
+Customise|カスタマイズ|自訂|自定义|맞춤 설정|ปรับแต่ง
+Foil stock|箔の種類|箔材|箔材|박 종류|ชนิดฟอยล์
+Show QR on card back|台紙裏にQRコードを表示|在背面顯示 QR 碼|在背面显示二维码|뒷면에 QR 표시|แสดง QR ด้านหลัง
+Save complete sticker & card kit (.ZIP)|シールと台紙一式を保存（ZIP）|儲存貼紙與背卡套組（ZIP）|保存贴纸与背卡套装（ZIP）|스티커 및 카드 세트 저장 (ZIP)|บันทึกชุดสติกเกอร์และการ์ด (ZIP)
+Handles|ハンドル|控制點|控制点|조절점|จุดปรับ
+View|表示|顯示|显示|보기|มุมมอง
+Expand|拡大|放大|放大|확대|ขยาย
+Shrink|縮小|縮小|缩小|축소|ย่อ
+Expand editor ▴|編集欄を広げる ▴|展開編輯區 ▴|展开编辑区 ▴|편집 영역 확장 ▴|ขยายตัวแก้ไข ▴
+Show more preview ▾|プレビューを広げる ▾|放大預覽 ▾|放大预览 ▾|미리보기 확장 ▾|ขยายตัวอย่าง ▾
+Balanced view ▴|標準表示 ▴|標準檢視 ▴|标准视图 ▴|기본 보기 ▴|มุมมองปกติ ▴
 01　Artwork & name|01　画像と名前|01　圖案與名稱|01　图案和名称|01　그림과 이름|01　ภาพและชื่อ
 02　Choose a look|02　デザイン|02　選擇風格|02　选择风格|02　스타일 선택|02　เลือกสไตล์
 03　Save your sticker|03　シールを保存|03　儲存貼紙|03　保存贴纸|03　스티커 저장|03　บันทึกสติกเกอร์
@@ -1775,7 +1794,7 @@ const labOrigTextMap = new WeakMap();
 function translateLabDom() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   for (const el of document.querySelectorAll(
-    '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage'
+    '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage,#btnToggleHandles,#mobileSheetHandle,#viewTools404'
   )) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;

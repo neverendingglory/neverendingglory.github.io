@@ -2812,6 +2812,7 @@ function translateAllPlaceholders(idx) {
 function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
+  window._syncArtLockButton?.();
   translateLabDom();
   const filter = document.getElementById('inpLabFilter');
   if (filter) {

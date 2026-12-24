@@ -344,7 +344,7 @@ function computeArchedTitleLayout(c, shape, box, cx, span, frame, size) {
   const top =
     frame + Math.max(0, shape === 'circle' ? 62 : isCustomCut(shape) ? 92 : shape === 'shield' ? 24 : 0);
   const rot = ((c.artRot || 0) * Math.PI) / 180;
-  const radius = 3.8 * (c.artScale || 68) * (Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot)));
+  const radius = 3.8 * (c.artScale || DEFAULT_HEAD_SCALE) * (Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot)));
   const overlapsX = Math.abs(500 + (c.artX || 0) - cx) < radius + Math.min(box.half, span);
   const artTop = overlapsX && getStickerArtUrl(c) ? 500 + (c.artY ?? 95) - radius - 10 : 900;
   const h = box.bottom - box.top;
@@ -355,6 +355,22 @@ function computeArchedTitleLayout(c, shape, box, cx, span, frame, size) {
   const warning = y < top - 0.1 || y + h * scale > artTop + 0.1 || box.half * scale > span + 0.1;
   const safeHeight = Math.ceil(top + h * widthScale + 12);
   return `data-fit31="${(size * scale).toFixed(1)}" data-conflict31="${+warning}" data-room31="${safeHeight}" data-adjust31="${+(scale < 0.999 || Math.abs(dy) > 0.1)}" transform="matrix(${scale} 0 0 ${scale} ${cx * (1 - scale)} ${dy})"`;
+}
+
+// Measure this plate, even when the visible preview is a card or another sticker.
+// data-room31 reserves the full width-fitted title, including its outline and subtitle.
+function fitDefaultHead(s) {
+  s.artX = s.artRot = 0;
+  s.artScale = DEFAULT_HEAD_SCALE;
+  s.artY = 85;
+  if (!getStickerArtUrl(s)) return;
+  const svg = renderStickerSVG(s, 'measureHead-', {includeArt:false,includeBackdrop:false});
+  const top = Math.max(248,Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0));
+  const plateY = Number(svg.match(/id="measureHead-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
+  const bottom = Math.min(900,plateY-12,960-50*(s.borderW || 1));
+  s.artScale = Math.max(20,Math.min(DEFAULT_HEAD_SCALE,Math.floor((bottom-top)/7.6)));
+  const radius=3.8*s.artScale;
+  s.artY = Math.min(300,Math.ceil(Math.max(top+radius, Math.min(585,bottom-radius)))-500);
 }
 
 function renderStickerSVG(c, idPrefix, opts) {
@@ -565,7 +581,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   let artShadowDef = '';
   const artHref = showArtLayer ? getStickerArtUrl(c) : null;
   if (artHref) {
-    const sz = +(760 * ((c.artScale || 68) / 100)).toFixed(1);
+    const sz = +(760 * ((c.artScale || DEFAULT_HEAD_SCALE) / 100)).toFixed(1);
     const ax = +(500 + (c.artX || 0)).toFixed(1);
     const ay = +(500 + (c.artY ?? 95)).toFixed(1);
     const sh = !layers ? Math.max(0, Number(c.artShadow) || 0) : 0;
@@ -582,7 +598,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   }
 
   if (artLayer && isPressSvg(artHref)) {
-    const side = 760 * ((c.artScale || 68) / 100);
+    const side = 760 * ((c.artScale || DEFAULT_HEAD_SCALE) / 100);
     try {
       artLayer = artLayer.replace(/<image [^>]*\/>/, () => pressVector(artHref).place(side));
     } catch {

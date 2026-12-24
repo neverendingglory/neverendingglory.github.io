@@ -1,5 +1,7 @@
 'use strict';
 
+const DEFAULT_HEAD_SCALE = 80;
+
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
 // app state, undo/redo history, indexeddb autosave, and content-hashed image store
 // deduplicating base64 images here saved my browser tab from eating 2gb of ram
@@ -321,10 +323,7 @@ function buildSerializedStudioPayload() {
     version: 5,
     artAssets: getReferencedArtAssets(),
     headLibrary: headLibrary.map((h) => ({ ...h })),
-    stickers: stickers.map((s) => ({
-      ...s,
-      cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
-    })),
+    stickers: structuredClone(stickers),
     card: cloneCardState(sharedCard || card),
     stylePresets,
     activeIdx: ui.activeIdx,
@@ -699,6 +698,7 @@ function scheduleAutosave() {
   autosaveTimer = setTimeout(() => {
     persistStudioState();
   }, 420);
+  syncHistoryButtons();
 }
 
 async function loadPersistedStudioState() {
@@ -772,8 +772,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.wanyudoId ? 'sample' : null,
       artRawAssetId: ids.wanyudoId,
       artCleanAssetId: ids.wanyudoId,
-      artScale: 80,
-      artY: 60,
+      artScale: DEFAULT_HEAD_SCALE,
+      artY: 85,
     }),
     makeSticker({
       name: 'No. 02 Ouni',
@@ -788,8 +788,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.ouniId ? 'sample' : null,
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
-      artScale: 80,
-      artY: 60,
+      artScale: DEFAULT_HEAD_SCALE,
+      artY: 85,
     }),
     makeSticker({
       name: 'No. 03 Tengu',
@@ -805,8 +805,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.tenguId ? 'sample' : null,
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
-      artScale: 80,
-      artY: 60,
+      artScale: DEFAULT_HEAD_SCALE,
+      artY: 85,
     }),
     makeSticker({
       name: 'No. 04 Ouni • Plum',
@@ -814,8 +814,8 @@ function createDefaultStickers(idObj) {
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
       artFlipX: true,
-      artScale: 80,
-      artY: 60,
+      artScale: DEFAULT_HEAD_SCALE,
+      artY: 85,
       badgeNum: '04',
       titleText: id.toyName,
       plateText: id.studioName,
@@ -833,8 +833,8 @@ function createDefaultStickers(idObj) {
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
       artFlipX: true,
-      artScale: 80,
-      artY: 60,
+      artScale: DEFAULT_HEAD_SCALE,
+      artY: 85,
       badgeNum: '05',
       titleText: id.toyName,
       plateText: id.studioName,
@@ -1011,6 +1011,7 @@ function resetActiveSticker() {
     titleText: cur.titleText,
     plateText: cur.plateText,
     photo27: cur.photo27,
+    cardOverride: cur.cardOverride,
     artLibraryId: cur.artLibraryId,
     artRawAssetId: cur.artRawAssetId,
     artEditedAssetId: cur.artEditedAssetId,
@@ -1021,6 +1022,8 @@ function resetActiveSticker() {
     artDefringe: cur.artDefringe,
   });
   stickers[ui.activeIdx] = fresh;
+  syncActiveCardBinding();
+  fitDefaultHead(fresh);
   commitHistoryNow();
   syncAllControls();
   loadActiveFonts().then(renderStage);
@@ -1137,18 +1140,18 @@ function makeSticker(o) {
     artOutlineCol: '#ffffff',
     artOutlineSmooth: true,
     artShadow: 0,
-    artScale: 68,
+    artScale: DEFAULT_HEAD_SCALE,
     artX: 0,
-    artY: 95,
+    artY: 85,
     artRot: 0,
     artLocked: false,
     crestOffX: 0,
     crestOffY: 0,
     badgeOffX: 0,
     badgeOffY: 0,
-    cardOverride: src.cardOverride ? normalizeCardState(src.cardOverride) : null,
     artFlipX: false,
     ...src,
+    cardOverride: src.cardOverride ? normalizeCardState(src.cardOverride) : null,
   };
 
   st.objects21 = structuredClone(objects21(st)).filter(
@@ -1302,12 +1305,18 @@ function syncActiveCardBinding() {
   card = st && st.cardOverride ? st.cardOverride : sharedCard;
 }
 
+function activeBrandPlates() {
+  return isActiveCardIndependent() ? [stickers[ui.activeIdx]] : stickers.filter(st => !st.cardOverride);
+}
+
 function isActiveCardIndependent() {
   const st = stickers[ui.activeIdx];
   return !!(st && st.cardOverride);
 }
 
 function setActiveCardIndependent(enabled) {
+  if (enabled === isActiveCardIndependent()) return;
+  if (historyDebounceTimer !== null) commitHistoryNow();
   const st = stickers[ui.activeIdx];
   if (!st) return;
   if (enabled) {
@@ -1324,6 +1333,7 @@ function setActiveCardIndependent(enabled) {
 }
 
 function copyActiveCardToShared() {
+  if (historyDebounceTimer !== null) commitHistoryNow();
   const st = stickers[ui.activeIdx];
   if (!st || !st.cardOverride) return;
   sharedCard = cloneCardState(st.cardOverride);
@@ -1398,10 +1408,7 @@ function captureStudioSnapshot() {
     stickerMm: getStickerMm(),
     activeIdx: ui.activeIdx,
     headLibrary: headLibrary.map((h) => ({ ...h })),
-    stickers: stickers.map((s) => ({
-      ...s,
-      cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
-    })),
+    stickers: structuredClone(stickers),
     card: cloneCardState(sharedCard || card),
   };
 }
@@ -1409,8 +1416,8 @@ function captureStudioSnapshot() {
 function syncHistoryButtons() {
   const uBtn = document.getElementById('btnMainUndo');
   const rBtn = document.getElementById('btnMainRedo');
-  if (uBtn) uBtn.disabled = historyPast.length === 0;
-  if (rBtn) rBtn.disabled = historyFuture.length === 0;
+  if (uBtn) uBtn.disabled = historyPast.length === 0 && historyDebounceTimer === null;
+  if (rBtn) rBtn.disabled = historyFuture.length === 0 || historyDebounceTimer !== null;
 }
 
 function commitHistoryNow() {
@@ -1433,6 +1440,7 @@ function scheduleHistoryCommit() {
   historyDebounceTimer = setTimeout(() => {
     commitHistoryNow();
   }, 420);
+  syncHistoryButtons();
 }
 
 function restoreSnapshot(snap) {
@@ -1441,10 +1449,7 @@ function restoreSnapshot(snap) {
   if (Array.isArray(snap.headLibrary) && snap.headLibrary.length) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
   }
-  stickers = snap.stickers.map((s) => ({
-    ...s,
-    cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
-  }));
+  stickers = structuredClone(snap.stickers);
   sharedCard = cloneCardState(snap.card);
   ui.activeIdx = Math.max(0, Math.min(stickers.length - 1, snap.activeIdx || 0));
   syncActiveCardBinding();
@@ -1456,6 +1461,7 @@ function restoreSnapshot(snap) {
 }
 
 function performUndo() {
+  if (historyDebounceTimer !== null) commitHistoryNow();
   if (!historyPast.length) return;
   historyFuture.push(captureStudioSnapshot());
   const prev = historyPast.pop();
@@ -1464,6 +1470,7 @@ function performUndo() {
 }
 
 function performRedo() {
+  if (historyDebounceTimer !== null) return;
   if (!historyFuture.length) return;
   historyPast.push(captureStudioSnapshot());
   const next = historyFuture.pop();

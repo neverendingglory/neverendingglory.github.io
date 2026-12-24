@@ -394,7 +394,7 @@ function renderCollectionsPanel(area, s, source) {
     recent = source === 'Recent';
   const items =
     saved || recent ? readStudioPref(saved ? 'saved' : 'recent', []) : STUDIO_COLLECTIONS.map((_, i) => buildCollectionTheme(i, s));
-  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><span>${pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
+  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><span>${isActiveCardIndependent()?pickEnJa('This plate has its own backing card.', 'このシールの専用台紙も変更します。'):pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
   labEl('btnStarCurrentStyle').onclick = () => {
     saveCurrentStyle();
     if (saved) renderCollectionsPanel(area, s, source);
@@ -510,9 +510,9 @@ function sanitizeHexColor(c) {
 }
 function mountCreateSidebar(box, open) {
   box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　シール工房</small><h3>Make a sticker</h3>
- <details id="createGuide"><summary>Quick guide</summary><p>Upload your monster artwork, set the character &amp; series details, pick a collection or foil, and download your sticker or full release kit. Badges show whether a setting affects <b>This plate</b> or the <b>Entire series</b>.</p></details></div>
+ <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
- <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em class="scope-badge scope-series">Series</em></button></div>
+ <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button></div>
  <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample dominant colours from your artwork and apply to the seal">Auto-match colours</button></div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
@@ -521,8 +521,8 @@ function mountCreateSidebar(box, open) {
  <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
  <div class="create-grid-2">
-  <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
-  <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
+  <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
  <label>02　Choose a look</label>
  <div id="featuredLooksGrid"></div>
@@ -534,7 +534,7 @@ function mountCreateSidebar(box, open) {
  <button id="btnBrowseCollections">Browse all 15 collections</button><div class="create-btn-row"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button></div>
  <div class="create-btn-row"><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
  <div class="create-btn-row"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
- <label for="inpCreateQrUrl">03　Links &amp; QR <em class="scope-badge scope-series">Series</em></label>
+ <label for="inpCreateQrUrl">03　Links &amp; QR <em data-card-scope class="scope-badge scope-series">Series</em></label>
  <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
  <div class="create-qr-row">
   <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
@@ -542,7 +542,7 @@ function mountCreateSidebar(box, open) {
  </div>
  <label>04　Save &amp; export</label>
  <button id="btnDownloadSticker">Download sticker PNG</button>
- <button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
+ <output id="kitSummary404"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
  <div class="create-btn-row"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
@@ -649,7 +649,7 @@ function mountCreateSidebar(box, open) {
       maker.value = name;
       renderCreditsEditor();
     }
-    for (const st of stickers) if (st.plateText === old) st.plateText = name;
+    for (const st of activeBrandPlates()) if (st.plateText === old) st.plateText = name;
     labEl('sPlateText').value = stickers[ui.activeIdx].plateText;
     labEl('cBrandLeft').value = name;
     labEl('cBrandLeft').dispatchEvent(new Event('input', { bubbles: true }));
@@ -663,9 +663,6 @@ function mountCreateSidebar(box, open) {
   };
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
   labEl('btnCreateUploadLogo').onclick = () => {
-    card.headerMode = 'logos';
-    const hm = labEl('cHeaderMode');
-    if (hm) hm.value = 'logos';
     labEl('inpLogoLeft')?.click();
   };
 
@@ -680,15 +677,8 @@ function mountCreateSidebar(box, open) {
     if (needsTrim && typeof processHeadArt === 'function') {
       await processHeadArt(s);
     }
-    const roomEl = document.querySelector('#previewMount [data-room31]');
-    const titleBottom = Number(roomEl?.dataset.room31 || 0);
-    const safeTop = Math.max(248, titleBottom ? titleBottom + 10 : 252);
-    const safeBottom = s.showBottomPlate ? 824 : 876;
-    const maxScale = Math.min(80, Math.max(45, Math.floor((safeBottom - safeTop) / 7.6)));
-    s.artX = 0;
-    s.artRot = 0;
-    s.artScale = maxScale;
-    s.artY = Math.max(55, Math.min(110, Math.round((safeTop + safeBottom) / 2 - 500)));
+    await loadActiveFonts();
+    fitDefaultHead(s);
     syncAllControls();
     renderStage();
     commitHistoryNow();
@@ -859,8 +849,16 @@ function mountCreateSidebar(box, open) {
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   window.syncCreatePane = () => {
+    if (!business.isConnected) return;
     const s = stickers[ui.activeIdx];
     if (!s) return;
+    for(const badge of box.querySelectorAll('[data-card-scope]')) {
+      const own = isActiveCardIndependent();
+      badge.classList.toggle('scope-series',!own);
+      badge.textContent = own ? 'Plate' : 'Series';
+    }
+    const count=stickers.some(st=>st.cardOverride)||ui.kitPerCardBacking ? stickers.length : 1;
+    labEl('kitSummary404').textContent=pickLocaleLabel(['Backing card sets','台紙セット数','背卡組數','背卡套数','카드 세트','ชุดการ์ด'])+' × '+count;
     if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
     if (jpInp && document.activeElement !== jpInp) jpInp.value = s.kanjiText || s.jpName29 || '';
     const serRow = Array.isArray(card.credits) ? card.credits.find((r) => /series/i.test(r.label || '')) : null;
@@ -869,7 +867,7 @@ function mountCreateSidebar(box, open) {
     if (qrTog) qrTog.checked = !!card.showQr;
     if (qrStyle) qrStyle.value = card.qrStyle || 'classic';
     if (foilQuick) {
-      if (!foilQuick.options.length) populateCreateFoils();
+      if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
       foilQuick.value = s.holoStyle || 'prism';
     }
     for (const b of bgBox.children) {

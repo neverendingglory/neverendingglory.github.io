@@ -359,10 +359,10 @@ const TPL_STICKER_PANES = `
                       <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset Pos</button>
                     </div>
                   </div>
-                  <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">68%</span></div><input id="sArtScale" type="range" min="20" max="125" value="68" class="w-full" /></div>
+                  <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">${DEFAULT_HEAD_SCALE}%</span></div><input id="sArtScale" type="range" min="20" max="125" value="${DEFAULT_HEAD_SCALE}" class="w-full" /></div>
                   <div class="grid grid-cols-2 gap-2">
                     <div><div class="folio-range-row"><span>X</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
-                    <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">95</span></div><input id="sArtY" type="range" min="-300" max="300" value="95" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
                   </div>
                   <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
                 </div>

@@ -113,7 +113,7 @@ async function runPreflightPrintCheck() {
         im.onerror = () => resolve(null);
         im.src = artUrl;
       });
-      const minPx = Math.round((getStickerMm() / 25.4) * 300 * ((0.76 * (s.artScale || 68)) / 100));
+      const minPx = Math.round((getStickerMm() / 25.4) * 300 * ((0.76 * (s.artScale || DEFAULT_HEAD_SCALE)) / 100));
       if (!dims) issues.push({ level: 'warn', text: 'Unreadable artwork on ' + label });
       if (dims && !isPressSvg(artUrl) && Math.max(dims.w, dims.h) < minPx) {
         issues.push({
@@ -313,88 +313,32 @@ async function exportCompleteReleaseKit() {
   const mmW = cardBleed ? '69mm' : '63mm';
   const mmH = cardBleed ? '94mm' : '88mm';
   const bleedTag = cardBleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-  if (ui.kitPerCardBacking) {
-    const savedIdx = ui.activeIdx;
-    const savedPreset = card.palettePreset;
-    card.palettePreset = 'sync'; // Ensure each matched backing card adapts to its sticker's palette
-    try {
-      for (let i = 0; i < stickers.length; i++) {
-        ui.activeIdx = i;
-        const s = stickers[i];
-        const base = pressName(s, i);
-        zip.file(
-          `backing_card/${base}_card_front_${cardDpi}dpi_${bleedTag}.png`,
-          await makeCardPng('front', cardDpi, cardBleed)
-        );
-        zip.file(
-          `backing_card/${base}_card_back_${cardDpi}dpi_${bleedTag}.png`,
-          await makeCardPng('back', cardDpi, cardBleed)
-        );
-        zip.file(
-          `backing_card/${base}_card_front_${bleedTag}.svg`,
-          await makeCardSvg('front', `rkcf${i}-`, {
-            includeBleed: cardBleed,
-            includeGuides: false,
-            includeCropMarks: ui.cropMarks,
-            showSleeve: false,
-            widthAttr: mmW,
-            heightAttr: mmH,
-            forVectorExport: true,
-          })
-        );
-        zip.file(
-          `backing_card/${base}_card_back_${bleedTag}.svg`,
-          await makeCardSvg('back', `rkcb${i}-`, {
-            includeBleed: cardBleed,
-            includeGuides: false,
-            includeCropMarks: ui.cropMarks,
-            widthAttr: mmW,
-            heightAttr: mmH,
-            forVectorExport: true,
-          })
-        );
+  const perPlate = ui.kitPerCardBacking || stickers.some(st => st.cardOverride);
+  const savedIdx = ui.activeIdx;
+  const indices = perPlate ? stickers.map((_,i)=>i) : [savedIdx];
+  await ensureLib('PDFLib','vendor/pdf-lib.min.js');
+  try {
+    for (const i of indices) {
+      ui.activeIdx=i;
+      // Never force a synchronised palette over a custom card.
+      const base=perPlate ? pressName(stickers[i],i)+'_' : '';
+      const files={};
+      for (const side of ['front','back']) {
+        const path='backing_card/'+base+'card_'+side+'_';
+        files[side]=await makeCardPng(side, cardDpi, cardBleed);
+        zip.file(path+cardDpi+'dpi_'+bleedTag+'.png',files[side]);
+        zip.file(path+bleedTag+'.svg',await makeCardSvg(side,'rkc'+side[0]+i+'-',{
+          includeBleed:cardBleed,includeGuides:false,includeCropMarks:ui.cropMarks,showSleeve:false,
+          widthAttr:mmW,heightAttr:mmH,forVectorExport:true,
+        }));
       }
-    } finally {
-      ui.activeIdx = savedIdx;
-      card.palettePreset = savedPreset;
+      const pdf=await makeCardPrintPdfBlob(cardDpi,cardBleed,files.front,files.back);
+      if(pdf)zip.file('backing_card/'+(base||studioSlug+'_')+'Card_FrontBack_'+cardDpi+'dpi_'+bleedTag+'.pdf',pdf);
     }
-  } else {
-    zip.file(
-      `backing_card/card_front_${cardDpi}dpi_${bleedTag}.png`,
-      await makeCardPng('front', cardDpi, cardBleed)
-    );
-    zip.file(
-      `backing_card/card_back_${cardDpi}dpi_${bleedTag}.png`,
-      await makeCardPng('back', cardDpi, cardBleed)
-    );
-    zip.file(
-      `backing_card/card_front_${bleedTag}.svg`,
-      await makeCardSvg('front', 'rkcf-', {
-        includeBleed: cardBleed,
-        includeGuides: false,
-        includeCropMarks: ui.cropMarks,
-        showSleeve: false,
-        widthAttr: mmW,
-        heightAttr: mmH,
-        forVectorExport: true,
-      })
-    );
-    zip.file(
-      `backing_card/card_back_${bleedTag}.svg`,
-      await makeCardSvg('back', 'rkcb-', {
-        includeBleed: cardBleed,
-        includeGuides: false,
-        includeCropMarks: ui.cropMarks,
-        widthAttr: mmW,
-        heightAttr: mmH,
-        forVectorExport: true,
-      })
-    );
+  } finally {
+    ui.activeIdx=savedIdx;
   }
-  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib !== 'undefined') {
-    const cardPdf = await makeCardPrintPdfBlob(cardDpi, cardBleed);
-    if (cardPdf) zip.file(`backing_card/${studioSlug}_Card_FrontBack_${cardDpi}dpi_${bleedTag}.pdf`, cardPdf);
     const proofPdf = await makeHomeProofPdfBlob(paperKey);
     if (proofPdf)
       zip.file(`proof_sheet/${studioSlug}_1to1_ProofSheet_${paperKey.toUpperCase()}.pdf`, proofPdf);
@@ -444,8 +388,10 @@ async function exportCompleteReleaseKit() {
     JSON.stringify(
       stickers.map((s, i) => ({
         sealMm: stMm,
-        pocketMm: getCardPocketMetrics().width,
-        fittedPocket: card.fitPocket24 === true,
+        pocketMm: getCardPocketMetrics(stMm,(s.cardOverride || sharedCard).fitPocket24 === true).width,
+        fittedPocket: (s.cardOverride || sharedCard).fitPocket24 === true,
+        backingScope: s.cardOverride ? 'plate' : 'shared',
+        backingPrefix: perPlate ? pressName(s,i)+'_' : '',
         filePrefix: pressName(s, i),
         title: s.titleText,
         badge: s.badgeNum,
@@ -465,7 +411,7 @@ async function exportCompleteReleaseKit() {
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
     `1. STICKERS: ${stMm} x ${stMm} mm trim box. See plate_manifest.json for shapes and run counts${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
-    `   - Backing card pocket: ${getCardPocketMetrics().width} mm square. ${getCardPocketMetrics().message}`,
+    perPlate ? "   - See plate_manifest.json for each card pocket size." : `   - Backing card pocket: ${getCardPocketMetrics().width} mm square. ${getCardPocketMetrics().message}`,
     `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
     `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,
@@ -476,6 +422,7 @@ async function exportCompleteReleaseKit() {
     `   - SVG text outlined to vector paths: ${ui.outlineText ? 'YES' : 'NO'}.`,
     '',
     '2. BACKING CARD: Standard 63 x 88 mm trading card footprint.',
+    perPlate ? 'One front/back set per plate. Match filenames using backingPrefix in plate_manifest.json.' : 'One shared front/back set.',
     `   - Bleed setting: ${cardBleed ? '69 x 94 mm (3 mm bleed all sides)' : '63 x 88 mm (exact trim)'} at ${cardDpi} DPI.`,
     `   - Corner crop marks: ${ui.cropMarks && cardBleed ? 'Included outside trim' : 'None'}.`,
     '   - Recommended stock: 350-400 gsm cardstock with matte laminate both sides.',

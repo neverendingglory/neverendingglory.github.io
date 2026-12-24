@@ -190,6 +190,7 @@ async function assignLibraryHeadToCard(slotIdx) {
   s.artAutoTrim = true;
   if (isPressSvg(getStickerSourceArtUrl(s))) pressResetVector(s);
   await processHeadArt(s);
+  if (!s.artLocked) fitDefaultHead(s);
   commitHistoryNow();
   syncAllControls();
   renderStage();
@@ -329,7 +330,7 @@ function syncAllControls() {
   const btnIndep = document.getElementById('btnCardScopeIndependent');
   const scopeActs = document.getElementById('boxCardScopeActions');
   if (scopeBadge) {
-    scopeBadge.textContent = indep ? 'This Plate Only' : 'Shared Series';
+    scopeBadge.textContent = pickLocaleLabel(indep ? ['This Plate Only','このシールのみ','僅此貼紙','仅此贴纸','이 스티커만','เฉพาะแผ่นนี้'] : ['Shared Series','共通台紙','共用背卡','共用背卡','공유 카드','การ์ดร่วม']);
     scopeBadge.classList.toggle('scope-series', !indep);
   }
   if (btnShared) btnShared.setAttribute('aria-pressed', String(!indep));
@@ -692,8 +693,12 @@ function syncAllControls() {
   if (wmBord) wmBord.checked = wm.border !== false;
   const kp1 = document.getElementById('chkKitPerCard1');
   const kp2 = document.getElementById('chkKitPerCard2');
-  if (kp1) kp1.checked = ui.kitPerCardBacking;
-  if (kp2) kp2.checked = ui.kitPerCardBacking;
+  const variants = stickers.some(st=>st.cardOverride);
+  for (const cb of [kp1,kp2]) if(cb){
+    cb.checked = variants || ui.kitPerCardBacking;
+    cb.disabled = variants;
+    cb.title = variants ? 'Custom backing cards require a pair per sticker' : '';
+  }
   const flipBtn = document.getElementById('btnFlipHeadX');
   if (flipBtn) {
     flipBtn.className = s.artFlipX

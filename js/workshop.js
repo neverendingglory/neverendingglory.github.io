@@ -490,6 +490,7 @@ function installWorkshop() {
   expand.onclick = () => {
     const on = document.querySelector('main').classList.toggle('stage-expanded');
     expand.textContent = on ? 'Shrink' : 'Expand';
+    translateLabDom();
     requestAnimationFrame(applyFitZoom);
   };
   const menu = document.createElement('select');

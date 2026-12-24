@@ -189,7 +189,7 @@ function initStickerEvents() {
         name: `No. ${nextNum}`,
         badgeNum: nextNum,
         titleText: stickers[ui.activeIdx].titleText,
-        plateText: card.brandLeft,
+        plateText: sharedCard.brandLeft,
       })
     );
     ui.activeIdx = stickers.length - 1;
@@ -199,7 +199,8 @@ function initStickerEvents() {
     toast(`Added card No. ${nextNum}`);
   });
   document.getElementById('btnDupCard').addEventListener('click', () => {
-    const copy = { ...stickers[ui.activeIdx] };
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    const copy = structuredClone(stickers[ui.activeIdx]);
     const nextNum = String(stickers.length + 1).padStart(2, '0');
     copy.badgeNum = nextNum;
     copy.name = `${copy.titleText} ${nextNum}`;
@@ -360,9 +361,9 @@ function initStickerEvents() {
       k = 3.8 * (Math.abs(Math.sin(angle)) + Math.abs(Math.cos(angle)));
     const bottom = Math.min(
       904,
-      Math.max(target + 2 * k * 20, 500 + (st.artY ?? 95) + k * (st.artScale || 68))
+      Math.max(target + 2 * k * 20, 500 + (st.artY ?? 95) + k * (st.artScale || DEFAULT_HEAD_SCALE))
     );
-    st.artScale = Math.max(20, Math.min(st.artScale || 68, Math.floor((bottom - target) / (2 * k))));
+    st.artScale = Math.max(20, Math.min(st.artScale || DEFAULT_HEAD_SCALE, Math.floor((bottom - target) / (2 * k))));
     st.artY = Math.round(bottom - st.artScale * k - 500);
     st.autoTitle31 = true;
     commitHistoryNow();

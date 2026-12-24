@@ -476,8 +476,8 @@ function installAppearancePanel() {
 // Mobile & tablet layout: bottom nav, expandable editing sheet, fullscreen preview & touch colour bar
 function installMobileTabletUx() {
   initMobileSheetHandle();
-  initMobileBottomNav();
-  initMobileFullscreen();
+  initViewTools404();
+
   initTouchColourBar();
 }
 
@@ -506,6 +506,7 @@ function initMobileSheetHandle() {
             ? 'Balanced view ▴'
             : 'Expand editor ▴';
     }
+    translateLabDom();
     requestAnimationFrame(() => {
       if (ui.autoFit) applyFitZoom();
     });
@@ -543,81 +544,31 @@ function initMobileSheetHandle() {
   applySheetState('balanced');
 }
 
-function initMobileFullscreen() {
-  if (labEl('mobileFullscreenBar')) return;
-  const bar = document.createElement('div');
-  bar.id = 'mobileFullscreenBar';
-  bar.className = 'mobile-fullscreen-bar hidden';
-  bar.innerHTML =
-    '<button type="button" id="btnMobileFsFit">Fit</button><button type="button" id="btnMobileFsExit">Done ×</button>';
-  document.body.append(bar);
-
-  function setFullscreen(on) {
-    document.body.classList.toggle('is-mobile-fullscreen', on);
-    bar.classList.toggle('hidden', !on);
-    const navBtn = document.querySelector('#mobileBottomNav [data-mnav="full"]');
-    if (navBtn) navBtn.setAttribute('aria-pressed', String(on));
-    requestAnimationFrame(applyFitZoom);
+// Keep the workspace switcher on top and group secondary canvas controls on narrow desks.
+function initViewTools404() {
+  const group=labEl('stageBenchGroup'), rail=labEl('stageStatusRail');
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.id='viewTools404';
+  trigger.textContent='View';
+  trigger.setAttribute('popovertarget',group.id);
+  rail.insertBefore(trigger,group);
+  function adapt(){
+    const narrow=rail.clientWidth<830;
+    trigger.hidden=!narrow;
+    if(narrow)group.setAttribute('popover','auto');
+    else group.removeAttribute('popover');
   }
-  window.setMobileFullscreen = setFullscreen;
-
-  labEl('btnMobileFsFit').onclick = () => applyFitZoom();
-  labEl('btnMobileFsExit').onclick = () => setFullscreen(false);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('is-mobile-fullscreen')) {
-      setFullscreen(false);
-    }
+  group.addEventListener('beforetoggle',e=>{
+    if(e.newState!=='open')return;
+    const rect=trigger.getBoundingClientRect();
+    group.style.setProperty('--view-bottom', Math.max(8,innerHeight-rect.top+5)+'px');
   });
-}
-
-function initMobileBottomNav() {
-  if (labEl('mobileBottomNav')) return;
-  const nav = document.createElement('nav');
-  nav.id = 'mobileBottomNav';
-  nav.className = 'mobile-bottom-nav';
-  nav.setAttribute('aria-label', 'Mobile navigation');
-  nav.innerHTML =
-    '<button type="button" data-mnav="Create"><span>✦</span><small>Create</small></button>' +
-    '<button type="button" data-mnav="Studio"><span>⚙</span><small>Studio</small></button>' +
-    '<button type="button" data-mnav="lab"><span>箔</span><small>Lab</small></button>' +
-    '<button type="button" data-mnav="full"><span>⤢</span><small>Preview</small></button>' +
-    '<button type="button" data-mnav="export"><span>↓</span><small>Export</small></button>';
-  document.body.append(nav);
-
-  function syncNav() {
-    const ws = document.body.dataset.workspace || 'Create';
-    nav.querySelectorAll('button').forEach((b) => {
-      const k = b.dataset.mnav;
-      if (k === 'Create' || k === 'Studio') {
-        b.setAttribute('aria-pressed', String(ws === k));
-      }
-    });
-  }
-
-  nav.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-mnav]');
-    if (!btn) return;
-    const act = btn.dataset.mnav;
-    if (act === 'Create' || act === 'Studio') {
-      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
-      const tab = document.querySelector('#workspaceTabs button[data-workspace="' + act + '"]');
-      if (tab) tab.click();
-      syncNav();
-    } else if (act === 'lab') {
-      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
-      labEl('explore')?.click();
-    } else if (act === 'full') {
-      const isOn = document.body.classList.contains('is-mobile-fullscreen');
-      if (window.setMobileFullscreen) window.setMobileFullscreen(!isOn);
-    } else if (act === 'export') {
-      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
-      labEl('btnHeaderExport')?.click();
-    }
+  group.addEventListener('click',e=>{
+    if(e.target.closest('button')&&group.matches(':popover-open'))group.hidePopover();
   });
-
-  const wsTabs = labEl('workspaceTabs');
-  if (wsTabs) wsTabs.addEventListener('click', () => requestAnimationFrame(syncNav));
-  syncNav();
+  new ResizeObserver(adapt).observe(rail);
+  adapt();
 }
 
 function initTouchColourBar() {

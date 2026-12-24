@@ -42,7 +42,8 @@ function initCanvasToolbar() {
     const s = stickers[ui.activeIdx];
     const locked = !!(s && s.artLocked);
     lockBtn.setAttribute('aria-pressed', String(locked));
-    lockBtn.textContent = locked ? '🔒 Locked' : '🔓 Unlock';
+    lockBtn.textContent = pickLocaleLabel(locked ? ['Unlock','ロック解除','解鎖','解锁','잠금 해제','ปลดล็อก'] : ['Lock','固定','鎖定','锁定','잠금','ล็อก']);
+    lockBtn.title = lockBtn.textContent + ' · ' + (s?.titleText || '');
   };
   lockBtn.onclick = () => {
     const s = stickers[ui.activeIdx];
@@ -206,10 +207,10 @@ function enhanceStageDirectEdit(mount) {
     bbox.className = 'art-selection-box' + (s.artLocked ? ' is-art-locked' : '');
 
     function positionBbox() {
-      const sc = Math.max(25, Math.min(260, s.artScale || 100)) / 100;
-      const sizePct = Math.min(92, Math.max(24, 58 * sc));
+      const sc = (s.artScale || DEFAULT_HEAD_SCALE) / 100;
+      const sizePct = 76 * sc;
       const leftPct = 50 + ((s.artX || 0) / 1000) * 100;
-      const topPct = 54 + ((s.artY || 0) / 1000) * 100;
+      const topPct = 50 + ((s.artY ?? 95) / 1000) * 100;
       bbox.style.width = sizePct.toFixed(1) + '%';
       bbox.style.height = sizePct.toFixed(1) + '%';
       bbox.style.left = leftPct.toFixed(1) + '%';
@@ -231,12 +232,12 @@ function enhanceStageDirectEdit(mount) {
           h.setPointerCapture(e.pointerId);
           const rect = box.getBoundingClientRect();
           const cx = rect.left + rect.width * (0.5 + (s.artX || 0) / 1000);
-          const cy = rect.top + rect.height * (0.54 + (s.artY || 0) / 1000);
+          const cy = rect.top + rect.height * (0.5 + (s.artY ?? 95) / 1000);
           const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
-          const origScale = s.artScale || 100;
+          const origScale = s.artScale || DEFAULT_HEAD_SCALE;
           const onMove = (ev) => {
             const dist = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy));
-            const nextScale = Math.max(25, Math.min(240, Math.round(origScale * (dist / startDist))));
+            const nextScale = Math.max(20, Math.min(125, Math.round(origScale * (dist / startDist))));
             if (nextScale !== s.artScale) {
               s.artScale = nextScale;
               const rng = labEl('sArtScale');
@@ -272,7 +273,7 @@ function enhanceStageDirectEdit(mount) {
         rotH.setPointerCapture(e.pointerId);
         const rect = box.getBoundingClientRect();
         const cx = rect.left + rect.width * (0.5 + (s.artX || 0) / 1000);
-        const cy = rect.top + rect.height * (0.54 + (s.artY || 0) / 1000);
+        const cy = rect.top + rect.height * (0.5 + (s.artY ?? 95) / 1000);
         const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
         const origRot = s.artRot || 0;
         const onMove = (ev) => {
@@ -377,13 +378,12 @@ function initStageContextMenu() {
           commitHistoryNow();
           toast('Centered artwork');
         }]);
-        items.push(['Reset scale & rotation', () => {
-          s.artScale = 100;
-          s.artRot = 0;
+        items.push(['Reset head placement', () => {
+          fitDefaultHead(s);
           syncAllControls();
           renderStage();
           commitHistoryNow();
-          toast('Reset scale & rotation');
+          toast('Reset head placement');
         }]);
         items.push([s.artLocked ? 'Unlock artwork' : 'Lock artwork', () => {
           labEl('btnLockArtwork')?.click();

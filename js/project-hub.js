@@ -124,7 +124,7 @@ function applyBrandProfile(prof, syncPlates) {
     card.credits[0].value = card.brandLeft;
   }
   if (syncPlates) {
-    for (const st of stickers) st.plateText = card.brandLeft;
+    for (const st of activeBrandPlates()) st.plateText = card.brandLeft;
   }
   syncAllControls();
   renderStage();

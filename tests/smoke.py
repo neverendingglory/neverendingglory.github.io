@@ -17,7 +17,7 @@ with sync_playwright() as x:
     def tab(name):C('[data-panel="'+name+'"]')
     load(root/'index.html')
     C('#btnLayers')
-    C('#layerShelf button:nth-child(2)')
+    C('#layerShelf button:first-child')
     C('#caption21')
     p.fill('#text21','HELLO')
     C('#add21')
