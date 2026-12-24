@@ -1,4 +1,4 @@
-# Haku Press Studio 40.0
+# Haku Press Studio 40.1
 
 [Open the studio](https://neverendingglory.github.io/)
 
@@ -65,3 +65,5 @@ For Japanese ornament source details see the manifests in the SVG downloads. Thi
 - **Four interface themes:** Switch between **Washi 和紙**, **Sumi 墨**, **Shiro 白**, and **Aizome 藍染** under **Menu**, alongside **Density** (`Compact` / `Std` / `Roomy`) and **Text size** (`A-` / `A` / `A+`).
 - **Direct canvas editing:** Drag artwork, use the corner resize and top rotation handles, click sticker elements to jump to their controls, double-click any plate in Full Kit to enlarge it, or right-click for quick actions.
 - **Projects, branding & hanko:** Save multiple toy lines with visual thumbnails in **Projects**, store reusable studio **Branding Profiles**, export/import **Portable Styles**, and carve custom seals in **Design Lab → Hanko**.
+- **Shared or independent backing cards:** Keep one shared series backing card across every plate, or toggle **This Plate Only** under **Backing Card → Style** for chase pulls and variants.
+- **Installable offline app (PWA):** Add Haku Press Studio to your phone, tablet, or desktop home screen directly from GitHub Pages to use it offline.

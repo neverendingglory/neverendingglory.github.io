@@ -557,13 +557,15 @@ function samplePaletteFromHead(dataUrl) {
           const mx = Math.max(r, g, b),
             mn = Math.min(r, g, b);
           const sat = mx === 0 ? 0 : (mx - mn) / mx;
-          if (mx < 38 || (mx > 235 && sat < 0.14) || sat < 0.22) continue;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          // Skip near-black ink outlines and near-white highlights
+          if (mx < 56 || lum < 42 || (mx > 240 && sat < 0.14) || sat < 0.22) continue;
           const qr = (r >> 4) << 4;
           const qg = (g >> 4) << 4;
           const qb = (b >> 4) << 4;
           const key = (qr << 16) | (qg << 8) | qb;
           const cur = buckets.get(key) || { w: 0, r: 0, g: 0, b: 0 };
-          const weight = 0.5 + sat * 1.5;
+          const weight = 0.4 + sat * 1.8;
           cur.w += weight;
           cur.r += r * weight;
           cur.g += g * weight;
@@ -573,11 +575,20 @@ function samplePaletteFromHead(dataUrl) {
 
         const sorted = Array.from(buckets.values())
           .sort((a, b) => b.w - a.w)
-          .map((v) => ({
-            r: Math.round(v.r / v.w),
-            g: Math.round(v.g / v.w),
-            b: Math.round(v.b / v.w),
-          }));
+          .map((v) => {
+            const r = Math.round(v.r / v.w);
+            const g = Math.round(v.g / v.w);
+            const b = Math.round(v.b / v.w);
+            const mx = Math.max(r, g, b),
+              mn = Math.min(r, g, b);
+            return {
+              r,
+              g,
+              b,
+              sat: mx === 0 ? 0 : (mx - mn) / mx,
+              lum: 0.299 * r + 0.587 * g + 0.114 * b,
+            };
+          });
 
         if (!sorted.length) return resolve(null);
 
@@ -592,16 +603,50 @@ function samplePaletteFromHead(dataUrl) {
             .join('');
         const dist = (a, b) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
 
-        const c1 = sorted[0];
-        let c2 = sorted.find((c) => dist(c, c1) > 75);
+        let c1 = sorted[0];
+        let c2 = sorted.find((c) => dist(c, c1) > 75 && c.lum >= 55);
         if (!c2) {
-          c2 = { r: c1.r * 0.55, g: c1.g * 0.55, b: c1.b * 0.55 };
+          c2 = {
+            r: c1.r * 0.62,
+            g: c1.g * 0.62,
+            b: c1.b * 0.62,
+            sat: c1.sat,
+            lum: c1.lum * 0.62,
+          };
         }
-        const accent = { r: c1.r * 0.45, g: c1.g * 0.45, b: c1.b * 0.45 };
+        // Keep the brighter color in col1 (top of title / main fill) and deeper color in col2
+        if (c2.lum > c1.lum + 15) {
+          const tmp = c1;
+          c1 = c2;
+          c2 = tmp;
+        }
+        // Pick a bright, saturated highlight for gold/border trim so motifs never turn dark
+        let gold = sorted.find((c) => c.lum >= 145 && c.sat >= 0.42 && dist(c, c1) > 55);
+        if (gold) {
+          const lift = gold.lum < 175 ? 175 / Math.max(1, gold.lum) : 1;
+          gold = {
+            r: Math.min(255, gold.r * lift),
+            g: Math.min(255, gold.g * lift),
+            b: Math.min(255, gold.b * lift),
+          };
+        } else {
+          gold = {
+            r: Math.min(255, c1.r * 0.45 + 150),
+            g: Math.min(255, c1.g * 0.45 + 122),
+            b: Math.min(255, c1.b * 0.35 + 48),
+          };
+        }
+        const deep = c2.lum < c1.lum ? c2 : c1;
+        const accent = {
+          r: Math.max(24, deep.r * 0.52),
+          g: Math.max(18, deep.g * 0.46),
+          b: Math.max(24, deep.b * 0.52),
+        };
         resolve({
           col1: toHex(c1.r, c1.g, c1.b),
           col2: toHex(c2.r, c2.g, c2.b),
           accent: toHex(accent.r, accent.g, accent.b),
+          gold: toHex(gold.r, gold.g, gold.b),
         });
       } catch (err) {
         console.warn('Palette sample failed:', err);

@@ -3,6 +3,12 @@
 // backing card sidebar events
 // remember: never staple crooked on a header card or collectors will lose their minds
 function initCardEvents() {
+  const btnScopeShared = document.getElementById('btnCardScopeShared');
+  const btnScopeIndep = document.getElementById('btnCardScopeIndependent');
+  const btnCopyShared = document.getElementById('btnCopyCardToShared');
+  if (btnScopeShared) btnScopeShared.addEventListener('click', () => setActiveCardIndependent(false));
+  if (btnScopeIndep) btnScopeIndep.addEventListener('click', () => setActiveCardIndependent(true));
+  if (btnCopyShared) btnCopyShared.addEventListener('click', () => copyActiveCardToShared());
   document.getElementById('cPalettePreset').addEventListener('change', (e) => {
     const v = e.target.value;
     card.palettePreset = v;

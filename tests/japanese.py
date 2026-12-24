@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.set_default_timeout(60000)
     p.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri())
     C,E=p.click,p.evaluate
-    assert E("!card.showQr&&!card.qrUrl&&!/MADE IN JAPAN/.test(card.hcMaterial)&&!generateSofubiIdentity('ja').qrUrl")
+    assert E("card.showQr&&card.qrUrl==='https://instagram.com/'&&!/MADE IN JAPAN/.test(card.hcMaterial)&&generateSofubiIdentity('ja').qrUrl==='https://instagram.com/'")
     E("Object.assign(stickers[0],{backdrop:'holo',holoStyle:'ice22'})")
     old=E("JSON.stringify(stickers)")
     p.select_option('#selStudioLang','ja')

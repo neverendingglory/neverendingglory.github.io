@@ -46,8 +46,8 @@ const I18N_ID_MAP = {
     '빠른 PNG 내보내기',
     'ส่งออก PNG ด่วน',
   ],
-  saveMobile392: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
-  fontPreview392: [
+  btnSaveJsonMobile: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
+  sumFontGallery: [
     'Preview local fonts',
     'ローカル書体を比較',
     '預覽本機字型',
@@ -55,8 +55,8 @@ const I18N_ID_MAP = {
     '로컬 글꼴 미리보기',
     'ดูแบบอักษรในเครื่อง',
   ],
-  borderPreview392: ['Browse borders', '枠を一覧表示', '瀏覽邊框', '浏览边框', '테두리 보기', 'ดูกรอบ'],
-  patternPreview392: ['Browse patterns', '模様を一覧表示', '瀏覽圖案', '浏览图案', '패턴 보기', 'ดูลวดลาย'],
+  sumBorderGallery: ['Browse borders', '枠を一覧表示', '瀏覽邊框', '浏览边框', '테두리 보기', 'ดูกรอบ'],
+  sumPatternGallery: ['Browse patterns', '模様を一覧表示', '瀏覽圖案', '浏览图案', '패턴 보기', 'ดูลวดลาย'],
   btnShowShortcuts: [
     'Keyboard shortcuts',
     'キーボード操作',
@@ -65,12 +65,12 @@ const I18N_ID_MAP = {
     '단축키',
     'แป้นพิมพ์ลัด',
   ],
-  seriesMenu392: ['Manage', '管理', '管理', '管理', '관리', 'จัดการ'],
-  more392: ['Menu', 'メニュー', '選單', '菜单', '메뉴', 'เมนู'],
-  export392: ['Export', '書き出し', '匯出', '导出', '내보내기', 'ส่งออก'],
-  focus392: ['Focus', '集中表示', '專注', '专注', '집중', 'โฟกัส'],
-  outSticker392: ['Sticker PNG', 'シール PNG', '貼紙 PNG', '贴纸 PNG', '스티커 PNG', 'สติกเกอร์ PNG'],
-  outFront392: [
+  btnSeriesMenu: ['Manage', '管理', '管理', '管理', '관리', 'จัดการ'],
+  btnHeaderMenu: ['Menu', 'メニュー', '選單', '菜单', '메뉴', 'เมนู'],
+  btnHeaderExport: ['Export', '書き出し', '匯出', '导出', '내보내기', 'ส่งออก'],
+  btnFocusStage: ['Focus', '集中表示', '專注', '专注', '집중', 'โฟกัส'],
+  btnQuickStickerPng: ['Sticker PNG', 'シール PNG', '貼紙 PNG', '贴纸 PNG', '스티커 PNG', 'สติกเกอร์ PNG'],
+  btnQuickFrontPng: [
     'Card front PNG',
     '台紙表 PNG',
     '卡片正面 PNG',
@@ -78,8 +78,8 @@ const I18N_ID_MAP = {
     '카드 앞면 PNG',
     'ด้านหน้า PNG',
   ],
-  outBack392: ['Card back PNG', '台紙裏 PNG', '卡片背面 PNG', '卡片背面 PNG', '카드 뒷면 PNG', 'ด้านหลัง PNG'],
-  outKit392: ['Release ZIP', '一式 ZIP', '發行包 ZIP', '发行包 ZIP', '출시 ZIP', 'ชุด ZIP'],
+  btnQuickBackPng: ['Card back PNG', '台紙裏 PNG', '卡片背面 PNG', '卡片背面 PNG', '카드 뒷면 PNG', 'ด้านหลัง PNG'],
+  btnQuickReleaseZip: ['Release ZIP', '一式 ZIP', '發行包 ZIP', '发行包 ZIP', '출시 ZIP', 'ชุด ZIP'],
   btnModeKit: ['Full kit', 'フルキット', '完整套組', '完整套组', '풀 키트', 'ชุดเต็ม'],
   btnModeCardFront: ['Front', '台紙表', '正面', '正面', '앞면', 'ด้านหน้า'],
   btnModeCardBack: ['Back', '台紙裏', '背面', '背面', '뒷면', 'ด้านหลัง'],
@@ -2813,15 +2813,15 @@ function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
   translateLabDom();
-  const filter = document.getElementById('filter392');
+  const filter = document.getElementById('inpLabFilter');
   if (filter) {
     filter.placeholder = ['Filter tools', 'ツールを検索', '篩選工具', '筛选工具', '도구 찾기', 'ค้นหาเครื่องมือ'][
       idx
     ];
     filter.setAttribute('aria-label', filter.placeholder);
   }
-  for (const tile of document.querySelectorAll('#looks392 button'))
-    tile.lastElementChild.textContent = designs39[+tile.dataset.look][idx === 1 ? 0 : 1];
+  for (const tile of document.querySelectorAll('#featuredLooksGrid button'))
+    tile.lastElementChild.textContent = STUDIO_COLLECTIONS[+tile.dataset.look][idx === 1 ? 0 : 1];
   document.title = LANG_TITLES[studioLang] || LANG_TITLES.en;
 
   const langSel = document.getElementById('selStudioLang');
@@ -2836,7 +2836,7 @@ function applyStudioLanguage() {
   translateAllDomTextNodes(idx);
   translateAllSelectOptions(idx);
   syncAllPatternMenus();
-  for (const panel of document.querySelectorAll('.gallery392[open]')) panel.refresh392?.();
+  for (const panel of document.querySelectorAll('.visual-gallery[open]')) panel.refreshGallery?.();
   syncFinishDropdowns();
   translateAllPlaceholders(idx);
 

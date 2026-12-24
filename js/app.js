@@ -73,7 +73,7 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  const cap = document.body.classList.contains('focused392') ? 180 : ui.mode === 'kit' ? 135 : 100;
+  const cap = document.body.classList.contains('is-stage-focused') ? 180 : ui.mode === 'kit' ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
 
@@ -116,7 +116,7 @@ function applyStudioTheme() {
     btn.textContent = info.label;
     btn.title = 'Cycle interface theme (Washi · Sumi · Shiro · Aizome)';
   }
-  document.querySelectorAll('.theme-chip396').forEach((b) => {
+  document.querySelectorAll('.theme-picker-chip').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.themePick === themeId));
   });
 }
@@ -159,7 +159,7 @@ async function renderProjectsModalList() {
       return '';
     }
   };
-  const q = (document.getElementById('inpFilterProjects399')?.value || '').trim().toLowerCase();
+  const q = (document.getElementById('inpProjectFilter')?.value || '').trim().toLowerCase();
   const filtered = q
     ? projects.filter((p) => (p.name + ' ' + (p.studioName || '')).toLowerCase().includes(q))
     : projects;
@@ -168,14 +168,14 @@ async function renderProjectsModalList() {
     return;
   }
   listEl.innerHTML =
-    '<div class="proj-grid399">' +
+    '<div class="project-card-grid">' +
     filtered
       .map((p) => {
         const isAct = p.id === activeProjectId;
         const thumb = p.thumbSvg
-          ? `<div class="proj-thumb399">${p.thumbSvg}</div>`
-          : `<div class="proj-thumb399 proj-thumb-empty399">箔</div>`;
-        return `<div class="proj-card399 ${isAct ? 'is-active399' : ''}">
+          ? `<div class="project-thumb">${p.thumbSvg}</div>`
+          : `<div class="project-thumb project-thumb-empty">箔</div>`;
+        return `<div class="project-card ${isAct ? 'is-active-project' : ''}">
         ${thumb}
         <div class="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
           <div>
@@ -234,7 +234,7 @@ function init() {
   // Mount modular sidebar panes & modals synchronously before binding controls
   mountStudioTemplates();
   installWorkshop();
-  installDesk392();
+  installDeskChrome();
 
   // Populate Font & Cutler Emblem dropdowns
   populateFontDropdowns();
@@ -316,7 +316,7 @@ function init() {
     syncAllControls();
     renderStage();
     loadActiveFonts().then(renderStage);
-    remember39('recent', { name: 'Shuffle · ' + s.titleText, ...copy39(s, card) });
+    storeStyleEntry('recent', { name: 'Shuffle · ' + s.titleText, ...extractStylePatch(s, card) });
     toast('Shuffled unlocked styles');
   });
   document.getElementById('btnMainUndo').addEventListener('click', performUndo);
@@ -836,7 +836,13 @@ function init() {
   initStickerEvents();
   initMediaEvents();
   initExportEvents();
-  rememberPanels39();
+  restoreSidebarTabs();
+  if (
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  ) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 
   // Initial render & font warm-up (restore baked standalone state or IndexedDB autosave)
   const applySavedState = (saved) => {

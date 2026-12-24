@@ -112,7 +112,7 @@ function bindInteractiveStageFeatures(mount) {
     line.addEventListener('pointercancel', endSplit);
   });
 
-  if (typeof enhanceStageDirectEdit395 === 'function') enhanceStageDirectEdit395(mount);
+  if (typeof enhanceStageDirectEdit === 'function') enhanceStageDirectEdit(mount);
   // 2. Direct Drag to Position & Shift+Wheel to Scale Monster Head
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
     bindStageLayerDrag(box, s, () => {
@@ -132,7 +132,7 @@ function bindInteractiveStageFeatures(mount) {
       origY = 0;
 
     box.addEventListener('pointerdown', (e) => {
-      if (ui.stageSpaceDown || e.button === 1 || e.target.closest('button, .art-handle395')) return;
+      if (ui.stageSpaceDown || e.button === 1 || e.target.closest('button, .art-edit-handle')) return;
       if (s.artLocked) {
         toast('Artwork is locked — unlock to move');
         return;
@@ -541,7 +541,7 @@ function renderStageNow() {
   const info = document.getElementById('stageInfo');
   const sub = document.getElementById('stageSubInfo');
   const s = stickers[ui.activeIdx];
-  const showMarks = !document.body.classList.contains('focused392');
+  const showMarks = !document.body.classList.contains('is-stage-focused');
   const compactLabels = document.getElementById('stageScroll').clientWidth < 820;
   const locale = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   const shortLabel = [

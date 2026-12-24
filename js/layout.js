@@ -169,7 +169,8 @@ async function renderLayoutCheckPanel(area, original) {
         const bottom = 890 - gap - reserve;
         const rad = ((draft.artRot || 0) * Math.PI) / 180;
         draft.artScale = Math.min(
-          draft.artScale || 68,
+          80,
+          draft.artScale || 80,
           Math.max(
             20,
             Math.floor((bottom - top) / (7.6 * (Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)))))

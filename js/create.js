@@ -1,6 +1,6 @@
 'use strict';
 // These themes are original studio interpretations. Stored designs contain style fields only.
-const designs39 = [
+const STUDIO_COLLECTIONS = [
   [
     '昭和ホラー',
     'Shōwa horror',
@@ -227,7 +227,7 @@ const designs39 = [
     'octagon',
   ],
 ];
-function theme39(i, s) {
+function buildCollectionTheme(i, s) {
   const [
     ja,
     en,
@@ -242,7 +242,7 @@ function theme39(i, s) {
     font,
     titleFill,
     crestShape,
-  ] = designs39[i];
+  ] = STUDIO_COLLECTIONS[i];
   const titleFont = /[ぁ-ヿ一-龯]/.test(s.titleText) && font !== 'Yuji Boku' ? 'Dela Gothic One' : font;
   const style = {
     borderStyle,
@@ -289,15 +289,15 @@ function theme39(i, s) {
     },
   };
 }
-const tr39 = (en, ja) => (studioLang === 'ja' ? ja : en);
-function read39(key, otherwise) {
+const pickEnJa = (en, ja) => (studioLang === 'ja' ? ja : en);
+function readStudioPref(key, otherwise) {
   try {
     return JSON.parse(localStorage.getItem('haku39.' + key)) ?? otherwise;
   } catch {
     return otherwise;
   }
 }
-function write39(key, val) {
+function writeStudioPref(key, val) {
   try {
     localStorage.setItem('haku39.' + key, JSON.stringify(val));
     return true;
@@ -306,15 +306,15 @@ function write39(key, val) {
     return false;
   }
 }
-const keys39 = {
+const STYLE_FIELD_KEYS = {
   style:
     'borderStyle cornerStyle borderFill layoutMode roughBorder titleFont kanjiFont titleFill titleHalftone crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
   card: 'palettePreset baseBg accent gold patInk textCol frameStyle overlay pattern patOp groundStyle groundHalftone washiGrain headFont headEmblem backEmblem',
 };
-function copy39(s, c) {
+function extractStylePatch(s, c) {
   const fields = (obj, k) =>
     Object.fromEntries(
-      keys39[k]
+      STYLE_FIELD_KEYS[k]
         .split(' ')
         .filter((key) => Object.hasOwn(obj, key))
         .map((key) => [key, obj[key]])
@@ -326,28 +326,28 @@ function copy39(s, c) {
   }
   return { style, card: fields(c, 'card') };
 }
-function remember39(key, obj) {
-  const list = read39(key, []);
+function storeStyleEntry(key, obj) {
+  const list = readStudioPref(key, []);
   const sig = (v) => JSON.stringify([v.style, v.card]);
   const entry = { ...obj, id: Date.now(), name: String(obj.name || 'Style').slice(0, 72) };
-  if (write39(key, [entry, ...list.filter((v) => sig(v) !== sig(obj))].slice(0, key === 'recent' ? 12 : 60)))
+  if (writeStudioPref(key, [entry, ...list.filter((v) => sig(v) !== sig(obj))].slice(0, key === 'recent' ? 12 : 60)))
     return true;
 }
-function saveLook39() {
+function saveCurrentStyle() {
   const s = stickers[ui.activeIdx];
   if (
-    remember39('saved', { ...copy39(s, card), name: s.titleText + ' · ' + formatPatternLabel(s.borderStyle) })
+    storeStyleEntry('saved', { ...extractStylePatch(s, card), name: s.titleText + ' · ' + formatPatternLabel(s.borderStyle) })
   )
-    toast(tr39('Style saved to Favourites', 'お気に入りに保存しました'));
+    toast(pickEnJa('Style saved to Favourites', 'お気に入りに保存しました'));
 }
-function previewPair39(s, patch) {
+function renderStylePairPreview(s, patch) {
   const model = { ...s, ...patch.style },
     prior = card;
   try {
     card = { ...prior, ...patch.card };
-    const id = 'pair39' + ++pressSequence + '-';
+    const id = 'stylepair' + ++pressSequence + '-';
     return (
-      '<div class="duo39">' +
+      '<div class="style-trio-preview">' +
       labPreview(model) +
       renderCardFrontSVG(id + 'f-', { includeBleed: false, showSleeve: true, plate26: model }) +
       renderCardBackSVG(id + 'b-', { includeBleed: false, plate26: model }) +
@@ -357,7 +357,7 @@ function previewPair39(s, patch) {
     card = prior;
   }
 }
-function commitLook39(patch, all = false) {
+function applyStylePatch(patch, all = false) {
   const targets = all ? stickers : [stickers[ui.activeIdx]];
   for (const st of targets) {
     const style = { ...patch.style };
@@ -373,30 +373,36 @@ function commitLook39(patch, all = false) {
     Object.assign(st, style);
   }
   Object.assign(card, patch.card);
-  restoreVectors39(stickers, card);
-  remember39('recent', patch);
+  if (all) {
+    if (typeof sharedCard !== 'undefined' && sharedCard) Object.assign(sharedCard, patch.card);
+    for (const st of stickers) {
+      if (st && st.cardOverride) Object.assign(st.cardOverride, patch.card);
+    }
+  }
+  restoreProjectVectors(stickers, card);
+  storeStyleEntry('recent', patch);
   labSave(patch.name);
 }
-function surprise39() {
-  const prev = read39('lastTheme', -1);
-  const i = pickRand(designs39.map((v, j) => j).filter((j) => j !== prev));
-  write39('lastTheme', i);
-  commitLook39(theme39(i, stickers[ui.activeIdx]));
+function btnSurpriseStyle() {
+  const prev = readStudioPref('lastTheme', -1);
+  const i = pickRand(STUDIO_COLLECTIONS.map((v, j) => j).filter((j) => j !== prev));
+  writeStudioPref('lastTheme', i);
+  applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
 }
-function designsPanel39(area, s, source) {
+function renderCollectionsPanel(area, s, source) {
   const saved = source === 'Favourites',
     recent = source === 'Recent';
   const items =
-    saved || recent ? read39(saved ? 'saved' : 'recent', []) : designs39.map((_, i) => theme39(i, s));
-  area.innerHTML = `<div class="labTools bar39"><button id="star39">★ ${tr39('Save current style', '現在のスタイルを保存')}</button><button id="random39">${tr39('Surprise me', 'おまかせ')}</button><span>${tr39('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
-  labEl('star39').onclick = () => {
-    saveLook39();
-    if (saved) designsPanel39(area, s, source);
+    saved || recent ? readStudioPref(saved ? 'saved' : 'recent', []) : STUDIO_COLLECTIONS.map((_, i) => buildCollectionTheme(i, s));
+  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><span>${pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
+  labEl('btnStarCurrentStyle').onclick = () => {
+    saveCurrentStyle();
+    if (saved) renderCollectionsPanel(area, s, source);
   };
-  labEl('random39').onclick = surprise39;
+  labEl('btnRandomCollection').onclick = btnSurpriseStyle;
   if (saved) {
     const quick = document.createElement('div');
-    quick.className = 'quick39';
+    quick.className = 'fav-quick-add';
     area.append(quick);
     for (const [id, key, name] of [
       ['sBorderStyle', 'borderStyle', 'Border'],
@@ -414,8 +420,8 @@ function designsPanel39(area, s, source) {
         if (!select.value) return;
         const style = { [key]: select.value };
         if (key === 'holoStyle') style.backdrop = 'holo';
-        remember39('saved', { name: name + ' · ' + select.selectedOptions[0].text, style, card: {} });
-        designsPanel39(area, s, source);
+        storeStyleEntry('saved', { name: name + ' · ' + select.selectedOptions[0].text, style, card: {} });
+        renderCollectionsPanel(area, s, source);
       });
       row.append(select, star);
       quick.append(row);
@@ -425,20 +431,20 @@ function designsPanel39(area, s, source) {
     area.insertAdjacentHTML(
       'beforeend',
       '<p>' +
-        tr39('No styles here yet. Save a style or try Surprise me.', 'まだ登録されていません。') +
+        pickEnJa('No styles here yet. Save a style or try Surprise me.', 'まだ登録されていません。') +
         '</p>'
     );
     return;
   }
   const body = document.createElement('div');
-  body.className = 'styles39';
+  body.className = 'collections-layout';
   area.append(body);
-  body.innerHTML = `<div class="choices39"></div><div class="proof39"><div class="labTools"><button id="before39">${tr39('Before', '変更前')}</button><button id="after39">${tr39('After', '変更後')}</button><b id="name39"></b></div><div id="art39"></div><div class="labTools"><button class="primary" id="apply39">${tr39('Apply to plate', 'この版に適用')}</button><button id="all39">${tr39('Apply to series', '全シリーズに適用')}</button><button id="pin39"></button></div></div>`;
+  body.innerHTML = `<div class="collection-list"></div><div class="collection-proof"><div class="labTools"><button id="btnProofBefore">${pickEnJa('Before', '変更前')}</button><button id="btnProofAfter">${pickEnJa('After', '変更後')}</button><b id="lblCollectionName"></b></div><div id="collectionProofArt"></div><div class="labTools"><button class="primary" id="btnApplyCollection">${pickEnJa('Apply to plate', 'この版に適用')}</button><button id="btnApplyCollectionAll">${pickEnJa('Apply to series', '全シリーズに適用')}</button><button id="btnFavouriteCollection"></button></div></div>`;
   const choices = body.firstChild;
   let current = 0;
   function paint(before) {
     const choice = items[current],
-      patch = before ? { style: {}, card: {} } : copy39(choice.style, choice.card);
+      patch = before ? { style: {}, card: {} } : extractStylePatch(choice.style, choice.card);
     if (
       choice.theme &&
       /[ぁ-ヿ一-龯]/.test(s.titleText) &&
@@ -449,11 +455,11 @@ function designsPanel39(area, s, source) {
     if (s.lockStock23)
       for (const k of Object.keys(patch.style))
         if (/^(holo|foil|backdrop|centerFill|starburst)/.test(k)) delete patch.style[k];
-    labEl('art39').innerHTML = previewPair39(s, patch);
-    labEl('name39').textContent = choice.name;
-    labEl('before39').setAttribute('aria-pressed', String(before));
-    labEl('after39').setAttribute('aria-pressed', String(!before));
-    labEl('pin39').textContent = saved ? tr39('Remove', '削除') : '☆ ' + tr39('Favourite', 'お気に入り');
+    labEl('collectionProofArt').innerHTML = renderStylePairPreview(s, patch);
+    labEl('lblCollectionName').textContent = choice.name;
+    labEl('btnProofBefore').setAttribute('aria-pressed', String(before));
+    labEl('btnProofAfter').setAttribute('aria-pressed', String(!before));
+    labEl('btnFavouriteCollection').textContent = saved ? pickEnJa('Remove', '削除') : '☆ ' + pickEnJa('Favourite', 'お気に入り');
     for (const [i, b] of [...choices.children].entries())
       b.setAttribute('aria-pressed', String(current === i));
   }
@@ -462,8 +468,8 @@ function designsPanel39(area, s, source) {
       current = i;
       paint(false);
     });
-    button.className = 'choice-thumb394';
-    const thumbModel = { ...s, ...copy39(choice.style, choice.card).style };
+    button.className = 'collection-thumb-btn';
+    const thumbModel = { ...s, ...extractStylePatch(choice.style, choice.card).style };
     if (choice.theme && /[ぁ-ヿ一-龯]/.test(thumbModel.titleText) && ['Anton', 'Alfa Slab One', 'Montserrat'].includes(thumbModel.titleFont)) {
       thumbModel.titleFont = 'Dela Gothic One';
     }
@@ -472,143 +478,163 @@ function designsPanel39(area, s, source) {
       includeArt: true,
     });
     button.innerHTML =
-      '<span class="choice-mini394" aria-hidden="true">' +
+      '<span class="collection-mini-svg" aria-hidden="true">' +
       thumbSvg +
-      '</span><span class="choice-meta394"><b>' +
+      '</span><span class="collection-thumb-meta"><b>' +
       String(i + 1).padStart(2, '0') +
       '</b> ' +
       escXml(choice.name) +
       '</span>';
     choices.append(button);
   });
-  labEl('before39').onclick = () => paint(true);
-  labEl('after39').onclick = () => paint(false);
-  labEl('pin39').onclick = () => {
+  labEl('btnProofBefore').onclick = () => paint(true);
+  labEl('btnProofAfter').onclick = () => paint(false);
+  labEl('btnFavouriteCollection').onclick = () => {
     if (saved) {
-      write39(
+      writeStudioPref(
         'saved',
         items.filter((_, i) => current !== i)
       );
-      designsPanel39(area, s, source);
-    } else if (remember39('saved', items[current])) labEl('pin39').textContent = '★';
+      renderCollectionsPanel(area, s, source);
+    } else if (storeStyleEntry('saved', items[current])) labEl('btnFavouriteCollection').textContent = '★';
   };
-  for (const id of ['apply39', 'all39'])
+  for (const id of ['btnApplyCollection', 'btnApplyCollectionAll'])
     labEl(id).onclick = () => {
       const item = items[current];
-      commitLook39({ ...copy39(item.style, item.card), name: item.name, theme: item.theme }, id === 'all39');
+      applyStylePatch({ ...extractStylePatch(item.style, item.card), name: item.name, theme: item.theme }, id === 'btnApplyCollectionAll');
     };
   paint(false);
 }
-function colourSafe39(c) {
+function sanitizeHexColor(c) {
   return /^#[0-9a-f]{6}$/i.test(c) ? c : '#bf9952';
 }
-function createPane39(box, open) {
-  box.innerHTML = `<div class="intro39"><small>HAKU PRESS　/　シール工房</small><h3>Make a sticker</h3>
- <details id="tour39"><summary>Quick guide</summary><p>Upload your monster artwork, set the character &amp; series details, pick a collection or foil, and download your sticker or full release kit. Badges show whether a setting affects <b>This plate</b> or the <b>Entire series</b>.</p></details></div>
+function mountCreateSidebar(box, open) {
+  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　シール工房</small><h3>Make a sticker</h3>
+ <details id="createGuide"><summary>Quick guide</summary><p>Upload your monster artwork, set the character &amp; series details, pick a collection or foil, and download your sticker or full release kit. Badges show whether a setting affects <b>This plate</b> or the <b>Entire series</b>.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
- <div class="row39"><button id="upload39">Upload artwork</button><button id="uploadLogo397" title="Upload your studio logo for the backing card header">Upload logo <em class="scope-badge397 scope-series397">Series</em></button></div>
- <div class="row39"><button id="autoFitArt397" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="autoMatchCol397" title="Sample dominant colours from your artwork and apply to the seal">Auto-match colours</button></div>
- <div class="grid2-397">
-  <div><label class="field39" for="simpleTitle20">Character name <em class="scope-badge397">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
-  <div><label class="field39" for="badgeNum397">Sticker No. <em class="scope-badge397">Plate</em></label><input aria-label="Sticker number" id="badgeNum397" maxlength="6" autocomplete="off"></div>
+ <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em class="scope-badge scope-series">Series</em></button></div>
+ <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample dominant colours from your artwork and apply to the seal">Auto-match colours</button></div>
+ <div class="create-grid-2">
+  <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Sticker No. <em class="scope-badge">Plate</em></label><input aria-label="Sticker number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
  </div>
- <label class="field39" for="jpName397">Japanese name / Kanji (optional) <em class="scope-badge397">Plate</em></label>
- <input aria-label="Japanese character name" id="jpName397" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
- <div class="grid2-397">
-  <div><label class="field39" for="business39">Store / brand <em class="scope-badge397 scope-series397">Series</em></label><input id="business39" autocomplete="organization"></div>
-  <div><label class="field39" for="seriesName397">Series name <em class="scope-badge397 scope-series397">Series</em></label><input id="seriesName397" maxlength="28" autocomplete="off"></div>
+ <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
+ <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ <div class="create-grid-2">
+  <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
+  <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
  <label>02　Choose a look</label>
- <div id="looks392"></div>
- <div class="quick-look397">
-  <div class="ql-row397"><span>Background</span><div id="bgQuick397" class="ql-pills397"></div></div>
-  <div class="ql-row397"><span>Foil stock</span><select id="foilQuick397" aria-label="Quick foil stock"></select></div>
-  <div class="ql-row397"><span>Palette</span><div id="palQuick397" class="ql-swatches397"></div></div>
+ <div id="featuredLooksGrid"></div>
+ <div class="create-quick-look">
+  <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
+  <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
+  <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
- <button id="themes39">Browse all 15 collections</button><div class="row39"><button id="surprise39">Surprise me</button><button id="save39">★ Save style</button></div>
- <div class="row39"><button id="shelf39">Favourites</button><button id="recent39">Recent</button></div>
- <div class="row39"><button id="borders39">Borders</button><button id="foil39">Foil</button></div>
- <label for="qrUrl397">03　Links &amp; QR <em class="scope-badge397 scope-series397">Series</em></label>
- <input id="qrUrl397" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
- <div class="qr-row397">
-  <label class="qr-chk397"><input type="checkbox" id="qrToggle397"> Show QR on card back</label>
-  <select id="qrStyle397" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
+ <button id="btnBrowseCollections">Browse all 15 collections</button><div class="create-btn-row"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button></div>
+ <div class="create-btn-row"><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
+ <div class="create-btn-row"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
+ <label for="inpCreateQrUrl">03　Links &amp; QR <em class="scope-badge scope-series">Series</em></label>
+ <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
+ <div class="create-qr-row">
+  <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
+  <select id="selCreateQrStyle" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
  </div>
  <label>04　Save &amp; export</label>
- <button id="png39">Download sticker PNG</button>
- <button id="kitZip397" class="kit-btn397" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
- <div class="row39"><button id="checkLook39">Layout check</button><button id="restore39">History</button></div>`;
-  function getFeaturedLooks394() {
-    const saved = read39('featuredLooks', [11, 0, 5]);
+ <button id="btnDownloadSticker">Download sticker PNG</button>
+ <button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
+ <div class="create-btn-row"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
+  function getFeaturedLooks() {
+    const saved = readStudioPref('featuredLooks', [11, 0, 5]);
     const clean = Array.isArray(saved)
-      ? saved.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < designs39.length)
+      ? saved.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < STUDIO_COLLECTIONS.length)
       : [];
     return clean.length === 3 ? clean : [11, 0, 5];
   }
-  function renderFeaturedLooks394() {
-    const host = labEl('looks392');
+  function renderFeaturedLooks() {
+    const host = labEl('featuredLooksGrid');
     if (!host) return;
     host.replaceChildren();
     const active = stickers[ui.activeIdx];
-    for (const i of getFeaturedLooks394()) {
-      const [ja, en] = designs39[i];
-      const patch = theme39(i, active);
+    for (const i of getFeaturedLooks()) {
+      const [ja, en] = STUDIO_COLLECTIONS[i];
+      const patch = buildCollectionTheme(i, active);
       const previewModel = { ...active, ...patch.style };
       const button = makeLabButton('', () => {
         // Preserve any typing still waiting for its own undo entry.
         if (historyDebounceTimer !== null) commitHistoryNow();
-        write39('lastTheme', i);
-        commitLook39(theme39(i, stickers[ui.activeIdx]));
+        writeStudioPref('lastTheme', i);
+        applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
       });
       button.dataset.look = i;
       button.title = 'Apply ' + en + ' (' + ja + ')';
-      const miniSvg = renderStickerSVG(previewModel, 'feat394-' + i + '-' + (++pressSequence) + '-', {
+      const miniSvg = renderStickerSVG(previewModel, 'featthumb-' + i + '-' + (++pressSequence) + '-', {
         includeBackdrop: true,
         includeArt: true,
       });
-      button.innerHTML = '<div class="feat-mini394" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(tr39(en, ja)) + '</span>';
+      button.innerHTML = '<div class="featured-mini-svg" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(pickEnJa(en, ja)) + '</span>';
       host.append(button);
     }
   }
-  const lookLabel = labEl('looks392')?.previousElementSibling;
-  if (lookLabel && !labEl('btnEditFeatured394')) {
-    lookLabel.classList.add('look-head394');
+  const lookLabel = labEl('featuredLooksGrid')?.previousElementSibling;
+  if (lookLabel && !labEl('btnEditFeaturedLooks')) {
+    lookLabel.classList.add('featured-looks-head');
     const editFeat = document.createElement('button');
     editFeat.type = 'button';
-    editFeat.id = 'btnEditFeatured394';
-    editFeat.className = 'feat-edit-btn394';
-    editFeat.textContent = tr39('Customise', '変更');
+    editFeat.id = 'btnEditFeaturedLooks';
+    editFeat.className = 'featured-edit-btn';
+    editFeat.textContent = pickEnJa('Customise', '変更');
     editFeat.title = 'Choose which 3 collections appear here';
     lookLabel.append(editFeat);
     const picker = document.createElement('div');
-    picker.id = 'featuredPicker394';
-    picker.className = 'feat-picker394 hidden';
-    labEl('looks392').after(picker);
+    picker.id = 'featuredLooksPicker';
+    picker.className = 'featured-looks-picker hidden';
+    labEl('featuredLooksGrid').after(picker);
     editFeat.onclick = () => {
       const nowHidden = picker.classList.toggle('hidden');
       if (nowHidden) return;
-      const chosen = getFeaturedLooks394();
+      const chosen = getFeaturedLooks();
       picker.replaceChildren();
       [0, 1, 2].forEach((slot) => {
         const sel = document.createElement('select');
         sel.setAttribute('aria-label', 'Featured collection ' + (slot + 1));
-        designs39.forEach(([ja, en], idx) => {
-          const opt = new Option(String(idx + 1).padStart(2, '0') + ' · ' + tr39(en, ja), String(idx));
+        STUDIO_COLLECTIONS.forEach(([ja, en], idx) => {
+          const opt = new Option(String(idx + 1).padStart(2, '0') + ' · ' + pickEnJa(en, ja), String(idx));
           if (idx === chosen[slot]) opt.selected = true;
           sel.add(opt);
         });
         sel.onchange = () => {
-          const next = getFeaturedLooks394();
+          const next = getFeaturedLooks();
           next[slot] = Number(sel.value);
-          write39('featuredLooks', next);
-          renderFeaturedLooks394();
+          writeStudioPref('featuredLooks', next);
+          renderFeaturedLooks();
+  let _featTimer = null;
+  let _featSig = '';
+  window.scheduleFeaturedLooksRefresh = () => {
+    const active = stickers[ui.activeIdx];
+    if (!active) return;
+    const sig = [
+      ui.activeIdx,
+      active.titleText,
+      active.badgeNum,
+      active.artCleanAssetId || active.artRawAssetId || '',
+      active.artFlipX ? 1 : 0,
+      active.artScale,
+    ].join('|');
+    if (sig === _featSig) return;
+    clearTimeout(_featTimer);
+    _featTimer = setTimeout(() => {
+      _featSig = sig;
+      renderFeaturedLooks();
+    }, 220);
+  };
         };
         picker.append(sel);
       });
     };
   }
-  renderFeaturedLooks394();
-  const business = labEl('business39');
+  renderFeaturedLooks();
+  const business = labEl('inpStudioBrand');
   business.value = card.brandLeft;
   business.oninput = () => {
     const old = card.brandLeft;
@@ -633,34 +659,44 @@ function createPane39(box, open) {
   title.oninput = () => {
     labEl('sTitleText').value = title.value;
     labEl('sTitleText').dispatchEvent(new Event('input', { bubbles: true }));
+    if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
   };
-  labEl('upload39').onclick = () => labEl('inpArtFile').click();
-  labEl('uploadLogo397').onclick = () => {
+  labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
+  labEl('btnCreateUploadLogo').onclick = () => {
     card.headerMode = 'logos';
     const hm = labEl('cHeaderMode');
     if (hm) hm.value = 'logos';
     labEl('inpLogoLeft')?.click();
   };
 
-  // Automatic artwork fitting
-  labEl('autoFitArt397').onclick = () => {
+  // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
+  labEl('btnCreateAutoFit').onclick = async () => {
     const s = stickers[ui.activeIdx];
     if (!hasStickerArt(s)) return toast('Upload or pick a monster head first');
-    s.artX = 0;
-    s.artY = 60;
-    s.artScale = 96;
-    s.artRot = 0;
+    const needsTrim = !s.artAutoTrim;
     s.artAutoTrim = true;
     const trimEl = labEl('sArtAutoTrim');
     if (trimEl) trimEl.checked = true;
+    if (needsTrim && typeof processHeadArt === 'function') {
+      await processHeadArt(s);
+    }
+    const roomEl = document.querySelector('#previewMount [data-room31]');
+    const titleBottom = Number(roomEl?.dataset.room31 || 0);
+    const safeTop = Math.max(248, titleBottom ? titleBottom + 10 : 252);
+    const safeBottom = s.showBottomPlate ? 824 : 876;
+    const maxScale = Math.min(80, Math.max(45, Math.floor((safeBottom - safeTop) / 7.6)));
+    s.artX = 0;
+    s.artRot = 0;
+    s.artScale = maxScale;
+    s.artY = Math.max(55, Math.min(110, Math.round((safeTop + safeBottom) / 2 - 500)));
     syncAllControls();
     renderStage();
     commitHistoryNow();
-    toast('Fitted artwork to seal');
+    toast(`Fitted artwork (${s.artScale}%)`);
   };
 
   // Automatic colour matching from active head artwork
-  labEl('autoMatchCol397').onclick = async (e) => {
+  labEl('btnCreateAutoMatch').onclick = async (e) => {
     const s = stickers[ui.activeIdx];
     const artUrl = getStickerArtUrl(s);
     if (!artUrl) return toast('Upload or pick a monster head first');
@@ -669,7 +705,9 @@ function createPane39(box, open) {
     try {
       const pal = await samplePaletteFromHead(artUrl);
       if (!pal) return toast('Could not sample colours from this image');
-      Object.assign(s, { col1: pal.col1, col2: pal.col2, accent: pal.accent, gold: pal.gold });
+      const patch = { col1: pal.col1, col2: pal.col2, accent: pal.accent };
+      if (pal.gold) patch.gold = pal.gold;
+      Object.assign(s, patch);
       syncAllControls();
       renderStage();
       commitHistoryNow();
@@ -682,7 +720,7 @@ function createPane39(box, open) {
   };
 
   // Editable sticker number, optional Japanese name, and series name
-  const badgeInp = labEl('badgeNum397');
+  const badgeInp = labEl('inpCreateBadgeNum');
   badgeInp.oninput = () => {
     stickers[ui.activeIdx].badgeNum = badgeInp.value;
     const sb = labEl('sBadgeNum');
@@ -692,7 +730,7 @@ function createPane39(box, open) {
     scheduleHistoryCommit();
   };
 
-  const jpInp = labEl('jpName397');
+  const jpInp = labEl('inpCreateJpName');
   jpInp.oninput = () => {
     const s = stickers[ui.activeIdx];
     s.kanjiText = jpInp.value;
@@ -703,7 +741,7 @@ function createPane39(box, open) {
     scheduleHistoryCommit();
   };
 
-  const seriesInp = labEl('seriesName397');
+  const seriesInp = labEl('inpCreateSeriesName');
   seriesInp.oninput = () => {
     if (!Array.isArray(card.credits)) card.credits = [];
     let row = card.credits.find((r) => /series/i.test(r.label || ''));
@@ -718,7 +756,7 @@ function createPane39(box, open) {
   };
 
   // Simple background pills
-  const bgBox = labEl('bgQuick397');
+  const bgBox = labEl('createBgPills');
   for (const [val, lbl] of [
     ['holo', 'Foil'],
     ['transparent', 'Clear'],
@@ -737,8 +775,8 @@ function createPane39(box, open) {
   }
 
   // Simple foil dropdown synced with #sHoloStyle
-  const foilQuick = labEl('foilQuick397');
-  function populateQuickFoils397() {
+  const foilQuick = labEl('selCreateFoil');
+  function populateCreateFoils() {
     const src = labEl('sHoloStyle');
     if (!src || !foilQuick) return;
     foilQuick.replaceChildren();
@@ -748,7 +786,7 @@ function createPane39(box, open) {
     }
     foilQuick.value = stickers[ui.activeIdx]?.holoStyle || 'prism';
   }
-  populateQuickFoils397();
+  populateCreateFoils();
   foilQuick.onchange = () => {
     const s = stickers[ui.activeIdx];
     s.backdrop = 'holo';
@@ -761,11 +799,11 @@ function createPane39(box, open) {
   };
 
   // Quick Dentōshoku colour palette swatches
-  const palBox = labEl('palQuick397');
+  const palBox = labEl('createPaletteSwatches');
   for (const sw of DENTOSHOKU_SWATCHES) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ql-sw397';
+    b.className = 'quick-look-swatch';
     b.title = sw.name + ' (' + sw.jp + ')';
     b.style.background = `linear-gradient(135deg, ${sw.col1} 55%, ${sw.gold} 55%)`;
     b.onclick = () => {
@@ -785,9 +823,9 @@ function createPane39(box, open) {
   }
 
   // Instagram / website URL & QR configuration
-  const qrUrlInp = labEl('qrUrl397');
-  const qrTog = labEl('qrToggle397');
-  const qrStyle = labEl('qrStyle397');
+  const qrUrlInp = labEl('inpCreateQrUrl');
+  const qrTog = labEl('chkCreateQr');
+  const qrStyle = labEl('selCreateQrStyle');
   qrUrlInp.oninput = () => {
     const val = qrUrlInp.value.trim();
     card.qrUrl = val;
@@ -818,9 +856,9 @@ function createPane39(box, open) {
   };
 
   // Complete release kit export
-  labEl('kitZip397').onclick = () => labEl('btnExpReleaseKit1')?.click();
+  labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
-  window.syncCreatePane397 = () => {
+  window.syncCreatePane = () => {
     const s = stickers[ui.activeIdx];
     if (!s) return;
     if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
@@ -831,30 +869,30 @@ function createPane39(box, open) {
     if (qrTog) qrTog.checked = !!card.showQr;
     if (qrStyle) qrStyle.value = card.qrStyle || 'classic';
     if (foilQuick) {
-      if (!foilQuick.options.length) populateQuickFoils397();
+      if (!foilQuick.options.length) populateCreateFoils();
       foilQuick.value = s.holoStyle || 'prism';
     }
     for (const b of bgBox.children) {
       b.setAttribute('aria-pressed', String(b.dataset.bg === (s.backdrop || 'transparent')));
     }
   };
-  window.syncCreatePane397();
+  window.syncCreatePane();
   for (const [id, tab] of Object.entries({
-    themes: 'Collections',
-    shelf: 'Favourites',
-    recent: 'Recent',
-    borders: 'Borders',
-    foil: 'Foil',
-    checkLook: 'Layout check',
-    restore: 'History',
+    btnBrowseCollections: 'Collections',
+    btnOpenFavourites: 'Favourites',
+    btnOpenRecent: 'Recent',
+    btnOpenBorders: 'Borders',
+    btnOpenFoil: 'Foil',
+    btnCheckLayout: 'Layout check',
+    btnOpenHistory: 'History',
   }))
-    labEl(id + '39').onclick = () => open(tab);
-  labEl('surprise39').onclick = surprise39;
-  labEl('save39').onclick = saveLook39;
-  const tour = labEl('tour39');
-  tour.open = read39('guide', false);
-  tour.ontoggle = () => write39('guide', tour.open);
-  labEl('png39').onclick = async (e) => {
+    labEl(id).onclick = () => open(tab);
+  labEl('btnSurpriseStyle').onclick = btnSurpriseStyle;
+  labEl('btnSaveStyle').onclick = saveCurrentStyle;
+  const tour = labEl('createGuide');
+  tour.open = readStudioPref('guide', false);
+  tour.ontoggle = () => writeStudioPref('guide', tour.open);
+  labEl('btnDownloadSticker').onclick = async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -870,10 +908,10 @@ function createPane39(box, open) {
     }
   };
 }
-function finder39(area, open) {
+function renderStudioFinder(area, open) {
   area.innerHTML =
-    '<input type="search" id="query39" placeholder="Search tools, settings or styles" aria-label="Search"><div id="results39"></div>';
-  const input = labEl('query39'),
+    '<input type="search" id="inpFinderQuery" placeholder="Search tools, settings or styles" aria-label="Search"><div id="finderResults"></div>';
+  const input = labEl('inpFinderQuery'),
     rows = [];
   input.placeholder = pickLocaleLabel([
     'Search tools, settings or styles',
@@ -899,13 +937,13 @@ function finder39(area, open) {
     const tab = b.dataset.panel;
     if (tab !== 'Search') rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab)]);
   }
-  designs39.forEach(([jp, en], i) =>
+  STUDIO_COLLECTIONS.forEach(([jp, en], i) =>
     rows.push([
       jp + ' · ' + en,
       'Collections',
       () => {
         open('Collections');
-        area.querySelectorAll('.choices39 button')[i].click();
+        area.querySelectorAll('.collection-list button')[i].click();
       },
     ])
   );
@@ -957,35 +995,35 @@ function finder39(area, open) {
           const target = el.getClientRects().length ? el : pane;
           target.scrollIntoView({ block: 'center' });
           el.focus({ preventScroll: true });
-          target.classList.add('found39');
-          setTimeout(() => target.classList.remove('found39'), 2000);
+          target.classList.add('control-highlight');
+          setTimeout(() => target.classList.remove('control-highlight'), 2000);
         });
       },
     ]);
   }
   function filter() {
-    const out = labEl('results39');
+    const out = labEl('finderResults');
     out.replaceChildren();
     const terms = input.value.toLowerCase().trim().split(/\s+/);
     for (const [label, extra, go] of rows)
       if (terms.every((x) => (label + ' ' + extra).toLowerCase().includes(x)))
         out.append(makeLabButton(label, go));
-    if (!out.children.length) out.textContent = tr39('No matching controls', '該当なし');
+    if (!out.children.length) out.textContent = pickEnJa('No matching controls', '該当なし');
   }
   input.oninput = filter;
   input.onkeydown = (e) => {
-    if (e.key === 'Enter') labEl('results39').firstElementChild?.click();
+    if (e.key === 'Enter') labEl('finderResults').firstElementChild?.click();
   };
   filter();
   input.focus();
 }
-function rememberPanels39() {
+function restoreSidebarTabs() {
   for (const a of ['stab', 'ctab']) {
     const tabs = [...document.querySelectorAll('[data-' + a + ']')];
-    tabs.find((b) => b.dataset[a] === read39(a, ''))?.click();
-    for (const b of tabs) b.addEventListener('click', () => write39(a, b.dataset[a]));
+    tabs.find((b) => b.dataset[a] === readStudioPref(a, ''))?.click();
+    for (const b of tabs) b.addEventListener('click', () => writeStudioPref(a, b.dataset[a]));
   }
-  if (read39('side', 'sticker') === 'card') labEl('btnSideCard').click();
+  if (readStudioPref('side', 'sticker') === 'card') labEl('btnSideCard').click();
   for (const side of ['Sticker', 'Card'])
-    labEl('btnSide' + side).addEventListener('click', () => write39('side', side.toLowerCase()));
+    labEl('btnSide' + side).addEventListener('click', () => writeStudioPref('side', side.toLowerCase()));
 }

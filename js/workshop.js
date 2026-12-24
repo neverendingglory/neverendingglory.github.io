@@ -498,10 +498,10 @@ function installWorkshop() {
   for (const b of nav.children) menu.add(new Option(b.textContent, b.dataset.panel));
   menu.onchange = () => open(menu.value);
   const tools = document.createElement('div');
-  tools.id = 'tools392';
+  tools.id = 'labNavRail';
   const filter = document.createElement('input');
   filter.type = 'search';
-  filter.id = 'filter392';
+  filter.id = 'inpLabFilter';
   filter.oninput = () => {
     const query = filter.value.trim().toLowerCase();
     for (const b of nav.children)
@@ -531,8 +531,8 @@ function installWorkshop() {
     }
     area.scrollTop = 0;
     const s = stickers[ui.activeIdx];
-    if (tab === 'Search') return finder39(area, open);
-    if (['Collections', 'Favourites', 'Recent'].includes(tab)) return designsPanel39(area, s, tab);
+    if (tab === 'Search') return renderStudioFinder(area, open);
+    if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Series names') return renderSeriesNamesPanel(area);
     if (tab === 'Crests')
       return ensureCutlerVectorsLoaded()
@@ -552,7 +552,7 @@ function installWorkshop() {
           if (menu.value === tab && dlg.open) renderLayersPanel(area, s);
         })
         .catch(showLabError);
-    if (tab === 'Hanko') return renderHankoGenerator399(area);
+    if (tab === 'Hanko') return renderHankoGenerator(area);
     if (tab === 'History') return renderHistoryPanel(area).catch(showLabError);
     if (tab === 'Builder') return builder20(area, s);
     if (tab === 'Vectors') return renderVectorPanel(area, s);
@@ -726,7 +726,7 @@ function installWorkshop() {
       if (!selected) return;
       for (const target of all ? stickers : [s]) Object.assign(target, selected.style);
       if (selected.card) Object.assign(card, selected.card);
-      remember39('recent', { name: selected.name, ...copy39(selected.style, selected.card || {}) });
+      storeStyleEntry('recent', { name: selected.name, ...extractStylePatch(selected.style, selected.card || {}) });
       labSave(
         studioLang === 'ja'
           ? selected.name + (all ? ' をシリーズに適用しました' : ' をシールに適用しました')
@@ -762,7 +762,7 @@ function installWorkshop() {
         pin.onclick = () => {
           const on = tile.classList.toggle('starred');
           pin.textContent = on ? '★' : '☆';
-          if (on) remember39('saved', { name: item.name, ...copy39(item.style, {}) });
+          if (on) storeStyleEntry('saved', { name: item.name, ...extractStylePatch(item.style, {}) });
         };
         tile.append(pin);
       }

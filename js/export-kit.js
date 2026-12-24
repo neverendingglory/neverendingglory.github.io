@@ -178,7 +178,9 @@ async function runPreflightPrintCheck() {
     const url = (card.qrUrl || '').trim();
     if (!url || !/^https?:\/\//i.test(url)) {
       issues.push({ level: 'error', text: 'Card Back QR URL is missing or lacks https://.' });
-    } else if (url === INITIAL_IDENTITY.qrUrl || /instagram\.com|badpulltoys/i.test(url)) {
+    } else if (/^https?:\/\/(www\.)?instagram\.com\/?$/i.test(url)) {
+      issues.push({ level: 'warn', text: 'Add your Instagram handle after https://instagram.com/ before printing.' });
+    } else if (/badpulltoys/i.test(url)) {
       issues.push({ level: 'warn', text: `Verify the QR destination before printing (${url}).` });
     } else {
       passes.push(`Card Back QR URL set (${url}).`);

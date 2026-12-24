@@ -370,6 +370,7 @@ function initMediaEvents() {
     s.col1 = pal.col1;
     s.col2 = pal.col2;
     s.accent = pal.accent;
+    if (pal.gold) s.gold = pal.gold;
     commitHistoryNow();
     syncAllControls();
     renderStage();
@@ -386,9 +387,9 @@ function initMediaEvents() {
 
   document.getElementById('btnResetHeadPos').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    s.artScale = 68;
+    s.artScale = 78;
     s.artX = 0;
-    s.artY = 95;
+    s.artY = 64;
     s.artRot = 0;
     s.artFlipX = false;
     commitHistoryNow();

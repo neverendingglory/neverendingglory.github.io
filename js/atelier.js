@@ -1162,9 +1162,9 @@ function installLabShell(open, dlg) {
   const box = document.createElement('section');
   box.id = 'compactToolsBar';
   sidebar.append(box);
-  const pref = read39('workspace', 'Create');
+  const pref = readStudioPref('workspace', 'Create');
   mode.value = ['Create', 'Studio', 'Production'].includes(pref) ? pref : 'Create';
-  labEl('find39').onclick = () => open('Search');
+  labEl('btnLabSearch').onclick = () => open('Search');
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
   for (const button of tabs)
     button.onclick = () => {
@@ -1180,13 +1180,13 @@ function installLabShell(open, dlg) {
     box.replaceChildren();
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
-    write39('workspace', mode.value);
+    writeStudioPref('workspace', mode.value);
     requestAnimationFrame(() => {
       if (ui.autoFit) applyFitZoom();
     });
     if (mode.value === 'Studio') return;
     if (mode.value === 'Create') {
-      createPane39(box, open);
+      mountCreateSidebar(box, open);
       return;
     }
     box.innerHTML = '<h3>Production</h3>';
@@ -1775,7 +1775,7 @@ const labOrigTextMap = new WeakMap();
 function translateLabDom() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   for (const el of document.querySelectorAll(
-    '#pressLab,#compactToolsBar,#find39,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage'
+    '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage'
   )) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;

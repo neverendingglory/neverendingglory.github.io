@@ -1,12 +1,12 @@
 'use strict';
 
 // Workspace preferences stay local. Neither resizing nor focusing changes the print data.
-function installDesk392() {
-  registerGallery392('sTitleFont', 'fontPreview392');
-  registerGallery392('sBorderStyle', 'borderPreview392');
-  registerGallery392('cPattern', 'patternPreview392');
-  labEl('saveMobile392').onclick = () => labEl('btnSaveJson').click();
-  const grip = labEl('resize392'),
+function installDeskChrome() {
+  registerVisualGallery('sTitleFont', 'sumFontGallery');
+  registerVisualGallery('sBorderStyle', 'sumBorderGallery');
+  registerVisualGallery('cPattern', 'sumPatternGallery');
+  labEl('btnSaveJsonMobile').onclick = () => labEl('btnSaveJson').click();
+  const grip = labEl('sidebarResizer'),
     page = document.body;
   const size = (width) => {
     const max = Math.min(560, Math.floor(innerWidth * 0.45));
@@ -17,45 +17,45 @@ function installDesk392() {
     grip.setAttribute('aria-valuenow', px);
     return px;
   };
-  const restore = () => size(read39('sidebarWidth', 356));
+  const restore = () => size(readStudioPref('sidebarWidth', 356));
   restore();
   window.addEventListener('resize', restore);
   grip.onpointerdown = (e) => {
     if (e.button !== 0) return;
     grip.setPointerCapture(e.pointerId);
-    page.classList.add('resizing392');
+    page.classList.add('is-resizing-sidebar');
   };
   grip.onpointermove = (e) => {
     if (grip.hasPointerCapture(e.pointerId)) size(e.clientX);
   };
   grip.onlostpointercapture = () => {
-    page.classList.remove('resizing392');
-    write39('sidebarWidth', Number(grip.getAttribute('aria-valuenow')));
+    page.classList.remove('is-resizing-sidebar');
+    writeStudioPref('sidebarWidth', Number(grip.getAttribute('aria-valuenow')));
   };
-  grip.ondblclick = () => write39('sidebarWidth', size(356));
+  grip.ondblclick = () => writeStudioPref('sidebarWidth', size(356));
   grip.onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
     const width = Number(grip.getAttribute('aria-valuenow'));
-    write39(
+    writeStudioPref(
       'sidebarWidth',
       size(e.key === 'Home' ? 320 : e.key === 'End' ? 560 : width + (e.key === 'ArrowLeft' ? -16 : 16))
     );
   };
 
-  const focus = labEl('focus392');
+  const focus = labEl('btnFocusStage');
   function setFocus(on) {
-    page.classList.toggle('focused392', on);
+    page.classList.toggle('is-stage-focused', on);
     focus.setAttribute('aria-pressed', String(on));
     requestAnimationFrame(applyFitZoom);
   }
-  focus.onclick = () => setFocus(!page.classList.contains('focused392'));
+  focus.onclick = () => setFocus(!page.classList.contains('is-stage-focused'));
   document.addEventListener(
     'keydown',
     (e) => {
       if (
         e.key === 'Escape' &&
-        page.classList.contains('focused392') &&
+        page.classList.contains('is-stage-focused') &&
         !document.querySelector('dialog[open],:popover-open')
       )
         setFocus(false);
@@ -63,7 +63,7 @@ function installDesk392() {
     true
   );
 
-  for (const menu of document.querySelectorAll('.menu392')) {
+  for (const menu of document.querySelectorAll('.header-popover')) {
     const trigger = document.querySelector('[popovertarget="' + menu.id + '"]');
     function align() {
       const rect = trigger.getBoundingClientRect();
@@ -85,12 +85,12 @@ function installDesk392() {
       if (item.dataset.output) labEl(item.dataset.output).click();
     });
   }
-  installSidebarUx393();
-  installVisualGalleries394();
-  installDirectEditing395();
-  installAppearance396();
-  installMobileTabletUx398();
-  installProjectHub399();
+  installSidebarUx();
+  installVisualGalleries();
+  installDirectEditing();
+  installAppearancePanel();
+  installMobileTabletUx();
+  installProjectHub();
   const load = labEl('inpLoadJson').parentElement;
   load.tabIndex = 0;
   load.setAttribute('role', 'button');
@@ -103,10 +103,10 @@ function installDesk392() {
 }
 
 // Leave native selectors available for keyboards and project imports.
-function registerGallery392(id, label) {
+function registerVisualGallery(id, label) {
   const source = labEl(id);
   const panel = document.createElement('details');
-  panel.className = 'gallery392';
+  panel.className = 'visual-gallery';
   panel.innerHTML = '<summary id="' + label + '"></summary><div></div>';
   source.after(panel);
   let lang;
@@ -149,22 +149,22 @@ function registerGallery392(id, label) {
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
   if (fonts) labEl('sTitleText').addEventListener('input', sync);
-  panel.refresh392 = () => {
+  panel.refreshGallery = () => {
     if (panel.open) lang === studioLang ? sync() : paint();
   };
   return panel;
 }
 
 
-// v39.3 interface polish: collapsible sections, per-section resets, pinned tools, and tactile feedback
-function installSidebarUx393() {
-  initCollapsibleCards393();
-  initPinnedTools393();
-  initDestructiveAndFeedback393();
+// Collapsible sections, per-section resets, pinned tools, and tactile feedback
+function installSidebarUx() {
+  initCollapsibleCards();
+  initPinnedTools();
+  initDestructiveAndFeedback();
 }
 
-function initCollapsibleCards393() {
-  const collapsedMap = read39('collapsedCards', {});
+function initCollapsibleCards() {
+  const collapsedMap = readStudioPref('collapsedCards', {});
   const cards = document.querySelectorAll('#stickerPanes .folio-card, #cardPanes .folio-card');
   cards.forEach((cardEl, idx) => {
     const head = cardEl.querySelector(':scope > .folio-head, :scope > .flex > .folio-head');
@@ -227,7 +227,7 @@ function initCollapsibleCards393() {
       resetBtn.textContent = '↺';
       resetBtn.onclick = (e) => {
         e.stopPropagation();
-        resetSectionControls393(resettable, titleText);
+        resetSectionControls(resettable, titleText);
       };
       headerBar.append(resetBtn);
     }
@@ -238,15 +238,15 @@ function initCollapsibleCards393() {
     toggleBtn.onclick = () => {
       const isNowCollapsed = cardEl.classList.toggle('is-collapsed');
       toggleBtn.setAttribute('aria-expanded', String(!isNowCollapsed));
-      const latest = read39('collapsedCards', {});
+      const latest = readStudioPref('collapsedCards', {});
       if (isNowCollapsed) latest[slug] = 1;
       else delete latest[slug];
-      write39('collapsedCards', latest);
+      writeStudioPref('collapsedCards', latest);
     };
   });
 }
 
-function resetSectionControls393(controls, sectionLabel) {
+function resetSectionControls(controls, sectionLabel) {
   let changed = 0;
   for (const el of controls) {
     if (el.type === 'checkbox') {
@@ -280,7 +280,7 @@ function resetSectionControls393(controls, sectionLabel) {
   }
 }
 
-function initPinnedTools393() {
+function initPinnedTools() {
   const switcher = labEl('btnSideSticker')?.parentElement;
   if (!switcher || labEl('pinnedToolsBar')) return;
 
@@ -315,7 +315,7 @@ function initPinnedTools393() {
   const editBtn = labEl('btnEditPins');
 
   function getPins() {
-    const saved = read39('pinnedTools', DEFAULT_PINS);
+    const saved = readStudioPref('pinnedTools', DEFAULT_PINS);
     return Array.isArray(saved) ? saved.filter((t) => ALL_PINNABLE.includes(t)) : DEFAULT_PINS;
   }
 
@@ -359,7 +359,7 @@ function initPinnedTools393() {
         const next = new Set(getPins());
         if (cb.checked) next.add(tab);
         else next.delete(tab);
-        write39('pinnedTools', ALL_PINNABLE.filter((t) => next.has(t)));
+        writeStudioPref('pinnedTools', ALL_PINNABLE.filter((t) => next.has(t)));
         renderPins();
       };
       lbl.append(cb, document.createTextNode(tab));
@@ -376,7 +376,7 @@ function initPinnedTools393() {
   renderPins();
 }
 
-function initDestructiveAndFeedback393() {
+function initDestructiveAndFeedback() {
   // Mark destructive buttons with a consistent visual danger class
   for (const id of ['btnDelCard', 'btnResetStudio', 'btnResetPlate', 'btnResetBackingCard', 'btnClearHead', 'btnClearAllHeads']) {
     const el = labEl(id);
@@ -399,33 +399,33 @@ function initDestructiveAndFeedback393() {
 }
 
 
-// v39.4 visual galleries: shapes, animated foils, corners, card frames, palettes, live fonts, recents & hover zoom
-let _galSeq394 = 0;
+// Visual galleries: shapes, animated foils, corners, card frames, palettes, live fonts, recents & hover zoom
+let _gallerySeq = 0;
 
-function installVisualGalleries394() {
-  initHoverZoom394();
-  initGallerySizeControls394();
+function installVisualGalleries() {
+  initGalleryHoverZoom();
+  initGallerySizeControls();
 
   // Live font previews across all remaining font selectors
-  registerFontGallery394('sKanjiFont', 'Preview kanji fonts', () => labEl('sKanjiText')?.value || '鬼');
-  registerFontGallery394('sBadgeFont', 'Preview badge fonts', () => labEl('sBadgeNum')?.value || '01');
-  registerFontGallery394('cHeadFont', 'Preview header fonts', () => labEl('cBrandLeft')?.value || 'HAKU PRESS');
+  registerFontGallery('sKanjiFont', 'Preview kanji fonts', () => labEl('sKanjiText')?.value || '鬼');
+  registerFontGallery('sBadgeFont', 'Preview badge fonts', () => labEl('sBadgeNum')?.value || '01');
+  registerFontGallery('cHeadFont', 'Preview header fonts', () => labEl('cBrandLeft')?.value || 'HAKU PRESS');
 
   // Visual selectors for sticker shapes, corners, knockout effects, animated foils, card frames & card palettes
-  initVisualShapeSelector394();
-  initCornerGallery394();
-  initKnockoutGallery394();
-  initAnimatedFoilGallery394();
-  initCardFrameGallery394();
-  initCardPaletteGallery394();
-  initRecentSwatches394();
+  initVisualShapeSelector();
+  initCornerGallery();
+  initKnockoutGallery();
+  initAnimatedFoilGallery();
+  initCardFrameGallery();
+  initCardPaletteGallery();
+  initRecentSwatches();
 }
 
-function initHoverZoom394() {
-  if (labEl('galleryZoomTip394')) return;
+function initGalleryHoverZoom() {
+  if (labEl('galleryZoomTooltip')) return;
   const tip = document.createElement('div');
-  tip.id = 'galleryZoomTip394';
-  tip.className = 'gal-zoom-tip394 hidden';
+  tip.id = 'galleryZoomTooltip';
+  tip.className = 'gallery-zoom-tip hidden';
   tip.setAttribute('aria-hidden', 'true');
   document.body.append(tip);
 
@@ -435,8 +435,8 @@ function initHoverZoom394() {
     const svg = btn.querySelector('svg');
     if (!svg) return;
     activeBtn = btn;
-    const label = btn.querySelector('.choice-meta394, span:last-child')?.textContent?.trim() || btn.textContent.trim();
-    tip.innerHTML = '<div class="gal-zoom-art394">' + svg.outerHTML + '</div><div class="gal-zoom-lbl394">' + escXml(label) + '</div>';
+    const label = btn.querySelector('.collection-thumb-meta, span:last-child')?.textContent?.trim() || btn.textContent.trim();
+    tip.innerHTML = '<div class="gallery-zoom-art">' + svg.outerHTML + '</div><div class="gallery-zoom-lbl">' + escXml(label) + '</div>';
     tip.classList.remove('hidden');
     const r = btn.getBoundingClientRect();
     const tw = 168, th = 196;
@@ -450,42 +450,42 @@ function initHoverZoom394() {
     tip.classList.add('hidden');
   }
   document.addEventListener('pointerenter', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.gallery392 button, .vgal394 button, .choice-thumb394') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
     if (btn && btn !== activeBtn) showFor(btn);
   }, true);
   document.addEventListener('pointerleave', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.gallery392 button, .vgal394 button, .choice-thumb394') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
     if (btn && btn === activeBtn) hide();
   }, true);
   document.addEventListener('scroll', hide, true);
   document.addEventListener('click', hide, true);
 }
 
-function initGallerySizeControls394() {
+function initGallerySizeControls() {
   const applySize = (sz) => {
     const clean = ['s', 'm', 'l'].includes(sz) ? sz : 'm';
     document.body.dataset.galSize = clean;
-    write39('galSize', clean);
-    document.querySelectorAll('.gal-sz-btn394').forEach((b) => {
+    writeStudioPref('galSize', clean);
+    document.querySelectorAll('.gallery-size-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.sz === clean));
     });
   };
-  applySize(read39('galSize', 'm'));
+  applySize(readStudioPref('galSize', 'm'));
 
-  // Inject S/M/L size pills inside every .gallery392 summary
-  document.querySelectorAll('.gallery392 > summary').forEach((sum) => attachSizePills394(sum, applySize));
-  window._attachGalSizePills394 = (sum) => attachSizePills394(sum, applySize);
+  // Inject S/M/L size pills inside every .visual-gallery summary
+  document.querySelectorAll('.visual-gallery > summary').forEach((sum) => attachGallerySizePills(sum, applySize));
+  window._attachGallerySizePills = (sum) => attachGallerySizePills(sum, applySize);
 }
 
-function attachSizePills394(summaryEl, applySize) {
-  if (!summaryEl || summaryEl.querySelector('.gal-sz-wrap394')) return;
+function attachGallerySizePills(summaryEl, applySize) {
+  if (!summaryEl || summaryEl.querySelector('.gallery-size-wrap')) return;
   const wrap = document.createElement('span');
-  wrap.className = 'gal-sz-wrap394';
+  wrap.className = 'gallery-size-wrap';
   const cur = document.body.dataset.galSize || 'm';
   for (const sz of ['s', 'm', 'l']) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'gal-sz-btn394';
+    b.className = 'gallery-size-btn';
     b.dataset.sz = sz;
     b.textContent = sz.toUpperCase();
     b.title = 'Thumbnail size: ' + sz.toUpperCase();
@@ -500,23 +500,23 @@ function attachSizePills394(summaryEl, applySize) {
   summaryEl.append(wrap);
 }
 
-function createCollapsibleGallery394(afterEl, summaryText, extraClass) {
+function createCollapsibleGallery(afterEl, summaryText, extraClass) {
   const panel = document.createElement('details');
-  panel.className = 'gallery392 vgal394' + (extraClass ? ' ' + extraClass : '');
+  panel.className = 'visual-gallery visual-gallery-ext' + (extraClass ? ' ' + extraClass : '');
   const sum = document.createElement('summary');
   sum.textContent = summaryText;
   const grid = document.createElement('div');
   panel.append(sum, grid);
   afterEl.after(panel);
-  if (window._attachGalSizePills394) window._attachGalSizePills394(sum);
+  if (window._attachGallerySizePills) window._attachGallerySizePills(sum);
   return { panel, grid };
 }
 
-function registerFontGallery394(selectId, summaryText, sampleFn) {
+function registerFontGallery(selectId, summaryText, sampleFn) {
   const source = labEl(selectId);
-  if (!source || source.dataset.fontGal394) return;
-  source.dataset.fontGal394 = '1';
-  const { panel, grid } = createCollapsibleGallery394(source, summaryText, 'font-gal394');
+  if (!source || source.dataset.fontGalleryReady) return;
+  source.dataset.fontGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, summaryText, 'font-gallery');
   function sync() {
     const txt = (sampleFn() || '箔').slice(0, 14);
     for (const item of grid.children) {
@@ -538,7 +538,7 @@ function registerFontGallery394(selectId, summaryText, sampleFn) {
       btn.type = 'button';
       btn.dataset.value = val;
       const sample = document.createElement('span');
-      sample.className = 'font-sample394';
+      sample.className = 'font-sample-preview';
       sample.style.fontFamily = JSON.stringify(val);
       const fObj = findFont(val, [...TITLE_FONTS, ...KANJI_FONTS, ...BADGE_FONTS]);
       if (fObj && fObj.weight) sample.style.fontWeight = fObj.weight;
@@ -555,12 +555,12 @@ function registerFontGallery394(selectId, summaryText, sampleFn) {
   });
 }
 
-function initVisualShapeSelector394() {
+function initVisualShapeSelector() {
   const source = labEl('sDieCutShape');
-  if (!source || labEl('shapeTiles394')) return;
+  if (!source || labEl('shapeVisualTiles')) return;
   const wrap = document.createElement('div');
-  wrap.id = 'shapeTiles394';
-  wrap.className = 'vstrip394';
+  wrap.id = 'shapeVisualTiles';
+  wrap.className = 'visual-strip';
   const shapes = {
     square: '<rect x="8" y="8" width="48" height="48" rx="4"/>',
     circle: '<circle cx="32" cy="32" r="24"/>',
@@ -597,11 +597,11 @@ function initVisualShapeSelector394() {
   sync();
 }
 
-function initCornerGallery394() {
+function initCornerGallery() {
   const source = labEl('sCornerStyle');
-  if (!source || source.dataset.cornerGal394) return;
-  source.dataset.cornerGal394 = '1';
-  const { panel, grid } = createCollapsibleGallery394(source, 'Browse corners', 'corner-gal394');
+  if (!source || source.dataset.cornerGalleryReady) return;
+  source.dataset.cornerGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, 'Browse corners', 'corner-gallery');
   function sync() {
     for (const b of grid.children) {
       b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
@@ -624,7 +624,7 @@ function initCornerGallery394() {
       const fake = { ...s, cornerStyle: val, borderStyle: val === 'none' ? s.borderStyle : val };
       const cornerMarkup = buildStickerCornerSVG(fake, 24, 150, 74, 6);
       btn.prepend(
-        svgNode394(
+        createSvgNode(
           '<svg viewBox="0 0 210 210" aria-hidden="true"><rect width="210" height="210" fill="#faf6ee"/>' +
             cornerMarkup +
             '</svg>'
@@ -638,12 +638,12 @@ function initCornerGallery394() {
   source.addEventListener('change', sync);
 }
 
-function initKnockoutGallery394() {
+function initKnockoutGallery() {
   const source = labEl('sCenterFillPattern');
-  if (!source || labEl('knockoutTiles394')) return;
+  if (!source || labEl('knockoutVisualTiles')) return;
   const wrap = document.createElement('div');
-  wrap.id = 'knockoutTiles394';
-  wrap.className = 'vstrip394 vstrip-3col394';
+  wrap.id = 'knockoutVisualTiles';
+  wrap.className = 'visual-strip visual-strip-3col';
   const icons = {
     rays: '<polygon points="32,32 0,0 18,0"/><polygon points="32,32 46,0 64,0"/><polygon points="32,32 64,24 64,44"/><polygon points="32,32 46,64 26,64"/><polygon points="32,32 0,44 0,24"/>',
     speedlines: '<polygon points="32,20 8,0 16,0"/><polygon points="38,24 54,0 62,0"/><polygon points="44,32 64,26 64,38"/><polygon points="38,42 60,64 50,64"/><polygon points="24,42 12,64 4,64"/><polygon points="20,32 0,38 0,26"/>',
@@ -682,12 +682,12 @@ function initKnockoutGallery394() {
   sync();
 }
 
-function initAnimatedFoilGallery394() {
+function initAnimatedFoilGallery() {
   const holoSel = labEl('sHoloStyle');
   const anchor = labEl('sCenterFillMode');
-  if (!holoSel || !anchor || labEl('foilGallery394')) return;
-  const { panel, grid } = createCollapsibleGallery394(anchor, 'Browse holographic foils', 'foil-gal394');
-  panel.id = 'foilGallery394';
+  if (!holoSel || !anchor || labEl('foilVisualGallery')) return;
+  const { panel, grid } = createCollapsibleGallery(anchor, 'Browse holographic foils', 'foil-gallery');
+  panel.id = 'foilVisualGallery';
 
   function sync() {
     const s = stickers[ui.activeIdx];
@@ -706,16 +706,16 @@ function initAnimatedFoilGallery394() {
         stickers[ui.activeIdx].backdrop = 'holo';
         holoSel.value = val;
         holoSel.dispatchEvent(new Event('change', { bubbles: true }));
-        recordRecentMaterial394('foil', val, opt.textContent);
+        recordRecentMaterial('foil', val, opt.textContent);
         sync();
       });
       btn.type = 'button';
       btn.dataset.value = val;
-      btn.className = 'foil-swatch-btn394';
-      const pid = 'fg394-' + (++_galSeq394) + '-';
+      btn.className = 'foil-swatch-btn';
+      const pid = 'foilsample-' + (++_gallerySeq) + '-';
       const bd = buildStickerBackdropSVG(pid, 'holo', s.col1 || '#e01b24', val, { ...s, backdrop: 'holo', holoStyle: val });
       btn.prepend(
-        svgNode394(
+        createSvgNode(
           '<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
             bd +
             '</svg>'
@@ -729,11 +729,11 @@ function initAnimatedFoilGallery394() {
   holoSel.addEventListener('change', sync);
 }
 
-function initCardFrameGallery394() {
+function initCardFrameGallery() {
   const source = labEl('cFrameStyle');
-  if (!source || source.dataset.frameGal394) return;
-  source.dataset.frameGal394 = '1';
-  const { panel, grid } = createCollapsibleGallery394(source, 'Browse card frames', 'frame-gal394');
+  if (!source || source.dataset.frameGalleryReady) return;
+  source.dataset.frameGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, 'Browse card frames', 'frame-gallery');
   const frameIcons = {
     double: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="11" y="11" width="41" height="66" fill="none" stroke="currentColor" stroke-width="1.2"/>',
     plateB: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6,18 H18 V6 M45,6 V18 H57 M6,70 H18 V82 M45,82 V70 H57" fill="none" stroke="#8e1616" stroke-width="2.5"/>',
@@ -760,7 +760,7 @@ function initCardFrameGallery394() {
       btn.type = 'button';
       btn.dataset.value = val;
       btn.prepend(
-        svgNode394(
+        createSvgNode(
           '<svg viewBox="0 0 63 88" aria-hidden="true"><rect width="63" height="88" fill="#faf6ee"/>' +
             (frameIcons[val] || frameIcons.double) +
             '</svg>'
@@ -774,12 +774,12 @@ function initCardFrameGallery394() {
   source.addEventListener('change', sync);
 }
 
-function initCardPaletteGallery394() {
+function initCardPaletteGallery() {
   const source = labEl('cPalettePreset');
-  if (!source || labEl('cardPalGrid394')) return;
+  if (!source || labEl('cardPaletteVisualGrid')) return;
   const wrap = document.createElement('div');
-  wrap.id = 'cardPalGrid394';
-  wrap.className = 'pal-grid394';
+  wrap.id = 'cardPaletteVisualGrid';
+  wrap.className = 'palette-visual-grid';
   function sync() {
     for (const b of wrap.children) {
       b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
@@ -791,14 +791,14 @@ function initCardPaletteGallery394() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.value = key;
-    btn.className = 'pal-card394';
+    btn.className = 'palette-visual-card';
     btn.title = opt.textContent;
     btn.innerHTML =
-      '<span class="pal-dots394" aria-hidden="true">' +
+      '<span class="palette-visual-dots" aria-hidden="true">' +
       [pal.baseBg, pal.gold, pal.accent, pal.textCol]
         .map((hex) => '<i style="background:' + hex + '"></i>')
         .join('') +
-      '</span><span class="pal-lbl394">' +
+      '</span><span class="palette-visual-lbl">' +
       escXml(key.replace(/([a-z])(\d)/g, '$1 $2')) +
       '</span>';
     btn.onclick = () => {
@@ -813,35 +813,35 @@ function initCardPaletteGallery394() {
   sync();
 }
 
-function recordRecentMaterial394(kind, val, label) {
+function recordRecentMaterial(kind, val, label) {
   if (!val) return;
   const key = kind === 'foil' ? 'recentFoils' : 'recentColours';
   const max = kind === 'foil' ? 6 : 8;
-  const list = read39(key, []);
+  const list = readStudioPref(key, []);
   const next = [{ val, label: label || val }, ...list.filter((x) => x && x.val !== val)].slice(0, max);
-  write39(key, next);
-  if (window._renderRecents394) window._renderRecents394();
+  writeStudioPref(key, next);
+  if (window._renderRecentMaterials) window._renderRecentMaterials();
 }
 
-function initRecentSwatches394() {
+function initRecentSwatches() {
   const colInput = labEl('sCol1');
-  if (!colInput || labEl('recentTray394')) return;
+  if (!colInput || labEl('recentMaterialsTray')) return;
   const hostCard = colInput.closest('.folio-card');
   if (!hostCard) return;
 
   const tray = document.createElement('div');
-  tray.id = 'recentTray394';
-  tray.className = 'recent-tray394 hidden';
-  tray.innerHTML = '<div class="recent-row394"><span>Recent colours</span><div id="recentColDots394" class="recent-dots394"></div></div><div class="recent-row394"><span>Recent foils</span><div id="recentFoilChips394" class="recent-chips394"></div></div>';
+  tray.id = 'recentMaterialsTray';
+  tray.className = 'recent-materials-tray hidden';
+  tray.innerHTML = '<div class="recent-materials-row"><span>Recent colours</span><div id="recentColourDots" class="recent-colour-dots"></div></div><div class="recent-materials-row"><span>Recent foils</span><div id="recentFoilChips" class="recent-foil-chips"></div></div>';
   const body = hostCard.querySelector('.folio-body') || hostCard;
   body.append(tray);
 
   function renderRecents() {
-    const cols = read39('recentColours', []);
-    const foils = read39('recentFoils', []);
+    const cols = readStudioPref('recentColours', []);
+    const foils = readStudioPref('recentFoils', []);
     tray.classList.toggle('hidden', !cols.length && !foils.length);
-    const colBox = labEl('recentColDots394');
-    const foilBox = labEl('recentFoilChips394');
+    const colBox = labEl('recentColourDots');
+    const foilBox = labEl('recentFoilChips');
     colBox.parentElement.classList.toggle('hidden', !cols.length);
     foilBox.parentElement.classList.toggle('hidden', !foils.length);
 
@@ -849,8 +849,8 @@ function initRecentSwatches394() {
     for (const item of cols) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'recent-dot394';
-      b.style.background = colourSafe39(item.val);
+      b.className = 'recent-colour-dot';
+      b.style.background = sanitizeHexColor(item.val);
       b.title = 'Apply ' + item.val + ' to primary color';
       b.onclick = () => {
         colInput.value = item.val;
@@ -865,7 +865,7 @@ function initRecentSwatches394() {
     for (const item of foils) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'recent-chip394';
+      b.className = 'recent-foil-chip';
       b.textContent = item.label.replace(/^\d+\.\s*/, '').slice(0, 14);
       b.title = 'Apply foil: ' + item.label;
       b.onclick = () => {
@@ -877,60 +877,60 @@ function initRecentSwatches394() {
       foilBox.append(b);
     }
   }
-  window._renderRecents394 = renderRecents;
+  window._renderRecentMaterials = renderRecents;
 
   // Track color & foil picks automatically
   ['sCol1', 'sCol2', 'sGold', 'sAccent', 'sCenterFillCol'].forEach((id) => {
     const el = labEl(id);
-    if (el) el.addEventListener('change', () => recordRecentMaterial394('colour', el.value));
+    if (el) el.addEventListener('change', () => recordRecentMaterial('colour', el.value));
   });
   const holoSel = labEl('sHoloStyle');
   if (holoSel) {
     holoSel.addEventListener('change', () => {
       if (holoSel.value && holoSel.value !== 'custom21') {
-        recordRecentMaterial394('foil', holoSel.value, holoSel.selectedOptions[0]?.textContent || holoSel.value);
+        recordRecentMaterial('foil', holoSel.value, holoSel.selectedOptions[0]?.textContent || holoSel.value);
       }
     });
   }
   renderRecents();
 }
 
-function svgNode394(markup) {
+function createSvgNode(markup) {
   const span = document.createElement('span');
-  span.className = 'vgal-svg-wrap394';
+  span.className = 'gallery-svg-wrap';
   span.innerHTML = markup;
   return span.firstElementChild || span;
 }
 
 
-// v39.5 direct canvas editing: selection outlines, resize/rotate handles, dblclick zoom, lock & context menu
-function installDirectEditing395() {
-  initCanvasToolbar395();
-  initStageDoubleClicks395();
-  initStageContextMenu395();
+// Direct canvas editing: selection outlines, resize/rotate handles, dblclick zoom, lock & context menu
+function installDirectEditing() {
+  initCanvasToolbar();
+  initStageDoubleClicks();
+  initStageContextMenu();
 }
 
-function getShowBoxes395() {
-  return read39('showSelectionBoxes', true) !== false;
+function getShowSelectionBoxes() {
+  return readStudioPref('showSelectionBoxes', true) !== false;
 }
 
-function initCanvasToolbar395() {
-  const focusBtn = labEl('focus392');
-  if (!focusBtn || labEl('btnToggleBoxes395')) return;
+function initCanvasToolbar() {
+  const focusBtn = labEl('btnFocusStage');
+  if (!focusBtn || labEl('btnToggleHandles')) return;
 
   const boxBtn = document.createElement('button');
   boxBtn.type = 'button';
-  boxBtn.id = 'btnToggleBoxes395';
-  boxBtn.className = 'desk-tool395';
+  boxBtn.id = 'btnToggleHandles';
+  boxBtn.className = 'desk-tool-btn';
   boxBtn.title = 'Toggle direct-edit selection outlines & resize/rotate handles';
   boxBtn.textContent = 'Handles';
   const syncBoxBtn = () => {
-    const on = getShowBoxes395();
+    const on = getShowSelectionBoxes();
     boxBtn.setAttribute('aria-pressed', String(on));
-    document.body.classList.toggle('hide-handles395', !on);
+    document.body.classList.toggle('hide-edit-handles', !on);
   };
   boxBtn.onclick = () => {
-    write39('showSelectionBoxes', !getShowBoxes395());
+    writeStudioPref('showSelectionBoxes', !getShowSelectionBoxes());
     syncBoxBtn();
     renderStage();
   };
@@ -938,8 +938,8 @@ function initCanvasToolbar395() {
 
   const lockBtn = document.createElement('button');
   lockBtn.type = 'button';
-  lockBtn.id = 'btnLockArt395';
-  lockBtn.className = 'desk-tool395';
+  lockBtn.id = 'btnLockArtwork';
+  lockBtn.className = 'desk-tool-btn';
   lockBtn.title = 'Lock active monster artwork against accidental dragging or arrow-key nudges';
   const syncLockBtn = () => {
     const s = stickers[ui.activeIdx];
@@ -956,13 +956,13 @@ function initCanvasToolbar395() {
     commitHistoryNow();
     toast(s.artLocked ? 'Artwork locked' : 'Artwork unlocked');
   };
-  window._syncLockBtn395 = syncLockBtn;
+  window._syncArtLockButton = syncLockBtn;
   syncLockBtn();
 
   focusBtn.before(boxBtn, lockBtn);
 }
 
-function jumpToControl395(side, tab, inputId) {
+function jumpToSidebarControl(side, tab, inputId) {
   if (document.body.dataset.workspace === 'Create') return;
   const sideBtn = labEl(side === 'card' ? 'btnSideCard' : 'btnSideSticker');
   if (sideBtn) sideBtn.click();
@@ -984,8 +984,8 @@ function jumpToControl395(side, tab, inputId) {
   });
 }
 
-function enhanceStageDirectEdit395(mount) {
-  if (window._syncLockBtn395) window._syncLockBtn395();
+function enhanceStageDirectEdit(mount) {
+  if (window._syncArtLockButton) window._syncArtLockButton();
   const s = stickers[ui.activeIdx];
   if (!s) return;
 
@@ -999,24 +999,24 @@ function enhanceStageDirectEdit395(mount) {
       const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
       const tgt = downPt.target;
       downPt = null;
-      if (moved > 5 || tgt.closest('button, input, .art-handle395')) return;
+      if (moved > 5 || tgt.closest('button, input, .art-edit-handle')) return;
       if (tgt.closest('g[id$="-kanji-crest"]')) {
-        jumpToControl395('sticker', 'text', 'sCrestMode');
+        jumpToSidebarControl('sticker', 'text', 'sCrestMode');
       } else if (tgt.closest('g[id$="-border-frame"], g[id$="-corner-ornaments"]')) {
-        jumpToControl395('sticker', 'border', 'sBorderStyle');
+        jumpToSidebarControl('sticker', 'border', 'sBorderStyle');
       } else if (tgt.closest('g[id$="-main-title"], g[id$="-number-badge"]')) {
-        jumpToControl395('sticker', 'text', 'sTitleText');
+        jumpToSidebarControl('sticker', 'text', 'sTitleText');
       } else if (hasStickerArt(s)) {
-        jumpToControl395('sticker', 'colors', 'sArtScale');
+        jumpToSidebarControl('sticker', 'colors', 'sArtScale');
       }
     });
 
-    if (!hasStickerArt(s) || !getShowBoxes395()) return;
-    const oldBox = box.querySelector('.art-bbox395');
+    if (!hasStickerArt(s) || !getShowSelectionBoxes()) return;
+    const oldBox = box.querySelector('.art-selection-box');
     if (oldBox) oldBox.remove();
 
     const bbox = document.createElement('div');
-    bbox.className = 'art-bbox395' + (s.artLocked ? ' is-locked395' : '');
+    bbox.className = 'art-selection-box' + (s.artLocked ? ' is-art-locked' : '');
 
     function positionBbox() {
       const sc = Math.max(25, Math.min(260, s.artScale || 100)) / 100;
@@ -1035,7 +1035,7 @@ function enhanceStageDirectEdit395(mount) {
       for (const corner of ['nw', 'ne', 'sw', 'se']) {
         const h = document.createElement('button');
         h.type = 'button';
-        h.className = 'art-handle395 art-h-' + corner;
+        h.className = 'art-edit-handle art-h-' + corner;
         h.title = 'Drag to resize monster artwork';
         h.setAttribute('aria-label', 'Resize artwork');
         h.onpointerdown = (e) => {
@@ -1075,7 +1075,7 @@ function enhanceStageDirectEdit395(mount) {
 
       const rotH = document.createElement('button');
       rotH.type = 'button';
-      rotH.className = 'art-handle395 art-h-rot';
+      rotH.className = 'art-edit-handle art-h-rot';
       rotH.title = 'Drag to rotate artwork (hold Shift for 15° steps)';
       rotH.setAttribute('aria-label', 'Rotate artwork');
       rotH.textContent = '↻';
@@ -1124,13 +1124,13 @@ function enhanceStageDirectEdit395(mount) {
   });
 }
 
-function initStageDoubleClicks395() {
+function initStageDoubleClicks() {
   const sc = labEl('stageScroll');
-  if (!sc || sc.dataset.dblBound395) return;
-  sc.dataset.dblBound395 = '1';
+  if (!sc || sc.dataset.dblclickBound) return;
+  sc.dataset.dblclickBound = '1';
 
   sc.addEventListener('dblclick', (e) => {
-    if (e.target.closest('button, input, select, textarea, .art-handle395, g[id$="-main-title"], g[id$="-number-badge"]')) {
+    if (e.target.closest('button, input, select, textarea, .art-edit-handle, g[id$="-main-title"], g[id$="-number-badge"]')) {
       return;
     }
     const enlargeEl = e.target.closest('[data-enlarge-mode]');
@@ -1153,13 +1153,13 @@ function initStageDoubleClicks395() {
   });
 }
 
-function initStageContextMenu395() {
+function initStageContextMenu() {
   const sc = labEl('stageScroll');
-  if (!sc || labEl('stageContextMenu395')) return;
+  if (!sc || labEl('stageContextMenu')) return;
 
   const menu = document.createElement('div');
-  menu.id = 'stageContextMenu395';
-  menu.className = 'stage-ctx395 hidden';
+  menu.id = 'stageContextMenu';
+  menu.className = 'stage-context-menu hidden';
   menu.setAttribute('role', 'menu');
   document.body.append(menu);
 
@@ -1179,7 +1179,7 @@ function initStageContextMenu395() {
       items.push(['Edit title text', () => {
         const titleEl = mount.querySelector('g[id$="-main-title"]');
         if (titleEl) titleEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        else jumpToControl395('sticker', 'text', 'sTitleText');
+        else jumpToSidebarControl('sticker', 'text', 'sTitleText');
       }]);
       if (hasStickerArt(s)) {
         items.push(['Center artwork (X=0, Y=0)', () => {
@@ -1199,15 +1199,15 @@ function initStageContextMenu395() {
           toast('Reset scale & rotation');
         }]);
         items.push([s.artLocked ? 'Unlock artwork' : 'Lock artwork', () => {
-          labEl('btnLockArt395')?.click();
+          labEl('btnLockArtwork')?.click();
         }]);
       }
-      items.push(['Open Art & BG settings', () => jumpToControl395('sticker', 'colors', 'sArtScale')]);
-      items.push(['Open Border settings', () => jumpToControl395('sticker', 'border', 'sBorderStyle')]);
+      items.push(['Open Art & BG settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
+      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sBorderStyle')]);
     } else if (enlargeMode === 'card-back' || ui.mode === 'card-back') {
-      items.push(['Open Card Back settings', () => jumpToControl395('card', 'back', 'cBackTitle')]);
+      items.push(['Open Card Back settings', () => jumpToSidebarControl('card', 'back', 'cBackTitle')]);
     } else {
-      items.push(['Open Card Front settings', () => jumpToControl395('card', 'front', 'cBrandLeft')]);
+      items.push(['Open Card Front settings', () => jumpToSidebarControl('card', 'front', 'cBrandLeft')]);
     }
 
     if (enlargeMode && ui.mode === 'kit') {
@@ -1222,8 +1222,8 @@ function initStageContextMenu395() {
       }]);
     }
 
-    items.push([getShowBoxes395() ? 'Hide selection handles' : 'Show selection handles', () => {
-      labEl('btnToggleBoxes395')?.click();
+    items.push([getShowSelectionBoxes() ? 'Hide selection handles' : 'Show selection handles', () => {
+      labEl('btnToggleHandles')?.click();
     }]);
     items.push(['Duplicate active plate', () => labEl('btnDupCard')?.click()]);
 
@@ -1257,14 +1257,14 @@ function initStageContextMenu395() {
 }
 
 
-// v39.6 visual themes (Washi, Sumi, Shiro, Aizome), interface density & text size
-function installAppearance396() {
+// Visual themes (Washi, Sumi, Shiro, Aizome), interface density & text size
+function installAppearancePanel() {
   const applyDensity = (d) => {
     const clean = ['compact', 'standard', 'comfortable'].includes(d) ? d : 'standard';
     document.documentElement.dataset.density = clean;
     document.body.dataset.density = clean;
-    write39('uiDensity', clean);
-    document.querySelectorAll('.dens-btn396').forEach((b) => {
+    writeStudioPref('uiDensity', clean);
+    document.querySelectorAll('.density-opt-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.density === clean));
     });
   };
@@ -1272,89 +1272,89 @@ function installAppearance396() {
     const clean = ['small', 'default', 'large'].includes(sz) ? sz : 'default';
     document.documentElement.dataset.textSize = clean;
     document.body.dataset.textSize = clean;
-    write39('uiTextSize', clean);
-    document.querySelectorAll('.txtsz-btn396').forEach((b) => {
+    writeStudioPref('uiTextSize', clean);
+    document.querySelectorAll('.textsize-opt-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.textSize === clean));
     });
   };
 
-  applyDensity(read39('uiDensity', 'standard'));
-  applyTextSize(read39('uiTextSize', 'default'));
+  applyDensity(readStudioPref('uiDensity', 'standard'));
+  applyTextSize(readStudioPref('uiTextSize', 'default'));
 
-  const menu = labEl('files392');
+  const menu = labEl('menuFilesPopover');
   const toggleBtn = labEl('btnToggleTheme');
-  if (!menu || !toggleBtn || labEl('appearanceBox396')) return;
+  if (!menu || !toggleBtn || labEl('appearanceControlsBox')) return;
 
   const box = document.createElement('div');
-  box.id = 'appearanceBox396';
-  box.className = 'appear-box396';
+  box.id = 'appearanceControlsBox';
+  box.className = 'appearance-box';
   box.innerHTML =
-    '<div class="appear-title396">Interface Theme</div>' +
-    '<div class="theme-grid396">' +
-    '<button type="button" class="theme-chip396" data-theme-pick="washi"><i style="background:#f5efe3;border-color:#9e3023"></i><span>Washi 和紙</span></button>' +
-    '<button type="button" class="theme-chip396" data-theme-pick="sumi"><i style="background:#1b1a18;border-color:#d6a842"></i><span>Sumi 墨</span></button>' +
-    '<button type="button" class="theme-chip396" data-theme-pick="shiro"><i style="background:#ffffff;border-color:#b52820"></i><span>Shiro 白</span></button>' +
-    '<button type="button" class="theme-chip396" data-theme-pick="aizome"><i style="background:#132238;border-color:#8eb2db"></i><span>Aizome 藍染</span></button>' +
+    '<div class="appearance-title">Interface Theme</div>' +
+    '<div class="theme-picker-grid">' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="washi"><i style="background:#f5efe3;border-color:#9e3023"></i><span>Washi 和紙</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="sumi"><i style="background:#1b1a18;border-color:#d6a842"></i><span>Sumi 墨</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="shiro"><i style="background:#ffffff;border-color:#b52820"></i><span>Shiro 白</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="aizome"><i style="background:#132238;border-color:#8eb2db"></i><span>Aizome 藍染</span></button>' +
     '</div>' +
-    '<div class="appear-row396"><span>Density</span><div class="seg396">' +
-    '<button type="button" class="dens-btn396" data-density="compact">Compact</button>' +
-    '<button type="button" class="dens-btn396" data-density="standard">Std</button>' +
-    '<button type="button" class="dens-btn396" data-density="comfortable">Roomy</button>' +
+    '<div class="appearance-row"><span>Density</span><div class="appearance-seg">' +
+    '<button type="button" class="density-opt-btn" data-density="compact">Compact</button>' +
+    '<button type="button" class="density-opt-btn" data-density="standard">Std</button>' +
+    '<button type="button" class="density-opt-btn" data-density="comfortable">Roomy</button>' +
     '</div></div>' +
-    '<div class="appear-row396"><span>Text size</span><div class="seg396">' +
-    '<button type="button" class="txtsz-btn396" data-text-size="small">A-</button>' +
-    '<button type="button" class="txtsz-btn396" data-text-size="default">A</button>' +
-    '<button type="button" class="txtsz-btn396" data-text-size="large">A+</button>' +
+    '<div class="appearance-row"><span>Text size</span><div class="appearance-seg">' +
+    '<button type="button" class="textsize-opt-btn" data-text-size="small">A-</button>' +
+    '<button type="button" class="textsize-opt-btn" data-text-size="default">A</button>' +
+    '<button type="button" class="textsize-opt-btn" data-text-size="large">A+</button>' +
     '</div></div>';
 
   // Keep clicks inside the appearance controls from closing the popover prematurely
   box.addEventListener('click', (e) => e.stopPropagation());
 
-  box.querySelectorAll('.theme-chip396').forEach((b) => {
+  box.querySelectorAll('.theme-picker-chip').forEach((b) => {
     b.onclick = () => {
       setStudioTheme(b.dataset.themePick);
       toast('Theme: ' + b.textContent.trim());
     };
   });
-  box.querySelectorAll('.dens-btn396').forEach((b) => {
+  box.querySelectorAll('.density-opt-btn').forEach((b) => {
     b.onclick = () => applyDensity(b.dataset.density);
   });
-  box.querySelectorAll('.txtsz-btn396').forEach((b) => {
+  box.querySelectorAll('.textsize-opt-btn').forEach((b) => {
     b.onclick = () => applyTextSize(b.dataset.textSize);
   });
 
   toggleBtn.after(box);
   applyStudioTheme();
-  applyDensity(read39('uiDensity', 'standard'));
-  applyTextSize(read39('uiTextSize', 'default'));
+  applyDensity(readStudioPref('uiDensity', 'standard'));
+  applyTextSize(readStudioPref('uiTextSize', 'default'));
 }
 
 
-// v39.8 mobile & tablet polish: bottom nav, expandable editing sheet, fullscreen preview & touch colour bar
-function installMobileTabletUx398() {
-  initMobileSheetHandle398();
-  initMobileBottomNav398();
-  initMobileFullscreen398();
-  initTouchColourBar398();
+// Mobile & tablet layout: bottom nav, expandable editing sheet, fullscreen preview & touch colour bar
+function installMobileTabletUx() {
+  initMobileSheetHandle();
+  initMobileBottomNav();
+  initMobileFullscreen();
+  initTouchColourBar();
 }
 
-function initMobileSheetHandle398() {
+function initMobileSheetHandle() {
   const sidebar = labEl('studioSidebar');
-  if (!sidebar || labEl('mobileSheetHandle398')) return;
+  if (!sidebar || labEl('mobileSheetHandle')) return;
 
   const states = ['balanced', 'expanded', 'compact'];
   let curIdx = 0;
 
   const handle = document.createElement('button');
   handle.type = 'button';
-  handle.id = 'mobileSheetHandle398';
-  handle.className = 'mob-sheet-handle398';
+  handle.id = 'mobileSheetHandle';
+  handle.className = 'mobile-sheet-handle';
   handle.setAttribute('aria-label', 'Resize mobile editor panel');
-  handle.innerHTML = '<span class="mob-pill398" aria-hidden="true"></span><span class="mob-sheet-lbl398">Expand editor ▴</span>';
+  handle.innerHTML = '<span class="mobile-sheet-pill" aria-hidden="true"></span><span class="mobile-sheet-label">Expand editor ▴</span>';
 
   function applySheetState(name) {
     document.body.dataset.mobileSheet = name;
-    const lbl = handle.querySelector('.mob-sheet-lbl398');
+    const lbl = handle.querySelector('.mobile-sheet-label');
     if (lbl) {
       lbl.textContent =
         name === 'expanded'
@@ -1400,38 +1400,38 @@ function initMobileSheetHandle398() {
   applySheetState('balanced');
 }
 
-function initMobileFullscreen398() {
-  if (labEl('mobExitFs398')) return;
+function initMobileFullscreen() {
+  if (labEl('mobileFullscreenBar')) return;
   const bar = document.createElement('div');
-  bar.id = 'mobExitFs398';
-  bar.className = 'mob-fs-bar398 hidden';
+  bar.id = 'mobileFullscreenBar';
+  bar.className = 'mobile-fullscreen-bar hidden';
   bar.innerHTML =
-    '<button type="button" id="btnMobFsFit398">Fit</button><button type="button" id="btnMobFsExit398">Done ×</button>';
+    '<button type="button" id="btnMobileFsFit">Fit</button><button type="button" id="btnMobileFsExit">Done ×</button>';
   document.body.append(bar);
 
   function setFullscreen(on) {
-    document.body.classList.toggle('mobile-fullscreen398', on);
+    document.body.classList.toggle('is-mobile-fullscreen', on);
     bar.classList.toggle('hidden', !on);
-    const navBtn = document.querySelector('#mobileNav398 [data-mnav="full"]');
+    const navBtn = document.querySelector('#mobileBottomNav [data-mnav="full"]');
     if (navBtn) navBtn.setAttribute('aria-pressed', String(on));
     requestAnimationFrame(applyFitZoom);
   }
-  window.setMobileFullscreen398 = setFullscreen;
+  window.setMobileFullscreen = setFullscreen;
 
-  labEl('btnMobFsFit398').onclick = () => applyFitZoom();
-  labEl('btnMobFsExit398').onclick = () => setFullscreen(false);
+  labEl('btnMobileFsFit').onclick = () => applyFitZoom();
+  labEl('btnMobileFsExit').onclick = () => setFullscreen(false);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('mobile-fullscreen398')) {
+    if (e.key === 'Escape' && document.body.classList.contains('is-mobile-fullscreen')) {
       setFullscreen(false);
     }
   });
 }
 
-function initMobileBottomNav398() {
-  if (labEl('mobileNav398')) return;
+function initMobileBottomNav() {
+  if (labEl('mobileBottomNav')) return;
   const nav = document.createElement('nav');
-  nav.id = 'mobileNav398';
-  nav.className = 'mob-nav398';
+  nav.id = 'mobileBottomNav';
+  nav.className = 'mobile-bottom-nav';
   nav.setAttribute('aria-label', 'Mobile navigation');
   nav.innerHTML =
     '<button type="button" data-mnav="Create"><span>✦</span><small>Create</small></button>' +
@@ -1456,19 +1456,19 @@ function initMobileBottomNav398() {
     if (!btn) return;
     const act = btn.dataset.mnav;
     if (act === 'Create' || act === 'Studio') {
-      if (window.setMobileFullscreen398) window.setMobileFullscreen398(false);
+      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
       const tab = document.querySelector('#workspaceTabs button[data-workspace="' + act + '"]');
       if (tab) tab.click();
       syncNav();
     } else if (act === 'lab') {
-      if (window.setMobileFullscreen398) window.setMobileFullscreen398(false);
+      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
       labEl('explore')?.click();
     } else if (act === 'full') {
-      const isOn = document.body.classList.contains('mobile-fullscreen398');
-      if (window.setMobileFullscreen398) window.setMobileFullscreen398(!isOn);
+      const isOn = document.body.classList.contains('is-mobile-fullscreen');
+      if (window.setMobileFullscreen) window.setMobileFullscreen(!isOn);
     } else if (act === 'export') {
-      if (window.setMobileFullscreen398) window.setMobileFullscreen398(false);
-      labEl('export392')?.click();
+      if (window.setMobileFullscreen) window.setMobileFullscreen(false);
+      labEl('btnHeaderExport')?.click();
     }
   });
 
@@ -1477,11 +1477,11 @@ function initMobileBottomNav398() {
   syncNav();
 }
 
-function initTouchColourBar398() {
-  if (labEl('touchColourBar398')) return;
+function initTouchColourBar() {
+  if (labEl('touchColourBar')) return;
   const bar = document.createElement('div');
-  bar.id = 'touchColourBar398';
-  bar.className = 'touch-col-bar398 hidden';
+  bar.id = 'touchColourBar';
+  bar.className = 'touch-colour-bar hidden';
   const swatches = [
     '#E01B24', '#C83B2B', '#FF2A55', '#DDB241', '#E5B83B', '#15A34A',
     '#0099CC', '#26466D', '#6B3D7A', '#111114', '#FAF6EE', '#FFFFFF',
@@ -1489,9 +1489,9 @@ function initTouchColourBar398() {
   let activeInput = null;
 
   bar.innerHTML =
-    '<div class="tcb-head398"><span id="tcbLabel398">Quick colour</span><button type="button" id="tcbClose398">Done</button></div>' +
-    '<div class="tcb-swatches398">' +
-    swatches.map((hex) => '<button type="button" class="tcb-sw398" data-hex="' + hex + '" style="background:' + hex + '" aria-label="' + hex + '"></button>').join('') +
+    '<div class="touch-colour-head"><span id="lblTouchColour">Quick colour</span><button type="button" id="btnCloseTouchColour">Done</button></div>' +
+    '<div class="touch-colour-swatches">' +
+    swatches.map((hex) => '<button type="button" class="touch-colour-swatch" data-hex="' + hex + '" style="background:' + hex + '" aria-label="' + hex + '"></button>').join('') +
     '</div>';
   document.body.append(bar);
 
@@ -1499,9 +1499,9 @@ function initTouchColourBar398() {
     activeInput = null;
     bar.classList.add('hidden');
   };
-  labEl('tcbClose398').onclick = hide;
+  labEl('btnCloseTouchColour').onclick = hide;
   bar.addEventListener('click', (e) => {
-    const sw = e.target.closest('.tcb-sw398');
+    const sw = e.target.closest('.touch-colour-swatch');
     if (!sw || !activeInput) return;
     activeInput.value = sw.dataset.hex;
     activeInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1514,26 +1514,26 @@ function initTouchColourBar398() {
     if (!e.target || e.target.type !== 'color') return;
     activeInput = e.target;
     const lbl = e.target.closest('label')?.textContent?.trim() || 'Quick colour';
-    labEl('tcbLabel398').textContent = lbl.slice(0, 28);
+    labEl('lblTouchColour').textContent = lbl.slice(0, 28);
     bar.classList.remove('hidden');
   });
 }
 
 
-// v39.9 project management & personalisation: autosave indicator, branding profiles, portable styles & hanko generator
-function installProjectHub399() {
-  initAutosaveBadge399();
-  initProjectsDashboard399();
+// Project dashboard: autosave indicator, branding profiles, portable styles & hanko generator
+function installProjectHub() {
+  initAutosaveBadge();
+  initProjectsDashboard();
 }
 
-function initAutosaveBadge399() {
-  const statusWrap = document.querySelector('#rail392 .status392');
-  if (!statusWrap || labEl('autosaveBadge399')) return;
+function initAutosaveBadge() {
+  const statusWrap = document.querySelector('#stageStatusRail .stage-status-group');
+  if (!statusWrap || labEl('btnAutosaveStatus')) return;
 
   const badge = document.createElement('button');
   badge.type = 'button';
-  badge.id = 'autosaveBadge399';
-  badge.className = 'autosave-pill399';
+  badge.id = 'btnAutosaveStatus';
+  badge.className = 'autosave-status-pill';
   badge.title = 'Autosave status — click to open Version History & Snapshots';
   badge.textContent = '● Saved';
   badge.onclick = () => {
@@ -1543,14 +1543,14 @@ function initAutosaveBadge399() {
   };
   statusWrap.append(badge);
 
-  window._setAutosaveBadge399 = (state) => {
+  window._setAutosaveBadge = (state) => {
     if (!badge) return;
-    badge.classList.remove('is-saving399', 'is-error399');
+    badge.classList.remove('is-autosaving', 'is-autosave-error');
     if (state === 'saving') {
-      badge.classList.add('is-saving399');
+      badge.classList.add('is-autosaving');
       badge.textContent = '◌ Saving…';
     } else if (state === 'error') {
-      badge.classList.add('is-error399');
+      badge.classList.add('is-autosave-error');
       badge.textContent = '⚠ Save failed';
     } else {
       const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1559,15 +1559,15 @@ function initAutosaveBadge399() {
   };
 }
 
-function initProjectsDashboard399() {
-  const tabsWrap = labEl('projTabs399');
-  if (!tabsWrap || tabsWrap.dataset.wired399) return;
-  tabsWrap.dataset.wired399 = '1';
+function initProjectsDashboard() {
+  const tabsWrap = labEl('projectModalTabs');
+  if (!tabsWrap || tabsWrap.dataset.dashboardWired) return;
+  tabsWrap.dataset.dashboardWired = '1';
 
   const panes = {
-    projects: labEl('projPaneProjects399'),
-    brands: labEl('projPaneBrands399'),
-    portable: labEl('projPanePortable399'),
+    projects: labEl('projectPaneList'),
+    brands: labEl('projectPaneBrands'),
+    portable: labEl('projectPanePortable'),
   };
 
   function showTab(name) {
@@ -1579,8 +1579,8 @@ function initProjectsDashboard399() {
       el.classList.toggle('hidden', k !== name);
       if (k === name) el.classList.add('flex');
     });
-    if (name === 'brands') renderBrandProfiles399();
-    if (name === 'portable') renderPortableStyles399();
+    if (name === 'brands') renderBrandProfiles();
+    if (name === 'portable') renderPortableStyles();
   }
 
   tabsWrap.addEventListener('click', (e) => {
@@ -1588,12 +1588,12 @@ function initProjectsDashboard399() {
     if (btn) showTab(btn.dataset.ptab);
   });
 
-  const filterInp = labEl('inpFilterProjects399');
+  const filterInp = labEl('inpProjectFilter');
   if (filterInp) {
     filterInp.addEventListener('input', () => renderProjectsModalList());
   }
 
-  const snapBtn = labEl('btnOpenHistoryFromProj399');
+  const snapBtn = labEl('btnOpenProjectSnapshots');
   if (snapBtn) {
     snapBtn.onclick = () => {
       labEl('projectsModal')?.classList.add('hidden');
@@ -1604,7 +1604,7 @@ function initProjectsDashboard399() {
   }
 }
 
-function captureBrandProfile399(profileName) {
+function captureBrandProfile(profileName) {
   const logoUrl = card.logoLeftAssetId ? getArtAsset(card.logoLeftAssetId) : null;
   const rakUrl = card.rakkanCustomAssetId ? getArtAsset(card.rakkanCustomAssetId) : null;
   return {
@@ -1626,7 +1626,7 @@ function captureBrandProfile399(profileName) {
   };
 }
 
-function applyBrandProfile399(prof, syncPlates) {
+function applyBrandProfile(prof, syncPlates) {
   if (!prof) return;
   card.brandLeft = prof.brandLeft || card.brandLeft;
   card.backTitle = prof.backTitle || prof.brandLeft || card.backTitle;
@@ -1652,32 +1652,32 @@ function applyBrandProfile399(prof, syncPlates) {
   toast('Applied branding profile: ' + prof.name);
 }
 
-function renderBrandProfiles399() {
-  const host = labEl('projPaneBrands399');
+function renderBrandProfiles() {
+  const host = labEl('projectPaneBrands');
   if (!host) return;
-  const list = read39('brandProfiles', []);
+  const list = readStudioPref('brandProfiles', []);
   host.innerHTML =
     '<div class="p-2.5 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-2">' +
     '<div class="font-semibold text-sumi">Save Current Studio Branding</div>' +
     '<p class="text-[10.5px] text-sumi-muted">Stores brand name, logo, QR link, material line, and custom hanko stamp so you can reuse them across future toy lines.</p>' +
     '<div class="flex gap-1.5">' +
-    '<input id="inpBrandProfileName399" type="text" maxlength="40" placeholder="Profile name (e.g. Bad Pull Toys)" value="' +
+    '<input id="inpBrandProfileName" type="text" maxlength="40" placeholder="Profile name (e.g. Bad Pull Toys)" value="' +
     escXml(card.brandLeft || '') +
     '" class="flex-1 bg-washi-ground border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi" />' +
-    '<button id="btnSaveBrandProf399" type="button" class="ink-btn-oxblood px-3 py-1 text-[11px] font-semibold shrink-0">Save Profile</button>' +
+    '<button id="btnSaveBrandProfile" type="button" class="ink-btn-oxblood px-3 py-1 text-[11px] font-semibold shrink-0">Save Profile</button>' +
     '</div></div>' +
-    '<div id="brandProfilesList399" class="space-y-2"></div>';
+    '<div id="brandProfilesList" class="space-y-2"></div>';
 
-  labEl('btnSaveBrandProf399').onclick = () => {
-    const name = (labEl('inpBrandProfileName399')?.value || '').trim() || card.brandLeft || 'Studio Profile';
-    const next = [captureBrandProfile399(name), ...read39('brandProfiles', [])].slice(0, 20);
-    if (write39('brandProfiles', next)) {
+  labEl('btnSaveBrandProfile').onclick = () => {
+    const name = (labEl('inpBrandProfileName')?.value || '').trim() || card.brandLeft || 'Studio Profile';
+    const next = [captureBrandProfile(name), ...readStudioPref('brandProfiles', [])].slice(0, 20);
+    if (writeStudioPref('brandProfiles', next)) {
       toast('Saved branding profile: ' + name);
-      renderBrandProfiles399();
+      renderBrandProfiles();
     }
   };
 
-  const listEl = labEl('brandProfilesList399');
+  const listEl = labEl('brandProfilesList');
   if (!list.length) {
     listEl.innerHTML =
       '<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No branding profiles saved yet.</div>';
@@ -1699,14 +1699,14 @@ function renderBrandProfiles399() {
       '</div>';
     const acts = document.createElement('div');
     acts.className = 'flex items-center gap-1 shrink-0';
-    const applyBtn = makeLabButton('Apply', () => applyBrandProfile399(prof, true));
+    const applyBtn = makeLabButton('Apply', () => applyBrandProfile(prof, true));
     applyBtn.className = 'ink-btn-sumi px-2 py-1 text-[10px] font-semibold';
     const delBtn = makeLabButton('Del', () => {
-      write39(
+      writeStudioPref(
         'brandProfiles',
-        read39('brandProfiles', []).filter((x) => x.id !== prof.id)
+        readStudioPref('brandProfiles', []).filter((x) => x.id !== prof.id)
       );
-      renderBrandProfiles399();
+      renderBrandProfiles();
     });
     delBtn.className = 'ink-btn btn-danger px-2 py-1 text-[10px]';
     acts.append(applyBtn, delBtn);
@@ -1715,12 +1715,12 @@ function renderBrandProfiles399() {
   }
 }
 
-function renderPortableStyles399() {
-  const host = labEl('projPanePortable399');
+function renderPortableStyles() {
+  const host = labEl('projectPanePortable');
   if (!host) return;
-  const favs = read39('saved', []);
-  const brands = read39('brandProfiles', []);
-  const feat = read39('featuredLooks', [11, 0, 5]);
+  const favs = readStudioPref('saved', []);
+  const brands = readStudioPref('brandProfiles', []);
+  const feat = readStudioPref('featuredLooks', [11, 0, 5]);
 
   host.innerHTML =
     '<div class="p-3 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-2">' +
@@ -1731,47 +1731,47 @@ function renderPortableStyles399() {
     brands.length +
     '), and pinned collections as one portable JSON file to move between browsers or share with collaborators.</p>' +
     '<div class="flex flex-wrap gap-2 pt-1">' +
-    '<button id="btnExportPortable399" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold">Export Styles &amp; Profiles (.JSON)</button>' +
-    '<label class="ink-btn px-3 py-1.5 text-[11px] font-semibold cursor-pointer">Import Pack (.JSON)<input id="inpImportPortable399" type="file" accept=".json,application/json" class="hidden" /></label>' +
+    '<button id="btnExportPortablePack" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold">Export Styles &amp; Profiles (.JSON)</button>' +
+    '<label class="ink-btn px-3 py-1.5 text-[11px] font-semibold cursor-pointer">Import Pack (.JSON)<input id="inpImportPortablePack" type="file" accept=".json,application/json" class="hidden" /></label>' +
     '</div></div>' +
     '<div class="p-3 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-1.5">' +
     '<div class="font-semibold text-sumi">Custom Personal Hanko Stamp</div>' +
     '<p class="text-[10.5px] text-sumi-muted">Design a vermilion Japanese hanko seal with your studio kanji or initials and apply it to your backing cards or sticker crest.</p>' +
-    '<button id="btnJumpHanko399" type="button" class="ink-btn-sumi px-3 py-1.5 text-[11px] font-semibold">Open Hanko Generator →</button>' +
+    '<button id="btnOpenHankoFromProj" type="button" class="ink-btn-sumi px-3 py-1.5 text-[11px] font-semibold">Open Hanko Generator →</button>' +
     '</div>';
 
-  labEl('btnExportPortable399').onclick = () => {
+  labEl('btnExportPortablePack').onclick = () => {
     const pack = {
       format: 'haku-press-portable-v1',
       exportedAt: new Date().toISOString(),
-      savedStyles: read39('saved', []),
-      brandProfiles: read39('brandProfiles', []),
+      savedStyles: readStudioPref('saved', []),
+      brandProfiles: readStudioPref('brandProfiles', []),
       featuredLooks: feat,
-      pinnedTools: read39('pinnedTools', []),
+      pinnedTools: readStudioPref('pinnedTools', []),
     };
     const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
     downloadBlob(blob, 'HakuPress_Styles_And_Profiles.json');
     toast('Exported portable styles & profiles');
   };
 
-  labEl('inpImportPortable399').onchange = async (e) => {
+  labEl('inpImportPortablePack').onchange = async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
       if (Array.isArray(data.savedStyles)) {
-        const merged = [...data.savedStyles, ...read39('saved', [])].slice(0, 60);
-        write39('saved', merged);
+        const merged = [...data.savedStyles, ...readStudioPref('saved', [])].slice(0, 60);
+        writeStudioPref('saved', merged);
       }
       if (Array.isArray(data.brandProfiles)) {
-        const merged = [...data.brandProfiles, ...read39('brandProfiles', [])].slice(0, 20);
-        write39('brandProfiles', merged);
+        const merged = [...data.brandProfiles, ...readStudioPref('brandProfiles', [])].slice(0, 20);
+        writeStudioPref('brandProfiles', merged);
       }
       if (Array.isArray(data.featuredLooks) && data.featuredLooks.length === 3) {
-        write39('featuredLooks', data.featuredLooks);
+        writeStudioPref('featuredLooks', data.featuredLooks);
       }
       toast('Imported portable styles & profiles');
-      renderPortableStyles399();
+      renderPortableStyles();
     } catch (err) {
       toast('Could not read portable JSON file');
     } finally {
@@ -1779,7 +1779,7 @@ function renderPortableStyles399() {
     }
   };
 
-  labEl('btnJumpHanko399').onclick = () => {
+  labEl('btnOpenHankoFromProj').onclick = () => {
     labEl('projectsModal')?.classList.add('hidden');
     const hBtn = document.querySelector('#pressLab nav button[data-panel="Hanko"]');
     if (hBtn) hBtn.click();
@@ -1788,7 +1788,7 @@ function renderPortableStyles399() {
 }
 
 // Custom personal Japanese Hanko stamp generator (Design Lab → Hanko)
-function buildHankoSvg399(opts) {
+function buildPersonalHankoSvg(opts) {
   const chars = Array.from((opts.text || '箔印').trim() || '箔').slice(0, 4);
   const ink = opts.ink || '#b82025';
   const inverted = opts.mode === 'hakubun';
@@ -1797,7 +1797,7 @@ function buildHankoSvg399(opts) {
   const rough = !!opts.rough;
   const fg = inverted ? '#faf6ee' : ink;
   const bg = inverted ? ink : 'none';
-  const filterId = 'hankoRough399';
+  const filterId = 'hankoStoneFilter';
   const filterDef = rough
     ? `<filter id="${filterId}"><feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>`
     : '';
@@ -1846,8 +1846,8 @@ function buildHankoSvg399(opts) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><defs>${filterDef}</defs><g${rough ? ` filter="url(#${filterId})"` : ''}>${frameEl}${glyphs}</g></svg>`;
 }
 
-function renderHankoGenerator399(area) {
-  const saved = read39('hankoOpts', {
+function renderHankoGenerator(area) {
+  const saved = readStudioPref('hankoOpts', {
     text: (card.rakkanText || '箔印').slice(0, 4),
     shape: 'square',
     mode: 'shubun',
@@ -1857,69 +1857,69 @@ function renderHankoGenerator399(area) {
   });
 
   area.innerHTML =
-    '<div class="hanko-lab399">' +
-    '<div class="hanko-stage399"><div id="hankoPreview399" class="hanko-prev399"></div>' +
+    '<div class="hanko-lab-grid">' +
+    '<div class="hanko-lab-stage"><div id="hankoLivePreview" class="hanko-preview-box"></div>' +
     '<div class="labTools">' +
-    '<button id="hankoApplyCard399" class="primary">Apply to Card Rakkan</button>' +
-    '<button id="hankoApplyCrest399">Apply as Sticker Crest</button>' +
-    '<button id="hankoDlSvg399">Download SVG</button>' +
+    '<button id="btnHankoApplyCard" class="primary">Apply to Card Rakkan</button>' +
+    '<button id="btnHankoApplyCrest">Apply as Sticker Crest</button>' +
+    '<button id="btnHankoDownloadSvg">Download SVG</button>' +
     '</div></div>' +
-    '<div class="hanko-form399">' +
+    '<div class="hanko-lab-form">' +
     '<h3>Personal Hanko Generator</h3>' +
     '<p>Carve a 1–4 character Japanese studio seal in traditional Shu-bun (red ink) or Haku-bun (carved white) style.</p>' +
-    '<label>Seal text (1–4 chars) <input id="hankoText399" maxlength="4" value="' +
+    '<label>Seal text (1–4 chars) <input id="inpHankoText" maxlength="4" value="' +
     escXml(saved.text) +
     '"></label>' +
-    '<label>Shape <select id="hankoShape399">' +
+    '<label>Shape <select id="selHankoShape">' +
     '<option value="square">Square (Kaku-in)</option>' +
     '<option value="rounded">Rounded Square</option>' +
     '<option value="circle">Circle (Maru-in)</option>' +
     '<option value="oval">Oval (Koban)</option>' +
     '<option value="gourd">Gourd (Hyōtan)</option>' +
     '</select></label>' +
-    '<label>Carving style <select id="hankoMode399">' +
+    '<label>Carving style <select id="selHankoMode">' +
     '<option value="shubun">Shu-bun (Red ink on clear)</option>' +
     '<option value="hakubun">Haku-bun (White text on solid seal)</option>' +
     '</select></label>' +
-    '<label>Seal ink <input id="hankoInk399" type="color" value="' +
+    '<label>Seal ink <input id="inpHankoInk" type="color" value="' +
     escXml(saved.ink) +
     '"></label>' +
-    '<label>Border weight <input id="hankoBorder399" type="range" min="4" max="20" value="' +
+    '<label>Border weight <input id="rngHankoBorder" type="range" min="4" max="20" value="' +
     Number(saved.borderW || 10) +
     '"></label>' +
-    '<label class="hanko-chk399"><input id="hankoRough399" type="checkbox"' +
+    '<label class="hanko-check-row"><input id="chkHankoRough" type="checkbox"' +
     (saved.rough ? ' checked' : '') +
     '> Hand-carved stone edge texture</label>' +
     '</div></div>';
 
-  labEl('hankoShape399').value = saved.shape || 'square';
-  labEl('hankoMode399').value = saved.mode || 'shubun';
+  labEl('selHankoShape').value = saved.shape || 'square';
+  labEl('selHankoMode').value = saved.mode || 'shubun';
 
   function currentOpts() {
     return {
-      text: labEl('hankoText399').value,
-      shape: labEl('hankoShape399').value,
-      mode: labEl('hankoMode399').value,
-      ink: labEl('hankoInk399').value,
-      borderW: Number(labEl('hankoBorder399').value),
-      rough: labEl('hankoRough399').checked,
+      text: labEl('inpHankoText').value,
+      shape: labEl('selHankoShape').value,
+      mode: labEl('selHankoMode').value,
+      ink: labEl('inpHankoInk').value,
+      borderW: Number(labEl('rngHankoBorder').value),
+      rough: labEl('chkHankoRough').checked,
     };
   }
 
   function redraw() {
     const opts = currentOpts();
-    write39('hankoOpts', opts);
-    labEl('hankoPreview399').innerHTML = buildHankoSvg399(opts);
+    writeStudioPref('hankoOpts', opts);
+    labEl('hankoLivePreview').innerHTML = buildPersonalHankoSvg(opts);
   }
 
-  ['hankoText399', 'hankoShape399', 'hankoMode399', 'hankoInk399', 'hankoBorder399', 'hankoRough399'].forEach((id) => {
+  ['inpHankoText', 'selHankoShape', 'selHankoMode', 'inpHankoInk', 'rngHankoBorder', 'chkHankoRough'].forEach((id) => {
     const el = labEl(id);
     el.oninput = el.onchange = redraw;
   });
 
-  labEl('hankoApplyCard399').onclick = () => {
+  labEl('btnHankoApplyCard').onclick = () => {
     const opts = currentOpts();
-    const svg = buildHankoSvg399(opts);
+    const svg = buildPersonalHankoSvg(opts);
     const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     card.showRakkan = true;
     card.rakkanText = opts.text || '箔';
@@ -1927,9 +1927,9 @@ function renderHankoGenerator399(area) {
     labSave('Applied custom Hanko to card back');
   };
 
-  labEl('hankoApplyCrest399').onclick = () => {
+  labEl('btnHankoApplyCrest').onclick = () => {
     const opts = currentOpts();
-    const svg = buildHankoSvg399(opts);
+    const svg = buildPersonalHankoSvg(opts);
     const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     const s = stickers[ui.activeIdx];
     s.crestMode = 'custom';
@@ -1937,9 +1937,9 @@ function renderHankoGenerator399(area) {
     labSave('Applied custom Hanko as sticker crest');
   };
 
-  labEl('hankoDlSvg399').onclick = () => {
+  labEl('btnHankoDownloadSvg').onclick = () => {
     const opts = currentOpts();
-    const svg = buildHankoSvg399(opts);
+    const svg = buildPersonalHankoSvg(opts);
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'Haku_Hanko_Seal.svg');
   };
 

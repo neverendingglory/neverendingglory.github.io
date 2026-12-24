@@ -6,6 +6,21 @@ const TPL_CARD_PANES = `
 
           <!-- CTAB 1: CUTLER STYLE -->
           <div id="ctab-style" class="ctab-pane space-y-2.5">
+            <!-- Backing Card Scope (Shared Series vs Independent Per-Plate) -->
+            <div class="folio-card p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="folio-head">Backing Card Scope</span>
+                <span id="lblCardScopeBadge" class="scope-badge scope-series">Shared Series</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnCardScopeShared" type="button" class="ink-btn py-1 px-2 text-[10.5px] font-semibold" aria-pressed="true" title="All shared plates use one consistent backing card">Shared Card</button>
+                <button id="btnCardScopeIndependent" type="button" class="ink-btn py-1 px-2 text-[10.5px] font-semibold" aria-pressed="false" title="Give this plate its own custom backing card (ideal for chase pulls or variants)">This Plate Only</button>
+              </div>
+              <div id="boxCardScopeActions" class="hidden flex items-center justify-between gap-2 pt-0.5 text-[10px] text-sumi-muted">
+                <span>Edits affect only the active plate.</span>
+                <button id="btnCopyCardToShared" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-semibold shrink-0">Apply to Shared</button>
+              </div>
+            </div>
             <!-- Palette Presets -->
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">

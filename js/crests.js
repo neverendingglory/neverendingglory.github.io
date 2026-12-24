@@ -36,7 +36,7 @@ async function ensureCutlerVectorsLoaded(kind = 'crests') {
   }
 }
 hydrateCutlerVectors();
-function restoreVectors39(plates, back) {
+function restoreProjectVectors(plates, back) {
   const tasks = [];
   if (
     !cutlerCrestMap.size &&

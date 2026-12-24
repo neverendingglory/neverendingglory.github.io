@@ -15,19 +15,19 @@ with sync_playwright() as w:
         p.on('pageerror',lambda e:errors.append(e.stack))
         p.goto((root/entry).as_uri())
         C=p.click
-        p.wait_for_selector('#business39')
+        p.wait_for_selector('#inpStudioBrand')
         for width in [1024,1280,1440]:
             p.set_viewport_size(dict(width=width,height=820))
             p.wait_for_timeout(220)
             assert p.evaluate("document.body.scrollWidth<=innerWidth")
-        C('#focus392')
+        C('#btnFocusStage')
         p.wait_for_timeout(350)
         assert not p.is_visible('#pressHeader') and not p.is_visible('#studioSidebar')
         p.keyboard.press('Escape')
         p.wait_for_selector('#pressHeader')
-        p.locator('#resize392').press('ArrowRight')
+        p.locator('#sidebarResizer').press('ArrowRight')
         assert p.locator('#studioSidebar').bounding_box()['width']==372
-        p.fill('#business39','Example Toys')
+        p.fill('#inpStudioBrand','Example Toys')
         def style():
             return [p.input_value(k) for k in ['#sBorderStyle','#cPattern','#cFrameStyle','#cPalettePreset']]
         before=style()
@@ -35,45 +35,45 @@ with sync_playwright() as w:
             C(f'[data-look="{number}"]')
             assert not p.is_visible('#pressLab') and style()[:2]==[motif,motif]
             C('#btnMainUndo')
-            assert style()==before and p.input_value('#business39')=='Example Toys'
-        C('#themes39')
-        assert p.locator('.choices39 button').count()==15
-        p.fill('#filter392','foil')
+            assert style()==before and p.input_value('#inpStudioBrand')=='Example Toys'
+        C('#btnBrowseCollections')
+        assert p.locator('.collection-list button').count()==15
+        p.fill('#inpLabFilter','foil')
         assert p.locator('#pressLab nav button:visible').count()==2
         C('#labClose')
         C('[data-workspace=Studio]')
-        C('#seriesMenu392')
+        C('#btnSeriesMenu')
         assert p.is_visible('#btnSyncAllCards')
         p.keyboard.press('Escape')
-        C('#borderPreview392')
-        C('#borderPreview392 + div [data-value=web20]')
+        C('#sumBorderGallery')
+        C('#sumBorderGallery + div [data-value=web20]')
         assert p.input_value('#sBorderStyle')=='web20'
         p.select_option('#selStudioLang','ja')
-        assert '蜘蛛' in p.inner_text('#borderPreview392 + div [data-value=web20]')
+        assert '蜘蛛' in p.inner_text('#sumBorderGallery + div [data-value=web20]')
         p.select_option('#selStudioLang','en')
         C('[data-stab=text]')
-        C('#fontPreview392')
-        C('#fontPreview392 + div [data-value=Anton]')
+        C('#sumFontGallery')
+        C('#sumFontGallery + div [data-value=Anton]')
         assert p.input_value('#sTitleFont')=='Anton'
         C('#btnSideCard')
         C('[data-ctab=style]')
-        C('#patternPreview392')
-        C('#patternPreview392 + div [data-value=seigaiha]')
+        C('#sumPatternGallery')
+        C('#sumPatternGallery + div [data-value=seigaiha]')
         assert p.input_value('#cPattern')=='seigaiha'
         C('[data-workspace=Create]')
-        C('#more392')
+        C('#btnHeaderMenu')
         C('#btnToggleTheme')
         assert p.is_visible('body.theme-sumi-night')
-        C('#export392')
-        with p.expect_download(timeout=30000) as result:C('#outSticker392')
+        C('#btnHeaderExport')
+        with p.expect_download(timeout=30000) as result:C('#btnQuickStickerPng')
         assert result.value.suggested_filename.endswith('.png')
         for width in [320,390,768]:
             p.set_viewport_size(dict(width=width,height=844))
             p.wait_for_timeout(250)
-            print(entry,width,p.evaluate("[document.body.scrollWidth,innerWidth,rail392.clientWidth,rail392.scrollWidth]"),flush=True)
+            print(entry,width,p.evaluate("[document.body.scrollWidth,innerWidth,stageStatusRail.clientWidth,stageStatusRail.scrollWidth]"),flush=True)
             assert p.evaluate('document.body.scrollWidth<=innerWidth')
-        C('#more392')
-        with p.expect_download() as project:C('#saveMobile392')
+        C('#btnHeaderMenu')
+        with p.expect_download() as project:C('#btnSaveJsonMobile')
         assert project.value.suggested_filename.endswith('.json')
         assert not errors,errors
         print('Desk passed',entry,flush=True)

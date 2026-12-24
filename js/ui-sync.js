@@ -323,8 +323,21 @@ function syncAllControls() {
   document.getElementById('boxCHeadLogos').classList.toggle('hidden', card.headerMode !== 'logos');
   document.getElementById('boxCCollab').classList.toggle('hidden', card.headerMode !== 'collab');
   document.getElementById('boxCHeadEmblem').classList.toggle('hidden', card.headerMode !== 'brand');
-  if (labEl('business39')) labEl('business39').value = card.brandLeft;
-  if (typeof window.syncCreatePane397 === 'function') window.syncCreatePane397();
+  const indep = typeof isActiveCardIndependent === 'function' && isActiveCardIndependent();
+  const scopeBadge = document.getElementById('lblCardScopeBadge');
+  const btnShared = document.getElementById('btnCardScopeShared');
+  const btnIndep = document.getElementById('btnCardScopeIndependent');
+  const scopeActs = document.getElementById('boxCardScopeActions');
+  if (scopeBadge) {
+    scopeBadge.textContent = indep ? 'This Plate Only' : 'Shared Series';
+    scopeBadge.classList.toggle('scope-series', !indep);
+  }
+  if (btnShared) btnShared.setAttribute('aria-pressed', String(!indep));
+  if (btnIndep) btnIndep.setAttribute('aria-pressed', String(indep));
+  if (scopeActs) scopeActs.classList.toggle('hidden', !indep);
+  if (labEl('inpStudioBrand')) labEl('inpStudioBrand').value = card.brandLeft;
+  if (typeof window.syncCreatePane === 'function') window.syncCreatePane();
+  if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
   document.getElementById('cBrandLeft').value = card.brandLeft;
   document.getElementById('linkWrap30').hidden = card.headerMode !== 'collab';
   document.getElementById('linkLabel30').textContent =

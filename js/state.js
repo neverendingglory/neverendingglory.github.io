@@ -132,7 +132,11 @@ function getReferencedArtAssets() {
   const used = new Set();
   collectAssetIdsFromList(used, headLibrary, HEAD_ASSET_FIELDS);
   collectAssetIdsFromList(used, stickers, STICKER_ASSET_FIELDS);
+  collectAssetIdsFromObject(used, sharedCard || card, CARD_ASSET_FIELDS);
   collectAssetIdsFromObject(used, card, CARD_ASSET_FIELDS);
+  for (const st of stickers) {
+    if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
+  }
   const out = {};
   used.forEach((id) => {
     if (artAssets[id]) out[id] = artAssets[id];
@@ -166,12 +170,21 @@ function pruneUnusedArtAssets() {
   const used = new Set();
   collectAssetIdsFromList(used, headLibrary, HEAD_ASSET_FIELDS);
   collectAssetIdsFromList(used, stickers, STICKER_ASSET_FIELDS);
+  collectAssetIdsFromObject(used, sharedCard || card, CARD_ASSET_FIELDS);
   collectAssetIdsFromObject(used, card, CARD_ASSET_FIELDS);
+  for (const st of stickers) {
+    if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
+  }
   const scanSnap = (snap) => {
     if (!snap) return;
     collectAssetIdsFromList(used, snap.stickers, STICKER_ASSET_FIELDS);
     collectAssetIdsFromList(used, snap.headLibrary, HEAD_ASSET_FIELDS);
     collectAssetIdsFromObject(used, snap.card, CARD_ASSET_FIELDS);
+    if (Array.isArray(snap.stickers)) {
+      for (const st of snap.stickers) {
+        if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
+      }
+    }
   };
   historyPast.forEach(scanSnap);
   historyFuture.forEach(scanSnap);
@@ -295,13 +308,24 @@ function getWhiteMaskSummary(layersOpt) {
   };
 }
 
+function cloneCardState(src) {
+  const base = src || sharedCard || card;
+  return {
+    ...base,
+    credits: Array.isArray(base.credits) ? base.credits.map((c) => ({ ...c })) : [],
+  };
+}
+
 function buildSerializedStudioPayload() {
   return {
     version: 5,
     artAssets: getReferencedArtAssets(),
     headLibrary: headLibrary.map((h) => ({ ...h })),
-    stickers: stickers.map((s) => ({ ...s })),
-    card: { ...card, credits: card.credits.map((c) => ({ ...c })) },
+    stickers: stickers.map((s) => ({
+      ...s,
+      cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
+    })),
+    card: cloneCardState(sharedCard || card),
     stylePresets,
     activeIdx: ui.activeIdx,
     exportPrefs: {
@@ -333,8 +357,8 @@ function applyLoadedStudioState(saved, opts) {
     stickers = saved.stickers.map((x) => makeSticker(x));
   }
   if (saved.card) {
-    card = normalizeCardState({
-      ...card,
+    sharedCard = normalizeCardState({
+      ...(sharedCard || card),
       bagPhoto25: null,
       bag25: null,
       ...saved.card,
@@ -352,6 +376,7 @@ function applyLoadedStudioState(saved, opts) {
   } else if (replaceAssets) {
     ui.activeIdx = 0;
   }
+  syncActiveCardBinding();
   for (const k of ['exportTransparent', 'exportArt']) {
     if (typeof saved.exportPrefs?.[k] === 'boolean') ui[k] = saved.exportPrefs[k];
     else if (replaceAssets) ui[k] = true;
@@ -381,7 +406,7 @@ function applyLoadedStudioState(saved, opts) {
       };
     }
   }
-  restoreVectors39(stickers, card);
+  restoreProjectVectors(stickers, card);
   pruneUnusedArtAssets();
   return true;
 }
@@ -542,11 +567,11 @@ async function listSavedProjects() {
   }
 }
 
-function buildProjectThumbSvg399() {
+function buildProjectThumbSvg() {
   try {
     const first = stickers[0];
     if (!first || typeof renderStickerSVG !== 'function') return '';
-    return renderStickerSVG(first, 'pthumb399-', { includeBackdrop: true, includeArt: false });
+    return renderStickerSVG(first, 'projthumb-', { includeBackdrop: true, includeArt: false });
   } catch (e) {
     return '';
   }
@@ -556,7 +581,7 @@ async function updateProjectIndexEntry(id, nameOverride) {
   const list = await listSavedProjects();
   const now = Date.now();
   const existing = list.find((p) => p.id === id);
-  const thumbSvg = buildProjectThumbSvg399() || (existing && existing.thumbSvg) || '';
+  const thumbSvg = buildProjectThumbSvg() || (existing && existing.thumbSvg) || '';
   const meta = {
     id,
     name: (nameOverride || (existing && existing.name) || card.brandLeft || 'Untitled Project').trim(),
@@ -572,7 +597,7 @@ async function updateProjectIndexEntry(id, nameOverride) {
 }
 
 async function persistStudioState() {
-  if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('saving');
+  if (typeof window._setAutosaveBadge === 'function') window._setAutosaveBadge('saving');
   try {
     const payload = buildSerializedStudioPayload();
     const slot = activeProjectId;
@@ -592,10 +617,10 @@ async function persistStudioState() {
     if (activeProjectId === slot && slot) {
       await updateProjectIndexEntry(activeProjectId, null);
     }
-    if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('saved');
+    if (typeof window._setAutosaveBadge === 'function') window._setAutosaveBadge('saved');
   } catch (err) {
     console.warn('[js/state.js]', err);
-    if (typeof window._setAutosaveBadge399 === 'function') window._setAutosaveBadge399('error');
+    if (typeof window._setAutosaveBadge === 'function') window._setAutosaveBadge('error');
   }
 }
 
@@ -747,8 +772,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.wanyudoId ? 'sample' : null,
       artRawAssetId: ids.wanyudoId,
       artCleanAssetId: ids.wanyudoId,
-      artScale: 100,
-      artY: 65,
+      artScale: 80,
+      artY: 60,
     }),
     makeSticker({
       name: 'No. 02 Ouni',
@@ -763,8 +788,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.ouniId ? 'sample' : null,
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
-      artScale: 95,
-      artY: 70,
+      artScale: 80,
+      artY: 60,
     }),
     makeSticker({
       name: 'No. 03 Tengu',
@@ -780,8 +805,8 @@ function createDefaultStickers(idObj) {
       artLibraryId: ids.tenguId ? 'sample' : null,
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
-      artScale: 95,
-      artY: 70,
+      artScale: 80,
+      artY: 60,
     }),
     makeSticker({
       name: 'No. 04 Ouni • Plum',
@@ -789,7 +814,8 @@ function createDefaultStickers(idObj) {
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
       artFlipX: true,
-      artScale: 94,
+      artScale: 80,
+      artY: 60,
       badgeNum: '04',
       titleText: id.toyName,
       plateText: id.studioName,
@@ -807,7 +833,8 @@ function createDefaultStickers(idObj) {
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
       artFlipX: true,
-      artScale: 94,
+      artScale: 80,
+      artY: 60,
       badgeNum: '05',
       titleText: id.toyName,
       plateText: id.studioName,
@@ -879,8 +906,8 @@ function createDefaultCard(idObj) {
     credSize: 2.2,
     credTrack: 0.25,
 
-    showQr: false,
-    qrUrl: id.qrUrl,
+    showQr: true,
+    qrUrl: id.qrUrl || 'https://instagram.com/',
     qrCaption: id.qrCaption,
     qrSize: 27,
     qrPad: 2.5,
@@ -955,7 +982,8 @@ async function resetStudioProject() {
   headLibrary = createDefaultHeadLibrary();
   stickers = createDefaultStickers(freshId);
   applyDemoMonsterNames();
-  card = createDefaultCard(freshId);
+  sharedCard = createDefaultCard(freshId);
+  card = sharedCard;
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;
   ui.stickerMm = 48;
@@ -1008,11 +1036,19 @@ function resetBackingCard() {
     qrCaption: card.qrCaption || INITIAL_IDENTITY.qrCaption,
     footerText: card.footerText || INITIAL_IDENTITY.footerText,
   };
-  card = createDefaultCard(keepId);
+  const fresh = createDefaultCard(keepId);
+  const activeSt = stickers[ui.activeIdx];
+  if (activeSt && activeSt.cardOverride) {
+    activeSt.cardOverride = fresh;
+    card = fresh;
+  } else {
+    sharedCard = fresh;
+    card = sharedCard;
+  }
   commitHistoryNow();
   syncAllControls();
   loadActiveFonts().then(renderStage);
-  toast('Reset Backing Card to default layout');
+  toast(activeSt && activeSt.cardOverride ? 'Reset custom backing card on this plate' : 'Reset shared Backing Card to defaults');
 }
 
 function makeSticker(o) {
@@ -1106,6 +1142,7 @@ function makeSticker(o) {
     artY: 95,
     artRot: 0,
     artLocked: false,
+    cardOverride: src.cardOverride ? normalizeCardState(src.cardOverride) : null,
     artFlipX: false,
     ...src,
   };
@@ -1199,8 +1236,8 @@ let card = {
   credSize: 2.2,
   credTrack: 0.25,
 
-  showQr: false,
-  qrUrl: INITIAL_IDENTITY.qrUrl,
+  showQr: true,
+  qrUrl: INITIAL_IDENTITY.qrUrl || 'https://instagram.com/',
   qrCaption: INITIAL_IDENTITY.qrCaption,
   qrSize: 27,
   qrPad: 2.5,
@@ -1254,6 +1291,45 @@ let card = {
   qrFgCol: '#0c0d10',
   qrBgCol: '#ffffff',
 };
+let sharedCard = card;
+
+function syncActiveCardBinding() {
+  const st = typeof stickers !== 'undefined' ? stickers[ui._activeIdx] : null;
+  card = st && st.cardOverride ? st.cardOverride : sharedCard;
+}
+
+function isActiveCardIndependent() {
+  const st = stickers[ui.activeIdx];
+  return !!(st && st.cardOverride);
+}
+
+function setActiveCardIndependent(enabled) {
+  const st = stickers[ui.activeIdx];
+  if (!st) return;
+  if (enabled) {
+    if (!st.cardOverride) st.cardOverride = cloneCardState(sharedCard);
+    card = st.cardOverride;
+  } else {
+    st.cardOverride = null;
+    card = sharedCard;
+  }
+  commitHistoryNow();
+  syncAllControls();
+  loadActiveFonts().then(renderStage);
+  toast(enabled ? `Plate ${st.badgeNum || ui.activeIdx + 1} now has its own backing card` : 'Plate rejoined the shared series backing card');
+}
+
+function copyActiveCardToShared() {
+  const st = stickers[ui.activeIdx];
+  if (!st || !st.cardOverride) return;
+  sharedCard = cloneCardState(st.cardOverride);
+  st.cardOverride = null;
+  card = sharedCard;
+  commitHistoryNow();
+  syncAllControls();
+  loadActiveFonts().then(renderStage);
+  toast('Copied custom card style to the shared series card');
+}
 
 const ui = {
   mode: window.innerWidth < 1024 ? 'sticker' : 'kit',
@@ -1261,7 +1337,15 @@ const ui = {
   stickerGrid: false,
   stickerCompare: false,
   compareIdx: 1,
-  activeIdx: 0,
+  _activeIdx: 0,
+  get activeIdx() {
+    return this._activeIdx;
+  },
+  set activeIdx(v) {
+    const n = Number(v);
+    this._activeIdx = Number.isFinite(n) && n >= 0 ? n : 0;
+    syncActiveCardBinding();
+  },
   zoom: 100,
   autoFit: true,
   stickerGuides: false,
@@ -1310,8 +1394,11 @@ function captureStudioSnapshot() {
     stickerMm: getStickerMm(),
     activeIdx: ui.activeIdx,
     headLibrary: headLibrary.map((h) => ({ ...h })),
-    stickers: stickers.map((s) => ({ ...s })),
-    card: { ...card, credits: card.credits.map((c) => ({ ...c })) },
+    stickers: stickers.map((s) => ({
+      ...s,
+      cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
+    })),
+    card: cloneCardState(sharedCard || card),
   };
 }
 
@@ -1350,9 +1437,13 @@ function restoreSnapshot(snap) {
   if (Array.isArray(snap.headLibrary) && snap.headLibrary.length) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
   }
-  stickers = snap.stickers.map((s) => ({ ...s }));
-  card = { ...snap.card, credits: snap.card.credits.map((c) => ({ ...c })) };
+  stickers = snap.stickers.map((s) => ({
+    ...s,
+    cardOverride: s.cardOverride ? cloneCardState(s.cardOverride) : null,
+  }));
+  sharedCard = cloneCardState(snap.card);
   ui.activeIdx = Math.max(0, Math.min(stickers.length - 1, snap.activeIdx || 0));
+  syncActiveCardBinding();
   lastHistorySnapshot = captureStudioSnapshot();
   syncHistoryButtons();
   syncAllControls();

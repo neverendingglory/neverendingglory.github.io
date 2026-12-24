@@ -148,16 +148,16 @@ const TPL_MODALS = `
           <p class="font-mono text-[10px] text-sumi-muted">Stored locally in IndexedDB &amp; browser storage. Zero cloud uploads.</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnOpenHistoryFromProj399" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Restore an earlier autosaved snapshot">Snapshots</button>
+          <button id="btnOpenProjectSnapshots" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Restore an earlier autosaved snapshot">Snapshots</button>
           <button id="btnCloseProjects" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
         </div>
       </div>
-      <div id="projTabs399" class="proj-tabs399">
+      <div id="projectModalTabs" class="project-modal-tabs">
         <button type="button" data-ptab="projects" aria-pressed="true">Projects</button>
         <button type="button" data-ptab="brands" aria-pressed="false">Branding Profiles</button>
         <button type="button" data-ptab="portable" aria-pressed="false">Portable Styles</button>
       </div>
-      <div id="projPaneProjects399" class="flex-1 flex flex-col min-h-0">
+      <div id="projectPaneList" class="flex-1 flex flex-col min-h-0">
         <div class="p-3 border-b border-brass-rule bg-washi-ground/70 space-y-2">
           <div class="flex gap-1.5">
             <input id="inpNewProjectName" type="text" maxlength="40" placeholder="Project name (e.g. Kubi Wave 1)" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-xs text-sumi focus:outline-none focus:border-oxblood" />
@@ -166,15 +166,15 @@ const TPL_MODALS = `
           <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
             <span id="lblActiveProjectStatus" class="font-mono text-sumi-muted truncate">Session: Unsaved Draft (autosaved)</span>
             <div class="flex items-center gap-1.5">
-              <input id="inpFilterProjects399" type="search" placeholder="Filter projects…" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-2 py-0.5 text-[10.5px] text-sumi w-36" />
+              <input id="inpProjectFilter" type="search" placeholder="Filter projects…" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-2 py-0.5 text-[10.5px] text-sumi w-36" />
               <button id="btnCreateBlankProject" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi shrink-0">+ New Blank</button>
             </div>
           </div>
         </div>
         <div id="projectsList" class="flex-1 overflow-y-auto p-3 text-xs"></div>
       </div>
-      <div id="projPaneBrands399" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
-      <div id="projPanePortable399" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
+      <div id="projectPaneBrands" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
+      <div id="projectPanePortable" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
     </div>
   </div>
 `;

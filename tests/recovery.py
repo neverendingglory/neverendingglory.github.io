@@ -11,14 +11,14 @@ with sync_playwright() as w:
  errors=[]
  p.on('pageerror',lambda e:errors.append(e))
  p.goto((root/'index.html').as_uri())
- p.wait_for_selector('#upload39')
+ p.wait_for_selector('#btnCreateUpload')
  start=p.evaluate('stickers[0].artRawAssetId')
  with p.expect_file_chooser() as chooser:
-  p.click('#upload39')
+  p.click('#btnCreateUpload')
  chooser.value.set_files(str(root/'apple-touch-icon.png'))
  p.wait_for_function("id=>stickers[0].artRawAssetId!==id",arg=start)
  p.fill('#simpleTitle20','テスト')
- p.click('#surprise39')
+ p.click('#btnSurpriseStyle')
  assert p.evaluate("stickers[0].titleText==='テスト'")
  p.click('#explore')
  p.click('[data-panel=Crests]')

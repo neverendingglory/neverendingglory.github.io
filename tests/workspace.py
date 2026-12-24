@@ -11,14 +11,14 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto((root/file).as_uri())
-  p.wait_for_selector('#business39')
+  p.wait_for_selector('#inpStudioBrand')
   C=p.click
   E=p.evaluate
-  p.fill('#business39','Rampage Works')
+  p.fill('#inpStudioBrand','Rampage Works')
   p.wait_for_timeout(850)
   assert [p.input_value(k) for k in ['#cBrandLeft','#cBackTitle','[data-cfield=value][data-cidx="0"]']]==['Rampage Works']*3
   C('#btnMainUndo')
-  assert p.input_value('#business39')!='Rampage Works'
+  assert p.input_value('#inpStudioBrand')!='Rampage Works'
   C('#btnMainRedo')
   for mode in ['Studio','Production','Create']:
    C('#workspaceTabs [data-workspace='+mode+']')

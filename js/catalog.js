@@ -873,7 +873,7 @@ function generateSofubiIdentity(langOpt) {
     kanjiFont: locData.kanjiFont,
     creditsLabels: locData.creditsLabels,
     seriesVal: locData.seriesVal,
-    qrUrl: '',
+    qrUrl: 'https://instagram.com/',
     qrCaption: '',
     eggCaption: `${studioName} • ${locData.seriesVal}`,
     footerText: locData.footerText,
@@ -893,7 +893,7 @@ const INITIAL_IDENTITY = {
   studioName: 'HAKU PRESS',
   toyName: 'WANYUDO',
   eggCaption: 'HAKU PRESS',
-  qrUrl: '',
+  qrUrl: 'https://instagram.com/',
   qrCaption: '',
 };
 
