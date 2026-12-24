@@ -7,12 +7,15 @@
   <meta name="description" content="Free browser-based prepress studio for sofubi header cards, 63x88mm backing cards, and 48-60mm holographic prism stickers." />
   <meta property="og:title" content="Haku Press Studio — Sofubi Prism Seal &amp; Header Card Press" />
   <meta property="og:description" content="Design 48-60mm prism stickers, 63x88mm backing cards, folded bag headers, and print-ready Spot White masks locally in your browser." />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Haku Press Studio sticker and backing card designs" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="og-preview.png" />
+  <meta property="og:image" content="https://neverendingglory.github.io/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="og-preview.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%238E1616'/%3E%3Crect x='5' y='5' width='54' height='54' rx='3' fill='none' stroke='%23FAF6EE' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-weight='700' font-size='34' fill='%23FAF6EE'%3E%E7%AE%94%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%238E1616'/%3E%3Crect x='5' y='5' width='54' height='54' rx='3' fill='none' stroke='%23FAF6EE' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-weight='700' font-size='34' fill='%23FAF6EE'%3E%E7%AE%94%3C/text%3E%3C/svg%3E" />
+  <meta name="twitter:image" content="https://neverendingglory.github.io/og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>Haku Press Studio — Sofubi Prism Seal &amp; Backing Card Press</title>
 
   <link rel="stylesheet" href="vendor/layout.css" />
@@ -52,8 +55,14 @@
 
       <div class="flex items-center gap-1 flex-nowrap overflow-x-auto no-scrollbar max-w-full lg:flex-wrap lg:overflow-visible mobile-compact-bar">
         <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-        <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Randomize borders, colors, and typography on the active plate">Shuffle Style</button>
-        <select class="ink-btn text-[11px] px-1 py-1" aria-label="Workspace" id="selWorkspace"><option value="Studio">Studio</option><option value="Simple">Simple</option><option value="Production">Production</option></select>
+        <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Shuffle both card faces. Sticker and Full Kit views also shuffle the active sticker.">Shuffle Style</button>
+        <div id="workspaceTabs" role="group" aria-label="Workspace">
+          <button type="button" data-workspace="Create">Create</button>
+          <button type="button" data-workspace="Studio">Studio</button>
+          <button type="button" data-workspace="Production">Production</button>
+        </div>
+        <select hidden style="display:none" aria-label="Workspace" id="selWorkspace"><option value="Create">Create</option><option value="Studio">Studio</option><option value="Production">Production</option></select>
+        <button type="button" class="ink-btn px-2 py-1 text-[11px]" id="find39">Search</button>
         <button type="button" id="explore" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold">Design Lab</button>
         <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
         <div class="flex items-center gap-0.5 border border-brass-rule bg-washi-well p-0.5 rounded-[2px]">
@@ -195,6 +204,8 @@
       <!-- Slim Merged Desk Bar 1: Proof Info + Proofing Surface -->
       <div class="px-2.5 sm:px-3 py-1 border-b border-brass-hair bg-washi-panel/95 flex flex-nowrap overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible items-center justify-between gap-1.5 text-[11px] text-sumi-muted shrink-0 mobile-compact-bar">
         <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button>
+          <button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1">Fit</button>
           <span id="stageSubInfo" class="font-mono text-oxblood font-semibold shrink-0">No. 01 · MARUGON</span>
           <span class="text-brass-rule hidden sm:inline">|</span>
           <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Sticker · Transparent (Clear)</span>
@@ -274,10 +285,12 @@
         </div>
       </div>
 
-      <div id="stageScroll" class="flex-1 flex flex-col overflow-auto min-h-0 relative">
+      <div id="deskFrame" class="relative flex-1 min-h-0 overflow-hidden">
         <div id="stageRulerTop" aria-hidden="true"></div>
         <div id="stageRulerLeft" aria-hidden="true"></div>
-        <div id="previewMount" class="m-auto p-3 sm:p-7 flex flex-wrap items-start gap-4 sm:gap-5"></div>
+        <div id="stageScroll" class="absolute inset-0 overflow-auto">
+        <div id="stageCanvas"><div id="previewMount" class="m-auto p-3 sm:p-7 flex flex-wrap items-start gap-4 sm:gap-5"></div></div>
+        </div>
       </div>
     </main>
   </div>
@@ -331,6 +344,7 @@
   <script defer src="js/bag.js"></script>
   <script defer src="js/japanese.js"></script>
   <script defer src="js/foils.js"></script>
+  <script defer src="js/create.js"></script>
   <script defer src="js/workshop.js"></script>
   <script defer src="js/app.js"></script>
 </body>

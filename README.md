@@ -1,20 +1,52 @@
-# Haku Press Studio
+# Haku Press Studio 39.1
 
-I built this to design 48–60mm holographic prism seals, 63×88mm backing cards, folded sofubi bag headers, and ofuda strips in the browser without fighting print-shop templates every time I do a small toy run.
+[Open the studio](https://neverendingglory.github.io/)
 
-Everything runs locally in your browser with no backend or login. Projects autosave to IndexedDB—use **Save JSON** if you want a backup file or plan to move between browsers.
+Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
-## Running it
+![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
 
-- **Locally:** Open `index.html` in a modern browser, or serve the folder with any static server.
-- **GitHub Pages:** Upload `index.html`, `styles.css`, `js/`, `fonts/`, and `vendor/` to your repo root.
-- **Single-file portable build:** Run `python3 bundle.py` to glue the whole studio (including fonts and libraries) into one offline `prism_seal_studio_bundled.html`.
+## Make your first sticker
 
-## What's in the box
+1. Open **Create**, choose a sample or select **Upload artwork**. A transparent PNG is a good starting point.
+2. Type the character and store names. Matching card titles, maker credit and sticker nameplates follow the store name. Choose **15 collections** to compare a treatment with your original, or try **Surprise me**.
+3. Select **Download sticker PNG** for a 2048 × 2048 preview with artwork and any simulated stock. Clear areas stay transparent. The preview omits guides and bleed.
 
-- **Prism stickers (48 / 52 / 60mm):** Classic Japanese borders, die-cut shapes, simulated foil stocks, selective foil knockout patterns (Spot White block vs. metallic tint), and looping shimmer GIFs.
-- **Backing cards & headers:** 63×88mm backing cards with 3mm bleed, folded bag headers with 3D poly-bag preview, ofuda sealing strips, vector QR codes, and barcodes.
-- **Print prepress:** Spot White underbase masks, 300% total ink coverage warnings, SVG text-to-outlines, layered PSDs, and A4/A3/Letter gang-run PDFs.
-- **Languages:** UI switches between English, Japanese, Traditional/Simplified Chinese, Korean, and Thai without touching your artwork text.
+![Create workspace showing the artwork controls, sticker and both card faces](docs/create.png)
 
-Third-party library licenses are listed in `vendor/NOTICES.txt`.
+The images here are screenshots of digital designs made in the studio. Proof colour, foil, line weights and white coverage on the intended stock before printing.
+
+## Moving around the preview
+
+Drag the desk or a backing card to pan. Turn on **Pan** to drag anywhere, including over artwork. Turn it off to edit the artwork directly. **Fit** recentres the view. On touchscreens, tap a series thumbnail to change stickers.
+
+## Workspaces
+
+Use the three buttons at the start of the top toolbar. Gold marks the active workspace.
+
+- **Create** opens on a first visit. Use the quick guide, save a favourite style or revisit a recent design.
+- **Studio** exposes individual sticker and card controls. **Search** finds controls in the editing panels, Design Lab tools and collections. Some controls appear only when their parent option is enabled.
+- **Production** opens print checks, print runs, ICC proofing, cut paths, releases and export settings.
+
+The browser remembers your workspace and editor tabs. **Design Lab → History** offers up to eight local snapshots per project. Automatic snapshots are at least 90 seconds apart. Autosave can recover your last session in the same browser. Save a project JSON file before changing addresses, moving between editions or clearing browser storage. Favourites and recent styles are browser preferences and are separate from project JSON.
+
+## Collections
+
+![Collections preview with a sticker and both sides of the backing card](docs/themes.png)
+
+The 15 studio designs cover Shōwa horror, Yōkai scroll, Jigoku, Gokuraku, Edo indigo, Vintage kaiju, Candy shop, Bōsōzoku, Matsuri, Family crest, Black lacquer, Ukiyo-e, Cyberpunk, Toxic horror and Secret edition. They are original design interpretations.
+
+Use **Before** and **After** to inspect a design. Applying it changes the shared backing card even when you apply the sticker treatment to just one plate. A locked sticker surface keeps its stock. **Favourites** holds up to 60 styles, borders, title fonts and foils. **Recent** keeps the last 12 unique treatments. Saved styles reuse the current character and words. Custom foil files stay in their original project.
+
+**Shuffle Style** changes the active sticker and both faces of the shared card in Sticker and Full Kit views. In card views it changes only the card. **Design Lab → Variations → Backing card** locks card settings for the session. Synced accents still follow the active sticker. One Undo restores the previous design.
+
+## Run and publish
+
+- For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
+- For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v39.1.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
+- The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
+- The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.
+
+For Japanese ornament source details see the manifests in the SVG downloads. Third-party notices are in [vendor/NOTICES.txt](vendor/NOTICES.txt).
