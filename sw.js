@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'haku-press-v40-1';
+const CACHE_NAME = 'haku-press-v40-3';
 const SHELL_ASSETS = [
   './',
   './index.html',

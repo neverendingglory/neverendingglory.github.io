@@ -1,0 +1,506 @@
+'use strict';
+
+// Visual galleries: shapes, animated foils, corners, card frames, palettes, live fonts, recents & hover zoom
+let _gallerySeq = 0;
+
+function installVisualGalleries() {
+  initGalleryHoverZoom();
+  initGallerySizeControls();
+
+  // Live font previews across all remaining font selectors
+  registerFontGallery('sKanjiFont', 'Preview kanji fonts', () => labEl('sKanjiText')?.value || '鬼');
+  registerFontGallery('sBadgeFont', 'Preview badge fonts', () => labEl('sBadgeNum')?.value || '01');
+  registerFontGallery('cHeadFont', 'Preview header fonts', () => labEl('cBrandLeft')?.value || 'HAKU PRESS');
+
+  // Visual selectors for sticker shapes, corners, knockout effects, animated foils, card frames & card palettes
+  initVisualShapeSelector();
+  initCornerGallery();
+  initKnockoutGallery();
+  initAnimatedFoilGallery();
+  initCardFrameGallery();
+  initCardPaletteGallery();
+  initRecentSwatches();
+}
+
+function initGalleryHoverZoom() {
+  if (labEl('galleryZoomTooltip')) return;
+  const tip = document.createElement('div');
+  tip.id = 'galleryZoomTooltip';
+  tip.className = 'gallery-zoom-tip hidden';
+  tip.setAttribute('aria-hidden', 'true');
+  document.body.append(tip);
+
+  let activeBtn = null;
+  function showFor(btn) {
+    if (window.innerWidth < 960) return;
+    const svg = btn.querySelector('svg');
+    if (!svg) return;
+    activeBtn = btn;
+    const label = btn.querySelector('.collection-thumb-meta, span:last-child')?.textContent?.trim() || btn.textContent.trim();
+    tip.innerHTML = '<div class="gallery-zoom-art">' + svg.outerHTML + '</div><div class="gallery-zoom-lbl">' + escXml(label) + '</div>';
+    tip.classList.remove('hidden');
+    const r = btn.getBoundingClientRect();
+    const tw = 168, th = 196;
+    const left = r.right + 12 + tw < window.innerWidth ? r.right + 12 : Math.max(8, r.left - tw - 12);
+    const top = Math.max(8, Math.min(window.innerHeight - th - 8, r.top - 24));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hide() {
+    activeBtn = null;
+    tip.classList.add('hidden');
+  }
+  document.addEventListener('pointerenter', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
+    if (btn && btn !== activeBtn) showFor(btn);
+  }, true);
+  document.addEventListener('pointerleave', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
+    if (btn && btn === activeBtn) hide();
+  }, true);
+  document.addEventListener('scroll', hide, true);
+  document.addEventListener('click', hide, true);
+}
+
+function initGallerySizeControls() {
+  const applySize = (sz) => {
+    const clean = ['s', 'm', 'l'].includes(sz) ? sz : 'm';
+    document.body.dataset.galSize = clean;
+    writeStudioPref('galSize', clean);
+    document.querySelectorAll('.gallery-size-btn').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.sz === clean));
+    });
+  };
+  applySize(readStudioPref('galSize', 'm'));
+
+  // Inject S/M/L size pills inside every .visual-gallery summary
+  document.querySelectorAll('.visual-gallery > summary').forEach((sum) => attachGallerySizePills(sum, applySize));
+  window._attachGallerySizePills = (sum) => attachGallerySizePills(sum, applySize);
+}
+
+function attachGallerySizePills(summaryEl, applySize) {
+  if (!summaryEl || summaryEl.querySelector('.gallery-size-wrap')) return;
+  const wrap = document.createElement('span');
+  wrap.className = 'gallery-size-wrap';
+  const cur = document.body.dataset.galSize || 'm';
+  for (const sz of ['s', 'm', 'l']) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gallery-size-btn';
+    b.dataset.sz = sz;
+    b.textContent = sz.toUpperCase();
+    b.title = 'Thumbnail size: ' + sz.toUpperCase();
+    b.setAttribute('aria-pressed', String(cur === sz));
+    b.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      applySize(sz);
+    };
+    wrap.append(b);
+  }
+  summaryEl.append(wrap);
+}
+
+function createCollapsibleGallery(afterEl, summaryText, extraClass) {
+  const panel = document.createElement('details');
+  panel.className = 'visual-gallery visual-gallery-ext' + (extraClass ? ' ' + extraClass : '');
+  const sum = document.createElement('summary');
+  sum.textContent = summaryText;
+  const grid = document.createElement('div');
+  panel.append(sum, grid);
+  afterEl.after(panel);
+  if (window._attachGallerySizePills) window._attachGallerySizePills(sum);
+  return { panel, grid };
+}
+
+function registerFontGallery(selectId, summaryText, sampleFn) {
+  const source = labEl(selectId);
+  if (!source || source.dataset.fontGalleryReady) return;
+  source.dataset.fontGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, summaryText, 'font-gallery');
+  function sync() {
+    const txt = (sampleFn() || '箔').slice(0, 14);
+    for (const item of grid.children) {
+      item.setAttribute('aria-pressed', String(item.dataset.value === source.value));
+      if (item.firstElementChild) item.firstElementChild.textContent = txt;
+    }
+  }
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    for (const opt of source.options) {
+      const val = opt.value;
+      if (!val) continue;
+      const btn = makeLabButton(opt.textContent, () => {
+        source.value = val;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = val;
+      const sample = document.createElement('span');
+      sample.className = 'font-sample-preview';
+      sample.style.fontFamily = JSON.stringify(val);
+      const fObj = findFont(val, [...TITLE_FONTS, ...KANJI_FONTS, ...BADGE_FONTS]);
+      if (fObj && fObj.weight) sample.style.fontWeight = fObj.weight;
+      btn.prepend(sample);
+      grid.append(btn);
+    }
+    sync();
+  }
+  panel.ontoggle = paint;
+  source.addEventListener('change', sync);
+  ['sTitleText', 'sKanjiText', 'sBadgeNum', 'cBrandLeft'].forEach((id) => {
+    const inp = labEl(id);
+    if (inp) inp.addEventListener('input', () => { if (panel.open) sync(); });
+  });
+}
+
+function initVisualShapeSelector() {
+  const source = labEl('sDieCutShape');
+  if (!source || labEl('shapeVisualTiles')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'shapeVisualTiles';
+  wrap.className = 'visual-strip';
+  const shapes = {
+    square: '<rect x="8" y="8" width="48" height="48" rx="4"/>',
+    circle: '<circle cx="32" cy="32" r="24"/>',
+    octagon: '<polygon points="21,8 43,8 56,21 56,43 43,56 21,56 8,43 8,21"/>',
+    shield: '<path d="M12,10 H52 V34 C52,46 32,56 32,56 C32,56 12,46 12,34 Z"/>',
+  };
+  function sync() {
+    for (const b of wrap.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+  for (const opt of source.options) {
+    const val = opt.value;
+    if (!shapes[val]) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.value = val;
+    btn.title = opt.textContent;
+    btn.innerHTML =
+      '<svg viewBox="0 0 64 64" fill="rgba(183,155,103,0.18)" stroke="currentColor" stroke-width="3.2" aria-hidden="true">' +
+      shapes[val] +
+      '</svg><span>' +
+      escXml(opt.textContent.replace(/\s*(Seal|Die-Cut|Showa)\s*/g, ' ').trim()) +
+      '</span>';
+    btn.onclick = () => {
+      source.value = val;
+      source.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+    };
+    wrap.append(btn);
+  }
+  source.after(wrap);
+  source.addEventListener('change', sync);
+  sync();
+}
+
+function initCornerGallery() {
+  const source = labEl('sCornerStyle');
+  if (!source || source.dataset.cornerGalleryReady) return;
+  source.dataset.cornerGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, 'Browse corners', 'corner-gallery');
+  function sync() {
+    for (const b of grid.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    const s = stickers[ui.activeIdx];
+    for (const opt of source.options) {
+      const val = opt.value;
+      if (!val || val === 'match') continue;
+      const btn = makeLabButton(opt.textContent, () => {
+        source.value = val;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = val;
+      const fake = { ...s, cornerStyle: val, borderStyle: val === 'none' ? s.borderStyle : val };
+      const cornerMarkup = buildStickerCornerSVG(fake, 24, 150, 74, 6);
+      btn.prepend(
+        createSvgNode(
+          '<svg viewBox="0 0 210 210" aria-hidden="true"><rect width="210" height="210" fill="#faf6ee"/>' +
+            cornerMarkup +
+            '</svg>'
+        )
+      );
+      grid.append(btn);
+    }
+    sync();
+  }
+  panel.ontoggle = paint;
+  source.addEventListener('change', sync);
+}
+
+function initKnockoutGallery() {
+  const source = labEl('sCenterFillPattern');
+  if (!source || labEl('knockoutVisualTiles')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'knockoutVisualTiles';
+  wrap.className = 'visual-strip visual-strip-3col';
+  const icons = {
+    rays: '<polygon points="32,32 0,0 18,0"/><polygon points="32,32 46,0 64,0"/><polygon points="32,32 64,24 64,44"/><polygon points="32,32 46,64 26,64"/><polygon points="32,32 0,44 0,24"/>',
+    speedlines: '<polygon points="32,20 8,0 16,0"/><polygon points="38,24 54,0 62,0"/><polygon points="44,32 64,26 64,38"/><polygon points="38,42 60,64 50,64"/><polygon points="24,42 12,64 4,64"/><polygon points="20,32 0,38 0,26"/>',
+    halftone: '<circle cx="12" cy="12" r="6"/><circle cx="32" cy="12" r="6"/><circle cx="52" cy="12" r="6"/><circle cx="22" cy="32" r="6"/><circle cx="42" cy="32" r="6"/><circle cx="12" cy="52" r="6"/><circle cx="32" cy="52" r="6"/><circle cx="52" cy="52" r="6"/>',
+    rings: '<circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="5"/>',
+    stripes: '<path d="M-8,16 L16,-8 M-8,38 L38,-8 M-8,60 L60,-8 M10,64 L64,10 M32,64 L64,32" stroke="currentColor" stroke-width="8"/>',
+    seigaiha: '<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="32" r="15"/><circle cx="16" cy="32" r="9"/><circle cx="48" cy="32" r="15"/><circle cx="48" cy="32" r="9"/><circle cx="32" cy="56" r="15"/><circle cx="32" cy="56" r="9"/></g>',
+  };
+  function sync() {
+    for (const b of wrap.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+  for (const opt of source.options) {
+    const val = opt.value;
+    if (!icons[val]) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.value = val;
+    btn.title = opt.textContent;
+    btn.innerHTML =
+      '<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">' +
+      icons[val] +
+      '</svg><span>' +
+      escXml(opt.textContent.split(' ')[0]) +
+      '</span>';
+    btn.onclick = () => {
+      source.value = val;
+      source.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+    };
+    wrap.append(btn);
+  }
+  source.parentElement.after(wrap);
+  source.addEventListener('change', sync);
+  sync();
+}
+
+function initAnimatedFoilGallery() {
+  const holoSel = labEl('sHoloStyle');
+  const anchor = labEl('sCenterFillMode');
+  if (!holoSel || !anchor || labEl('foilVisualGallery')) return;
+  const { panel, grid } = createCollapsibleGallery(anchor, 'Browse holographic foils', 'foil-gallery');
+  panel.id = 'foilVisualGallery';
+
+  function sync() {
+    const s = stickers[ui.activeIdx];
+    for (const b of grid.children) {
+      b.setAttribute('aria-pressed', String(s.backdrop === 'holo' && b.dataset.value === (s.holoStyle || 'prism')));
+    }
+  }
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    const s = stickers[ui.activeIdx];
+    for (const opt of holoSel.options) {
+      const val = opt.value;
+      if (!val || val === 'custom21') continue;
+      const btn = makeLabButton(opt.textContent, () => {
+        stickers[ui.activeIdx].backdrop = 'holo';
+        holoSel.value = val;
+        holoSel.dispatchEvent(new Event('change', { bubbles: true }));
+        recordRecentMaterial('foil', val, opt.textContent);
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = val;
+      btn.className = 'foil-swatch-btn';
+      const pid = 'foilsample-' + (++_gallerySeq) + '-';
+      const bd = buildStickerBackdropSVG(pid, 'holo', s.col1 || '#e01b24', val, { ...s, backdrop: 'holo', holoStyle: val });
+      btn.prepend(
+        createSvgNode(
+          '<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            bd +
+            '</svg>'
+        )
+      );
+      grid.append(btn);
+    }
+    sync();
+  }
+  panel.ontoggle = paint;
+  holoSel.addEventListener('change', sync);
+}
+
+function initCardFrameGallery() {
+  const source = labEl('cFrameStyle');
+  if (!source || source.dataset.frameGalleryReady) return;
+  source.dataset.frameGalleryReady = '1';
+  const { panel, grid } = createCollapsibleGallery(source, 'Browse card frames', 'frame-gallery');
+  const frameIcons = {
+    double: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="11" y="11" width="41" height="66" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+    plateB: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6,18 H18 V6 M45,6 V18 H57 M6,70 H18 V82 M45,82 V70 H57" fill="none" stroke="#8e1616" stroke-width="2.5"/>',
+    raimon: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9,17 V9 H17 V14 H12 M54,17 V9 H46 V14 H51 M9,71 V79 H17 V74 H12 M54,71 V79 H46 V74 H51" fill="none" stroke="#8e1616" stroke-width="2.2"/>',
+    plateC: '<rect x="7" y="7" width="49" height="74" rx="2" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="14 3"/>',
+    plateG: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12,14 Q19,8 26,14 T40,14 T52,14 M12,74 Q19,80 26,74 T40,74 T52,74" fill="none" stroke="#8e1616" stroke-width="2"/>',
+    plate46: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6,20 A14,14 0 0,0 20,6 M43,6 A14,14 0 0,0 57,20 M6,68 A14,14 0 0,1 20,82 M43,82 A14,14 0 0,1 57,68" fill="rgba(183,155,103,0.45)" stroke="#8e1616" stroke-width="2"/>',
+  };
+  function sync() {
+    for (const b of grid.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    for (const opt of source.options) {
+      const val = opt.value;
+      const btn = makeLabButton(opt.textContent, () => {
+        source.value = val;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = val;
+      btn.prepend(
+        createSvgNode(
+          '<svg viewBox="0 0 63 88" aria-hidden="true"><rect width="63" height="88" fill="#faf6ee"/>' +
+            (frameIcons[val] || frameIcons.double) +
+            '</svg>'
+        )
+      );
+      grid.append(btn);
+    }
+    sync();
+  }
+  panel.ontoggle = paint;
+  source.addEventListener('change', sync);
+}
+
+function initCardPaletteGallery() {
+  const source = labEl('cPalettePreset');
+  if (!source || labEl('cardPaletteVisualGrid')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'cardPaletteVisualGrid';
+  wrap.className = 'palette-visual-grid';
+  function sync() {
+    for (const b of wrap.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+  for (const [key, pal] of Object.entries(CARD_PALETTES)) {
+    const opt = Array.from(source.options).find((o) => o.value === key);
+    if (!opt) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.value = key;
+    btn.className = 'palette-visual-card';
+    btn.title = opt.textContent;
+    btn.innerHTML =
+      '<span class="palette-visual-dots" aria-hidden="true">' +
+      [pal.baseBg, pal.gold, pal.accent, pal.textCol]
+        .map((hex) => '<i style="background:' + hex + '"></i>')
+        .join('') +
+      '</span><span class="palette-visual-lbl">' +
+      escXml(key.replace(/([a-z])(\d)/g, '$1 $2')) +
+      '</span>';
+    btn.onclick = () => {
+      source.value = key;
+      source.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+    };
+    wrap.append(btn);
+  }
+  source.after(wrap);
+  source.addEventListener('change', sync);
+  sync();
+}
+
+function recordRecentMaterial(kind, val, label) {
+  if (!val) return;
+  const key = kind === 'foil' ? 'recentFoils' : 'recentColours';
+  const max = kind === 'foil' ? 6 : 8;
+  const list = readStudioPref(key, []);
+  const next = [{ val, label: label || val }, ...list.filter((x) => x && x.val !== val)].slice(0, max);
+  writeStudioPref(key, next);
+  if (window._renderRecentMaterials) window._renderRecentMaterials();
+}
+
+function initRecentSwatches() {
+  const colInput = labEl('sCol1');
+  if (!colInput || labEl('recentMaterialsTray')) return;
+  const hostCard = colInput.closest('.folio-card');
+  if (!hostCard) return;
+
+  const tray = document.createElement('div');
+  tray.id = 'recentMaterialsTray';
+  tray.className = 'recent-materials-tray hidden';
+  tray.innerHTML = '<div class="recent-materials-row"><span>Recent colours</span><div id="recentColourDots" class="recent-colour-dots"></div></div><div class="recent-materials-row"><span>Recent foils</span><div id="recentFoilChips" class="recent-foil-chips"></div></div>';
+  const body = hostCard.querySelector('.folio-body') || hostCard;
+  body.append(tray);
+
+  function renderRecents() {
+    const cols = readStudioPref('recentColours', []);
+    const foils = readStudioPref('recentFoils', []);
+    tray.classList.toggle('hidden', !cols.length && !foils.length);
+    const colBox = labEl('recentColourDots');
+    const foilBox = labEl('recentFoilChips');
+    colBox.parentElement.classList.toggle('hidden', !cols.length);
+    foilBox.parentElement.classList.toggle('hidden', !foils.length);
+
+    colBox.replaceChildren();
+    for (const item of cols) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'recent-colour-dot';
+      b.style.background = sanitizeHexColor(item.val);
+      b.title = 'Apply ' + item.val + ' to primary color';
+      b.onclick = () => {
+        colInput.value = item.val;
+        colInput.dispatchEvent(new Event('input', { bubbles: true }));
+        colInput.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      colBox.append(b);
+    }
+
+    foilBox.replaceChildren();
+    const holoSel = labEl('sHoloStyle');
+    for (const item of foils) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'recent-foil-chip';
+      b.textContent = item.label.replace(/^\d+\.\s*/, '').slice(0, 14);
+      b.title = 'Apply foil: ' + item.label;
+      b.onclick = () => {
+        if (!holoSel) return;
+        stickers[ui.activeIdx].backdrop = 'holo';
+        holoSel.value = item.val;
+        holoSel.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      foilBox.append(b);
+    }
+  }
+  window._renderRecentMaterials = renderRecents;
+
+  // Track color & foil picks automatically
+  ['sCol1', 'sCol2', 'sGold', 'sAccent', 'sCenterFillCol'].forEach((id) => {
+    const el = labEl(id);
+    if (el) el.addEventListener('change', () => recordRecentMaterial('colour', el.value));
+  });
+  const holoSel = labEl('sHoloStyle');
+  if (holoSel) {
+    holoSel.addEventListener('change', () => {
+      if (holoSel.value && holoSel.value !== 'custom21') {
+        recordRecentMaterial('foil', holoSel.value, holoSel.selectedOptions[0]?.textContent || holoSel.value);
+      }
+    });
+  }
+  renderRecents();
+}
+
+function createSvgNode(markup) {
+  const span = document.createElement('span');
+  span.className = 'gallery-svg-wrap';
+  span.innerHTML = markup;
+  return span.firstElementChild || span;
+}
+
+

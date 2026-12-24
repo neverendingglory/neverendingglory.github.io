@@ -33,13 +33,13 @@ def main():
                 subprocess.run([args.esbuild,str(ROOT/f.relative_to(stage)),'--charset=utf8','--target=es2022','--minify-whitespace','--minify-syntax','--minify-identifiers','--log-level=error','--outfile='+str(f)],check=True)
         if dest.exists():shutil.rmtree(dest)
         stage.rename(dest)
-    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.1.2.zip','w',zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.3.zip','w',zipfile.ZIP_DEFLATED) as z:
         lines=[]
         for p in sorted(dest.rglob('*')):
             if p.is_file():
                 z.write(p,p.relative_to(dest))
                 lines.append(f'{digest(p)}  {p.relative_to(dest)}')
     previous.write_text('\n'.join(lines))
-    print('Built dist/ and Haku_Press_Pages_v40.1.2.zip')
+    print('Built dist/ and Haku_Press_Pages_v40.3.zip')
 if __name__=='__main__':
     main()

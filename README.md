@@ -1,4 +1,4 @@
-# Haku Press Studio 40.1
+# Haku Press Studio 40.3
 
 [Open the studio](https://neverendingglory.github.io/)
 

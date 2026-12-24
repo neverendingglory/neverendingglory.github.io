@@ -1,0 +1,457 @@
+'use strict';
+
+// Direct canvas editing: selection outlines, resize/rotate handles, dblclick zoom, lock & context menu
+function installDirectEditing() {
+  initCanvasToolbar();
+  initStageDoubleClicks();
+  initStageContextMenu();
+}
+
+function getShowSelectionBoxes() {
+  return readStudioPref('showSelectionBoxes', true) !== false;
+}
+
+function initCanvasToolbar() {
+  const focusBtn = labEl('btnFocusStage');
+  if (!focusBtn || labEl('btnToggleHandles')) return;
+
+  const boxBtn = document.createElement('button');
+  boxBtn.type = 'button';
+  boxBtn.id = 'btnToggleHandles';
+  boxBtn.className = 'desk-tool-btn';
+  boxBtn.title = 'Toggle direct-edit selection outlines & resize/rotate handles';
+  boxBtn.textContent = 'Handles';
+  const syncBoxBtn = () => {
+    const on = getShowSelectionBoxes();
+    boxBtn.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('hide-edit-handles', !on);
+  };
+  boxBtn.onclick = () => {
+    writeStudioPref('showSelectionBoxes', !getShowSelectionBoxes());
+    syncBoxBtn();
+    renderStage();
+  };
+  syncBoxBtn();
+
+  const lockBtn = document.createElement('button');
+  lockBtn.type = 'button';
+  lockBtn.id = 'btnLockArtwork';
+  lockBtn.className = 'desk-tool-btn';
+  lockBtn.title = 'Lock active monster artwork against accidental dragging or arrow-key nudges';
+  const syncLockBtn = () => {
+    const s = stickers[ui.activeIdx];
+    const locked = !!(s && s.artLocked);
+    lockBtn.setAttribute('aria-pressed', String(locked));
+    lockBtn.textContent = locked ? '🔒 Locked' : '🔓 Unlock';
+  };
+  lockBtn.onclick = () => {
+    const s = stickers[ui.activeIdx];
+    if (!s) return;
+    s.artLocked = !s.artLocked;
+    syncLockBtn();
+    renderStage();
+    commitHistoryNow();
+    toast(s.artLocked ? 'Artwork locked' : 'Artwork unlocked');
+  };
+  window._syncArtLockButton = syncLockBtn;
+  syncLockBtn();
+
+  focusBtn.before(boxBtn, lockBtn);
+}
+
+function jumpToSidebarControl(side, tab, inputId) {
+  if (document.body.dataset.workspace === 'Create') return;
+  const sideBtn = labEl(side === 'card' ? 'btnSideCard' : 'btnSideSticker');
+  if (sideBtn) sideBtn.click();
+  const attr = side === 'card' ? 'ctab' : 'stab';
+  const tabBtn = document.querySelector('[data-' + attr + '="' + tab + '"]');
+  if (tabBtn) tabBtn.click();
+  if (!inputId) return;
+  requestAnimationFrame(() => {
+    const el = labEl(inputId);
+    if (!el) return;
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      if (a.classList && a.classList.contains('is-collapsed')) {
+        a.classList.remove('is-collapsed');
+        const tog = a.querySelector('.folio-collapse-btn');
+        if (tog) tog.setAttribute('aria-expanded', 'true');
+      }
+    }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+}
+
+function enhanceStageDirectEdit(mount) {
+  if (window._syncArtLockButton) window._syncArtLockButton();
+  const s = stickers[ui.activeIdx];
+  if (!s) return;
+
+  mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
+    let downPt = null;
+    box.addEventListener('pointerdown', (e) => {
+      downPt = { x: e.clientX, y: e.clientY, target: e.target };
+    });
+    box.addEventListener('pointerup', (e) => {
+      if (!downPt || e.button !== 0) return;
+      const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
+      const tgt = downPt.target;
+      downPt = null;
+      if (moved > 5 || tgt.closest('button, input, .art-edit-handle')) return;
+      if (tgt.closest('g[id$="-kanji-crest"]')) {
+        jumpToSidebarControl('sticker', 'text', 'sCrestMode');
+      } else if (tgt.closest('g[id$="-border-frame"], g[id$="-corner-ornaments"]')) {
+        jumpToSidebarControl('sticker', 'border', 'sBorderStyle');
+      } else if (tgt.closest('g[id$="-main-title"], g[id$="-number-badge"]')) {
+        jumpToSidebarControl('sticker', 'text', 'sTitleText');
+      } else if (hasStickerArt(s)) {
+        jumpToSidebarControl('sticker', 'colors', 'sArtScale');
+      }
+    });
+
+
+    // Vertical drag on the arched title to adjust titleY directly (clean click still opens inline text edit)
+    const titleGroup = box.querySelector('g[id$="-main-title"]');
+    if (titleGroup && !titleGroup.dataset.titleDragBound) {
+      titleGroup.dataset.titleDragBound = '1';
+      titleGroup.style.cursor = 'ns-resize';
+      titleGroup.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || ui.stageSpaceDown) return;
+        const startY = e.clientY;
+        const origTitleY = s.titleY ?? 188;
+        let movedTitle = false;
+        const rect = box.getBoundingClientRect();
+        const factor = rect.height > 0 ? 1000 / rect.height : 2;
+        const onMove = (ev) => {
+          const dy = ev.clientY - startY;
+          if (!movedTitle && Math.abs(dy) < 5) return;
+          movedTitle = true;
+          const nextY = Math.max(120, Math.min(310, Math.round(origTitleY + dy * factor)));
+          if (nextY !== s.titleY) {
+            s.titleY = nextY;
+            const rng = labEl('sTitleY');
+            if (rng) rng.value = nextY;
+            const lbl = labEl('vTitleY');
+            if (lbl) lbl.textContent = String(nextY);
+            renderStage();
+          }
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (movedTitle) {
+            commitHistoryNow();
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    // Direct drag for Crest & Number Badge (clean click still jumps to settings / inline edit)
+    for (const [sel, kx, ky] of [
+      ['g[id$="-kanji-crest"]', 'crestOffX', 'crestOffY'],
+      ['g[id$="-number-badge"]', 'badgeOffX', 'badgeOffY'],
+    ]) {
+      const grp = box.querySelector(sel);
+      if (!grp || grp.dataset.elemDragBound) continue;
+      grp.dataset.elemDragBound = '1';
+      grp.style.cursor = 'move';
+      grp.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || ui.stageSpaceDown) return;
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = Number(s[kx]) || 0;
+        const origY = Number(s[ky]) || 0;
+        let moved = false;
+        const rect = box.getBoundingClientRect();
+        const fx = rect.width > 0 ? 1000 / rect.width : 2;
+        const fy = rect.height > 0 ? 1000 / rect.height : 2;
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) < 5) return;
+          moved = true;
+          let nx = Math.max(-220, Math.min(220, Math.round(origX + dx * fx)));
+          let ny = Math.max(-220, Math.min(220, Math.round(origY + dy * fy)));
+          if (!ev.altKey) {
+            if (Math.abs(nx) <= 8) nx = 0;
+            if (Math.abs(ny) <= 8) ny = 0;
+          }
+          if (nx !== s[kx] || ny !== s[ky]) {
+            s[kx] = nx;
+            s[ky] = ny;
+            renderStage();
+          }
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (moved) commitHistoryNow();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    if (!hasStickerArt(s) || !getShowSelectionBoxes()) return;
+    const oldBox = box.querySelector('.art-selection-box');
+    if (oldBox) oldBox.remove();
+
+    const bbox = document.createElement('div');
+    bbox.className = 'art-selection-box' + (s.artLocked ? ' is-art-locked' : '');
+
+    function positionBbox() {
+      const sc = Math.max(25, Math.min(260, s.artScale || 100)) / 100;
+      const sizePct = Math.min(92, Math.max(24, 58 * sc));
+      const leftPct = 50 + ((s.artX || 0) / 1000) * 100;
+      const topPct = 54 + ((s.artY || 0) / 1000) * 100;
+      bbox.style.width = sizePct.toFixed(1) + '%';
+      bbox.style.height = sizePct.toFixed(1) + '%';
+      bbox.style.left = leftPct.toFixed(1) + '%';
+      bbox.style.top = topPct.toFixed(1) + '%';
+      bbox.style.transform = 'translate(-50%, -50%) rotate(' + (s.artRot || 0) + 'deg)';
+    }
+    positionBbox();
+
+    if (!s.artLocked) {
+      for (const corner of ['nw', 'ne', 'sw', 'se']) {
+        const h = document.createElement('button');
+        h.type = 'button';
+        h.className = 'art-edit-handle art-h-' + corner;
+        h.title = 'Drag to resize monster artwork';
+        h.setAttribute('aria-label', 'Resize artwork');
+        h.onpointerdown = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          h.setPointerCapture(e.pointerId);
+          const rect = box.getBoundingClientRect();
+          const cx = rect.left + rect.width * (0.5 + (s.artX || 0) / 1000);
+          const cy = rect.top + rect.height * (0.54 + (s.artY || 0) / 1000);
+          const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
+          const origScale = s.artScale || 100;
+          const onMove = (ev) => {
+            const dist = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy));
+            const nextScale = Math.max(25, Math.min(240, Math.round(origScale * (dist / startDist))));
+            if (nextScale !== s.artScale) {
+              s.artScale = nextScale;
+              const rng = labEl('sArtScale');
+              if (rng) rng.value = nextScale;
+              const lbl = labEl('vArtScale');
+              if (lbl) lbl.textContent = nextScale + '%';
+              positionBbox();
+              renderStage();
+            }
+          };
+          const onUp = () => {
+            h.removeEventListener('pointermove', onMove);
+            h.removeEventListener('pointerup', onUp);
+            h.removeEventListener('pointercancel', onUp);
+            commitHistoryNow();
+          };
+          h.addEventListener('pointermove', onMove);
+          h.addEventListener('pointerup', onUp);
+          h.addEventListener('pointercancel', onUp);
+        };
+        bbox.append(h);
+      }
+
+      const rotH = document.createElement('button');
+      rotH.type = 'button';
+      rotH.className = 'art-edit-handle art-h-rot';
+      rotH.title = 'Drag to rotate artwork (hold Shift for 15° steps)';
+      rotH.setAttribute('aria-label', 'Rotate artwork');
+      rotH.textContent = '↻';
+      rotH.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        rotH.setPointerCapture(e.pointerId);
+        const rect = box.getBoundingClientRect();
+        const cx = rect.left + rect.width * (0.5 + (s.artX || 0) / 1000);
+        const cy = rect.top + rect.height * (0.54 + (s.artY || 0) / 1000);
+        const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+        const origRot = s.artRot || 0;
+        const onMove = (ev) => {
+          const curAngle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI);
+          let nextRot = Math.round(origRot + (curAngle - startAngle));
+          while (nextRot > 180) nextRot -= 360;
+          while (nextRot < -180) nextRot += 360;
+          if (ev.shiftKey) nextRot = Math.round(nextRot / 15) * 15;
+          else if (Math.abs(nextRot) <= 4) nextRot = 0;
+          else if (Math.abs(nextRot - 90) <= 4) nextRot = 90;
+          else if (Math.abs(nextRot + 90) <= 4) nextRot = -90;
+          if (nextRot !== s.artRot) {
+            s.artRot = nextRot;
+            const rng = labEl('sArtRot');
+            if (rng) rng.value = nextRot;
+            const lbl = labEl('vArtRot');
+            if (lbl) lbl.textContent = nextRot + '°';
+            positionBbox();
+            renderStage();
+          }
+        };
+        const onUp = () => {
+          rotH.removeEventListener('pointermove', onMove);
+          rotH.removeEventListener('pointerup', onUp);
+          rotH.removeEventListener('pointercancel', onUp);
+          commitHistoryNow();
+        };
+        rotH.addEventListener('pointermove', onMove);
+        rotH.addEventListener('pointerup', onUp);
+        rotH.addEventListener('pointercancel', onUp);
+      };
+      bbox.append(rotH);
+    }
+
+    box.append(bbox);
+  });
+}
+
+function initStageDoubleClicks() {
+  const sc = labEl('stageScroll');
+  if (!sc || sc.dataset.dblclickBound) return;
+  sc.dataset.dblclickBound = '1';
+
+  sc.addEventListener('dblclick', (e) => {
+    if (e.target.closest('button, input, select, textarea, .art-edit-handle, g[id$="-main-title"], g[id$="-number-badge"]')) {
+      return;
+    }
+    const enlargeEl = e.target.closest('[data-enlarge-mode]');
+    if (enlargeEl && ui.mode === 'kit') {
+      const targetMode = enlargeEl.dataset.enlargeMode;
+      const modeBtn = document.querySelector('.mode-btn[data-mode="' + targetMode + '"]');
+      if (modeBtn) {
+        modeBtn.click();
+        requestAnimationFrame(applyFitZoom);
+      }
+      return;
+    }
+    if (!e.target.closest('.specimen-mount') && ui.mode !== 'kit') {
+      const kitBtn = labEl('btnModeKit');
+      if (kitBtn) {
+        kitBtn.click();
+        requestAnimationFrame(applyFitZoom);
+      }
+    }
+  });
+}
+
+function initStageContextMenu() {
+  const sc = labEl('stageScroll');
+  if (!sc || labEl('stageContextMenu')) return;
+
+  const menu = document.createElement('div');
+  menu.id = 'stageContextMenu';
+  menu.className = 'stage-context-menu hidden';
+  menu.setAttribute('role', 'menu');
+  document.body.append(menu);
+
+  const hideMenu = () => menu.classList.add('hidden');
+
+  sc.addEventListener('contextmenu', (e) => {
+    const mount = e.target.closest('.specimen-mount');
+    if (!mount) return;
+    e.preventDefault();
+
+    const s = stickers[ui.activeIdx];
+    const enlargeMode = mount.dataset.enlargeMode;
+    const isStickerMount = !!mount.querySelector('[data-drag-sticker="1"]');
+
+    const items = [];
+    if (isStickerMount) {
+      items.push(['Edit title text', () => {
+        const titleEl = mount.querySelector('g[id$="-main-title"]');
+        if (titleEl) titleEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        else jumpToSidebarControl('sticker', 'text', 'sTitleText');
+      }]);
+      if (hasStickerArt(s)) {
+        items.push(['Center artwork (X=0, Y=0)', () => {
+          s.artX = 0;
+          s.artY = 0;
+          syncAllControls();
+          renderStage();
+          commitHistoryNow();
+          toast('Centered artwork');
+        }]);
+        items.push(['Reset scale & rotation', () => {
+          s.artScale = 100;
+          s.artRot = 0;
+          syncAllControls();
+          renderStage();
+          commitHistoryNow();
+          toast('Reset scale & rotation');
+        }]);
+        items.push([s.artLocked ? 'Unlock artwork' : 'Lock artwork', () => {
+          labEl('btnLockArtwork')?.click();
+        }]);
+      }
+      if (s.crestOffX || s.crestOffY || s.badgeOffX || s.badgeOffY) {
+        items.push(['Reset crest & badge position', () => {
+          s.crestOffX = 0;
+          s.crestOffY = 0;
+          s.badgeOffX = 0;
+          s.badgeOffY = 0;
+          renderStage();
+          commitHistoryNow();
+          toast('Reset crest & badge position');
+        }]);
+      }
+      items.push(['Open Art & BG settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
+      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sBorderStyle')]);
+    } else if (enlargeMode === 'card-back' || ui.mode === 'card-back') {
+      items.push(['Open Card Back settings', () => jumpToSidebarControl('card', 'back', 'cBackTitle')]);
+    } else {
+      items.push(['Open Card Front settings', () => jumpToSidebarControl('card', 'front', 'cBrandLeft')]);
+    }
+
+    if (enlargeMode && ui.mode === 'kit') {
+      items.push(['Enlarge this plate', () => {
+        document.querySelector('.mode-btn[data-mode="' + enlargeMode + '"]')?.click();
+        requestAnimationFrame(applyFitZoom);
+      }]);
+    } else if (ui.mode !== 'kit') {
+      items.push(['Restore Full Kit view', () => {
+        labEl('btnModeKit')?.click();
+        requestAnimationFrame(applyFitZoom);
+      }]);
+    }
+
+    items.push([getShowSelectionBoxes() ? 'Hide selection handles' : 'Show selection handles', () => {
+      labEl('btnToggleHandles')?.click();
+    }]);
+    items.push(['Duplicate active plate', () => labEl('btnDupCard')?.click()]);
+
+    menu.replaceChildren();
+    for (const [label, fn] of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.textContent = label;
+      b.onclick = () => {
+        hideMenu();
+        fn();
+      };
+      menu.append(b);
+    }
+
+    menu.classList.remove('hidden');
+    const mw = menu.offsetWidth || 195;
+    const mh = menu.offsetHeight || 220;
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, e.clientX)) + 'px';
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - mh - 8, e.clientY)) + 'px';
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target)) hideMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideMenu();
+  });
+  sc.addEventListener('scroll', hideMenu, { passive: true });
+}
+
+

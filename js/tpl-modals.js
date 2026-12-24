@@ -131,6 +131,9 @@ const TPL_MODALS = `
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Reset Any Slider to Default</span><span class="font-mono text-oxblood">Double-Click Slider</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Load Heads or Project JSON</span><span class="font-mono text-oxblood">Drag &amp; Drop onto Stage</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Bypass Center Snap While Dragging</span><span class="font-mono text-oxblood">Hold Alt + Drag</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Move Title, Crest &amp; Badge</span><span class="font-mono text-oxblood">Drag Directly on Seal</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Enlarge Plate / Restore Full Kit</span><span class="font-mono text-oxblood">Double-Click Plate / Desk</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Quick Element Actions</span><span class="font-mono text-oxblood">Right-Click on Plate</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Touch-Up: Zoom / Pan / Brush Size</span><span class="font-mono text-oxblood">Wheel / Space / [ ]</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Close Active Modal</span><span class="font-mono text-oxblood">Esc / Click Backdrop</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Collapse / Expand Sidebar</span><span class="font-mono text-oxblood">\</span></div>

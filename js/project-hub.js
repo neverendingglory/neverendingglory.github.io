@@ -1,0 +1,427 @@
+'use strict';
+
+// Project dashboard: autosave indicator, branding profiles, portable styles & hanko generator
+function installProjectHub() {
+  initAutosaveBadge();
+  initProjectsDashboard();
+}
+
+function initAutosaveBadge() {
+  const statusWrap = document.querySelector('#stageStatusRail .stage-status-group');
+  if (!statusWrap || labEl('btnAutosaveStatus')) return;
+
+  const badge = document.createElement('button');
+  badge.type = 'button';
+  badge.id = 'btnAutosaveStatus';
+  badge.className = 'autosave-status-pill';
+  badge.title = 'Autosave status — click to open Version History & Snapshots';
+  badge.textContent = '● Saved';
+  badge.onclick = () => {
+    const histBtn = document.querySelector('#pressLab nav button[data-panel="History"]');
+    if (histBtn) histBtn.click();
+    else labEl('explore')?.click();
+  };
+  statusWrap.append(badge);
+
+  window._setAutosaveBadge = (state) => {
+    if (!badge) return;
+    badge.classList.remove('is-autosaving', 'is-autosave-error');
+    if (state === 'saving') {
+      badge.classList.add('is-autosaving');
+      badge.textContent = '◌ Saving…';
+    } else if (state === 'error') {
+      badge.classList.add('is-autosave-error');
+      badge.textContent = '⚠ Save failed';
+    } else {
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      badge.textContent = '● Saved ' + t;
+    }
+  };
+}
+
+function initProjectsDashboard() {
+  const tabsWrap = labEl('projectModalTabs');
+  if (!tabsWrap || tabsWrap.dataset.dashboardWired) return;
+  tabsWrap.dataset.dashboardWired = '1';
+
+  const panes = {
+    projects: labEl('projectPaneList'),
+    brands: labEl('projectPaneBrands'),
+    portable: labEl('projectPanePortable'),
+  };
+
+  function showTab(name) {
+    tabsWrap.querySelectorAll('button[data-ptab]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.ptab === name));
+    });
+    Object.entries(panes).forEach(([k, el]) => {
+      if (!el) return;
+      el.classList.toggle('hidden', k !== name);
+      if (k === name) el.classList.add('flex');
+    });
+    if (name === 'brands') renderBrandProfiles();
+    if (name === 'portable') renderPortableStyles();
+  }
+
+  tabsWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ptab]');
+    if (btn) showTab(btn.dataset.ptab);
+  });
+
+  const filterInp = labEl('inpProjectFilter');
+  if (filterInp) {
+    filterInp.addEventListener('input', () => renderProjectsModalList());
+  }
+
+  const snapBtn = labEl('btnOpenProjectSnapshots');
+  if (snapBtn) {
+    snapBtn.onclick = () => {
+      labEl('projectsModal')?.classList.add('hidden');
+      const histBtn = document.querySelector('#pressLab nav button[data-panel="History"]');
+      if (histBtn) histBtn.click();
+      else labEl('explore')?.click();
+    };
+  }
+}
+
+function captureBrandProfile(profileName) {
+  const logoUrl = card.logoLeftAssetId ? getArtAsset(card.logoLeftAssetId) : null;
+  const rakUrl = card.rakkanCustomAssetId ? getArtAsset(card.rakkanCustomAssetId) : null;
+  return {
+    id: 'bp_' + Date.now().toString(36),
+    name: String(profileName || card.brandLeft || 'My Studio').trim().slice(0, 48),
+    brandLeft: card.brandLeft || '',
+    backTitle: card.backTitle || '',
+    headerMode: card.headerMode || 'brand',
+    qrUrl: card.qrUrl || '',
+    showQr: !!card.showQr,
+    qrStyle: card.qrStyle || 'classic',
+    qrCenterIcon: card.qrCenterIcon || 'kaiju',
+    hcMaterial: card.hcMaterial || '',
+    showRakkan: !!card.showRakkan,
+    rakkanText: card.rakkanText || '箔',
+    logoDataUrl: logoUrl && logoUrl.length < 220000 ? logoUrl : null,
+    rakkanDataUrl: rakUrl && rakUrl.length < 180000 ? rakUrl : null,
+    savedAt: Date.now(),
+  };
+}
+
+function applyBrandProfile(prof, syncPlates) {
+  if (!prof) return;
+  card.brandLeft = prof.brandLeft || card.brandLeft;
+  card.backTitle = prof.backTitle || prof.brandLeft || card.backTitle;
+  card.headerMode = prof.headerMode || 'brand';
+  card.qrUrl = prof.qrUrl || '';
+  card.showQr = !!prof.showQr;
+  card.qrStyle = prof.qrStyle || 'classic';
+  card.qrCenterIcon = prof.qrCenterIcon || 'kaiju';
+  if (prof.hcMaterial) card.hcMaterial = prof.hcMaterial;
+  card.showRakkan = !!prof.showRakkan;
+  if (prof.rakkanText) card.rakkanText = prof.rakkanText;
+  if (prof.logoDataUrl) card.logoLeftAssetId = registerArtAsset(prof.logoDataUrl);
+  if (prof.rakkanDataUrl) card.rakkanCustomAssetId = registerArtAsset(prof.rakkanDataUrl);
+  if (Array.isArray(card.credits) && card.credits[0] && !card.credits[0].linkedTitle20) {
+    card.credits[0].value = card.brandLeft;
+  }
+  if (syncPlates) {
+    for (const st of stickers) st.plateText = card.brandLeft;
+  }
+  syncAllControls();
+  renderStage();
+  commitHistoryNow();
+  toast('Applied branding profile: ' + prof.name);
+}
+
+function renderBrandProfiles() {
+  const host = labEl('projectPaneBrands');
+  if (!host) return;
+  const list = readStudioPref('brandProfiles', []);
+  host.innerHTML =
+    '<div class="p-2.5 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-2">' +
+    '<div class="font-semibold text-sumi">Save Current Studio Branding</div>' +
+    '<p class="text-[10.5px] text-sumi-muted">Stores brand name, logo, QR link, material line, and custom hanko stamp so you can reuse them across future toy lines.</p>' +
+    '<div class="flex gap-1.5">' +
+    '<input id="inpBrandProfileName" type="text" maxlength="40" placeholder="Profile name (e.g. Bad Pull Toys)" value="' +
+    escXml(card.brandLeft || '') +
+    '" class="flex-1 bg-washi-ground border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi" />' +
+    '<button id="btnSaveBrandProfile" type="button" class="ink-btn-oxblood px-3 py-1 text-[11px] font-semibold shrink-0">Save Profile</button>' +
+    '</div></div>' +
+    '<div id="brandProfilesList" class="space-y-2"></div>';
+
+  labEl('btnSaveBrandProfile').onclick = () => {
+    const name = (labEl('inpBrandProfileName')?.value || '').trim() || card.brandLeft || 'Studio Profile';
+    const next = [captureBrandProfile(name), ...readStudioPref('brandProfiles', [])].slice(0, 20);
+    if (writeStudioPref('brandProfiles', next)) {
+      toast('Saved branding profile: ' + name);
+      renderBrandProfiles();
+    }
+  };
+
+  const listEl = labEl('brandProfilesList');
+  if (!list.length) {
+    listEl.innerHTML =
+      '<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No branding profiles saved yet.</div>';
+    return;
+  }
+  for (const prof of list) {
+    const row = document.createElement('div');
+    row.className = 'p-2.5 rounded-[2px] border border-brass-rule bg-washi-sheet flex items-center justify-between gap-2';
+    const meta = document.createElement('div');
+    meta.className = 'min-w-0 flex-1';
+    meta.innerHTML =
+      '<div class="font-semibold text-sumi truncate">' +
+      escXml(prof.name) +
+      '</div><div class="font-mono text-[9.5px] text-sumi-muted truncate">' +
+      escXml(prof.brandLeft || '—') +
+      (prof.qrUrl ? ' · ' + escXml(prof.qrUrl) : '') +
+      (prof.rakkanDataUrl ? ' · Hanko' : '') +
+      (prof.logoDataUrl ? ' · Logo' : '') +
+      '</div>';
+    const acts = document.createElement('div');
+    acts.className = 'flex items-center gap-1 shrink-0';
+    const applyBtn = makeLabButton('Apply', () => applyBrandProfile(prof, true));
+    applyBtn.className = 'ink-btn-sumi px-2 py-1 text-[10px] font-semibold';
+    const delBtn = makeLabButton('Del', () => {
+      writeStudioPref(
+        'brandProfiles',
+        readStudioPref('brandProfiles', []).filter((x) => x.id !== prof.id)
+      );
+      renderBrandProfiles();
+    });
+    delBtn.className = 'ink-btn btn-danger px-2 py-1 text-[10px]';
+    acts.append(applyBtn, delBtn);
+    row.append(meta, acts);
+    listEl.append(row);
+  }
+}
+
+function renderPortableStyles() {
+  const host = labEl('projectPanePortable');
+  if (!host) return;
+  const favs = readStudioPref('saved', []);
+  const brands = readStudioPref('brandProfiles', []);
+  const feat = readStudioPref('featuredLooks', [11, 0, 5]);
+
+  host.innerHTML =
+    '<div class="p-3 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-2">' +
+    '<div class="font-semibold text-sumi">Portable Favourites &amp; Studio Pack</div>' +
+    '<p class="text-[10.5px] text-sumi-muted">Export your favourite styles (' +
+    favs.length +
+    '), branding profiles (' +
+    brands.length +
+    '), and pinned collections as one portable JSON file to move between browsers or share with collaborators.</p>' +
+    '<div class="flex flex-wrap gap-2 pt-1">' +
+    '<button id="btnExportPortablePack" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold">Export Styles &amp; Profiles (.JSON)</button>' +
+    '<label class="ink-btn px-3 py-1.5 text-[11px] font-semibold cursor-pointer">Import Pack (.JSON)<input id="inpImportPortablePack" type="file" accept=".json,application/json" class="hidden" /></label>' +
+    '</div></div>' +
+    '<div class="p-3 rounded-[2px] border border-brass-rule bg-washi-sheet space-y-1.5">' +
+    '<div class="font-semibold text-sumi">Custom Personal Hanko Stamp</div>' +
+    '<p class="text-[10.5px] text-sumi-muted">Design a vermilion Japanese hanko seal with your studio kanji or initials and apply it to your backing cards or sticker crest.</p>' +
+    '<button id="btnOpenHankoFromProj" type="button" class="ink-btn-sumi px-3 py-1.5 text-[11px] font-semibold">Open Hanko Generator →</button>' +
+    '</div>';
+
+  labEl('btnExportPortablePack').onclick = () => {
+    const pack = {
+      format: 'haku-press-portable-v1',
+      exportedAt: new Date().toISOString(),
+      savedStyles: readStudioPref('saved', []),
+      brandProfiles: readStudioPref('brandProfiles', []),
+      featuredLooks: feat,
+      pinnedTools: readStudioPref('pinnedTools', []),
+    };
+    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'HakuPress_Styles_And_Profiles.json');
+    toast('Exported portable styles & profiles');
+  };
+
+  labEl('inpImportPortablePack').onchange = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (Array.isArray(data.savedStyles)) {
+        const merged = [...data.savedStyles, ...readStudioPref('saved', [])].slice(0, 60);
+        writeStudioPref('saved', merged);
+      }
+      if (Array.isArray(data.brandProfiles)) {
+        const merged = [...data.brandProfiles, ...readStudioPref('brandProfiles', [])].slice(0, 20);
+        writeStudioPref('brandProfiles', merged);
+      }
+      if (Array.isArray(data.featuredLooks) && data.featuredLooks.length === 3) {
+        writeStudioPref('featuredLooks', data.featuredLooks);
+      }
+      toast('Imported portable styles & profiles');
+      renderPortableStyles();
+    } catch (err) {
+      toast('Could not read portable JSON file');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  labEl('btnOpenHankoFromProj').onclick = () => {
+    labEl('projectsModal')?.classList.add('hidden');
+    const hBtn = document.querySelector('#pressLab nav button[data-panel="Hanko"]');
+    if (hBtn) hBtn.click();
+    else labEl('explore')?.click();
+  };
+}
+
+// Custom personal Japanese Hanko stamp generator (Design Lab → Hanko)
+function buildPersonalHankoSvg(opts) {
+  const chars = Array.from((opts.text || '箔印').trim() || '箔').slice(0, 4);
+  const ink = opts.ink || '#b82025';
+  const inverted = opts.mode === 'hakubun';
+  const shape = opts.shape || 'square';
+  const strokeW = Math.max(4, Math.min(22, Number(opts.borderW) || 10));
+  const rough = !!opts.rough;
+  const fg = inverted ? '#faf6ee' : ink;
+  const bg = inverted ? ink : 'none';
+  const filterId = 'hankoStoneFilter';
+  const filterDef = rough
+    ? `<filter id="${filterId}"><feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>`
+    : '';
+
+  let frameEl = '';
+  if (shape === 'circle') {
+    frameEl = `<circle cx="100" cy="100" r="88" fill="${bg}" stroke="${ink}" stroke-width="${strokeW}"/>`;
+  } else if (shape === 'oval') {
+    frameEl = `<ellipse cx="100" cy="100" rx="64" ry="90" fill="${bg}" stroke="${ink}" stroke-width="${strokeW}"/>`;
+  } else if (shape === 'rounded') {
+    frameEl = `<rect x="14" y="14" width="172" height="172" rx="28" fill="${bg}" stroke="${ink}" stroke-width="${strokeW}"/>`;
+  } else if (shape === 'gourd') {
+    frameEl = `<path d="M100 12 C136 12 152 38 144 68 C140 82 146 92 156 106 C172 128 164 188 100 188 C36 188 28 128 44 106 C54 92 60 82 56 68 C48 38 64 12 100 12 Z" fill="${bg}" stroke="${ink}" stroke-width="${strokeW}"/>`;
+  } else {
+    frameEl = `<rect x="14" y="14" width="172" height="172" rx="5" fill="${bg}" stroke="${ink}" stroke-width="${strokeW}"/>`;
+  }
+
+  let glyphs = '';
+  const font = "'Yuji Boku', 'Noto Serif JP', serif";
+  if (chars.length === 1) {
+    glyphs = `<text x="100" y="106" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="112" font-weight="700" fill="${fg}">${escXml(chars[0])}</text>`;
+  } else if (chars.length === 2) {
+    glyphs =
+      `<text x="100" y="66" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="70" font-weight="700" fill="${fg}">${escXml(chars[0])}</text>` +
+      `<text x="100" y="138" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="70" font-weight="700" fill="${fg}">${escXml(chars[1])}</text>`;
+  } else if (chars.length === 3) {
+    glyphs =
+      `<text x="134" y="66" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="56" font-weight="700" fill="${fg}">${escXml(chars[0])}</text>` +
+      `<text x="134" y="136" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="56" font-weight="700" fill="${fg}">${escXml(chars[1])}</text>` +
+      `<text x="68" y="102" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="64" font-weight="700" fill="${fg}">${escXml(chars[2])}</text>`;
+  } else {
+    const pos = [
+      [134, 66],
+      [134, 136],
+      [66, 66],
+      [66, 136],
+    ];
+    glyphs = chars
+      .map(
+        (ch, i) =>
+          `<text x="${pos[i][0]}" y="${pos[i][1]}" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-size="58" font-weight="700" fill="${fg}">${escXml(ch)}</text>`
+      )
+      .join('');
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><defs>${filterDef}</defs><g${rough ? ` filter="url(#${filterId})"` : ''}>${frameEl}${glyphs}</g></svg>`;
+}
+
+function renderHankoGenerator(area) {
+  const saved = readStudioPref('hankoOpts', {
+    text: (card.rakkanText || '箔印').slice(0, 4),
+    shape: 'square',
+    mode: 'shubun',
+    ink: '#b82025',
+    borderW: 10,
+    rough: true,
+  });
+
+  area.innerHTML =
+    '<div class="hanko-lab-grid">' +
+    '<div class="hanko-lab-stage"><div id="hankoLivePreview" class="hanko-preview-box"></div>' +
+    '<div class="labTools">' +
+    '<button id="btnHankoApplyCard" class="primary">Apply to Card Rakkan</button>' +
+    '<button id="btnHankoApplyCrest">Apply as Sticker Crest</button>' +
+    '<button id="btnHankoDownloadSvg">Download SVG</button>' +
+    '</div></div>' +
+    '<div class="hanko-lab-form">' +
+    '<h3>Personal Hanko Generator</h3>' +
+    '<p>Carve a 1–4 character Japanese studio seal in traditional Shu-bun (red ink) or Haku-bun (carved white) style.</p>' +
+    '<label>Seal text (1–4 chars) <input id="inpHankoText" maxlength="4" value="' +
+    escXml(saved.text) +
+    '"></label>' +
+    '<label>Shape <select id="selHankoShape">' +
+    '<option value="square">Square (Kaku-in)</option>' +
+    '<option value="rounded">Rounded Square</option>' +
+    '<option value="circle">Circle (Maru-in)</option>' +
+    '<option value="oval">Oval (Koban)</option>' +
+    '<option value="gourd">Gourd (Hyōtan)</option>' +
+    '</select></label>' +
+    '<label>Carving style <select id="selHankoMode">' +
+    '<option value="shubun">Shu-bun (Red ink on clear)</option>' +
+    '<option value="hakubun">Haku-bun (White text on solid seal)</option>' +
+    '</select></label>' +
+    '<label>Seal ink <input id="inpHankoInk" type="color" value="' +
+    escXml(saved.ink) +
+    '"></label>' +
+    '<label>Border weight <input id="rngHankoBorder" type="range" min="4" max="20" value="' +
+    Number(saved.borderW || 10) +
+    '"></label>' +
+    '<label class="hanko-check-row"><input id="chkHankoRough" type="checkbox"' +
+    (saved.rough ? ' checked' : '') +
+    '> Hand-carved stone edge texture</label>' +
+    '</div></div>';
+
+  labEl('selHankoShape').value = saved.shape || 'square';
+  labEl('selHankoMode').value = saved.mode || 'shubun';
+
+  function currentOpts() {
+    return {
+      text: labEl('inpHankoText').value,
+      shape: labEl('selHankoShape').value,
+      mode: labEl('selHankoMode').value,
+      ink: labEl('inpHankoInk').value,
+      borderW: Number(labEl('rngHankoBorder').value),
+      rough: labEl('chkHankoRough').checked,
+    };
+  }
+
+  function redraw() {
+    const opts = currentOpts();
+    writeStudioPref('hankoOpts', opts);
+    labEl('hankoLivePreview').innerHTML = buildPersonalHankoSvg(opts);
+  }
+
+  ['inpHankoText', 'selHankoShape', 'selHankoMode', 'inpHankoInk', 'rngHankoBorder', 'chkHankoRough'].forEach((id) => {
+    const el = labEl(id);
+    el.oninput = el.onchange = redraw;
+  });
+
+  labEl('btnHankoApplyCard').onclick = () => {
+    const opts = currentOpts();
+    const svg = buildPersonalHankoSvg(opts);
+    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    card.showRakkan = true;
+    card.rakkanText = opts.text || '箔';
+    card.rakkanCustomAssetId = registerArtAsset(dataUrl);
+    labSave('Applied custom Hanko to card back');
+  };
+
+  labEl('btnHankoApplyCrest').onclick = () => {
+    const opts = currentOpts();
+    const svg = buildPersonalHankoSvg(opts);
+    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const s = stickers[ui.activeIdx];
+    s.crestMode = 'custom';
+    s.crestCustomAssetId = registerArtAsset(dataUrl);
+    labSave('Applied custom Hanko as sticker crest');
+  };
+
+  labEl('btnHankoDownloadSvg').onclick = () => {
+    const opts = currentOpts();
+    const svg = buildPersonalHankoSvg(opts);
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'Haku_Hanko_Seal.svg');
+  };
+
+  redraw();
+}

@@ -615,24 +615,26 @@ function renderStickerSVG(c, idPrefix, opts) {
         8
     )
   );
-  const crestX = isCustomCut(dcShape)
-    ? 270
-    : dcShape === 'circle'
-      ? 248
-      : dcShape === 'octagon'
-        ? 226
-        : dcShape === 'shield'
-          ? 202
-          : Math.max(186, cornerEdge31 + 80);
-  const crestY = isCustomCut(dcShape)
-    ? 300
-    : dcShape === 'circle'
-      ? 258
-      : dcShape === 'octagon'
-        ? 224
-        : dcShape === 'shield'
-          ? 206
-          : 182;
+  const crestX =
+    (isCustomCut(dcShape)
+      ? 270
+      : dcShape === 'circle'
+        ? 248
+        : dcShape === 'octagon'
+          ? 226
+          : dcShape === 'shield'
+            ? 202
+            : Math.max(186, cornerEdge31 + 80)) + (Number(c.crestOffX) || 0);
+  const crestY =
+    (isCustomCut(dcShape)
+      ? 300
+      : dcShape === 'circle'
+        ? 258
+        : dcShape === 'octagon'
+          ? 224
+          : dcShape === 'shield'
+            ? 206
+            : 182) + (Number(c.crestOffY) || 0);
   const crestR = isCustomCut(dcShape)
     ? 52
     : dcShape === 'circle'
@@ -642,24 +644,26 @@ function renderStickerSVG(c, idPrefix, opts) {
         : dcShape === 'shield'
           ? 66
           : 72;
-  const badgeX = isCustomCut(dcShape)
-    ? 730
-    : dcShape === 'circle'
-      ? 768
-      : dcShape === 'octagon'
-        ? 790
-        : dcShape === 'shield'
-          ? 814
-          : Math.min(834, 1000 - cornerEdge31 - badgeRadius31);
-  const badgeY = isCustomCut(dcShape)
-    ? 296
-    : dcShape === 'circle'
-      ? 256
-      : dcShape === 'octagon'
-        ? 222
-        : dcShape === 'shield'
-          ? 204
-          : 180;
+  const badgeX =
+    (isCustomCut(dcShape)
+      ? 730
+      : dcShape === 'circle'
+        ? 768
+        : dcShape === 'octagon'
+          ? 790
+          : dcShape === 'shield'
+            ? 814
+            : Math.min(834, 1000 - cornerEdge31 - badgeRadius31)) + (Number(c.badgeOffX) || 0);
+  const badgeY =
+    (isCustomCut(dcShape)
+      ? 296
+      : dcShape === 'circle'
+        ? 256
+        : dcShape === 'octagon'
+          ? 222
+          : dcShape === 'shield'
+            ? 204
+            : 180) + (Number(c.badgeOffY) || 0);
   let crestFrame = '';
   if (c.crestShape === 'double-circle') {
     crestFrame = `<circle cx="${crestX}" cy="${crestY}" r="${crestR}" fill="#0a0a0c" stroke="${c.gold}" stroke-width="11"/><circle cx="${crestX}" cy="${crestY}" r="${crestR - 14}" fill="#ffffff" stroke="#0a0a0c" stroke-width="5"/>`;
