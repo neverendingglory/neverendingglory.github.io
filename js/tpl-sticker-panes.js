@@ -262,6 +262,27 @@ const TPL_STICKER_PANES = `
               </div>
 
               <div id="artControls" class="hidden space-y-2 pt-1">
+                <!-- Placement Sliders -->
+                <div id="headPlacementCard" class="space-y-1.5 folio-subbox">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Head Placement</span>
+                    <div class="flex items-center gap-1">
+                      <button id="btnFlipHeadX" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Flip head horizontally">Flip H</button>
+                      <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset Pos</button>
+                    </div>
+                  </div>
+                  <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">${DEFAULT_HEAD_SCALE}%</span></div><input id="sArtScale" type="range" min="20" max="125" value="${DEFAULT_HEAD_SCALE}" class="w-full" /></div>
+                  <div id="headSizeQuickBar">
+                    <button type="button" data-step="-5">−5%</button>
+                    <button type="button" data-step="0">80%</button>
+                    <button type="button" data-step="5">+5%</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div><div class="folio-range-row"><span>X</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
+                  </div>
+                  <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
+                </div>
                 <!-- Smart Cleanup Filters -->
                 <div class="folio-subbox">
                   <span class="block font-serif text-[10px] font-bold uppercase tracking-wider text-oxblood">Background Removal &amp; Cleanup (2048px)</span>
@@ -350,22 +371,7 @@ const TPL_STICKER_PANES = `
                   Sample Sticker Palette from Head
                 </button>
 
-                <!-- Placement Sliders -->
-                <div class="space-y-1.5 pt-1 border-t border-brass-hair">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Head Placement</span>
-                    <div class="flex items-center gap-1">
-                      <button id="btnFlipHeadX" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Flip head horizontally">Flip H</button>
-                      <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset Pos</button>
-                    </div>
-                  </div>
-                  <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">${DEFAULT_HEAD_SCALE}%</span></div><input id="sArtScale" type="range" min="20" max="125" value="${DEFAULT_HEAD_SCALE}" class="w-full" /></div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div><div class="folio-range-row"><span>X</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
-                    <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
-                  </div>
-                  <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
-                </div>
+
               </div>
             </div>
 
@@ -409,6 +415,24 @@ const TPL_STICKER_PANES = `
                 <div id="boxCenterFillOp">
                   <div class="folio-range-row"><span>Ink Opacity</span><span id="vCenterFillOp" class="folio-val">85%</span></div>
                   <input id="sCenterFillOp" type="range" min="5" max="100" value="85" class="w-full" />
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
+                <span class="block text-[10px] font-semibold uppercase tracking-[0.06em] text-sumi-muted">Showa Sunburst / Speedlines</span>
+                <select id="sStarburstMode" class="folio-field" title="Optional radial sunburst rays or comic speedlines behind monster artwork">
+                  <option value="none">Off</option>
+                  <option value="rays">Sunburst Rays</option>
+                  <option value="speedlines">Comic Speedlines</option>
+                </select>
+                <div id="boxStarburstOpts" class="hidden space-y-2 pt-0.5">
+                  <label class="folio-swatch">
+                    <span class="text-[10px] text-sumi-soft">Ray Color</span>
+                    <input id="sStarburstCol" type="color" class="w-5 h-5" value="#ffffff" />
+                  </label>
+                  <div>
+                    <div class="folio-range-row"><span>Ray Opacity</span><span id="vStarburstOp" class="folio-val">22%</span></div>
+                    <input id="sStarburstOp" type="range" min="5" max="100" value="22" class="w-full" />
+                  </div>
                 </div>
               </div>
               <label class="flex items-center gap-2 text-xs font-medium text-brass-dark cursor-pointer pt-1 border-t border-brass-hair">

@@ -43,13 +43,13 @@ function rgbToCmykTac(hex) {
   return { c: cP, m: mP, y: yP, k: kP, tac };
 }
 
-async function verifyCardBackQrScannable() {
+async function verifyCardBackQrScannable(prepared, expected=(card.qrUrl || '').trim()) {
   await ensureLib('jsQR', 'vendor/jsQR.min.js');
   if (typeof jsQR === 'undefined') {
     return { status: 'skip', msg: 'Live QR decoder (jsQR) unavailable offline — test with phone camera.' };
   }
   try {
-    const svg = renderCardBackSVG('pfqr-', {
+    const svg = prepared || renderCardBackSVG('pfqr-', {
       includeBleed: false,
       includeGuides: false,
       includeCropMarks: false,
@@ -76,7 +76,6 @@ async function verifyCardBackQrScannable() {
       const imgData = ctx.getImageData(0, 0, 744, 1040);
       const decoded = jsQR(imgData.data, 744, 1040, { inversionAttempts: 'dontInvert' });
       if (decoded && decoded.data) {
-        const expected = (card.qrUrl || '').trim();
         if (decoded.data.trim() === expected) {
           return { status: 'ok', msg: `Live QR scan verified via jsQR: decoded "${decoded.data}".` };
         }
@@ -94,14 +93,57 @@ async function verifyCardBackQrScannable() {
   }
 }
 
+function measureSeriesLayout(fn) {
+  const mount=document.createElement('div');
+  mount.style.cssText='position:fixed;top:0;left:-2000px;width:500px;height:500px;visibility:hidden;pointer-events:none';
+  document.body.append(mount);
+  try {
+    return fn(mount);
+  } finally { mount.remove(); }
+}
+
+function inspectSeriesSticker(st) {
+  return measureSeriesLayout(mount => {
+    mount.innerHTML=labPreview(st);
+    const tr=(en,ja)=>pickEnJa(en,ja);
+    const report=inspectPlateLayout(mount.querySelector('svg'),st,400/getStickerMm(),tr);
+    return [...new Set(report.issues.map(([a,b])=>a.name+' / '+(b?.name||tr('Frame','枠'))))];
+  });
+}
+
 async function runPreflightPrintCheck() {
   const issues = [];
   const passes = [];
-  let missingArt = 0;
-
-  for (let i = 0; i < stickers.length; i++) {
-    const s = stickers[i];
+  let missingArt=0;
+  const plates=stickers.slice(), initial=ui.activeIdx;
+  const numbers=new Map();
+  const busy=document.querySelector('#btnCreatePreflight:disabled, #btnPreflightCheck1:disabled, #btnPreflightCheck2:disabled');
+  const progress=(part,n,total)=>{ if(busy) busy.textContent=part+' '+n+' / '+total; };
+  for(let i=0;i<plates.length;i++) {
+    progress(pickEnJa('Sticker','シール'),i+1,plates.length);
+    const s=plates[i];
+    const start=issues.length;
+    const number=String(s.badgePrefix||'').trim()+String(s.badgeNum||'').trim();
+    if(number && numbers.has(number)) issues.push({level:'warn',text:pickLocaleLabel([
+      'Plate '+(i+1)+' and plate '+numbers.get(number)+' share number '+number+'. Verify intentional variants.',
+      (i+1)+'枚目と'+numbers.get(number)+'枚目の番号（'+number+'）が同じです。',
+      '第 '+(i+1)+' 張與第 '+numbers.get(number)+' 張共用編號 '+number+'。請確認是否為刻意異色版。',
+      '第 '+(i+1)+' 张与第 '+numbers.get(number)+' 张共用编号 '+number+'。请确认是否为刻意异色版。',
+      (i+1)+'번과 '+numbers.get(number)+'번 스티커가 번호('+number+')를 공유합니다. 의도된 변형인지 확인하세요.',
+      'แผ่นที่ '+(i+1)+' และแผ่นที่ '+numbers.get(number)+' ใช้หมายเลข '+number+' ซ้ำกัน โปรดตรวจสอบหากเป็นรุ่นพิเศษ'
+    ])});
+    if(number && !numbers.has(number)) numbers.set(number,i+1);
+    if(!String(s.titleText||'').trim()) issues.push({level:'warn',text:pickLocaleLabel([
+      'Plate '+(i+1)+' has no title.',
+      (i+1)+'枚目のタイトルが空欄です。',
+      '第 '+(i+1)+' 張沒有標題。',
+      '第 '+(i+1)+' 张没有标题。',
+      (i+1)+'번 스티커에 제목이 없습니다.',
+      'แผ่นที่ '+(i+1)+' ยังไม่มีชื่อ'
+    ])});
+    await Promise.all(getStickerFontSpecs(s).map(f=>ensureFontLoaded(findFont(f.family,f.list),f.text)));
     const label = `${s.badgePrefix || ''}${s.badgeNum || i + 1} (${s.titleText})`;
+    const artStart=issues.length;
     const artUrl = getStickerArtUrl(s);
     if (!artUrl) {
       missingArt++;
@@ -122,6 +164,7 @@ async function runPreflightPrintCheck() {
         });
       }
     }
+    const artEnd=issues.length;
     const lineMm = ((s.keyline || 3) * getStickerMm()) / 1000;
     if (lineMm < 0.1)
       issues.push({
@@ -162,35 +205,82 @@ async function runPreflightPrintCheck() {
         text: `Plate ${label} uses bright RGB neon (${neonCols.join(', ')}) — expect slight dulling when converted to CMYK ink.`,
       });
     }
+    try {
+      const overlaps=inspectSeriesSticker(s);
+      if(overlaps.length) issues.push({level:'warn',view:'layout',
+        text:label+' — '+pickEnJa('Possible overlap or tight spacing (0.4 mm)','重なり・間隔を確認（0.4 mm）')+' · '+overlaps.join(', ')});
+    } catch { issues.push({level:'info',view:'layout',text:label+' — Layout could not be measured.'}); }
+    for(let j=start;j<issues.length;j++) {
+      issues[j].plate=i;
+      issues[j].view??=j>=artStart && j<artEnd ? 'art':'text';
+    }
   }
   if (missingArt === 0) passes.push(`All ${stickers.length} plates have head art loaded.`);
 
-  if (
-    /made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test(
-      [card.hcMaterial, card.footerText, card.hcStampBottom].join(' ')
-    )
-  )
-    issues.push({
-      level: 'warn',
-      text: 'Check the country of manufacture on the card and header before printing.',
-    });
-  if (card.showQr || card.hcShowBackQr) {
-    const url = (card.qrUrl || '').trim();
-    if (!url || !/^https?:\/\//i.test(url)) {
-      issues.push({ level: 'error', text: 'Card Back QR URL is missing or lacks https://.' });
-    } else if (/^https?:\/\/(www\.)?instagram\.com\/?$/i.test(url)) {
-      issues.push({ level: 'warn', text: 'Add your Instagram handle after https://instagram.com/ before printing.' });
-    } else if (/badpulltoys/i.test(url)) {
-      issues.push({ level: 'warn', text: `Verify the QR destination before printing (${url}).` });
-    } else {
-      passes.push(`Card Back QR URL set (${url}).`);
+  const perPlate = ui.kitPerCardBacking || stickers.some(st=>st.cardOverride);
+  const cardIndices = perPlate ? plates.map((_,i)=>i) : [initial];
+  const stMm = getStickerMm();
+  const cardColours = [];
+  for (const [position,i] of cardIndices.entries()) {
+    progress(pickEnJa('Card','台紙'),position+1,cardIndices.length);
+    const st=plates[i], backing=st.cardOverride || sharedCard;
+    const label=perPlate ? (st.badgeNum||i+1)+' · '+st.titleText : pickEnJa('Shared card','共通台紙');
+    const note = (level,text,view='back') => issues.push({level,text:label+' — '+text,plate:i,view});
+    const pass = text=>passes.push(label+' — '+text);
+    const pocket=getCardPocketMetrics(stMm,backing.fitPocket24===true);
+    if(pocket.warning) note('warn',pocket.message,'front');
+    else pass(pocket.message);
+    if (/made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test(
+        [backing.hcMaterial,backing.footerText,backing.hcStampBottom].join(' ')))
+      note('warn',pickEnJa('Check the country of manufacture on the card and header before printing.','印刷前に台紙とヘッダーの製造国表記を確認してください。'));
+    if (backing.showBarcode || backing.hcBackLayout==='retail') {
+      const bars=encodeBarcodeBits(backing.barcodeVal,backing.barcodeFormat);
+      if(!bars) note('error',pickEnJa('Barcode could not be encoded. Check the format, digits and check digit.','バーコードの形式・数字・チェックデジットを確認してください。'));
+      else pass('Barcode encoded as '+backing.barcodeFormat+' · '+bars.text+'. Test the printed barcode separately.');
+    }
+    let layout, contrast, svg;
+    // The renderers use the bound card. Restore it before any asynchronous work.
+    const previous=card;
+    try {
+      card=backing;
+      const cols=getCardColors(st);
+      for(const key of ['baseBg','accent','gold','patInk','textCol']) cardColours.push([label+' '+key,cols[key]]);
+      layout=computeCardBackLayout();
+      contrast=getQrContrastWarning();
+      if(backing.showQr && backing.qrUrl?.trim()) {
+        svg=renderCardBackSVG('preflightproof-'+i+'-',{
+          plate26:st,includeBleed:false,includeGuides:false,includeCropMarks:false,
+          includeCutContour:false,widthAttr:'744px',heightAttr:'1040px'
+        });
+      }
+    } catch {
+      note('error','Could not render the backing card. Check the QR content and artwork.');
+    } finally { card=previous; }
+    if(layout) {
+      if(layout.loreCompressed || layout.loreSize < 1.55)
+        note('warn',pickEnJa('Card description is tightly fitted. Shorten it or check a printed sample.','説明文が小さくなっています。短くするか試し刷りで確認してください。'));
+      const bottom=(backing.footerText ? 81.2 : 85)-layout.edBoxReserve-layout.barcodeReserve;
+      if(layout.afterLoreY>bottom) note('error',pickEnJa('Card details extend into the footer area. Reduce credits or shorten the description.','フッターと重なっています。クレジットの行数を減らすか説明文を短くしてください。'));
+      if(layout.overlapWarning) note('warn',layout.overlapWarning);
+      if(backing.showQr && backing.qrUrl?.trim() && layout.qrY+layout.boxSize+(backing.qrCaption?4.2:0)>bottom+.01)
+        note('error',pickEnJa('QR code or caption overlaps the footer area.','QRコードまたは説明がフッターと重なっています。'));
+    }
+    if(backing.showQr || backing.hcShowBackQr) {
+      const url=String(backing.qrUrl || '').trim();
+      let valid=false;
+      try {valid=/^https?:\/\//i.test(url) && !!new URL(url).hostname;} catch {}
+      if(!valid) note('error',pickEnJa('QR needs a complete http:// or https:// address.','QRには完全なURLを指定してください。'));
+      else if(/^https?:\/\/(www\.)?instagram\.com\/?$/i.test(url))
+        note('warn',pickEnJa('Add your Instagram handle to the QR address.','QRコードのURLにInstagramのユーザー名を追加してください。'));
+      else if(/badpulltoys/i.test(url)) note('warn','Verify the QR destination ('+url+').');
+      if(backing.showQr && contrast) note('warn',contrast);
+      if(valid && svg) {
+        const result=await verifyCardBackQrScannable(svg,url);
+        if(result.status==='ok') pass(result.msg);
+        else note(result.status==='skip'?'info':result.status,result.msg);
+      }
     }
   }
-
-  const stMm = getStickerMm();
-  const fit = getCardPocketMetrics();
-  if (fit.warning) issues.push({ level: 'warn', text: fit.message });
-  else passes.push(fit.message);
   if (!ui.exportTransparent) {
     issues.push({
       level: 'warn',
@@ -200,17 +290,8 @@ async function runPreflightPrintCheck() {
     passes.push(`Sticker PNG export is set to Transparent (${stMm}×${stMm}mm) for real prism foil stock.`);
   }
 
-  const backWarn = getCardBackOverlapWarning();
-  if (backWarn) {
-    issues.push({ level: 'warn', text: `Card Back: ${backWarn}` });
-  } else {
-    passes.push('Card Back QR & footer spacing clear.');
-  }
-
-  // 300% Total Ink Coverage (TAC) check for matte 350gsm print stocks
   const colsCheck = [
-    ['Card Ground', card.baseBg],
-    ['Card Accent', card.accent],
+    ...cardColours,
     ...stickers.flatMap((s, i) =>
       ['col1', 'col2', 'accent', 'gold', 'centerFillCol', 'starburstCol'].map((k) => [
         'Plate ' + (i + 1) + ' ' + k,
@@ -236,38 +317,93 @@ async function runPreflightPrintCheck() {
     );
   }
 
-  // Live jsQR scan verification on rasterized Card Back
-  if (card.showQr) {
-    const qrRes = await verifyCardBackQrScannable();
-    if (qrRes.status === 'ok') passes.push(qrRes.msg);
-    else if (qrRes.status === 'error') issues.push({ level: 'error', text: qrRes.msg });
-    else if (qrRes.status === 'warn') issues.push({ level: 'warn', text: qrRes.msg });
-    else issues.push({ level: 'info', text: qrRes.msg });
+  const resEl=labEl('preflightResults'), modal=labEl('preflightModal');
+  const summary=labEl('preflightSummary');
+  const counts=pickLocaleLabel([
+    plates.length+(plates.length===1?' sticker':' stickers')+' · '+cardIndices.length+(cardIndices.length===1?' card set':' card sets'),
+    plates.length+' 枚 · 台紙 '+cardIndices.length+' 組',
+    plates.length+' 張貼紙 · '+cardIndices.length+' 組背卡',
+    plates.length+' 张贴纸 · '+cardIndices.length+' 组背卡',
+    '스티커 '+plates.length+'장 · 카드 '+cardIndices.length+'세트',
+    'สติกเกอร์ '+plates.length+' ชิ้น · การ์ด '+cardIndices.length+' ชุด'
+  ]);
+  const errors=issues.filter(row=>row.level==='error').length;
+  summary.textContent=counts+' · '+(errors ? errors+pickEnJa(' to fix',' 件要修正') :
+    issues.length+pickEnJa(' to review',' 件要確認'));
+  const order={error:0,warn:1,info:2};
+  issues.sort((a,b)=>order[a.level]-order[b.level]);
+  const filter=labEl('selPreflightFilter');
+  filter.replaceChildren();
+  for(const [key,label] of [['all',pickEnJa('Review','確認')],['error',pickEnJa('Fix','修正')],['warn',pickEnJa('Check','注意')],['info',pickEnJa('Notes','参考')],['ok',pickEnJa('Passed','確認済み')]]) {
+    const n=key==='ok'?passes.length:key==='all'?issues.length:issues.filter(r=>r.level===key).length;
+    filter.add(new Option(label+' ('+n+')',key));
   }
-
-  const resEl = document.getElementById('preflightResults');
-  const sumEl = document.getElementById('preflightSummary');
-  const rows = [];
-  issues.forEach((it) => {
-    const cls =
-      it.level === 'error'
-        ? 'bg-oxblood-wash border-oxblood text-oxblood'
-        : it.level === 'warn'
-          ? 'bg-brass-wash border-brass text-sumi'
-          : 'bg-washi-sheet border-brass-rule text-sumi-soft';
-    const tag = it.level === 'error' ? 'FIX' : it.level === 'warn' ? 'CHECK' : 'CMYK';
-    rows.push(
-      `<div class="p-2 rounded-[2px] border ${cls} flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-washi-sheet border border-current shrink-0">${tag}</span><span>${escXml(it.text)}</span></div>`
-    );
-  });
-  passes.forEach((p) => {
-    rows.push(
-      `<div class="p-2 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-soft flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-sumi text-washi-sheet shrink-0">OK</span><span>${escXml(p)}</span></div>`
-    );
-  });
-  resEl.innerHTML = rows.join('');
-  sumEl.textContent = issues.length ? `${issues.length} item(s) to review` : 'All print checks passed';
-  document.getElementById('preflightModal').classList.remove('hidden');
+  let jump=labEl('preflightRecheckBar');
+  if(!jump) {
+    jump=document.createElement('div');
+    jump.id='preflightRecheckBar';
+    labEl('seriesStrip').before(jump);
+  }
+  jump.hidden=true;
+  const recheck=()=>labEl('btnPreflightCheck2').click();
+  function edit(row) {
+    const idx=stickers.indexOf(plates[row.plate]);
+    if(idx<0) return toast('Series changed. Run the check again.');
+    if(historyDebounceTimer!==null) commitHistoryNow();
+    modal.classList.add('hidden');
+    jump.replaceChildren(makeLabButton(pickEnJa('Recheck whole series','シリーズを再確認'),recheck),
+      makeLabButton(pickEnJa('Dismiss','閉じる'),()=>jump.hidden=true));
+    jump.hidden=false;
+    ui.activeIdx=idx;
+    syncAllControls();
+    document.querySelector('#workspaceTabs [data-workspace="Studio"]').click();
+    if(row.view==='back'||row.view==='front') {
+      labEl(row.view==='back'?'btnModeCardBack':'btnModeCardFront').click();
+      document.querySelector('[data-ctab="'+row.view+'"]').click();
+    } else {
+      labEl('lblStickerModeBtn').click();
+      labEl('btnStickerSingle').click();
+      document.querySelector('[data-stab="'+(row.view==='art'?'colors':'text')+'"]').click();
+    }
+    loadActiveFonts().then(renderStage);
+    if (row.view==='layout') labEl('check36').click();
+  }
+  function show() {
+    const records=filter.value==='ok'?passes.map(text=>({text,level:'ok'})):
+      issues.filter(r=>filter.value==='all'||r.level===filter.value);
+    resEl.replaceChildren();
+    resEl.scrollTop=0;
+    if(!records.length) resEl.textContent=pickEnJa('No items in this group.','該当する項目はありません。');
+    for(const row of records) {
+      const line=document.createElement('div');
+      line.className='preflight-review-line';
+      line.dataset.level=row.level;
+      const tag=document.createElement('strong');
+      tag.textContent={error:pickEnJa('FIX','修正'),warn:pickEnJa('CHECK','確認'),info:pickEnJa('NOTE','参考'),ok:'OK'}[row.level];
+      const message=document.createElement('span');
+      message.textContent=row.text;
+      line.append(tag,message);
+      if(Number.isInteger(row.plate)) {
+        const button=makeLabButton(row.view==='layout'?pickEnJa('Inspect','確認'):pickEnJa('Edit','編集'),()=>edit(row));
+        button.dataset.index=row.plate;
+        button.dataset.view=row.view;
+        line.append(button);
+      }
+      resEl.append(line);
+    }
+  }
+  filter.value=issues.length?'all':'ok';
+  filter.onchange=show;
+  show();
+  const report=labEl('btnSavePreflightReport');
+  report.textContent=pickEnJa('Save report','レポート保存');
+  report.onclick=()=>{
+    const lines=['Haku Press Studio · '+counts,...issues.map(r=>'['+r.level.toUpperCase()+'] '+r.text),...passes.map(t=>'[OK] '+t)];
+    downloadBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'Haku_Press_Preflight.txt');
+  };
+  modal.classList.remove('hidden');
+  setupBatchLayoutReview(issues,plates,show,recheck);
+  filter.focus();
 }
 
 async function exportCompleteReleaseKit() {
@@ -519,4 +655,97 @@ function downloadStandaloneHtmlWithHeads() {
     console.error('Standalone HTML export error:', err);
     toast('Failed to build standalone HTML');
   }
+}
+
+function setupBatchLayoutReview(issues, plates, show, recheck) {
+  const t = pickEnJa;
+  const toggle = labEl('btnPreflightFixes'), batch = labEl('preflightBatchBar'), heads = labEl('chkBatchMoveHeads');
+  const all = labEl('btnBatchSelectAll'), apply = labEl('btnBatchApplyFixes'), results = labEl('preflightResults');
+  const rows = issues.filter(row => row.view === 'layout' && row.level === 'warn');
+  let options = [];
+  toggle.hidden = !rows.length;
+  heads.checked = false;
+  batch.querySelector('span').textContent = t('Allow moving and shrinking unlocked heads', 'ロックされていない原画の移動・縮小を許可');
+  function mode(open) {
+    for (const id of ['selPreflightFilter','btnSavePreflightReport','btnPreflightProceed']) labEl(id).hidden = open;
+    batch.hidden = !open;
+    toggle.textContent = open ? t('← Back to report','← 結果に戻る') : t('Preview layout fixes','配置の修正案');
+    if (open) render();
+    else options = [];
+  }
+  function update() {
+    const count = options.filter(o => o.box.checked).length;
+    all.disabled = !options.length;
+    all.textContent = count && count === options.length ? t('Clear selection','選択解除') : t('Select all','すべて選択');
+    apply.disabled = !count;
+    apply.textContent = t('Apply & recheck','適用して再確認') + ' (' + count + ')';
+  }
+  function render() {
+    results.replaceChildren();
+    results.scrollTop = 0;
+    options = [];
+    for (const {plate} of rows) {
+      const original = plates[plate];
+      const item = document.createElement('section');
+      item.className = 'batch-fix-proposal';
+      item.innerHTML = '<label><input type="checkbox" disabled> <strong></strong></label><div><figure><figcaption></figcaption><div></div></figure><figure><figcaption></figcaption><div></div></figure></div><p></p>';
+      results.append(item);
+      const box = item.querySelector('input'), note = item.querySelector('p');
+      const name = (original.badgeNum || plate + 1) + ' · ' + original.titleText;
+      item.querySelector('strong').textContent = name;
+      const [left,right] = item.querySelectorAll('figure');
+      try {
+        left.lastChild.innerHTML = labPreview(original);
+        const {draft,r,before,changes,safe} = measureSeriesLayout(mount => {
+          const result = previewBatchLayoutFix(original,mount,400/getStickerMm(),t,true,heads.checked,false);
+          right.lastChild.append(mount.firstElementChild);
+          return result;
+        });
+        if (!safe || r.issues.length >= before) {
+          item.querySelector('div').remove();
+          note.textContent = (original.artLocked ? t('Head locked. ', '原画はロックされています。') : '') + t('Review manually. No safer layout found with these settings.','この設定では改善できません。個別に確認してください。');
+          continue;
+        }
+        left.firstChild.textContent = t('Before','変更前') + ' · ' + before;
+        right.firstChild.textContent = t('After','変更後') + ' · ' + r.issues.length;
+        note.textContent = t('Possible conflicts','要確認箇所') + ' ' + before + ' → ' + r.issues.length + ' · ' + changes.join(' · ');
+        box.disabled = false;
+        box.onchange = update;
+        item.querySelector('div').onclick = () => box.click();
+        options.push({box,original,draft,baseline:JSON.stringify(original)});
+      } catch {
+        item.querySelector('div')?.remove();
+        note.textContent = t('Preview unavailable. Inspect individually.','個別に確認してください。');
+      }
+    }
+    update();
+  }
+  toggle.onclick = () => {
+    mode(batch.hidden);
+    if (batch.hidden) show();
+  };
+  heads.onchange = render;
+  all.onclick = () => {
+    const select = options.some(o => !o.box.checked);
+    options.forEach(o => o.box.checked = select);
+    update();
+  };
+  apply.onclick = () => {
+    const chosen = options.filter(o => o.box.checked);
+    if (!chosen.length) return;
+    apply.disabled = true;
+    if (chosen.some(o => !stickers.includes(o.original) || JSON.stringify(o.original) !== o.baseline)) {
+      toast(t('Series changed. Review again.','シリーズが変更されました。再確認してください。'));
+      return recheck();
+    }
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    for (const o of chosen) applyBatchLayoutFix(o.original,o.draft);
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    persistStudioState();
+    labEl('preflightModal').classList.add('hidden');
+    recheck();
+  };
+  mode(false);
 }

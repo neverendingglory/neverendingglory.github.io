@@ -79,9 +79,15 @@ const TPL_MODALS = `
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
           <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Pre-Flight Print Check</h2>
-          <p class="font-mono text-[10px] text-sumi-muted">Checks 300 DPI head resolution, missing plates, QR URL &amp; CMYK neon gamut</p>
+          <p class="font-mono text-[10px] text-sumi-muted">Review sticker spacing, backing cards, QR codes and print settings.</p>
         </div>
         <button id="btnClosePreflight" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
+      </div>
+      <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button></div>
+      <div id="preflightBatchBar" hidden>
+        <label><input type="checkbox" id="chkBatchMoveHeads"> <span></span></label>
+        <button type="button" id="btnBatchSelectAll"></button>
+        <button type="button" id="btnBatchApplyFixes" disabled></button>
       </div>
       <div id="preflightResults" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
       <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2">
@@ -173,11 +179,17 @@ const TPL_MODALS = `
               <button id="btnCreateBlankProject" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi shrink-0">+ New Blank</button>
             </div>
           </div>
+          <div id="projectTemplatesBar" class="proj-tpl-bar">
+            <span class="proj-tpl-lbl">Starter templates</span>
+            <button type="button" data-ptpl="single" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Single Sticker + Card</button>
+            <button type="button" data-ptpl="wave" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">5-Sticker Wave</button>
+            <button type="button" data-ptpl="header" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Bag Header + Ofuda</button>
+          </div>
         </div>
-        <div id="libraryTools408">
-          <button type="button" id="gallery408">Gallery</button>
-          <button type="button" id="rows408">List</button>
-          <select id="order408" aria-label="Sort projects">
+        <div id="projectLibraryToolbar">
+          <button type="button" id="btnProjectsGalleryView">Gallery</button>
+          <button type="button" id="btnProjectsListView">List</button>
+          <select id="selProjectSort" aria-label="Sort projects">
             <option value="date">Recently edited</option>
             <option value="name">Name A–Z</option>
             <option value="count">Most stickers</option>

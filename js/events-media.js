@@ -189,31 +189,31 @@ function initMediaEvents() {
   // Stage drag-and-drop (heads or project JSON)
   const stageScroll = document.getElementById('stageScroll');
   const hint = document.createElement('div');
-  hint.id = 'dropHint408';
+  hint.id = 'stageDropHint';
   hint.hidden = true;
   stageScroll.parentElement.append(hint);
   let marked;
   function clearTarget() {
-    marked?.classList.remove('target408');
+    marked?.classList.remove('is-drop-target');
     marked = null;
     hint.hidden = true;
   }
   function dropIndex(e) {
     const tile = e.target.closest('[data-gidx]');
     if (tile) return Number(tile.dataset.gidx);
-    const pair = e.target.closest('.compareColumn407');
-    if (pair && pair===stageScroll.querySelectorAll('.compareColumn407')[1]) return ui.compareIdx;
+    const pair = e.target.closest('.compare-column');
+    if (pair && pair===stageScroll.querySelectorAll('.compare-column')[1]) return ui.compareIdx;
     return ui.activeIdx;
   }
   stageScroll.addEventListener('dragover', (e) => {
     if (!Array.from(e.dataTransfer?.types||[]).includes('Files')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect='copy';
-    const box=e.target.closest('[data-gidx],.compareColumn407') || stageScroll;
+    const box=e.target.closest('[data-gidx],.compare-column') || stageScroll;
     if (marked!==box) {
       clearTarget();
       marked=box;
-      box.classList.add('target408');
+      box.classList.add('is-drop-target');
       const st=stickers[dropIndex(e)];
       hint.textContent=e.dataTransfer.items.length===1 && st?.artLocked ?
         pickEnJa('Artwork locked','原画ロック中') : e.dataTransfer.items.length>1 ? pickEnJa('Import multiple files','一括読み込み') :

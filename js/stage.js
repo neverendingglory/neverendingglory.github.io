@@ -425,7 +425,7 @@ function getStagePxPerMm(scale) {
   const stMm = getStickerMm();
   if (ui.mode === 'kit') return (288 * scale) / stMm;
   if (ui.mode === 'sticker') {
-    if (ui.stickerCompare) return (330 * scale) / (ui.compareFace407 ? 69 : stMm);
+    if (ui.stickerCompare) return (330 * scale) / (ui.selCompareFace ? 69 : stMm);
     if (ui.stickerGrid) return Math.max(100, (580 * scale - 16) / 2) / stMm;
     return (440 * scale) / stMm;
   }
@@ -561,7 +561,7 @@ function renderStageNow() {
     document.getElementById('btnStickerSingle').click();
     return;
   }
-  const face = document.getElementById('compareFace407');
+  const face = document.getElementById('selCompareFace');
   face.hidden = !(ui.mode==='sticker' && ui.stickerCompare);
   if (!face.hidden) {
     if (face.lang !== studioLang || !face.options.length) {
@@ -569,7 +569,7 @@ function renderStageNow() {
       face.lang = studioLang;
       face.setAttribute('aria-label',pickLocaleLabel(['Compare view','比較表示','比較檢視','比较视图','비교 보기','มุมมองเปรียบเทียบ']));
     }
-    face.value = String(ui.compareFace407 || 0);
+    face.value = String(ui.selCompareFace || 0);
   }
   const scale = ui.zoom / 100;
   const maxW = scale <= 1 ? 'max-width:calc(100vw - 2.5rem);' : '';
@@ -687,19 +687,19 @@ function renderStageNow() {
       }
       const other = stickers[ui.compareIdx] || s;
       function proof(item, prefix, active) {
-        if (!ui.compareFace407) return buildStickerStageCardHtml(item,prefix,{
+        if (!ui.selCompareFace) return buildStickerStageCardHtml(item,prefix,{
           sizeStyle:px(330),draggable:active,includeGuides:showMarks && ui.stickerGuides,
           overlayHtml:active ? emptyArtOverlay : '',cmykCls,
         });
         const previous = card;
         try {
           card = item.cardOverride || sharedCard;
-          const draw = ui.compareFace407 === 1 ? renderCardFrontSVG : renderCardBackSVG;
+          const draw = ui.selCompareFace === 1 ? renderCardFrontSVG : renderCardBackSVG;
           const svg = draw(prefix,{
             plate26:item, includeBleed:true, includeGuides:showMarks && card.showGuides,
             includeCropMarks:showMarks && ui.cropMarks,showSleeve:card.previewSleeve,deskPreview:true,
           });
-          return `<div class="cardCompare407" style="${px(330)}">${svg}</div>`;
+          return `<div class="card-compare-mount" style="${px(330)}">${svg}</div>`;
         } finally { card = previous; }
       }
       const boxA = proof(s,'cmpA-',true);
@@ -713,16 +713,16 @@ function renderStageNow() {
         `Compare Mode · ${s.badgeNum} vs ${other.badgeNum}`
       );
       mount.innerHTML = `
-        <div class="compareColumn407" style="${px(330)}">
-          <div class="compareHeader407"><span>${escXml(s.badgeNum)} · ${escXml(s.titleText)}</span>
-          <button type="button" id="swap407" aria-label="${pickLocaleLabel(['Swap designs','左右を入れ替え','交換設計','交换设计','디자인 전환','สลับแบบ'])}" ${stickers.length<2?'disabled':''}>⇄</button></div>
+        <div class="compare-column" style="${px(330)}">
+          <div class="compare-column-header"><span>${escXml(s.badgeNum)} · ${escXml(s.titleText)}</span>
+          <button type="button" id="btnSwapCompare" aria-label="${pickLocaleLabel(['Swap designs','左右を入れ替え','交換設計','交换设计','디자인 전환','สลับแบบ'])}" ${stickers.length<2?'disabled':''}>⇄</button></div>
           <div class="specimen-mount holo-3d-scene">${boxA}</div>
         </div>
-        <div class="compareColumn407" style="${px(330)}">
-          <div class="compareHeader407"><select id="selComparePlate" aria-label="${escXml(tUi('Compare:'))}">${optsHtml}</select></div>
+        <div class="compare-column" style="${px(330)}">
+          <div class="compare-column-header"><select id="selComparePlate" aria-label="${escXml(tUi('Compare:'))}">${optsHtml}</select></div>
           <div class="specimen-mount holo-3d-scene">${boxB}</div>
         </div>`;
-      document.getElementById('swap407').onclick = () => {
+      document.getElementById('btnSwapCompare').onclick = () => {
         const left = ui.activeIdx;
         ui.activeIdx = ui.compareIdx;
         ui.compareIdx = left;

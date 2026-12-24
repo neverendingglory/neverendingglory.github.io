@@ -545,7 +545,7 @@ async function exportSeriesLineupPng(aspect, includeCard) {
 }
 
 // A presentation sheet is independent of the print separation and bleed switches.
-async function exportSet409() {
+async function exportFullSetMockup() {
   const index = ui.activeIdx, st = stickers[index], backing = card;
   await loadActiveFonts();
   if (st !== stickers[ui.activeIdx] || card !== backing) throw Error('Selection changed. Try again.');

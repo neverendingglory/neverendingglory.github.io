@@ -69,30 +69,47 @@ function initProjectsDashboard() {
   });
 
   const list = labEl('projectsList');
-  const gallery = labEl('gallery408'), rows = labEl('rows408'), order = labEl('order408');
+  const gallery = labEl('btnProjectsGalleryView'), rows = labEl('btnProjectsListView'), order = labEl('selProjectSort');
   function view(compact) {
-    list.classList.toggle('rows408',compact);
+    list.classList.toggle('btnProjectsListView',compact);
     gallery.setAttribute('aria-pressed',String(!compact));
     rows.setAttribute('aria-pressed',String(compact));
   }
-  view(readStudioPref('libraryRows408',false));
+  view(readStudioPref('projectLibraryListMode',false));
   for (const btn of [gallery,rows]) btn.onclick = () => {
     view(btn===rows);
-    writeStudioPref('libraryRows408',btn===rows);
+    writeStudioPref('projectLibraryListMode',btn===rows);
   };
-  order.value = readStudioPref('libraryOrder408','date');
+  order.value = readStudioPref('projectLibraryOrder','date');
   order.onchange = () => {
-    writeStudioPref('libraryOrder408',order.value);
+    writeStudioPref('projectLibraryOrder',order.value);
     renderProjectsModalList();
   };
-  window.labelLibrary408 = () => {
+  window.localizeProjectLibrary = () => {
     gallery.textContent = pickLocaleLabel(['Gallery','ギャラリー','圖庫','图库','갤러리','แกลเลอรี']);
     rows.textContent = pickLocaleLabel(['List','一覧','清單','列表','목록','รายการ']);
     order.options[0].textContent = pickLocaleLabel(['Recently edited','更新順','最近編輯','最近编辑','최근 편집','แก้ไขล่าสุด']);
     order.options[1].textContent = pickLocaleLabel(['Name A–Z','名前順','名稱','名称','이름순','ชื่อ']);
     order.options[2].textContent = pickLocaleLabel(['Most stickers','枚数順','貼紙數量','贴纸数量','스티커 수','จำนวนสติกเกอร์']);
   };
-  window.labelLibrary408();
+  window.localizeProjectLibrary();
+  const tplBar = labEl('projectTemplatesBar');
+  if (tplBar) {
+    tplBar.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-ptpl]');
+      if (!btn) return;
+      if (
+        !window.confirm(
+          'Start a new project from this template? Save your current draft first if you want to keep it separately.'
+        )
+      )
+        return;
+      await startProjectFromTemplate(btn.dataset.ptpl);
+      await renderProjectsModalList();
+      labEl('projectsModal')?.classList.add('hidden');
+    });
+  }
+
   const filterInp = labEl('inpProjectFilter');
   if (filterInp) {
     filterInp.addEventListener('input', () => renderProjectsModalList());
@@ -453,7 +470,7 @@ function renderHankoGenerator(area) {
 
 
 // Load only visible project covers. Never insert a saved SVG into the editor DOM.
-async function showProjectCover408(host,step) {
+async function renderProjectCover(host,step) {
   const output = host.querySelector('output');
   const buttons = host.querySelectorAll('button');
   buttons.forEach(b=>b.disabled=true);
@@ -468,7 +485,7 @@ async function showProjectCover408(host,step) {
     // Only the synchronous renderer needs access to this project's image store.
     try {
       artAssets = data.artAssets || {};
-      svg = renderStickerSVG(st,'cover408-',{
+      svg = renderStickerSVG(st,'projcover-',{
         includeArt:true,includeBackdrop:true,widthAttr:360,heightAttr:360
       });
     } finally { artAssets=previous; }
@@ -483,7 +500,7 @@ async function showProjectCover408(host,step) {
     output.title = output.textContent;
     buttons.forEach(b=>{
       b.disabled = length<2;
-      b.onclick = () => showProjectCover408(host,Number(b.dataset.step));
+      b.onclick = () => renderProjectCover(host,Number(b.dataset.step));
     });
   } catch {
     output.textContent = pickEnJa('Preview unavailable','プレビュー不可');

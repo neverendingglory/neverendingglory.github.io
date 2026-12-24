@@ -56,7 +56,7 @@ function applyFitZoom() {
     fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (sc.clientHeight - 68) / 322);
   } else if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
-      fit = Math.min((availW-40) / 660, (availH-36) / (ui.compareFace407 ? 450 : 330));
+      fit = Math.min((availW-40) / 660, (availH-36) / (ui.selCompareFace ? 450 : 330));
     } else if (ui.stickerGrid) {
       const rows = Math.max(1, Math.ceil(stickers.length / 2));
       fit = Math.min(availW / 592, availH / (rows * 308));
@@ -130,17 +130,17 @@ function applySidebarCollapsedUI() {
   if (btn) btn.textContent = tUi(collapsed ? '▶ Panel' : '◀ Panel');
 }
 
-let libraryRevision408 = 0;
-let covers408;
+let projectLibraryRev = 0;
+let projectCoverIndices;
 async function renderProjectsModalList() {
-  const revision = ++libraryRevision408;
-  covers408?.disconnect();
+  const revision = ++projectLibraryRev;
+  projectCoverIndices?.disconnect();
   const listEl = document.getElementById('projectsList');
   const statusEl = document.getElementById('lblActiveProjectStatus');
   if (!listEl) return;
   const projects = await listSavedProjects();
-  if (revision !== libraryRevision408) return;
-  const order = labEl('order408').value;
+  if (revision !== projectLibraryRev) return;
+  const order = labEl('selProjectSort').value;
   projects.sort((a,b)=>order === 'name' ? a.name.localeCompare(b.name,undefined,{numeric:true}) :
     order === 'count' ? b.plateCount-a.plateCount : b.updatedAt-a.updatedAt);
   const activeMeta = activeProjectId ? projects.find((p) => p.id === activeProjectId) : null;
@@ -181,9 +181,9 @@ async function renderProjectsModalList() {
     filtered
       .map((p) => {
         const isAct = p.id === activeProjectId;
-        const thumb = `<div class="libraryProof408" data-slot="${escXml(p.id)}">
+        const thumb = `<div class="project-proof-wrap" data-slot="${escXml(p.id)}">
           <div class="project-thumb project-thumb-empty">箔</div>
-          <div class="proofNav408">
+          <div class="project-proof-nav">
             <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled>‹</button>
             <output aria-live="polite">…</output>
             <button type="button" data-step="1" aria-label="${pickEnJa('Next sticker','次のシール')}" disabled>›</button>
@@ -196,7 +196,7 @@ async function renderProjectsModalList() {
               <span class="font-semibold text-sumi truncate" title="${escXml(p.name)}">${escXml(p.name)}</span>
               ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
             </div>
-            <div class="projectMeta408">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
+            <div class="project-card-meta">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
           </div>
           <div class="flex items-center flex-wrap gap-1">
             ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
@@ -209,14 +209,14 @@ async function renderProjectsModalList() {
       })
       .join('') +
     '</div>';
-  covers408 = new IntersectionObserver(entries=>{
+  projectCoverIndices = new IntersectionObserver(entries=>{
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      covers408.unobserve(entry.target);
-      showProjectCover408(entry.target,0);
+      projectCoverIndices.unobserve(entry.target);
+      renderProjectCover(entry.target,0);
     }
   },{root:listEl,rootMargin:'120px'});
-  listEl.querySelectorAll('.libraryProof408').forEach(el=>covers408.observe(el));
+  listEl.querySelectorAll('.project-proof-wrap').forEach(el=>projectCoverIndices.observe(el));
 }
 
 function syncModeUI() {
@@ -641,9 +641,9 @@ function init() {
   });
 
   // Sticker Single / Compare 2 / All Grid toggle
-  const face = document.getElementById('compareFace407');
+  const face = document.getElementById('selCompareFace');
   face.onchange = () => {
-    ui.compareFace407 = Number(face.value);
+    ui.selCompareFace = Number(face.value);
     applyFitZoom();
   };
   const setStickerViewMode = (view) => {
@@ -651,7 +651,7 @@ function init() {
       toast(pickEnJa('Add or duplicate a sticker to compare two designs.','比較するにはシールを追加または複製してください。'));
       return;
     }
-    if (view !== 'compare') ui.compareFace407 = 0;
+    if (view !== 'compare') ui.selCompareFace = 0;
     for (const [id,mode] of [['btnStickerSingle','single'],['btnStickerCompare','compare'],['btnStickerGrid','grid']])
       document.getElementById(id).setAttribute('aria-pressed', String(mode === view));
     ui.stickerGrid = view === 'grid';
@@ -663,11 +663,11 @@ function init() {
     document.getElementById('btnStickerGrid').className = view === 'grid' ? onCls : offCls;
     applyFitZoom();
   };
-  document.getElementById('btnPair407').onclick = () => {
+  document.getElementById('btnComparePair').onclick = () => {
     const previous = ui.mode;
     if (stickers.length >= 2) {
       document.getElementById('lblStickerModeBtn').click();
-      ui.compareFace407 = previous === 'card-back' ? 2 : previous === 'card-front' ? 1 : 0;
+      ui.selCompareFace = previous === 'card-back' ? 2 : previous === 'card-front' ? 1 : 0;
     }
     setStickerViewMode('compare');
   };
@@ -885,7 +885,58 @@ function init() {
     'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   ) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
+    const showPwaUpdateBanner = (worker) => {
+      if (!worker || document.getElementById('pwaUpdateBanner')) return;
+      const bar = document.createElement('div');
+      bar.id = 'pwaUpdateBanner';
+      bar.setAttribute('role', 'status');
+      const msg = document.createElement('span');
+      msg.textContent = pickLocaleLabel([
+        'Update ready for Haku Press Studio',
+        'Haku Press Studio の更新があります',
+        'Haku Press Studio 有新版本可用',
+        'Haku Press Studio 有新版本可用',
+        'Haku Press Studio 업데이트가 준비되었습니다',
+        'มีอัปเดตใหม่สำหรับ Haku Press Studio',
+      ]);
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'pwa-upd-primary';
+      reloadBtn.textContent = pickLocaleLabel(['Reload', '再読み込み', '重新載入', '重新加载', '새로고침', 'โหลดใหม่']);
+      reloadBtn.onclick = () => {
+        reloadBtn.disabled = true;
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      };
+      const laterBtn = document.createElement('button');
+      laterBtn.type = 'button';
+      laterBtn.textContent = pickLocaleLabel(['Later', 'あとで', '稍後', '稍后', '나중에', 'ภายหลัง']);
+      laterBtn.onclick = () => bar.remove();
+      bar.append(msg, reloadBtn, laterBtn);
+      document.body.append(bar);
+    };
+    navigator.serviceWorker
+      .register('sw.js')
+      .then((reg) => {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showPwaUpdateBanner(reg.waiting);
+        }
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              showPwaUpdateBanner(installing);
+            }
+          });
+        });
+      })
+      .catch(() => {});
   }
 
   // Initial render & font warm-up (restore baked standalone state or IndexedDB autosave)

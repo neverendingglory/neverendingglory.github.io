@@ -118,7 +118,7 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
   if (!source || source.dataset.fontGalleryReady) return;
   source.dataset.fontGalleryReady = '1';
   const { panel, grid } = createCollapsibleGallery(source, summaryText, 'font-gallery');
-  const filter = galleryFilter406(grid,source);
+  const filter = attachGalleryFilter(grid,source);
   function sync() {
     const txt = (sampleFn() || '箔').slice(0, 14);
     for (const item of grid.children) {

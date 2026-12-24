@@ -473,6 +473,7 @@ function installWorkshop() {
   for (const tab of tabs) {
     const b = document.createElement('button');
     b.dataset.panel = tab;
+    applyToolIcon(b,tab);
     b.textContent = tab;
     b.onclick = () => open(tab);
     nav.append(b);
@@ -496,7 +497,7 @@ function installWorkshop() {
   const menu = document.createElement('select');
   menu.id = 'labMobileMenu';
   menu.setAttribute('aria-label', 'Design Lab tools');
-  const groups406 = {
+  const LAB_TOOL_GROUPS = {
     Variations:['Explore','スタイル','探索','探索','탐색','สำรวจ'],
     Layers:['Layout','レイアウト','排版','排版','레이아웃','จัดวาง'],
     Borders:['Decoration','装飾','裝飾','装饰','장식','ตกแต่ง'],
@@ -505,12 +506,28 @@ function installWorkshop() {
     'Bag Studio':['Packaging & print','包装と印刷','包裝與印刷','包装与印刷','포장 및 인쇄','บรรจุภัณฑ์และพิมพ์'],
     History:['Project','プロジェクト','專案','项目','프로젝트','โครงการ'],
   };
+  const labNavHistory = [];
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.id = 'btnLabBack';
+  back.hidden = true;
+  back.onclick = () => {
+    if (!labNavHistory.length) return;
+    filter.value = '';
+    filter.oninput();
+    open(labNavHistory.pop(), true);
+    if (back.hidden) labEl('labClose').focus();
+  };
+  const crumb = document.createElement('span');
+  crumb.id = 'lblLabPath';
+  crumb.setAttribute('aria-live','polite');
+  labEl('labClose').before(back,crumb);
   const sections = [];
   for (const b of [...nav.children]) {
-    const labels = groups406[b.dataset.panel];
+    const labels = LAB_TOOL_GROUPS[b.dataset.panel];
     if (labels) {
       const head = document.createElement('strong');
-      head.className = 'lab-group406';
+      head.className = 'lab-nav-group';
       b.before(head);
       const group = document.createElement('optgroup');
       menu.append(group);
@@ -520,10 +537,10 @@ function installWorkshop() {
     section.buttons.push(b);
     section.group.append(new Option(b.textContent,b.dataset.panel));
   }
-  window.labelLabGroups406 = () => {
+  window.localizeLabGroups = () => {
     for (const {head,group,labels} of sections) head.textContent = group.label = pickLocaleLabel(labels);
   };
-  window.labelLabGroups406();
+  window.localizeLabGroups();
   menu.onchange = () => open(menu.value);
   const tools = document.createElement('div');
   tools.id = 'labNavRail';
@@ -531,9 +548,15 @@ function installWorkshop() {
   filter.type = 'search';
   filter.id = 'inpLabFilter';
   filter.oninput = () => {
-    const query = filter.value.trim().toLowerCase();
-    for (const {head,buttons} of sections) {
-      for (const b of buttons) b.hidden = !(b.textContent + ' ' + b.dataset.panel).toLowerCase().includes(query);
+    const normal = v => v.normalize('NFKC').toLowerCase();
+    const terms = normal(filter.value.trim()).split(/\s+/);
+    const matches = text => terms.every(term => normal(text).includes(term));
+    const direct = sections.some(({buttons}) => buttons.some(b => matches(b.textContent+' '+b.dataset.panel)));
+    for (const {head,buttons,labels} of sections) {
+      for (const b of buttons) {
+        const words = b.textContent+' '+b.dataset.panel;
+        b.hidden = !matches(direct ? words : head.textContent+' '+labels[0]+' '+words);
+      }
       head.hidden = buttons.every(b => b.hidden);
     }
     noResults.hidden = !!nav.querySelector('button:not([hidden])');
@@ -547,23 +570,53 @@ function installWorkshop() {
       filter.value = '';
       filter.oninput();
     }
-    if (e.key === 'Enter') nav.querySelector('button:not([hidden])')?.click();
+    const visible = nav.querySelectorAll('button:not([hidden])');
+    if (e.key === 'Enter') visible[0]?.click();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      visible[e.key === 'ArrowDown' ? 0 : visible.length - 1]?.focus();
+    }
+  };
+  nav.onkeydown = e => {
+    if (e.isComposing || !['ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const visible = [...nav.querySelectorAll('button:not([hidden])')];
+    const i = visible.indexOf(e.target);
+    if (e.key === 'ArrowUp' && !i) return filter.focus();
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? visible.length-1 :
+      i + (e.key === 'ArrowDown' ? 1 : -1);
+    visible[next]?.focus();
   };
   nav.before(menu, tools);
   const noResults = document.createElement('small');
   noResults.hidden = true;
-  noResults.className = 'lab-group406';
+  noResults.className = 'lab-nav-group';
   tools.append(filter, noResults, nav);
   dlg.addEventListener('close', () => {
     filter.value = '';
     filter.oninput();
   });
-  function open(tab) {
-    if (!dlg.open) dlg.showModal();
+  function open(tab, returning = false) {
+    const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
+    if (!dlg.open) {
+      labNavHistory.length = 0;
+      dlg.showModal();
+    } else if (!returning && previous && previous !== tab) {
+      labNavHistory.push(previous);
+      if (labNavHistory.length > 32) labNavHistory.shift();
+    }
     menu.value = tab;
+    back.hidden = !labNavHistory.length;
+    const prior = nav.querySelector('[data-panel="' + labNavHistory.at(-1) + '"]');
+    const label = pickLocaleLabel(['Back','戻る','返回','返回','뒤로','ย้อนกลับ']);
+    back.textContent = '← ' + label;
+    back.title = prior ? label + ' · ' + prior.textContent : label;
+    back.setAttribute('aria-label',back.title);
     for (const b of nav.querySelectorAll("button")) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
     const activeTool = nav.querySelector('[aria-pressed=true]');
     if (activeTool) {
+      const group = sections.find(section => section.buttons.includes(activeTool));
+      crumb.textContent = group.head.textContent + '  /  ' + activeTool.textContent;
       if (activeTool.hidden) {
         filter.value = '';
         filter.oninput();
@@ -1366,4 +1419,49 @@ function renderCardFitPanel(area) {
     }
   };
   draw();
+}
+
+// Small interface illustrations. Kept outside the artwork SVGs and export pipeline.
+const TOOL_ICON_PATHS = {
+  Variations:'M3 5h3c6 0 6 14 12 14h3m-3-3 3 3-3 3M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-3-3 3 3-3 3',
+  Collections:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  Favourites:'M12 2l3 6.5 7 .9-5.2 5 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-5 7-.9z',
+  Recent:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  Search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  Layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  'Layout check':'M21 10V3H3v18h8M3 9h17M9 9v12m4-5 3 3 6-6',
+  Lettering:'M4 8V4h16v4M12 4v16m-4 0h8',
+  'Series names':'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h9',
+  Surfaces:'M2 8q5-6 10 0t10 0M2 13q5-6 10 0t10 0M2 18q5-6 10 0t10 0',
+  'Card fit':'M6 2h12v20H6zM9 12h6v6H9zM9 6h6',
+  Borders:'M3 3h18v18H3zM7 11V7h4m2 0h4v4m0 2v4h-4m-2 0H7v-4',
+  Crests:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 5l6 10H6zM6 9h12l-6 10z',
+  Hanko:'M4 4h16v16H4zM8 8h8m-6 0v8m4-8v8M7 12h10',
+  'Kit themes':'M4 4h8v8H4zM15 4h5v16H9v-5M3 16v4h3',
+  Colourways:'M12 3c-6 0-10 4-10 10a9 9 0 0 0 9 8c5 0-1-6 4-6h3c7 0 4-12-6-12zM6 12h1m1-4h1m3-1h1m3 3h1',
+  Foil:'M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4zM19 2v6m-3-3h6',
+  'Compare foils':'M12 2v20M8 5H3v14h5m8 0h5V5h-5M6 10v4m-2-2h4m10-2v4m-2-2h4',
+  'Light table':'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+  Rarity:'M2 9l5-6h10l5 6-10 12zM2 9h20M12 3 8 9l4 12 4-12z',
+  Artwork:'M3 3h18v18H3zM3 17l6-6 5 5 3-3 4 4M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
+  Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
+  Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
+  'Bag Studio':'M4 4h16v17H4zM4 10h16M10 7h4m-5 8h6',
+  Mockups:'M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  Releases:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M8 5l9 4v4',
+  'Print run':'M6 9V3h12v6M6 17H2V9h20v8h-4m-12-3h12v7H6zM17 12h1',
+  'Print check':'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',
+  'ICC proof':'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M13 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0M21 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  History:'M3 11a9 9 0 1 1 1 6M3 5v6h6m3-4v6l4 2',
+  QR:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-1v1m7-7v1',
+  Save:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
+  Fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 8h8v8H8z'
+};
+function applyToolIcon(button, key) {
+  const path = TOOL_ICON_PATHS[key];
+  if (!button || !path) return;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  button.style.setProperty('--tool-icon','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  button.classList.add('has-tool-icon');
 }

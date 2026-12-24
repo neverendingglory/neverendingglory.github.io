@@ -38,6 +38,11 @@ function inspectPlateLayout(root, s, gap, t) {
   const add = (node, name, key, pad = 5, index = -1) => {
     if (!node) return;
     const box = getSvgNodeBounds(root, node, pad);
+    if (box && key==='art' && !s.artRot) {
+      const top=getHeadVerticalExtent(s,'top'), bottom=getHeadVerticalExtent(s,'bottom');
+      box.y+=(bottom-top)*box.h;
+      box.h*=top+bottom;
+    }
     if (box) boxes.push({ ...box, name, key, index });
   };
   add(root.querySelector('[data-fit31]'), t('Title', 'タイトル'), 'title', 12);
@@ -114,41 +119,24 @@ function autoPlaceLayerObject(report, s, gap, resize) {
     } else fixed.push(b);
   }
 }
-async function renderLayoutCheckPanel(area, original) {
-  const t = (en, ja) => (studioLang === 'ja' ? ja : en);
-  area.innerHTML = `<div class="layerStudio"><div><div id="proof36" class="labThumb"></div>
- <label><input type="checkbox" id="overlay36" checked> ${t('Show guides', 'ガイドを表示')}</label></div>
- <div class="lab-tools-col"><h3>${t('Layout check', '配置チェック')}</h3>
- <label class="lab-row">${t('Gap', '間隔')} ${makeLabRange('gap36', 0, 15, 4)} <output id="mm36"></output></label>
- <label><input type="checkbox" id="resize36" checked> ${t('Allow smaller ornaments', '装飾の縮小を許可')}</label>
- <label><input type="checkbox" id="art36"> ${t('Allow shrinking and centring the main artwork', '原画の縮小と中央揃えを許可')}</label>
- <p>${t('Checks rectangular bounds, including clear pixels. Red marks possible overlaps or frame risks. Intentional overlaps can stay.', '透明部分を含む矩形で判定します。赤は重なりや枠への接近です。意図した重なりはそのままにできます。')}</p>
- <div class="labTools"><button id="fix36">${t('Preview fixes', '修正をプレビュー')}</button><button id="reset36">${t('Reset', '元に戻す')}</button><button class="primary" disabled id="apply36">${t('Apply fixes', '修正を適用')}</button></div>
- <strong id="result36" aria-live="polite"></strong><div id="issues36"></div><p id="diff36"></p></div></div>`;
-  const el = (id) => area.querySelector('#' + id + '36'),
-    view = el('proof'),
-    apply = el('apply');
-  el('fix').disabled = true;
-  await loadActiveFonts();
-  await document.fonts.ready;
-  if (!view.isConnected) return;
-  let draft, gap;
-  function scan() {
-    view.innerHTML = labPreview(draft);
-    return inspectPlateLayout(view.querySelector('svg'), draft, gap, t);
-  }
-  function refresh(fix = false) {
-    draft = { ...original, objects21: structuredClone(objects21(original)) };
-    gap = (+el('gap').value * 100) / getStickerMm();
-    el('mm').textContent = (+el('gap').value / 10).toFixed(1) + ' mm';
+function previewBatchLayoutFix(original, view, gap, t, fix, allowArt, resize) {
+    let draft = { ...original, objects21: structuredClone(objects21(original)) };
+    function scan() {
+      view.innerHTML = labPreview(draft);
+      return inspectPlateLayout(view.querySelector('svg'), draft, gap, t);
+    }
     let r = scan();
+    const pairs = report => report.issues.map(pair => pair.map(b => b ? b.key + ':' + report.boxes.indexOf(b) : 'frame').join('/'));
+    const title = () => Number(view.querySelector('[data-fit31]')?.dataset.fit31 || 0);
+    const prior = pairs(r);
+    const size = title();
     const before = r.issues.length;
     if (fix && before) {
       if (r.boxes.some((b) => b.key === 'title' && b.hit) && draft.autoTitle31 === false) {
         draft.autoTitle31 = true;
         r = scan();
       }
-      if (el('art').checked && r.boxes.some((b) => b.key === 'art' && b.hit)) {
+      if (!draft.artLocked && allowArt && r.boxes.some((b) => b.key === 'art' && b.hit)) {
         const top =
           Math.max(
             260,
@@ -180,17 +168,13 @@ async function renderLayoutCheckPanel(area, original) {
         draft.artY = Math.min(300, Math.round((bottom + top) / 2 - 500));
         r = scan();
       }
-      autoPlaceLayerObject(r, draft, gap, el('resize').checked);
+      autoPlaceLayerObject(r, draft, gap, resize);
       r = scan();
       if (r.issues.length >= before) {
         draft = { ...original, objects21: structuredClone(objects21(original)) };
         r = scan();
       }
     }
-    const improved = r.issues.length < before;
-    apply.disabled = !improved;
-    el('result').textContent =
-      (improved ? before + ' → ' : '') + r.issues.length + t(' possible conflicts', ' 件の要確認箇所');
     const changes = [];
     if (draft.autoTitle31 !== original.autoTitle31)
       changes.push(t('Title fit enabled', 'タイトルの自動調整'));
@@ -210,6 +194,45 @@ async function renderLayoutCheckPanel(area, original) {
             (o.size !== prev.size ? ' · ' + Math.round((100 * o.size) / prev.size) + '%' : '')
         );
     });
+    const safe = title() >= size && pairs(r).every(pair => prior.includes(pair));
+    return { draft, r, before, changes, safe };
+}
+
+function applyBatchLayoutFix(original, draft) {
+    for (const k of ['autoTitle31', 'artX', 'artY', 'artScale', 'objects21'])
+      if (draft[k] !== undefined) original[k] = draft[k];
+}
+
+async function renderLayoutCheckPanel(area, original) {
+  const t = (en, ja) => (studioLang === 'ja' ? ja : en);
+  area.innerHTML = `<div class="layerStudio"><div><div id="proof36" class="labThumb"></div>
+ <label><input type="checkbox" id="overlay36" checked> ${t('Show guides', 'ガイドを表示')}</label></div>
+ <div class="lab-tools-col"><h3>${t('Layout check', '配置チェック')}</h3>
+ <label class="lab-row">${t('Gap', '間隔')} ${makeLabRange('gap36', 0, 15, 4)} <output id="mm36"></output></label>
+ <label><input type="checkbox" id="resize36" checked> ${t('Allow smaller ornaments', '装飾の縮小を許可')}</label>
+ <label><input type="checkbox" id="art36"> ${t('Allow shrinking and centring the main artwork', '原画の縮小と中央揃えを許可')}</label>
+ <p>${t('Checks rectangular bounds, including clear pixels. Red marks possible overlaps or frame risks. Intentional overlaps can stay.', '透明部分を含む矩形で判定します。赤は重なりや枠への接近です。意図した重なりはそのままにできます。')}</p>
+ <div class="labTools"><button id="fix36">${t('Preview fixes', '修正をプレビュー')}</button><button id="reset36">${t('Reset', '元に戻す')}</button><button class="primary" disabled id="apply36">${t('Apply fixes', '修正を適用')}</button></div>
+ <strong id="result36" aria-live="polite"></strong><div id="issues36"></div><p id="diff36"></p></div></div>`;
+  const el = (id) => area.querySelector('#' + id + '36'),
+    view = el('proof'),
+    apply = el('apply');
+  el('fix').disabled = true;
+  el('art').disabled = !!original.artLocked;
+  await loadActiveFonts();
+  await document.fonts.ready;
+  if (!view.isConnected) return;
+  let draft;
+  function refresh(fix = false) {
+    const gap = (+el('gap').value * 100) / getStickerMm();
+    el('mm').textContent = (+el('gap').value / 10).toFixed(1) + ' mm';
+    const preview = previewBatchLayoutFix(original, view, gap, t, fix, el('art').checked, el('resize').checked);
+    draft = preview.draft;
+    const { r, before, changes } = preview;
+    const improved = r.issues.length < before;
+    apply.disabled = !improved;
+    el('result').textContent =
+      (improved ? before + ' → ' : '') + r.issues.length + t(' possible conflicts', ' 件の要確認箇所');
     el('diff').textContent =
       changes.join(' / ') ||
       (fix && before
@@ -247,8 +270,7 @@ async function renderLayoutCheckPanel(area, original) {
   el('reset').onclick = () => refresh();
   for (const k of ['resize', 'gap', 'art']) el(k).oninput = () => refresh();
   apply.onclick = () => {
-    for (const k of ['autoTitle31', 'artX', 'artY', 'artScale', 'objects21'])
-      if (draft[k] !== undefined) original[k] = draft[k];
+    applyBatchLayoutFix(original, draft);
     labSave(t('Layout updated', '配置を更新しました'));
   };
   refresh();

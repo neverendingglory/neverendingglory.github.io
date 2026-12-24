@@ -339,8 +339,8 @@ function measureArchedTitleBounds(text, font, size, tracking, cx, base, span, be
   }
   return { top: top - pad, bottom: bottom + pad + depth, half: half + pad };
 }
-function headExtent409(st,side) {
-  const bounds=st.headBounds409;
+function getHeadVerticalExtent(st,side) {
+  const bounds=st.headBoundsCache;
   if (!st.artCleanAssetId || bounds?.id!==st.artCleanAssetId || st.artRot) return .5;
   const value=bounds[side];
   return Number.isFinite(value) && value>=.05 && value<=.5 ? value : .5;
@@ -352,7 +352,7 @@ function computeArchedTitleLayout(c, shape, box, cx, span, frame, size) {
   const rot = ((c.artRot || 0) * Math.PI) / 180;
   const radius = 3.8 * (c.artScale || DEFAULT_HEAD_SCALE) * (Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot)));
   const overlapsX = Math.abs(500 + (c.artX || 0) - cx) < radius + Math.min(box.half, span);
-  const artTop = overlapsX && getStickerArtUrl(c) ? 500 + (c.artY ?? 95) - radius * 2 * headExtent409(c,"top") - 10 : 900;
+  const artTop = overlapsX && getStickerArtUrl(c) ? 500 + (c.artY ?? 95) - radius * 2 * getHeadVerticalExtent(c,"top") - 10 : 900;
   const h = box.bottom - box.top;
   const widthScale = Math.min(1, span / box.half);
   const scale = auto ? Math.min(widthScale, Math.max(76, artTop - top) / h) : 1;
@@ -374,7 +374,7 @@ function fitDefaultHead(s) {
   const top = Math.max(248,Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0));
   const plateY = Number(svg.match(/id="measureHead-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
   const bottom = Math.min(900,plateY-12,960-50*(s.borderW || 1));
-  const above=7.6*headExtent409(s,'top'), below=7.6*headExtent409(s,'bottom');
+  const above=7.6*getHeadVerticalExtent(s,'top'), below=7.6*getHeadVerticalExtent(s,'bottom');
   s.artScale=Math.max(20,Math.min(DEFAULT_HEAD_SCALE,Math.floor((bottom-top)/(above+below))));
   const ideal=585+(above-below)*s.artScale/2;
   s.artY=Math.min(300,Math.ceil(Math.max(top+above*s.artScale,Math.min(ideal,bottom-below*s.artScale)))-500);

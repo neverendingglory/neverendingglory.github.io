@@ -772,6 +772,7 @@ function syncAllControls() {
   const selMm = document.getElementById('selStickerMm');
   if (selMm) selMm.value = String(mm);
   applyStudioLanguage();
+  document.querySelectorAll('.studio-section-nav').forEach(nav => nav.refreshLabels());
 
   const cmykBtn = document.getElementById('btnCmykProof');
   if (cmykBtn) {

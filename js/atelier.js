@@ -208,15 +208,19 @@ function makeLabSelect(id, options) {
 function makeLabRange(id, min, max, value) {
   return `<input id="${id}" type="range" min="${min}" max="${max}" value="${value}">`;
 }
-function applyCustomArt(s, xml, builder = null) {
-  const data = pressVector(svgToDataUrl(xml)).data;
-  s.artRawAssetId = s.artCleanAssetId = registerArtAsset(data);
+function applyBuilderHeadToSticker(s, assetId, builder) {
+  s.artRawAssetId = s.artCleanAssetId = assetId;
   s.artEditedAssetId = s.artLibraryId = null;
   s.pressDepth = 'behind';
   s.pressMask = [];
   s.builder20 = builder;
   pressResetVector(s);
   fitDefaultHead(s);
+}
+
+function applyCustomArt(s, xml, builder = null) {
+  const data = pressVector(svgToDataUrl(xml)).data;
+  applyBuilderHeadToSticker(s, registerArtAsset(data), builder);
   labSave('Vector head applied');
 }
 const MONSTER_PARTS = {
@@ -1175,6 +1179,7 @@ function installLabShell(open, dlg) {
   function update() {
     for (const button of tabs)
       button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
+    box.teardownCreateSteps?.();
     box.replaceChildren();
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
@@ -1794,7 +1799,7 @@ const labOrigTextMap = new WeakMap();
 function translateLabDom() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   for (const el of document.querySelectorAll(
-    '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage,#btnToggleHandles,#mobileSheetHandle,#viewTools404'
+    '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage,#btnToggleHandles,#mobileSheetHandle,#btnStageViewMenu'
   )) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;

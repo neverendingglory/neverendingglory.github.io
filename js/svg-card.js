@@ -536,54 +536,68 @@ function renderCardFrontSVG(idPrefix, opts) {
   </svg>`;
 }
 
-function buildBarcodeBarsSVG(value, format, x, y, w, h) {
-  const val = (value || '4589000100014').trim();
-  const fmt = format || 'CODE128';
-  // Try JsBarcode first for spec-accurate EAN13/CODE128 bars
+// The encoder returns multiple segments for EAN. Keep them in order, including
+// guard bars, instead of flattening SVG rectangles without their transforms.
+function encodeBarcodeBits(value,format='CODE128') {
+  const raw=String(value??'').trim();
+  if (!raw || typeof JsBarcode!=='function') return null;
+  if(format==='EAN13' && !/^\d{12,13}$/.test(raw)) return null;
   try {
-    if (typeof JsBarcode === 'function' && typeof document !== 'undefined') {
-      const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const useFmt = fmt === 'EAN13' && /^\d{12,13}$/.test(val) ? 'EAN13' : 'CODE128';
-      JsBarcode(tmpSvg, val, {
-        format: useFmt,
-        displayValue: false,
-        margin: 0,
-        width: 1,
-        height: 40,
-        background: 'transparent',
-        lineColor: '#0c0d10',
-      });
-      const vb = (tmpSvg.getAttribute('viewBox') || '0 0 100 40').split(/\s+/).map(Number);
-      const srcW = vb[2] || parseFloat(tmpSvg.getAttribute('width')) || 100;
-      const srcH = vb[3] || parseFloat(tmpSvg.getAttribute('height')) || 40;
-      const rects = Array.from(tmpSvg.querySelectorAll('rect'))
-        .filter((r) => r.getAttribute('fill') !== 'transparent' && r.getAttribute('width') !== String(srcW))
-        .map((r) => {
-          const rx = +(x + (parseFloat(r.getAttribute('x')) / srcW) * w).toFixed(3);
-          const rw = +((parseFloat(r.getAttribute('width')) / srcW) * w).toFixed(3);
-          return `<rect x="${rx}" y="${y}" width="${rw}" height="${h}" fill="#0c0d10"/>`;
-        })
-        .join('');
-      if (rects) return rects;
-    }
-  } catch (e) {
-    console.warn('[js/svg-card.js]', e);
-  }
+    const result={};
+    JsBarcode(result,raw,{format,displayValue:false,margin:0});
+    const bits=result.encodings.map(e=>e.data).join('');
+    if (!/^[01]+$/.test(bits)) return null;
+    const text=format==='EAN13' ? raw[0]+result.encodings.map(e=>e.text||'').join('') : raw;
+    return {bits,text};
+  } catch { return null; }
+}
 
-  // Deterministic fallback bars if offline
-  let out = '';
-  const totalCols = 51;
-  const colW = w / totalCols;
-  let hash = 2166136261;
-  for (let i = 0; i < val.length; i++) hash = Math.imul(hash ^ val.charCodeAt(i), 16777619);
-  for (let c = 0; c < totalCols; c++) {
-    const isGuard = c === 0 || c === 2 || c === 25 || c === 48 || c === 50;
-    hash = Math.imul(hash ^ (c * 37), 16777619);
-    if (isGuard || hash & 1) {
-      out += `<rect x="${(x + c * colW).toFixed(3)}" y="${y}" width="${(colW * 0.92).toFixed(3)}" height="${h}" fill="#0c0d10"/>`;
+function formatBarcodeLabel(value,format,price,width,size,isPrice=false) {
+  const code=encodeBarcodeBits(value,format)?.text || '';
+  const printable=String(price||'').trim();
+  const limit=printable && code ? (width-1)*(isPrice ? 0.46 : 0.54) : width;
+  const fit=fitSvgTextToWidth(isPrice?printable:code,size,limit,0,1.35,'IBM Plex Mono',isPrice?700:600);
+  return `font-size="${fit.fontSize}"${fit.textLengthAttr}`;
+}
+
+function buildBarcodeBarsSVG(value,format,x,y,w,h) {
+  const encoded=encodeBarcodeBits(value,format);
+  if (!encoded) return `<text data-invalid-barcode="1" x="${x+w/2}" y="${y+h*.68}" fill="#91291c" font-size="2" text-anchor="middle">${pickEnJa('Invalid barcode','バーコードエラー')}</text>`;
+  const left=format==='EAN13'?11:10, right=format==='EAN13'?7:10;
+  const unit=w/(encoded.bits.length+left+right);
+  const bars=[];
+  for(const match of encoded.bits.matchAll(/1+/g)) {
+    const start=x+(left+match.index)*unit;
+    bars.push(`<rect x="${start.toFixed(5)}" y="${y}" width="${(match[0].length*unit).toFixed(5)}" height="${h}" fill="#0c0d10"/>`);
+  }
+  return bars.join('');
+}
+
+// Keep the full description and avoid starting a line with closing punctuation.
+function wrapCardLoreLines(raw) {
+  const text=raw.trim().replace(/[ \t]+/g,' ');
+  const measure=line=>measureSvgTextWidth(line,'Montserrat',500,1.85,0);
+  const limit=50;
+  const split=text.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+  let lines=[text];
+  if (split.length>1) lines=[split[0],split.slice(1).join(' ')];
+  else if(measure(text)>limit) {
+    const units=typeof Intl.Segmenter==='function'
+      ? Array.from(new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(text),g=>g.segment)
+      : Array.from(text);
+    let best=Infinity;
+    for(let i=1;i<units.length;i++) {
+      const a=units.slice(0,i).join('').trimEnd(), b=units.slice(i).join('').trimStart();
+      if (!a || !b) continue;
+      const midWord=/[a-zA-Z0-9]/.test(units[i-1]) && /[a-zA-Z0-9]/.test(units[i]);
+      const bad=/[「『（【〈《(]$/u.test(a)||/^[、。！？）」』】〉》.,!?ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]/u.test(b);
+      const score=Math.max(measure(a),measure(b))+(midWord?12:0)+(bad?100:0);
+      if(score<best) { best=score;lines=[a,b]; }
     }
   }
-  return out;
+  const widest=Math.max(...lines.map(measure));
+  const size=Math.max(1.35,Math.min(1.85,1.85*limit/Math.max(widest,1)));
+  return {lines,size,compressed:widest*size/1.85>limit+.1};
 }
 
 // vertical stack solver for card back so credits, lore, qr, barcode, and stamps stay out of each other's way
@@ -592,25 +606,17 @@ function computeCardBackLayout() {
   const lineH = Math.max(3.4, card.credSize * 1.65);
   const divY = +(credStartY + Math.max(1, card.credits.length) * lineH + 1.2).toFixed(2);
 
-  const loreLines = [];
+  let loreLines = [], loreSize=1.85, loreCompressed=false;
   let afterLoreY = divY + 2.6;
   const isStatsMode = card.backInfoMode === 'stats';
   const loreRaw = isStatsMode ? '' : (card.backLore || '').trim();
   if (isStatsMode) {
     afterLoreY = +(divY + 12.2).toFixed(2);
   } else if (loreRaw) {
-    const words = loreRaw.split(/\s+/);
-    let cur = '';
-    for (const w of words) {
-      if ((cur + ' ' + w).trim().length > 34 && cur) {
-        loreLines.push(cur);
-        cur = w;
-        if (loreLines.length === 2) break;
-      } else {
-        cur = (cur + ' ' + w).trim();
-      }
-    }
-    if (cur && loreLines.length < 2) loreLines.push(cur);
+    const wrapped=wrapCardLoreLines(loreRaw);
+    loreLines=wrapped.lines;
+    loreSize=wrapped.size;
+    loreCompressed=wrapped.compressed;
     afterLoreY = +(divY + 3.4 + loreLines.length * 2.7 + 1.4).toFixed(2);
   }
 
@@ -637,7 +643,7 @@ function computeCardBackLayout() {
     credStartY,
     lineH,
     divY,
-    loreLines,
+    loreLines,loreSize,loreCompressed,
     afterLoreY,
     edBoxReserve,
     barcodeReserve,
@@ -741,9 +747,9 @@ function renderCardBackSVG(idPrefix, opts) {
     </g>`;
   } else if (loreLines.length) {
     loreSvg =
-      `<g id="${idPrefix}lore-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="500" font-size="1.85" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
+      `<g id="${idPrefix}lore-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="500" font-size="${layout.loreSize.toFixed(3)}" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
       loreLines
-        .map((ln, idx) => `<text x="34.5" y="${(divY + 3.4 + idx * 2.7).toFixed(2)}">${escXml(ln)}</text>`)
+        .map((ln, idx) => `<text x="34.5"${fitSvgTextToWidth(ln,layout.loreSize,50,0,layout.loreSize,"Montserrat",500).textLengthAttr} y="${(divY + 3.4 + idx * 2.7).toFixed(2)}">${escXml(ln)}</text>`)
         .join('') +
       `</g>`;
   }
@@ -780,13 +786,13 @@ function renderCardBackSVG(idPrefix, opts) {
       bcW - 4.0,
       5.6
     );
-    const valTxt = escXml((card.barcodeVal || '4589000100014').trim());
+    const valTxt = escXml(encodeBarcodeBits(card.barcodeVal,card.barcodeFormat)?.text || '');
     const priceTxt = escXml((card.barcodePrice || '').trim());
     barcodeSvg = `<g id="${idPrefix}retail-barcode">
       <rect x="${bcX}" y="${bcY}" width="${bcW}" height="${bcH}" rx="0.6" fill="#ffffff" stroke="${cols.gold}" stroke-width="0.35"/>
       ${bars}
-      <text x="${(bcX + 2.0).toFixed(2)}" y="${(bcY + 9.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="1.85" fill="#0c0d10" text-anchor="start">${valTxt}</text>
-      ${priceTxt ? `<text x="${(bcX + bcW - 2.0).toFixed(2)}" y="${(bcY + 9.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="1.75" fill="#8B2320" text-anchor="end">${priceTxt}</text>` : ''}
+      <text x="${(bcX + 2.0).toFixed(2)}" y="${(bcY + 9.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" ${formatBarcodeLabel(card.barcodeVal,card.barcodeFormat,card.barcodePrice,bcW-4,1.85,false)} fill="#0c0d10" text-anchor="start">${valTxt}</text>
+      ${priceTxt ? `<text x="${(bcX + bcW - 2.0).toFixed(2)}" y="${(bcY + 9.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="700" ${formatBarcodeLabel(card.barcodeVal,card.barcodeFormat,card.barcodePrice,bcW-4,1.75,true)} fill="#8B2320" text-anchor="end">${priceTxt}</text>` : ''}
     </g>`;
   }
 
@@ -1730,7 +1736,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
         bcW - 3.6,
         5.8
       );
-      const valTxt = escXml((card.barcodeVal || '4589000100014').trim());
+      const valTxt = escXml(encodeBarcodeBits(card.barcodeVal,card.barcodeFormat)?.text || '');
       const priceTxt = escXml((card.barcodePrice || '').trim());
       return `<g${wornFilterAttr}>${frame}
         <text x="7.5" y="${(topSafe + 2.4).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
@@ -1740,8 +1746,8 @@ function renderHeaderCardSVG(idPrefix, opts) {
         <g id="${idPrefix}hc-retail-barcode">
           <rect x="${bcX}" y="${bcY}" width="${bcW.toFixed(2)}" height="${bcH}" rx="0.6" fill="#ffffff" stroke="${bCols.gold}" stroke-width="0.35"/>
           ${bars}
-          <text x="${(bcX + 1.8).toFixed(2)}" y="${(bcY + 9.6).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="1.75" fill="#0c0d10" text-anchor="start">${valTxt}</text>
-          ${priceTxt ? `<text x="${(bcX + bcW - 1.8).toFixed(2)}" y="${(bcY + 9.6).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="1.65" fill="#8B2320" text-anchor="end">${priceTxt}</text>` : ''}
+          <text x="${(bcX + 1.8).toFixed(2)}" y="${(bcY + 9.6).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" ${formatBarcodeLabel(card.barcodeVal,card.barcodeFormat,card.barcodePrice,bcW-3.6,1.75,false)} fill="#0c0d10" text-anchor="start">${valTxt}</text>
+          ${priceTxt ? `<text x="${(bcX + bcW - 1.8).toFixed(2)}" y="${(bcY + 9.6).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="700" ${formatBarcodeLabel(card.barcodeVal,card.barcodeFormat,card.barcodePrice,bcW-3.6,1.65,true)} fill="#8B2320" text-anchor="end">${priceTxt}</text>` : ''}
         </g></g>${backStampSvg}`;
     }
 

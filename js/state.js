@@ -991,6 +991,47 @@ async function resetStudioProject() {
   toast(`Started fresh project: ${freshId.studioName}`);
 }
 
+async function startProjectFromTemplate(templateId) {
+  const freshId = INITIAL_IDENTITY;
+  artAssets = {};
+  headLibrary = createDefaultHeadLibrary();
+  stickers = createDefaultStickers(freshId);
+  applyDemoMonsterNames();
+  sharedCard = createDefaultCard(freshId);
+  card = sharedCard;
+  ui.activeIdx = 0;
+  ui.exportArt = ui.exportTransparent = true;
+  ui.stickerMm = 48;
+  ui.stickerBleed = false;
+  ui.gangStickerWhitePage = true;
+  ui.packBleed = false;
+  ui.chokeMm = 0.2;
+  ui.whiteMaskLayers = { art: true, title: true, crestBadge: true, border: true };
+
+  let targetMode = window.innerWidth < 1024 ? 'sticker' : 'kit';
+  let label = '5-Sticker Wave';
+  if (templateId === 'single') {
+    stickers = stickers.slice(0, 1);
+    label = 'Single Sticker + Card';
+  } else if (templateId === 'header') {
+    stickers = stickers.slice(0, 1);
+    targetMode = 'header-card';
+    label = 'Bag Header + Ofuda';
+  }
+
+  setActiveProjectId(null);
+  historyPast.length = 0;
+  historyFuture.length = 0;
+  lastHistorySnapshot = captureStudioSnapshot();
+  await clearPersistedStudioState();
+  syncHistoryButtons();
+  syncAllControls();
+  const modeBtn = document.querySelector(`.mode-btn[data-mode="${targetMode}"]`);
+  if (modeBtn) modeBtn.click();
+  loadActiveFonts().then(() => (ui.autoFit ? applyFitZoom() : renderStage()));
+  toast(`Started template: ${label}`);
+}
+
 function resetActiveSticker() {
   const cur = stickers[ui.activeIdx];
   const fresh = makeSticker({

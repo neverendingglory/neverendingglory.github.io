@@ -314,7 +314,7 @@ function initExportEvents() {
     }
     try {
       toast('Rendering PNG to clipboard…');
-      const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407;
+      const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
       let blob = null;
       if (ui.mode === 'sticker' && !comparison) {
         blob = await makeStickerPng(ui.activeIdx, 1024);
@@ -335,7 +335,7 @@ function initExportEvents() {
   });
 
   async function renderActivePlatePng() {
-    const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407;
+    const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
     if (ui.mode === 'sticker' && !comparison) {
       const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
       const s = stickers[ui.activeIdx];

@@ -74,7 +74,7 @@ function installDeskChrome() {
     }
     menu.addEventListener('beforetoggle', (e) => {
       if (e.newState === 'open') {
-        if (menu.id === 'menuExportPopover') labelOutputs406();
+        if (menu.id === 'menuExportPopover') localizeOutputMenu();
         align();
       }
     });
@@ -115,7 +115,7 @@ function registerVisualGallery(id, label) {
   let lang;
   const grid = panel.lastElementChild;
   const fonts = id === 'sTitleFont';
-  const filter = galleryFilter406(grid, source);
+  const filter = attachGalleryFilter(grid, source);
   function sync() {
     for (const item of grid.children) {
       item.setAttribute('aria-pressed', String(item.dataset.value === source.value));
@@ -164,6 +164,7 @@ function registerVisualGallery(id, label) {
 // Collapsible sections, per-section resets, pinned tools, and tactile feedback
 function installSidebarUx() {
   initCollapsibleCards();
+  installArtSectionNav();
   initPinnedTools();
   initDestructiveAndFeedback();
 }
@@ -482,7 +483,7 @@ function installAppearancePanel() {
 // Mobile & tablet layout: bottom nav, expandable editing sheet, fullscreen preview & touch colour bar
 function installMobileTabletUx() {
   initMobileSheetHandle();
-  initViewTools404();
+  initStageViewTools();
 
   initTouchColourBar();
 }
@@ -551,11 +552,11 @@ function initMobileSheetHandle() {
 }
 
 // Keep the workspace switcher on top and group secondary canvas controls on narrow desks.
-function initViewTools404() {
+function initStageViewTools() {
   const group=labEl('stageBenchGroup'), rail=labEl('stageStatusRail');
   const trigger=document.createElement('button');
   trigger.type='button';
-  trigger.id='viewTools404';
+  trigger.id='btnStageViewMenu';
   trigger.textContent='View';
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
@@ -628,19 +629,19 @@ function initTouchColourBar() {
 
 
 
-function galleryFilter406(grid, source) {
+function attachGalleryFilter(grid, source) {
   const box = document.createElement('div');
-  box.className = 'gallery-box406';
+  box.className = 'gallery-filter-box';
   grid.before(box);
   const bar = document.createElement('section');
-  bar.className = 'gallery-bar406';
+  bar.className = 'gallery-filter-bar';
   const search = document.createElement('input');
   search.type = 'search';
-  search.id = source.id + 'Search406';
+  search.id = source.id + 'GallerySearch';
   const count = document.createElement('output');
   count.setAttribute('aria-live','polite');
   bar.append(search,count);
-  grid.classList.add('gallery-results406');
+  grid.classList.add('gallery-filter-results');
   box.append(bar,grid);
   const fold = v => v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   function filter() {
@@ -674,24 +675,150 @@ function galleryFilter406(grid, source) {
   return filter;
 }
 
-function labelOutputs406() {
+function localizeOutputMenu() {
   const label = (id,values) => {labEl(id).textContent = pickLocaleLabel(values);};
   const px = labEl('selStickerRes').value || 2048;
   const dpi = labEl('selCardDpi').value || 600;
-  label('outSticker406',['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
-  labEl('outSticker406').textContent += ' · '+px+' px';
-  label('outCard406',['Backing card','台紙','背卡','背卡','카드','การ์ด']);
-  labEl('outCard406').textContent += ' · '+dpi+' dpi';
-  label('outSeries406',['Series','シリーズ','系列','系列','시리즈','ซีรีส์']);
-  labEl('outSeries406').textContent += ' × '+stickers.length;
-  label('outSvg406',['Sticker SVG','シール SVG','貼紙 SVG','贴纸 SVG','스티커 SVG','สติกเกอร์ SVG']);
-  label('outPdf406',['Front + back PDF','表裏 PDF','正反面 PDF','正反面 PDF','앞뒷면 PDF','หน้าและหลัง PDF']);
+  label('lblExportSticker',['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
+  labEl('lblExportSticker').textContent += ' · '+px+' px';
+  label('lblExportCard',['Backing card','台紙','背卡','背卡','카드','การ์ด']);
+  labEl('lblExportCard').textContent += ' · '+dpi+' dpi';
+  label('lblExportSeries',['Series','シリーズ','系列','系列','시리즈','ซีรีส์']);
+  labEl('lblExportSeries').textContent += ' × '+stickers.length;
+  label('btnQuickStickerSvg',['Sticker SVG','シール SVG','貼紙 SVG','贴纸 SVG','스티커 SVG','สติกเกอร์ SVG']);
+  label('btnQuickCardPdf',['Front + back PDF','表裏 PDF','正反面 PDF','正反面 PDF','앞뒷면 PDF','หน้าและหลัง PDF']);
   const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
-  const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.compareFace407
-    ? (ui.compareFace407===2 ? 'card-back' : 'card-front') : ui.mode;
+  const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace
+    ? (ui.selCompareFace===2 ? 'card-back' : 'card-front') : ui.mode;
   const name = ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
     : ui.mode==='ofuda' ? pickEnJa('Ofuda PNG','お札 PNG')
     : labEl(ids[outputMode] || 'btnQuickFrontPng').textContent;
-  labEl('outActive406').textContent = name;
+  labEl('lblExportActive').textContent = name;
   labEl('btnQuickExport').hidden = !['header-card','ofuda'].includes(ui.mode);
+}
+
+function installArtSectionNav() {
+  const pane = labEl('stab-colors');
+  const links = [
+    [pane.querySelector('.folio-card'), ['Inks','配色','配色','配色','색상','สี']],
+    [labEl('artDropZone').closest('.folio-card'), ['Heads','原画','頭像','头像','머리','หัว']],
+    [labEl('headPlacementCard'), ['Position','配置','位置','位置','배치','ตำแหน่ง']],
+    [labEl('artControls').querySelector('#sArtBgTol').closest('.folio-subbox'), ['Cleanup','切り抜き','去背','去背','배경 제거','ลบพื้นหลัง']],
+    [labEl('sArtVinylFilter').closest('.folio-subbox'), ['Finish','質感','質感','质感','마감','พื้นผิว']],
+    [labEl('sCenterFillMode').closest('.folio-card'), ['Background','背景','背景','背景','배경','พื้นหลัง']]
+  ];
+  installStudioSectionNav(pane, links);
+  const card = id => labEl(id).closest('.folio-card');
+  const panels = {
+    'stab-border': [
+      [card('sKitThemeSelect'), 'Themes|テーマ|主題|主题|테마|ธีม'],
+      [card('sStylePresetName'), 'Presets|プリセット|預設|预设|프리셋|ค่าที่ตั้งไว้'],
+      [card('sBorderStyle'), 'Borders|枠|邊框|边框|테두리|กรอบ'],
+      [labEl('sDieCutShape').parentElement.parentElement, 'Shape|形状|形狀|形状|모양|รูปทรง'],
+      [labEl('sCornerStyle').parentElement, 'Corners|四隅|角飾|角饰|모서리|มุม'],
+      [labEl('sBorderW').parentElement.parentElement, 'Width|太さ|寬度|宽度|너비|ความกว้าง']
+    ],
+    'stab-text': [
+      [card('sTitleText'), 'Name|名前|名稱|名称|이름|ชื่อ'],
+      [labEl('sArch').parentElement.parentElement, 'Spacing|字間・位置|字距|字距|간격|ระยะห่าง'],
+      [card('sCrestMode'), 'Crest|紋|紋章|纹章|문장|ตรา'],
+      [card('sBadgeNum'), 'Number|番号|編號|编号|번호|หมายเลข'],
+      [labEl('sShowPlate').closest('label') || labEl('sShowPlate').parentElement, 'Caption|銘板|標牌|铭牌|명판|ป้ายชื่อ'],
+      [card('inpLocalFont'), 'Load font|書体追加|載入字型|加载字体|글꼴 추가|เพิ่มฟอนต์']
+    ],
+    'ctab-style': [
+      [card('btnCardScopeShared'), 'Scope|適用範囲|範圍|范围|범위|ขอบเขต'],
+      [card('cPalettePreset'), 'Palette|配色|配色|配色|색상|ชุดสี'],
+      [card('cPattern'), 'Pattern|模様|圖樣|图案|패턴|ลาย'],
+      [card('cFrameStyle'), 'Frame|枠|邊框|边框|테두리|กรอบ']
+    ],
+    'ctab-front': [
+      [card('cHeaderMode'), 'Header|見出し|標題|标题|제목|หัวเรื่อง'],
+      [card('fitPocket24'), 'Pocket|貼付位置|貼紙位置|贴纸位置|스티커 위치|ตำแหน่งสติกเกอร์']
+    ],
+    'ctab-back': [
+      [card('cMirrorHeader'), 'Header|見出し|標題|标题|제목|หัวเรื่อง'],
+      [card('btnAddCredit'), 'Credits|クレジット|製作資訊|制作信息|제작진|เครดิต'],
+      [card('cShowQr'), 'QR|QRコード|QR 碼|二维码|QR 코드|คิวอาร์'],
+      [card('cShowBarcode'), 'Barcode|バーコード|條碼|条码|바코드|บาร์โค้ด'],
+      [card('cBackInfoMode'), 'Details|詳細|詳情|详情|상세|รายละเอียด'],
+      [card('cFooterText'), 'Footer|フッター|頁尾|页脚|바닥글|ท้ายหน้า']
+    ],
+    'ctab-header': [
+      [card('hcSize'), 'Format|仕様|規格|规格|형식|รูปแบบ'],
+      [card('hcStampMode'), 'Stamp|印章|印章|印章|도장|ตรา'],
+      [card('hcBackLayout'), 'Back|裏面|背面|背面|뒷면|ด้านหลัง'],
+      [card('btnExpHeaderPng2'), 'Export|書き出し|匯出|导出|내보내기|ส่งออก']
+    ]
+  };
+  for (const [id, rows] of Object.entries(panels))
+    installStudioSectionNav(labEl(id), rows.map(([target,names]) => [target,names.split('|')]));
+  const scale = labEl('sArtScale');
+  const sizes = labEl('headSizeQuickBar');
+  sizes.onclick = e=>{
+    if (!e.target.matches('button')) return;
+    const step = +e.target.dataset.step;
+    const old = scale.value;
+    scale.value = step ? +old + step : DEFAULT_HEAD_SCALE;
+    if (scale.value !== old) scale.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+}
+
+function installStudioSectionNav(pane, links) {
+  const inspector = labEl('stickerPanes').parentElement;
+  const scrollHost = () => inspector.scrollHeight > inspector.clientHeight ? inspector : document.scrollingElement;
+  const nav = document.createElement('nav');
+  nav.className = 'studio-section-nav';
+  nav.id = pane.id === 'stab-colors' ? 'artSectionNav' : pane.id+'-nav';
+  nav.style.setProperty('--cols', links.length===6 ? 3 : 2);
+  pane.prepend(nav);
+  const [kind,key] = pane.id.split('-');
+  const tab = document.querySelector('[data-'+kind+'="'+key+'"]');
+  let requested = -1;
+  function highlight(i) {
+    Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'));
+  }
+  links.forEach(([target],i)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => {
+      target.closest('.folio-card.is-collapsed')?.querySelector('.folio-collapse-btn')?.click();
+      requested = i;
+      const scroller = scrollHost();
+      const top = scroller === inspector ? inspector.getBoundingClientRect().top : 0;
+      scroller.scrollTop += target.getBoundingClientRect().top - top - nav.offsetHeight - 8;
+      highlight(i);
+    };
+    nav.append(b);
+  });
+
+  function trackSection() {
+    if (!pane.offsetWidth) return;
+    const scroller = scrollHost();
+    const top = nav.getBoundingClientRect().bottom + 12;
+    let current = 0;
+    links.forEach(([target],i)=>{
+      if (target.offsetWidth && target.getBoundingClientRect().top <= top) current = i;
+    });
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)
+      current = requested >= current ? requested : links.length - 1;
+    highlight(current);
+    requested = -1;
+  }
+  inspector.addEventListener('scroll',trackSection,{passive:true});
+  window.addEventListener('scroll',trackSection,{passive:true});
+  tab.addEventListener('click', () => {
+    requested = -1;
+    inspector.scrollTop = 0;
+    highlight(0);
+  });
+  nav.refreshLabels = () => {
+    links.forEach(([target,labels],i)=>{
+      nav.children[i].textContent = pickLocaleLabel(labels);
+      nav.children[i].disabled = target.closest('#artControls') !== null && labEl('artControls').classList.contains('hidden');
+    });
+    nav.setAttribute('aria-label',tab.textContent.trim());
+  };
+  highlight(0);
+  nav.refreshLabels();
 }

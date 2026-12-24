@@ -521,7 +521,7 @@ function processHeadArt(sticker) {
 
         const cleanedPng = outC.toDataURL('image/png');
         sticker.artCleanAssetId = registerArtAsset(cleanedPng);
-        measureHead409(sticker,outC);
+        measureHeadBounds(sticker,outC);
         resolve(cleanedPng);
       } catch (err) {
         console.error('Head art filter error:', err);
@@ -1243,7 +1243,7 @@ function initArtEditorModal() {
 
 // Measure in the same square used by SVG's xMidYMid meet. Retain a safety
 // margin around the faint edges of thin horns, hair and outlines.
-function measureHead409(st,source) {
+function measureHeadBounds(st,source) {
   const size = 384;
   const width=source.naturalWidth || source.width, height=source.naturalHeight || source.height;
   if (!width || !height || !st.artCleanAssetId) return;
@@ -1263,18 +1263,18 @@ function measureHead409(st,source) {
     }
   }
   if(last<first) return;
-  st.headBounds409={id:st.artCleanAssetId,top:Math.min(.5,Math.max(.05,.5-(first-3)/size)),
+  st.headBoundsCache={id:st.artCleanAssetId,top:Math.min(.5,Math.max(.05,.5-(first-3)/size)),
     bottom:Math.min(.5,Math.max(.05,(last+4)/size-.5))};
 }
 
-async function refreshHeadBounds409(st) {
+async function refreshHeadBounds(st) {
   const id=st.artCleanAssetId;
   const url=getArtAsset(id);
-  if(!url || isPressSvg(url) || st.headBounds409?.id===id) return;
+  if(!url || isPressSvg(url) || st.headBoundsCache?.id===id) return;
   try {
     const img=new Image();
     img.src=url;
     await img.decode();
-    if(st.artCleanAssetId===id) measureHead409(st,img);
+    if(st.artCleanAssetId===id) measureHeadBounds(st,img);
   } catch { /* Retain square clearance if the browser cannot read this image. */ }
 }
