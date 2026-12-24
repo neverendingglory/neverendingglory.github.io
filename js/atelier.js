@@ -1736,7 +1736,7 @@ Try a sample above or upload your artwork. Name the character, pick a collection
 02　Choose a look|02　デザイン|02　選擇風格|02　选择风格|02　스타일 선택|02　เลือกสไตล์
 03　Save your sticker|03　シールを保存|03　儲存貼紙|03　保存贴纸|03　스티커 저장|03　บันทึกสติกเกอร์
 Upload artwork|画像を選択|上傳圖片|上传图片|이미지 올리기|อัปโหลดภาพ
-15 collections|15のコレクション|15 個系列|15 个系列|컬렉션 15개|15 คอลเลกชัน
+Browse all 15 collections|全15コレクションを見る|瀏覽全部 15 個系列|浏览全部 15 个系列|컬렉션 15개 모두 보기|ดูทั้ง 15 คอลเลกชัน
 Surprise me|おまかせ|隨機搭配|随机搭配|무작위 조합|สุ่มชุด
 ★ Save style|★ スタイル保存|★ 儲存風格|★ 保存风格|★ 스타일 저장|★ บันทึกสไตล์
 Download sticker PNG|シールPNGを保存|下載貼紙 PNG|下载贴纸 PNG|스티커 PNG 저장|ดาวน์โหลด PNG

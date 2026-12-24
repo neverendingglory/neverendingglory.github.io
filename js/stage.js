@@ -536,6 +536,7 @@ function renderStageNow() {
   const info = document.getElementById('stageInfo');
   const sub = document.getElementById('stageSubInfo');
   const s = stickers[ui.activeIdx];
+  const showMarks = !document.body.classList.contains('focused392');
   const compactLabels = document.getElementById('stageScroll').clientWidth < 820;
   const locale = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   const shortLabel = [
@@ -615,21 +616,21 @@ function renderStageNow() {
     const stickerBox = buildStickerStageCardHtml(s, 'kitst-', {
       sizeStyle: px(288),
       draggable: true,
-      includeGuides: ui.stickerGuides,
+      includeGuides: showMarks && ui.stickerGuides,
       overlayHtml: emptyArtOverlay,
       cmykCls,
     });
     const fSvg = renderCardFrontSVG('kitcf-', {
       includeBleed: true,
-      includeGuides: card.showGuides,
-      includeCropMarks: ui.cropMarks,
+      includeGuides: showMarks && card.showGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
       showSleeve: card.previewSleeve,
       deskPreview: true,
     });
     const bSvg = renderCardBackSVG('kitcb-', {
       includeBleed: true,
-      includeGuides: card.showGuides,
-      includeCropMarks: ui.cropMarks,
+      includeGuides: showMarks && card.showGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
     });
     mount.innerHTML = `
       <div class="flex flex-col items-center gap-1.5 shrink-0">
@@ -663,14 +664,14 @@ function renderStageNow() {
       const boxA = buildStickerStageCardHtml(s, 'cmpA-', {
         sizeStyle: px(330),
         draggable: true,
-        includeGuides: ui.stickerGuides,
+        includeGuides: showMarks && ui.stickerGuides,
         overlayHtml: emptyArtOverlay,
         cmykCls,
       });
       const boxB = buildStickerStageCardHtml(other, 'cmpB-', {
         sizeStyle: px(330),
         draggable: false,
-        includeGuides: ui.stickerGuides,
+        includeGuides: showMarks && ui.stickerGuides,
         cmykCls,
       });
       const optsHtml = stickers
@@ -749,7 +750,7 @@ function renderStageNow() {
       const stickerBox = buildStickerStageCardHtml(s, 'st-', {
         sizeStyle: px(440),
         draggable: true,
-        includeGuides: ui.stickerGuides,
+        includeGuides: showMarks && ui.stickerGuides,
         overlayHtml: emptyArtOverlay,
         cmykCls,
       });
@@ -767,8 +768,8 @@ function renderStageNow() {
     info.textContent = _ts('cardFront', {}, '63×88mm Trading Card Backing — FRONT (with 3mm Press Bleed)');
     const svg = renderCardFrontSVG('cf-', {
       includeBleed: true,
-      includeGuides: card.showGuides,
-      includeCropMarks: ui.cropMarks,
+      includeGuides: showMarks && card.showGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
       showSleeve: card.previewSleeve,
       deskPreview: true,
     });
@@ -781,8 +782,8 @@ function renderStageNow() {
     info.textContent = _ts('cardBack', {}, '63×88mm Trading Card Backing — BACK (Vector QR + Credits)');
     const svg = renderCardBackSVG('cb-', {
       includeBleed: true,
-      includeGuides: card.showGuides,
-      includeCropMarks: ui.cropMarks,
+      includeGuides: showMarks && card.showGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
     });
     mount.innerHTML = `<div class="specimen-mount shrink-0"><div style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(svg)}</div></div>`;
     bindInteractiveStageFeatures(mount);
@@ -870,10 +871,10 @@ function renderStageNow() {
             )
           : _ts('hcFlat', { outW, outH, bleed: useBleed }, `${outW}×${outH}mm Sofubi Header Card`);
     const hcSvg = renderHeaderCardSVG('hc-', {
-      includeGuides: card.showGuides && isFlat,
+      includeGuides: showMarks && card.showGuides && isFlat,
       viewMode: hView,
       includeBleed: useBleed,
-      includeCropMarks: ui.cropMarks,
+      includeCropMarks: showMarks && ui.cropMarks,
     });
     const labelTxt =
       hView === 'folded-front'
@@ -900,9 +901,9 @@ function renderStageNow() {
         : '30×110mm Vertical Paper Ofuda Sealing Strip'
     );
     const ofSvg = renderOfudaStripSVG('of-', {
-      includeGuides: card.showGuides,
+      includeGuides: showMarks && card.showGuides,
       includeBleed: useBleed,
-      includeCropMarks: ui.cropMarks,
+      includeCropMarks: showMarks && ui.cropMarks,
     });
     const aspectCls = useBleed ? 'aspect-[36/116]' : 'aspect-[30/110]';
     const labelTxt = _ts(
@@ -921,15 +922,15 @@ function renderStageNow() {
   info.textContent = _ts('spread', {}, '63×88mm Trading Card Backing — FRONT & BACK SPREAD (3mm Bleed)');
   const fSvg = renderCardFrontSVG('spf-', {
     includeBleed: true,
-    includeGuides: card.showGuides,
-    includeCropMarks: ui.cropMarks,
+    includeGuides: showMarks && card.showGuides,
+    includeCropMarks: showMarks && ui.cropMarks,
     showSleeve: card.previewSleeve,
     deskPreview: true,
   });
   const bSvg = renderCardBackSVG('spb-', {
     includeBleed: true,
-    includeGuides: card.showGuides,
-    includeCropMarks: ui.cropMarks,
+    includeGuides: showMarks && card.showGuides,
+    includeCropMarks: showMarks && ui.cropMarks,
   });
   mount.innerHTML = `
     <div class="flex flex-col items-center gap-1.5 shrink-0">

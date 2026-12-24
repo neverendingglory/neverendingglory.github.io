@@ -1,4 +1,4 @@
-# Haku Press Studio 39.1
+# Haku Press Studio 39.2.1
 
 [Open the studio](https://neverendingglory.github.io/)
 
@@ -6,10 +6,19 @@ Design Japanese-style collectible stickers, their backing cards and folded sofub
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
 
+## Finding your way around
+
+- Choose **Create**, **Studio** or **Production** in the dark top bar. **Menu** opens projects, artwork imports, keyboard help and the night theme. **Export** offers separate sticker and card images plus the release ZIP. Use **Save JSON** for an editable project. On phones it lives under **Menu**.
+- Drag the desktop sidebar divider or focus it with the keyboard and use the arrow keys. Double-click it to restore the default width. **Manage** in Studio and Production contains series operations.
+- **Focus** hides the editor, rulers and print guides for a clean preview. Select it again or press Escape to return. Fit adjusts to the available space. These view changes do not alter exports.
+- The three tiles in Create apply a look immediately to the active sticker and the shared backing card. Use **Undo** to go back.
+- Select **Browse borders** under Studio’s sticker border selector or **Browse patterns** under the card pattern selector. **Preview local fonts** shows your title in bundled and imported fonts. The regular dropdown retains the full list.
+- The desktop **Design Lab** has a filterable tool list. The mobile version uses the tool selector above the preview.
+
 ## Make your first sticker
 
 1. Open **Create**, choose a sample or select **Upload artwork**. A transparent PNG is a good starting point.
-2. Type the character and store names. Matching card titles, maker credit and sticker nameplates follow the store name. Choose **15 collections** to compare a treatment with your original, or try **Surprise me**.
+2. Type the character and store names. Matching card titles, maker credit and sticker nameplates follow the store name. Choose **Browse all 15 collections** to compare a treatment with your original, or try **Surprise me**.
 3. Select **Download sticker PNG** for a 2048 × 2048 preview with artwork and any simulated stock. Clear areas stay transparent. The preview omits guides and bleed.
 
 ![Create workspace showing the artwork controls, sticker and both card faces](docs/create.png)
@@ -44,7 +53,7 @@ Use **Before** and **After** to inspect a design. Applying it changes the shared
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v39.1.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v39.2.1.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.

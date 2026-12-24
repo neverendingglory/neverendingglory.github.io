@@ -496,11 +496,38 @@ function installWorkshop() {
   menu.setAttribute('aria-label', 'Design Lab tools');
   for (const b of nav.children) menu.add(new Option(b.textContent, b.dataset.panel));
   menu.onchange = () => open(menu.value);
-  nav.before(menu);
+  const tools = document.createElement('div');
+  tools.id = 'tools392';
+  const filter = document.createElement('input');
+  filter.type = 'search';
+  filter.id = 'filter392';
+  filter.oninput = () => {
+    const query = filter.value.trim().toLowerCase();
+    for (const b of nav.children)
+      b.hidden = !(b.textContent + ' ' + b.dataset.panel).toLowerCase().includes(query);
+    nav.scrollTop = 0;
+  };
+  filter.onkeydown = (e) => {
+    if (e.key === 'Enter') nav.querySelector('button:not([hidden])')?.click();
+  };
+  nav.before(menu, tools);
+  tools.append(filter, nav);
+  dlg.addEventListener('close', () => {
+    filter.value = '';
+    filter.oninput();
+  });
   function open(tab) {
     if (!dlg.open) dlg.showModal();
     menu.value = tab;
     for (const b of nav.children) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
+    const activeTool = nav.querySelector('[aria-pressed=true]');
+    if (activeTool) {
+      if (activeTool.hidden) {
+        filter.value = '';
+        filter.oninput();
+      }
+      activeTool.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     area.scrollTop = 0;
     const s = stickers[ui.activeIdx];
     if (tab === 'Search') return finder39(area, open);

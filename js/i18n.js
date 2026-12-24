@@ -46,50 +46,56 @@ const I18N_ID_MAP = {
     '빠른 PNG 내보내기',
     'ส่งออก PNG ด่วน',
   ],
-  btnModeKit: [
-    'Full Kit (Sticker + Card)',
-    'フルキット (シール+台紙)',
-    '完整套組 (貼紙+背卡)',
-    '完整套组 (贴纸+背卡)',
-    '풀 키트 (씰+배경카드)',
-    'ชุดเต็ม (สติกเกอร์+การ์ด)',
+  saveMobile392: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
+  fontPreview392: [
+    'Preview local fonts',
+    'ローカル書体を比較',
+    '預覽本機字型',
+    '预览本地字体',
+    '로컬 글꼴 미리보기',
+    'ดูแบบอักษรในเครื่อง',
   ],
-  btnModeCardFront: [
-    'Card Front (63×88)',
-    '台紙 表面 (63×88)',
-    '背卡正面 (63×88)',
-    '背卡正面 (63×88)',
-    '카드 앞면 (63×88)',
-    'การ์ดหน้า (63×88)',
+  borderPreview392: ['Browse borders', '枠を一覧表示', '瀏覽邊框', '浏览边框', '테두리 보기', 'ดูกรอบ'],
+  patternPreview392: ['Browse patterns', '模様を一覧表示', '瀏覽圖案', '浏览图案', '패턴 보기', 'ดูลวดลาย'],
+  btnShowShortcuts: [
+    'Keyboard shortcuts',
+    'キーボード操作',
+    '鍵盤快速鍵',
+    '键盘快捷键',
+    '단축키',
+    'แป้นพิมพ์ลัด',
   ],
-  btnModeCardBack: [
-    'Card Back (63×88)',
-    '台紙 裏面 (63×88)',
-    '背卡背面 (63×88)',
-    '背卡背面 (63×88)',
-    '카드 뒷면 (63×88)',
-    'การ์ดหลัง (63×88)',
+  seriesMenu392: ['Manage', '管理', '管理', '管理', '관리', 'จัดการ'],
+  more392: ['Menu', 'メニュー', '選單', '菜单', '메뉴', 'เมนู'],
+  export392: ['Export', '書き出し', '匯出', '导出', '내보내기', 'ส่งออก'],
+  focus392: ['Focus', '集中表示', '專注', '专注', '집중', 'โฟกัส'],
+  outSticker392: ['Sticker PNG', 'シール PNG', '貼紙 PNG', '贴纸 PNG', '스티커 PNG', 'สติกเกอร์ PNG'],
+  outFront392: [
+    'Card front PNG',
+    '台紙表 PNG',
+    '卡片正面 PNG',
+    '卡片正面 PNG',
+    '카드 앞면 PNG',
+    'ด้านหน้า PNG',
   ],
-  btnModeSpread: [
-    'Card Front & Back',
-    '台紙 表裏見開き',
-    '背卡正反面',
-    '背卡正反面',
-    '카드 앞뒷면',
-    'การ์ดหน้า-หลัง',
-  ],
-  btnModeHeader: ['Header Card', 'ヘッダー台紙', '吊卡頭卡', '吊卡头卡', '헤더 카드', 'การ์ดหัวถุง'],
-  btnModeOfuda: ['Ofuda Strip', 'お札封緘帯', '御札封條', '御札封条', '부적 봉인띠', 'แถบยันต์ปิดผนึก'],
+  outBack392: ['Card back PNG', '台紙裏 PNG', '卡片背面 PNG', '卡片背面 PNG', '카드 뒷면 PNG', 'ด้านหลัง PNG'],
+  outKit392: ['Release ZIP', '一式 ZIP', '發行包 ZIP', '发行包 ZIP', '출시 ZIP', 'ชุด ZIP'],
+  btnModeKit: ['Full kit', 'フルキット', '完整套組', '完整套组', '풀 키트', 'ชุดเต็ม'],
+  btnModeCardFront: ['Front', '台紙表', '正面', '正面', '앞면', 'ด้านหน้า'],
+  btnModeCardBack: ['Back', '台紙裏', '背面', '背面', '뒷면', 'ด้านหลัง'],
+  btnModeSpread: ['Both sides', '両面', '雙面', '双面', '양면', 'ทั้งสองด้าน'],
+  btnModeHeader: ['Header', 'ヘッダー台紙', '吊卡頭卡', '吊卡头卡', '헤더 카드', 'การ์ดหัวถุง'],
+  btnModeOfuda: ['Ofuda', 'お札封緘帯', '御札封條', '御札封条', '부적 봉인띠', 'แถบยันต์ปิดผนึก'],
   btnStickerSingle: ['Single', '単体', '單張', '单张', '단일', 'เดี่ยว'],
   btnStickerCompare: ['Compare 2', '2枚比較', '雙張對比', '双张对比', '2장 비교', 'เทียบ 2'],
   btnStickerGrid: ['All Grid', '一覧', '全部網格', '全部网格', '전체 보기', 'ตารางทั้งหมด'],
   fitMobile: ['Fit', '全体', '適配', '适配', '맞춤', 'พอดีจอ'],
   btnZoomFit: ['Fit', '全体', '適配', '适配', '맞춤', 'พอดีจอ'],
-  lblSeriesPlates: ['Series Plates', 'シリーズ版面', '系列版面', '系列版面', '시리즈 플레이트', 'ชุดสติกเกอร์'],
+  lblSeriesPlates: ['Series', 'シリーズ版面', '系列版面', '系列版面', '시리즈 플레이트', 'ชุดสติกเกอร์'],
   btnSyncAllCards: ['Sync Style', '書式統一', '同步樣式', '同步样式', '스타일 동기화', 'ซิงก์สไตล์'],
   btnBatchImport: ['Batch', '一括', '批次', '批量', '일괄', 'นำเข้าชุด'],
   btnAddCard: ['+ Add', '+ 追加', '+ 新增', '+ 新增', '+ 추가', '+ เพิ่ม'],
-  btnDupCard: ['Dup', '複製', '複製', '复制', '복제', 'ทำสำเนา'],
+  btnDupCard: ['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา'],
   btnResetPlate: ['Reset', '初期化', '重設', '重置', '초기화', 'รีเซ็ต'],
   btnResetBackingCard: ['Reset Card', '台紙初期化', '重設背卡', '重置背卡', '카드 초기화', 'รีเซ็ตการ์ด'],
   btnProofSplit: ['Split', '分割比較', '分割對比', '分割对比', '분할 비교', 'แบ่งจอเทียบ'],
@@ -2779,6 +2785,15 @@ function applyStudioLanguage() {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   document.documentElement.lang = studioLang;
   translateLabDom();
+  const filter = document.getElementById('filter392');
+  if (filter) {
+    filter.placeholder = ['Filter tools', 'ツールを検索', '篩選工具', '筛选工具', '도구 찾기', 'ค้นหาเครื่องมือ'][
+      idx
+    ];
+    filter.setAttribute('aria-label', filter.placeholder);
+  }
+  for (const tile of document.querySelectorAll('#looks392 button'))
+    tile.lastElementChild.textContent = designs39[+tile.dataset.look][idx === 1 ? 0 : 1];
   document.title = LANG_TITLES[studioLang] || LANG_TITLES.en;
 
   const langSel = document.getElementById('selStudioLang');
@@ -2793,6 +2808,7 @@ function applyStudioLanguage() {
   translateAllDomTextNodes(idx);
   translateAllSelectOptions(idx);
   syncAllPatternMenus();
+  for (const panel of document.querySelectorAll('.gallery392[open]')) panel.refresh392?.();
   syncFinishDropdowns();
   translateAllPlaceholders(idx);
 

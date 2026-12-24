@@ -1348,6 +1348,7 @@ function syncHistoryButtons() {
 
 function commitHistoryNow() {
   clearTimeout(historyDebounceTimer);
+  historyDebounceTimer = null;
   if (lastHistorySnapshot) {
     historyPast.push(lastHistorySnapshot);
     if (historyPast.length > 30) historyPast.shift();

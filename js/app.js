@@ -57,7 +57,8 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  updateZoom(Math.min(100, Math.max(20, Math.floor(fit * 100))), true);
+  const cap = document.body.classList.contains('focused392') ? 180 : ui.mode === 'kit' ? 135 : 100;
+  updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
 
 function applyStudioTheme() {
@@ -134,6 +135,7 @@ async function renderProjectsModalList() {
 function syncModeUI() {
   document.querySelectorAll('.mode-btn').forEach((b) => {
     const on = b.dataset.mode === ui.mode;
+    b.setAttribute('aria-pressed', String(on));
     b.className = on
       ? 'mode-btn px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi'
       : 'mode-btn px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
@@ -166,6 +168,7 @@ function init() {
   // Mount modular sidebar panes & modals synchronously before binding controls
   mountStudioTemplates();
   installWorkshop();
+  installDesk392();
 
   // Populate Font & Cutler Emblem dropdowns
   populateFontDropdowns();

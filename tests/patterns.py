@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  const xml=renderLayerObjectSvg({kind:'motif',size:100,motif:key,ink:'#000001'},0);
  return xml&&!/undefined|NaN/.test(xml)&&!new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+xml+'</svg>','image/svg+xml').querySelector('parsererror')})""")
     C('#btnLayers')
+    p.wait_for_selector('#motifPicker option',state='attached')
     assert options('motifPicker')==labels
     p.select_option('#motifPicker','web20');C('#add21');C('#apply21')
     assert E('stickers[0].objects21.at(-1).motif')=='web20'

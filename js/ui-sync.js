@@ -25,6 +25,7 @@ let _dragSeriesIdx = null;
 // drag plates to reorder your lineup (standard, gid, marbled, chase, secret rare, etc.)
 function renderSeriesStrip() {
   const el = document.getElementById('seriesStrip');
+  const last = el.querySelector('.bg-sumi')?.dataset.sidx;
   el.innerHTML = stickers
     .map((item, i) => {
       const active = i === ui.activeIdx;
@@ -38,6 +39,14 @@ function renderSeriesStrip() {
       </button>`;
     })
     .join('');
+  if (last !== String(ui.activeIdx)) {
+    const active = el.querySelector('.bg-sumi');
+    if (active)
+      el.scrollLeft +=
+        active.getBoundingClientRect().left -
+        el.getBoundingClientRect().left -
+        (el.clientWidth - active.offsetWidth) / 2;
+  }
   el.querySelectorAll('button[data-sidx]').forEach((b) => {
     const idx = parseInt(b.dataset.sidx, 10);
     b.addEventListener('click', () => {
@@ -744,6 +753,7 @@ function syncAllControls() {
   const selMm = document.getElementById('selStickerMm');
   if (selMm) selMm.value = String(mm);
   applyStudioLanguage();
+
   const cmykBtn = document.getElementById('btnCmykProof');
   if (cmykBtn) {
     cmykBtn.setAttribute('aria-pressed', String(!!ui.cmykProof));

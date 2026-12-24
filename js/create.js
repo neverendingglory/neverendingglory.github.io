@@ -498,11 +498,25 @@ function createPane39(box, open) {
  <label class="field39" for="business39">Store / business name</label>
  <input id="business39" autocomplete="organization">
  <label>02　Choose a look</label>
- <button id="themes39">15 collections</button><div class="row39"><button id="surprise39">Surprise me</button><button id="save39">★ Save style</button></div>
+ <div id="looks392"></div>
+ <button id="themes39">Browse all 15 collections</button><div class="row39"><button id="surprise39">Surprise me</button><button id="save39">★ Save style</button></div>
  <div class="row39"><button id="shelf39">Favourites</button><button id="recent39">Recent</button></div>
  <div class="row39"><button id="borders39">Borders</button><button id="foil39">Foil</button></div>
  <label>03　Save your sticker</label>
  <button id="png39">Download sticker PNG</button><div class="row39"><button id="checkLook39">Layout check</button><button id="restore39">History</button></div>`;
+  for (const i of [11, 0, 5]) {
+    const [ja, en, motif, , , , , ink, paper] = designs39[i];
+    const button = makeLabButton('', () => {
+      // Preserve any typing still waiting for its own undo entry.
+      if (historyDebounceTimer !== null) commitHistoryNow();
+      write39('lastTheme', i);
+      commitLook39(theme39(i, stickers[ui.activeIdx]));
+    });
+    button.dataset.look = i;
+    const id = 'look392-' + i;
+    button.innerHTML = `<svg viewBox="0 0 104 54" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${buildCutlerPatternDef(id, motif, '#' + ink, '#' + ink, 31, 1.4)}</defs><rect width="104" height="54" fill="#${paper}"/><rect width="104" height="54" fill="url(#${id})" opacity=".85"/></svg><span>${tr39(en, ja)}</span>`;
+    labEl('looks392').append(button);
+  }
   const business = labEl('business39');
   business.value = card.brandLeft;
   business.oninput = () => {
@@ -543,7 +557,7 @@ function createPane39(box, open) {
   labEl('surprise39').onclick = surprise39;
   labEl('save39').onclick = saveLook39;
   const tour = labEl('tour39');
-  tour.open = read39('guide', true);
+  tour.open = read39('guide', false);
   tour.ontoggle = () => write39('guide', tour.open);
   labEl('png39').onclick = async (e) => {
     const btn = e.currentTarget;
