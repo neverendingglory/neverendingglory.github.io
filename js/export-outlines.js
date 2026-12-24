@@ -60,7 +60,9 @@ function ensureWawoff2Loaded() {
           return finish(window.Module);
         }
         return; // Wait for onRuntimeInitialized callback
-      } catch (e) { console.warn('[js/export-outlines.js]', e); }
+      } catch (e) {
+        console.warn('[js/export-outlines.js]', e);
+      }
     }
     clearTimeout(timer);
     finish(null);
@@ -84,11 +86,16 @@ async function parseOpentypeBuffer(arrayBuf) {
 async function loadOpentypeFont(familyName, sampleText) {
   await ensureLib('opentype', 'vendor/opentype.min.js');
   if (typeof opentype === 'undefined') return null;
-  const cleanFam = (familyName || '').replace(/^['"]|['"]$/g, '').split(',')[0].trim();
+  const cleanFam = (familyName || '')
+    .replace(/^['"]|['"]$/g, '')
+    .split(',')[0]
+    .trim();
   if (!cleanFam) return null;
 
   const fontObj = findFont(cleanFam);
-  const uniq = Array.from(new Set((sampleText || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789').split(''))).sort().join('');
+  const uniq = Array.from(new Set((sampleText || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789').split('')))
+    .sort()
+    .join('');
   const isLocal = !!(fontObj && fontObj.dataUrl);
   const cacheKey = isLocal ? `local:${cleanFam}` : `${cleanFam}|${uniq}`;
   if (_opentypeFontCache.has(cacheKey)) return _opentypeFontCache.get(cacheKey);
@@ -100,13 +107,17 @@ async function loadOpentypeFont(familyName, sampleText) {
       if (resp.ok) parsed = await parseOpentypeBuffer(await resp.arrayBuffer());
     } else if (fontObj && fontObj.url) {
       // Request subsetted font for the exact characters on this plate (ensures CJK & Latin glyphs are in one file)
-      let cssResp = await fetch(`https://fonts.googleapis.com/css2?family=${fontObj.url}&text=${encodeURIComponent(uniq)}&display=swap`);
+      let cssResp = await fetch(
+        `https://fonts.googleapis.com/css2?family=${fontObj.url}&text=${encodeURIComponent(uniq)}&display=swap`
+      );
       if (!cssResp.ok) {
         cssResp = await fetch(`https://fonts.googleapis.com/css2?family=${fontObj.url}&display=swap`);
       }
       if (cssResp.ok) {
         const cssTxt = await cssResp.text();
-        const m = cssTxt.match(/url\((https:\/\/[^)]+\.(?:ttf|otf|woff))\)/i) || cssTxt.match(/url\((https:\/\/[^)]+)\)/i);
+        const m =
+          cssTxt.match(/url\((https:\/\/[^)]+\.(?:ttf|otf|woff))\)/i) ||
+          cssTxt.match(/url\((https:\/\/[^)]+)\)/i);
         if (m && m[1]) {
           const fResp = await fetch(m[1]);
           if (fResp.ok) parsed = await parseOpentypeBuffer(await fResp.arrayBuffer());
@@ -116,7 +127,9 @@ async function loadOpentypeFont(familyName, sampleText) {
       if (!parsed && /^[\x20-\x7E]+$/.test(uniq)) {
         const slug = cleanFam.toLowerCase().replace(/\s+/g, '-');
         const wt = fontObj.weight || 400;
-        const fsResp = await fetch(`https://cdn.jsdelivr.net/npm/@fontsource/${slug}/files/${slug}-latin-${wt}-normal.woff`);
+        const fsResp = await fetch(
+          `https://cdn.jsdelivr.net/npm/@fontsource/${slug}/files/${slug}-latin-${wt}-normal.woff`
+        );
         if (fsResp.ok) parsed = await parseOpentypeBuffer(await fsResp.arrayBuffer());
       }
     }
@@ -142,7 +155,9 @@ function getInheritedSvgAttr(el, attr) {
 
 // quadratic bezier sampling for arched sticker titles. high school trig finally paid off.
 function parseQuadBezierPath(dStr) {
-  const m = /M\s*([-\d.]+)[,\s]+([-\d.]+)\s*Q\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)/i.exec(dStr || '');
+  const m = /M\s*([-\d.]+)[,\s]+([-\d.]+)\s*Q\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)/i.exec(
+    dStr || ''
+  );
   if (!m) return null;
   const p0 = { x: parseFloat(m[1]), y: parseFloat(m[2]) };
   const p1 = { x: parseFloat(m[3]), y: parseFloat(m[4]) };
@@ -182,7 +197,8 @@ function parseQuadBezierPath(dStr) {
       const ex = s - totalLen;
       return { x: p2.x + (tan.x / mag) * ex, y: p2.y + (tan.y / mag) * ex, angle: Math.atan2(tan.y, tan.x) };
     }
-    let lo = 0, hi = N;
+    let lo = 0,
+      hi = N;
     while (lo < hi - 1) {
       const mid = (lo + hi) >> 1;
       if (cumLen[mid] <= s) lo = mid;
@@ -198,7 +214,17 @@ function parseQuadBezierPath(dStr) {
   return { totalLen, sampleAt };
 }
 
-function buildCurvedGlyphsPathData(font, rawText, fSize, track, curve, startOffsetStr, anchor, dyList, rotList) {
+function buildCurvedGlyphsPathData(
+  font,
+  rawText,
+  fSize,
+  track,
+  curve,
+  startOffsetStr,
+  anchor,
+  dyList,
+  rotList
+) {
   const glyphs = font.stringToGlyphs(rawText);
   if (!glyphs.length) return '';
   const scale = fSize / font.unitsPerEm;
@@ -279,7 +305,10 @@ async function convertSvgTextToOutlines(svgStr) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
       const fam = getInheritedSvgAttr(tEl, 'font-family') || '';
-      const cleanFam = fam.replace(/^['"]|['"]$/g, '').split(',')[0].trim();
+      const cleanFam = fam
+        .replace(/^['"]|['"]$/g, '')
+        .split(',')[0]
+        .trim();
       if (!cleanFam) continue;
       charsByFamily.set(cleanFam, (charsByFamily.get(cleanFam) || '') + rawText);
     }
@@ -291,14 +320,26 @@ async function convertSvgTextToOutlines(svgStr) {
     }
 
     const curveCache = new Map();
-    const copyAttrs = ['fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'paint-order', 'opacity', 'transform', 'filter'];
+    const copyAttrs = [
+      'fill',
+      'stroke',
+      'stroke-width',
+      'stroke-linejoin',
+      'paint-order',
+      'opacity',
+      'transform',
+      'filter',
+    ];
 
     for (const tEl of textEls) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
 
       const fam = getInheritedSvgAttr(tEl, 'font-family') || '';
-      const cleanFam = fam.replace(/^['"]|['"]$/g, '').split(',')[0].trim();
+      const cleanFam = fam
+        .replace(/^['"]|['"]$/g, '')
+        .split(',')[0]
+        .trim();
       const fSize = parseFloat(getInheritedSvgAttr(tEl, 'font-size') || '16');
       if (!cleanFam || !fSize || isNaN(fSize)) continue;
 
@@ -321,11 +362,30 @@ async function convertSvgTextToOutlines(svgStr) {
           curveCache.set(refId, curve);
         }
         if (!curve) continue;
-        const tpAnchor = tpEl.getAttribute('text-anchor') || getInheritedSvgAttr(tEl, 'text-anchor') || 'start';
+        const tpAnchor =
+          tpEl.getAttribute('text-anchor') || getInheritedSvgAttr(tEl, 'text-anchor') || 'start';
         const startOffset = tpEl.getAttribute('startOffset') || '0';
-        const dyList = (tEl.getAttribute('dy') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
-        const rotList = (tEl.getAttribute('rotate') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
-        dStr = buildCurvedGlyphsPathData(font, rawText, fSize, track, curve, startOffset, tpAnchor, dyList, rotList);
+        const dyList = (tEl.getAttribute('dy') || '')
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .map(Number);
+        const rotList = (tEl.getAttribute('rotate') || '')
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .map(Number);
+        dStr = buildCurvedGlyphsPathData(
+          font,
+          rawText,
+          fSize,
+          track,
+          curve,
+          startOffset,
+          tpAnchor,
+          dyList,
+          rotList
+        );
       } else {
         const anchor = getInheritedSvgAttr(tEl, 'text-anchor') || 'start';
         const baseline = getInheritedSvgAttr(tEl, 'dominant-baseline') || 'alphabetic';

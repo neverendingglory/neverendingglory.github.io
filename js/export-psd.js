@@ -58,7 +58,10 @@ function encodePlaneRle(plane, w, h) {
 }
 
 function getTightAlphaBounds(rgba, w, h) {
-  let minX = w, minY = h, maxX = -1, maxY = -1;
+  let minX = w,
+    minY = h,
+    maxX = -1,
+    maxY = -1;
   for (let y = 0; y < h; y++) {
     const row = y * w;
     for (let x = 0; x < w; x++) {
@@ -159,11 +162,11 @@ function buildResolutionResourceBlock(dpi) {
   dv.setUint32(8, 16, false);
   const fixedDpi = Math.round((dpi || 300) * 65536);
   dv.setUint32(12, fixedDpi, false); // hRes (16.16 fixed)
-  dv.setUint16(16, 1, false);        // hResUnit (1 = pixels/inch)
-  dv.setUint16(18, 2, false);        // widthUnit (2 = cm)
+  dv.setUint16(16, 1, false); // hResUnit (1 = pixels/inch)
+  dv.setUint16(18, 2, false); // widthUnit (2 = cm)
   dv.setUint32(20, fixedDpi, false); // vRes (16.16 fixed)
-  dv.setUint16(24, 1, false);        // vResUnit (1 = pixels/inch)
-  dv.setUint16(26, 2, false);        // heightUnit (2 = cm)
+  dv.setUint16(24, 1, false); // vResUnit (1 = pixels/inch)
+  dv.setUint16(26, 2, false); // heightUnit (2 = cm)
   return buf;
 }
 
@@ -182,7 +185,9 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
     if (!spec.hidden) compCtx.drawImage(spec.canvas, 0, 0, width, height);
     const bounds = getTightAlphaBounds(rgba, width, height);
     const channels = extractLayerChannelsRle(rgba, width, bounds);
-    const safeName = String(spec.name || 'Layer').replace(/[^\x20-\x7e]/g, '_').slice(0, 120);
+    const safeName = String(spec.name || 'Layer')
+      .replace(/[^\x20-\x7e]/g, '_')
+      .slice(0, 120);
     prepared.push({ name: safeName, hidden: !!spec.hidden, bounds, channels });
   }
 
@@ -201,26 +206,38 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
     const rec = new Uint8Array(recSize);
     const dv = new DataView(rec.buffer);
     let p = 0;
-    dv.setInt32(p, lay.bounds.top, false); p += 4;
-    dv.setInt32(p, lay.bounds.left, false); p += 4;
-    dv.setInt32(p, lay.bounds.bottom, false); p += 4;
-    dv.setInt32(p, lay.bounds.right, false); p += 4;
-    dv.setUint16(p, lay.channels.length, false); p += 2;
+    dv.setInt32(p, lay.bounds.top, false);
+    p += 4;
+    dv.setInt32(p, lay.bounds.left, false);
+    p += 4;
+    dv.setInt32(p, lay.bounds.bottom, false);
+    p += 4;
+    dv.setInt32(p, lay.bounds.right, false);
+    p += 4;
+    dv.setUint16(p, lay.channels.length, false);
+    p += 2;
     for (const ch of lay.channels) {
-      dv.setInt16(p, ch.id, false); p += 2;
-      dv.setUint32(p, ch.data.length, false); p += 4;
+      dv.setInt16(p, ch.id, false);
+      p += 2;
+      dv.setUint32(p, ch.data.length, false);
+      p += 4;
       dataParts.push(ch.data);
       dataLen += ch.data.length;
     }
-    rec.set([0x38, 0x42, 0x49, 0x4d], p); p += 4; // '8BIM'
-    rec.set([0x6e, 0x6f, 0x72, 0x6d], p); p += 4; // 'norm'
-    rec[p++] = 255;                               // opacity
-    rec[p++] = 0;                                 // clipping
-    rec[p++] = lay.hidden ? 0x02 : 0x00;          // flags (bit 1 = hidden)
-    rec[p++] = 0;                                 // filler
-    dv.setUint32(p, extraLen, false); p += 4;
-    dv.setUint32(p, 0, false); p += 4;            // layer mask data = 0
-    dv.setUint32(p, 0, false); p += 4;            // blending ranges = 0
+    rec.set([0x38, 0x42, 0x49, 0x4d], p);
+    p += 4; // '8BIM'
+    rec.set([0x6e, 0x6f, 0x72, 0x6d], p);
+    p += 4; // 'norm'
+    rec[p++] = 255; // opacity
+    rec[p++] = 0; // clipping
+    rec[p++] = lay.hidden ? 0x02 : 0x00; // flags (bit 1 = hidden)
+    rec[p++] = 0; // filler
+    dv.setUint32(p, extraLen, false);
+    p += 4;
+    dv.setUint32(p, 0, false);
+    p += 4; // layer mask data = 0
+    dv.setUint32(p, 0, false);
+    p += 4; // blending ranges = 0
     rec[p++] = nameBytes.length;
     for (let k = 0; k < nameBytes.length; k++) rec[p++] = nameBytes[k];
     recordParts.push(rec);
@@ -242,12 +259,12 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
   const header = new Uint8Array(26);
   const hdv = new DataView(header.buffer);
   header.set([0x38, 0x42, 0x50, 0x53], 0); // '8BPS'
-  hdv.setUint16(4, 1, false);              // version 1
-  hdv.setUint16(12, 4, false);             // 4 channels (RGBA)
+  hdv.setUint16(4, 1, false); // version 1
+  hdv.setUint16(12, 4, false); // 4 channels (RGBA)
   hdv.setUint32(14, height, false);
   hdv.setUint32(18, width, false);
-  hdv.setUint16(22, 8, false);             // 8-bit depth
-  hdv.setUint16(24, 3, false);             // RGB mode
+  hdv.setUint16(22, 8, false); // 8-bit depth
+  hdv.setUint16(24, 3, false); // RGB mode
 
   const u32 = (v) => {
     const b = new Uint8Array(4);
@@ -262,18 +279,18 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
 
   const chunks = [
     header,
-    u32(0),                       // Color Mode Data length = 0
-    u32(resBlock.length),         // Image Resources length
+    u32(0), // Color Mode Data length = 0
+    u32(resBlock.length), // Image Resources length
     resBlock,
-    u32(layerMaskSecLen),         // Layer & Mask Info length
-    u32(layerInfoLen),            // Layer Info length
-    i16(-prepared.length),        // Negative count => composite has transparency
+    u32(layerMaskSecLen), // Layer & Mask Info length
+    u32(layerInfoLen), // Layer Info length
+    i16(-prepared.length), // Negative count => composite has transparency
     ...recordParts,
     ...dataParts,
   ];
   if (padLayerInfo) chunks.push(new Uint8Array(1));
-  chunks.push(u32(0));            // Global layer mask info length = 0
-  chunks.push(compEncoded);       // Merged composite RGBA image
+  chunks.push(u32(0)); // Global layer mask info length = 0
+  chunks.push(compEncoded); // Merged composite RGBA image
 
   return new Blob(chunks, { type: 'image/vnd.adobe.photoshop' });
 }
@@ -325,12 +342,21 @@ async function makeStickerPsdBlob(idx, res) {
     layerSpecs.push({ name: 'Backdrop', canvas: await svgStringToCanvas(bgSvg, px, px), hidden: false });
   }
 
-  async function extras21(zone){
-    if(!ui.exportArt)return;
-    for(const [i,o] of objects21(s).entries()){
-      if(o.zone!==zone||o.hidden)continue;
-      const src=await makeStickerSvg(idx,'obj'+i+'-',{...baseOpts,includeBackdrop:false,includeArt:true,layers:{onlyObject:i,art:false,title:false,crestBadge:false,border:false}});
-      layerSpecs.push({name:'Layer_'+(i+1)+'_'+(o.name||o.text||o.motif),canvas:await svgStringToCanvas(src,px,px),hidden:false});
+  async function extras21(zone) {
+    if (!ui.exportArt) return;
+    for (const [i, o] of objects21(s).entries()) {
+      if (o.zone !== zone || o.hidden) continue;
+      const src = await makeStickerSvg(idx, 'obj' + i + '-', {
+        ...baseOpts,
+        includeBackdrop: false,
+        includeArt: true,
+        layers: { onlyObject: i, art: false, title: false, crestBadge: false, border: false },
+      });
+      layerSpecs.push({
+        name: 'Layer_' + (i + 1) + '_' + (o.name || o.text || o.motif),
+        canvas: await svgStringToCanvas(src, px, px),
+        hidden: false,
+      });
     }
   }
   await extras21('base');
@@ -340,7 +366,7 @@ async function makeStickerPsdBlob(idx, res) {
       ...baseOpts,
       includeBackdrop: false,
       includeArt: true,
-      layers: { art: true, border: false, crestBadge: false, title: false, pressPart:"back" },
+      layers: { art: true, border: false, crestBadge: false, title: false, pressPart: 'back' },
     });
     layerSpecs.push({ name: 'Creature_Art', canvas: await svgStringToCanvas(artSvg, px, px), hidden: false });
   }
@@ -353,12 +379,31 @@ async function makeStickerPsdBlob(idx, res) {
     includeArt: false,
     layers: { art: false, border: true, crestBadge: false, title: false },
   });
-  layerSpecs.push({ name: 'Border_and_Frame', canvas: await svgStringToCanvas(borderSvg, px, px), hidden: false });
+  layerSpecs.push({
+    name: 'Border_and_Frame',
+    canvas: await svgStringToCanvas(borderSvg, px, px),
+    hidden: false,
+  });
 
   async function appendForeground(part) {
-    if(!ui.exportArt || !hasStickerArt(s) || (s.pressDepth!=='paint' && s.pressDepth!==part) || (s.pressDepth==='paint' && part!=='front')) return;
-    const svg=await makeStickerSvg(idx,'psdpop'+idx+'-', {...baseOpts,includeBackdrop:false,includeArt:true,layers:{art:true,border:false,crestBadge:false,title:false,pressPart:part}});
-    layerSpecs.push({name:'Foreground_'+part,canvas:await svgStringToCanvas(svg,px,px),hidden:false});
+    if (
+      !ui.exportArt ||
+      !hasStickerArt(s) ||
+      (s.pressDepth !== 'paint' && s.pressDepth !== part) ||
+      (s.pressDepth === 'paint' && part !== 'front')
+    )
+      return;
+    const svg = await makeStickerSvg(idx, 'psdpop' + idx + '-', {
+      ...baseOpts,
+      includeBackdrop: false,
+      includeArt: true,
+      layers: { art: true, border: false, crestBadge: false, title: false, pressPart: part },
+    });
+    layerSpecs.push({
+      name: 'Foreground_' + part,
+      canvas: await svgStringToCanvas(svg, px, px),
+      hidden: false,
+    });
   }
   await appendForeground('frame');
   // 4. Title, Crest & Badges layer
@@ -368,10 +413,14 @@ async function makeStickerPsdBlob(idx, res) {
     includeArt: false,
     layers: { art: false, border: false, crestBadge: true, title: true },
   });
-  layerSpecs.push({ name: 'Title_Crest_Badges', canvas: await svgStringToCanvas(titleSvg, px, px), hidden: false });
+  layerSpecs.push({
+    name: 'Title_Crest_Badges',
+    canvas: await svgStringToCanvas(titleSvg, px, px),
+    hidden: false,
+  });
 
-  await appendForeground("front");
-  await extras21("top");
+  await appendForeground('front');
+  await extras21('top');
   // 5. Registered Spot White Underbase layer (hidden by default so composite preview stays clean)
   const wmCanvas = await makeWhiteUnderbaseCanvas(idx, res, ui.chokeMm, null, includeBleed);
   layerSpecs.push({ name: `SpotWhite_${ui.chokeMm.toFixed(2)}mm_Choke`, canvas: wmCanvas, hidden: true });
@@ -385,7 +434,11 @@ async function makeStickerPsdBlob(idx, res) {
     includeCropMarks: includeBleed && ui.cropMarks,
     layers: { art: false, border: false, crestBadge: false, title: false },
   });
-  layerSpecs.push({ name: 'CutContour_Guide', canvas: await svgStringToCanvas(cutSvg, px, px), hidden: false });
+  layerSpecs.push({
+    name: 'CutContour_Guide',
+    canvas: await svgStringToCanvas(cutSvg, px, px),
+    hidden: false,
+  });
 
   return encodeLayeredPsdBlob(px, px, dpi, layerSpecs);
 }
@@ -421,7 +474,6 @@ async function makeCardPsdBlob(side, dpi, includeBleed) {
   ]);
 }
 
-
 async function makeHeaderCardPsdBlob(dpi, includeBleed) {
   const dims = getHeaderCardDims();
   const mmW = includeBleed ? dims.w + 6 : dims.w;
@@ -438,8 +490,14 @@ async function makeHeaderCardPsdBlob(dpi, includeBleed) {
     heightAttr: `${pxH}px`,
   };
 
-  const backSvg = await makeHeaderCardSvg('psdhcb-', { ...baseOpts, layers: { back: true, front: false, guides: false } });
-  const frontSvg = await makeHeaderCardSvg('psdhcf-', { ...baseOpts, layers: { back: false, front: true, guides: false } });
+  const backSvg = await makeHeaderCardSvg('psdhcb-', {
+    ...baseOpts,
+    layers: { back: true, front: false, guides: false },
+  });
+  const frontSvg = await makeHeaderCardSvg('psdhcf-', {
+    ...baseOpts,
+    layers: { back: false, front: true, guides: false },
+  });
   const guideSvg = renderHeaderCardSVG('psdhcg-', {
     ...baseOpts,
     includeCutContour: true,

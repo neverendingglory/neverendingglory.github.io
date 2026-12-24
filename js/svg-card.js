@@ -2,11 +2,17 @@
 
 // 63x88mm backing card svg generator (69x94mm with 3mm bleed) + header card & ofuda strip
 // inspired by thomas w. cutler's 1880 grammar of japanese ornament (public domain goldmine)
-function getCardColors(s=stickers[ui.activeIdx]) {
+function getCardColors(s = stickers[ui.activeIdx]) {
   if (card.palettePreset === 'sync' && s) {
     return { baseBg: '#141518', gold: s.gold, accent: s.col1, patInk: s.gold, textCol: '#f5f2ea' };
   }
-  return { baseBg: card.baseBg, gold: card.gold, accent: card.accent, patInk: card.patInk, textCol: card.textCol };
+  return {
+    baseBg: card.baseBg,
+    gold: card.gold,
+    accent: card.accent,
+    patInk: card.patInk,
+    textCol: card.textCol,
+  };
 }
 
 function buildCardFrameCorner(style, gold, accent, baseBg) {
@@ -54,17 +60,38 @@ function buildCardOverlaysSVG(cols) {
   const op = (card.ovOp / 100).toFixed(2);
   let out = '';
   if (card.overlay === 'medallions47') {
-    const pts = [[12, 12], [57, 12], [12, 82], [57, 82], [6.5, 47], [62.5, 47]];
+    const pts = [
+      [12, 12],
+      [57, 12],
+      [12, 82],
+      [57, 82],
+      [6.5, 47],
+      [62.5, 47],
+    ];
     pts.forEach(([x, y]) => {
-      out += `<circle cx="${x}" cy="${y}" r="2.6" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.35"/>` + buildCutlerEmblemSVG('kiku', x, y, 2.0, cols.gold, cols.accent, cols.baseBg);
+      out +=
+        `<circle cx="${x}" cy="${y}" r="2.6" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.35"/>` +
+        buildCutlerEmblemSVG('kiku', x, y, 2.0, cols.gold, cols.accent, cols.baseBg);
     });
   } else if (card.overlay === 'blossoms56') {
-    const pts = [[11, 14, 2.2], [58, 16, 1.9], [9, 32, 1.6], [60, 30, 2.1], [10, 76, 1.8], [59, 78, 2.2], [34.5, 86.5, 1.8]];
+    const pts = [
+      [11, 14, 2.2],
+      [58, 16, 1.9],
+      [9, 32, 1.6],
+      [60, 30, 2.1],
+      [10, 76, 1.8],
+      [59, 78, 2.2],
+      [34.5, 86.5, 1.8],
+    ];
     pts.forEach(([x, y, r]) => {
       out += buildCutlerEmblemSVG('sakura', x, y, r, cols.gold, cols.accent, cols.baseBg);
     });
   } else if (card.overlay === 'clouds6') {
-    const cloud = (tx, ty, sc) => `<g transform="translate(${tx},${ty}) scale(${sc})" fill="none" stroke="${cols.gold}" stroke-width="0.45" stroke-linecap="round">
+    const cloud = (
+      tx,
+      ty,
+      sc
+    ) => `<g transform="translate(${tx},${ty}) scale(${sc})" fill="none" stroke="${cols.gold}" stroke-width="0.45" stroke-linecap="round">
       <path d="M-8,0 C-7,-2.5 -4,-2.5 -3,-0.8 C-1.5,-3 2.5,-3 4,-0.5 C6,-2 8.5,-1 8.5,1 C8.5,2.5 5.5,2.8 3,2.2 C1,3.2 -2.5,3 -4,1.8 C-6.5,2.4 -9,1.6 -8,0 Z"/>
     </g>`;
     out = cloud(16, 10.5, 0.9) + cloud(53, 10.5, -0.9) + cloud(16, 86.2, 0.85) + cloud(53, 86.2, -0.85);
@@ -80,7 +107,10 @@ function buildCardOverlaysSVG(cols) {
 function buildCardBaseLayers(idPrefix, cols, includeBleed) {
   const vb = includeBleed ? '0 0 69 94' : '3 3 63 88';
   const patTile = parseFloat((6.0 * card.patScale).toFixed(2));
-  const patDef = card.pattern !== 'none' ? buildCutlerPatternDef(`${idPrefix}diaper`, card.pattern, cols.patInk, cols.patInk, patTile, 0.24) : '';
+  const patDef =
+    card.pattern !== 'none'
+      ? buildCutlerPatternDef(`${idPrefix}diaper`, card.pattern, cols.patInk, cols.patInk, patTile, 0.24)
+      : '';
   const cornerDef = buildCardFrameCorner(card.frameStyle, cols.gold, cols.accent, cols.baseBg);
 
   let diaperLayer = '';
@@ -208,14 +238,16 @@ function measureSvgTextWidth(text, fontFamily, fontWeight, fontSize, letterSpaci
         return (rawPx / refSize) * fontSize + gaps * track;
       }
     }
-  } catch (e) { console.warn('[js/svg-card.js]', e); }
+  } catch (e) {
+    console.warn('[js/svg-card.js]', e);
+  }
   // Fallback heuristic if canvas unavailable
   let units = 0;
   for (const ch of chars) {
     const code = ch.codePointAt(0) || 0;
     if (code >= 0x2e80) units += 1.02;
     else if (ch === ' ') units += 0.34;
-    else if ('ilI1|.,!:\';'.includes(ch)) units += 0.38;
+    else if ("ilI1|.,!:';".includes(ch)) units += 0.38;
     else if ('MW@#%&'.includes(ch)) units += 0.96;
     else units += 0.72;
   }
@@ -225,16 +257,19 @@ function measureSvgTextWidth(text, fontFamily, fontWeight, fontSize, letterSpaci
 function fitSvgTextToWidth(text, desiredSize, maxWidth, letterSpacing, minSize, fontFamily, fontWeight) {
   const est = measureSvgTextWidth(text, fontFamily, fontWeight, desiredSize, letterSpacing);
   if (est <= maxWidth || est <= 0) {
-    return { fontSize: +desiredSize.toFixed(2), tracking: +(letterSpacing || 0).toFixed(2), textLengthAttr: '' };
+    return {
+      fontSize: +desiredSize.toFixed(2),
+      tracking: +(letterSpacing || 0).toFixed(2),
+      textLengthAttr: '',
+    };
   }
   const ratio = maxWidth / est;
   const floor = minSize || Math.max(1.25, desiredSize * 0.42);
   const nextSize = Math.max(floor, desiredSize * ratio);
   const nextTrack = (letterSpacing || 0) * Math.min(1, ratio);
   const estAfter = measureSvgTextWidth(text, fontFamily, fontWeight, nextSize, nextTrack);
-  const textLengthAttr = estAfter > maxWidth * 1.01
-    ? ` textLength="${maxWidth.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`
-    : '';
+  const textLengthAttr =
+    estAfter > maxWidth * 1.01 ? ` textLength="${maxWidth.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : '';
   return { fontSize: +nextSize.toFixed(2), tracking: +nextTrack.toFixed(2), textLengthAttr };
 }
 
@@ -246,29 +281,53 @@ function getCardHeaderBottomY(isBack) {
   if (isBack && !card.mirrorHeader) {
     const hasEmb = card.backEmblem && card.backEmblem !== 'none';
     const fs = Math.min(5.2, 3.8 * sc);
-    const ty = hasEmb ? Math.min(CARD_HEADER_MAX_BOTTOM_Y - fs * 0.55, CARD_HEADER_CENTER_Y + 4.4) : CARD_HEADER_CENTER_Y;
+    const ty = hasEmb
+      ? Math.min(CARD_HEADER_MAX_BOTTOM_Y - fs * 0.55, CARD_HEADER_CENTER_Y + 4.4)
+      : CARD_HEADER_CENTER_Y;
     return ty + fs * 0.6;
   }
   if (card.headerMode === 'logos') return CARD_HEADER_CENTER_Y + 9.0;
   if (card.headerMode === 'collab') return CARD_HEADER_CENTER_Y + Math.min(5.2, 4.2 * sc) * 0.65;
   const hasEmb = card.headEmblem !== 'none';
   const fs = Math.min(5.6, 4.4 * sc);
-  const ty = hasEmb ? Math.min(CARD_HEADER_MAX_BOTTOM_Y - fs * 0.55, CARD_HEADER_CENTER_Y + 4.4) : CARD_HEADER_CENTER_Y;
+  const ty = hasEmb
+    ? Math.min(CARD_HEADER_MAX_BOTTOM_Y - fs * 0.55, CARD_HEADER_CENTER_Y + 4.4)
+    : CARD_HEADER_CENTER_Y;
   return ty + fs * 0.6;
 }
 
-function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
+function buildCardHeaderSVG(cols, centerY, isBack, s = stickers[ui.activeIdx]) {
   const hFont = findFont(card.headFont, TITLE_FONTS);
   const sc = Math.max(0.6, Math.min(1.5, card.headSize || 1.0));
   const maxBottomY = CARD_HEADER_MAX_BOTTOM_Y;
 
   if (isBack && !card.mirrorHeader) {
     const hasEmb = card.backEmblem && card.backEmblem !== 'none';
-    const fit = fitSvgTextToWidth(card.backTitle, Math.min(5.2, 3.8 * sc), 47.0, 0.4, 1.8, hFont.family, hFont.weight);
+    const fit = fitSvgTextToWidth(
+      card.backTitle,
+      Math.min(5.2, 3.8 * sc),
+      47.0,
+      0.4,
+      1.8,
+      hFont.family,
+      hFont.weight
+    );
     const ty = hasEmb ? Math.min(maxBottomY - fit.fontSize * 0.55, centerY + 4.4) : centerY;
     const embY = Math.max(12.2, ty - fit.fontSize * 0.6 - 4.5);
     const embR = Math.min(4.3, Math.max(2.9, (ty - fit.fontSize * 0.55 - 8.6) * 0.52));
-    const emb = hasEmb ? buildCutlerEmblemSVG(card.backEmblem, 34.5, embY, embR, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont) : '';
+    const emb = hasEmb
+      ? buildCutlerEmblemSVG(
+          card.backEmblem,
+          34.5,
+          embY,
+          embR,
+          cols.gold,
+          cols.accent,
+          cols.baseBg,
+          s.kanjiText,
+          s.kanjiFont
+        )
+      : '';
     return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.backTitle)}</text></g>`;
   }
 
@@ -285,8 +344,10 @@ function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
       const h = Math.min(18.0, 14 * card.logoLeftScale);
       return `<g id="card-header"><image href="${logoL}" x="${(34.5 - w / 2).toFixed(2)}" y="${(centerY - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`;
     }
-    const wL = Math.min(19.5, 20 * card.logoLeftScale), hL = Math.min(16.0, 13 * card.logoLeftScale);
-    const wR = Math.min(19.5, 20 * card.logoRightScale), hR = Math.min(16.0, 13 * card.logoRightScale);
+    const wL = Math.min(19.5, 20 * card.logoLeftScale),
+      hL = Math.min(16.0, 13 * card.logoLeftScale);
+    const wR = Math.min(19.5, 20 * card.logoRightScale),
+      hR = Math.min(16.0, 13 * card.logoRightScale);
     return `<g id="card-header">
       ${hasL ? `<image href="${logoL}" x="${(20.5 - wL / 2).toFixed(2)}" y="${(centerY - hL / 2).toFixed(2)}" width="${wL.toFixed(2)}" height="${hL.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>` : ''}
       <text x="34.5" y="${centerY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="900" font-size="5.2" fill="${card.collabXCol}" text-anchor="middle" dominant-baseline="central">×</text>
@@ -297,7 +358,7 @@ function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
   if (card.headerMode === 'collab') {
     const rawFs = Math.min(5.2, 4.2 * sc);
     const fitL = fitSvgTextToWidth(card.brandLeft, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
-    const right=card.linkRight30?s.titleText:card.brandRight;
+    const right = card.linkRight30 ? s.titleText : card.brandRight;
     const fitR = fitSvgTextToWidth(right, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
     const sharedFs = Math.min(fitL.fontSize, fitR.fontSize);
     const xFs = Math.min(5.4, sharedFs * 1.24).toFixed(2);
@@ -309,28 +370,60 @@ function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
   }
 
   const hasEmb = card.headEmblem !== 'none';
-  const fit = fitSvgTextToWidth(card.brandLeft, Math.min(5.6, 4.4 * sc), 47.5, 0.45, 1.8, hFont.family, hFont.weight);
+  const fit = fitSvgTextToWidth(
+    card.brandLeft,
+    Math.min(5.6, 4.4 * sc),
+    47.5,
+    0.45,
+    1.8,
+    hFont.family,
+    hFont.weight
+  );
   const ty = hasEmb ? Math.min(maxBottomY - fit.fontSize * 0.55, centerY + 4.4) : centerY;
   const embY = Math.max(12.2, ty - fit.fontSize * 0.6 - 4.5);
   const embR = Math.min(4.3, Math.max(2.9, (ty - fit.fontSize * 0.55 - 8.6) * 0.52));
-  const emb = hasEmb ? buildCutlerEmblemSVG(card.headEmblem, 34.5, embY, embR, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont) : '';
+  const emb = hasEmb
+    ? buildCutlerEmblemSVG(
+        card.headEmblem,
+        34.5,
+        embY,
+        embR,
+        cols.gold,
+        cols.accent,
+        cols.baseBg,
+        s.kanjiText,
+        s.kanjiFont
+      )
+    : '';
   return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.brandLeft)}</text></g>`;
 }
 
 // Coordinates include 3 mm of bleed. Trim is x=3..66, y=3..91.
-function getCardPocketMetrics(size=getStickerMm(),fit=card.fitPocket24===true){
- const width=fit?size+2:50;
- const cy=width===62?58.5:59.5;
- const x=(69-width)/2,y=cy-width/2;
- const sx=(69-size)/2,sy=Math.min(cy-size/2,90-size);
- const box=(offset=0)=>`x="${+(x-offset).toFixed(2)}" y="${+(y-offset).toFixed(2)}" width="${width+2*offset}" height="${width+2*offset}"`;
- const message=studioLang==='ja'?(size>width?`${size} mmのシールは50 mmの枠に収まりません。枠をシールに合わせるか、別の袋を使用してください。`:width===62?'62 mmの枠は仕上がり線から左右各0.5 mmしか離れていません。安全幅57 mmを超えるため印刷会社にご確認ください。':`枠の幅 ${width} mm・各辺の余白 ${(width-size)/2} mm`):size>width?`The ${size} mm seal extends beyond the 50 mm pocket. Choose Fit to seal or use separate packaging.`:
- width===62?'The 62 mm frame is only 0.5 mm from trim on each side, outside the 57 mm safe width. Check registration with your printer.':
- `${width} mm pocket · ${(width-size)/2} mm clearance per side.`;
- return {size,width,cy,x,y,sx,sy,box,message,warning:size>width||width===62};
+function getCardPocketMetrics(size = getStickerMm(), fit = card.fitPocket24 === true) {
+  const width = fit ? size + 2 : 50;
+  const cy = width === 62 ? 58.5 : 59.5;
+  const x = (69 - width) / 2,
+    y = cy - width / 2;
+  const sx = (69 - size) / 2,
+    sy = Math.min(cy - size / 2, 90 - size);
+  const box = (offset = 0) =>
+    `x="${+(x - offset).toFixed(2)}" y="${+(y - offset).toFixed(2)}" width="${width + 2 * offset}" height="${width + 2 * offset}"`;
+  const message =
+    studioLang === 'ja'
+      ? size > width
+        ? `${size} mmのシールは50 mmの枠に収まりません。枠をシールに合わせるか、別の袋を使用してください。`
+        : width === 62
+          ? '62 mmの枠は仕上がり線から左右各0.5 mmしか離れていません。安全幅57 mmを超えるため印刷会社にご確認ください。'
+          : `枠の幅 ${width} mm・各辺の余白 ${(width - size) / 2} mm`
+      : size > width
+        ? `The ${size} mm seal extends beyond the 50 mm pocket. Choose Fit to seal or use separate packaging.`
+        : width === 62
+          ? 'The 62 mm frame is only 0.5 mm from trim on each side, outside the 57 mm safe width. Check registration with your printer.'
+          : `${width} mm pocket · ${(width - size) / 2} mm clearance per side.`;
+  return { size, width, cy, x, y, sx, sy, box, message, warning: size > width || width === 62 };
 }
 
-function buildCardGuidesSVG(showPocket,pocket=getCardPocketMetrics()) {
+function buildCardGuidesSVG(showPocket, pocket = getCardPocketMetrics()) {
   return `<g id="print-guides" pointer-events="none">
     <rect x="0.2" y="0.2" width="68.6" height="93.6" fill="none" stroke="#ef4444" stroke-width="0.25" stroke-dasharray="1.6,1"/>
     <rect x="3" y="3" width="63" height="88" fill="none" stroke="#00ebff" stroke-width="0.28"/>
@@ -354,19 +447,39 @@ function buildCardCropMarksSVG() {
 }
 
 function renderCardFrontSVG(idPrefix, opts) {
-  const { includeBleed = true, includeGuides = false, includeCropMarks = false, includeCutContour = false, showSleeve = false, widthAttr = '100%', heightAttr = '100%' } = opts || {};
+  const {
+    includeBleed = true,
+    includeGuides = false,
+    includeCropMarks = false,
+    includeCutContour = false,
+    showSleeve = false,
+    widthAttr = '100%',
+    heightAttr = '100%',
+  } = opts || {};
   const s = opts?.plate26 || stickers[ui.activeIdx];
   const cols = getCardColors(s);
   const base = buildCardBaseLayers(idPrefix, cols, includeBleed);
 
-  const pocket=getCardPocketMetrics(opts?.sealSize24,opts?.fitPocket24);
-  const jumbo=pocket.width===62;
+  const pocket = getCardPocketMetrics(opts?.sealSize24, opts?.fitPocket24);
+  const jumbo = pocket.width === 62;
   const eggOp = (card.eggOp / 100).toFixed(2);
   const customEggHref = getCardEggCustomUrl();
   const eggSvg = `<g id="${idPrefix}pocket-easter-egg" opacity="${eggOp}">
-    ${card.eggEmblem === 'custom-egg' && customEggHref
-      ? `<image href="${customEggHref}" x="19.5" y="42.5" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>`
-      : buildCutlerEmblemSVG(card.eggEmblem, 34.5, 57.5, 13.5, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont)}
+    ${
+      card.eggEmblem === 'custom-egg' && customEggHref
+        ? `<image href="${customEggHref}" x="19.5" y="42.5" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>`
+        : buildCutlerEmblemSVG(
+            card.eggEmblem,
+            34.5,
+            57.5,
+            13.5,
+            cols.gold,
+            cols.accent,
+            cols.baseBg,
+            s.kanjiText,
+            s.kanjiFont
+          )
+    }
     ${card.eggCaption ? `<text x="34.5" y="77.5" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="2.3" fill="${cols.gold}" text-anchor="middle" letter-spacing="0.35">${escXml(card.eggCaption)}</text>` : ''}
   </g>`;
 
@@ -374,14 +487,21 @@ function renderCardFrontSVG(idPrefix, opts) {
   if (showSleeve) {
     // Checkerboard is an editor aid only. Exported clear windows reveal the card.
     const check = opts?.deskPreview && !(opts.showThrough24 ?? card.showThroughClear) && isClearSurface(s);
-    const {size,sx,sy}=pocket;
-    const innerSticker = renderStickerSVG(s, `${idPrefix}st-`, { includeBackdrop: true, showChecker:check, includeGuides: false, includeArt: true, widthAttr: String(size), heightAttr: String(size) });
+    const { size, sx, sy } = pocket;
+    const innerSticker = renderStickerSVG(s, `${idPrefix}st-`, {
+      includeBackdrop: true,
+      showChecker: check,
+      includeGuides: false,
+      includeArt: true,
+      widthAttr: String(size),
+      heightAttr: String(size),
+    });
     sleeveSvg = `<g id="${idPrefix}sleeve-preview">
       <g transform="translate(${sx},${sy})">
-        ${opts?.whitePreview25&&isClearSurface(s)?`<image href="${escXml(opts.whitePreview25)}" width="${size}" height="${size}"/>`:''}
+        ${opts?.whitePreview25 && isClearSurface(s) ? `<image href="${escXml(opts.whitePreview25)}" width="${size}" height="${size}"/>` : ''}
         ${innerSticker}
       </g>
-      <rect x="${sx-.7}" y="${sy-.7}" width="${size+1.4}" height="${size+1.4}" rx="0.5" fill="${check ? 'none' : 'url(#'+idPrefix+'sheen)'}" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
+      <rect x="${sx - 0.7}" y="${sy - 0.7}" width="${size + 1.4}" height="${size + 1.4}" rx="0.5" fill="${check ? 'none' : 'url(#' + idPrefix + 'sheen)'}" stroke="rgba(255,255,255,0.38)" stroke-width="0.25"/>
     </g>`;
   }
 
@@ -396,16 +516,23 @@ function renderCardFrontSVG(idPrefix, opts) {
       </linearGradient>
     </defs>
     ${base.layers}
-    <g transform="${jumbo?'translate(34.5 16.9) scale(.8) translate(-34.5 -19.2)':'translate(0 0)'}">${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, false,s)}</g>
+    <g transform="${jumbo ? 'translate(34.5 16.9) scale(.8) translate(-34.5 -19.2)' : 'translate(0 0)'}">${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, false, s)}</g>
     <g id="${idPrefix}sticker-pocket">
-      <rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="${jumbo ? .22 : .55}"/>
-      ${jumbo?'':`<rect ${pocket.box(.9)} fill="none" stroke="${cols.accent}" stroke-width="0.32"/>`}
-      <g transform="translate(0 ${pocket.cy-59.5})">${eggSvg}</g>
+      <rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="${jumbo ? 0.22 : 0.55}"/>
+      ${jumbo ? '' : `<rect ${pocket.box(0.9)} fill="none" stroke="${cols.accent}" stroke-width="0.32"/>`}
+      <g transform="translate(0 ${pocket.cy - 59.5})">${eggSvg}</g>
     </g>
     ${sleeveSvg}
-    ${includeCutContour ? (() => { const cr = Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5))); return `<g id="CutContour"><rect x="3" y="3" width="63" height="88"${cr > 0 ? ` rx="${cr}" ry="${cr}"` : ''} fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`; })() : ''}
+    ${
+      includeCutContour
+        ? (() => {
+            const cr = Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5)));
+            return `<g id="CutContour"><rect x="3" y="3" width="63" height="88"${cr > 0 ? ` rx="${cr}" ry="${cr}"` : ''} fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`;
+          })()
+        : ''
+    }
     ${includeBleed && includeCropMarks ? buildCardCropMarksSVG() : ''}
-    ${includeGuides ? buildCardGuidesSVG(true,pocket) : ''}
+    ${includeGuides ? buildCardGuidesSVG(true, pocket) : ''}
   </svg>`;
 }
 
@@ -439,7 +566,9 @@ function buildBarcodeBarsSVG(value, format, x, y, w, h) {
         .join('');
       if (rects) return rects;
     }
-  } catch (e) { console.warn('[js/svg-card.js]', e); }
+  } catch (e) {
+    console.warn('[js/svg-card.js]', e);
+  }
 
   // Deterministic fallback bars if offline
   let out = '';
@@ -450,7 +579,7 @@ function buildBarcodeBarsSVG(value, format, x, y, w, h) {
   for (let c = 0; c < totalCols; c++) {
     const isGuard = c === 0 || c === 2 || c === 25 || c === 48 || c === 50;
     hash = Math.imul(hash ^ (c * 37), 16777619);
-    if (isGuard || (hash & 1)) {
+    if (isGuard || hash & 1) {
       out += `<rect x="${(x + c * colW).toFixed(3)}" y="${y}" width="${(colW * 0.92).toFixed(3)}" height="${h}" fill="#0c0d10"/>`;
     }
   }
@@ -459,7 +588,7 @@ function buildBarcodeBarsSVG(value, format, x, y, w, h) {
 
 // vertical stack solver for card back so credits, lore, qr, barcode, and stamps stay out of each other's way
 function computeCardBackLayout() {
-  const credStartY = +(Math.max(30.5, getCardHeaderBottomY(true) + 3.0)).toFixed(2);
+  const credStartY = +Math.max(30.5, getCardHeaderBottomY(true) + 3.0).toFixed(2);
   const lineH = Math.max(3.4, card.credSize * 1.65);
   const divY = +(credStartY + Math.max(1, card.credits.length) * lineH + 1.2).toFixed(2);
 
@@ -488,7 +617,7 @@ function computeCardBackLayout() {
   const edBoxReserve = card.showEditionBox ? 6.2 : 0;
   const barcodeReserve = card.showBarcode ? 12.2 : 0;
 
-  let qrY = +(Math.max(afterLoreY, 44.5)).toFixed(2);
+  let qrY = +Math.max(afterLoreY, 44.5).toFixed(2);
   let boxSize = card.qrSize;
   let overlapWarning = '';
   if (card.showQr && card.qrUrl?.trim()) {
@@ -497,13 +626,25 @@ function computeCardBackLayout() {
     const availableH = +(maxBottom - captionH - qrY).toFixed(2);
     if (availableH < card.qrSize) {
       boxSize = Math.max(12, availableH);
-      overlapWarning = availableH < 16
-        ? `Tight layout: ${card.credits.length} credit rows push the QR code down. Reduce credit font size, remove a row, or shrink QR.`
-        : `QR auto-fit from ${card.qrSize}mm to ${boxSize.toFixed(1)}mm to avoid colliding with the footer.`;
+      overlapWarning =
+        availableH < 16
+          ? `Tight layout: ${card.credits.length} credit rows push the QR code down. Reduce credit font size, remove a row, or shrink QR.`
+          : `QR auto-fit from ${card.qrSize}mm to ${boxSize.toFixed(1)}mm to avoid colliding with the footer.`;
     }
   }
 
-  return { credStartY, lineH, divY, loreLines, afterLoreY, edBoxReserve, barcodeReserve, qrY, boxSize, overlapWarning };
+  return {
+    credStartY,
+    lineH,
+    divY,
+    loreLines,
+    afterLoreY,
+    edBoxReserve,
+    barcodeReserve,
+    qrY,
+    boxSize,
+    overlapWarning,
+  };
 }
 
 function getHexLuminance(hex) {
@@ -536,8 +677,15 @@ function getCardBackOverlapWarning() {
 }
 
 function renderCardBackSVG(idPrefix, opts) {
-  const { includeBleed = true, includeGuides = false, includeCropMarks = false, includeCutContour = false, widthAttr = '100%', heightAttr = '100%' } = opts || {};
-  const plate26=opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
+  const {
+    includeBleed = true,
+    includeGuides = false,
+    includeCropMarks = false,
+    includeCutContour = false,
+    widthAttr = '100%',
+    heightAttr = '100%',
+  } = opts || {};
+  const plate26 = opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
   const cols = getCardColors(plate26);
   const base = buildCardBaseLayers(idPrefix, cols, includeBleed);
   const layout = computeCardBackLayout();
@@ -546,7 +694,7 @@ function renderCardBackSVG(idPrefix, opts) {
   // Two-column tracked credits (auto-fits per row so label & value never collide across center)
   let credSvg = `<g id="${idPrefix}credits-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700">`;
   card.credits.forEach((row, i) => {
-    if(row.linkedTitle20)row={...row,value:plate26.titleText};
+    if (row.linkedTitle20) row = { ...row, value: plate26.titleText };
     const y = +(credStartY + i * lineH).toFixed(2);
     const estL = measureSvgTextWidth(row.label, 'Montserrat', 700, card.credSize, card.credTrack);
     const estR = measureSvgTextWidth(row.value, 'Montserrat', 700, card.credSize, card.credTrack);
@@ -578,20 +726,25 @@ function renderCardBackSVG(idPrefix, opts) {
       { lbl: 'DEF', val: def, y: +(divY + 7.6).toFixed(2) },
       { lbl: 'SPD', val: spd, y: +(divY + 10.0).toFixed(2) },
     ];
-    const barSvg = bars.map((b) => {
-      const fillW = +((b.val / 100) * 33.5).toFixed(2);
-      return `<text x="12.0" y="${b.y}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="1.55" fill="${cols.gold}" dominant-baseline="central">${b.lbl}</text>
+    const barSvg = bars
+      .map((b) => {
+        const fillW = +((b.val / 100) * 33.5).toFixed(2);
+        return `<text x="12.0" y="${b.y}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="1.55" fill="${cols.gold}" dominant-baseline="central">${b.lbl}</text>
         <rect x="18.2" y="${(b.y - 0.85).toFixed(2)}" width="33.5" height="1.7" rx="0.35" fill="rgba(255,255,255,0.14)" stroke="${cols.gold}" stroke-width="0.18"/>
         <rect x="18.2" y="${(b.y - 0.85).toFixed(2)}" width="${fillW}" height="1.7" rx="0.35" fill="${cols.accent}"/>
         <text x="57.0" y="${b.y}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="1.55" fill="${cols.textCol}" text-anchor="end" dominant-baseline="central">${b.val}</text>`;
-    }).join('');
+      })
+      .join('');
     loreSvg = `<g id="${idPrefix}kaiju-stats-block">
       <text x="34.5" y="${(divY + 2.5).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="${mFit.fontSize}" fill="${cols.textCol}" text-anchor="middle" letter-spacing="${mFit.tracking}"${mFit.textLengthAttr}>${metaStr}</text>
       ${barSvg}
     </g>`;
   } else if (loreLines.length) {
-    loreSvg = `<g id="${idPrefix}lore-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="500" font-size="1.85" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
-      loreLines.map((ln, idx) => `<text x="34.5" y="${(divY + 3.4 + idx * 2.7).toFixed(2)}">${escXml(ln)}</text>`).join('') +
+    loreSvg =
+      `<g id="${idPrefix}lore-block" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="500" font-size="1.85" fill="${cols.textCol}" opacity="0.92" text-anchor="middle">` +
+      loreLines
+        .map((ln, idx) => `<text x="34.5" y="${(divY + 3.4 + idx * 2.7).toFixed(2)}">${escXml(ln)}</text>`)
+        .join('') +
       `</g>`;
   }
 
@@ -602,9 +755,13 @@ function renderCardBackSVG(idPrefix, opts) {
     const edTotal = escXml((card.editionTotal || '50').trim() || '50');
     editionBoxSvg = `<g id="${idPrefix}edition-box">
       <rect x="21.5" y="${boxY}" width="26" height="5.2" rx="0.5" fill="none" stroke="${cols.gold}" stroke-width="0.35"/>
-      ${card.serial20?`<text x="34.5" y="${boxY+3.4}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" text-anchor="middle" fill="${cols.textCol}" textLength="19" lengthAdjust="spacingAndGlyphs">${escXml(card.serial20)}</text>`:`<text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
+      ${
+        card.serial20
+          ? `<text x="34.5" y="${boxY + 3.4}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" text-anchor="middle" fill="${cols.textCol}" textLength="19" lengthAdjust="spacingAndGlyphs">${escXml(card.serial20)}</text>`
+          : `<text x="24.5" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.75" fill="${cols.gold}" letter-spacing="0.2">NO.</text>
       <line x1="29.5" y1="${(boxY + 3.9).toFixed(2)}" x2="38.2" y2="${(boxY + 3.9).toFixed(2)}" stroke="${cols.textCol}" stroke-width="0.25" opacity="0.75"/>
-      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>`}
+      <text x="45.2" y="${(boxY + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="1.85" fill="${cols.textCol}" text-anchor="end">/ ${edTotal}</text>`
+      }
     </g>`;
   }
 
@@ -615,7 +772,14 @@ function renderCardBackSVG(idPrefix, opts) {
     const bcW = 32.0;
     const bcX = +(34.5 - bcW / 2).toFixed(2);
     const bcY = +((card.footerText ? 81.2 : 85.0) - edBoxReserve - bcH - 0.8).toFixed(2);
-    const bars = buildBarcodeBarsSVG(card.barcodeVal, card.barcodeFormat, bcX + 2.0, bcY + 1.1, bcW - 4.0, 5.6);
+    const bars = buildBarcodeBarsSVG(
+      card.barcodeVal,
+      card.barcodeFormat,
+      bcX + 2.0,
+      bcY + 1.1,
+      bcW - 4.0,
+      5.6
+    );
     const valTxt = escXml((card.barcodeVal || '4589000100014').trim());
     const priceTxt = escXml((card.barcodePrice || '').trim());
     barcodeSvg = `<g id="${idPrefix}retail-barcode">
@@ -633,7 +797,7 @@ function renderCardBackSVG(idPrefix, opts) {
     const qrFg = card.qrFgCol || '#0c0d10';
     const qrBg = card.qrBgCol || '#ffffff';
     const centerIcon = card.qrCenterIcon || 'kaiju';
-    const effEcc = centerIcon !== 'none' ? 'H' : (qrStyle === 'kaiju' && card.qrEcc === 'L' ? 'M' : card.qrEcc);
+    const effEcc = centerIcon !== 'none' ? 'H' : qrStyle === 'kaiju' && card.qrEcc === 'L' ? 'M' : card.qrEcc;
     const mat = getQrMatrix(card.qrUrl, effEcc);
     const n = mat.length;
     const pad = Math.min(card.qrPad, +(boxSize * 0.16).toFixed(2));
@@ -643,8 +807,7 @@ function renderCardBackSVG(idPrefix, opts) {
     const ox = qrX + pad;
     const oy = qrY + pad;
 
-    const isFinderCell = (r, c) =>
-      (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    const isFinderCell = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
 
     // Reserve a clean ~15% center zone when a center Kaiju/Oni/Kanji badge is enabled (safe under ECC H 30%)
     const halfSpan = centerIcon !== 'none' ? Math.max(2, Math.floor(n * 0.175)) : -1;
@@ -696,7 +859,12 @@ function renderCardBackSVG(idPrefix, opts) {
       // 3. Connected-component creature detailing: white woodblock eyes, dorsal ticks & highlights
       const visited = Array.from({ length: n }, () => new Uint8Array(n));
       let whiteDetails = '';
-      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const dirs = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ];
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (!isDataDark(r, c) || visited[r][c]) continue;
@@ -707,7 +875,8 @@ function renderCardBackSVG(idPrefix, opts) {
             const [cr, cc] = q.shift();
             comp.push([cr, cc]);
             for (const [dr, dc] of dirs) {
-              const nr = cr + dr, nc = cc + dc;
+              const nr = cr + dr,
+                nc = cc + dc;
               if (isDataDark(nr, nc) && !visited[nr][nc]) {
                 visited[nr][nc] = 1;
                 q.push([nr, nc]);
@@ -726,7 +895,10 @@ function renderCardBackSVG(idPrefix, opts) {
             for (const cell of comp) {
               let deg = 0;
               for (const [dr, dc] of dirs) if (isDataDark(cell[0] + dr, cell[1] + dc)) deg++;
-              if (deg === 1) { head = cell; break; }
+              if (deg === 1) {
+                head = cell;
+                break;
+              }
             }
             const hx = ox + (head[1] + 0.5) * mod;
             const hy = oy + (head[0] + 0.5) * mod;
@@ -826,10 +998,14 @@ function renderCardBackSVG(idPrefix, opts) {
       ${boxRect}
       ${modulesSvg}
       ${centerBadgeSvg}
-      ${card.qrCaption ? (() => {
-        const qFit = fitSvgTextToWidth(card.qrCaption, 2.05, 47.5, 0.18, 1.3, 'Montserrat', 600);
-        return `<text x="34.5" y="${capY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${qFit.fontSize}" fill="${cols.textCol}" text-anchor="middle" letter-spacing="${qFit.tracking}"${qFit.textLengthAttr}>${escXml(card.qrCaption)}</text>`;
-      })() : ''}
+      ${
+        card.qrCaption
+          ? (() => {
+              const qFit = fitSvgTextToWidth(card.qrCaption, 2.05, 47.5, 0.18, 1.3, 'Montserrat', 600);
+              return `<text x="34.5" y="${capY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${qFit.fontSize}" fill="${cols.textCol}" text-anchor="middle" letter-spacing="${qFit.tracking}"${qFit.textLengthAttr}>${escXml(card.qrCaption)}</text>`;
+            })()
+          : ''
+      }
     </g>`;
   }
 
@@ -882,7 +1058,7 @@ function renderCardBackSVG(idPrefix, opts) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${base.vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>${base.defs}${rakkanDef}</defs>
     ${base.layers}
-    ${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, true,plate26)}
+    ${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, true, plate26)}
     ${credSvg}
     ${divider}
     ${loreSvg}
@@ -892,12 +1068,18 @@ function renderCardBackSVG(idPrefix, opts) {
     ${kenSvg}
     ${rakkanSvg}
     ${footerSvg}
-    ${includeCutContour ? (() => { const cr = Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5))); return `<g id="CutContour"><rect x="3" y="3" width="63" height="88"${cr > 0 ? ` rx="${cr}" ry="${cr}"` : ''} fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`; })() : ''}
+    ${
+      includeCutContour
+        ? (() => {
+            const cr = Math.max(0, Math.min(6, Number(card.cornerRadius ?? 2.5)));
+            return `<g id="CutContour"><rect x="3" y="3" width="63" height="88"${cr > 0 ? ` rx="${cr}" ry="${cr}"` : ''} fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`;
+          })()
+        : ''
+    }
     ${includeBleed && includeCropMarks ? buildCardCropMarksSVG() : ''}
     ${includeGuides ? buildCardGuidesSVG(false) : ''}
   </svg>`;
 }
-
 
 // folded sofubi bag header card (100x80mm flat -> 100x40mm folded) & 30x110mm ofuda strip
 // fun lore: vintage bullmark header cards were stapled right through the top bag lip
@@ -926,8 +1108,12 @@ function buildHeaderHolePathD(holeType, cx, cy) {
     return `M ${(cx - r).toFixed(2)},${cy.toFixed(2)} A ${r},${r} 0 1,0 ${(cx + r).toFixed(2)},${cy.toFixed(2)} A ${r},${r} 0 1,0 ${(cx - r).toFixed(2)},${cy.toFixed(2)} Z`;
   }
   if (holeType === 'euro') {
-    const hw = 9.0, rh = 1.9, nw = 3.2, nh = 2.0;
-    const yTop = cy - rh, yBot = cy + rh;
+    const hw = 9.0,
+      rh = 1.9,
+      nw = 3.2,
+      nh = 2.0;
+    const yTop = cy - rh,
+      yBot = cy + rh;
     return [
       `M ${(cx - hw + rh).toFixed(2)},${yTop.toFixed(2)}`,
       `L ${(cx - nw).toFixed(2)},${yTop.toFixed(2)}`,
@@ -1056,7 +1242,7 @@ function buildHeaderTitleSVG(idPrefix, titleStr, cx, cy, maxW, desiredFs, hFont,
 
   if (warpMode === 'arch') {
     const hw = +(maxW * 0.52).toFixed(2);
-    const lift = +(Math.min(5.2, fit.fontSize * 0.55)).toFixed(2);
+    const lift = +Math.min(5.2, fit.fontSize * 0.55).toFixed(2);
     const pathId = `${idPrefix}hcTitleArc`;
     const d = `M ${(cx - hw).toFixed(2)},${(cy + lift * 0.48).toFixed(2)} Q ${cx.toFixed(2)},${(cy - lift).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy + lift * 0.48).toFixed(2)}`;
     const risoArc = risoOn
@@ -1070,7 +1256,7 @@ function buildHeaderTitleSVG(idPrefix, titleStr, cx, cy, maxW, desiredFs, hFont,
 
   if (warpMode === 'wave') {
     const hw = +(maxW * 0.52).toFixed(2);
-    const amp = +(Math.min(3.6, fit.fontSize * 0.42)).toFixed(2);
+    const amp = +Math.min(3.6, fit.fontSize * 0.42).toFixed(2);
     const pathId = `${idPrefix}hcTitleWave`;
     const d = `M ${(cx - hw).toFixed(2)},${(cy + amp * 0.3).toFixed(2)} C ${(cx - hw * 0.35).toFixed(2)},${(cy - amp).toFixed(2)} ${(cx + hw * 0.35).toFixed(2)},${(cy + amp).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy - amp * 0.3).toFixed(2)}`;
     const risoWave = risoOn
@@ -1143,18 +1329,22 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
   const cols = getCardColors(opts?.plate26);
   const backTheme = card.hcBackTheme || 'match';
-  const bCols = backTheme === 'washi'
-    ? { baseBg: '#F4ECDC', gold: '#8B2320', accent: '#B8862D', patInk: '#B89B66', textCol: '#1D1B18' }
-    : backTheme === 'white'
-    ? { baseBg: '#FFFFFF', gold: '#1D1B18', accent: '#8B2320', patInk: '#CBD5E1', textCol: '#111114' }
-    : backTheme === 'sumi'
-    ? { baseBg: '#111114', gold: '#D6A842', accent: '#B82025', patInk: '#D6A842', textCol: '#F5F2EA' }
-    : cols;
+  const bCols =
+    backTheme === 'washi'
+      ? { baseBg: '#F4ECDC', gold: '#8B2320', accent: '#B8862D', patInk: '#B89B66', textCol: '#1D1B18' }
+      : backTheme === 'white'
+        ? { baseBg: '#FFFFFF', gold: '#1D1B18', accent: '#8B2320', patInk: '#CBD5E1', textCol: '#111114' }
+        : backTheme === 'sumi'
+          ? { baseBg: '#111114', gold: '#D6A842', accent: '#B82025', patInk: '#D6A842', textCol: '#F5F2EA' }
+          : cols;
   const s = opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
   const hFont = findFont(card.headFont, TITLE_FONTS);
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const patTile = parseFloat((5.5 * card.patScale).toFixed(2));
-  const patDef = card.pattern !== 'none' ? buildCutlerPatternDef(`${idPrefix}hcPat`, card.pattern, cols.patInk, cols.patInk, patTile, 0.22) : '';
+  const patDef =
+    card.pattern !== 'none'
+      ? buildCutlerPatternDef(`${idPrefix}hcPat`, card.pattern, cols.patInk, cols.patInk, patTile, 0.22)
+      : '';
   const op = (card.patOp / 100).toFixed(2);
   const useBleed = !!includeBleed && isFlat;
   const bgX = useBleed ? -3 : 0;
@@ -1197,26 +1387,56 @@ function renderHeaderCardSVG(idPrefix, opts) {
       <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="11" result="stN"/>
       <feDisplacementMap in="SourceGraphic" in2="stN" scale="0.42" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    ${agedOn ? `<filter id="${idPrefix}hcWornF" x="-4%" y="-4%" width="108%" height="108%">
+    ${
+      agedOn
+        ? `<filter id="${idPrefix}hcWornF" x="-4%" y="-4%" width="108%" height="108%">
       <feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="2" seed="19" result="wN"/>
       <feDisplacementMap in="SourceGraphic" in2="wN" scale="0.28" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="${idPrefix}hcPaperGrainF">
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="42" result="gN"/>
       <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.78  0 0 0 0 0.62  0 0 0 0.16 0"/>
-    </filter>` : ''}
-    ${risoOn ? `<pattern id="${idPrefix}hcRisoDots" width="1.65" height="1.65" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    </filter>`
+        : ''
+    }
+    ${
+      risoOn
+        ? `<pattern id="${idPrefix}hcRisoDots" width="1.65" height="1.65" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
       <circle cx="0.82" cy="0.82" r="0.34" fill="#0c0d10" opacity="0.28"/>
-    </pattern>` : ''}
+    </pattern>`
+        : ''
+    }
   `;
 
   const stampR = Math.min(7.4, safeH * 0.28);
-  const frontStampSvg = stampMode === 'front'
-    ? buildHeaderCollectorStampSVG(`${idPrefix}f`, W - stampR - 5.8, botSafe - stampR + 1.8, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#A9261D', kFont)
-    : '';
-  const backStampSvg = stampMode === 'back'
-    ? buildHeaderCollectorStampSVG(`${idPrefix}b`, W - stampR - 6.0, topSafe + stampR - 0.5, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#A9261D', kFont)
-    : '';
+  const frontStampSvg =
+    stampMode === 'front'
+      ? buildHeaderCollectorStampSVG(
+          `${idPrefix}f`,
+          W - stampR - 5.8,
+          botSafe - stampR + 1.8,
+          stampR,
+          card.hcStampTop,
+          card.hcStampBottom,
+          card.hcStampCenter,
+          '#A9261D',
+          kFont
+        )
+      : '';
+  const backStampSvg =
+    stampMode === 'back'
+      ? buildHeaderCollectorStampSVG(
+          `${idPrefix}b`,
+          W - stampR - 6.0,
+          topSafe + stampR - 0.5,
+          stampR,
+          card.hcStampTop,
+          card.hcStampBottom,
+          card.hcStampCenter,
+          '#A9261D',
+          kFont
+        )
+      : '';
 
   const hcArtHref = getCardHeaderArtUrl() || getStickerArtUrl(s);
   const buildFrontContent = () => {
@@ -1229,8 +1449,22 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
     let colorwayPill = '';
     if (colorwayStr) {
-      const cwFit = fitSvgTextToWidth(colorwayStr, 2.2, Math.min(26, W * 0.25), 0.18, 1.4, 'IBM Plex Mono', 700);
-      const pw = Math.min(28, Math.max(14, measureSvgTextWidth(colorwayStr, 'IBM Plex Mono', 700, cwFit.fontSize, cwFit.tracking) + 3.6));
+      const cwFit = fitSvgTextToWidth(
+        colorwayStr,
+        2.2,
+        Math.min(26, W * 0.25),
+        0.18,
+        1.4,
+        'IBM Plex Mono',
+        700
+      );
+      const pw = Math.min(
+        28,
+        Math.max(
+          14,
+          measureSvgTextWidth(colorwayStr, 'IBM Plex Mono', 700, cwFit.fontSize, cwFit.tracking) + 3.6
+        )
+      );
       const px = +(W - 6.2 - pw).toFixed(2);
       const py = 5.6;
       colorwayPill = `<g id="${idPrefix}hc-colorway">
@@ -1241,15 +1475,44 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
     if (frontLayout === 'centered') {
       const titleMaxW = W - 18;
-      const titleBase = Math.min(10.2, safeH * 0.40);
-      const fBrand = fitSvgTextToWidth(fBrandStr, Math.min(3.1, safeH * 0.14), titleMaxW - 8, 0.35, 1.5, 'Montserrat', 700);
+      const titleBase = Math.min(10.2, safeH * 0.4);
+      const fBrand = fitSvgTextToWidth(
+        fBrandStr,
+        Math.min(3.1, safeH * 0.14),
+        titleMaxW - 8,
+        0.35,
+        1.5,
+        'Montserrat',
+        700
+      );
       const titleY = +(hasHole ? topSafe + safeH * 0.42 : topSafe + safeH * 0.54).toFixed(2);
-      const brandY = +(Math.min(botSafe - 1.4, titleY + titleBase * 0.65 + 2.6)).toFixed(2);
-      const titleSvg = buildHeaderTitleSVG(`${idPrefix}fc`, fTitleStr, cx, titleY, titleMaxW, titleBase, hFont, cols, warpMode, risoOn);
+      const brandY = +Math.min(botSafe - 1.4, titleY + titleBase * 0.65 + 2.6).toFixed(2);
+      const titleSvg = buildHeaderTitleSVG(
+        `${idPrefix}fc`,
+        fTitleStr,
+        cx,
+        titleY,
+        titleMaxW,
+        titleBase,
+        hFont,
+        cols,
+        warpMode,
+        risoOn
+      );
       const flank = hasHole
         ? `${buildCutlerEmblemSVG(card.headEmblem || 'kiku', 12.5, 9.2, 3.2, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont)}
            ${!colorwayStr ? `<text x="${(W - 11.5).toFixed(1)}" y="9.8" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.4" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text>` : ''}`
-        : buildCutlerEmblemSVG(card.headEmblem || 'kiku', cx, topSafe + 3.4, 3.4, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont);
+        : buildCutlerEmblemSVG(
+            card.headEmblem || 'kiku',
+            cx,
+            topSafe + 3.4,
+            3.4,
+            cols.gold,
+            cols.accent,
+            cols.baseBg,
+            s.kanjiText,
+            s.kanjiFont
+          );
       return `<g${wornFilterAttr}>${frame}${flank}${colorwayPill}${titleSvg}
         <text x="${cx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text></g>${frontStampSvg}`;
     }
@@ -1262,15 +1525,36 @@ function renderHeaderCardSVG(idPrefix, opts) {
       const bandH = +(safeH * 0.48).toFixed(2);
       const textAreaW = W - artSz - 20;
       const textCx = +(7.5 + textAreaW / 2).toFixed(2);
-      const titleSvg = buildHeaderTitleSVG(`${idPrefix}fs`, fTitleStr, textCx, bandY + bandH / 2 + 0.3, textAreaW - 4, Math.min(8.4, bandH * 0.66), hFont, cols, warpMode, risoOn);
+      const titleSvg = buildHeaderTitleSVG(
+        `${idPrefix}fs`,
+        fTitleStr,
+        textCx,
+        bandY + bandH / 2 + 0.3,
+        textAreaW - 4,
+        Math.min(8.4, bandH * 0.66),
+        hFont,
+        cols,
+        warpMode,
+        risoOn
+      );
       const fBrand = fitSvgTextToWidth(fBrandStr, 2.6, textAreaW - 2, 0.3, 1.4, 'Montserrat', 700);
       const medArt = hcArtHref
         ? `<image href="${hcArtHref}" x="${(artCx - artSz / 2).toFixed(2)}" y="${(artCy - artSz / 2).toFixed(2)}" width="${artSz.toFixed(2)}" height="${artSz.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`
-        : buildCutlerEmblemSVG(card.headEmblem || 'kiku', artCx, artCy, artSz * 0.42, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont);
+        : buildCutlerEmblemSVG(
+            card.headEmblem || 'kiku',
+            artCx,
+            artCy,
+            artSz * 0.42,
+            cols.gold,
+            cols.accent,
+            cols.baseBg,
+            s.kanjiText,
+            s.kanjiFont
+          );
       return `<g${wornFilterAttr}>${frame}
         <rect x="6" y="${bandY}" width="${(W - artSz - 16).toFixed(2)}" height="${bandH}" rx="1.2" fill="${cols.accent}" fill-opacity="0.88" stroke="${cols.gold}" stroke-width="0.4"/>
         ${titleSvg}
-        <text x="${textCx}" y="${(Math.min(botSafe - 1.5, bandY + bandH + 3.4)).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        <text x="${textCx}" y="${Math.min(botSafe - 1.5, bandY + bandH + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
         <circle cx="${artCx}" cy="${artCy}" r="${(artSz * 0.48).toFixed(2)}" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.45"/>
         ${medArt}${colorwayPill}</g>${frontStampSvg}`;
     }
@@ -1280,17 +1564,46 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const artY = +(safeMidY - artSz / 2).toFixed(2);
     const artEl = hcArtHref
       ? `<image href="${hcArtHref}" x="${artX}" y="${artY}" width="${artSz.toFixed(2)}" height="${artSz.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`
-      : buildCutlerEmblemSVG(card.headEmblem || 'kiku', artX + artSz / 2, safeMidY, artSz * 0.4, cols.gold, cols.accent, cols.baseBg, s.kanjiText, s.kanjiFont);
+      : buildCutlerEmblemSVG(
+          card.headEmblem || 'kiku',
+          artX + artSz / 2,
+          safeMidY,
+          artSz * 0.4,
+          cols.gold,
+          cols.accent,
+          cols.baseBg,
+          s.kanjiText,
+          s.kanjiFont
+        );
     const rightReserve = 12;
     const textLeft = artX + artSz + 3;
     const textRight = W - rightReserve;
     const textW = Math.max(30, textRight - textLeft);
     const textCx = +(textLeft + textW / 2).toFixed(2);
     const titleBase = Math.min(8.8, safeH * 0.37);
-    const titleY = +(topSafe + safeH * 0.40).toFixed(2);
-    const brandY = +(Math.min(botSafe - 1.4, titleY + titleBase * 0.66 + 2.4)).toFixed(2);
-    const titleSvg = buildHeaderTitleSVG(`${idPrefix}fl`, fTitleStr, textCx, titleY, textW, titleBase, hFont, cols, warpMode, risoOn);
-    const fBrand = fitSvgTextToWidth(fBrandStr, Math.min(2.9, safeH * 0.13), textW, 0.32, 1.5, 'Montserrat', 700);
+    const titleY = +(topSafe + safeH * 0.4).toFixed(2);
+    const brandY = +Math.min(botSafe - 1.4, titleY + titleBase * 0.66 + 2.4).toFixed(2);
+    const titleSvg = buildHeaderTitleSVG(
+      `${idPrefix}fl`,
+      fTitleStr,
+      textCx,
+      titleY,
+      textW,
+      titleBase,
+      hFont,
+      cols,
+      warpMode,
+      risoOn
+    );
+    const fBrand = fitSvgTextToWidth(
+      fBrandStr,
+      Math.min(2.9, safeH * 0.13),
+      textW,
+      0.32,
+      1.5,
+      'Montserrat',
+      700
+    );
     return `<g${wornFilterAttr}>${frame}${artEl}${colorwayPill}${titleSvg}
       <text x="${textCx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
       <text x="${(W - 9.2).toFixed(1)}" y="${(colorwayStr ? safeMidY + 3.2 : safeMidY).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.6" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text></g>${frontStampSvg}`;
@@ -1330,11 +1643,29 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const contentCx = +(7 + contentW / 2).toFixed(2);
 
     if (backLayout === 'minimal') {
-      const fBrand = fitSvgTextToWidth(fBrandStr, Math.min(5.2, safeH * 0.24), contentW - 4, 0.35, 2.0, hFont.family, hFont.weight);
+      const fBrand = fitSvgTextToWidth(
+        fBrandStr,
+        Math.min(5.2, safeH * 0.24),
+        contentW - 4,
+        0.35,
+        2.0,
+        hFont.family,
+        hFont.weight
+      );
       const fCopy = fitSvgTextToWidth(copyStr, 2.0, contentW - 4, 0.2, 1.3, 'Montserrat', 600);
       const fMat = fitSvgTextToWidth(matStr, 1.75, contentW - 4, 0.18, 1.2, 'IBM Plex Mono', 600);
       const emb = !hasHole
-        ? buildCutlerEmblemSVG(card.backEmblem || card.headEmblem || 'kiku', contentCx, topSafe + 3.4, 3.2, bCols.gold, bCols.accent, bCols.baseBg, s.kanjiText, s.kanjiFont)
+        ? buildCutlerEmblemSVG(
+            card.backEmblem || card.headEmblem || 'kiku',
+            contentCx,
+            topSafe + 3.4,
+            3.2,
+            bCols.gold,
+            bCols.accent,
+            bCols.baseBg,
+            s.kanjiText,
+            s.kanjiFont
+          )
         : '';
       const brandY = +(hasHole ? topSafe + safeH * 0.28 : topSafe + safeH * 0.48).toFixed(2);
       return `<g${wornFilterAttr}>${frame}${emb}${miniQrSvg}
@@ -1353,7 +1684,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       let credHtml = '';
       credRows.forEach((row, idx) => {
         const ry = +(topSafe + 6.4 + idx * 3.4).toFixed(2);
-        const lineStr = `${row.label} ${row.linkedTitle20?s.titleText:row.value}`.trim();
+        const lineStr = `${row.label} ${row.linkedTitle20 ? s.titleText : row.value}`.trim();
         const rf = fitSvgTextToWidth(lineStr, 1.95, credW, 0.14, 1.25, 'Montserrat', 700);
         credHtml += `<text x="${credStartX}" y="${ry}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${rf.fontSize}" fill="${bCols.textCol}" text-anchor="start" letter-spacing="${rf.tracking}"${rf.textLengthAttr}>${escXml(lineStr)}</text>`;
       });
@@ -1391,7 +1722,14 @@ function renderHeaderCardSVG(idPrefix, opts) {
       const fAge = fitSvgTextToWidth(ageStr, 1.75, leftW, 0.08, 1.15, 'Noto Sans JP', 700);
       const fMat = fitSvgTextToWidth(matStr, 1.6, leftW, 0.12, 1.1, 'IBM Plex Mono', 600);
       const fCopy = fitSvgTextToWidth(copyStr, 1.55, leftW, 0.12, 1.1, 'Montserrat', 600);
-      const bars = buildBarcodeBarsSVG(card.barcodeVal, card.barcodeFormat, bcX + 1.8, bcY + 1.1, bcW - 3.6, 5.8);
+      const bars = buildBarcodeBarsSVG(
+        card.barcodeVal,
+        card.barcodeFormat,
+        bcX + 1.8,
+        bcY + 1.1,
+        bcW - 3.6,
+        5.8
+      );
       const valTxt = escXml((card.barcodeVal || '4589000100014').trim());
       const priceTxt = escXml((card.barcodePrice || '').trim());
       return `<g${wornFilterAttr}>${frame}
@@ -1411,7 +1749,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const boxW = +(contentW - 0.4).toFixed(2);
     const fBrand = fitSvgTextToWidth(`${fBrandStr}  ·  ${copyStr}`, 2.4, boxW, 0.2, 1.35, 'Montserrat', 700);
     const boxY = +(topSafe + 4.4).toFixed(2);
-    const boxH = +(Math.max(10.5, botSafe - boxY - 3.8)).toFixed(2);
+    const boxH = +Math.max(10.5, botSafe - boxY - 3.8).toFixed(2);
     const fAge = fitSvgTextToWidth(`⚠ ${ageStr}`, 1.85, boxW - 3.6, 0.08, 1.15, 'Noto Sans JP', 700);
     const bodyFs = boxH >= 14 ? 1.55 : 1.35;
     const maxBodyLines = boxH >= 15 ? 3 : 2;
@@ -1419,7 +1757,10 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const bodyStartY = +(boxY + 5.8).toFixed(2);
     const bodyLineH = +(bodyFs * 1.42).toFixed(2);
     const bodySvg = bodyLines
-      .map((ln, idx) => `<text x="${(boxX + 2.0).toFixed(2)}" y="${(bodyStartY + idx * bodyLineH).toFixed(2)}" font-family="'Noto Sans JP', Inter, sans-serif" font-weight="400" font-size="${bodyFs}" fill="${bCols.textCol}" opacity="0.92">${escXml(ln)}</text>`)
+      .map(
+        (ln, idx) =>
+          `<text x="${(boxX + 2.0).toFixed(2)}" y="${(bodyStartY + idx * bodyLineH).toFixed(2)}" font-family="'Noto Sans JP', Inter, sans-serif" font-weight="400" font-size="${bodyFs}" fill="${bCols.textCol}" opacity="0.92">${escXml(ln)}</text>`
+      )
       .join('');
     const fMat = fitSvgTextToWidth(matStr, 1.75, boxW, 0.16, 1.2, 'IBM Plex Mono', 600);
 
@@ -1439,8 +1780,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const holeSingleD = hasHole ? buildHeaderHolePathD(holeType, cx, holeDist) : '';
 
   const showGuides = includeGuides && (!layers || layers.guides !== false);
-  const guidesSvg = showGuides && isFlat
-    ? `<g id="${idPrefix}hc-guides" pointer-events="none">
+  const guidesSvg =
+    showGuides && isFlat
+      ? `<g id="${idPrefix}hc-guides" pointer-events="none">
         ${useBleed ? `<rect x="-2.8" y="-2.8" width="${W + 5.6}" height="${H + 5.6}" fill="none" stroke="#ef4444" stroke-width="0.24" stroke-dasharray="1.6,1"/>` : ''}
         <path d="${flatSilD}" fill="none" stroke="#00ebff" stroke-width="0.3"/>
         <line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00ebff" stroke-width="0.35" stroke-dasharray="2,1.2"/>
@@ -1450,23 +1792,31 @@ function renderHeaderCardSVG(idPrefix, opts) {
         ${(() => {
           const cnt = Number(card.hcStapleCount) || 2;
           const xs = getStaplePositions(cnt);
-          return xs.map((f) => `<line x1="${(W * f - 3).toFixed(1)}" y1="${(H - 4.5).toFixed(1)}" x2="${(W * f + 3).toFixed(1)}" y2="${(H - 4.5).toFixed(1)}" stroke="#34d399" stroke-width="0.45"/><line x1="${(W * f - 3).toFixed(1)}" y1="4.5" x2="${(W * f + 3).toFixed(1)}" y2="4.5" stroke="#34d399" stroke-width="0.45"/>`).join('');
+          return xs
+            .map(
+              (f) =>
+                `<line x1="${(W * f - 3).toFixed(1)}" y1="${(H - 4.5).toFixed(1)}" x2="${(W * f + 3).toFixed(1)}" y2="${(H - 4.5).toFixed(1)}" stroke="#34d399" stroke-width="0.45"/><line x1="${(W * f - 3).toFixed(1)}" y1="4.5" x2="${(W * f + 3).toFixed(1)}" y2="4.5" stroke="#34d399" stroke-width="0.45"/>`
+            )
+            .join('');
         })()}
       </g>`
-    : '';
+      : '';
 
-  const cutContourSvg = includeCutContour && isFlat
-    ? `<g id="CutContour">
+  const cutContourSvg =
+    includeCutContour && isFlat
+      ? `<g id="CutContour">
         <path d="${flatSilD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>
         ${hasHole ? `<path d="${holeTopD}" fill="none" stroke="#EC008C" stroke-width="0.22"/><path d="${holeBotD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>` : ''}
         <line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00AEEF" stroke-width="0.22" stroke-dasharray="1.8,1.2"/>
       </g>`
-    : '';
+      : '';
 
   const finishOverlays = (ox, oy, ow, oh) => {
     let ov = '';
-    if (risoOn) ov += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcRisoDots)" pointer-events="none"/>`;
-    if (agedOn) ov += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" filter="url(#${idPrefix}hcPaperGrainF)" opacity="0.9" pointer-events="none"/>`;
+    if (risoOn)
+      ov += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcRisoDots)" pointer-events="none"/>`;
+    if (agedOn)
+      ov += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" filter="url(#${idPrefix}hcPaperGrainF)" opacity="0.9" pointer-events="none"/>`;
     return ov;
   };
 
@@ -1490,16 +1840,17 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
   const vb = useBleed ? `-3 -3 ${W + 6} ${H + 6}` : `0 0 ${W} ${H}`;
   const clipFlatAttr = !useBleed && shape !== 'rect' ? ` clip-path="url(#${idPrefix}hcFlatClip)"` : '';
-  const bgLayer = (showBackLayer || showFrontLayer)
-    ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${cols.baseBg}"/>
+  const bgLayer =
+    showBackLayer || showFrontLayer
+      ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${cols.baseBg}"/>
        ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}`
-    : '';
+      : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>${patDef}${extraDefs}</defs>
     <g${clipFlatAttr}>
       ${layers ? '' : bgLayer}
-      ${showBackLayer ? `<g id="${idPrefix}hc-back" transform="rotate(180 ${cx} ${halfH / 2})">${(layers || backTheme !== 'match') ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${bCols.baseBg}"/>${card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${backTheme === 'white' ? '0.08' : op}"/>` : ''}` : ''}${buildBackContent()}</g>` : ''}
+      ${showBackLayer ? `<g id="${idPrefix}hc-back" transform="rotate(180 ${cx} ${halfH / 2})">${layers || backTheme !== 'match' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${bCols.baseBg}"/>${card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${backTheme === 'white' ? '0.08' : op}"/>` : ''}` : ''}${buildBackContent()}</g>` : ''}
       ${showFrontLayer ? `<g id="${idPrefix}hc-front" transform="translate(0,${halfH})">${layers ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${cols.baseBg}"/>${card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}` : ''}${buildFrontContent()}</g>` : ''}
       ${layers ? '' : finishOverlays(bgX, bgY, bgW, bgH)}
     </g>
@@ -1521,19 +1872,25 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const s = stickers[ui.activeIdx] || stickers[0];
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const patTile = parseFloat((4.5 * card.patScale).toFixed(2));
-  const patDef = card.pattern !== 'none' ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, '#9E7F40', '#9E7F40', patTile, 0.16) : '';
+  const patDef =
+    card.pattern !== 'none'
+      ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, '#9E7F40', '#9E7F40', patTile, 0.16)
+      : '';
   const useBleed = !!includeBleed;
   const bgX = useBleed ? -3 : 0;
   const bgY = useBleed ? -3 : 0;
   const bgW = useBleed ? 36 : 30;
   const bgH = useBleed ? 116 : 110;
 
-  const chars = Array.from((s.tategakiText || s.kanjiText || '怪獣封印').trim().normalize("NFC")).slice(0, 12);
+  const chars = Array.from((s.tategakiText || s.kanjiText || '怪獣封印').trim().normalize('NFC')).slice(
+    0,
+    12
+  );
   const step = Math.min(11.5, 64 / Math.max(1, chars.length));
   const startY = +(25 + (64 - (chars.length - 1) * step) / 2).toFixed(1);
   let vText = '';
   chars.forEach((ch, i) => {
-    const angle="ー「」『』（）【】〜…".includes(ch)?`rotate(90 15 ${startY+i*step})`:"";
+    const angle = 'ー「」『』（）【】〜…'.includes(ch) ? `rotate(90 15 ${startY + i * step})` : '';
     vText += `<text transform="${angle}" x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
   });
 

@@ -3,25 +3,32 @@
 // square prism seal svg generator (48mm classic, 52mm big seal, 60mm jumbo)
 // fun fact: original lotte bikkuriman prism stickers used a square-grid foil pattern
 function isClearSurface(sticker) {
-  return !sticker.backdrop || ['transparent','checker'].includes(sticker.backdrop);
+  return !sticker.backdrop || ['transparent', 'checker'].includes(sticker.backdrop);
 }
 function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj) {
   if (!backdrop || backdrop === 'checker' || backdrop === 'transparent') return '';
-  if (backdrop === 'white') return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#ffffff"/>`;
-  if (backdrop === 'black') return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#0d0e11"/>`;
+  if (backdrop === 'white')
+    return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#ffffff"/>`;
+  if (backdrop === 'black')
+    return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#0d0e11"/>`;
   if (backdrop === 'mat') {
     return `<g id="${idPrefix}backdrop"><rect width="1000" height="1000" fill="#113a31"/><rect width="1000" height="1000" fill="url(#${idPrefix}matGrid)"/></g>`;
   }
   const style = holoStyle || 'prism';
-  if(style==='custom21' && getArtAsset(stickerObj?.foilAsset21))return renderCustomFoilTile(stickerObj,idPrefix);
-  const hue = hexToHue(stickerObj?.foilTint30||col1);
-  if(Object.hasOwn(FOIL_STOCK_NAMES,style))return renderFoilStockSvg(idPrefix,style,stickerObj?.foilLift38);
-  if(Object.hasOwn(extraFoils,style)) return pressFoil(idPrefix,style);
+  if (style === 'custom21' && getArtAsset(stickerObj?.foilAsset21))
+    return renderCustomFoilTile(stickerObj, idPrefix);
+  const hue = hexToHue(stickerObj?.foilTint30 || col1);
+  if (Object.hasOwn(FOIL_STOCK_NAMES, style))
+    return renderFoilStockSvg(idPrefix, style, stickerObj?.foilLift38);
+  if (Object.hasOwn(extraFoils, style)) return pressFoil(idPrefix, style);
 
   if (style === 'cosmos') {
     let stars = '';
     let seed = 4201;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
     for (let i = 0; i < 180; i++) {
       const x = (rand() * 1000).toFixed(1);
       const y = (rand() * 1000).toFixed(1);
@@ -100,14 +107,16 @@ function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj
   }
 
   if (style === 'cracked') {
-    const cols = 6, rows = 6;
-    const cw = 1000 / cols, ch = 1000 / rows;
+    const cols = 6,
+      rows = 6;
+    const cw = 1000 / cols,
+      ch = 1000 / rows;
     const pts = [];
     for (let r = 0; r <= rows; r++) {
       const row = [];
       for (let c = 0; c <= cols; c++) {
-        const jitterX = (c === 0 || c === cols) ? 0 : (((r * 73 + c * 137) % 100) - 50) * 0.85;
-        const jitterY = (r === 0 || r === rows) ? 0 : (((r * 191 + c * 53) % 100) - 50) * 0.85;
+        const jitterX = c === 0 || c === cols ? 0 : (((r * 73 + c * 137) % 100) - 50) * 0.85;
+        const jitterY = r === 0 || r === rows ? 0 : (((r * 191 + c * 53) % 100) - 50) * 0.85;
         row.push([+(c * cw + jitterX).toFixed(1), +(r * ch + jitterY).toFixed(1)]);
       }
       pts.push(row);
@@ -115,7 +124,10 @@ function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj
     let shards = '';
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const p00 = pts[r][c], p10 = pts[r][c + 1], p01 = pts[r + 1][c], p11 = pts[r + 1][c + 1];
+        const p00 = pts[r][c],
+          p10 = pts[r][c + 1],
+          p01 = pts[r + 1][c],
+          p11 = pts[r + 1][c + 1];
         const h1 = (hue + ((r * 41 + c * 67) % 120) - 60 + 360) % 360;
         const l1 = 36 + ((r * 7 + c * 11) % 5) * 9;
         const h2 = (hue + ((r * 83 + c * 29) % 120) - 60 + 360) % 360;
@@ -130,7 +142,10 @@ function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj
   if (style === 'glitter') {
     let specks = '';
     let seed = 1337;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
     for (let i = 0; i < 320; i++) {
       const x = (rand() * 1000).toFixed(1);
       const y = (rand() * 1000).toFixed(1);
@@ -163,24 +178,29 @@ function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj
 // corner motifs get mirrored 4 ways with <use>, keeps the svg tiny and dead symmetrical
 function buildStickerCornerSVG(c, outer, b, bw, kl) {
   const cStyle = c.cornerStyle && c.cornerStyle !== 'match' ? c.cornerStyle : c.borderStyle;
-  const inlay = c.bare32 ? '' : c.cornerInlay
-    ? `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="${c.cornerInlayCol}" stroke="${c.gold}" stroke-width="${kl}"/>`
-    : `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="#0c0d10" stroke="${c.gold}" stroke-width="${kl}"/>`;
+  const inlay = c.bare32
+    ? ''
+    : c.cornerInlay
+      ? `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="${c.cornerInlayCol}" stroke="${c.gold}" stroke-width="${kl}"/>`
+      : `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="#0c0d10" stroke="${c.gold}" stroke-width="${kl}"/>`;
 
   const x0 = outer + b * 0.14;
   const y0 = outer + b * 0.14;
   const s = b * 0.72;
   const sw = Math.max(4, bw * 5.2);
 
-  if(Object.hasOwn(MOTIF_PATHS,cStyle))return `${inlay}<g transform="translate(${x0} ${y0}) scale(${s/100})">${renderMotifSvg(cStyle,c.gold)}</g>`;
+  if (Object.hasOwn(MOTIF_PATHS, cStyle))
+    return `${inlay}<g transform="translate(${x0} ${y0}) scale(${s / 100})">${renderMotifSvg(cStyle, c.gold)}</g>`;
   if (cStyle === 'raimon') {
     return `<g>${inlay}
-      <path d="M${x0.toFixed(1)},${(y0+s).toFixed(1)} V${y0.toFixed(1)} H${(x0+s).toFixed(1)} V${(y0+s*0.82).toFixed(1)} H${(x0+s*0.2).toFixed(1)} V${(y0+s*0.2).toFixed(1)} H${(x0+s*0.78).toFixed(1)} V${(y0+s*0.62).toFixed(1)} H${(x0+s*0.4).toFixed(1)} V${(y0+s*0.42).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="square"/>
+      <path d="M${x0.toFixed(1)},${(y0 + s).toFixed(1)} V${y0.toFixed(1)} H${(x0 + s).toFixed(1)} V${(y0 + s * 0.82).toFixed(1)} H${(x0 + s * 0.2).toFixed(1)} V${(y0 + s * 0.2).toFixed(1)} H${(x0 + s * 0.78).toFixed(1)} V${(y0 + s * 0.62).toFixed(1)} H${(x0 + s * 0.4).toFixed(1)} V${(y0 + s * 0.42).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="square"/>
     </g>`;
   }
 
   if (cStyle === 'kikko') {
-    const cx = outer + b / 2, cy = outer + b / 2, r = b * 0.36;
+    const cx = outer + b / 2,
+      cy = outer + b / 2,
+      r = b * 0.36;
     const pts = [];
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI / 3) * i - Math.PI / 6;
@@ -188,18 +208,20 @@ function buildStickerCornerSVG(c, outer, b, bw, kl) {
     }
     return `<g>${inlay}
       <polygon points="${pts.join(' ')}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}"/>
-      <path d="M${cx},${cy} L${cx},${(cy-r).toFixed(1)} M${cx},${cy} L${(cx+r*0.866).toFixed(1)},${(cy+r*0.5).toFixed(1)} M${cx},${cy} L${(cx-r*0.866).toFixed(1)},${(cy+r*0.5).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw*0.75).toFixed(1)}"/>
+      <path d="M${cx},${cy} L${cx},${(cy - r).toFixed(1)} M${cx},${cy} L${(cx + r * 0.866).toFixed(1)},${(cy + r * 0.5).toFixed(1)} M${cx},${cy} L${(cx - r * 0.866).toFixed(1)},${(cy + r * 0.5).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw * 0.75).toFixed(1)}"/>
     </g>`;
   }
 
   if (cStyle === 'asanoha') {
-    const cx = outer + b / 2, cy = outer + b / 2, r = b * 0.38;
+    const cx = outer + b / 2,
+      cy = outer + b / 2,
+      r = b * 0.38;
     return `<g>${inlay}
-      <polygon points="${cx},${(cy-r).toFixed(1)} ${(cx+r).toFixed(1)},${cy} ${cx},${(cy+r).toFixed(1)} ${(cx-r).toFixed(1)},${cy}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.85).toFixed(1)}"/>
-      <line x1="${cx}" y1="${(cy-r).toFixed(1)}" x2="${cx}" y2="${(cy+r).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw*0.65).toFixed(1)}"/>
-      <line x1="${(cx-r).toFixed(1)}" y1="${cy}" x2="${(cx+r).toFixed(1)}" y2="${cy}" stroke="${c.gold}" stroke-width="${(sw*0.65).toFixed(1)}"/>
-      <line x1="${(cx-r*0.7).toFixed(1)}" y1="${(cy-r*0.7).toFixed(1)}" x2="${(cx+r*0.7).toFixed(1)}" y2="${(cy+r*0.7).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw*0.55).toFixed(1)}"/>
-      <line x1="${(cx+r*0.7).toFixed(1)}" y1="${(cy-r*0.7).toFixed(1)}" x2="${(cx-r*0.7).toFixed(1)}" y2="${(cy+r*0.7).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw*0.55).toFixed(1)}"/>
+      <polygon points="${cx},${(cy - r).toFixed(1)} ${(cx + r).toFixed(1)},${cy} ${cx},${(cy + r).toFixed(1)} ${(cx - r).toFixed(1)},${cy}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.85).toFixed(1)}"/>
+      <line x1="${cx}" y1="${(cy - r).toFixed(1)}" x2="${cx}" y2="${(cy + r).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw * 0.65).toFixed(1)}"/>
+      <line x1="${(cx - r).toFixed(1)}" y1="${cy}" x2="${(cx + r).toFixed(1)}" y2="${cy}" stroke="${c.gold}" stroke-width="${(sw * 0.65).toFixed(1)}"/>
+      <line x1="${(cx - r * 0.7).toFixed(1)}" y1="${(cy - r * 0.7).toFixed(1)}" x2="${(cx + r * 0.7).toFixed(1)}" y2="${(cy + r * 0.7).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw * 0.55).toFixed(1)}"/>
+      <line x1="${(cx + r * 0.7).toFixed(1)}" y1="${(cy - r * 0.7).toFixed(1)}" x2="${(cx - r * 0.7).toFixed(1)}" y2="${(cy + r * 0.7).toFixed(1)}" stroke="${c.gold}" stroke-width="${(sw * 0.55).toFixed(1)}"/>
     </g>`;
   }
 
@@ -208,108 +230,131 @@ function buildStickerCornerSVG(c, outer, b, bw, kl) {
   }
 
   if (cStyle === 'shippo') {
-    const cx = outer + b / 2, cy = outer + b / 2, r = b * 0.34;
+    const cx = outer + b / 2,
+      cy = outer + b / 2,
+      r = b * 0.34;
     return `<g>${inlay}
-      <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.85).toFixed(1)}"/>
-      <path d="M${(cx-r).toFixed(1)},${cy} Q${cx},${(cy-r*0.5).toFixed(1)} ${(cx+r).toFixed(1)},${cy} Q${cx},${(cy+r*0.5).toFixed(1)} ${(cx-r).toFixed(1)},${cy} Z" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.65).toFixed(1)}"/>
-      <path d="M${cx},${(cy-r).toFixed(1)} Q${(cx+r*0.5).toFixed(1)},${cy} ${cx},${(cy+r).toFixed(1)} Q${(cx-r*0.5).toFixed(1)},${cy} ${cx},${(cy-r).toFixed(1)} Z" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.65).toFixed(1)}"/>
+      <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.85).toFixed(1)}"/>
+      <path d="M${(cx - r).toFixed(1)},${cy} Q${cx},${(cy - r * 0.5).toFixed(1)} ${(cx + r).toFixed(1)},${cy} Q${cx},${(cy + r * 0.5).toFixed(1)} ${(cx - r).toFixed(1)},${cy} Z" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.65).toFixed(1)}"/>
+      <path d="M${cx},${(cy - r).toFixed(1)} Q${(cx + r * 0.5).toFixed(1)},${cy} ${cx},${(cy + r).toFixed(1)} Q${(cx - r * 0.5).toFixed(1)},${cy} ${cx},${(cy - r).toFixed(1)} Z" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.65).toFixed(1)}"/>
     </g>`;
   }
 
   if (cStyle === 'seigaiha') {
-    const x1 = outer + b, y1 = outer + b;
+    const x1 = outer + b,
+      y1 = outer + b;
     return `<g>${inlay}
-      <path d="M${outer},${(outer+b*0.85).toFixed(1)} A${(b*0.85).toFixed(1)},${(b*0.85).toFixed(1)} 0 0,1 ${(outer+b*0.85).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.85).toFixed(1)}"/>
-      <path d="M${outer},${(outer+b*0.6).toFixed(1)} A${(b*0.6).toFixed(1)},${(b*0.6).toFixed(1)} 0 0,1 ${(outer+b*0.6).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.75).toFixed(1)}"/>
-      <path d="M${outer},${(outer+b*0.35).toFixed(1)} A${(b*0.35).toFixed(1)},${(b*0.35).toFixed(1)} 0 0,1 ${(outer+b*0.35).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.65).toFixed(1)}"/>
-      <circle cx="${(x1-b*0.24).toFixed(1)}" cy="${(y1-b*0.24).toFixed(1)}" r="${(b*0.09).toFixed(1)}" fill="${c.gold}"/>
+      <path d="M${outer},${(outer + b * 0.85).toFixed(1)} A${(b * 0.85).toFixed(1)},${(b * 0.85).toFixed(1)} 0 0,1 ${(outer + b * 0.85).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.85).toFixed(1)}"/>
+      <path d="M${outer},${(outer + b * 0.6).toFixed(1)} A${(b * 0.6).toFixed(1)},${(b * 0.6).toFixed(1)} 0 0,1 ${(outer + b * 0.6).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.75).toFixed(1)}"/>
+      <path d="M${outer},${(outer + b * 0.35).toFixed(1)} A${(b * 0.35).toFixed(1)},${(b * 0.35).toFixed(1)} 0 0,1 ${(outer + b * 0.35).toFixed(1)},${outer}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.65).toFixed(1)}"/>
+      <circle cx="${(x1 - b * 0.24).toFixed(1)}" cy="${(y1 - b * 0.24).toFixed(1)}" r="${(b * 0.09).toFixed(1)}" fill="${c.gold}"/>
     </g>`;
   }
 
   if (cStyle === 'meiji') {
     return `<g>${inlay}
-      <path d="M${(outer+b*0.14).toFixed(1)},${(outer+b*0.88).toFixed(1)} C${(outer+b*0.14).toFixed(1)},${(outer+b*0.26).toFixed(1)} ${(outer+b*0.26).toFixed(1)},${(outer+b*0.14).toFixed(1)} ${(outer+b*0.88).toFixed(1)},${(outer+b*0.14).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>
-      <path d="M${(outer+b*0.32).toFixed(1)},${(outer+b*0.78).toFixed(1)} Q${(outer+b*0.44).toFixed(1)},${(outer+b*0.34).toFixed(1)} ${(outer+b*0.82).toFixed(1)},${(outer+b*0.44).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${(sw*0.75).toFixed(1)}" stroke-linecap="round"/>
-      <circle cx="${(outer+b*0.42).toFixed(1)}" cy="${(outer+b*0.42).toFixed(1)}" r="${(b*0.09).toFixed(1)}" fill="${c.gold}"/>
+      <path d="M${(outer + b * 0.14).toFixed(1)},${(outer + b * 0.88).toFixed(1)} C${(outer + b * 0.14).toFixed(1)},${(outer + b * 0.26).toFixed(1)} ${(outer + b * 0.26).toFixed(1)},${(outer + b * 0.14).toFixed(1)} ${(outer + b * 0.88).toFixed(1)},${(outer + b * 0.14).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>
+      <path d="M${(outer + b * 0.32).toFixed(1)},${(outer + b * 0.78).toFixed(1)} Q${(outer + b * 0.44).toFixed(1)},${(outer + b * 0.34).toFixed(1)} ${(outer + b * 0.82).toFixed(1)},${(outer + b * 0.44).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${(sw * 0.75).toFixed(1)}" stroke-linecap="round"/>
+      <circle cx="${(outer + b * 0.42).toFixed(1)}" cy="${(outer + b * 0.42).toFixed(1)}" r="${(b * 0.09).toFixed(1)}" fill="${c.gold}"/>
     </g>`;
   }
 
-  if(cStyle==='tatewaku'||cStyle==='kakutsunagi'){
-    const lines=cStyle==='tatewaku'?'M28 1Q-3 50 28 99M72 1Q103 50 72 99M42 1Q14 50 42 99M58 1Q86 50 58 99':
-      'M0 33H33V0M67 0V33H100M0 67H33V100M67 100V67H100M40 40H60V60H40Z';
-    return `<g>${inlay}<g transform="translate(${x0} ${y0}) scale(${s/100})"><path d="${lines}" fill="none" stroke="${c.gold}" stroke-width="7"/>${cStyle==='tatewaku'?`<circle cx="50" cy="50" r="9" fill="${c.gold}"/>`:''}</g></g>`;
+  if (cStyle === 'tatewaku' || cStyle === 'kakutsunagi') {
+    const lines =
+      cStyle === 'tatewaku'
+        ? 'M28 1Q-3 50 28 99M72 1Q103 50 72 99M42 1Q14 50 42 99M58 1Q86 50 58 99'
+        : 'M0 33H33V0M67 0V33H100M0 67H33V100M67 100V67H100M40 40H60V60H40Z';
+    return `<g>${inlay}<g transform="translate(${x0} ${y0}) scale(${s / 100})"><path d="${lines}" fill="none" stroke="${c.gold}" stroke-width="7"/>${cStyle === 'tatewaku' ? `<circle cx="50" cy="50" r="9" fill="${c.gold}"/>` : ''}</g></g>`;
   }
   // Sayagata interlocking corner
   return `<g>${inlay}
-    <path d="M${(outer+b*0.16).toFixed(1)},${(outer+b*0.5).toFixed(1)} H${(outer+b*0.5).toFixed(1)} V${(outer+b*0.16).toFixed(1)} M${(outer+b*0.5).toFixed(1)},${(outer+b*0.84).toFixed(1)} V${(outer+b*0.5).toFixed(1)} H${(outer+b*0.84).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="square"/>
-    <rect x="${(outer+b*0.22).toFixed(1)}" y="${(outer+b*0.22).toFixed(1)}" width="${(b*0.16).toFixed(1)}" height="${(b*0.16).toFixed(1)}" fill="${c.gold}"/>
-    <rect x="${(outer+b*0.62).toFixed(1)}" y="${(outer+b*0.62).toFixed(1)}" width="${(b*0.16).toFixed(1)}" height="${(b*0.16).toFixed(1)}" fill="${c.gold}"/>
+    <path d="M${(outer + b * 0.16).toFixed(1)},${(outer + b * 0.5).toFixed(1)} H${(outer + b * 0.5).toFixed(1)} V${(outer + b * 0.16).toFixed(1)} M${(outer + b * 0.5).toFixed(1)},${(outer + b * 0.84).toFixed(1)} V${(outer + b * 0.5).toFixed(1)} H${(outer + b * 0.84).toFixed(1)}" fill="none" stroke="${c.gold}" stroke-width="${sw.toFixed(1)}" stroke-linecap="square"/>
+    <rect x="${(outer + b * 0.22).toFixed(1)}" y="${(outer + b * 0.22).toFixed(1)}" width="${(b * 0.16).toFixed(1)}" height="${(b * 0.16).toFixed(1)}" fill="${c.gold}"/>
+    <rect x="${(outer + b * 0.62).toFixed(1)}" y="${(outer + b * 0.62).toFixed(1)}" width="${(b * 0.16).toFixed(1)}" height="${(b * 0.16).toFixed(1)}" fill="${c.gold}"/>
   </g>`;
 }
 
-function getDieCutPathData(c,inset){
-    const dcShape=c.dieCutShape||'square';
-    const pad = inset || 0;
-    const sz = 1000 - pad * 2;
-    if(isCustomCut(dcShape))return `<polygon points="${getCustomCutPoints(dcShape,pad).map(p=>p.join(',')).join(' ')}"/>`;
-    if (dcShape === 'circle') {
-      return `<circle cx="500" cy="500" r="${(500 - pad).toFixed(1)}"/>`;
-    }
-    if (dcShape === 'octagon') {
-      const k = +(290 + pad * 0.414).toFixed(1);
-      return `<polygon points="${k},${pad} ${(1000 - k).toFixed(1)},${pad} ${1000 - pad},${k} ${1000 - pad},${(1000 - k).toFixed(1)} ${(1000 - k).toFixed(1)},${1000 - pad} ${k},${1000 - pad} ${pad},${(1000 - k).toFixed(1)} ${pad},${k}"/>`;
-    }
-    if (dcShape === 'shield') {
-      return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
-    }
-    return `<rect x="${pad}" y="${pad}" width="${sz}" height="${sz}"${c.dieCutCorners ? ' rx="25" ry="25"' : ''}/>`;
+function getDieCutPathData(c, inset) {
+  const dcShape = c.dieCutShape || 'square';
+  const pad = inset || 0;
+  const sz = 1000 - pad * 2;
+  if (isCustomCut(dcShape))
+    return `<polygon points="${getCustomCutPoints(dcShape, pad)
+      .map((p) => p.join(','))
+      .join(' ')}"/>`;
+  if (dcShape === 'circle') {
+    return `<circle cx="500" cy="500" r="${(500 - pad).toFixed(1)}"/>`;
+  }
+  if (dcShape === 'octagon') {
+    const k = +(290 + pad * 0.414).toFixed(1);
+    return `<polygon points="${k},${pad} ${(1000 - k).toFixed(1)},${pad} ${1000 - pad},${k} ${1000 - pad},${(1000 - k).toFixed(1)} ${(1000 - k).toFixed(1)},${1000 - pad} ${k},${1000 - pad} ${pad},${(1000 - k).toFixed(1)} ${pad},${k}"/>`;
+  }
+  if (dcShape === 'shield') {
+    return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
+  }
+  return `<rect x="${pad}" y="${pad}" width="${sz}" height="${sz}"${c.dieCutCorners ? ' rx="25" ry="25"' : ''}/>`;
 }
 
 // All coordinates are in the same 1000-unit space as the sticker. Keep layout
 // independent of export visibility so colour, spot white and PSD layers align.
 let measureTitleContext;
-function measureArchedTitleBounds(text,font,size,tracking,cx,base,span,bend,stroke,depth,jitter){
- const ctx=measureTitleContext??=document.createElement('canvas').getContext('2d');
- ctx.font=`${font.weight} 100px '${font.family}', 'Dela Gothic One', sans-serif`;
- const ratio=size/100,chars=Array.from(text);
- const full=ctx.measureText(text).width*ratio+tracking*chars.length;
- const pad=stroke/2+4+(jitter?10:0);
- let start=-full/2,top=Infinity,bottom=-Infinity,half=full/2;
- // Follow the same quadratic baseline as the SVG, rotating the glyph ink
- // bounds around each advance midpoint. The end caps need extra clearance.
- for(const ch of chars){
-  const m=ctx.measureText(ch),advance=m.width*ratio;
-  if(!ch.trim()&&text.trim()){start+=advance+tracking;continue}
-  const x=start+advance/2;
-  start+=advance+tracking;
-  const t=Math.min(1,Math.max(-1,x/span));
-  const y=base+bend*(1.6*t*t-.6);
-  const angle=Math.atan(3.2*bend*t/span),cos=Math.cos(angle),sin=Math.sin(angle);
-  const left=-(m.actualBoundingBoxLeft||0)*ratio-advance/2;
-  const right=(m.actualBoundingBoxRight||m.width)*ratio-advance/2;
-  for(const dx of [left,right])for(const dy of [-(m.actualBoundingBoxAscent||80)*ratio,(m.actualBoundingBoxDescent||0)*ratio]){
-   top=Math.min(top,y+sin*dx+cos*dy);
-   bottom=Math.max(bottom,y+sin*dx+cos*dy);
-   half=Math.max(half,Math.abs(x+cos*dx-sin*dy));
+function measureArchedTitleBounds(text, font, size, tracking, cx, base, span, bend, stroke, depth, jitter) {
+  const ctx = (measureTitleContext ??= document.createElement('canvas').getContext('2d'));
+  ctx.font = `${font.weight} 100px '${font.family}', 'Dela Gothic One', sans-serif`;
+  const ratio = size / 100,
+    chars = Array.from(text);
+  const full = ctx.measureText(text).width * ratio + tracking * chars.length;
+  const pad = stroke / 2 + 4 + (jitter ? 10 : 0);
+  let start = -full / 2,
+    top = Infinity,
+    bottom = -Infinity,
+    half = full / 2;
+  // Follow the same quadratic baseline as the SVG, rotating the glyph ink
+  // bounds around each advance midpoint. The end caps need extra clearance.
+  for (const ch of chars) {
+    const m = ctx.measureText(ch),
+      advance = m.width * ratio;
+    if (!ch.trim() && text.trim()) {
+      start += advance + tracking;
+      continue;
+    }
+    const x = start + advance / 2;
+    start += advance + tracking;
+    const t = Math.min(1, Math.max(-1, x / span));
+    const y = base + bend * (1.6 * t * t - 0.6);
+    const angle = Math.atan((3.2 * bend * t) / span),
+      cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    const left = -(m.actualBoundingBoxLeft || 0) * ratio - advance / 2;
+    const right = (m.actualBoundingBoxRight || m.width) * ratio - advance / 2;
+    for (const dx of [left, right])
+      for (const dy of [
+        -(m.actualBoundingBoxAscent || 80) * ratio,
+        (m.actualBoundingBoxDescent || 0) * ratio,
+      ]) {
+        top = Math.min(top, y + sin * dx + cos * dy);
+        bottom = Math.max(bottom, y + sin * dx + cos * dy);
+        half = Math.max(half, Math.abs(x + cos * dx - sin * dy));
+      }
   }
- }
- return {top:top-pad,bottom:bottom+pad+depth,half:half+pad};
+  return { top: top - pad, bottom: bottom + pad + depth, half: half + pad };
 }
-function computeArchedTitleLayout(c,shape,box,cx,span,frame,size){
- const auto=c.autoTitle31!==false;
- const top=frame+Math.max(0,shape==='circle'?62:isCustomCut(shape)?92:shape==='shield'?24:0);
- const rot=(c.artRot||0)*Math.PI/180;
- const radius=3.8*(c.artScale||68)*(Math.abs(Math.cos(rot))+Math.abs(Math.sin(rot)));
- const overlapsX=Math.abs(500+(c.artX||0)-cx)<radius+Math.min(box.half,span);
- const artTop=overlapsX&&getStickerArtUrl(c)?500+(c.artY??95)-radius-10:900;
- const h=box.bottom-box.top;
- const widthScale=Math.min(1,span/box.half);
- const scale=auto?Math.min(widthScale,Math.max(76,artTop-top)/h):1;
- const y=auto?Math.max(top,Math.min(box.top,artTop-h*scale)):box.top;
- const dy=y-box.top*scale;
- const warning=y<top-.1||y+h*scale>artTop+.1||box.half*scale>span+.1;
- const safeHeight=Math.ceil(top+h*widthScale+12);
- return `data-fit31="${(size*scale).toFixed(1)}" data-conflict31="${+warning}" data-room31="${safeHeight}" data-adjust31="${+(scale<.999||Math.abs(dy)>.1)}" transform="matrix(${scale} 0 0 ${scale} ${cx*(1-scale)} ${dy})"`;
+function computeArchedTitleLayout(c, shape, box, cx, span, frame, size) {
+  const auto = c.autoTitle31 !== false;
+  const top =
+    frame + Math.max(0, shape === 'circle' ? 62 : isCustomCut(shape) ? 92 : shape === 'shield' ? 24 : 0);
+  const rot = ((c.artRot || 0) * Math.PI) / 180;
+  const radius = 3.8 * (c.artScale || 68) * (Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot)));
+  const overlapsX = Math.abs(500 + (c.artX || 0) - cx) < radius + Math.min(box.half, span);
+  const artTop = overlapsX && getStickerArtUrl(c) ? 500 + (c.artY ?? 95) - radius - 10 : 900;
+  const h = box.bottom - box.top;
+  const widthScale = Math.min(1, span / box.half);
+  const scale = auto ? Math.min(widthScale, Math.max(76, artTop - top) / h) : 1;
+  const y = auto ? Math.max(top, Math.min(box.top, artTop - h * scale)) : box.top;
+  const dy = y - box.top * scale;
+  const warning = y < top - 0.1 || y + h * scale > artTop + 0.1 || box.half * scale > span + 0.1;
+  const safeHeight = Math.ceil(top + h * widthScale + 12);
+  return `data-fit31="${(size * scale).toFixed(1)}" data-conflict31="${+warning}" data-room31="${safeHeight}" data-adjust31="${+(scale < 0.999 || Math.abs(dy) > 0.1)}" transform="matrix(${scale} 0 0 ${scale} ${cx * (1 - scale)} ${dy})"`;
 }
 
 function renderStickerSVG(c, idPrefix, opts) {
@@ -324,8 +369,11 @@ function renderStickerSVG(c, idPrefix, opts) {
     heightAttr = '100%',
     layers = null,
   } = opts || {};
-  const showArtLayer = includeArt && (!layers || layers.art !== false) && layers?.onlyObject==null;
-  const extras=zone=>includeArt && (!layers||layers.whiteProof||layers.foilPreview||layers.onlyObject!=null)?renderLayerStackSvg(c,zone,layers,idPrefix):'';
+  const showArtLayer = includeArt && (!layers || layers.art !== false) && layers?.onlyObject == null;
+  const extras = (zone) =>
+    includeArt && (!layers || layers.whiteProof || layers.foilPreview || layers.onlyObject != null)
+      ? renderLayerStackSvg(c, zone, layers, idPrefix)
+      : '';
   const showBorderLayer = !layers || layers.border !== false;
   const showCrestBadgeLayer = !layers || layers.crestBadge !== false;
   const showTitleLayer = !layers || layers.title !== false;
@@ -341,7 +389,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const inCut = +Math.max(0, b - railW - gap - 2).toFixed(1);
   const kl = c.keyline || 3.0;
   const dcShape = c.dieCutShape || 'square';
-  const getDieCutGeom = inset=>getDieCutPathData(c,inset);
+  const getDieCutGeom = (inset) => getDieCutPathData(c, inset);
   // Title fill gradient stops
   let gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col1}"/>`;
   if (c.titleFill === 'gradient') {
@@ -359,7 +407,14 @@ function renderStickerSVG(c, idPrefix, opts) {
   const railStart = +(outer + cut).toFixed(1);
   const railLen = +(1000 - (outer + cut) * 2).toFixed(1);
   const tile = +(railW / (c.patternDens || 1.0)).toFixed(1);
-  const patDef = buildCutlerPatternDef(`${idPrefix}bandPat`, c.borderStyle, c.accent, c.accent, tile, Math.max(1.6, kl * 0.72));
+  const patDef = buildCutlerPatternDef(
+    `${idPrefix}bandPat`,
+    c.borderStyle,
+    c.accent,
+    c.accent,
+    tile,
+    Math.max(1.6, kl * 0.72)
+  );
   const railOverlay =
     c.layoutMode === 'band'
       ? `<g fill="url(#${idPrefix}bandPat)" stroke="none">
@@ -394,7 +449,9 @@ function renderStickerSVG(c, idPrefix, opts) {
       if (patType === 'rays') {
         const rays = Math.max(8, Math.round(16 / Math.sqrt(patScale)));
         const step = (Math.PI * 2) / rays;
-        const cx = 500, cy = 540, rOut = 820;
+        const cx = 500,
+          cy = 540,
+          rOut = 820;
         for (let i = 0; i < rays; i++) {
           const a1 = i * step;
           const a2 = a1 + step * 0.48;
@@ -407,7 +464,8 @@ function renderStickerSVG(c, idPrefix, opts) {
       } else if (patType === 'speedlines') {
         const lines = Math.max(14, Math.round(28 / Math.sqrt(patScale)));
         const step = (Math.PI * 2) / lines;
-        const cx = 500, cy = 540;
+        const cx = 500,
+          cy = 540;
         for (let i = 0; i < lines; i++) {
           const a = i * step;
           const rIn = (i % 2 === 0 ? 220 : 290) * Math.min(1.25, Math.max(0.7, patScale * 0.9));
@@ -422,7 +480,8 @@ function renderStickerSVG(c, idPrefix, opts) {
           maskShapes += `<polygon points="${x0},${y0} ${x1},${y1} ${x2},${y2}" fill="${fgFill}"/>`;
         }
       } else if (patType === 'rings') {
-        const cx = 500, cy = 540;
+        const cx = 500,
+          cy = 540;
         const gap = Math.max(36, Math.round(78 * patScale));
         const sw = Math.round(gap * 0.46);
         for (let r = gap; r < 820; r += gap) {
@@ -442,15 +501,16 @@ function renderStickerSVG(c, idPrefix, opts) {
         const w = Math.max(64, Math.round(120 * patScale));
         const h = Math.round(w * 0.5);
         const r1 = (w * 0.48).toFixed(1);
-        const r2 = (w * 0.30).toFixed(1);
+        const r2 = (w * 0.3).toFixed(1);
         const r3 = (w * 0.14).toFixed(1);
         const sw = Math.max(4, Math.round(w * 0.08));
-        centerFillDefs += `<pattern id="${tileId}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">`
-          + `<g fill="none" stroke="${fgFill}" stroke-width="${sw}">`
-          + `<circle cx="0" cy="${h}" r="${r1}"/><circle cx="0" cy="${h}" r="${r2}"/><circle cx="0" cy="${h}" r="${r3}"/>`
-          + `<circle cx="${w}" cy="${h}" r="${r1}"/><circle cx="${w}" cy="${h}" r="${r2}"/><circle cx="${w}" cy="${h}" r="${r3}"/>`
-          + `<circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r1}"/><circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r2}"/><circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r3}"/>`
-          + `</g></pattern>`;
+        centerFillDefs +=
+          `<pattern id="${tileId}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">` +
+          `<g fill="none" stroke="${fgFill}" stroke-width="${sw}">` +
+          `<circle cx="0" cy="${h}" r="${r1}"/><circle cx="0" cy="${h}" r="${r2}"/><circle cx="0" cy="${h}" r="${r3}"/>` +
+          `<circle cx="${w}" cy="${h}" r="${r1}"/><circle cx="${w}" cy="${h}" r="${r2}"/><circle cx="${w}" cy="${h}" r="${r3}"/>` +
+          `<circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r1}"/><circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r2}"/><circle cx="${(w / 2).toFixed(1)}" cy="0" r="${r3}"/>` +
+          `</g></pattern>`;
         maskShapes = `<rect width="1000" height="1000" fill="url(#${tileId})"/>`;
       }
 
@@ -466,7 +526,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   if (burstMode !== 'none') {
     const bCol = c.starburstCol || '#ffffff';
     const bOp = ((c.starburstOp ?? 22) / 100).toFixed(2);
-    const bcx = 500, bcy = 560;
+    const bcx = 500,
+      bcy = 560;
     let burstPaths = '';
     if (burstMode === 'rays') {
       const rays = 16;
@@ -520,24 +581,85 @@ function renderStickerSVG(c, idPrefix, opts) {
     </g>`;
   }
 
-  if(artLayer && isPressSvg(artHref)) {
-    const side=760*((c.artScale||68)/100);
-    try { artLayer=artLayer.replace(/<image [^>]*\/>/,()=>pressVector(artHref).place(side)); }
-    catch { artLayer=''; }
+  if (artLayer && isPressSvg(artHref)) {
+    const side = 760 * ((c.artScale || 68) / 100);
+    try {
+      artLayer = artLayer.replace(/<image [^>]*\/>/, () => pressVector(artHref).place(side));
+    } catch {
+      artLayer = '';
+    }
   }
-  const splitArt = pressSplit(artLayer,c,idPrefix,layers);
-  if(c.tint21)for(const k of ['back','frame','front'])splitArt[k]=tint21(c,idPrefix+k,splitArt[k]);
+  const splitArt = pressSplit(artLayer, c, idPrefix, layers);
+  if (c.tint21)
+    for (const k of ['back', 'frame', 'front']) splitArt[k] = tint21(c, idPrefix + k, splitArt[k]);
   // Top-left seal crest
-  const cornerEdge31=dcShape==='square'&&c.autoTitle31!==false ? outer+b+kl+6 : 0;
-  const badgeFont31=findFont(c.badgeFont,BADGE_FONTS);
-  const prefixWidth31=measureSvgTextWidth(c.badgePrefix||'',badgeFont31.family,badgeFont31.weight,36,0);
-  const prefixSize31=Math.min(36,36*126/Math.max(1,prefixWidth31));
-  const badgeRadius31=Math.min(72,Math.max(46,Math.max(prefixWidth31,measureSvgTextWidth(c.badgeNum||'',badgeFont31.family,badgeFont31.weight,62,0))/2+8));
-  const crestX = isCustomCut(dcShape)?270:dcShape === 'circle' ? 248 : dcShape === 'octagon' ? 226 : dcShape === 'shield' ? 202 : Math.max(186,cornerEdge31+80);
-  const crestY = isCustomCut(dcShape)?300:dcShape === 'circle' ? 258 : dcShape === 'octagon' ? 224 : dcShape === 'shield' ? 206 : 182;
-  const crestR = isCustomCut(dcShape)?52:dcShape === 'circle' ? 60 : dcShape === 'octagon' ? 64 : dcShape === 'shield' ? 66 : 72;
-  const badgeX = isCustomCut(dcShape)?730:dcShape === 'circle' ? 768 : dcShape === 'octagon' ? 790 : dcShape === 'shield' ? 814 : Math.min(834,1000-cornerEdge31-badgeRadius31);
-  const badgeY = isCustomCut(dcShape)?296:dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 204 : 180;
+  const cornerEdge31 = dcShape === 'square' && c.autoTitle31 !== false ? outer + b + kl + 6 : 0;
+  const badgeFont31 = findFont(c.badgeFont, BADGE_FONTS);
+  const prefixWidth31 = measureSvgTextWidth(
+    c.badgePrefix || '',
+    badgeFont31.family,
+    badgeFont31.weight,
+    36,
+    0
+  );
+  const prefixSize31 = Math.min(36, (36 * 126) / Math.max(1, prefixWidth31));
+  const badgeRadius31 = Math.min(
+    72,
+    Math.max(
+      46,
+      Math.max(
+        prefixWidth31,
+        measureSvgTextWidth(c.badgeNum || '', badgeFont31.family, badgeFont31.weight, 62, 0)
+      ) /
+        2 +
+        8
+    )
+  );
+  const crestX = isCustomCut(dcShape)
+    ? 270
+    : dcShape === 'circle'
+      ? 248
+      : dcShape === 'octagon'
+        ? 226
+        : dcShape === 'shield'
+          ? 202
+          : Math.max(186, cornerEdge31 + 80);
+  const crestY = isCustomCut(dcShape)
+    ? 300
+    : dcShape === 'circle'
+      ? 258
+      : dcShape === 'octagon'
+        ? 224
+        : dcShape === 'shield'
+          ? 206
+          : 182;
+  const crestR = isCustomCut(dcShape)
+    ? 52
+    : dcShape === 'circle'
+      ? 60
+      : dcShape === 'octagon'
+        ? 64
+        : dcShape === 'shield'
+          ? 66
+          : 72;
+  const badgeX = isCustomCut(dcShape)
+    ? 730
+    : dcShape === 'circle'
+      ? 768
+      : dcShape === 'octagon'
+        ? 790
+        : dcShape === 'shield'
+          ? 814
+          : Math.min(834, 1000 - cornerEdge31 - badgeRadius31);
+  const badgeY = isCustomCut(dcShape)
+    ? 296
+    : dcShape === 'circle'
+      ? 256
+      : dcShape === 'octagon'
+        ? 222
+        : dcShape === 'shield'
+          ? 204
+          : 180;
   let crestFrame = '';
   if (c.crestShape === 'double-circle') {
     crestFrame = `<circle cx="${crestX}" cy="${crestY}" r="${crestR}" fill="#0a0a0c" stroke="${c.gold}" stroke-width="11"/><circle cx="${crestX}" cy="${crestY}" r="${crestR - 14}" fill="#ffffff" stroke="#0a0a0c" stroke-width="5"/>`;
@@ -565,7 +687,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   let crestInner = '';
   if (c.crestMode === 'kanji') {
     const kText = escXml(c.kanjiText ?? '首');
-    const kSize = (c.kanjiText || '首').length > 1 ? 116 / Array.from(c.kanjiText).length : (isHanko ? 84 : 92);
+    const kSize = (c.kanjiText || '首').length > 1 ? 116 / Array.from(c.kanjiText).length : isHanko ? 84 : 92;
     const kSw = +(c.kanjiThick || 3.5).toFixed(1);
     if (isHanko) {
       crestInner = `<text x="${crestX}" y="${crestY + (c.crestShape === 'hanko-gourd' ? 14 : 4)}" filter="url(#${idPrefix}hankoFilter)" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${kSize}" fill="#FAF3E3" stroke="#FAF3E3" stroke-width="${Math.max(1, kSw * 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${kText}</text>`;
@@ -573,7 +695,17 @@ function renderStickerSVG(c, idPrefix, opts) {
       crestInner = `<text x="${crestX}" y="${crestY + 3}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${kSize}" fill="${c.gold}" stroke="#0a0a0c" stroke-width="${(kSw + 5).toFixed(1)}" paint-order="stroke fill" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">${kText}</text>`;
     }
   } else if (c.crestMode === 'kamon') {
-    crestInner = buildCutlerEmblemSVG(c.kamonType || 'kiku', crestX, crestY, 50, c.gold, c.accent, '#0a0a0c', c.kanjiText, c.kanjiFont);
+    crestInner = buildCutlerEmblemSVG(
+      c.kamonType || 'kiku',
+      crestX,
+      crestY,
+      50,
+      c.gold,
+      c.accent,
+      '#0a0a0c',
+      c.kanjiText,
+      c.kanjiFont
+    );
   } else if (c.crestMode === 'custom' && getStickerCrestUrl(c)) {
     crestInner = `<image href="${getStickerCrestUrl(c)}" x="${crestX - 50}" y="${crestY - 50}" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`;
   }
@@ -581,8 +713,16 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Arched extruded title: measure exact clearance from crest shape & number badge so strokes never touch
   const tFont = findFont(c.titleFont, TITLE_FONTS);
   const bFont = findFont(c.badgeFont, BADGE_FONTS);
-  const minShapeTy = isCustomCut(dcShape)?296:dcShape === 'circle' ? 256 : dcShape === 'octagon' ? 222 : dcShape === 'shield' ? 206 : 0;
-  const hasReading29 = c.reading29 && c.titleText===c.jpName29 && c.letterMode29==='ja';
+  const minShapeTy = isCustomCut(dcShape)
+    ? 296
+    : dcShape === 'circle'
+      ? 256
+      : dcShape === 'octagon'
+        ? 222
+        : dcShape === 'shield'
+          ? 206
+          : 0;
+  const hasReading29 = c.reading29 && c.titleText === c.jpName29 && c.letterMode29 === 'ja';
   const ty = Math.max(minShapeTy, c.titleY || 188, hasReading29 ? inOff + 160 : 0);
   const arch = c.arch ?? 18;
   const hasCrest = c.crestMode !== 'none';
@@ -599,16 +739,21 @@ function renderStickerSVG(c, idPrefix, opts) {
 
   let badgeLeftEdge = 1000 - inOff - 24;
   if (hasBadge) {
-    const numW = c.badgeNum ? Math.min(128, measureSvgTextWidth(c.badgeNum, bFont.family, bFont.weight, 62, 0)) : 0;
+    const numW = c.badgeNum
+      ? Math.min(128, measureSvgTextWidth(c.badgeNum, bFont.family, bFont.weight, 62, 0))
+      : 0;
     const preW = c.badgePrefix ? measureSvgTextWidth(c.badgePrefix, bFont.family, bFont.weight, 36, 0) : 0;
-    const badgeHalfW = Math.max(52, Math.max(numW, Math.min(128,preW)) / 2 + 14);
+    const badgeHalfW = Math.max(52, Math.max(numW, Math.min(128, preW)) / 2 + 14);
     badgeLeftEdge = badgeX - badgeHalfW;
   }
 
-  const leftSafeX = hasCrest ? crestRightEdge + 17 : Math.max(crestRightEdge,cornerEdge31);
-  const rightSafeX = hasBadge ? badgeLeftEdge - 17 : Math.min(badgeLeftEdge,1000-cornerEdge31);
-  const archCx = hasCrest&&hasBadge&&Math.abs(leftSafeX+rightSafeX-1000)<86 ? 500 : +((leftSafeX + rightSafeX) / 2).toFixed(1);
-  const archHalfSpan = +Math.max(48,Math.min(archCx-leftSafeX,rightSafeX-archCx)).toFixed(1);
+  const leftSafeX = hasCrest ? crestRightEdge + 17 : Math.max(crestRightEdge, cornerEdge31);
+  const rightSafeX = hasBadge ? badgeLeftEdge - 17 : Math.min(badgeLeftEdge, 1000 - cornerEdge31);
+  const archCx =
+    hasCrest && hasBadge && Math.abs(leftSafeX + rightSafeX - 1000) < 86
+      ? 500
+      : +((leftSafeX + rightSafeX) / 2).toFixed(1);
+  const archHalfSpan = +Math.max(48, Math.min(archCx - leftSafeX, rightSafeX - archCx)).toFixed(1);
   const archPathD = `M ${(archCx - archHalfSpan).toFixed(1)},${ty + arch} Q ${archCx},${ty - arch * 2.2} ${(archCx + archHalfSpan).toFixed(1)},${ty + arch}`;
 
   const rawTitle = c.titleText || 'TOY';
@@ -616,14 +761,18 @@ function renderStickerSVG(c, idPrefix, opts) {
   const ext = Math.max(0, Math.round(c.extrude ?? 18));
   const rawOutW = c.outline || 16;
   const rawTrack = c.titleTrack ?? 6;
-  const rawTitleSize = hasReading29 && c.autoTitle31===false ? Math.min(c.titleSize||136, Math.max(40,ty-arch*.6-inOff-56)) : c.titleSize||136;
+  const rawTitleSize =
+    hasReading29 && c.autoTitle31 === false
+      ? Math.min(c.titleSize || 136, Math.max(40, ty - arch * 0.6 - inOff - 56))
+      : c.titleSize || 136;
 
   // Auto-fit arched title inside available span using real font metrics + full outer stroke width
   const maxArcW = archHalfSpan * 1.92;
-  const measuredW = measureSvgTextWidth(rawTitle, tFont.family, tFont.weight, rawTitleSize, rawTrack) + Math.max(0, rawTrack);
+  const measuredW =
+    measureSvgTextWidth(rawTitle, tFont.family, tFont.weight, rawTitleSize, rawTrack) + Math.max(0, rawTrack);
   const estTitleW = measuredW + (rawOutW + 8) * 2.2;
   const titleScale = estTitleW > maxArcW && estTitleW > 0 ? maxArcW / estTitleW : 1;
-  const effTitleSize = +Math.max(c.autoTitle31===false?40:4, rawTitleSize * titleScale).toFixed(1);
+  const effTitleSize = +Math.max(c.autoTitle31 === false ? 40 : 4, rawTitleSize * titleScale).toFixed(1);
   const track = +(rawTrack * Math.min(1, titleScale)).toFixed(1);
   const outW = +Math.max(4, rawOutW * Math.max(0.68, titleScale)).toFixed(1);
 
@@ -653,9 +802,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   }
   darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.shadow}" stroke-width="${(outW + 7).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
 
-  let titleLayers = c.inkBleed
-    ? `<g filter="url(#${idPrefix}inkBleedF)">${darkStack}</g>`
-    : darkStack;
+  let titleLayers = c.inkBleed ? `<g filter="url(#${idPrefix}inkBleedF)">${darkStack}</g>` : darkStack;
   // Gold trim + foreground gradient fill (+ optional halftone ami-ten screen)
   titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.gold}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
@@ -663,32 +810,70 @@ function renderStickerSVG(c, idPrefix, opts) {
     titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}amiTenPat)" opacity="0.34"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
 
-  const box31=measureArchedTitleBounds(rawTitle,tFont,effTitleSize,track,archCx,ty,archHalfSpan,arch,outW+7,ext*1.15,c.titleJitter);
-  if(hasReading29){
-    const y = c.autoTitle31===false ? ty-arch*.6-effTitleSize*.93-outW*.5-6 : box31.top-11;
-    box31.top=Math.min(box31.top,y-31);
-    box31.half=Math.max(box31.half,measureSvgTextWidth(c.reading29,'Dela Gothic One',400,27,3)/2+8);
+  const box31 = measureArchedTitleBounds(
+    rawTitle,
+    tFont,
+    effTitleSize,
+    track,
+    archCx,
+    ty,
+    archHalfSpan,
+    arch,
+    outW + 7,
+    ext * 1.15,
+    c.titleJitter
+  );
+  if (hasReading29) {
+    const y =
+      c.autoTitle31 === false ? ty - arch * 0.6 - effTitleSize * 0.93 - outW * 0.5 - 6 : box31.top - 11;
+    box31.top = Math.min(box31.top, y - 31);
+    box31.half = Math.max(
+      box31.half,
+      measureSvgTextWidth(c.reading29, 'Dela Gothic One', 400, 27, 3) / 2 + 8
+    );
     titleLayers += `<text x="${archCx}" y="${y}" text-anchor="middle" font-family="Dela Gothic One" font-size="27" letter-spacing="3" fill="#181519" stroke="#fff8df" stroke-width="6" paint-order="stroke fill">${escXml(c.reading29)}</text>`;
   }
   // Optional Secondary Arched Subtitle under the main title
   const rawSub = (c.subTitleText || '').trim();
-  const subTy = +(c.autoTitle31===false?ty+effTitleSize*.54+26:box31.bottom+43+Math.abs(arch)*.65).toFixed(1);
+  const subTy = +(
+    c.autoTitle31 === false ? ty + effTitleSize * 0.54 + 26 : box31.bottom + 43 + Math.abs(arch) * 0.65
+  ).toFixed(1);
   const subArch = +(arch * 0.65).toFixed(1);
   const subArchPathD = `M ${(archCx - archHalfSpan * 0.92).toFixed(1)},${(subTy + subArch).toFixed(1)} Q ${archCx},${(subTy - subArch * 2.0).toFixed(1)} ${(archCx + archHalfSpan * 0.92).toFixed(1)},${(subTy + subArch).toFixed(1)}`;
   let subTitleLayer = '';
   if (rawSub) {
     const subFit = fitSvgTextToWidth(rawSub, 34, archHalfSpan * 1.72, 2.5, 18, bFont.family, bFont.weight);
     const subEsc = escXml(rawSub);
-    const subBox=measureArchedTitleBounds(rawSub,bFont,subFit.fontSize,subFit.tracking,archCx,subTy,archHalfSpan*.92,subArch,9,0,false);
-    box31.half=Math.max(box31.half,subBox.half);
-    box31.bottom=Math.max(box31.bottom,subBox.bottom);
+    const subBox = measureArchedTitleBounds(
+      rawSub,
+      bFont,
+      subFit.fontSize,
+      subFit.tracking,
+      archCx,
+      subTy,
+      archHalfSpan * 0.92,
+      subArch,
+      9,
+      0,
+      false
+    );
+    box31.half = Math.max(box31.half, subBox.half);
+    box31.bottom = Math.max(box31.bottom, subBox.bottom);
     subTitleLayer = `<g id="${idPrefix}sub-title" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${subFit.fontSize}" letter-spacing="${subFit.tracking}">
       <text fill="none" stroke="#0a0a0c" stroke-width="9" stroke-linejoin="round"><textPath href="#${idPrefix}subArchPath" startOffset="50%" text-anchor="middle">${subEsc}</textPath></text>
       <text fill="${c.gold}"><textPath href="#${idPrefix}subArchPath" startOffset="50%" text-anchor="middle">${subEsc}</textPath></text>
     </g>`;
   }
 
-  const fit31=computeArchedTitleLayout(c,dcShape,box31,archCx,archHalfSpan,inOff+innerW+kl+11,effTitleSize);
+  const fit31 = computeArchedTitleLayout(
+    c,
+    dcShape,
+    box31,
+    archCx,
+    archHalfSpan,
+    inOff + innerW + kl + 11,
+    effTitleSize
+  );
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
   const tatSide = c.tategakiSide || 'none';
@@ -704,7 +889,11 @@ function renderStickerSVG(c, idPrefix, opts) {
     let charsSvg = '';
     tatChars.forEach((ch, idx) => {
       const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
-      const turn='ー「」『』（）【】〜…'.includes(ch)?`rotate(90 ${cx} ${cy})`:'、。'.includes(ch)?`translate(${fSize*.38} ${-fSize*.38})`:'';
+      const turn = 'ー「」『』（）【】〜…'.includes(ch)
+        ? `rotate(90 ${cx} ${cy})`
+        : '、。'.includes(ch)
+          ? `translate(${fSize * 0.38} ${-fSize * 0.38})`
+          : '';
       charsSvg += `<text transform="${turn}" x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
     });
     tategakiLayer = `<g id="${idPrefix}tategaki-daisen">
@@ -721,16 +910,28 @@ function renderStickerSVG(c, idPrefix, opts) {
     try {
       if (typeof rough !== 'undefined' && rough.generator) {
         const gen = rough.generator();
-        const optsR = { roughness: 1.8, bowing: 1.4, stroke: c.accent, strokeWidth: Math.max(2.5, kl * 1.15), seed: 1880 };
+        const optsR = {
+          roughness: 1.8,
+          bowing: 1.4,
+          stroke: c.accent,
+          strokeWidth: Math.max(2.5, kl * 1.15),
+          seed: 1880,
+        };
         const r1 = gen.rectangle(outer, outer, 1000 - outer * 2, 1000 - outer * 2, optsR);
-        const r2 = gen.rectangle(inOff, inOff, 1000 - inOff * 2, 1000 - inOff * 2, { ...optsR, roughness: 1.5, seed: 1881 });
+        const r2 = gen.rectangle(inOff, inOff, 1000 - inOff * 2, 1000 - inOff * 2, {
+          ...optsR,
+          roughness: 1.5,
+          seed: 1881,
+        });
         [r1, r2].forEach((drawable) => {
           gen.toPaths(drawable).forEach((p) => {
             paths += `<path d="${p.d}" fill="none" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" stroke-linecap="round"/>`;
           });
         });
       }
-    } catch (e) { console.warn('[js/svg-sticker.js]', e); }
+    } catch (e) {
+      console.warn('[js/svg-sticker.js]', e);
+    }
     if (!paths) {
       paths = `<rect x="${outer}" y="${outer}" width="${1000 - outer * 2}" height="${1000 - outer * 2}" fill="none" stroke="${c.accent}" stroke-width="${(kl * 1.2).toFixed(1)}" stroke-dasharray="38,3,52,2"/>`;
     }
@@ -746,34 +947,36 @@ function renderStickerSVG(c, idPrefix, opts) {
   const vb = includeBleed
     ? `${(-bleedU).toFixed(2)} ${(-bleedU).toFixed(2)} ${(1000 + bleedU * 2).toFixed(2)} ${(1000 + bleedU * 2).toFixed(2)}`
     : '0 0 1000 1000';
-  const bleedCropMarks = includeBleed && includeCropMarks
-    ? (() => {
-        const g = 10, m = Math.max(16, +(bleedU - 6).toFixed(1));
-        const lines = `
+  const bleedCropMarks =
+    includeBleed && includeCropMarks
+      ? (() => {
+          const g = 10,
+            m = Math.max(16, +(bleedU - 6).toFixed(1));
+          const lines = `
           <line x1="${-m}" y1="0" x2="${-g}" y2="0"/><line x1="0" y1="${-m}" x2="0" y2="${-g}"/>
           <line x1="${1000 + g}" y1="0" x2="${1000 + m}" y2="0"/><line x1="1000" y1="${-m}" x2="1000" y2="${-g}"/>
           <line x1="${-m}" y1="1000" x2="${-g}" y2="1000"/><line x1="0" y1="${1000 + g}" x2="0" y2="${1000 + m}"/>
           <line x1="${1000 + g}" y1="1000" x2="${1000 + m}" y2="1000"/><line x1="1000" y1="${1000 + g}" x2="1000" y2="${1000 + m}"/>`;
-        return `<g id="press-crop-marks" pointer-events="none" stroke-linecap="butt"><g stroke="#ffffff" stroke-width="5" opacity="0.8">${lines}</g><g stroke="#000000" stroke-width="2.2">${lines}</g></g>`;
-      })()
-    : '';
+          return `<g id="press-crop-marks" pointer-events="none" stroke-linecap="butt"><g stroke="#ffffff" stroke-width="5" opacity="0.8">${lines}</g><g stroke="#000000" stroke-width="2.2">${lines}</g></g>`;
+        })()
+      : '';
   const backdropMarkup = includeBackdrop
     ? includeBleed
-      ? `<g transform="translate(${(-bleedU).toFixed(2)},${(-bleedU).toFixed(2)}) scale(${((1000 + bleedU * 2) / 1000).toFixed(4)})">${buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle,c)}</g>`
-      : buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle,c)
+      ? `<g transform="translate(${(-bleedU).toFixed(2)},${(-bleedU).toFixed(2)}) scale(${((1000 + bleedU * 2) / 1000).toFixed(4)})">${buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle, c)}</g>`
+      : buildStickerBackdropSVG(idPrefix, c.backdrop, c.col1, c.holoStyle, c)
     : '';
 
-
   const useClip = !includeBleed && (c.dieCutCorners || dcShape !== 'square');
-  const railFill = c.borderFill === 'gold-grad'
-    ? `url(#${idPrefix}goldFoilGrad)`
-    : c.borderFill === 'silver-grad'
-    ? `url(#${idPrefix}silverFoilGrad)`
-    : c.borderFill === 'copper-grad'
-    ? `url(#${idPrefix}copperFoilGrad)`
-    : c.borderFill === 'rainbow-grad'
-    ? `url(#${idPrefix}rainbowGrad)`
-    : c.gold;
+  const railFill =
+    c.borderFill === 'gold-grad'
+      ? `url(#${idPrefix}goldFoilGrad)`
+      : c.borderFill === 'silver-grad'
+        ? `url(#${idPrefix}silverFoilGrad)`
+        : c.borderFill === 'copper-grad'
+          ? `url(#${idPrefix}copperFoilGrad)`
+          : c.borderFill === 'rainbow-grad'
+            ? `url(#${idPrefix}rainbowGrad)`
+            : c.gold;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>
@@ -811,7 +1014,10 @@ function renderStickerSVG(c, idPrefix, opts) {
     ${extras('base')}
     ${splitArt.back}
     ${extras('middle')}
-    ${showBorderLayer ? (dcShape === 'square' ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${c.accent}" stroke-width="${kl}" stroke-linejoin="round">
+    ${
+      showBorderLayer
+        ? dcShape === 'square'
+          ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${c.accent}" stroke-width="${kl}" stroke-linejoin="round">
       <rect x="${outer + cut}" y="${outer}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer + cut}" y="${1000 - outer - railW}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer}" y="${outer + cut}" width="${railW}" height="${1000 - (outer + cut) * 2}"/>
@@ -828,37 +1034,63 @@ function renderStickerSVG(c, idPrefix, opts) {
       <use href="#${idPrefix}cornerMotif" transform="translate(1000,0) scale(-1,1)"/>
       <use href="#${idPrefix}cornerMotif" transform="translate(0,1000) scale(1,-1)"/>
       <use href="#${idPrefix}cornerMotif" transform="translate(1000,1000) scale(-1,-1)"/>
-    </g>` : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
+    </g>`
+          : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
       <g stroke="${c.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
       ${c.layoutMode === 'band' ? `<g stroke="url(#${idPrefix}bandPat)" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>` : ''}
       <g stroke="${c.accent}" stroke-width="${(innerW + kl * 1.4).toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${innerW.toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
-    </g>`) : ''}
+    </g>`
+        : ''
+    }
     ${splitArt.frame}
     ${showCrestBadgeLayer && c.crestMode !== 'none' ? `<g id="${idPrefix}kanji-crest">${crestFrame}${crestInner}</g>` : ''}
     ${showTitleLayer ? `<g ${fit31}><g id="${idPrefix}main-title" font-family="'${tFont.family}', 'Dela Gothic One', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}</g>` : ''}
     ${splitArt.front}
     ${extras('top')}
-    ${showCrestBadgeLayer ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
+    ${
+      showCrestBadgeLayer
+        ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
       ${c.badgePrefix ? `<text x="0" y="-26" font-size="${prefixSize31}" fill="none" stroke="#0a0a0c" stroke-width="11">${escXml(c.badgePrefix)}</text><text x="0" y="-26" font-size="${prefixSize31}" fill="#ffffff">${escXml(c.badgePrefix)}</text>` : ''}
-      ${c.badgeNum ? (() => {
-        const bFit = fitSvgTextToWidth(c.badgeNum, 62, 128, 0, 28, bFont.family, bFont.weight);
-        return `<text x="0" y="24" font-size="${bFit.fontSize}" fill="none" stroke="#0a0a0c" stroke-width="14"${bFit.textLengthAttr}>${escXml(c.badgeNum)}</text><text x="0" y="24" font-size="${bFit.fontSize}" fill="#ffffff"${bFit.textLengthAttr}>${escXml(c.badgeNum)}</text>`;
-      })() : ''}
+      ${
+        c.badgeNum
+          ? (() => {
+              const bFit = fitSvgTextToWidth(c.badgeNum, 62, 128, 0, 28, bFont.family, bFont.weight);
+              return `<text x="0" y="24" font-size="${bFit.fontSize}" fill="none" stroke="#0a0a0c" stroke-width="14"${bFit.textLengthAttr}>${escXml(c.badgeNum)}</text><text x="0" y="24" font-size="${bFit.fontSize}" fill="#ffffff"${bFit.textLengthAttr}>${escXml(c.badgeNum)}</text>`;
+            })()
+          : ''
+      }
     </g>
     ${tategakiLayer}
-    ${c.showPlate && c.plateText ? (() => {
-      const pFit = fitSvgTextToWidth(c.plateText, 26, 384, 0, 14, bFont.family, bFont.weight);
-      const py = isCustomCut(dcShape)?755:dcShape === 'shield' ? 790 : dcShape === 'circle' ? 842 : 882;
-      const pw = isCustomCut(dcShape)?300:dcShape === 'shield' ? 320 : dcShape === 'circle' ? 360 : 420;
-      const px = 500 - pw / 2;
-      return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
-    })() : ''}` : ''}
+    ${
+      c.showPlate && c.plateText
+        ? (() => {
+            const pFit = fitSvgTextToWidth(c.plateText, 26, 384, 0, 14, bFont.family, bFont.weight);
+            const py = isCustomCut(dcShape)
+              ? 755
+              : dcShape === 'shield'
+                ? 790
+                : dcShape === 'circle'
+                  ? 842
+                  : 882;
+            const pw = isCustomCut(dcShape)
+              ? 300
+              : dcShape === 'shield'
+                ? 320
+                : dcShape === 'circle'
+                  ? 360
+                  : 420;
+            const px = 500 - pw / 2;
+            return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
+          })()
+        : ''
+    }`
+        : ''
+    }
     </g>
     ${includeCutContour ? `<g id="CutContour" fill="none" stroke="#EC008C" stroke-width="1.5">${getDieCutGeom(0.5)}</g>` : ''}
     ${bleedCropMarks}
     ${guidesLayer}
   </svg>`;
 }
-

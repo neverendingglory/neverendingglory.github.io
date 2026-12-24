@@ -38,11 +38,61 @@ function bindExportClick(id, busyLabel, fn) {
 }
 
 const PRINT_SHOP_PRESETS = {
-  stickerapp: { name: 'StickerApp', stickerRes: '2048', stickerBleed: true, cardDpi: '300', cardBleed: true, cutContour: false, outlineText: false, cropMarks: false, transparent: true },
-  stickermule: { name: 'Sticker Mule', stickerRes: '3000', stickerBleed: true, cardDpi: '300', cardBleed: true, cutContour: true, outlineText: true, cropMarks: false, transparent: true },
-  printpac: { name: 'Printpac JP', stickerRes: '3000', stickerBleed: true, cardDpi: '600', cardBleed: true, cutContour: false, outlineText: true, cropMarks: true, transparent: true },
-  graphicjp: { name: 'Graphic.jp', stickerRes: '3000', stickerBleed: true, cardDpi: '600', cardBleed: true, cutContour: true, outlineText: true, cropMarks: true, transparent: true },
-  mpc: { name: 'MakePlayingCards', stickerRes: '2048', stickerBleed: false, cardDpi: '600', cardBleed: true, cutContour: false, outlineText: false, cropMarks: false, transparent: true },
+  stickerapp: {
+    name: 'StickerApp',
+    stickerRes: '2048',
+    stickerBleed: true,
+    cardDpi: '300',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: false,
+    cropMarks: false,
+    transparent: true,
+  },
+  stickermule: {
+    name: 'Sticker Mule',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '300',
+    cardBleed: true,
+    cutContour: true,
+    outlineText: true,
+    cropMarks: false,
+    transparent: true,
+  },
+  printpac: {
+    name: 'Printpac JP',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: true,
+    cropMarks: true,
+    transparent: true,
+  },
+  graphicjp: {
+    name: 'Graphic.jp',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: true,
+    outlineText: true,
+    cropMarks: true,
+    transparent: true,
+  },
+  mpc: {
+    name: 'MakePlayingCards',
+    stickerRes: '2048',
+    stickerBleed: false,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: false,
+    cropMarks: false,
+    transparent: true,
+  },
 };
 
 function applyPrintShopPreset(key) {
@@ -68,9 +118,15 @@ function applyPrintShopPreset(key) {
 
 function initExportEvents() {
   const bPs1 = document.getElementById('btnApplyPrintShop1');
-  if (bPs1) bPs1.addEventListener('click', () => applyPrintShopPreset(document.getElementById('selPrintShopPreset1')?.value));
+  if (bPs1)
+    bPs1.addEventListener('click', () =>
+      applyPrintShopPreset(document.getElementById('selPrintShopPreset1')?.value)
+    );
   const bPs2 = document.getElementById('btnApplyPrintShop2');
-  if (bPs2) bPs2.addEventListener('click', () => applyPrintShopPreset(document.getElementById('selPrintShopPreset2')?.value));
+  if (bPs2)
+    bPs2.addEventListener('click', () =>
+      applyPrintShopPreset(document.getElementById('selPrintShopPreset2')?.value)
+    );
   const syncGangPaper = (val) => {
     ui.gangPaper = val || 'a4';
     const s1 = document.getElementById('selGangPaperSticker');
@@ -83,7 +139,9 @@ function initExportEvents() {
   if (gp1) gp1.addEventListener('change', (e) => syncGangPaper(e.target.value));
   if (gp2) gp2.addEventListener('change', (e) => syncGangPaper(e.target.value));
   const closeDeskMenus = () => {
-    document.querySelectorAll('details.desk-menu[open]').forEach((d) => { d.open = false; });
+    document.querySelectorAll('details.desk-menu[open]').forEach((d) => {
+      d.open = false;
+    });
   };
 
   // Export option toggles
@@ -137,8 +195,12 @@ function initExportEvents() {
     if (a) a.checked = checked;
     if (b) b.checked = checked;
   };
-  document.getElementById('chkEmbedFontsSticker').addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
-  document.getElementById('chkEmbedFontsCard').addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
+  document
+    .getElementById('chkEmbedFontsSticker')
+    .addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
+  document
+    .getElementById('chkEmbedFontsCard')
+    .addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
 
   const syncOutlineToggle = (checked) => {
     ui.outlineText = checked;
@@ -147,8 +209,12 @@ function initExportEvents() {
     if (a) a.checked = checked;
     if (b) b.checked = checked;
   };
-  document.getElementById('chkOutlineTextSticker').addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
-  document.getElementById('chkOutlineTextCard').addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
+  document
+    .getElementById('chkOutlineTextSticker')
+    .addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
+  document
+    .getElementById('chkOutlineTextCard')
+    .addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
 
   const syncCutContourToggle = (checked) => {
     ui.cutContour = checked;
@@ -157,8 +223,12 @@ function initExportEvents() {
     if (a) a.checked = checked;
     if (b) b.checked = checked;
   };
-  document.getElementById('chkCutContourSticker').addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
-  document.getElementById('chkCutContourCard').addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
+  document
+    .getElementById('chkCutContourSticker')
+    .addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
+  document
+    .getElementById('chkCutContourCard')
+    .addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
 
   document.getElementById('chkCardCropMarks').addEventListener('change', (e) => {
     ui.cropMarks = e.target.checked;
@@ -203,7 +273,10 @@ function initExportEvents() {
     applyWhiteMaskPreset({ art: true, title: true, crestBadge: true, border: false }, 'Metallic Foil Frame');
   });
   document.getElementById('btnWmArtOnly').addEventListener('click', () => {
-    applyWhiteMaskPreset({ art: true, title: false, crestBadge: false, border: false }, 'Opaque Art + Foil Graphics');
+    applyWhiteMaskPreset(
+      { art: true, title: false, crestBadge: false, border: false },
+      'Opaque Art + Foil Graphics'
+    );
   });
 
   const syncKitPerCard = (checked) => {
@@ -213,14 +286,26 @@ function initExportEvents() {
     if (a) a.checked = checked;
     if (b) b.checked = checked;
   };
-  document.getElementById('chkKitPerCard1').addEventListener('change', (e) => syncKitPerCard(e.target.checked));
-  document.getElementById('chkKitPerCard2').addEventListener('change', (e) => syncKitPerCard(e.target.checked));
+  document
+    .getElementById('chkKitPerCard1')
+    .addEventListener('change', (e) => syncKitPerCard(e.target.checked));
+  document
+    .getElementById('chkKitPerCard2')
+    .addEventListener('change', (e) => syncKitPerCard(e.target.checked));
 
   // Head asset & standalone HTML exports
   bindExportClick('btnExportHeadsZip', 'Zipping…', exportCleanedHeadsZip);
-  bindExportClick('btnStageHeadsZip', 'Zipping…', async () => { closeDeskMenus(); await exportCleanedHeadsZip(); });
-  document.getElementById('btnDownloadSelfContainedHtml').addEventListener('click', downloadStandaloneHtmlWithHeads);
-  document.getElementById('btnStageBakeHtml').addEventListener('click', () => { closeDeskMenus(); downloadStandaloneHtmlWithHeads(); });
+  bindExportClick('btnStageHeadsZip', 'Zipping…', async () => {
+    closeDeskMenus();
+    await exportCleanedHeadsZip();
+  });
+  document
+    .getElementById('btnDownloadSelfContainedHtml')
+    .addEventListener('click', downloadStandaloneHtmlWithHeads);
+  document.getElementById('btnStageBakeHtml').addEventListener('click', () => {
+    closeDeskMenus();
+    downloadStandaloneHtmlWithHeads();
+  });
 
   // Copy active plate PNG directly to clipboard
   bindExportClick('btnCopyPng', 'Copying…', async () => {
@@ -253,26 +338,42 @@ function initExportEvents() {
       const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
       const s = stickers[ui.activeIdx];
       toast('Embedding fonts & rendering PNG…');
-      return { blob: await makeStickerPng(ui.activeIdx, res), filename: `${s.titleText}_${s.badgeNum}_${res}px.png`, label: 'Sticker PNG' };
+      return {
+        blob: await makeStickerPng(ui.activeIdx, res),
+        filename: `${s.titleText}_${s.badgeNum}_${res}px.png`,
+        label: 'Sticker PNG',
+      };
     } else if (ui.mode === 'header-card') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       const bleed = !!ui.packBleed;
       const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
       toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
-      return { blob: await makeHeaderCardPng(300, bleed), filename: `${slug}_HeaderCard_${tag}_300dpi.png`, label: 'Header Card PNG' };
+      return {
+        blob: await makeHeaderCardPng(300, bleed),
+        filename: `${slug}_HeaderCard_${tag}_300dpi.png`,
+        label: 'Header Card PNG',
+      };
     } else if (ui.mode === 'ofuda') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       const bleed = !!ui.packBleed;
       const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
       toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
-      return { blob: await makeOfudaStripPng(300, bleed), filename: `${slug}_OfudaStrip_${tag}_300dpi.png`, label: 'Ofuda Strip PNG' };
+      return {
+        blob: await makeOfudaStripPng(300, bleed),
+        filename: `${slug}_OfudaStrip_${tag}_300dpi.png`,
+        label: 'Ofuda Strip PNG',
+      };
     } else {
       const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
       const bleed = document.getElementById('chkCardBleed').checked;
       const side = ui.mode === 'card-back' ? 'back' : 'front';
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       toast('Embedding fonts & rendering Card PNG…');
-      return { blob: await makeCardPng(side, dpi, bleed), filename: `${slug}_Card_${side}_${dpi}dpi.png`, label: `Card ${side} PNG` };
+      return {
+        blob: await makeCardPng(side, dpi, bleed),
+        filename: `${slug}_Card_${side}_${dpi}dpi.png`,
+        label: `Card ${side} PNG`,
+      };
     }
   }
 
@@ -328,7 +429,10 @@ function initExportEvents() {
       heightAttr: `${outMm}mm`,
       forVectorExport: true,
     });
-    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${s.titleText}_${s.badgeNum}_${tag}.svg`);
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `${s.titleText}_${s.badgeNum}_${tag}.svg`
+    );
     toast(`Downloaded ${tag} SVG`);
   });
 
@@ -359,7 +463,10 @@ function initExportEvents() {
     const mm = getStickerMm();
     toast(`Generating Spot White SVG (${ui.chokeMm.toFixed(2)}mm choke)…`);
     const svg = await makeWhiteUnderbaseSvg(ui.activeIdx, res, ui.chokeMm);
-    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${s.titleText}_${s.badgeNum}_SpotWhite_${mm}mm.svg`);
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `${s.titleText}_${s.badgeNum}_SpotWhite_${mm}mm.svg`
+    );
     toast('Downloaded White Underbase Mask SVG');
   });
 
@@ -371,7 +478,7 @@ function initExportEvents() {
     const zip = new JSZip();
     for (let i = 0; i < stickers.length; i++) {
       const s = stickers[i];
-      const base = pressName(s,i);
+      const base = pressName(s, i);
       const mm = getStickerMm();
       const bleed = !!ui.stickerBleed;
       const outMm = bleed ? mm + 4 : mm;
@@ -390,7 +497,10 @@ function initExportEvents() {
           forVectorExport: true,
         })
       );
-      zip.file(`white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`, await makeWhiteUnderbasePng(i, res, ui.chokeMm, bleed));
+      zip.file(
+        `white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`,
+        await makeWhiteUnderbasePng(i, res, ui.chokeMm, bleed)
+      );
     }
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Stickers_${res}px.zip`);
@@ -477,22 +587,30 @@ function initExportEvents() {
 
   // 1:1 Home Proof Sheets & PDFs
   const handleProofSheetExport = async () => {
-    const paperKey = (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     toast(`Building 1:1 ${paperKey.toUpperCase()} Proof Sheet…`);
     const pages = await buildHomeProofSheetPages(paperKey);
     if (pages.length === 1) {
-      downloadBlob(new Blob([pages[0]], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}.svg`);
+      downloadBlob(
+        new Blob([pages[0]], { type: 'image/svg+xml;charset=utf-8' }),
+        `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}.svg`
+      );
       toast('Downloaded 1:1 Proof Sheet (Print at 100% scale)');
     } else {
       pages.forEach((svg, idx) => {
-        downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}_p${idx + 1}.svg`);
+        downloadBlob(
+          new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+          `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}_p${idx + 1}.svg`
+        );
       });
       toast(`Downloaded ${pages.length} Proof Sheet SVGs (Print at 100% scale)`);
     }
   };
   const handleProofSheetPrint = async () => {
-    const paperKey = (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
     await printHomeProofSheet(paperKey);
   };
   bindExportClick('btnExpProofSheetCard', 'Building…', handleProofSheetExport);
@@ -514,7 +632,8 @@ function initExportEvents() {
   });
 
   const handleProofPdfExport = async () => {
-    const paperKey = (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     toast(`Building exact 1:1 ${paperKey.toUpperCase()} Proof PDF…`);
     const blob = await makeHomeProofPdfBlob(paperKey);
@@ -600,7 +719,8 @@ function initExportEvents() {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
-    const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
     const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
     toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
     downloadBlob(await makeHeaderCardPng(300, bleed), `${slug}_HeaderCard_${tag}_300dpi.png`);
@@ -610,7 +730,8 @@ function initExportEvents() {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
-    const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
     const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
     toast('Building Header Card SVG…');
     const svg = await makeHeaderCardSvg('exphcs-', {
@@ -628,10 +749,12 @@ function initExportEvents() {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
-    const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
     const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
     toast(`Building ${tag} Header Card PDF…`);
-    const pxW = Math.round((w / 25.4) * 300), pxH = Math.round((h / 25.4) * 300);
+    const pxW = Math.round((w / 25.4) * 300),
+      pxH = Math.round((h / 25.4) * 300);
     const svg = await makeHeaderCardSvg('exphcpdf-', {
       includeGuides: false,
       includeBleed: bleed,
@@ -649,7 +772,8 @@ function initExportEvents() {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
-    const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
     const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
     toast(`Building Layered Header Card PSD (${tag} · 300 DPI)…`);
     const blob = await makeHeaderCardPsdBlob(300, bleed);
@@ -682,12 +806,16 @@ function initExportEvents() {
 
   bindExportClick('btnExpBatchColorwaysZip', 'Building ZIP…', async () => {
     const raw = (document.getElementById('hcBatchColorways')?.value || '').trim();
-    const tags = raw.split(/[,\n]+/).map((t) => t.trim()).filter(Boolean);
+    const tags = raw
+      .split(/[,\n]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
     if (!tags.length) return toast('Enter at least one colorway tag');
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
-    const w = bleed ? d.w + 6 : d.w, h = bleed ? d.h + 6 : d.h;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
     const sizeTag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
     await ensureLib('JSZip', 'vendor/jszip.min.js');
     if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
@@ -707,7 +835,10 @@ function initExportEvents() {
           forVectorExport: true,
         });
         zip.file(`svg/${slug}_Header_${safeTag}_${sizeTag}.svg`, svg);
-        zip.file(`png_300dpi/${slug}_Header_${safeTag}_${sizeTag}_300dpi.png`, await makeHeaderCardPng(300, bleed));
+        zip.file(
+          `png_300dpi/${slug}_Header_${safeTag}_${sizeTag}_300dpi.png`,
+          await makeHeaderCardPng(300, bleed)
+        );
       }
     } finally {
       card.hcColorway = origColorway;
@@ -727,10 +858,12 @@ function initExportEvents() {
   bindExportClick('btnExpOfudaPdf', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;
-    const w = bleed ? 36 : 30, h = bleed ? 116 : 110;
+    const w = bleed ? 36 : 30,
+      h = bleed ? 116 : 110;
     const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
     toast(`Building ${tag} Ofuda Strip PDF…`);
-    const pxW = Math.round((w / 25.4) * 300), pxH = Math.round((h / 25.4) * 300);
+    const pxW = Math.round((w / 25.4) * 300),
+      pxH = Math.round((h / 25.4) * 300);
     const svg = await makeOfudaStripSvg('expofpdf-', {
       includeGuides: false,
       includeBleed: bleed,
@@ -747,7 +880,8 @@ function initExportEvents() {
   bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;
-    const w = bleed ? 36 : 30, h = bleed ? 116 : 110;
+    const w = bleed ? 36 : 30,
+      h = bleed ? 116 : 110;
     const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
     toast('Building Ofuda Strip SVG…');
     const svg = await makeOfudaStripSvg('expofs-', {

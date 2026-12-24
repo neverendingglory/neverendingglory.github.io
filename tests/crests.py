@@ -15,6 +15,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     for mode in ['index.html','prism_seal_studio_bundled.html']:
         p.goto((Path(__file__).resolve().parents[1]/mode).as_uri())
         C('#btnLayers');C('[data-panel="Crests"]')
+        p.wait_for_selector('#crestTileGrid button')
         assert p.locator('#crestTileGrid button').count()==16
         C('#next34');assert p.locator('#crestTileGrid button').first.get_attribute('data-key')=='cutler33_26'
         p.select_option('#plate34','54')

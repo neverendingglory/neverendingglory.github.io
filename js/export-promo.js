@@ -83,28 +83,39 @@ function createHoloMicroTextureTile(tex, tileSize) {
   return c;
 }
 
-async function exportPromoMockupPng(idx){
- const layers=await renderLightTableLayers(idx,1000);
- const out=createCanvas(1200);
- drawLitProofCanvas(out,layers,.08,{view:0,tilt:false,fill:.83333});
- return exportLitCanvasPng(out);
+async function exportPromoMockupPng(idx) {
+  const layers = await renderLightTableLayers(idx, 1000);
+  const out = createCanvas(1200);
+  drawLitProofCanvas(out, layers, 0.08, { view: 0, tilt: false, fill: 0.83333 });
+  return exportLitCanvasPng(out);
 }
 
-function drawPromoShimmerFrame(ctx,W,H,p,layers,withTilt){
- drawLitProofCanvas(ctx.canvas,layers,p,{view:0,tilt:withTilt,fill:.75});
+function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt) {
+  drawLitProofCanvas(ctx.canvas, layers, p, { view: 0, tilt: withTilt, fill: 0.75 });
 }
 
 // records a 3s shimmer loop. tip: wiggle the foil in real life too, it's mandatory for sofubi.
 async function exportPromoVideoWebm(idx, withTilt) {
-  if(!isVp8WebmSupported()){toast('WebM is unavailable. Choose GIF instead.');return null}
-  return recordShimmerLoop(createCanvas(720),await renderLightTableLayers(idx,600),0,{view:0,tilt:withTilt,fill:.75});
+  if (!isVp8WebmSupported()) {
+    toast('WebM is unavailable. Choose GIF instead.');
+    return null;
+  }
+  return recordShimmerLoop(createCanvas(720), await renderLightTableLayers(idx, 600), 0, {
+    view: 0,
+    tilt: withTilt,
+    fill: 0.75,
+  });
 }
 
 // Pure-JS GIF89a encoder (median-cut 256-color global palette + 15-bit LUT + LZW + NETSCAPE2.0 loop)
 // Works completely offline for iPhone, Reddit, Discord & LINE teasers.
 function medianCutPalette(rgbaSamples, maxColors) {
   const n = rgbaSamples.length / 3;
-  if (n === 0) return [[0, 0, 0], [255, 255, 255]];
+  if (n === 0)
+    return [
+      [0, 0, 0],
+      [255, 255, 255],
+    ];
   const pixels = new Array(n);
   for (let i = 0; i < n; i++) {
     pixels[i] = [rgbaSamples[i * 3], rgbaSamples[i * 3 + 1], rgbaSamples[i * 3 + 2]];
@@ -117,7 +128,12 @@ function medianCutPalette(rgbaSamples, maxColors) {
     for (let i = 0; i < boxes.length; i++) {
       const bx = boxes[i];
       if (bx.length < 2) continue;
-      let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+      let rMin = 255,
+        rMax = 0,
+        gMin = 255,
+        gMax = 0,
+        bMin = 255,
+        bMax = 0;
       for (let j = 0; j < bx.length; j++) {
         const px = bx[j];
         if (px[0] < rMin) rMin = px[0];
@@ -127,7 +143,9 @@ function medianCutPalette(rgbaSamples, maxColors) {
         if (px[2] < bMin) bMin = px[2];
         if (px[2] > bMax) bMax = px[2];
       }
-      const rR = rMax - rMin, gR = gMax - gMin, bR = bMax - bMin;
+      const rR = rMax - rMin,
+        gR = gMax - gMin,
+        bR = bMax - bMin;
       const mx = Math.max(rR, gR, bR);
       if (mx > bestRange) {
         bestRange = mx;
@@ -142,7 +160,9 @@ function medianCutPalette(rgbaSamples, maxColors) {
     boxes.splice(bestIdx, 1, target.slice(0, mid), target.slice(mid));
   }
   const palette = boxes.map((bx) => {
-    let sr = 0, sg = 0, sb = 0;
+    let sr = 0,
+      sg = 0,
+      sb = 0;
     for (let i = 0; i < bx.length; i++) {
       sr += bx[i][0];
       sg += bx[i][1];
@@ -204,7 +224,7 @@ function lzwEncodeGifIndices(indices, minCodeSize) {
     } else {
       writeBits(prefix, codeSize);
       if (nextCode < maxDictSize) {
-        if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+        if (nextCode === 1 << codeSize && codeSize < 12) codeSize++;
         hashKeys[slot] = key;
         hashVals[slot] = nextCode++;
       } else {
@@ -232,9 +252,15 @@ function lzwEncodeGifIndices(indices, minCodeSize) {
 function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
   // 1. Sample pixels across up to 4 frames to build a steady 256-color global palette
   const sampleStep = Math.max(1, Math.floor((width * height) / 4000));
-  const sampleIdxs = frames.length <= 4
-    ? frames.map((_, i) => i)
-    : [0, Math.floor(frames.length * 0.25), Math.floor(frames.length * 0.5), Math.floor(frames.length * 0.75)];
+  const sampleIdxs =
+    frames.length <= 4
+      ? frames.map((_, i) => i)
+      : [
+          0,
+          Math.floor(frames.length * 0.25),
+          Math.floor(frames.length * 0.5),
+          Math.floor(frames.length * 0.75),
+        ];
   const samples = [];
   for (const fi of sampleIdxs) {
     const d = frames[fi];
@@ -254,8 +280,12 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
     let best = 0;
     let bestDist = 1e9;
     for (let i = 0; i < 256; i++) {
-      const pr = palette[i][0], pg = palette[i][1], pb = palette[i][2];
-      const dr = r - pr, dg = g - pg, db = b - pb;
+      const pr = palette[i][0],
+        pg = palette[i][1],
+        pb = palette[i][2];
+      const dr = r - pr,
+        dg = g - pg,
+        db = b - pb;
       const dist = dr * dr + dg * dg + db * db;
       if (dist < bestDist) {
         bestDist = dist;
@@ -271,14 +301,21 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
   const u16le = (v) => [v & 0xff, (v >> 8) & 0xff];
   const chunks = [];
   // Header + Logical Screen Descriptor (Global Color Table, 8-bit color, 256 colors)
-  chunks.push(new Uint8Array([
-    0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // 'GIF89a'
-    ...u16le(width),
-    ...u16le(height),
-    0xf7, // GCT flag=1, color res=7, sort=0, size=7 (2^(7+1)=256)
-    0x00, // background color index
-    0x00, // pixel aspect ratio
-  ]));
+  chunks.push(
+    new Uint8Array([
+      0x47,
+      0x49,
+      0x46,
+      0x38,
+      0x39,
+      0x61, // 'GIF89a'
+      ...u16le(width),
+      ...u16le(height),
+      0xf7, // GCT flag=1, color res=7, sort=0, size=7 (2^(7+1)=256)
+      0x00, // background color index
+      0x00, // pixel aspect ratio
+    ])
+  );
   // Global Color Table (256 * 3 bytes)
   const gct = new Uint8Array(768);
   for (let i = 0; i < 256; i++) {
@@ -288,11 +325,12 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
   }
   chunks.push(gct);
   // NETSCAPE2.0 Application Extension (loop infinitely)
-  chunks.push(new Uint8Array([
-    0x21, 0xff, 0x0b,
-    0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
-    0x03, 0x01, 0x00, 0x00, 0x00,
-  ]));
+  chunks.push(
+    new Uint8Array([
+      0x21, 0xff, 0x0b, 0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30, 0x03, 0x01, 0x00,
+      0x00, 0x00,
+    ])
+  );
 
   const pixelCount = width * height;
   const indices = new Uint8Array(pixelCount);
@@ -302,7 +340,9 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
       indices[p] = nearestColor(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]);
     }
     const gce = new Uint8Array([
-      0x21, 0xf9, 0x04,
+      0x21,
+      0xf9,
+      0x04,
       0x04, // dispose: do not dispose
       ...u16le(delayCs),
       0x00, // transparent index (unused)
@@ -310,7 +350,10 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
     ]);
     const imgDesc = new Uint8Array([
       0x2c,
-      0x00, 0x00, 0x00, 0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
       ...u16le(width),
       ...u16le(height),
       0x00, // no local color table
@@ -325,8 +368,9 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
 
 async function exportPromoGif(idx, withTilt) {
   const s = stickers[idx];
-  const layers = await renderLightTableLayers(idx,420);
-  const W = 400, H = 400;
+  const layers = await renderLightTableLayers(idx, 420);
+  const W = 400,
+    H = 400;
   const frameCount = 24;
   const delayCs = 8; // 80ms/frame (~1.92s seamless loop)
   const canvas = document.createElement('canvas');
@@ -372,7 +416,11 @@ async function exportSeriesLineupPng(aspect, includeCard) {
   ctx.fillText(titleText.toUpperCase(), W / 2, 92);
   ctx.fillStyle = '#8B2320';
   ctx.font = '600 16px monospace';
-  ctx.fillText(`${stickers.length} PRISM SEALS (${getStickerMm()}×${getStickerMm()}MM)${includeCard ? '  +  63×88MM BACKING CARD' : ''}`, W / 2, 122);
+  ctx.fillText(
+    `${stickers.length} PRISM SEALS (${getStickerMm()}×${getStickerMm()}MM)${includeCard ? '  +  63×88MM BACKING CARD' : ''}`,
+    W / 2,
+    122
+  );
 
   const drawShadowedCard = (img, x, y, w, h) => {
     ctx.save();
@@ -386,23 +434,36 @@ async function exportSeriesLineupPng(aspect, includeCard) {
     ctx.drawImage(img, x, y, w, h);
   };
 
-  const drawShadowedSticker = (layer,x,y,sz)=>{
+  const drawShadowedSticker = (layer, x, y, sz) => {
     ctx.save();
-    ctx.shadowColor='rgba(29,27,24,.30)';
-    ctx.shadowBlur=24;ctx.shadowOffsetY=12;
-    ctx.drawImage(layer,x,y,sz,sz);
+    ctx.shadowColor = 'rgba(29,27,24,.30)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 12;
+    ctx.drawImage(layer, x, y, sz, sz);
     ctx.restore();
   };
 
   const stickerLayers = [];
   for (let i = 0; i < stickers.length; i++) {
-    stickerLayers.push(await renderStickerCanvas(stickers[i],600,true));
+    stickerLayers.push(await renderStickerCanvas(stickers[i], 600, true));
   }
 
-  let frontImg = null, backImg = null;
+  let frontImg = null,
+    backImg = null;
   if (includeCard) {
-    const fSvg = await makeCardSvg('front', 'lnf-', { includeBleed: false, includeGuides: false, showSleeve: true, widthAttr: '420px', heightAttr: '586px' });
-    const bSvg = await makeCardSvg('back', 'lnb-', { includeBleed: false, includeGuides: false, widthAttr: '420px', heightAttr: '586px' });
+    const fSvg = await makeCardSvg('front', 'lnf-', {
+      includeBleed: false,
+      includeGuides: false,
+      showSleeve: true,
+      widthAttr: '420px',
+      heightAttr: '586px',
+    });
+    const bSvg = await makeCardSvg('back', 'lnb-', {
+      includeBleed: false,
+      includeGuides: false,
+      widthAttr: '420px',
+      heightAttr: '586px',
+    });
     frontImg = await loadSvgAsImage(fSvg, 420, 586);
     backImg = await loadSvgAsImage(bSvg, 420, 586);
   }
@@ -410,41 +471,67 @@ async function exportSeriesLineupPng(aspect, includeCard) {
   if (isWide) {
     const leftReserve = includeCard ? 620 : 60;
     if (includeCard && frontImg && backImg) {
-      const cw = 250, ch = Math.round(cw * (88 / 63));
+      const cw = 250,
+        ch = Math.round(cw * (88 / 63));
       const cy = Math.round((H + 100 - ch) / 2);
       drawShadowedCard(frontImg, 75, cy, cw, ch);
       drawShadowedCard(backImg, 75 + cw + 28, cy, cw, ch);
     }
-    const areaX = leftReserve, areaW = W - leftReserve - 70, areaY = 165, areaH = H - 230;
+    const areaX = leftReserve,
+      areaW = W - leftReserve - 70,
+      areaY = 165,
+      areaH = H - 230;
     const n = stickerLayers.length;
     const cols = n <= 3 ? n : n <= 6 ? 3 : 4;
     const rows = Math.ceil(n / cols);
     const gap = 28;
-    const sz = Math.min(Math.floor((areaW - (cols - 1) * gap) / cols), Math.floor((areaH - (rows - 1) * gap) / rows), 360);
+    const sz = Math.min(
+      Math.floor((areaW - (cols - 1) * gap) / cols),
+      Math.floor((areaH - (rows - 1) * gap) / rows),
+      360
+    );
     const gridW = cols * sz + (cols - 1) * gap;
     const gridH = rows * sz + (rows - 1) * gap;
     const startX = areaX + Math.floor((areaW - gridW) / 2);
     const startY = areaY + Math.floor((areaH - gridH) / 2);
     stickerLayers.forEach((layer, i) => {
-      drawShadowedSticker(layer, startX + (i % cols) * (sz + gap), startY + Math.floor(i / cols) * (sz + gap), sz);
+      drawShadowedSticker(
+        layer,
+        startX + (i % cols) * (sz + gap),
+        startY + Math.floor(i / cols) * (sz + gap),
+        sz
+      );
     });
   } else {
     const cardH = includeCard ? 360 : 0;
-    const areaX = 72, areaW = W - 144, areaY = 160, areaH = H - 220 - (includeCard ? cardH + 36 : 0);
+    const areaX = 72,
+      areaW = W - 144,
+      areaY = 160,
+      areaH = H - 220 - (includeCard ? cardH + 36 : 0);
     const n = stickerLayers.length;
     const cols = n <= 2 ? n : n <= 4 ? 2 : 3;
     const rows = Math.ceil(n / cols);
     const gap = 26;
-    const sz = Math.min(Math.floor((areaW - (cols - 1) * gap) / cols), Math.floor((areaH - (rows - 1) * gap) / rows), 320);
+    const sz = Math.min(
+      Math.floor((areaW - (cols - 1) * gap) / cols),
+      Math.floor((areaH - (rows - 1) * gap) / rows),
+      320
+    );
     const gridW = cols * sz + (cols - 1) * gap;
     const gridH = rows * sz + (rows - 1) * gap;
     const startX = areaX + Math.floor((areaW - gridW) / 2);
     const startY = areaY + Math.floor((areaH - gridH) / 2);
     stickerLayers.forEach((layer, i) => {
-      drawShadowedSticker(layer, startX + (i % cols) * (sz + gap), startY + Math.floor(i / cols) * (sz + gap), sz);
+      drawShadowedSticker(
+        layer,
+        startX + (i % cols) * (sz + gap),
+        startY + Math.floor(i / cols) * (sz + gap),
+        sz
+      );
     });
     if (includeCard && frontImg && backImg) {
-      const ch = cardH, cw = Math.round(ch * (63 / 88));
+      const ch = cardH,
+        cw = Math.round(ch * (63 / 88));
       const cy = H - 68 - ch;
       const cx = Math.round((W - (cw * 2 + 34)) / 2);
       drawShadowedCard(frontImg, cx, cy, cw, ch);

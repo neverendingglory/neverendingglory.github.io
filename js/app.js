@@ -16,6 +16,14 @@ function updateZoom(val, keepAutoFit) {
   document.getElementById('zoomLabel').textContent = ui.zoom + '%';
   syncFitButtonUI();
   renderStage();
+  requestAnimationFrame(centerDesk);
+}
+
+function centerDesk() {
+  const sc = document.getElementById('stageScroll');
+  const canvas = document.getElementById('stageCanvas');
+  sc.scrollLeft = (canvas.offsetWidth - sc.clientWidth) / 2;
+  sc.scrollTop = (canvas.offsetHeight - sc.clientHeight) / 2;
 }
 
 // auto-fit math. uses real clientHeight on mobile so tall cards & ofuda strips fit without clipping
@@ -28,9 +36,8 @@ function applyFitZoom() {
   const availH = Math.max(110, sc.clientHeight - pad);
   let fit = 1;
   if (ui.mode === 'kit') {
-    const singleRow = Math.min(availW / 845, availH / 370);
-    const twoRow = Math.min(availW / 580, availH / 740);
-    fit = Math.max(singleRow, twoRow);
+    // Three frames, two gaps, caption and ruler space are fixed pixels.
+    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (sc.clientHeight - 68) / 322);
   } else if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
       fit = Math.min(availW / 720, availH / 420);
@@ -41,7 +48,7 @@ function applyFitZoom() {
       fit = Math.min(availW / 460, availH / 460);
     }
   } else if (ui.mode === 'spread') {
-    fit = Math.min(availW / 665, availH / 465);
+    fit = Math.min((sc.clientWidth - 64) / 610, (sc.clientHeight - 55) / 416);
   } else if (ui.mode === 'header-card') {
     fit = Math.min(availW / 500, availH / 420);
   } else if (ui.mode === 'ofuda') {
@@ -84,17 +91,28 @@ async function renderProjectsModalList() {
       : tUi('Active: Unsaved Draft (autosaved locally)');
   }
   if (!projects.length) {
-    const msg = tUi('No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.');
+    const msg = tUi(
+      'No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.'
+    );
     listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">${escXml(msg)}</div>`;
     return;
   }
   const fmtDate = (ts) => {
-    try { return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
-    catch (e) { return ''; }
+    try {
+      return new Date(ts).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch (e) {
+      return '';
+    }
   };
-  listEl.innerHTML = projects.map((p) => {
-    const isAct = p.id === activeProjectId;
-    return `<div class="p-2.5 rounded-[2px] border ${isAct ? 'border-oxblood bg-oxblood-wash/40' : 'border-brass-rule bg-washi-sheet'} flex items-center justify-between gap-2">
+  listEl.innerHTML = projects
+    .map((p) => {
+      const isAct = p.id === activeProjectId;
+      return `<div class="p-2.5 rounded-[2px] border ${isAct ? 'border-oxblood bg-oxblood-wash/40' : 'border-brass-rule bg-washi-sheet'} flex items-center justify-between gap-2">
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
           <span class="font-semibold text-sumi truncate">${escXml(p.name)}</span>
@@ -109,7 +127,8 @@ async function renderProjectsModalList() {
         <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-1 text-[10px] text-oxblood" title="Delete">${escXml(tUi('Del'))}</button>
       </div>
     </div>`;
-  }).join('');
+    })
+    .join('');
 }
 
 function syncModeUI() {
@@ -153,7 +172,12 @@ function init() {
   populateSelect('cHeadEmblem', CUTLER_EMBLEMS, 'id', 'label');
   populateSelect('cEggEmblem', CUTLER_EMBLEMS, 'id', 'label');
   populateSelect('cBackEmblem', CUTLER_EMBLEMS, 'id', 'label');
-  populateSelect('sKamonType', CUTLER_EMBLEMS.filter((e) => e.id !== 'kanji' && e.id !== 'none' && e.id !== 'custom-egg'), 'id', 'label');
+  populateSelect(
+    'sKamonType',
+    CUTLER_EMBLEMS.filter((e) => e.id !== 'kanji' && e.id !== 'none' && e.id !== 'custom-egg'),
+    'id',
+    'label'
+  );
 
   // Proofing Desk Surface (Washi / Yakisugi / Hinoki), Millimeter Rulers & CMYK Proof
   document.getElementById('selDeskSurface').addEventListener('change', (e) => {
@@ -201,15 +225,29 @@ function init() {
   });
   document.getElementById('btnShuffleStyle').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    if (ui.mode === 'sticker' || ui.mode === 'kit') {
-      Object.assign(s, pressVariation(s));
+    const plateStyle = ui.mode === 'sticker' || ui.mode === 'kit' ? pressVariation(s) : {};
+    // Both faces use the same backing card, shared by the whole series.
+    const cardStyle = pressCardVariation();
+    if (!Object.keys(plateStyle).length && !Object.keys(cardStyle).length) {
+      toast(
+        pickLocaleLabel([
+          'Unlock styles in Design Lab → Variations',
+          'デザインラボのバリエーションでロックを解除してください',
+          '請在設計工房的變化中解鎖樣式',
+          '请在设计工坊的变化中解锁样式',
+          '디자인 랩의 변형에서 잠금을 해제하세요',
+          'ปลดล็อกสไตล์ในแล็บออกแบบ',
+        ])
+      );
+      return;
     }
-    if (ui.mode !== 'sticker') {
-      Object.assign(card, pressCardVariation());
-    }
+    Object.assign(s, plateStyle);
+    Object.assign(card, cardStyle);
     commitHistoryNow();
     syncAllControls();
+    renderStage();
     loadActiveFonts().then(renderStage);
+    remember39('recent', { name: 'Shuffle · ' + s.titleText, ...copy39(s, card) });
     toast('Shuffled unlocked styles');
   });
   document.getElementById('btnMainUndo').addEventListener('click', performUndo);
@@ -222,7 +260,12 @@ function init() {
   const resetBtn = document.getElementById('btnResetStudio');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      if (!window.confirm('Start a fresh studio project? Unsaved heads and edits will be cleared. Named projects remain saved.')) return;
+      if (
+        !window.confirm(
+          'Start a fresh studio project? Unsaved heads and edits will be cleared. Named projects remain saved.'
+        )
+      )
+        return;
       resetStudioProject();
     });
   }
@@ -233,7 +276,11 @@ function init() {
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       ui.darkMode = !ui.darkMode;
-      try { localStorage.setItem('haku_press_theme_v1', ui.darkMode ? 'night' : 'washi'); } catch (e) { console.warn('[js/app.js]', e); }
+      try {
+        localStorage.setItem('haku_press_theme_v1', ui.darkMode ? 'night' : 'washi');
+      } catch (e) {
+        console.warn('[js/app.js]', e);
+      }
       applyStudioTheme();
     });
   }
@@ -281,7 +328,12 @@ function init() {
   }
   if (newBlankProjBtn) {
     newBlankProjBtn.addEventListener('click', async () => {
-      if (!window.confirm('Start a new blank project? Save the current draft first if you want to keep it separately.')) return;
+      if (
+        !window.confirm(
+          'Start a new blank project? Save the current draft first if you want to keep it separately.'
+        )
+      )
+        return;
       await resetStudioProject();
       await renderProjectsModalList();
     });
@@ -324,11 +376,18 @@ function init() {
   }
 
   // Modal backdrop click-to-close & unified Escape dismissal across all 4 modals
-  const MODAL_IDS = ['shortcutsModal', 'preflightModal', 'batchImportModal', 'artEditorModal', 'projectsModal'];
-  const isAnyModalOpen = () => MODAL_IDS.some((id) => {
-    const el = document.getElementById(id);
-    return el && !el.classList.contains('hidden');
-  });
+  const MODAL_IDS = [
+    'shortcutsModal',
+    'preflightModal',
+    'batchImportModal',
+    'artEditorModal',
+    'projectsModal',
+  ];
+  const isAnyModalOpen = () =>
+    MODAL_IDS.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
   const closeAllModals = () => {
     MODAL_IDS.forEach((id) => {
       const el = document.getElementById(id);
@@ -383,7 +442,10 @@ function init() {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       performUndo();
-    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+    } else if (
+      (e.ctrlKey || e.metaKey) &&
+      (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))
+    ) {
       e.preventDefault();
       performRedo();
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -463,7 +525,9 @@ function init() {
           ? 'ctab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet'
           : 'ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi';
       });
-      document.querySelectorAll('.ctab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `ctab-${target}`));
+      document
+        .querySelectorAll('.ctab-pane')
+        .forEach((p) => p.classList.toggle('hidden', p.id !== `ctab-${target}`));
     });
   });
 
@@ -476,7 +540,9 @@ function init() {
           ? 'stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet'
           : 'stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi';
       });
-      document.querySelectorAll('.stab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `stab-${target}`));
+      document
+        .querySelectorAll('.stab-pane')
+        .forEach((p) => p.classList.toggle('hidden', p.id !== `stab-${target}`));
     });
   });
 
@@ -538,6 +604,17 @@ function init() {
       { passive: false }
     );
 
+    const pan = document.getElementById('panDesk');
+    document.getElementById('fitMobile').onclick = applyFitZoom;
+    pan.onclick = () => {
+      const on = pan.getAttribute('aria-pressed') !== 'true';
+      pan.setAttribute('aria-pressed', String(on));
+      stageScrollEl.classList.toggle('hand-tool', on);
+    };
+    new ResizeObserver(() => {
+      if (ui.autoFit) applyFitZoom();
+      else centerDesk();
+    }).observe(stageScrollEl);
     let stagePanning = false;
     let stagePanStart = null;
 
@@ -566,7 +643,8 @@ function init() {
       'touchstart',
       (e) => {
         if (e.touches.length !== 2) return;
-        const t0 = e.touches[0], t1 = e.touches[1];
+        const t0 = e.touches[0],
+          t1 = e.touches[1];
         pinchState = {
           dist: Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
           zoom: ui.zoom,
@@ -583,7 +661,8 @@ function init() {
       (e) => {
         if (e.touches.length !== 2 || !pinchState) return;
         e.preventDefault();
-        const t0 = e.touches[0], t1 = e.touches[1];
+        const t0 = e.touches[0],
+          t1 = e.touches[1];
         const dist = Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
@@ -611,35 +690,48 @@ function init() {
     stageScrollEl.addEventListener('touchend', clearPinch, { passive: true });
     stageScrollEl.addEventListener('touchcancel', clearPinch, { passive: true });
 
-    stageScrollEl.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' || pinchState) return;
-      const isMiddle = e.button === 1;
-      const isSpacePan = !!ui.stageSpaceDown && e.button === 0;
-      const onInteractive = !!e.target.closest('.specimen-mount, button, select, input, a, .proof-split-line, #hc3dFlipper');
-      const isEmptyDeskPan = e.button === 0 && !onInteractive;
-      if (!isMiddle && !isSpacePan && !isEmptyDeskPan) return;
-      e.preventDefault();
-      stagePanning = true;
-      stagePanStart = {
-        x: e.clientX,
-        y: e.clientY,
-        sl: stageScrollEl.scrollLeft,
-        st: stageScrollEl.scrollTop,
-      };
-      stageScrollEl.classList.add('stage-is-panning');
-      stageScrollEl.setPointerCapture(e.pointerId);
-    });
+    stageScrollEl.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (
+          pinchState ||
+          !e.isPrimary ||
+          e.target.closest('button,select,input,a,.proof-split-line,#hc3dFlipper')
+        )
+          return;
+        const hand = stageScrollEl.classList.contains('hand-tool');
+        const isMiddle = e.button === 1;
+        const isSpacePan = !!ui.stageSpaceDown && e.button === 0;
+        const onInteractive = !!e.target.closest('[data-drag-sticker], [data-object21]');
+        const isEmptyDeskPan = e.button === 0 && !onInteractive;
+        if (!isMiddle && !isSpacePan && !isEmptyDeskPan && !(hand && e.button === 0)) return;
+        e.stopPropagation();
+        e.preventDefault();
+        stagePanning = true;
+        stagePanStart = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          sl: stageScrollEl.scrollLeft,
+          st: stageScrollEl.scrollTop,
+        };
+        stageScrollEl.classList.add('stage-is-panning');
+        stageScrollEl.setPointerCapture(e.pointerId);
+      },
+      true
+    );
     stageScrollEl.addEventListener('pointermove', (e) => {
-      if (!stagePanning || !stagePanStart) return;
+      if (!stagePanning || stagePanStart?.id !== e.pointerId || pinchState) return;
       stageScrollEl.scrollLeft = stagePanStart.sl - (e.clientX - stagePanStart.x);
       stageScrollEl.scrollTop = stagePanStart.st - (e.clientY - stagePanStart.y);
     });
-    const stopStagePan = () => {
-      if (!stagePanning) return;
+    const stopStagePan = (event) => {
+      if (!stagePanning || stagePanStart.id !== event.pointerId) return;
       stagePanning = false;
       stagePanStart = null;
       stageScrollEl.classList.remove('stage-is-panning');
     };
+    stageScrollEl.addEventListener('lostpointercapture', stopStagePan);
     stageScrollEl.addEventListener('pointerup', stopStagePan);
     stageScrollEl.addEventListener('pointercancel', stopStagePan);
   }
@@ -673,6 +765,7 @@ function init() {
   initStickerEvents();
   initMediaEvents();
   initExportEvents();
+  rememberPanels39();
 
   // Initial render & font warm-up (restore baked standalone state or IndexedDB autosave)
   const applySavedState = (saved) => {

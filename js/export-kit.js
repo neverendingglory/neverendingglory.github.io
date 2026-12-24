@@ -6,14 +6,17 @@
 function isNeonOutOfCmykGamut(hex) {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
   if (!m) return false;
-  const r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const r = parseInt(m[1], 16) / 255,
+    g = parseInt(m[2], 16) / 255,
+    b = parseInt(m[3], 16) / 255;
+  const mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b);
   const sat = mx === 0 ? 0 : (mx - mn) / mx;
   if (sat < 0.78 || mx < 0.72) return false;
   if (g > 0.78 && r < 0.45 && b < 0.45) return true;
   if (b > 0.82 && g > 0.65 && r < 0.35) return true;
   if (b > 0.85 && r < 0.25 && g < 0.35) return true;
-  if (r > 0.85 && b > 0.70 && g < 0.25) return true;
+  if (r > 0.85 && b > 0.7 && g < 0.25) return true;
   return false;
 }
 
@@ -79,7 +82,10 @@ async function verifyCardBackQrScannable() {
         }
         return { status: 'warn', msg: `Live QR decoded "${decoded.data}" (differs from URL "${expected}").` };
       }
-      return { status: 'error', msg: 'Live QR scan test FAILED (jsQR could not decode). Increase QR size, contrast, or switch to Classic/Rounded style.' };
+      return {
+        status: 'error',
+        msg: 'Live QR scan test FAILED (jsQR could not decode). Increase QR size, contrast, or switch to Classic/Rounded style.',
+      };
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -107,28 +113,67 @@ async function runPreflightPrintCheck() {
         im.onerror = () => resolve(null);
         im.src = artUrl;
       });
-      const minPx = Math.round(((getStickerMm() / 25.4) * 300) * (0.76 * (s.artScale || 68) / 100));
-      if (!dims) issues.push({level:'warn',text:'Unreadable artwork on '+label});
+      const minPx = Math.round((getStickerMm() / 25.4) * 300 * ((0.76 * (s.artScale || 68)) / 100));
+      if (!dims) issues.push({ level: 'warn', text: 'Unreadable artwork on ' + label });
       if (dims && !isPressSvg(artUrl) && Math.max(dims.w, dims.h) < minPx) {
-        issues.push({ level: 'warn', text: `Plate ${label} head art is ${dims.w}×${dims.h}px (recommend ≥ ${minPx}px for crisp 300 DPI at ${s.artScale}% scale).` });
+        issues.push({
+          level: 'warn',
+          text: `Plate ${label} head art is ${dims.w}×${dims.h}px (recommend ≥ ${minPx}px for crisp 300 DPI at ${s.artScale}% scale).`,
+        });
       }
     }
-    const lineMm=(s.keyline||3)*getStickerMm()/1000;
-    if(lineMm<.1)issues.push({level:'warn',text:'Plate '+label+' keyline is '+lineMm.toFixed(3)+' mm. Check the printer minimum.'});
-    const sizing=renderStickerSVG(s,'pf20-',{includeArt:false,includeBackdrop:false,layers:{art:false,border:false,title:true,crestBadge:false}});
-    const fs=Number(sizing.match(/data-fit31="([0-9.]+)"/)?.[1]);
-    if(sizing.includes('data-conflict31="1"'))issues.push({level:'warn',text:studioLang==='ja'?label+' のタイトルと絵や枠の重なりを確認してください。':'Plate '+label+' may have overlapping lettering. Check the frame and artwork.'});
-    if(fs&&fs*getStickerMm()/1000<2)issues.push({level:'warn',text:'Plate '+label+' fitted title is below 2 mm. Review legibility.'});
-    if(isCustomCut(s.dieCutShape))issues.push({level:'info',text:'Plate '+label+' uses a shaped cut. Check text, corner clearance and blade radius with your printer.'});
+    const lineMm = ((s.keyline || 3) * getStickerMm()) / 1000;
+    if (lineMm < 0.1)
+      issues.push({
+        level: 'warn',
+        text: 'Plate ' + label + ' keyline is ' + lineMm.toFixed(3) + ' mm. Check the printer minimum.',
+      });
+    const sizing = renderStickerSVG(s, 'pf20-', {
+      includeArt: false,
+      includeBackdrop: false,
+      layers: { art: false, border: false, title: true, crestBadge: false },
+    });
+    const fs = Number(sizing.match(/data-fit31="([0-9.]+)"/)?.[1]);
+    if (sizing.includes('data-conflict31="1"'))
+      issues.push({
+        level: 'warn',
+        text:
+          studioLang === 'ja'
+            ? label + ' のタイトルと絵や枠の重なりを確認してください。'
+            : 'Plate ' + label + ' may have overlapping lettering. Check the frame and artwork.',
+      });
+    if (fs && (fs * getStickerMm()) / 1000 < 2)
+      issues.push({
+        level: 'warn',
+        text: 'Plate ' + label + ' fitted title is below 2 mm. Review legibility.',
+      });
+    if (isCustomCut(s.dieCutShape))
+      issues.push({
+        level: 'info',
+        text:
+          'Plate ' +
+          label +
+          ' uses a shaped cut. Check text, corner clearance and blade radius with your printer.',
+      });
     const neonCols = [s.col1, s.col2, s.accent].filter(isNeonOutOfCmykGamut);
     if (neonCols.length) {
-      issues.push({ level: 'info', text: `Plate ${label} uses bright RGB neon (${neonCols.join(', ')}) — expect slight dulling when converted to CMYK ink.` });
+      issues.push({
+        level: 'info',
+        text: `Plate ${label} uses bright RGB neon (${neonCols.join(', ')}) — expect slight dulling when converted to CMYK ink.`,
+      });
     }
   }
   if (missingArt === 0) passes.push(`All ${stickers.length} plates have head art loaded.`);
 
-  if (/made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test([card.hcMaterial,card.footerText,card.hcStampBottom].join(' ')))
-    issues.push({level:'warn',text:'Check the country of manufacture on the card and header before printing.'});
+  if (
+    /made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test(
+      [card.hcMaterial, card.footerText, card.hcStampBottom].join(' ')
+    )
+  )
+    issues.push({
+      level: 'warn',
+      text: 'Check the country of manufacture on the card and header before printing.',
+    });
   if (card.showQr || card.hcShowBackQr) {
     const url = (card.qrUrl || '').trim();
     if (!url || !/^https?:\/\//i.test(url)) {
@@ -141,11 +186,14 @@ async function runPreflightPrintCheck() {
   }
 
   const stMm = getStickerMm();
-  const fit=getCardPocketMetrics();
-  if(fit.warning)issues.push({level:'warn',text:fit.message});
+  const fit = getCardPocketMetrics();
+  if (fit.warning) issues.push({ level: 'warn', text: fit.message });
   else passes.push(fit.message);
   if (!ui.exportTransparent) {
-    issues.push({ level: 'warn', text: 'Sticker export transparency is OFF — imitation backdrop will be baked into print PNGs.' });
+    issues.push({
+      level: 'warn',
+      text: 'Sticker export transparency is OFF — imitation backdrop will be baked into print PNGs.',
+    });
   } else {
     passes.push(`Sticker PNG export is set to Transparent (${stMm}×${stMm}mm) for real prism foil stock.`);
   }
@@ -161,7 +209,12 @@ async function runPreflightPrintCheck() {
   const colsCheck = [
     ['Card Ground', card.baseBg],
     ['Card Accent', card.accent],
-    ...stickers.flatMap((s,i)=>['col1','col2','accent','gold','centerFillCol','starburstCol'].map(k=>['Plate '+(i+1)+' '+k,s[k]])), 
+    ...stickers.flatMap((s, i) =>
+      ['col1', 'col2', 'accent', 'gold', 'centerFillCol', 'starburstCol'].map((k) => [
+        'Plate ' + (i + 1) + ' ' + k,
+        s[k],
+      ])
+    ),
   ];
   const overTac = [];
   colsCheck.forEach(([lbl, hex]) => {
@@ -171,9 +224,14 @@ async function runPreflightPrintCheck() {
     }
   });
   if (overTac.length) {
-    issues.push({ level: 'warn', text: `Estimated palette ink coverage > 300%: ${overTac.join(', ')}. Ask printer to apply 280–300% GCR/UCR profile on matte 350gsm stock.` });
+    issues.push({
+      level: 'warn',
+      text: `Estimated palette ink coverage > 300%: ${overTac.join(', ')}. Ask printer to apply 280–300% GCR/UCR profile on matte 350gsm stock.`,
+    });
   } else {
-    passes.push('Estimated ink coverage ≤300% for sampled palette colours only. Images and printer profiles excluded.');
+    passes.push(
+      'Estimated ink coverage ≤300% for sampled palette colours only. Images and printer profiles excluded.'
+    );
   }
 
   // Live jsQR scan verification on rasterized Card Back
@@ -189,16 +247,21 @@ async function runPreflightPrintCheck() {
   const sumEl = document.getElementById('preflightSummary');
   const rows = [];
   issues.forEach((it) => {
-    const cls = it.level === 'error'
-      ? 'bg-oxblood-wash border-oxblood text-oxblood'
-      : it.level === 'warn'
-      ? 'bg-brass-wash border-brass text-sumi'
-      : 'bg-washi-sheet border-brass-rule text-sumi-soft';
+    const cls =
+      it.level === 'error'
+        ? 'bg-oxblood-wash border-oxblood text-oxblood'
+        : it.level === 'warn'
+          ? 'bg-brass-wash border-brass text-sumi'
+          : 'bg-washi-sheet border-brass-rule text-sumi-soft';
     const tag = it.level === 'error' ? 'FIX' : it.level === 'warn' ? 'CHECK' : 'CMYK';
-    rows.push(`<div class="p-2 rounded-[2px] border ${cls} flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-washi-sheet border border-current shrink-0">${tag}</span><span>${escXml(it.text)}</span></div>`);
+    rows.push(
+      `<div class="p-2 rounded-[2px] border ${cls} flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-washi-sheet border border-current shrink-0">${tag}</span><span>${escXml(it.text)}</span></div>`
+    );
   });
   passes.forEach((p) => {
-    rows.push(`<div class="p-2 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-soft flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-sumi text-washi-sheet shrink-0">OK</span><span>${escXml(p)}</span></div>`);
+    rows.push(
+      `<div class="p-2 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-soft flex items-start gap-2"><span class="font-mono text-[9.5px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-sumi text-washi-sheet shrink-0">OK</span><span>${escXml(p)}</span></div>`
+    );
   });
   resEl.innerHTML = rows.join('');
   sumEl.textContent = issues.length ? `${issues.length} item(s) to review` : 'All print checks passed';
@@ -215,7 +278,8 @@ async function exportCompleteReleaseKit() {
   const cardDpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
   const cardBleed = document.getElementById('chkCardBleed').checked;
   const packBleed = !!ui.packBleed;
-  const paperKey = (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+  const paperKey =
+    (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
   const studioSlug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
 
   const stBleed = !!ui.stickerBleed;
@@ -223,7 +287,7 @@ async function exportCompleteReleaseKit() {
   const stTag = stBleed ? `bleed_${stOutMm}mm` : `${stMm}mm`;
   for (let i = 0; i < stickers.length; i++) {
     const s = stickers[i];
-    const base = pressName(s,i);
+    const base = pressName(s, i);
     zip.file(`stickers/${base}_${stTag}_${stickerRes}px.png`, await makeStickerPng(i, stickerRes, stBleed));
     zip.file(
       `stickers/${base}_${stTag}.svg`,
@@ -238,7 +302,10 @@ async function exportCompleteReleaseKit() {
         forVectorExport: true,
       })
     );
-    zip.file(`white_underbase/${base}_SpotWhite_${stTag}_${ui.chokeMm.toFixed(2)}mm_choke.png`, await makeWhiteUnderbasePng(i, stickerRes, ui.chokeMm, stBleed));
+    zip.file(
+      `white_underbase/${base}_SpotWhite_${stTag}_${ui.chokeMm.toFixed(2)}mm_choke.png`,
+      await makeWhiteUnderbasePng(i, stickerRes, ui.chokeMm, stBleed)
+    );
   }
 
   const mmW = cardBleed ? '69mm' : '63mm';
@@ -252,9 +319,15 @@ async function exportCompleteReleaseKit() {
       for (let i = 0; i < stickers.length; i++) {
         ui.activeIdx = i;
         const s = stickers[i];
-        const base = pressName(s,i);
-        zip.file(`backing_card/${base}_card_front_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('front', cardDpi, cardBleed));
-        zip.file(`backing_card/${base}_card_back_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('back', cardDpi, cardBleed));
+        const base = pressName(s, i);
+        zip.file(
+          `backing_card/${base}_card_front_${cardDpi}dpi_${bleedTag}.png`,
+          await makeCardPng('front', cardDpi, cardBleed)
+        );
+        zip.file(
+          `backing_card/${base}_card_back_${cardDpi}dpi_${bleedTag}.png`,
+          await makeCardPng('back', cardDpi, cardBleed)
+        );
         zip.file(
           `backing_card/${base}_card_front_${bleedTag}.svg`,
           await makeCardSvg('front', `rkcf${i}-`, {
@@ -284,8 +357,14 @@ async function exportCompleteReleaseKit() {
       card.palettePreset = savedPreset;
     }
   } else {
-    zip.file(`backing_card/card_front_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('front', cardDpi, cardBleed));
-    zip.file(`backing_card/card_back_${cardDpi}dpi_${bleedTag}.png`, await makeCardPng('back', cardDpi, cardBleed));
+    zip.file(
+      `backing_card/card_front_${cardDpi}dpi_${bleedTag}.png`,
+      await makeCardPng('front', cardDpi, cardBleed)
+    );
+    zip.file(
+      `backing_card/card_back_${cardDpi}dpi_${bleedTag}.png`,
+      await makeCardPng('back', cardDpi, cardBleed)
+    );
     zip.file(
       `backing_card/card_front_${bleedTag}.svg`,
       await makeCardSvg('front', 'rkcf-', {
@@ -315,7 +394,8 @@ async function exportCompleteReleaseKit() {
     const cardPdf = await makeCardPrintPdfBlob(cardDpi, cardBleed);
     if (cardPdf) zip.file(`backing_card/${studioSlug}_Card_FrontBack_${cardDpi}dpi_${bleedTag}.pdf`, cardPdf);
     const proofPdf = await makeHomeProofPdfBlob(paperKey);
-    if (proofPdf) zip.file(`proof_sheet/${studioSlug}_1to1_ProofSheet_${paperKey.toUpperCase()}.pdf`, proofPdf);
+    if (proofPdf)
+      zip.file(`proof_sheet/${studioSlug}_1to1_ProofSheet_${paperKey.toUpperCase()}.pdf`, proofPdf);
   }
   const proofPages = await buildHomeProofSheetPages(paperKey);
   if (proofPages.length === 1) {
@@ -328,7 +408,8 @@ async function exportCompleteReleaseKit() {
 
   // Bundle matching Sofubi Header Card & Ofuda Sealing Strip (with full vector/bleed parity)
   const hcDims = getHeaderCardDims();
-  const hcW = packBleed ? hcDims.w + 6 : hcDims.w, hcH = packBleed ? hcDims.h + 6 : hcDims.h;
+  const hcW = packBleed ? hcDims.w + 6 : hcDims.w,
+    hcH = packBleed ? hcDims.h + 6 : hcDims.h;
   const hcTag = packBleed ? `bleed_${hcW}x${hcH}mm` : `${hcDims.w}x${hcDims.h}mm`;
   const hcSvg = await makeHeaderCardSvg('rkhc-', {
     includeGuides: false,
@@ -341,7 +422,8 @@ async function exportCompleteReleaseKit() {
   zip.file(`packaging/${studioSlug}_HeaderCard_${hcTag}.svg`, hcSvg);
   zip.file(`packaging/${studioSlug}_HeaderCard_${hcTag}_300dpi.png`, await makeHeaderCardPng(300, packBleed));
 
-  const ofW = packBleed ? 36 : 30, ofH = packBleed ? 116 : 110;
+  const ofW = packBleed ? 36 : 30,
+    ofH = packBleed ? 116 : 110;
   const ofTag = packBleed ? 'bleed_36x116mm' : '30x110mm';
   const ofSvg = await makeOfudaStripSvg('rkof-', {
     includeGuides: false,
@@ -354,13 +436,29 @@ async function exportCompleteReleaseKit() {
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}.svg`, ofSvg);
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}_300dpi.png`, await makeOfudaStripPng(300, packBleed));
 
-  const outPx=Math.round(stickerRes*stOutMm/stMm);
-  zip.file('plate_manifest.json',JSON.stringify(stickers.map((s,i)=>({
-    sealMm:stMm, pocketMm:getCardPocketMetrics().width, fittedPocket:card.fitPocket24===true,
-    filePrefix:pressName(s,i), title:s.titleText, badge:s.badgeNum, finishPreview:s.holoStyle,
-    colourway:s.colourway||null, rarity:s.rarity||null, faction:s.faction37||null, badgePrefix:s.badgePrefix||null, dieCut:s.dieCutShape||'square',
-    gangRunCopies:s.printQty??(stickers.some(p=>p.printQty!=null)?0:'auto')
-  })),null,2));
+  const outPx = Math.round((stickerRes * stOutMm) / stMm);
+  zip.file(
+    'plate_manifest.json',
+    JSON.stringify(
+      stickers.map((s, i) => ({
+        sealMm: stMm,
+        pocketMm: getCardPocketMetrics().width,
+        fittedPocket: card.fitPocket24 === true,
+        filePrefix: pressName(s, i),
+        title: s.titleText,
+        badge: s.badgeNum,
+        finishPreview: s.holoStyle,
+        colourway: s.colourway || null,
+        rarity: s.rarity || null,
+        faction: s.faction37 || null,
+        badgePrefix: s.badgePrefix || null,
+        dieCut: s.dieCutShape || 'square',
+        gangRunCopies: s.printQty ?? (stickers.some((p) => p.printQty != null) ? 0 : 'auto'),
+      })),
+      null,
+      2
+    )
+  );
   const specs = [
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
@@ -399,7 +497,7 @@ async function exportCleanedHeadsZip() {
   if (!items.length) {
     stickers.forEach((s, i) => {
       const url = getStickerArtUrl(s);
-      if (url) items.push({ name: `${pressName(s,i)}_head_clean.png`, url });
+      if (url) items.push({ name: `${pressName(s, i)}_head_clean.png`, url });
     });
   }
   if (!items.length) return toast('Load your monster heads first (+ Load All 5 Heads)');
@@ -416,9 +514,7 @@ async function exportCleanedHeadsZip() {
 }
 
 function downloadStandaloneHtmlWithHeads() {
-  const hasAnyHead =
-    headLibrary.some((h) => !!getSlotThumbUrl(h)) ||
-    stickers.some((s) => hasStickerArt(s));
+  const hasAnyHead = headLibrary.some((h) => !!getSlotThumbUrl(h)) || stickers.some((s) => hasStickerArt(s));
   if (!hasAnyHead) {
     return toast('Load your 5 monster heads first, then save the HTML!');
   }
@@ -427,7 +523,18 @@ function downloadStandaloneHtmlWithHeads() {
     clone.querySelector('#pressLab')?.remove();
     clone.querySelector('#faces21')?.remove();
     clone.querySelectorAll('link[data-dyn-font="1"]').forEach((n) => n.remove());
-    ['previewMount', 'seriesStrip', 'creditsList', 'kanjiChips', 'headLibraryGrid', 'cardPanes', 'stickerPanes', 'modalsMount', 'stageRulerTop', 'stageRulerLeft'].forEach((id) => {
+    [
+      'previewMount',
+      'seriesStrip',
+      'creditsList',
+      'kanjiChips',
+      'headLibraryGrid',
+      'cardPanes',
+      'stickerPanes',
+      'modalsMount',
+      'stageRulerTop',
+      'stageRulerLeft',
+    ].forEach((id) => {
       const el = clone.querySelector('#' + id);
       if (el) el.innerHTML = '';
     });
@@ -450,7 +557,10 @@ function downloadStandaloneHtmlWithHeads() {
     const isMultiFile = !!document.querySelector('script[src^="js/"]');
     const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
     const slug = (card.brandLeft || 'sofubi').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    downloadBlob(new Blob([finalHtml], { type: 'text/html;charset=utf-8' }), `${slug}_press_studio_with_heads.html`);
+    downloadBlob(
+      new Blob([finalHtml], { type: 'text/html;charset=utf-8' }),
+      `${slug}_press_studio_with_heads.html`
+    );
     toast(
       isMultiFile
         ? 'Saved HTML w/ Heads (keep in this folder, or run bundle.py for a single portable file)'

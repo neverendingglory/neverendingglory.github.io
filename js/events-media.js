@@ -28,8 +28,12 @@ function initMediaEvents() {
     if (tabBtn) tabBtn.click();
   };
 
-  document.getElementById('btnStageAddHead').addEventListener('click', () => document.getElementById('inpArtFile').click());
-  document.getElementById('btnStageBulkHeads').addEventListener('click', () => document.getElementById('inpBulkArt').click());
+  document
+    .getElementById('btnStageAddHead')
+    .addEventListener('click', () => document.getElementById('inpArtFile').click());
+  document
+    .getElementById('btnStageBulkHeads')
+    .addEventListener('click', () => document.getElementById('inpBulkArt').click());
   document.getElementById('btnStageJumpFilters').addEventListener('click', openMonstersTab);
 
   const reprocessActiveArt = async () => {
@@ -55,10 +59,21 @@ function initMediaEvents() {
       readFileAsDataUrl(file, async (d) => {
         const s = stickers[idx];
         const isJpg = /\.(jpe?g)$/i.test(file.name) || /^image\/jpe?g$/i.test(file.type);
-        const libIdx = slotIdx>=headLibrary.length ? -1 : typeof slotIdx === 'number' ? slotIdx : idx < headLibrary.length ? idx : -1;
-        if(isPressSvg(d) || /\.svg$/i.test(file.name)) {
-          try { d=pressVector(d).data; }
-          catch(err){ toast(err.message); return resolve(false); }
+        const libIdx =
+          slotIdx >= headLibrary.length
+            ? -1
+            : typeof slotIdx === 'number'
+              ? slotIdx
+              : idx < headLibrary.length
+                ? idx
+                : -1;
+        if (isPressSvg(d) || /\.svg$/i.test(file.name)) {
+          try {
+            d = pressVector(d).data;
+          } catch (err) {
+            toast(err.message);
+            return resolve(false);
+          }
         }
         const rawId = registerArtAsset(d);
         const autoMode = isJpg ? 'auto' : 'none';
@@ -69,7 +84,7 @@ function initMediaEvents() {
         s.artDefringe = true;
         s.artRemoveIslands = true;
         s.artAutoTrim = true;
-        if(isPressSvg(d)) pressResetVector(s);
+        if (isPressSvg(d)) pressResetVector(s);
         s.builder20 = null;
         s.pressMask = [];
         s.pressDepth = 'behind';
@@ -88,7 +103,7 @@ function initMediaEvents() {
 
   const handleArtFile = async (file) => {
     if (!file) return;
-    if(await loadHeadIntoCard(file, ui.activeIdx)===false) return;
+    if ((await loadHeadIntoCard(file, ui.activeIdx)) === false) return;
     openMonstersTab();
     commitHistoryNow();
     syncAllControls();
@@ -97,12 +112,16 @@ function initMediaEvents() {
     toast(
       stickers[ui.activeIdx].artBgMode && stickers[ui.activeIdx].artBgMode !== 'none'
         ? 'Head loaded + background & stray bits auto-cleaned!'
-        : isPressSvg(getStickerArtUrl(stickers[ui.activeIdx])) ? 'Vector head loaded' : 'Head art loaded & auto-trimmed!'
+        : isPressSvg(getStickerArtUrl(stickers[ui.activeIdx]))
+          ? 'Vector head loaded'
+          : 'Head art loaded & auto-trimmed!'
     );
   };
 
   const handleBulkFiles = async (fileList) => {
-    const files = Array.from(fileList || []).filter((f) => /^image\//i.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name));
+    const files = Array.from(fileList || []).filter(
+      (f) => /^image\//i.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)
+    );
     if (!files.length) return;
     toast(`Processing ${files.length} head(s)…`);
     const used = new Set();
@@ -115,13 +134,16 @@ function initMediaEvents() {
       else if (n.includes('purple')) target = 3;
       else if (n.includes('red')) target = 4;
       if (target === -1 || target >= stickers.length || used.has(target)) {
-        target=-1;
+        target = -1;
         for (let k = 0; k < stickers.length; k++) {
-          if (!used.has(k)) { target = k; break; }
+          if (!used.has(k)) {
+            target = k;
+            break;
+          }
         }
       }
       if (target >= 0 && target < stickers.length) {
-        if(await loadHeadIntoCard(f, target, target)!==false) used.add(target);
+        if ((await loadHeadIntoCard(f, target, target)) !== false) used.add(target);
       }
     }
     openMonstersTab();
@@ -143,7 +165,7 @@ function initMediaEvents() {
     if (!file || pendingSlotUploadIdx === null) return;
     const slotIdx = pendingSlotUploadIdx;
     pendingSlotUploadIdx = null;
-    if(await loadHeadIntoCard(file, ui.activeIdx, slotIdx)===false) return;
+    if ((await loadHeadIntoCard(file, ui.activeIdx, slotIdx)) === false) return;
     commitHistoryNow();
     syncAllControls();
     renderStage();
@@ -157,26 +179,8 @@ function initMediaEvents() {
     e.target.value = '';
   });
 
-  // Stage drag-and-drop (heads or project JSON) + mobile swipe between series cards
+  // Stage drag-and-drop (heads or project JSON)
   const stageScroll = document.getElementById('stageScroll');
-  let swipeStartX = null, swipeStartY = null;
-  stageScroll.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || e.target.closest('[data-drag-sticker="1"]')) return;
-    swipeStartX = e.touches[0].clientX;
-    swipeStartY = e.touches[0].clientY;
-  }, { passive: true });
-  stageScroll.addEventListener('touchend', (e) => {
-    if (swipeStartX === null || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - swipeStartX;
-    const dy = e.changedTouches[0].clientY - swipeStartY;
-    swipeStartX = null;
-    swipeStartY = null;
-    if (Math.abs(dx) > 65 && Math.abs(dy) < 45 && stickers.length > 1) {
-      ui.activeIdx = (ui.activeIdx + (dx < 0 ? 1 : -1) + stickers.length) % stickers.length;
-      syncAllControls();
-      loadActiveFonts().then(renderStage);
-    }
-  }, { passive: true });
   stageScroll.addEventListener('dragover', (e) => {
     e.preventDefault();
     stageScroll.classList.add('ring-2', 'ring-inset', 'ring-oxblood');
@@ -199,7 +203,10 @@ function initMediaEvents() {
   });
 
   const dropZone = document.getElementById('artDropZone');
-  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-oxblood'); });
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-oxblood');
+  });
   dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-oxblood'));
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -402,10 +409,22 @@ function initMediaEvents() {
     if (!file) return;
     try {
       const buf = await file.arrayBuffer();
-      const family = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'CustomFont';
+      const family =
+        file.name
+          .replace(/\.[^.]+$/, '')
+          .replace(/[^a-zA-Z0-9 _-]/g, '')
+          .trim() || 'CustomFont';
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const format = ext === 'woff2' ? 'woff2' : ext === 'woff' ? 'woff' : ext === 'otf' ? 'opentype' : 'truetype';
-      const mime = ext === 'woff2' ? 'font/woff2' : ext === 'woff' ? 'font/woff' : ext === 'otf' ? 'font/otf' : 'font/ttf';
+      const format =
+        ext === 'woff2' ? 'woff2' : ext === 'woff' ? 'woff' : ext === 'otf' ? 'opentype' : 'truetype';
+      const mime =
+        ext === 'woff2'
+          ? 'font/woff2'
+          : ext === 'woff'
+            ? 'font/woff'
+            : ext === 'otf'
+              ? 'font/otf'
+              : 'font/ttf';
       const dataUrl = `data:${mime};base64,${arrayBufferToBase64(buf)}`;
       const face = new FontFace(family, buf);
       await face.load();

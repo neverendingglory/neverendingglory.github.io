@@ -81,8 +81,11 @@ function initCardEvents() {
   });
   bindCard('cBrandLeft', 'brandLeft');
   bindCard('cBrandRight', 'brandRight');
-  document.getElementById('linkRight30').onchange=e=>{
-    card.linkRight30=e.target.checked;commitHistoryNow();syncAllControls();renderStage();
+  document.getElementById('linkRight30').onchange = (e) => {
+    card.linkRight30 = e.target.checked;
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
   };
   bindCard('cCollabXCol', 'collabXCol');
   bindCard('cHeadEmblem', 'headEmblem');
@@ -119,8 +122,11 @@ function initCardEvents() {
   });
   bindCard('cLogoRScale', 'logoRightScale', parseFloat, 'vLogoR', (v) => v.toFixed(2) + '×');
 
-  document.getElementById('fitPocket24').onchange=e=>{
-    card.fitPocket24=e.target.checked;commitHistoryNow();syncAllControls();renderStage();
+  document.getElementById('fitPocket24').onchange = (e) => {
+    card.fitPocket24 = e.target.checked;
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
   };
   bindCard('cPreviewSleeve', 'previewSleeve');
   bindCard('cShowThroughClear', 'showThroughClear');

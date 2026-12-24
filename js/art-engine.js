@@ -9,7 +9,9 @@ function parseHexRgb(hex) {
 }
 
 function sampleCornerBackgroundColor(d, w, h) {
-  const rs = [], gs = [], bs = [];
+  const rs = [],
+    gs = [],
+    bs = [];
   const patch = Math.min(6, Math.max(1, Math.floor(Math.min(w, h) / 20)));
   const corners = [
     [0, 0],
@@ -41,8 +43,20 @@ function sampleCornerBackgroundColor(d, w, h) {
 function processHeadArt(sticker) {
   return new Promise((resolve) => {
     const src = getStickerSourceArtUrl(sticker);
-    if (isPressSvg(src) && sticker.artBgMode==='none' && !sticker.artOutlineW && !sticker.artHue && !sticker.artTemp && sticker.artVibrance===100 && sticker.artContrast===100 && sticker.artVinylFilter==='none' && !sticker.artAutoTrim && !sticker.artDefringe && !sticker.artRemoveIslands) {
-      sticker.artCleanAssetId=registerArtAsset(src);
+    if (
+      isPressSvg(src) &&
+      sticker.artBgMode === 'none' &&
+      !sticker.artOutlineW &&
+      !sticker.artHue &&
+      !sticker.artTemp &&
+      sticker.artVibrance === 100 &&
+      sticker.artContrast === 100 &&
+      sticker.artVinylFilter === 'none' &&
+      !sticker.artAutoTrim &&
+      !sticker.artDefringe &&
+      !sticker.artRemoveIslands
+    ) {
+      sticker.artCleanAssetId = registerArtAsset(src);
       return resolve(src);
     }
     if (!src) {
@@ -84,7 +98,8 @@ function processHeadArt(sticker) {
             const visited = new Uint8Array(n);
             const removed = new Uint8Array(n);
             const queue = new Int32Array(n);
-            let qHead = 0, qTail = 0;
+            let qHead = 0,
+              qTail = 0;
 
             const isBgPixel = (idx) => {
               const p = idx * 4;
@@ -158,7 +173,10 @@ function processHeadArt(sticker) {
                   // Decontaminate edge halo RGB toward adjacent opaque interior neighbors
                   const x = idx % w;
                   const y = (idx - x) / w;
-                  let sr = 0, sg = 0, sb = 0, cnt = 0;
+                  let sr = 0,
+                    sg = 0,
+                    sb = 0,
+                    cnt = 0;
                   for (let dy = -1; dy <= 1; dy++) {
                     const ny = y + dy;
                     if (ny < 0 || ny >= h) continue;
@@ -199,17 +217,30 @@ function processHeadArt(sticker) {
           for (let i = 0; i < n; i++) {
             if (labels[i] !== 0 || d[i * 4 + 3] <= 20) continue;
             curLabel++;
-            let qh = 0, qt = 0;
+            let qh = 0,
+              qt = 0;
             labels[i] = curLabel;
             q[qt++] = i;
             while (qh < qt) {
               const idx = q[qh++];
               const x = idx % w;
               const y = (idx - x) / w;
-              if (x > 0 && labels[idx - 1] === 0 && d[(idx - 1) * 4 + 3] > 20) { labels[idx - 1] = curLabel; q[qt++] = idx - 1; }
-              if (x < w - 1 && labels[idx + 1] === 0 && d[(idx + 1) * 4 + 3] > 20) { labels[idx + 1] = curLabel; q[qt++] = idx + 1; }
-              if (y > 0 && labels[idx - w] === 0 && d[(idx - w) * 4 + 3] > 20) { labels[idx - w] = curLabel; q[qt++] = idx - w; }
-              if (y < h - 1 && labels[idx + w] === 0 && d[(idx + w) * 4 + 3] > 20) { labels[idx + w] = curLabel; q[qt++] = idx + w; }
+              if (x > 0 && labels[idx - 1] === 0 && d[(idx - 1) * 4 + 3] > 20) {
+                labels[idx - 1] = curLabel;
+                q[qt++] = idx - 1;
+              }
+              if (x < w - 1 && labels[idx + 1] === 0 && d[(idx + 1) * 4 + 3] > 20) {
+                labels[idx + 1] = curLabel;
+                q[qt++] = idx + 1;
+              }
+              if (y > 0 && labels[idx - w] === 0 && d[(idx - w) * 4 + 3] > 20) {
+                labels[idx - w] = curLabel;
+                q[qt++] = idx - w;
+              }
+              if (y < h - 1 && labels[idx + w] === 0 && d[(idx + w) * 4 + 3] > 20) {
+                labels[idx + w] = curLabel;
+                q[qt++] = idx + w;
+              }
             }
             counts[curLabel] = qt;
             if (qt > maxCount) maxCount = qt;
@@ -225,9 +256,15 @@ function processHeadArt(sticker) {
         ctx.putImageData(imgData, 0, 0);
 
         // 3. Auto-Trim transparent bounds
-        let minX = 0, minY = 0, maxX = w - 1, maxY = h - 1;
+        let minX = 0,
+          minY = 0,
+          maxX = w - 1,
+          maxY = h - 1;
         if (sticker.artAutoTrim) {
-          minX = w; minY = h; maxX = 0; maxY = 0;
+          minX = w;
+          minY = h;
+          maxX = 0;
+          maxY = 0;
           for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
               if (d[(y * w + x) * 4 + 3] > 18) {
@@ -238,7 +275,12 @@ function processHeadArt(sticker) {
               }
             }
           }
-          if (minX > maxX || minY > maxY) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+          if (minX > maxX || minY > maxY) {
+            minX = 0;
+            minY = 0;
+            maxX = w - 1;
+            maxY = h - 1;
+          }
         }
 
         const cropW = maxX - minX + 1;
@@ -338,7 +380,9 @@ function processHeadArt(sticker) {
         if (temp !== 0 || vinyl !== 'none') {
           const gImg = gctx.getImageData(0, 0, cropW, cropH);
           const gd = gImg.data;
-          const original20=['etching','manga','riso','catalogue','woodprint'].includes(vinyl)?gd.slice():null;
+          const original20 = ['etching', 'manga', 'riso', 'catalogue', 'woodprint'].includes(vinyl)
+            ? gd.slice()
+            : null;
           const tNorm = Math.max(-1, Math.min(1, temp / 100));
           const cell = Math.max(5, Math.round(Math.max(cropW, cropH) / 140));
           const invCell = 1 / cell;
@@ -370,27 +414,46 @@ function processHeadArt(sticker) {
                 b = b < 0 ? 0 : b > 255 ? 255 : b;
               }
 
-              if(original20){
-                const grey=(i)=>.3*original20[i]+.59*original20[i+1]+.11*original20[i+2];
-                const l=grey(p),edge=Math.abs(l-grey(x?p-4:p))+Math.abs(l-grey(y?p-cropW*4:p));
-                const grain=((x*73856093 ^ y*19349663)>>>0)%47-23;
-                const step=Math.max(4,Math.round(cropW/105));
-                if(vinyl==='manga') [r,g,b]=l<94||edge>44?[12,10,20]:l<168?[178,176,183]:[255,253,246];
-                if(vinyl==='etching') [r,g,b]=edge>43||(x+y)%step/step<1-l/255||(l<106&&(x+cropH-y)%step<step*.34)?[48,36,26]:[244,226,195];
-                if(vinyl==='riso'){
-                  const m=(255-l+grain)/255,t=(255-grey(x>=step?p-4*step:p)-grain)/255;
-                  [r,g,b]=[255-206*m,240-138*t-76*m,214-134*t+10*m];
+              if (original20) {
+                const grey = (i) => 0.3 * original20[i] + 0.59 * original20[i + 1] + 0.11 * original20[i + 2];
+                const l = grey(p),
+                  edge = Math.abs(l - grey(x ? p - 4 : p)) + Math.abs(l - grey(y ? p - cropW * 4 : p));
+                const grain = ((((x * 73856093) ^ (y * 19349663)) >>> 0) % 47) - 23;
+                const step = Math.max(4, Math.round(cropW / 105));
+                if (vinyl === 'manga')
+                  [r, g, b] =
+                    l < 94 || edge > 44 ? [12, 10, 20] : l < 168 ? [178, 176, 183] : [255, 253, 246];
+                if (vinyl === 'etching')
+                  [r, g, b] =
+                    edge > 43 ||
+                    ((x + y) % step) / step < 1 - l / 255 ||
+                    (l < 106 && (x + cropH - y) % step < step * 0.34)
+                      ? [48, 36, 26]
+                      : [244, 226, 195];
+                if (vinyl === 'riso') {
+                  const m = (255 - l + grain) / 255,
+                    t = (255 - grey(x >= step ? p - 4 * step : p) - grain) / 255;
+                  [r, g, b] = [255 - 206 * m, 240 - 138 * t - 76 * m, 214 - 134 * t + 10 * m];
                 }
-                if(vinyl==='catalogue')[r,g,b]=[l*.79+53+grain,l*.72+43+grain,l*.63+31+grain];
-                if(vinyl==='woodprint')[r,g,b]=edge>35||l<72?[32,40,50]:l+grain<142?[42,108,130]:l<190?[201,80,46]:[240,214,170];
-              } else if (vinyl === 'stamp'  || vinyl==='stencil') {
-                if (.299*r+.587*g+.114*b>150) gd[p+3]=0;
-                [r,g,b]=vinyl==='stamp'?[171,36,23]:[16,15,18];
-              } else if (vinyl==='screen') {
-                const light=.299*r+.587*g+.114*b;
-                [r,g,b]=light<88?[28,23,43]:light<176?[209,57,37]:[255,225,155];
-              } else if (vinyl==='negative') {
-                [r,g,b]=[255-r,255-g,255-b];
+                if (vinyl === 'catalogue')
+                  [r, g, b] = [l * 0.79 + 53 + grain, l * 0.72 + 43 + grain, l * 0.63 + 31 + grain];
+                if (vinyl === 'woodprint')
+                  [r, g, b] =
+                    edge > 35 || l < 72
+                      ? [32, 40, 50]
+                      : l + grain < 142
+                        ? [42, 108, 130]
+                        : l < 190
+                          ? [201, 80, 46]
+                          : [240, 214, 170];
+              } else if (vinyl === 'stamp' || vinyl === 'stencil') {
+                if (0.299 * r + 0.587 * g + 0.114 * b > 150) gd[p + 3] = 0;
+                [r, g, b] = vinyl === 'stamp' ? [171, 36, 23] : [16, 15, 18];
+              } else if (vinyl === 'screen') {
+                const light = 0.299 * r + 0.587 * g + 0.114 * b;
+                [r, g, b] = light < 88 ? [28, 23, 43] : light < 176 ? [209, 57, 37] : [255, 225, 155];
+              } else if (vinyl === 'negative') {
+                [r, g, b] = [255 - r, 255 - g, 255 - b];
               } else if (vinyl === 'gid') {
                 // Glow-in-the-Dark (Chikou) phosphor ramp: deep moss -> bright glowing lime-mint
                 const lum = Math.pow((0.299 * r + 0.587 * g + 0.114 * b) / 255, 0.85);
@@ -408,11 +471,11 @@ function processHeadArt(sticker) {
               } else if (vinyl === 'clear') {
                 // Clear Translucent Vinyl: crisp ink edges + frosty midtone transparency over foil
                 const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                r = Math.min(255, r * 0.90 + 20);
+                r = Math.min(255, r * 0.9 + 20);
                 g = Math.min(255, g * 0.96 + 24);
                 b = Math.min(255, b * 1.04 + 28);
                 let alphaMult = 0.62;
-                if (lum < 0.22) alphaMult = 0.90;
+                if (lum < 0.22) alphaMult = 0.9;
                 else if (lum > 0.84) alphaMult = 0.95;
                 gd[p + 3] = Math.round(a * alphaMult);
               } else if (vinyl === 'blank') {
@@ -435,8 +498,8 @@ function processHeadArt(sticker) {
                 const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
                 const rx = (x * cos45 - y * sin45) * invCell;
                 const ry = (x * sin45 + y * cos45) * invCell;
-                const fx = (rx - Math.floor(rx)) - 0.5;
-                const fy = (ry - Math.floor(ry)) - 0.5;
+                const fx = rx - Math.floor(rx) - 0.5;
+                const fy = ry - Math.floor(ry) - 0.5;
                 const dist = Math.sqrt(fx * fx + fy * fy);
                 const dark = Math.max(0, Math.min(1, 1 - lum));
                 const dotR = Math.sqrt(dark) * 0.56;
@@ -470,7 +533,6 @@ function processHeadArt(sticker) {
   });
 }
 
-
 // pulls dominant pigments off the toy photo so you don't have to eyeball hex codes
 function samplePaletteFromHead(dataUrl) {
   return new Promise((resolve) => {
@@ -489,8 +551,11 @@ function samplePaletteFromHead(dataUrl) {
         const buckets = new Map();
         for (let i = 0; i < d.length; i += 4) {
           if (d[i + 3] < 160) continue;
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          const r = d[i],
+            g = d[i + 1],
+            b = d[i + 2];
+          const mx = Math.max(r, g, b),
+            mn = Math.min(r, g, b);
           const sat = mx === 0 ? 0 : (mx - mn) / mx;
           if (mx < 38 || (mx > 235 && sat < 0.14) || sat < 0.22) continue;
           const qr = (r >> 4) << 4;
@@ -517,7 +582,14 @@ function samplePaletteFromHead(dataUrl) {
         if (!sorted.length) return resolve(null);
 
         const toHex = (r, g, b) =>
-          '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+          '#' +
+          [r, g, b]
+            .map((v) =>
+              Math.max(0, Math.min(255, Math.round(v)))
+                .toString(16)
+                .padStart(2, '0')
+            )
+            .join('');
         const dist = (a, b) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
 
         const c1 = sorted[0];
@@ -574,18 +646,19 @@ function initArtEditorModal() {
     edDrawing = false;
   };
 
-  const redo23=[];
-  const sync23=()=>{
-    document.getElementById('btnEdUndo').disabled=!edUndoStack.length;
-    document.getElementById('btnEdRedo').disabled=!redo23.length;
+  const redo23 = [];
+  const sync23 = () => {
+    document.getElementById('btnEdUndo').disabled = !edUndoStack.length;
+    document.getElementById('btnEdRedo').disabled = !redo23.length;
   };
-  const matte=document.getElementById('matte23');
-  matte.onchange=()=>edCanvas.style.background=matte.value;
+  const matte = document.getElementById('matte23');
+  matte.onchange = () => (edCanvas.style.background = matte.value);
   const pushEdUndo = () => {
-    redo23.length=0;
-    const cap=Math.max(1,Math.min(20,Math.floor(100663296/(edCanvas.width*edCanvas.height*4))));
-    while(edUndoStack.length>=cap)edUndoStack.shift();
-    edUndoStack.push(edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height));sync23();
+    redo23.length = 0;
+    const cap = Math.max(1, Math.min(20, Math.floor(100663296 / (edCanvas.width * edCanvas.height * 4))));
+    while (edUndoStack.length >= cap) edUndoStack.shift();
+    edUndoStack.push(edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height));
+    sync23();
   };
 
   const applyEdZoomDisplay = () => {
@@ -607,7 +680,8 @@ function initArtEditorModal() {
 
   const updateBrushCursor = (e) => {
     if (!edCursor) return;
-    const showCircle = !edSpaceDown && !edPanning && (edTool === 'brush' || edTool === 'eraser' || edTool === 'restore');
+    const showCircle =
+      !edSpaceDown && !edPanning && (edTool === 'brush' || edTool === 'eraser' || edTool === 'restore');
     if (!showCircle || !e) {
       edCursor.style.display = 'none';
       edCanvas.style.cursor = edSpaceDown || edPanning ? 'grab' : 'crosshair';
@@ -621,7 +695,8 @@ function initArtEditorModal() {
     edCursor.style.height = dia + 'px';
     edCursor.style.left = e.clientX + 'px';
     edCursor.style.top = e.clientY + 'px';
-    edCursor.style.borderColor = edTool === 'eraser' ? '#8B2320' : edTool === 'restore' ? '#15A34A' : '#1D1B18';
+    edCursor.style.borderColor =
+      edTool === 'eraser' ? '#8B2320' : edTool === 'restore' ? '#15A34A' : '#1D1B18';
     edCursor.style.display = 'block';
     edCanvas.style.cursor = 'none';
   };
@@ -637,13 +712,17 @@ function initArtEditorModal() {
     if (d[startP + 3] <= 10) return toast('That spot is already transparent');
 
     pushEdUndo();
-    const r0 = d[startP], g0 = d[startP + 1], b0 = d[startP + 2];
+    const r0 = d[startP],
+      g0 = d[startP + 1],
+      b0 = d[startP + 2];
     const tol = parseInt(document.getElementById('edWandTol').value, 10) || 34;
     const n = w * h;
-    const all=document.getElementById('edAll23').checked;
-    const visited = all?null:new Uint8Array(n);
-    const queue = all?null:new Int32Array(n);
-    let qh = 0, qt = 0, cleared = 0;
+    const all = document.getElementById('edAll23').checked;
+    const visited = all ? null : new Uint8Array(n);
+    const queue = all ? null : new Int32Array(n);
+    let qh = 0,
+      qt = 0,
+      cleared = 0;
 
     const matches = (idx) => {
       const p = idx * 4;
@@ -651,10 +730,15 @@ function initArtEditorModal() {
       return Math.abs(d[p] - r0) <= tol && Math.abs(d[p + 1] - g0) <= tol && Math.abs(d[p + 2] - b0) <= tol;
     };
 
-    if(all){
-      for(let i=0;i<n;i++)if(matches(i)){d[4*i+3]=0;cleared++}
-      edCtx.putImageData(imgData,0,0);
-      toast('Cleared '+cleared.toLocaleString()+' matching pixels');return;
+    if (all) {
+      for (let i = 0; i < n; i++)
+        if (matches(i)) {
+          d[4 * i + 3] = 0;
+          cleared++;
+        }
+      edCtx.putImageData(imgData, 0, 0);
+      toast('Cleared ' + cleared.toLocaleString() + ' matching pixels');
+      return;
     }
     const seed = y0 * w + x0;
     visited[seed] = 1;
@@ -666,10 +750,22 @@ function initArtEditorModal() {
       cleared++;
       const x = idx % w;
       const y = (idx - x) / w;
-      if (x > 0 && !visited[idx - 1] && matches(idx - 1)) { visited[idx - 1] = 1; queue[qt++] = idx - 1; }
-      if (x < w - 1 && !visited[idx + 1] && matches(idx + 1)) { visited[idx + 1] = 1; queue[qt++] = idx + 1; }
-      if (y > 0 && !visited[idx - w] && matches(idx - w)) { visited[idx - w] = 1; queue[qt++] = idx - w; }
-      if (y < h - 1 && !visited[idx + w] && matches(idx + w)) { visited[idx + w] = 1; queue[qt++] = idx + w; }
+      if (x > 0 && !visited[idx - 1] && matches(idx - 1)) {
+        visited[idx - 1] = 1;
+        queue[qt++] = idx - 1;
+      }
+      if (x < w - 1 && !visited[idx + 1] && matches(idx + 1)) {
+        visited[idx + 1] = 1;
+        queue[qt++] = idx + 1;
+      }
+      if (y > 0 && !visited[idx - w] && matches(idx - w)) {
+        visited[idx - w] = 1;
+        queue[qt++] = idx - w;
+      }
+      if (y < h - 1 && !visited[idx + w] && matches(idx + w)) {
+        visited[idx + w] = 1;
+        queue[qt++] = idx + w;
+      }
     }
 
     edCtx.putImageData(imgData, 0, 0);
@@ -704,7 +800,9 @@ function initArtEditorModal() {
       prepareRawRestorePattern(s, img.width, img.height);
       edLassoPts = [];
       edLassoBase = null;
-      edUndoStack = [];redo23.length=0;sync23();
+      edUndoStack = [];
+      redo23.length = 0;
+      sync23();
       edFitMode = true;
       edModal.classList.remove('hidden');
       requestAnimationFrame(applyEdZoomDisplay);
@@ -730,7 +828,9 @@ function initArtEditorModal() {
           : 'ed-tool px-2.5 py-1 rounded-[1px] font-medium text-sumi-soft hover:text-sumi';
       });
       document.getElementById('edWandWrap').classList.toggle('hidden', edTool !== 'wand');
-      document.getElementById('edSizeWrap').classList.toggle('hidden', edTool === 'wand' || edTool === 'eyedropper' || edTool === 'lasso');
+      document
+        .getElementById('edSizeWrap')
+        .classList.toggle('hidden', edTool === 'wand' || edTool === 'eyedropper' || edTool === 'lasso');
       if (edCursor) edCursor.style.display = 'none';
     });
   });
@@ -742,10 +842,25 @@ function initArtEditorModal() {
     document.getElementById('vEdWandTol').textContent = e.target.value;
   });
 
-  document.getElementById('btnEdZoomOut').addEventListener('click', () => { edFitMode = false; edZoom /= 1.25; applyEdZoomDisplay(); });
-  document.getElementById('btnEdZoomIn').addEventListener('click', () => { edFitMode = false; edZoom *= 1.25; applyEdZoomDisplay(); });
-  document.getElementById('btnEdZoomFit').addEventListener('click', () => { edFitMode = true; applyEdZoomDisplay(); });
-  document.getElementById('btnEdZoom100').addEventListener('click', () => { edFitMode = false; edZoom = 1; applyEdZoomDisplay(); });
+  document.getElementById('btnEdZoomOut').addEventListener('click', () => {
+    edFitMode = false;
+    edZoom /= 1.25;
+    applyEdZoomDisplay();
+  });
+  document.getElementById('btnEdZoomIn').addEventListener('click', () => {
+    edFitMode = false;
+    edZoom *= 1.25;
+    applyEdZoomDisplay();
+  });
+  document.getElementById('btnEdZoomFit').addEventListener('click', () => {
+    edFitMode = true;
+    applyEdZoomDisplay();
+  });
+  document.getElementById('btnEdZoom100').addEventListener('click', () => {
+    edFitMode = false;
+    edZoom = 1;
+    applyEdZoomDisplay();
+  });
   const btnSoft = document.getElementById('btnEdSoftBrush');
   if (btnSoft) {
     btnSoft.addEventListener('click', () => {
@@ -760,7 +875,8 @@ function initArtEditorModal() {
   const btnChk = document.getElementById('btnEdToggleChecker');
   if (btnChk) {
     btnChk.addEventListener('click', () => {
-      matte.value='';matte.onchange();
+      matte.value = '';
+      matte.onchange();
       edDarkChecker = !edDarkChecker;
       edCanvas.classList.toggle('stage-checker', !edDarkChecker);
       edCanvas.classList.toggle('stage-checker-dark', edDarkChecker);
@@ -772,25 +888,36 @@ function initArtEditorModal() {
     });
   }
 
-  edViewport.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    edFitMode = false;
-    edZoom = Math.max(0.25, Math.min(6, edZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
-    applyEdZoomDisplay();
-    updateBrushCursor(e);
-  }, { passive: false });
+  edViewport.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      edFitMode = false;
+      edZoom = Math.max(0.25, Math.min(6, edZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+      applyEdZoomDisplay();
+      updateBrushCursor(e);
+    },
+    { passive: false }
+  );
 
   window.addEventListener('keydown', (e) => {
     if (edModal.classList.contains('hidden')) return;
-    if (e.code === 'Space' && !e.repeat && (!document.activeElement || document.activeElement.tagName !== 'INPUT')) {
+    if (
+      e.code === 'Space' &&
+      !e.repeat &&
+      (!document.activeElement || document.activeElement.tagName !== 'INPUT')
+    ) {
       e.preventDefault();
       edSpaceDown = true;
       edViewport.classList.add('is-panning');
       if (edCursor) edCursor.style.display = 'none';
-    } else if ((e.ctrlKey || e.metaKey) && ['z','y'].includes(e.key.toLowerCase())) {
+    } else if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
       e.preventDefault();
-      document.getElementById(e.shiftKey||e.key.toLowerCase()==='y'?'btnEdRedo':'btnEdUndo').click();
-    } else if ((e.key === '[' || e.key === ']') && (!document.activeElement || document.activeElement.tagName !== 'INPUT')) {
+      document.getElementById(e.shiftKey || e.key.toLowerCase() === 'y' ? 'btnEdRedo' : 'btnEdUndo').click();
+    } else if (
+      (e.key === '[' || e.key === ']') &&
+      (!document.activeElement || document.activeElement.tagName !== 'INPUT')
+    ) {
       e.preventDefault();
       const rng = document.getElementById('edSize');
       if (rng) {
@@ -822,7 +949,10 @@ function initArtEditorModal() {
     edViewport.scrollLeft = edPanStart.sl - (e.clientX - edPanStart.x);
     edViewport.scrollTop = edPanStart.st - (e.clientY - edPanStart.y);
   });
-  const stopPan = () => { edPanning = false; edPanStart = null; };
+  const stopPan = () => {
+    edPanning = false;
+    edPanStart = null;
+  };
   edViewport.addEventListener('pointerup', stopPan);
   edViewport.addEventListener('pointercancel', stopPan);
 
@@ -835,7 +965,9 @@ function initArtEditorModal() {
   };
 
   edCanvas.addEventListener('pointerenter', updateBrushCursor);
-  edCanvas.addEventListener('pointerleave', () => { if (edCursor) edCursor.style.display = 'none'; });
+  edCanvas.addEventListener('pointerleave', () => {
+    if (edCursor) edCursor.style.display = 'none';
+  });
 
   edCanvas.addEventListener('pointerdown', (e) => {
     if (edSpaceDown || e.button === 1) return;
@@ -983,38 +1115,57 @@ function initArtEditorModal() {
     edCompareSaved = null;
   };
   if (cmpBtn) {
-    cmpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startCompare(); });
+    cmpBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      startCompare();
+    });
     cmpBtn.addEventListener('pointerup', stopCompare);
     cmpBtn.addEventListener('pointerleave', stopCompare);
     cmpBtn.addEventListener('pointercancel', stopCompare);
   }
 
-  function rewind23(from,to){
-    stopCompare();cancelEdLasso();
-    if(!from.length)return;
-    to.push(edCtx.getImageData(0,0,edCanvas.width,edCanvas.height));
-    edCtx.putImageData(from.pop(),0,0);sync23();
+  function rewind23(from, to) {
+    stopCompare();
+    cancelEdLasso();
+    if (!from.length) return;
+    to.push(edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height));
+    edCtx.putImageData(from.pop(), 0, 0);
+    sync23();
   }
-  document.getElementById('btnEdUndo').onclick=()=>rewind23(edUndoStack,redo23);
-  document.getElementById('btnEdRedo').onclick=()=>rewind23(redo23,edUndoStack);
-  document.getElementById('btnEdReset').onclick=()=>{
-    stopCompare();cancelEdLasso();
-    if(!edRawPattern)return toast('Original image unavailable');
-    pushEdUndo();edCtx.save();
-    edCtx.clearRect(0,0,edCanvas.width,edCanvas.height);
-    edCtx.fillStyle=edRawPattern;edCtx.fillRect(0,0,edCanvas.width,edCanvas.height);edCtx.restore();
+  document.getElementById('btnEdUndo').onclick = () => rewind23(edUndoStack, redo23);
+  document.getElementById('btnEdRedo').onclick = () => rewind23(redo23, edUndoStack);
+  document.getElementById('btnEdReset').onclick = () => {
+    stopCompare();
+    cancelEdLasso();
+    if (!edRawPattern) return toast('Original image unavailable');
+    pushEdUndo();
+    edCtx.save();
+    edCtx.clearRect(0, 0, edCanvas.width, edCanvas.height);
+    edCtx.fillStyle = edRawPattern;
+    edCtx.fillRect(0, 0, edCanvas.width, edCanvas.height);
+    edCtx.restore();
     toast('Original restored on the canvas. Apply to keep changes.');
   };
   document.getElementById('btnEdDownload').addEventListener('click', () => {
     edCanvas.toBlob((blob) => {
-      if (blob) downloadBlob(blob, `${stickers[ui.activeIdx].titleText}_${stickers[ui.activeIdx].badgeNum}_edited_head.png`);
+      if (blob)
+        downloadBlob(
+          blob,
+          `${stickers[ui.activeIdx].titleText}_${stickers[ui.activeIdx].badgeNum}_edited_head.png`
+        );
     }, 'image/png');
   });
   document.getElementById('btnEdApply').addEventListener('click', async () => {
     cancelEdLasso();
     const s = stickers[ui.activeIdx];
     s.artEditedAssetId = registerArtAsset(edCanvas.toDataURL('image/png'));
-    const hadEffects = (Number(s.artOutlineW) || 0) > 0 || (Number(s.artHue) || 0) !== 0 || (Number(s.artTemp) || 0) !== 0 || (s.artVinylFilter || 'none') !== 'none' || (s.artVibrance ?? 100) !== 100 || (s.artContrast ?? 100) !== 100;
+    const hadEffects =
+      (Number(s.artOutlineW) || 0) > 0 ||
+      (Number(s.artHue) || 0) !== 0 ||
+      (Number(s.artTemp) || 0) !== 0 ||
+      (s.artVinylFilter || 'none') !== 'none' ||
+      (s.artVibrance ?? 100) !== 100 ||
+      (s.artContrast ?? 100) !== 100;
     s.artBgMode = 'none';
     if (hadEffects) {
       s.artHue = 0;

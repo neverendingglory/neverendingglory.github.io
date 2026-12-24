@@ -29,8 +29,9 @@ function hashDataUrl(str) {
 function registerArtAsset(dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string') return null;
   const base = hashDataUrl(dataUrl);
-  let id=base, n=0;
-  while(artAssets[id] && artAssets[id]!==dataUrl)id=base+'_'+(++n);
+  let id = base,
+    n = 0;
+  while (artAssets[id] && artAssets[id] !== dataUrl) id = base + '_' + ++n;
   if (!artAssets[id]) artAssets[id] = dataUrl;
   return id;
 }
@@ -54,7 +55,10 @@ function getStickerSourceArtUrl(s) {
 }
 
 function hasStickerArt(s) {
-  return !!(s && (getArtAsset(s.artCleanAssetId) || getArtAsset(s.artEditedAssetId) || getArtAsset(s.artRawAssetId)));
+  return !!(
+    s &&
+    (getArtAsset(s.artCleanAssetId) || getArtAsset(s.artEditedAssetId) || getArtAsset(s.artRawAssetId))
+  );
 }
 
 function getSlotThumbUrl(slot) {
@@ -91,12 +95,27 @@ function getCardHeaderArtUrl() {
 }
 
 const HEAD_ASSET_FIELDS = ['rawAssetId', 'editedAssetId', 'cleanAssetId'];
-const STICKER_ASSET_FIELDS = ['photo27', 'foilAsset21', 'artRawAssetId', 'artEditedAssetId', 'artCleanAssetId', 'crestCustomAssetId'];
-const CARD_ASSET_FIELDS = ['bagPhoto25', 'logoLeftAssetId', 'logoRightAssetId', 'eggCustomAssetId', 'rakkanCustomAssetId', 'groundTexAssetId', 'hcCustomArtAssetId'];
+const STICKER_ASSET_FIELDS = [
+  'photo27',
+  'foilAsset21',
+  'artRawAssetId',
+  'artEditedAssetId',
+  'artCleanAssetId',
+  'crestCustomAssetId',
+];
+const CARD_ASSET_FIELDS = [
+  'bagPhoto25',
+  'logoLeftAssetId',
+  'logoRightAssetId',
+  'eggCustomAssetId',
+  'rakkanCustomAssetId',
+  'groundTexAssetId',
+  'hcCustomArtAssetId',
+];
 
 function collectAssetIdsFromObject(targetSet, obj, fields) {
   if (!obj) return;
-  if(fields===STICKER_ASSET_FIELDS)for(const o of objects21(obj))if(o.asset)targetSet.add(o.asset);
+  if (fields === STICKER_ASSET_FIELDS) for (const o of objects21(obj)) if (o.asset) targetSet.add(o.asset);
   for (const f of fields) {
     if (obj[f]) targetSet.add(obj[f]);
   }
@@ -131,11 +150,12 @@ function getArtAssetsStats() {
     const payloadLen = comma >= 0 ? str.length - comma - 1 : str.length;
     bytes += Math.round(payloadLen * 0.75);
   }
-  const sizeLabel = bytes >= 1024 * 1024
-    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-    : bytes >= 1024
-    ? `${Math.round(bytes / 1024)} KB`
-    : `${bytes} B`;
+  const sizeLabel =
+    bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      : bytes >= 1024
+        ? `${Math.round(bytes / 1024)} KB`
+        : `${bytes} B`;
   const count = keys.length;
   const label = tAssetStats(count, sizeLabel);
   return { count, bytes, sizeLabel, label };
@@ -164,8 +184,10 @@ function pruneUnusedArtAssets() {
 function normalizeCardState(rawCard) {
   const next = { ...rawCard };
   if (!next.logoLeftAssetId && next.logoLeftData) next.logoLeftAssetId = registerArtAsset(next.logoLeftData);
-  if (!next.logoRightAssetId && next.logoRightData) next.logoRightAssetId = registerArtAsset(next.logoRightData);
-  if (!next.eggCustomAssetId && next.eggCustomDataUrl) next.eggCustomAssetId = registerArtAsset(next.eggCustomDataUrl);
+  if (!next.logoRightAssetId && next.logoRightData)
+    next.logoRightAssetId = registerArtAsset(next.logoRightData);
+  if (!next.eggCustomAssetId && next.eggCustomDataUrl)
+    next.eggCustomAssetId = registerArtAsset(next.eggCustomDataUrl);
   if (!next.qrStyle) next.qrStyle = next.qrRounded ? 'rounded' : 'classic';
   if (!next.qrCenterIcon) next.qrCenterIcon = 'kaiju';
   if (!next.hcSize || (next.hcSize !== 'custom' && !HEADER_CARD_SIZES[next.hcSize])) next.hcSize = '100x80';
@@ -177,7 +199,8 @@ function normalizeCardState(rawCard) {
   if (typeof next.hcCopyright !== 'string') next.hcCopyright = '';
   if (typeof next.hcAgeNote !== 'string') next.hcAgeNote = '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+';
   if (typeof next.hcCautionBody !== 'string') {
-    next.hcCautionBody = '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。';
+    next.hcCautionBody =
+      '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。';
   }
   if (typeof next.hcShowBackQr !== 'boolean') next.hcShowBackQr = false;
   if (!next.hcShape) next.hcShape = 'rect';
@@ -211,11 +234,7 @@ function normalizeCardState(rawCard) {
 }
 
 function normalizeHeadSlot(slot) {
-  const bgMode = typeof slot.bgMode === 'string'
-    ? slot.bgMode
-    : slot.removeBlackBg
-    ? 'black'
-    : 'none';
+  const bgMode = typeof slot.bgMode === 'string' ? slot.bgMode : slot.removeBlackBg ? 'black' : 'none';
   const next = {
     id: slot.id || `head_${Date.now().toString(36)}`,
     label: slot.label || 'Head',
@@ -314,7 +333,13 @@ function applyLoadedStudioState(saved, opts) {
     stickers = saved.stickers.map((x) => makeSticker(x));
   }
   if (saved.card) {
-    card = normalizeCardState({ ...card, bagPhoto25:null, bag25:null, ...saved.card, fitPocket24:saved.card.fitPocket24===true });
+    card = normalizeCardState({
+      ...card,
+      bagPhoto25: null,
+      bag25: null,
+      ...saved.card,
+      fitPocket24: saved.card.fitPocket24 === true,
+    });
   }
   if (Array.isArray(saved.stylePresets)) {
     if (saved.stylePresets.length || replaceAssets) {
@@ -327,9 +352,9 @@ function applyLoadedStudioState(saved, opts) {
   } else if (replaceAssets) {
     ui.activeIdx = 0;
   }
-  for(const k of ['exportTransparent','exportArt']){
-    if(typeof saved.exportPrefs?.[k]==='boolean')ui[k]=saved.exportPrefs[k];
-    else if(replaceAssets)ui[k]=true;
+  for (const k of ['exportTransparent', 'exportArt']) {
+    if (typeof saved.exportPrefs?.[k] === 'boolean') ui[k] = saved.exportPrefs[k];
+    else if (replaceAssets) ui[k] = true;
   }
   if (saved.exportPrefs && typeof saved.exportPrefs === 'object') {
     if ([48, 52, 60].includes(Number(saved.exportPrefs.stickerMm))) {
@@ -356,6 +381,7 @@ function applyLoadedStudioState(saved, opts) {
       };
     }
   }
+  restoreVectors39(stickers, card);
   pruneUnusedArtAssets();
   return true;
 }
@@ -372,12 +398,44 @@ function seedDefaultSampleAssets() {
 let headLibrary = createDefaultHeadLibrary();
 let pendingSlotUploadIdx = null;
 const STYLE_PRESET_KEYS = [
-  'borderStyle', 'layoutMode', 'borderW', 'cornerScale', 'patternDens', 'keyline',
-  'cornerInlay', 'cornerInlayCol', 'roughBorder',
-  'titleFont', 'arch', 'titleSize', 'titleTrack', 'titleY', 'extrude', 'outline', 'titleHalftone', 'titleJitter', 'dieCutCorners', 'inkBleed',
-  'crestMode', 'kanjiFont', 'kanjiThick', 'kamonType', 'crestShape',
-  'badgePrefix', 'badgeFont', 'showPlate', 'tategakiSide', 'tategakiText',
-  'titleFill', 'centerFillMode', 'centerFillCol', 'centerFillOp', 'centerFillPattern', 'centerFillScale', 'centerFillInvert', 'centerFillFoilMode',
+  'borderStyle',
+  'layoutMode',
+  'borderW',
+  'cornerScale',
+  'patternDens',
+  'keyline',
+  'cornerInlay',
+  'cornerInlayCol',
+  'roughBorder',
+  'titleFont',
+  'arch',
+  'titleSize',
+  'titleTrack',
+  'titleY',
+  'extrude',
+  'outline',
+  'titleHalftone',
+  'titleJitter',
+  'dieCutCorners',
+  'inkBleed',
+  'crestMode',
+  'kanjiFont',
+  'kanjiThick',
+  'kamonType',
+  'crestShape',
+  'badgePrefix',
+  'badgeFont',
+  'showPlate',
+  'tategakiSide',
+  'tategakiText',
+  'titleFill',
+  'centerFillMode',
+  'centerFillCol',
+  'centerFillOp',
+  'centerFillPattern',
+  'centerFillScale',
+  'centerFillInvert',
+  'centerFillFoilMode',
 ];
 const SYNC_CARD_EXTRA_KEYS = ['plateText', 'artScale', 'artX', 'artY', 'artRot', 'artFlipX', 'artShadow'];
 let stylePresets = [];
@@ -387,10 +445,16 @@ try {
     const _parsed = JSON.parse(_rawPresets);
     if (Array.isArray(_parsed)) stylePresets = _parsed;
   }
-} catch (e) { console.warn('[js/state.js]', e); }
+} catch (e) {
+  console.warn('[js/state.js]', e);
+}
 
 function saveStylePresetsToLocal() {
-  try { localStorage.setItem('prism_seal_style_presets_v1', JSON.stringify(stylePresets)); } catch (e) { console.warn('[js/state.js]', e); }
+  try {
+    localStorage.setItem('prism_seal_style_presets_v1', JSON.stringify(stylePresets));
+  } catch (e) {
+    console.warn('[js/state.js]', e);
+  }
 }
 
 function openStudioDB() {
@@ -411,14 +475,18 @@ const ACTIVE_PROJECT_LS_KEY = 'haku_press_active_project_id_v1';
 let activeProjectId = null;
 try {
   activeProjectId = localStorage.getItem(ACTIVE_PROJECT_LS_KEY) || null;
-} catch (e) { console.warn('[js/state.js]', e); }
+} catch (e) {
+  console.warn('[js/state.js]', e);
+}
 
 function setActiveProjectId(id) {
   activeProjectId = id || null;
   try {
     if (activeProjectId) localStorage.setItem(ACTIVE_PROJECT_LS_KEY, activeProjectId);
     else localStorage.removeItem(ACTIVE_PROJECT_LS_KEY);
-  } catch (e) { console.warn('[js/state.js]', e); }
+  } catch (e) {
+    console.warn('[js/state.js]', e);
+  }
 }
 
 async function idbGetKey(key) {
@@ -491,7 +559,7 @@ async function updateProjectIndexEntry(id, nameOverride) {
 async function persistStudioState() {
   try {
     const payload = buildSerializedStudioPayload();
-    const slot=activeProjectId;
+    const slot = activeProjectId;
     const db = await openStudioDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction('state', 'readwrite');
@@ -502,11 +570,15 @@ async function persistStudioState() {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-    saveStudioSnapshot(payload,slot).catch(()=>toast("Snapshot storage unavailable. Save JSON to keep a copy."));
-    if (activeProjectId===slot&&slot) {
+    saveStudioSnapshot(payload, slot).catch(() =>
+      toast('Snapshot storage unavailable. Save JSON to keep a copy.')
+    );
+    if (activeProjectId === slot && slot) {
       await updateProjectIndexEntry(activeProjectId, null);
     }
-  } catch (err) { console.warn('[js/state.js]', err); }
+  } catch (err) {
+    console.warn('[js/state.js]', err);
+  }
 }
 
 async function saveCurrentAsNewProject(rawName) {
@@ -592,12 +664,22 @@ async function loadPersistedStudioState() {
       const list = await listSavedProjects();
       if (list.some((p) => p.id === activeProjectId)) {
         const projData = await idbGetKey(activeProjectId);
-        if (projData) return projData;
+        if (projData?.stickers?.length) return projData;
+        const versions = await idbGetKey(SNAPSHOT_DB_KEY(activeProjectId));
+        const good = versions?.find((v) => v.payload?.stickers?.length);
+        if (good) return good.payload;
+        setActiveProjectId(null);
       } else {
         setActiveProjectId(null);
       }
     }
-    return await idbGetKey('autosave');
+    const last = await idbGetKey('autosave');
+    if (last?.stickers?.length) return last;
+    if (last) {
+      const backup = await idbGetKey(SNAPSHOT_DB_KEY(null));
+      return backup?.find((item) => item.payload?.stickers?.length)?.payload || null;
+    }
+    return null;
   } catch (err) {
     return null;
   }
@@ -608,17 +690,69 @@ async function clearPersistedStudioState() {
   setActiveProjectId(null);
   try {
     await idbDeleteKey('autosave');
-  } catch (err) { console.warn('[js/state.js]', err); }
+  } catch (err) {
+    console.warn('[js/state.js]', err);
+  }
 }
 
 function createDefaultHeadLibrary() {
   const ids = seedDefaultSampleAssets();
   return [
-    { id: 'pink', label: '01 Wanyudo', swatch: '#E01B24', rawAssetId: ids.wanyudoId, editedAssetId: null, cleanAssetId: ids.wanyudoId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'green', label: '02 Ouni', swatch: '#15A34A', rawAssetId: ids.ouniId, editedAssetId: null, cleanAssetId: ids.ouniId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'blue', label: '03 Tengu', swatch: '#0099CC', rawAssetId: ids.tenguId, editedAssetId: null, cleanAssetId: ids.tenguId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'purple', label: '04 Ouni • Plum', swatch: '#E31888', rawAssetId: ids.ouniId, editedAssetId: null, cleanAssetId: ids.ouniId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
-    { id: 'red', label: '05 Tengu • Red', swatch: '#FF2A55', rawAssetId: ids.tenguId, editedAssetId: null, cleanAssetId: ids.tenguId, bgMode: 'none', bgColor: '#ffffff', bgTol: 42 },
+    {
+      id: 'pink',
+      label: '01 Wanyudo',
+      swatch: '#E01B24',
+      rawAssetId: ids.wanyudoId,
+      editedAssetId: null,
+      cleanAssetId: ids.wanyudoId,
+      bgMode: 'none',
+      bgColor: '#ffffff',
+      bgTol: 42,
+    },
+    {
+      id: 'green',
+      label: '02 Ouni',
+      swatch: '#15A34A',
+      rawAssetId: ids.ouniId,
+      editedAssetId: null,
+      cleanAssetId: ids.ouniId,
+      bgMode: 'none',
+      bgColor: '#ffffff',
+      bgTol: 42,
+    },
+    {
+      id: 'blue',
+      label: '03 Tengu',
+      swatch: '#0099CC',
+      rawAssetId: ids.tenguId,
+      editedAssetId: null,
+      cleanAssetId: ids.tenguId,
+      bgMode: 'none',
+      bgColor: '#ffffff',
+      bgTol: 42,
+    },
+    {
+      id: 'purple',
+      label: '04 Ouni • Plum',
+      swatch: '#E31888',
+      rawAssetId: ids.ouniId,
+      editedAssetId: null,
+      cleanAssetId: ids.ouniId,
+      bgMode: 'none',
+      bgColor: '#ffffff',
+      bgTol: 42,
+    },
+    {
+      id: 'red',
+      label: '05 Tengu • Red',
+      swatch: '#FF2A55',
+      rawAssetId: ids.tenguId,
+      editedAssetId: null,
+      cleanAssetId: ids.tenguId,
+      bgMode: 'none',
+      bgColor: '#ffffff',
+      bgTol: 42,
+    },
   ];
 }
 
@@ -626,11 +760,92 @@ function createDefaultStickers(idObj) {
   const id = idObj || INITIAL_IDENTITY;
   const ids = seedDefaultSampleAssets();
   return [
-    makeSticker({ name: 'No. 01 Wanyudo', badgeNum: '01', titleText: id.toyName, plateText: id.studioName, borderStyle: 'raimon', col1: '#E01B24', col2: '#990C15', gold: '#DDB241', accent: '#8E1616', artLibraryId: ids.wanyudoId ? 'pink' : null, artRawAssetId: ids.wanyudoId, artCleanAssetId: ids.wanyudoId, artScale: 100, artY: 65 }),
-    makeSticker({ name: 'No. 02 Ouni', badgeNum: '02', titleText: id.toyName, plateText: id.studioName, borderStyle: 'kikko', col1: '#15A34A', col2: '#09632B', gold: '#DDB241', accent: '#0A6B30', artLibraryId: ids.ouniId ? 'green' : null, artRawAssetId: ids.ouniId, artCleanAssetId: ids.ouniId, artScale: 95, artY: 70 }),
-    makeSticker({ name: 'No. 03 Tengu', badgeNum: '03', titleText: id.toyName, plateText: id.studioName, borderStyle: 'asanoha', titleFill: 'chrome', col1: '#0099CC', col2: '#15B3B8', gold: '#C99824', accent: '#0B3B5E', artLibraryId: ids.tenguId ? 'blue' : null, artRawAssetId: ids.tenguId, artCleanAssetId: ids.tenguId, artScale: 95, artY: 70 }),
-    makeSticker({ name: 'No. 04 Ouni • Plum', artLibraryId:'purple', artRawAssetId:ids.ouniId, artCleanAssetId:ids.ouniId, artFlipX:true, artScale:94, badgeNum: '04', titleText: id.toyName, plateText: id.studioName, borderStyle: 'hanabishi', col1: '#E31888', col2: '#6D1168', gold: '#C99B2E', accent: '#531166', cornerInlay: true, cornerInlayCol: '#531166' }),
-    makeSticker({ name: 'No. 05 Tengu • Red', artLibraryId:'red', artRawAssetId:ids.tenguId, artCleanAssetId:ids.tenguId, artFlipX:true, artScale:94, badgeNum: '05', titleText: id.toyName, plateText: id.studioName, borderStyle: 'sayagata', titleFill: 'sunset', col1: '#FF2A55', col2: '#8B0B2A', gold: '#E5B83B', accent: '#6B0D22', cornerInlay: true, cornerInlayCol: '#4a0818' }),
+    makeSticker({
+      name: 'No. 01 Wanyudo',
+      badgeNum: '01',
+      titleText: id.toyName,
+      plateText: id.studioName,
+      borderStyle: 'raimon',
+      col1: '#E01B24',
+      col2: '#990C15',
+      gold: '#DDB241',
+      accent: '#8E1616',
+      artLibraryId: ids.wanyudoId ? 'pink' : null,
+      artRawAssetId: ids.wanyudoId,
+      artCleanAssetId: ids.wanyudoId,
+      artScale: 100,
+      artY: 65,
+    }),
+    makeSticker({
+      name: 'No. 02 Ouni',
+      badgeNum: '02',
+      titleText: id.toyName,
+      plateText: id.studioName,
+      borderStyle: 'kikko',
+      col1: '#15A34A',
+      col2: '#09632B',
+      gold: '#DDB241',
+      accent: '#0A6B30',
+      artLibraryId: ids.ouniId ? 'green' : null,
+      artRawAssetId: ids.ouniId,
+      artCleanAssetId: ids.ouniId,
+      artScale: 95,
+      artY: 70,
+    }),
+    makeSticker({
+      name: 'No. 03 Tengu',
+      badgeNum: '03',
+      titleText: id.toyName,
+      plateText: id.studioName,
+      borderStyle: 'asanoha',
+      titleFill: 'chrome',
+      col1: '#0099CC',
+      col2: '#15B3B8',
+      gold: '#C99824',
+      accent: '#0B3B5E',
+      artLibraryId: ids.tenguId ? 'blue' : null,
+      artRawAssetId: ids.tenguId,
+      artCleanAssetId: ids.tenguId,
+      artScale: 95,
+      artY: 70,
+    }),
+    makeSticker({
+      name: 'No. 04 Ouni • Plum',
+      artLibraryId: 'purple',
+      artRawAssetId: ids.ouniId,
+      artCleanAssetId: ids.ouniId,
+      artFlipX: true,
+      artScale: 94,
+      badgeNum: '04',
+      titleText: id.toyName,
+      plateText: id.studioName,
+      borderStyle: 'hanabishi',
+      col1: '#E31888',
+      col2: '#6D1168',
+      gold: '#C99B2E',
+      accent: '#531166',
+      cornerInlay: true,
+      cornerInlayCol: '#531166',
+    }),
+    makeSticker({
+      name: 'No. 05 Tengu • Red',
+      artLibraryId: 'red',
+      artRawAssetId: ids.tenguId,
+      artCleanAssetId: ids.tenguId,
+      artFlipX: true,
+      artScale: 94,
+      badgeNum: '05',
+      titleText: id.toyName,
+      plateText: id.studioName,
+      borderStyle: 'sayagata',
+      titleFill: 'sunset',
+      col1: '#FF2A55',
+      col2: '#8B0B2A',
+      gold: '#E5B83B',
+      accent: '#6B0D22',
+      cornerInlay: true,
+      cornerInlayCol: '#4a0818',
+    }),
   ];
 }
 
@@ -670,7 +885,8 @@ function createDefaultCard(idObj) {
     logoLeftScale: 1.0,
     logoRightScale: 1.0,
 
-    fitPocket24: false, previewSleeve: true,
+    fitPocket24: false,
+    previewSleeve: true,
     showThroughClear: false,
     eggEmblem: 'crane-sun',
     eggCustomAssetId: null,
@@ -683,7 +899,7 @@ function createDefaultCard(idObj) {
 
     credits: [
       { label: 'TOY:', value: id.studioName },
-      { label: 'CHARACTER:', value: id.toyName, linkedTitle20:true },
+      { label: 'CHARACTER:', value: id.toyName, linkedTitle20: true },
       { label: 'SERIES:', value: 'PRISM SEAL 01' },
     ],
     credSize: 2.2,
@@ -720,7 +936,8 @@ function createDefaultCard(idObj) {
     hcMaterial: 'PVC / SOFT VINYL',
     hcCopyright: '',
     hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
-    hcCautionBody: '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
+    hcCautionBody:
+      '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
     hcShowBackQr: false,
     hcShape: 'rect',
     hcTitleWarp: 'none',
@@ -742,12 +959,12 @@ function createDefaultCard(idObj) {
     statSpeed: 60,
     qrFgCol: '#0c0d10',
     qrBgCol: '#ffffff',
-  hcCustomW: 120,
-  hcCustomH: 90,
-  hcCustomArtAssetId: null,
-  hcBackTheme: 'match',
-  hcBagFinish: 'clear',
-  hcStapleCount: 2,
+    hcCustomW: 120,
+    hcCustomH: 90,
+    hcCustomArtAssetId: null,
+    hcBackTheme: 'match',
+    hcBagFinish: 'clear',
+    hcStapleCount: 2,
     hcCustomW: 120,
     hcCustomH: 90,
     hcCustomArtAssetId: null,
@@ -918,12 +1135,16 @@ function makeSticker(o) {
     ...src,
   };
 
-  st.objects21=structuredClone(objects21(st)).filter(o=>o && ['image','label','motif'].includes(o.kind) && ['base','middle','top'].includes(o.zone));
+  st.objects21 = structuredClone(objects21(st)).filter(
+    (o) => o && ['image', 'label', 'motif'].includes(o.kind) && ['base', 'middle', 'top'].includes(o.zone)
+  );
   // Migrate legacy inline base64 properties into deduplicated artAssets store
   if (!st.artRawAssetId && st.artRawDataUrl) st.artRawAssetId = registerArtAsset(st.artRawDataUrl);
-  if (!st.artEditedAssetId && st.artEditedDataUrl) st.artEditedAssetId = registerArtAsset(st.artEditedDataUrl);
+  if (!st.artEditedAssetId && st.artEditedDataUrl)
+    st.artEditedAssetId = registerArtAsset(st.artEditedDataUrl);
   if (!st.artCleanAssetId && st.artDataUrl) st.artCleanAssetId = registerArtAsset(st.artDataUrl);
-  if (!st.crestCustomAssetId && st.crestCustomDataUrl) st.crestCustomAssetId = registerArtAsset(st.crestCustomDataUrl);
+  if (!st.crestCustomAssetId && st.crestCustomDataUrl)
+    st.crestCustomAssetId = registerArtAsset(st.crestCustomDataUrl);
   // Migrate legacy black-only BG removal properties
   if (!src.artBgMode && typeof src.artRemoveBlackBg === 'boolean') {
     st.artBgMode = src.artRemoveBlackBg ? 'black' : 'none';
@@ -941,13 +1162,12 @@ function makeSticker(o) {
 }
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
-function applyDemoMonsterNames(){
-['WANYUDO','OUNI','TENGU','OUNI','TENGU'].forEach((name,i)=>{
-  stickers[i].titleText=name;
-  stickers[i].kanjiText=['輪','妖','天','妖','天'][i];
-  stickers[i].colourway=['Vermilion','Jade','Azure','Plum','Scarlet'][i];
-});
-
+function applyDemoMonsterNames() {
+  ['WANYUDO', 'OUNI', 'TENGU', 'OUNI', 'TENGU'].forEach((name, i) => {
+    stickers[i].titleText = name;
+    stickers[i].kanjiText = ['輪', '妖', '天', '妖', '天'][i];
+    stickers[i].colourway = ['Vermilion', 'Jade', 'Azure', 'Plum', 'Scarlet'][i];
+  });
 }
 applyDemoMonsterNames();
 let card = {
@@ -984,7 +1204,8 @@ let card = {
   logoLeftScale: 1.0,
   logoRightScale: 1.0,
 
-  fitPocket24: false, previewSleeve: true,
+  fitPocket24: false,
+  previewSleeve: true,
   showThroughClear: false,
   eggEmblem: 'crane-sun',
   eggCustomAssetId: null,
@@ -997,7 +1218,7 @@ let card = {
 
   credits: [
     { label: 'TOY:', value: INITIAL_IDENTITY.studioName },
-    { label: 'CHARACTER:', value: stickers[0].titleText, linkedTitle20:true },
+    { label: 'CHARACTER:', value: stickers[0].titleText, linkedTitle20: true },
     { label: 'SERIES:', value: 'PRISM SEAL 01' },
   ],
   credSize: 2.2,
@@ -1034,7 +1255,8 @@ let card = {
   hcMaterial: 'PVC / SOFT VINYL',
   hcCopyright: '',
   hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
-  hcCautionBody: '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
+  hcCautionBody:
+    '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
   hcShowBackQr: false,
   hcShape: 'rect',
   hcTitleWarp: 'none',
@@ -1147,7 +1369,7 @@ function scheduleHistoryCommit() {
 
 function restoreSnapshot(snap) {
   if (!snap) return;
-  for(const k of ['exportTransparent','exportArt','stickerMm'])if(k in snap)ui[k]=snap[k];
+  for (const k of ['exportTransparent', 'exportArt', 'stickerMm']) if (k in snap) ui[k] = snap[k];
   if (Array.isArray(snap.headLibrary) && snap.headLibrary.length) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
   }
@@ -1184,7 +1406,13 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
   if (!respectUserEdits) userEditedFields.clear();
 
   stickers.forEach((st) => {
-    if (canEdit('titleText')) { st.titleText = idObj.toyName; delete st.reading29; delete st.jpName29; delete st.roman29; delete st.letterMode29; }
+    if (canEdit('titleText')) {
+      st.titleText = idObj.toyName;
+      delete st.reading29;
+      delete st.jpName29;
+      delete st.roman29;
+      delete st.letterMode29;
+    }
     if (canEdit('plateText')) st.plateText = idObj.studioName;
     if (idObj.titleFont && canEdit('titleFont')) st.titleFont = idObj.titleFont;
     if (idObj.kanjiFont && canEdit('kanjiFont')) st.kanjiFont = idObj.kanjiFont;
@@ -1206,8 +1434,18 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
   if (canEdit('credits') && Array.isArray(card.credits)) {
     const lbls = idObj.creditsLabels || { toy: 'TOY:', char: 'CHARACTER:', series: 'SERIES:' };
     card.credits = card.credits.map((row, idx) => {
-      if (idx === 0) return { label: lbls.toy, value: canEdit('brandLeft') ? idObj.studioName : card.brandLeft };
-      if (idx === 1) return { label: lbls.char, linkedTitle20:row.linkedTitle20, value: canEdit('titleText') ? idObj.toyName : (stickers[ui.activeIdx] ? stickers[ui.activeIdx].titleText : idObj.toyName) };
+      if (idx === 0)
+        return { label: lbls.toy, value: canEdit('brandLeft') ? idObj.studioName : card.brandLeft };
+      if (idx === 1)
+        return {
+          label: lbls.char,
+          linkedTitle20: row.linkedTitle20,
+          value: canEdit('titleText')
+            ? idObj.toyName
+            : stickers[ui.activeIdx]
+              ? stickers[ui.activeIdx].titleText
+              : idObj.toyName,
+        };
       if (idx === 2) return { label: lbls.series, value: idObj.seriesVal || row.value };
       return row;
     });
@@ -1223,4 +1461,6 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
 
 try {
   ui.darkMode = localStorage.getItem('haku_press_theme_v1') === 'night';
-} catch (e) { console.warn('[js/state.js]', e); }
+} catch (e) {
+  console.warn('[js/state.js]', e);
+}

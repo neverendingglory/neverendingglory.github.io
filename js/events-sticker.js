@@ -26,7 +26,8 @@ function initStickerEvents() {
   // Kanji quick-pick chips
   const chipWrap = document.getElementById('kanjiChips');
   chipWrap.innerHTML = KANJI_CHIPS.map(
-    (ch) => `<button type="button" data-kchip="${ch}" class="py-1 rounded-[2px] bg-washi-well hover:bg-oxblood-wash border border-brass-rule font-serif text-xs font-bold text-oxblood transition">${ch}</button>`
+    (ch) =>
+      `<button type="button" data-kchip="${ch}" class="py-1 rounded-[2px] bg-washi-well hover:bg-oxblood-wash border border-brass-rule font-serif text-xs font-bold text-oxblood transition">${ch}</button>`
   ).join('');
   chipWrap.querySelectorAll('button[data-kchip]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -41,7 +42,8 @@ function initStickerEvents() {
   const dentoWrap = document.getElementById('dentoshokuSwatches');
   if (dentoWrap && typeof DENTOSHOKU_SWATCHES !== 'undefined') {
     dentoWrap.innerHTML = DENTOSHOKU_SWATCHES.map(
-      (sw, idx) => `<button type="button" data-dento="${idx}" title="${sw.name} (${sw.col1})" class="py-1 rounded-[2px] border border-sumi/40 font-serif text-[11px] font-bold text-washi-sheet shadow-[1px_1px_0_rgba(29,27,24,0.2)] transition hover:scale-105" style="background:${sw.col1}">${sw.jp}</button>`
+      (sw, idx) =>
+        `<button type="button" data-dento="${idx}" title="${sw.name} (${sw.col1})" class="py-1 rounded-[2px] border border-sumi/40 font-serif text-[11px] font-bold text-washi-sheet shadow-[1px_1px_0_rgba(29,27,24,0.2)] transition hover:scale-105" style="background:${sw.col1}">${sw.jp}</button>`
     ).join('');
     dentoWrap.querySelectorAll('button[data-dento]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -94,7 +96,9 @@ function initStickerEvents() {
         renderStage();
         toast(`Sampled ${res.sRGBHex} into Primary color`);
       }
-    } catch (e) { console.warn('[js/events-sticker.js]', e); }
+    } catch (e) {
+      console.warn('[js/events-sticker.js]', e);
+    }
   });
 
   // Batch Text / CSV Series Plate Importer
@@ -114,8 +118,13 @@ function initStickerEvents() {
     raw.split(/\r?\n/).forEach((line) => {
       const clean = line.trim();
       if (!clean) return;
-      const parts = clean.split(/[,|\t]+/).map((p) => p.trim()).filter(Boolean);
-      let num = '', title = '', col = '';
+      const parts = clean
+        .split(/[,|\t]+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      let num = '',
+        title = '',
+        col = '';
       if (parts.length === 1) {
         num = String((replace ? 0 : stickers.length) + created.length + 1).padStart(2, '0');
         title = parts[0];
@@ -126,7 +135,7 @@ function initStickerEvents() {
       }
       const next = makeSticker({
         ...template,
-        photo27:null,
+        photo27: null,
         badgeNum: num.slice(0, 6),
         titleText: title.slice(0, 20),
         name: `No. ${num} ${title}`.trim(),
@@ -164,7 +173,9 @@ function initStickerEvents() {
     const syncKeys = [...STYLE_PRESET_KEYS, ...SYNC_CARD_EXTRA_KEYS];
     stickers.forEach((st, idx) => {
       if (idx === ui.activeIdx) return;
-      syncKeys.forEach((k) => { st[k] = src[k]; });
+      syncKeys.forEach((k) => {
+        st[k] = src[k];
+      });
     });
     commitHistoryNow();
     syncAllControls();
@@ -173,7 +184,14 @@ function initStickerEvents() {
   });
   document.getElementById('btnAddCard').addEventListener('click', () => {
     const nextNum = String(stickers.length + 1).padStart(2, '0');
-    stickers.push(makeSticker({ name: `No. ${nextNum}`, badgeNum: nextNum, titleText: stickers[ui.activeIdx].titleText, plateText: card.brandLeft }));
+    stickers.push(
+      makeSticker({
+        name: `No. ${nextNum}`,
+        badgeNum: nextNum,
+        titleText: stickers[ui.activeIdx].titleText,
+        plateText: card.brandLeft,
+      })
+    );
     ui.activeIdx = stickers.length - 1;
     commitHistoryNow();
     syncAllControls();
@@ -243,14 +261,18 @@ function initStickerEvents() {
     if (!name) return toast('Enter a preset name first');
     const src = stickers[ui.activeIdx];
     const data = {};
-    STYLE_PRESET_KEYS.forEach((k) => { data[k] = src[k]; });
+    STYLE_PRESET_KEYS.forEach((k) => {
+      data[k] = src[k];
+    });
     const existing = stylePresets.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
     if (existing >= 0) stylePresets[existing] = { name, data };
     else stylePresets.push({ name, data });
     inp.value = '';
     saveStylePresetsToLocal();
     renderStylePresetSelect();
-    document.getElementById('sStylePresetSelect').value = String(existing >= 0 ? existing : stylePresets.length - 1);
+    document.getElementById('sStylePresetSelect').value = String(
+      existing >= 0 ? existing : stylePresets.length - 1
+    );
     scheduleAutosave();
     toast(`Saved style preset "${name}"`);
   });
@@ -262,15 +284,25 @@ function initStickerEvents() {
     const preset = stylePresets[idx];
     const targets = applyAll ? stickers : [stickers[ui.activeIdx]];
     targets.forEach((st) => {
-      STYLE_PRESET_KEYS.forEach((k) => { if (k in preset.data) st[k] = preset.data[k]; });
+      STYLE_PRESET_KEYS.forEach((k) => {
+        if (k in preset.data) st[k] = preset.data[k];
+      });
     });
     commitHistoryNow();
     syncAllControls();
     loadActiveFonts().then(renderStage);
-    toast(applyAll ? `Applied "${preset.name}" to all ${stickers.length} cards` : `Applied "${preset.name}" to active card`);
+    toast(
+      applyAll
+        ? `Applied "${preset.name}" to all ${stickers.length} cards`
+        : `Applied "${preset.name}" to active card`
+    );
   };
-  document.getElementById('btnApplyStylePreset').addEventListener('click', () => applySelectedStylePreset(false));
-  document.getElementById('btnApplyStylePresetAll').addEventListener('click', () => applySelectedStylePreset(true));
+  document
+    .getElementById('btnApplyStylePreset')
+    .addEventListener('click', () => applySelectedStylePreset(false));
+  document
+    .getElementById('btnApplyStylePresetAll')
+    .addEventListener('click', () => applySelectedStylePreset(true));
   document.getElementById('btnDelStylePreset').addEventListener('click', () => {
     const sel = document.getElementById('sStylePresetSelect');
     const idx = parseInt(sel.value, 10);
@@ -319,16 +351,24 @@ function initStickerEvents() {
   bindSticker('sCornerInlayCol', 'cornerInlayCol');
   bindSticker('sRoughBorder', 'roughBorder');
 
-  bindSticker('sAutoTitle31','autoTitle31');
-  document.getElementById('room31').onclick=()=>{
-    const st=stickers[ui.activeIdx],target=Number(document.getElementById('room31').dataset.top);
-    if(!target||!getStickerArtUrl(st))return;
-    const angle=(st.artRot||0)*Math.PI/180,k=3.8*(Math.abs(Math.sin(angle))+Math.abs(Math.cos(angle)));
-    const bottom=Math.min(904,Math.max(target+2*k*20,500+(st.artY??95)+k*(st.artScale||68)));
-    st.artScale=Math.max(20,Math.min(st.artScale||68,Math.floor((bottom-target)/(2*k))));
-    st.artY=Math.round(bottom-st.artScale*k-500);
-    st.autoTitle31=true;
-    commitHistoryNow();syncAllControls();renderStage();persistStudioState();
+  bindSticker('sAutoTitle31', 'autoTitle31');
+  document.getElementById('room31').onclick = () => {
+    const st = stickers[ui.activeIdx],
+      target = Number(document.getElementById('room31').dataset.top);
+    if (!target || !getStickerArtUrl(st)) return;
+    const angle = ((st.artRot || 0) * Math.PI) / 180,
+      k = 3.8 * (Math.abs(Math.sin(angle)) + Math.abs(Math.cos(angle)));
+    const bottom = Math.min(
+      904,
+      Math.max(target + 2 * k * 20, 500 + (st.artY ?? 95) + k * (st.artScale || 68))
+    );
+    st.artScale = Math.max(20, Math.min(st.artScale || 68, Math.floor((bottom - target) / (2 * k))));
+    st.artY = Math.round(bottom - st.artScale * k - 500);
+    st.autoTitle31 = true;
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    persistStudioState();
   };
   bindSticker('sTitleText', 'titleText');
   bindSticker('sTitleFont', 'titleFont', null, null, null, true);

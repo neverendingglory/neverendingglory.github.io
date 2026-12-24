@@ -113,10 +113,14 @@ async function makeStickerSvg(idx, idPrefix, opts) {
 
 async function makeCardSvg(side, idPrefix, opts) {
   const finalOpts = opts && opts.forVectorExport ? { ...opts, includeCutContour: ui.cutContour } : opts;
-  let out = side === 'front' ? renderCardFrontSVG(idPrefix, finalOpts) : renderCardBackSVG(idPrefix, finalOpts);
+  let out =
+    side === 'front' ? renderCardFrontSVG(idPrefix, finalOpts) : renderCardBackSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(opts?.plate26),...(opts?.showSleeve?getStickerFontSpecs(opts.plate26||stickers[ui.activeIdx]):[])]);
+    out = await injectEmbeddedFontsIntoSvg(out, [
+      ...getCardFontSpecs(opts?.plate26),
+      ...(opts?.showSleeve ? getStickerFontSpecs(opts.plate26 || stickers[ui.activeIdx]) : []),
+    ]);
   }
   return out;
 }
@@ -158,7 +162,10 @@ async function makeHeaderCardSvg(idPrefix, opts) {
   let out = renderHeaderCardSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(opts?.plate26),...(opts?.showSleeve?getStickerFontSpecs(opts.plate26||stickers[ui.activeIdx]):[])]);
+    out = await injectEmbeddedFontsIntoSvg(out, [
+      ...getCardFontSpecs(opts?.plate26),
+      ...(opts?.showSleeve ? getStickerFontSpecs(opts.plate26 || stickers[ui.activeIdx]) : []),
+    ]);
   }
   return out;
 }
@@ -168,7 +175,10 @@ async function makeOfudaStripSvg(idPrefix, opts) {
   let out = renderOfudaStripSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
   if (/<text[\s>]/i.test(out)) {
-    out = await injectEmbeddedFontsIntoSvg(out, [...getCardFontSpecs(),...getStickerFontSpecs(stickers[ui.activeIdx])]);
+    out = await injectEmbeddedFontsIntoSvg(out, [
+      ...getCardFontSpecs(),
+      ...getStickerFontSpecs(stickers[ui.activeIdx]),
+    ]);
   }
   return out;
 }
@@ -205,13 +215,27 @@ async function makeOfudaStripPng(dpi, includeBleed) {
 }
 
 // 2-pass morphological erosion shrinks the white mask cleanly. unchecked layers stay shiny foil.
-async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBleedOpt, artEnabled=ui.exportArt) {
-  const layers = layersOpt || ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
+async function makeWhiteUnderbaseCanvas(
+  idx,
+  res,
+  chokeMm,
+  layersOpt,
+  includeBleedOpt,
+  artEnabled = ui.exportArt
+) {
+  const layers = layersOpt ||
+    ui.whiteMaskLayers || { art: true, title: true, crestBadge: true, border: true };
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : false;
   const stMm = getStickerMm();
   const totalMm = includeBleed ? stMm + 4 : stMm;
   const px = includeBleed ? Math.round(res * (totalMm / stMm)) : res;
-  if (!layers.art && !layers.title && !layers.crestBadge && !layers.border && !objects21(stickers[idx]).some(o=>!o.hidden&&o.white!==false)) {
+  if (
+    !layers.art &&
+    !layers.title &&
+    !layers.crestBadge &&
+    !layers.border &&
+    !objects21(stickers[idx]).some((o) => !o.hidden && o.white !== false)
+  ) {
     const blank = document.createElement('canvas');
     blank.width = px;
     blank.height = px;
@@ -222,7 +246,7 @@ async function makeWhiteUnderbaseCanvas(idx, res, chokeMm, layersOpt, includeBle
     includeGuides: false,
     includeArt: artEnabled,
     includeBleed,
-    layers:{...layers,whiteProof:true},
+    layers: { ...layers, whiteProof: true },
     widthAttr: `${px}px`,
     heightAttr: `${px}px`,
   });
@@ -363,8 +387,19 @@ async function buildHomeProofSheetPages(paperKey) {
   }
   const totalPages = chunks.length;
 
-  const frontInner = renderCardFrontSVG('pfcf-', { includeBleed: false, includeGuides: false, showSleeve: false, widthAttr: '63', heightAttr: '88' });
-  const backInner = renderCardBackSVG('pfcb-', { includeBleed: false, includeGuides: false, widthAttr: '63', heightAttr: '88' });
+  const frontInner = renderCardFrontSVG('pfcf-', {
+    includeBleed: false,
+    includeGuides: false,
+    showSleeve: false,
+    widthAttr: '63',
+    heightAttr: '88',
+  });
+  const backInner = renderCardBackSVG('pfcb-', {
+    includeBleed: false,
+    includeGuides: false,
+    widthAttr: '63',
+    heightAttr: '88',
+  });
   const cardGap = 12;
   const fx = +(cx - 63 - cardGap / 2).toFixed(2);
   const bx = +(cx + cardGap / 2).toFixed(2);
@@ -520,7 +555,9 @@ async function makeHomeProofPdfBlob(paperKey) {
   const pages = await buildHomeProofSheetPages(paperKey);
 
   const pdfDoc = await PDFLib.PDFDocument.create();
-  pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — 1:1 Proof Sheet (${isLetter ? 'US Letter' : 'A4'})`);
+  pdfDoc.setTitle(
+    `${card.brandLeft || 'Sofubi Studio'} — 1:1 Proof Sheet (${isLetter ? 'US Letter' : 'A4'})`
+  );
   pdfDoc.setCreator('Haku Press Studio');
 
   for (const svgStr of pages) {
@@ -554,8 +591,10 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
   }
   const paper = getGangPaperSpec(paperKeyOpt);
   const mmToPt = (mm) => (mm * 72) / 25.4;
-  const pageW = mmToPt(paper.w), pageH = mmToPt(paper.h);
-  const cardW = mmToPt(63), cardH = mmToPt(88);
+  const pageW = mmToPt(paper.w),
+    pageH = mmToPt(paper.h);
+  const cardW = mmToPt(63),
+    cardH = mmToPt(88);
   const cols = Math.max(1, Math.floor((paper.w - 12) / 63));
   const rows = Math.max(1, Math.floor((paper.h - 12) / 88));
   const startX = (pageW - cols * cardW) / 2;
@@ -564,7 +603,9 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
   const frontBlob = await makeCardPng('front', dpi, false);
   const backBlob = await makeCardPng('back', dpi, false);
   const pdfDoc = await PDFLib.PDFDocument.create();
-  pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${cols * rows} Backing Cards)`);
+  pdfDoc.setTitle(
+    `${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${cols * rows} Backing Cards)`
+  );
 
   const fImg = await pdfDoc.embedPng(new Uint8Array(await frontBlob.arrayBuffer()));
   const bImg = await pdfDoc.embedPng(new Uint8Array(await backBlob.arrayBuffer()));
@@ -585,12 +626,20 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
     for (let c = 0; c <= cols; c++) {
       const x = startX + c * cardW;
       page.drawLine({ start: { x, y: startY - m }, end: { x, y: startY - 2 }, thickness: 0.4 });
-      page.drawLine({ start: { x, y: startY + rows * cardH + 2 }, end: { x, y: startY + rows * cardH + m }, thickness: 0.4 });
+      page.drawLine({
+        start: { x, y: startY + rows * cardH + 2 },
+        end: { x, y: startY + rows * cardH + m },
+        thickness: 0.4,
+      });
     }
     for (let r = 0; r <= rows; r++) {
       const y = startY + r * cardH;
       page.drawLine({ start: { x: startX - m, y }, end: { x: startX - 2, y }, thickness: 0.4 });
-      page.drawLine({ start: { x: startX + cols * cardW + 2, y }, end: { x: startX + cols * cardW + m, y }, thickness: 0.4 });
+      page.drawLine({
+        start: { x: startX + cols * cardW + 2, y },
+        end: { x: startX + cols * cardW + m, y },
+        thickness: 0.4,
+      });
     }
   };
 
@@ -607,12 +656,14 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
   }
   const mm = getStickerMm();
   const includeBleed = !!ui.stickerBleed;
-  const includeWhitePage = typeof includeWhitePageOpt === 'boolean' ? includeWhitePageOpt : ui.gangStickerWhitePage !== false;
+  const includeWhitePage =
+    typeof includeWhitePageOpt === 'boolean' ? includeWhitePageOpt : ui.gangStickerWhitePage !== false;
   const bleedMm = includeBleed ? 2 : 0;
   const drawMm = mm + bleedMm * 2;
   const paper = getGangPaperSpec(paperKeyOpt);
   const mmToPt = (v) => (v * 72) / 25.4;
-  const pageW = mmToPt(paper.w), pageH = mmToPt(paper.h);
+  const pageW = mmToPt(paper.w),
+    pageH = mmToPt(paper.h);
   const trimSz = mmToPt(mm);
   const drawSz = mmToPt(drawMm);
   const bleedPt = mmToPt(bleedMm);
@@ -626,14 +677,18 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
   const startY = (pageH - gridH) / 2;
 
   const pdfDoc = await PDFLib.PDFDocument.create();
-  pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${cols * rows} × ${mm}mm Stickers${includeWhitePage ? ' + Spot White' : ''})`);
+  pdfDoc.setTitle(
+    `${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${cols * rows} × ${mm}mm Stickers${includeWhitePage ? ' + Spot White' : ''})`
+  );
   const tileRes = res || 1024;
   const jobs = pressJobs(cols * rows);
-  if (!jobs.length) { toast('Choose a positive quantity for at least one plate'); return null; }
+  if (!jobs.length) {
+    toast('Choose a positive quantity for at least one plate');
+    return null;
+  }
   const needed = new Set(jobs);
   const capacity = cols * rows;
   pdfDoc.setTitle(paper.label + ' / ' + jobs.length + ' seals / ' + mm + ' mm');
-  
 
   const colorImgs = [];
   for (let i = 0; i < stickers.length; i++) {
@@ -654,16 +709,34 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
       // Corner trim marks always align to the exact physical trim box (inset by bleedPt)
       const tx = x + bleedPt;
       const ty = y + bleedPt;
-      [[tx, ty, -1, -1], [tx + trimSz, ty, 1, -1], [tx, ty + trimSz, -1, 1], [tx + trimSz, ty + trimSz, 1, 1]].forEach(([cx, cy, dx, dy]) => {
+      [
+        [tx, ty, -1, -1],
+        [tx + trimSz, ty, 1, -1],
+        [tx, ty + trimSz, -1, 1],
+        [tx + trimSz, ty + trimSz, 1, 1],
+      ].forEach(([cx, cy, dx, dy]) => {
         const off = bleedPt + 1;
-        page.drawLine({ start: { x: cx + dx * off, y: cy }, end: { x: cx + dx * (off + m), y: cy }, thickness: 0.35 });
-        page.drawLine({ start: { x: cx, y: cy + dy * off }, end: { x: cx, y: cy + dy * (off + m) }, thickness: 0.35 });
+        page.drawLine({
+          start: { x: cx + dx * off, y: cy },
+          end: { x: cx + dx * (off + m), y: cy },
+          thickness: 0.35,
+        });
+        page.drawLine({
+          start: { x: cx, y: cy + dy * off },
+          end: { x: cx, y: cy + dy * (off + m) },
+          thickness: 0.35,
+        });
       });
     }
     // 4-corner sheet registration crosshairs for CMYK <-> Spot White alignment
     const regOff = mmToPt(8);
     const regR = mmToPt(2.2);
-    [[regOff, regOff], [pageW - regOff, regOff], [regOff, pageH - regOff], [pageW - regOff, pageH - regOff]].forEach(([rx, ry]) => {
+    [
+      [regOff, regOff],
+      [pageW - regOff, regOff],
+      [regOff, pageH - regOff],
+      [pageW - regOff, pageH - regOff],
+    ].forEach(([rx, ry]) => {
       page.drawCircle({ x: rx, y: ry, size: regR * 0.65, borderWidth: 0.4 });
       page.drawLine({ start: { x: rx - regR, y: ry }, end: { x: rx + regR, y: ry }, thickness: 0.35 });
       page.drawLine({ start: { x: rx, y: ry - regR }, end: { x: rx, y: ry + regR }, thickness: 0.35 });
@@ -694,7 +767,8 @@ async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
     return null;
   }
   const mmToPt = (mm) => (mm * 72) / 25.4;
-  const ptW = mmToPt(mmW), ptH = mmToPt(mmH);
+  const ptW = mmToPt(mmW),
+    ptH = mmToPt(mmH);
   const pxW = Math.round((mmW / 25.4) * (dpi || 300));
   const pxH = Math.round((mmH / 25.4) * (dpi || 300));
   const pngBlob = await svgToPngBlob(svgStr, pxW, pxH);
@@ -705,7 +779,6 @@ async function makeSinglePagePdfFromSvg(svgStr, mmW, mmH, dpi, title) {
   page.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
 }
-
 
 async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
   await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
@@ -731,9 +804,12 @@ async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
   const land = fitCount(paper.h, paper.w);
   const best = land.total > port.total ? land : port;
 
-  const pageW = mmToPt(best.pw), pageH = mmToPt(best.ph);
-  const cardW = mmToPt(drawW), cardH = mmToPt(drawH);
-  const trimW = mmToPt(dims.w), trimH = mmToPt(dims.h);
+  const pageW = mmToPt(best.pw),
+    pageH = mmToPt(best.ph);
+  const cardW = mmToPt(drawW),
+    cardH = mmToPt(drawH);
+  const trimW = mmToPt(dims.w),
+    trimH = mmToPt(dims.h);
   const bleedPt = mmToPt(bleedMm);
   const gapPt = mmToPt(gapMm);
   const gridW = best.cols * cardW + (best.cols - 1) * gapPt;
@@ -742,7 +818,9 @@ async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
   const startY = (pageH - gridH) / 2;
 
   const pdfDoc = await PDFLib.PDFDocument.create();
-  pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${best.total} × ${dims.w}×${dims.h}mm Header Cards)`);
+  pdfDoc.setTitle(
+    `${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${best.total} × ${dims.w}×${dims.h}mm Header Cards)`
+  );
   const page = pdfDoc.addPage([pageW, pageH]);
 
   const pxW = Math.round((drawW / 25.4) * (dpi || 300));
@@ -763,15 +841,39 @@ async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
       const x = startX + c * (cardW + gapPt);
       const y = startY + (best.rows - 1 - r) * (cardH + gapPt);
       page.drawImage(img, { x, y, width: cardW, height: cardH });
-      const tx = x + bleedPt, ty = y + bleedPt;
+      const tx = x + bleedPt,
+        ty = y + bleedPt;
       const off = bleedPt + 1;
-      [[tx, ty, -1, -1], [tx + trimW, ty, 1, -1], [tx, ty + trimH, -1, 1], [tx + trimW, ty + trimH, 1, 1]].forEach(([cx, cy, dx, dy]) => {
-        page.drawLine({ start: { x: cx + dx * off, y: cy }, end: { x: cx + dx * (off + m), y: cy }, thickness: 0.35 });
-        page.drawLine({ start: { x: cx, y: cy + dy * off }, end: { x: cx, y: cy + dy * (off + m) }, thickness: 0.35 });
+      [
+        [tx, ty, -1, -1],
+        [tx + trimW, ty, 1, -1],
+        [tx, ty + trimH, -1, 1],
+        [tx + trimW, ty + trimH, 1, 1],
+      ].forEach(([cx, cy, dx, dy]) => {
+        page.drawLine({
+          start: { x: cx + dx * off, y: cy },
+          end: { x: cx + dx * (off + m), y: cy },
+          thickness: 0.35,
+        });
+        page.drawLine({
+          start: { x: cx, y: cy + dy * off },
+          end: { x: cx, y: cy + dy * (off + m) },
+          thickness: 0.35,
+        });
       });
       const foldY = ty + trimH / 2;
-      page.drawLine({ start: { x: tx - off - m, y: foldY }, end: { x: tx - off, y: foldY }, thickness: 0.4, dashArray: [2, 1.5] });
-      page.drawLine({ start: { x: tx + trimW + off, y: foldY }, end: { x: tx + trimW + off + m, y: foldY }, thickness: 0.4, dashArray: [2, 1.5] });
+      page.drawLine({
+        start: { x: tx - off - m, y: foldY },
+        end: { x: tx - off, y: foldY },
+        thickness: 0.4,
+        dashArray: [2, 1.5],
+      });
+      page.drawLine({
+        start: { x: tx + trimW + off, y: foldY },
+        end: { x: tx + trimW + off + m, y: foldY },
+        thickness: 0.4,
+        dashArray: [2, 1.5],
+      });
     }
   }
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });

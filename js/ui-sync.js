@@ -5,7 +5,9 @@ function populateSelect(id, items, valKey, labelKey) {
   const el = document.getElementById(id);
   if (!el) return;
   const prev = el.value;
-  el.innerHTML = items.map((it) => `<option value="${escXml(it[valKey])}">${escXml(it[labelKey])}</option>`).join('');
+  el.innerHTML = items
+    .map((it) => `<option value="${escXml(it[valKey])}">${escXml(it[labelKey])}</option>`)
+    .join('');
   if (prev) el.value = prev;
 }
 
@@ -30,7 +32,7 @@ function renderSeriesStrip() {
         ? 'bg-sumi text-washi-sheet font-semibold border-sumi'
         : 'bg-washi-sheet text-sumi-soft hover:border-sumi border-brass-rule';
       return `<button draggable="true" data-sidx="${i}" title="Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
-        <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item)?`<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>`:''}</span>
+        <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item) ? `<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>` : ''}</span>
         <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
         <span>· ${escXml(item.titleText)}</span>
       </button>`;
@@ -50,7 +52,9 @@ function renderSeriesStrip() {
     });
     b.addEventListener('dragend', () => {
       _dragSeriesIdx = null;
-      el.querySelectorAll('button[data-sidx]').forEach((n) => n.classList.remove('series-plate-dragging', 'series-plate-over'));
+      el.querySelectorAll('button[data-sidx]').forEach((n) =>
+        n.classList.remove('series-plate-dragging', 'series-plate-over')
+      );
     });
     b.addEventListener('dragover', (e) => {
       if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
@@ -85,11 +89,13 @@ function renderHeadLibraryGrid() {
   el.innerHTML = headLibrary
     .map((slot, i) => {
       const thumb = getSlotThumbUrl(slot);
-      const isSelected = activeSticker && activeSticker.artLibraryId === slot.id && hasStickerArt(activeSticker);
+      const isSelected =
+        activeSticker && activeSticker.artLibraryId === slot.id && hasStickerArt(activeSticker);
       const ring = isSelected ? 'border-2 border-oxblood' : 'border border-brass-rule hover:border-sumi';
-      const delBtn = headLibrary.length > 1
-        ? `<button type="button" data-hdel="${i}" title="Remove ${escXml(slot.label)} slot" class="opacity-0 group-hover:opacity-100 absolute -top-1 -left-1 w-4 h-4 rounded-[1px] bg-oxblood border border-washi-sheet text-[9px] text-washi-sheet flex items-center justify-center transition">×</button>`
-        : '';
+      const delBtn =
+        headLibrary.length > 1
+          ? `<button type="button" data-hdel="${i}" title="Remove ${escXml(slot.label)} slot" class="opacity-0 group-hover:opacity-100 absolute -top-1 -left-1 w-4 h-4 rounded-[1px] bg-oxblood border border-washi-sheet text-[9px] text-washi-sheet flex items-center justify-center transition">×</button>`
+          : '';
       if (thumb) {
         return `<div class="relative group">
           <button type="button" data-hslot="${i}" title="Click to put ${escXml(slot.label)} on this card" class="w-full aspect-square rounded-[2px] ${ring} stage-checker overflow-hidden p-0.5 flex items-center justify-center transition">
@@ -173,7 +179,7 @@ async function assignLibraryHeadToCard(slotIdx) {
   s.artBgTol = typeof slot.bgTol === 'number' ? slot.bgTol : 42;
   s.artRemoveIslands = true;
   s.artAutoTrim = true;
-  if(isPressSvg(getStickerSourceArtUrl(s))) pressResetVector(s);
+  if (isPressSvg(getStickerSourceArtUrl(s))) pressResetVector(s);
   await processHeadArt(s);
   commitHistoryNow();
   syncAllControls();
@@ -183,7 +189,7 @@ async function assignLibraryHeadToCard(slotIdx) {
 }
 
 function renderCreditsEditor() {
-  for(const row of card.credits)if(row.linkedTitle20)row.value=stickers[ui.activeIdx].titleText;
+  for (const row of card.credits) if (row.linkedTitle20) row.value = stickers[ui.activeIdx].titleText;
   const el = document.getElementById('creditsList');
   el.innerHTML = card.credits
     .map(
@@ -200,7 +206,7 @@ function renderCreditsEditor() {
   el.querySelectorAll('input[data-cfield]').forEach((inp) => {
     inp.addEventListener('input', () => {
       const i = parseInt(inp.dataset.cidx, 10);
-      if(inp.dataset.cfield==='value')delete card.credits[i].linkedTitle20;
+      if (inp.dataset.cfield === 'value') delete card.credits[i].linkedTitle20;
       card.credits[i][inp.dataset.cfield] = inp.value;
       if (typeof userEditedFields !== 'undefined') userEditedFields.add('credits');
       renderStage();
@@ -235,7 +241,10 @@ async function loadActiveFonts() {
   const s = stickers[ui.activeIdx];
   await Promise.all([
     ensureFontLoaded(findFont(s.titleFont, TITLE_FONTS), s.titleText),
-    ensureFontLoaded(findFont(s.kanjiFont, KANJI_FONTS), `${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}`),
+    ensureFontLoaded(
+      findFont(s.kanjiFont, KANJI_FONTS),
+      `${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}`
+    ),
     ensureFontLoaded(findFont(s.badgeFont, BADGE_FONTS), `${s.badgePrefix}${s.badgeNum}${s.plateText}`),
     ensureFontLoaded(findFont(card.headFont, TITLE_FONTS), `${card.brandLeft}${card.brandRight}`),
     ensureFontLoaded(findFont('Montserrat', BADGE_FONTS), 'TOYSTUDIO01'),
@@ -256,7 +265,7 @@ function renderStylePresetSelect() {
 }
 
 function syncAllControls() {
-  if(labEl('simpleTitle20'))labEl('simpleTitle20').value=stickers[ui.activeIdx].titleText;
+  if (labEl('simpleTitle20')) labEl('simpleTitle20').value = stickers[ui.activeIdx].titleText;
   const s = stickers[ui.activeIdx];
   renderSeriesStrip();
   renderHeadLibraryGrid();
@@ -305,12 +314,16 @@ function syncAllControls() {
   document.getElementById('boxCHeadLogos').classList.toggle('hidden', card.headerMode !== 'logos');
   document.getElementById('boxCCollab').classList.toggle('hidden', card.headerMode !== 'collab');
   document.getElementById('boxCHeadEmblem').classList.toggle('hidden', card.headerMode !== 'brand');
+  if (labEl('business39')) labEl('business39').value = card.brandLeft;
   document.getElementById('cBrandLeft').value = card.brandLeft;
-  document.getElementById('linkWrap30').hidden=card.headerMode!=='collab';
-  document.getElementById('linkLabel30').textContent=studioLang==='ja'?'右側に各シールの名前を表示':'Use each sticker name on the right';
-  document.getElementById('linkRight30').checked=!!card.linkRight30;
-  document.getElementById('cBrandRight').disabled=!!card.linkRight30;
-  document.getElementById('cBrandRight').value = card.linkRight30?stickers[ui.activeIdx].titleText:card.brandRight;
+  document.getElementById('linkWrap30').hidden = card.headerMode !== 'collab';
+  document.getElementById('linkLabel30').textContent =
+    studioLang === 'ja' ? '右側に各シールの名前を表示' : 'Use each sticker name on the right';
+  document.getElementById('linkRight30').checked = !!card.linkRight30;
+  document.getElementById('cBrandRight').disabled = !!card.linkRight30;
+  document.getElementById('cBrandRight').value = card.linkRight30
+    ? stickers[ui.activeIdx].titleText
+    : card.brandRight;
   document.getElementById('cCollabXCol').value = card.collabXCol;
   document.getElementById('cHeadEmblem').value = card.headEmblem;
   document.getElementById('cHeadFont').value = card.headFont;
@@ -321,8 +334,8 @@ function syncAllControls() {
   document.getElementById('cLogoRScale').value = card.logoRightScale;
   document.getElementById('vLogoR').textContent = card.logoRightScale.toFixed(2) + '×';
 
-  document.getElementById('fitPocket24').checked=card.fitPocket24===true;
-  document.getElementById('notePocket24').textContent=getCardPocketMetrics().message;
+  document.getElementById('fitPocket24').checked = card.fitPocket24 === true;
+  document.getElementById('notePocket24').textContent = getCardPocketMetrics().message;
   document.getElementById('cPreviewSleeve').checked = card.previewSleeve;
   document.getElementById('cShowThroughClear').checked = !!card.showThroughClear;
   document.getElementById('cEggEmblem').value = card.eggEmblem;
@@ -369,16 +382,22 @@ function syncAllControls() {
   }
   const statsBox = document.getElementById('boxCardStats');
   if (statsBox) statsBox.classList.toggle('hidden', infoMode !== 'stats');
-  const setS = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setS = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
   setS('cStatHeight', card.statHeight || '45m');
   setS('cStatWeight', card.statWeight || '22,000t');
   setS('cStatOrigin', card.statOrigin || 'TOKYO BAY');
   setS('cStatPower', card.statPower ?? 85);
   setS('cStatDefense', card.statDefense ?? 70);
   setS('cStatSpeed', card.statSpeed ?? 60);
-  const vPwr = document.getElementById('vCStatPwr'); if (vPwr) vPwr.textContent = card.statPower ?? 85;
-  const vDef = document.getElementById('vCStatDef'); if (vDef) vDef.textContent = card.statDefense ?? 70;
-  const vSpd = document.getElementById('vCStatSpd'); if (vSpd) vSpd.textContent = card.statSpeed ?? 60;
+  const vPwr = document.getElementById('vCStatPwr');
+  if (vPwr) vPwr.textContent = card.statPower ?? 85;
+  const vDef = document.getElementById('vCStatDef');
+  if (vDef) vDef.textContent = card.statDefense ?? 70;
+  const vSpd = document.getElementById('vCStatSpd');
+  if (vSpd) vSpd.textContent = card.statSpeed ?? 60;
   const edBoxEl = document.getElementById('cShowEditionBox');
   if (edBoxEl) edBoxEl.checked = !!card.showEditionBox;
   const edTotEl = document.getElementById('cEditionTotal');
@@ -398,7 +417,10 @@ function syncAllControls() {
   const bcPr = document.getElementById('cBarcodePrice');
   if (bcPr) bcPr.value = card.barcodePrice || '';
   document.getElementById('cFooterText').value = card.footerText;
-  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
   setVal('hcSize', card.hcSize || '100x80');
   const boxHcCust = document.getElementById('boxHcCustomSize');
   if (boxHcCust) boxHcCust.classList.toggle('hidden', card.hcSize !== 'custom');
@@ -430,10 +452,15 @@ function syncAllControls() {
   const hcQrEl = document.getElementById('hcShowBackQr');
   if (hcQrEl) hcQrEl.checked = !!card.hcShowBackQr;
   const boxCaution = document.getElementById('boxHcCautionFields');
-  if (boxCaution) boxCaution.classList.toggle('hidden', (card.hcBackLayout || 'caution') !== 'caution' && card.hcBackLayout !== 'retail');
+  if (boxCaution)
+    boxCaution.classList.toggle(
+      'hidden',
+      (card.hcBackLayout || 'caution') !== 'caution' && card.hcBackLayout !== 'retail'
+    );
   const hView = ui.headerView || (ui.headerFolded ? 'folded-front' : 'flat');
   const onHcCls = 'py-1 px-1 rounded-[1px] text-[9.5px] font-semibold bg-sumi text-washi-sheet transition';
-  const offHcCls = 'py-1 px-1 rounded-[1px] text-[9.5px] font-medium text-sumi-muted hover:text-sumi transition';
+  const offHcCls =
+    'py-1 px-1 rounded-[1px] text-[9.5px] font-medium text-sumi-muted hover:text-sumi transition';
   const bFlat = document.getElementById('btnHcViewFlat');
   const bFront = document.getElementById('btnHcViewFront');
   const bBack = document.getElementById('btnHcViewBack');
@@ -441,7 +468,11 @@ function syncAllControls() {
   if (bFlat) bFlat.className = hView === 'flat' ? onHcCls : offHcCls;
   if (bFront) bFront.className = hView === 'folded-front' ? onHcCls : offHcCls;
   if (bBack) bBack.className = hView === 'folded-back' ? onHcCls : offHcCls;
-  if (b3d) b3d.className = hView === 'flip-3d' ? onHcCls : 'py-1 px-1 rounded-[1px] text-[9.5px] font-semibold text-oxblood hover:text-sumi transition';
+  if (b3d)
+    b3d.className =
+      hView === 'flip-3d'
+        ? onHcCls
+        : 'py-1 px-1 rounded-[1px] text-[9.5px] font-semibold text-oxblood hover:text-sumi transition';
   renderCreditsEditor();
 
   // Sticker controls
@@ -489,8 +520,9 @@ function syncAllControls() {
   document.getElementById('sTitleFont').value = s.titleFont;
   document.getElementById('sArch').value = s.arch;
   document.getElementById('vArch').textContent = s.arch;
-  document.getElementById('sAutoTitle31').checked=s.autoTitle31!==false;
-  document.getElementById('fitLabel31').textContent=studioLang==='ja'?'タイトルを枠と絵の間に収める':'Keep title clear of frame and artwork';
+  document.getElementById('sAutoTitle31').checked = s.autoTitle31 !== false;
+  document.getElementById('fitLabel31').textContent =
+    studioLang === 'ja' ? 'タイトルを枠と絵の間に収める' : 'Keep title clear of frame and artwork';
   document.getElementById('sTitleSize').value = s.titleSize;
   document.getElementById('vTitleSize').textContent = s.titleSize;
   document.getElementById('sTitleTrack').value = s.titleTrack;
@@ -592,7 +624,9 @@ function syncAllControls() {
   document.getElementById('sCenterFillMode').value = cfMode;
   document.getElementById('boxCenterFillOpts').classList.toggle('hidden', cfMode === 'none');
   document.getElementById('boxCenterPatOpts').classList.toggle('hidden', cfMode !== 'pattern');
-  document.getElementById('boxCenterFillOp').classList.toggle('hidden', cfMode !== 'wash' && cfMode !== 'pattern');
+  document
+    .getElementById('boxCenterFillOp')
+    .classList.toggle('hidden', cfMode !== 'wash' && cfMode !== 'pattern');
   document.getElementById('sCenterFillCol').value = s.centerFillCol || '#111114';
   document.getElementById('sCenterFillOp').value = s.centerFillOp ?? 85;
   document.getElementById('vCenterFillOp').textContent = (s.centerFillOp ?? 85) + '%';
@@ -651,8 +685,8 @@ function syncAllControls() {
   const shimBtn = document.getElementById('btnAutoShimmer');
   const isFoil = (s.backdrop || 'transparent') === 'holo';
   if (holoSel) {
-    const own=holoSel.querySelector('[value="custom21"]');
-    if(own)own.disabled=!s.foilAsset21;
+    const own = holoSel.querySelector('[value="custom21"]');
+    if (own) own.disabled = !s.foilAsset21;
     holoSel.value = s.holoStyle || 'prism';
     holoSel.classList.toggle('hidden', !isFoil);
   }
@@ -661,16 +695,18 @@ function syncAllControls() {
     holoTex.classList.toggle('hidden', !isFoil);
   }
   if (holo3dBtn) {
-    holo3dBtn.className = (ui.holo3dTilt
-      ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi'
-      : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule') +
+    holo3dBtn.className =
+      (ui.holo3dTilt
+        ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi'
+        : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule') +
       (!isFoil ? ' hidden' : '');
   }
   if (shimBtn) {
     shimBtn.classList.toggle('hidden', !isFoil);
-    shimBtn.className = (ui.autoShimmer
-      ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-oxblood text-washi-sheet border border-oxblood'
-      : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule') +
+    shimBtn.className =
+      (ui.autoShimmer
+        ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-oxblood text-washi-sheet border border-oxblood'
+        : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule') +
       (!isFoil ? ' hidden' : '');
   }
 
@@ -710,6 +746,7 @@ function syncAllControls() {
   applyStudioLanguage();
   const cmykBtn = document.getElementById('btnCmykProof');
   if (cmykBtn) {
+    cmykBtn.setAttribute('aria-pressed', String(!!ui.cmykProof));
     cmykBtn.className = ui.cmykProof
       ? 'px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-oxblood text-washi-sheet border border-oxblood'
       : 'px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule';
@@ -788,4 +825,3 @@ function readFileAsDataUrl(file, cb) {
   reader.onload = () => cb(reader.result);
   reader.readAsDataURL(file);
 }
-
