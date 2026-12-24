@@ -12,7 +12,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as tmp:
     p.context.set_offline(True)
     p.goto(Path('index.html').resolve().as_uri())
     p.wait_for_selector('#inpStudioBrand')
-    p.click('#viewTools404')
+    p.click('#btnStageViewMenu')
     assert p.is_visible('#stageBenchGroup')
     p.keyboard.press('Escape')
     assert not p.is_visible('#stageBenchGroup')

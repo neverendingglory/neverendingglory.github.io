@@ -22,7 +22,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   p.goto((root/path).as_uri() if path.endswith('bundled.html') else f'http://127.0.0.1:{server.server_port}/{path}')
   C=p.click
   E=p.evaluate
-  p.wait_for_selector('#btnSet409',state='attached')
+  p.wait_for_selector('#btnCreateSetMockup',state='attached')
   if path=='index.html':
    assert E("""()=>{
      const s={...stickers[0],artShadow:0,artRot:0,artCleanAssetId:'test409',titleSize:186,subTitleText:'FIRST EDITION'};
@@ -30,18 +30,18 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
      const g=image.getContext('2d');
      g.fillRect(30,135,340,130);
      artAssets.test409=image.toDataURL();
-     measureHead409(s,image);
+     measureHeadBounds(s,image);
      fitDefaultHead(s);
-     const wide=s.artScale===80 && s.headBounds409.top<.2;
+     const wide=s.artScale===80 && s.headBoundsCache.top<.2;
      g.fillRect(34,0,8,150);
-     measureHead409(s,image);
+     measureHeadBounds(s,image);
      fitDefaultHead(s);
-     const tall=s.headBounds409.top===.5&&s.artScale<=80&&labPreview(s).includes('data-conflict31="0"');
+     const tall=s.headBoundsCache.top===.5&&s.artScale<=80&&labPreview(s).includes('data-conflict31="0"');
      delete artAssets.test409;
      return wide && tall;
    }""")
   C('[data-look="0"]')
-  C('#match409')
+  C('#btnMatchCardColors')
   assert p.input_value('#cPalettePreset')=='sync'
   C('#btnLayers')
   def panel(name):
@@ -60,7 +60,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   C('#labApply')
   assert p.input_value('#sTitleFill')=='chrome'
   if path=='index.html':before=E('JSON.stringify(buildSerializedStudioPayload())')
-  with p.expect_download(timeout=35000) as dl:C('#btnSet409')
+  with p.expect_download(timeout=35000) as dl:C('#btnCreateSetMockup')
   f=Path(os.getenv('PREVIEW_DIR',tmp))/('set409-'+str(width)+'.png')
   dl.value.save_as(f)
   im=Image.open(f)

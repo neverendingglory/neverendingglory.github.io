@@ -14,10 +14,10 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   p.goto((root/file).as_uri())
   C=p.click
   if file=='index.html':
-   C('#btnPair407')
+   C('#btnComparePair')
    p.wait_for_selector('#selComparePlate')
    p.evaluate('window.prev408=stickers.map(s=>s.artRawAssetId)')
-   for sel,idx in [('.compareColumn407:nth-child(2)',1),('[data-gidx="3"]',3)]:
+   for sel,idx in [('.compare-column:nth-child(2)',1),('[data-gidx="3"]',3)]:
     if idx==3:C('#btnStickerGrid')
     target=p.locator(sel)
     target.wait_for()
@@ -61,9 +61,9 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   if os.getenv('PREVIEW'):p.screenshot(path='/tmp/library408-'+str(width)+'.png')
   print(file,p.locator('#projectsList').evaluate('e=>[e.clientWidth,e.scrollWidth,e.clientHeight]'),flush=True)
   assert p.locator('#projectsList').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  p.select_option('#order408','name')
+  p.select_option('#selProjectSort','name')
   p.wait_for_function("document.querySelector('.project-card')?.textContent.includes('Azure')")
-  C('#rows408')
+  C('#btnProjectsListView')
   p.fill('#inpProjectFilter','Tengu')
   p.wait_for_timeout(300)
   assert p.locator('.project-card').count()==2
@@ -72,7 +72,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   C('#btnCloseProjects')
   assert p.input_value('#simpleTitle20')=='WANYUDO'
   if file=='index.html':
-   with p.expect_download(timeout=30000) as dl:C('#btnPromo408')
+   with p.expect_download(timeout=30000) as dl:C('#btnCreateSocialMockup')
    dl.value.save_as(tmp+'/mockup.png')
    assert Image.open(tmp+'/mockup.png').size==(1200,1200)
   assert not errors,errors

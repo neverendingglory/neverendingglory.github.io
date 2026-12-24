@@ -14,7 +14,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   C=p.click
   C('#btnHeaderExport')
   assert not p.is_visible('#btnQuickExport')
-  assert p.is_visible('#outSvg406') and p.is_visible('#outPdf406')
+  assert p.is_visible('#btnQuickStickerSvg') and p.is_visible('#btnQuickCardPdf')
   if os.getenv('PREVIEW'):p.screenshot(path='/tmp/export406-'+str(width)+'.png')
   if width==390:
    assert p.locator('#menuExportPopover').bounding_box()['x']>=0
@@ -25,22 +25,22 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
    p.wait_for_selector('#useMonster20')
   else:
    if width==1440:
-    for key in ['outSvg406','outPdf406']:
-     if key=='outPdf406':
+    for key in ['btnQuickStickerSvg','btnQuickCardPdf']:
+     if key=='btnQuickCardPdf':
       p.evaluate("()=>{const e=document.querySelector('#selCardDpi');e.add(new Option(150,150));e.value=150}")
       C('#btnHeaderExport')
      with p.expect_download(timeout=30000) as d:C('#'+key)
      f=Path(tmp)/key
      d.value.save_as(f)
      data=f.read_bytes()
-     if key=='outSvg406':assert b'<svg' in data[:1000]
+     if key=='btnQuickStickerSvg':assert b'<svg' in data[:1000]
      else:
       assert data.startswith(b'%PDF')
       assert p.evaluate("async bytes=>(await PDFLib.PDFDocument.load(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).getPageCount()",base64.b64encode(data).decode())==2
    else:p.keyboard.press('Escape')
    C('[data-workspace=Studio]')
    C('#sumBorderGallery')
-   q=p.locator('#sBorderStyleSearch406')
+   q=p.locator('#sBorderStyleGallerySearch')
    q.fill('web20')
    assert p.locator('#sumBorderGallery + div [data-value]:visible').count()==1
    q.press('Enter')
@@ -52,7 +52,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
    C('#sumFontGallery [data-sz=l]')
    assert p.locator('body').get_attribute('data-gal-size')=='l'
    p.select_option('#selStudioLang','en')
-   q=p.locator('#sTitleFontSearch406')
+   q=p.locator('#sTitleFontGallerySearch')
    q.fill('Anton')
    q.press('Enter')
    assert p.input_value('#sTitleFont')=='Anton'

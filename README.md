@@ -1,10 +1,71 @@
-# Haku Press Studio 40.9
+# Haku Press Studio 40.19
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.19
+
+- **Starter gallery fix & regression test:** Fixed three missed element lookups (`btnStarterClose`, `starterHeadsGrid`, `btnStarterBuilder`) in `js/starter-gallery.js` after the `40.18` rename pass, and added `tests/polish419.py` covering the starter gallery, restored Starburst controls, project templates, and all four themes.
+
+## Changes in 40.18
+
+- **Identifier cleanup:** Replaced all 110 version-suffixed DOM IDs, CSS classes and helper names from `40.4–40.15` with plain semantic names across HTML, CSS, JS and the Playwright test suite.
+
+## Changes in 40.17
+
+- **Starter project templates:** Open **Menu → Projects** to start directly from **Single Sticker + Card**, **5-Sticker Wave**, or **Bag Header + Ofuda** without manually deleting extra plates.
+- **Modularised Create & Collections:** Split `js/create.js` into `js/collections.js`, `js/starter-gallery.js`, and `js/create.js` for faster maintenance across both the hosted site and standalone bundle.
+
+## Changes in 40.16
+
+- **PWA update prompt:** Hosted GitHub Pages visits now show a non-intrusive **Update ready — Reload** banner whenever a new revision finishes caching, instead of staying on an older cached build until all tabs close. Standalone bundled HTML strips the external `manifest.webmanifest` link to avoid local `file://` console errors.
+- **Starburst & speedlines controls restored:** Added the **Showa Sunburst / Speedlines** selector (`Off`, `Sunburst Rays`, `Comic Speedlines`), colour picker and opacity slider back into **Studio → Art & BG → Background / Center Fill** so rays enabled by collections can be tuned or turned off directly.
+- **Complete 6-language coverage:** Upgraded the remaining English/Japanese helper strings in Create, Collections, Whole-Series Preflight, Batch Layout Fixes and Project Hub so Traditional Chinese, Simplified Chinese, Korean and Thai stay consistent across the entire editor.
+- **Aizome & Shiro theme polish:** Swapped hardcoded charcoal and oxblood hexes across the Create step bar, Studio section pills, Design Lab navigation, Preflight review and **Try heads & foils** dialog to theme CSS variables so **Aizome 藍染** and **Shiro 白** stay cohesive throughout.
+
+## Changes in 40.15
+
+![Choosing an Oni head with a hemp leaf border and gold foil preview](docs/gallery415.png)
+
+- **Create → Art → Try heads & foils** previews seven editable Monster Builder heads. Choose **Current** under Artwork to keep your uploaded image. Choose **Current** under Border & foil to keep your finish.
+- Each of the three finish presets pairs a Japanese patterned band and matching corners with a simulated foil. The preset replaces the current centre fill with the foil preview. Locked artwork and locked stock stay protected.
+- **Reset** clears the preview choices. Close or press Escape to cancel. **Apply** updates the active sticker in one undo step. Its name, number and card settings stay intact. New heads use the same automatic placement as Builder, capped at 80%.
+- **Apply & edit head** commits the selection and opens Builder. Closing Builder leaves the selection applied. Use Undo to restore your previous design.
+
+## Changes in 40.14
+
+- **Create** keeps the four steps visible while you scroll. The red tab marks the current section. Select a step to focus its first control. On phones, the shortcuts sit below the preview.
+- **Design Lab** pairs 31 desktop tool names with line icons and groups them under section dividers. Night mode now uses the same dark background around search and the tool list. The icons are part of the editor only.
+- See the [Create screen](docs/create414.png) and [side-by-side sticker comparison](docs/lab414.png) in the standalone build.
+
+## Changes in 40.13
+
+- Open **Studio → Border** or **Type** to jump to individual controls. Selecting a shortcut opens its panel if folded. The same shortcuts are available in the card editor under **Style**, **Front**, **Back** and **Header**. For example, select **Back → QR** to go straight to the QR code settings.
+- **Design Lab → Back** returns to the previous tool during the current visit. It opens that tool afresh. Apply any changes you want to keep before switching tools. Closing Design Lab clears the navigation history.
+- On desktop the header shows the tool group and active tool. Search by tool name or try a category such as “Decoration”. Tool names take priority. Use the up and down arrows to move through results and Enter to open one.
+
+## Changes in 40.12
+
+- In **Studio → Art & BG**, use the six shortcuts to jump directly to inks, heads, position, cleanup, finish or background. With a head loaded, placement now comes before cleanup. Use **−5%** and **+5%** for five percentage point steps. **80%** resets only the scale. **Reset Pos** also resets position, rotation and flip.
+- In **Design Lab → Collections**, open **Full kit** and choose **Compare stickers**, **Compare fronts** or **Compare backs**. The left side shows the current design. The right side follows your selection. Choosing another look keeps the comparison open. On phones, selecting a thumbnail brings the preview back into view. Changes are committed only when you apply the look.
+- The new navigation and comparison labels support all six interface languages.
+
+## Changes in 40.11
+
+- Open **Create → Save → Check whole series → Preview layout fixes** when the report flags sticker spacing. Compare the before and after images. The counts show possible conflicts at 0.4 mm clearance. Check the remaining warnings visually, especially around irregular outlines.
+- Moving or shrinking unlocked heads requires opting in. Changing that setting clears the selection. A batch suggestion must reduce the conflict count, preserve the fitted title size or increase it, and introduce no new flagged pairs. Locked heads and locked layers stay in place.
+- Select stickers individually or choose **Select all**, then **Apply & recheck**. One **Undo** reverses the whole batch. For individual edits, choose **Inspect** or **Edit**, then use **Recheck whole series** above the series strip when ready.
+
+## Changes in 40.10
+
+- **Create → Save → Check whole series** reviews the stickers and the backing card sets included in the release ZIP. Filter the results or choose **Save report** for a plain-text copy. The report can contain the QR destinations.
+- **Inspect** opens a marked layout for that sticker. The automatic check uses a 0.4 mm gap and approximate rectangular bounds. Review intentional overlaps visually. Locked heads stay in place during suggested layout fixes.
+- **Edit** opens the affected design. Check duplicate numbers, missing artwork, small lettering, QR addresses, card pockets and footer spacing. The QR test decodes a rendered card back locally and does not visit the destination.
+- Back descriptions now wrap Japanese and Latin text into up to two lines without silently dropping the rest. Long text can be compressed and flagged for review.
+- JAN/EAN-13 and Code 128 bars use the bundled encoder. Invalid data displays an error in place of bars. Check the final size and scan physical samples before printing a batch. Preflight does not certify print quality or block exports.
 
 ## Changes in 40.9
 
@@ -94,7 +155,7 @@ Use **Before** and **After** to inspect a design. For a sticker that already has
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.9.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.19.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.

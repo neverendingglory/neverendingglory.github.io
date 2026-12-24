@@ -14,7 +14,7 @@ with sync_playwright() as w:
         p.fill('#simpleTitle20','KAIRA')
         p.wait_for_function("Array.from(document.querySelectorAll('.featured-mini-svg')).filter(e=>e.innerHTML.includes('KAIRA')).length===3")
         p.click('#btnBrowseCollections')
-        q=p.locator('#lookSearch405')
+        q=p.locator('#inpCollectionSearch')
         q.fill('zzz')
         assert not p.is_visible('#btnApplyCollection')
         q.fill('showa')
@@ -30,7 +30,7 @@ with sync_playwright() as w:
         scope=p.locator('#btnCardScopeIndependent')
         original=p.input_value('#cPattern')
         if path=='index.html':old=p.evaluate('JSON.stringify(sharedCard)')
-        p.click('#applyOwn405')
+        p.click('#btnApplySeparateCard')
         assert scope.get_attribute('aria-pressed')=='true'
         assert p.input_value('#cPattern')=='web20'
         if path=='index.html':assert old==p.evaluate('JSON.stringify(sharedCard)')

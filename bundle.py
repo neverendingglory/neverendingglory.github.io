@@ -26,6 +26,8 @@ def main():
     for filename,mime in [('favicon.svg','image/svg+xml'),('apple-touch-icon.png','image/png')]:
         data=base64.b64encode((ROOT/filename).read_bytes()).decode('ascii')
         html=html.replace('href="'+filename+'"','href="data:'+mime+';base64,'+data+'"')
+    # Strip web app manifest link in standalone file:// HTML to avoid console errors
+    html = re.sub(r'\s*<link\s+rel="manifest"\s+href="manifest\.webmanifest"\s*/?>', '', html)
     # Inline styles.css
     html, css_count = STYLE_LINK_RE.subn(lambda _m: f"<style>\n{css}\n  </style>", html, count=1)
     if css_count != 1:
