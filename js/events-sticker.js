@@ -319,6 +319,17 @@ function initStickerEvents() {
   bindSticker('sCornerInlayCol', 'cornerInlayCol');
   bindSticker('sRoughBorder', 'roughBorder');
 
+  bindSticker('sAutoTitle31','autoTitle31');
+  document.getElementById('room31').onclick=()=>{
+    const st=stickers[ui.activeIdx],target=Number(document.getElementById('room31').dataset.top);
+    if(!target||!getStickerArtUrl(st))return;
+    const angle=(st.artRot||0)*Math.PI/180,k=3.8*(Math.abs(Math.sin(angle))+Math.abs(Math.cos(angle)));
+    const bottom=Math.min(904,Math.max(target+2*k*20,500+(st.artY??95)+k*(st.artScale||68)));
+    st.artScale=Math.max(20,Math.min(st.artScale||68,Math.floor((bottom-target)/(2*k))));
+    st.artY=Math.round(bottom-st.artScale*k-500);
+    st.autoTitle31=true;
+    commitHistoryNow();syncAllControls();renderStage();persistStudioState();
+  };
   bindSticker('sTitleText', 'titleText');
   bindSticker('sTitleFont', 'titleFont', null, null, null, true);
   bindSticker('sArch', 'arch', parseFloat, 'vArch');

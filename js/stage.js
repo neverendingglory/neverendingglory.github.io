@@ -3,6 +3,19 @@
 // live proofing desk renderer, drag-to-place head art, holo shimmer, and mm rulers
 // yes, staring at fake holographic shimmer for 20 minutes counts as design work
 function bindInteractiveStageFeatures(mount) {
+  const meta=mount.querySelector('[data-fit31]'),info=document.getElementById('fitInfo31'),room=document.getElementById('room31');
+  if(info&&room){
+    const ja=studioLang==='ja',st=stickers[ui.activeIdx];
+    room.hidden=true;info.textContent='';
+    if(meta){
+      const d=meta.dataset,bad=d.conflict31==='1',adjust=d.adjust31==='1',mm=(Number(d.fit31)*getStickerMm()/1000).toFixed(1);
+      info.textContent=bad?(ja?'重なりの可能性があります。':'Possible overlap. '):adjust?(ja?'自動調整後 '+mm+' mm':'Fitted to '+mm+' mm'):'';
+      info.style.color=bad?'#af3523':'';
+      room.hidden=!(getStickerArtUrl(st)&&(bad||Number(d.fit31)<st.titleSize*.8)&&Number(d.room31)>500+(st.artY??95)-3.8*st.artScale*(Math.abs(Math.cos((st.artRot||0)*Math.PI/180))+Math.abs(Math.sin((st.artRot||0)*Math.PI/180))));
+      room.dataset.top=d.room31;
+      room.textContent=ja?'絵を縮小して余白を確保':'Shrink art to make room';
+    }
+  }
   const s = stickers[ui.activeIdx];
 
   // 1. Interactive 3D Holo Foil Refraction, Spotlight & Shimmer on pointer move

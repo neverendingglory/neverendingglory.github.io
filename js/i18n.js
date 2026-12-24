@@ -104,6 +104,7 @@ const I18N_ID_MAP = {
 
 // Order for text map: [ja, zh-TW, zh-CN, ko, th]
 const I18N_TEXT_MAP = {
+  'Layout check': ['配置チェック','版面檢查','布局检查','배치 검사','ตรวจสอบเค้าโครง'],
   // Tabs & Navigation
   '1. Style': ['1. 配色', '1. 配色', '1. 配色', '1. 스타일', '1. สไตล์'],
   '2. Front': ['2. 表面', '2. 正面', '2. 正面', '2. 앞면', '2. หน้า'],
@@ -924,6 +925,7 @@ const _i18nSkipIds = new Set([
   'lblStickerModeBtn', 'lblSideStickerBtn', 'lblStickerExportHead', 'lblStickerGuides',
 ]);
 const _i18nSkipSelectIds = new Set([
+  'sBorderStyle','sCornerStyle','cPattern','decoration21',
   'sTitleFont', 'sKanjiFont', 'sBadgeFont', 'cHeadFont', 'selStudioLang', 'selComparePlate',
 ]);
 
@@ -1011,6 +1013,8 @@ function applyStudioLanguage() {
 
   translateAllDomTextNodes(idx);
   translateAllSelectOptions(idx);
+  syncPatterns32();
+  syncFinishes32();
   translateAllPlaceholders(idx);
 
   const mm = typeof getStickerMm === 'function' ? getStickerMm() : 48;

@@ -1,8 +1,8 @@
 'use strict';
 
 // One cut silhouette and ink mask feed both sizes of the animated seal.
-async function lightLayers28(index,n,withCard=false){
- const s=stickers[index],foil=s.backdrop==='holo',clear=isClearSurface(s);
+async function lightLayers28(index,n,withCard=false,model=stickers[index]){
+ const s=model,foil=s.backdrop==='holo',clear=isClearSurface(s);
  const shape=`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 1000 1000">${dieShape28(s,0)}</svg>`;
  const cardWidth=Math.round(n*.82),cardHeight=Math.round(cardWidth*88/63);
  const [base,cut,white,front]=await Promise.all([
@@ -18,7 +18,7 @@ async function lightLayers28(index,n,withCard=false){
  if(white){u.globalCompositeOperation='destination-out';u.drawImage(white,0,0)}
  const tex=s.holoTexture||'diamond';
  const tile=foil&&tex!=='none'?createHoloMicroTextureTile(tex,n*.036):null;
- return {base,cut,white,unblocked,foil,clear,front,n,tile,work:canvas20(n),light:canvas20(n),pocket:pocket24()};
+ return {finish:s.holoStyle,base,cut,white,unblocked,foil,clear,front,n,tile,work:canvas20(n),light:canvas20(n),pocket:pocket24()};
 }
 
 function litSeal28(l,phase,{strength=.76,gloss=.45,white=true,mask=false}={}){
@@ -44,7 +44,8 @@ function litSeal28(l,phase,{strength=.76,gloss=.45,white=true,mask=false}={}){
  if(l.foil)reflect(white?l.unblocked:l.cut,strength,ctx=>{
   const x=.5+.57*dx,y=.5+.28*dy,v=.21+.11*dy;
   const ramp=ctx.createLinearGradient(x-.39,y-v,x+.39,y+v);
-  ['#000000','#261647','#604dd8','#12adc2','#8dea89','#ffe88e','#ff7077','#aa36af','#281957','#000000'].forEach((c,i)=>ramp.addColorStop(i/9,c));
+  const colors=Object.hasOwn(reflections38,l.finish)?reflections38[l.finish]:['#000000','#261647','#604dd8','#12adc2','#8dea89','#ffe88e','#ff7077','#aa36af','#281957','#000000'];
+  colors.forEach((c,i)=>ramp.addColorStop(i/(colors.length-1),c));
   ctx.fillStyle=ramp;ctx.fillRect(0,0,1,1);
   const spot=ctx.createRadialGradient(1-x,1-y,0,1-x,1-y,.46);
   spot.addColorStop(0,'#faf4cb9c');spot.addColorStop(.48,'#6290fa66');spot.addColorStop(1,'#11062800');

@@ -306,7 +306,11 @@ function syncAllControls() {
   document.getElementById('boxCCollab').classList.toggle('hidden', card.headerMode !== 'collab');
   document.getElementById('boxCHeadEmblem').classList.toggle('hidden', card.headerMode !== 'brand');
   document.getElementById('cBrandLeft').value = card.brandLeft;
-  document.getElementById('cBrandRight').value = card.brandRight;
+  document.getElementById('linkWrap30').hidden=card.headerMode!=='collab';
+  document.getElementById('linkLabel30').textContent=studioLang==='ja'?'右側に各シールの名前を表示':'Use each sticker name on the right';
+  document.getElementById('linkRight30').checked=!!card.linkRight30;
+  document.getElementById('cBrandRight').disabled=!!card.linkRight30;
+  document.getElementById('cBrandRight').value = card.linkRight30?stickers[ui.activeIdx].titleText:card.brandRight;
   document.getElementById('cCollabXCol').value = card.collabXCol;
   document.getElementById('cHeadEmblem').value = card.headEmblem;
   document.getElementById('cHeadFont').value = card.headFont;
@@ -485,6 +489,8 @@ function syncAllControls() {
   document.getElementById('sTitleFont').value = s.titleFont;
   document.getElementById('sArch').value = s.arch;
   document.getElementById('vArch').textContent = s.arch;
+  document.getElementById('sAutoTitle31').checked=s.autoTitle31!==false;
+  document.getElementById('fitLabel31').textContent=studioLang==='ja'?'タイトルを枠と絵の間に収める':'Keep title clear of frame and artwork';
   document.getElementById('sTitleSize').value = s.titleSize;
   document.getElementById('vTitleSize').textContent = s.titleSize;
   document.getElementById('sTitleTrack').value = s.titleTrack;

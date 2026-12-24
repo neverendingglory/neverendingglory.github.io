@@ -9,7 +9,7 @@ const TPL_CARD_PANES = `
             <!-- Palette Presets -->
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
-                <label class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Cutler 1880 Palette Preset</label>
+                <label class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Card palette</label>
                 <button id="btnResetBackingCard" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono text-oxblood" title="Reset Backing Card style &amp; layout to defaults">Reset Card</button>
               </div>
               <select id="cPalettePreset" class="folio-field">
@@ -34,20 +34,8 @@ const TPL_CARD_PANES = `
 
             <!-- Plate A & G Ground Diaper -->
             <div class="folio-card p-2.5 space-y-2">
-              <label class="folio-head">Plate A &amp; G Ground Diaper</label>
-              <select id="cPattern" class="folio-field">
-                <option value="sayagata">Sayagata (Plate A Key-Fret)</option>
-                <option value="kikko">Bishamon Kikkō (Plate A Tri-Hexagon)</option>
-                <option value="kagome">Kagome (Plate A Woven Bamboo Star)</option>
-                <option value="shippo">Shippō-tsunagi (Plate A Seven Treasures)</option>
-                <option value="asanoha">Asanoha (Plate A Hemp Leaf)</option>
-                <option value="tatewaku">Tatewaku (Plate A Rising Steam)</option>
-                <option value="seigaiha">Seigaiha (Plate G Ocean Waves)</option>
-                <option value="yoroke">Yoroke-jima (Plate A Wavy Lines)</option>
-                <option value="kakutsunagi">Kaku-tsunagi (Plate A Stepped Cross)</option>
-                <option value="blotted47">Plate 47 Blotted Fret (Cloud Pockets)</option>
-                <option value="none">Solid Matte Stock (No Pattern)</option>
-              </select>
+              <label class="folio-head">Card background pattern</label>
+              <select id="cPattern" class="folio-field"></select>
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <div class="folio-range-row"><span>Opacity</span><span id="vCPatOp" class="folio-val">16%</span></div>
@@ -66,7 +54,7 @@ const TPL_CARD_PANES = `
 
             <!-- Card Frame & Overlays -->
             <div class="folio-card p-2.5 space-y-2">
-              <label class="folio-head">Cutler Frame &amp; Decorative Overlays</label>
+              <label class="folio-head">Frame and decorations</label>
               <div>
                 <span class="block text-[10px] text-sumi-muted mb-0.5">Card &amp; Pocket Frame Style</span>
                 <select id="cFrameStyle" class="folio-field">
@@ -147,7 +135,7 @@ const TPL_CARD_PANES = `
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Front Top Header <span class="font-mono text-[10px] font-normal text-sumi-muted">(y=6–32mm)</span></span>
               <select id="cHeaderMode" class="folio-field">
-                <option value="brand">Brand + Cutler Emblem</option>
+                <option value="brand">Brand and emblem</option>
                 <option value="collab">Collab Lockup (Left × Right)</option>
                 <option value="logos">Custom Uploaded Logo PNG/SVG</option>
               </select>
@@ -158,8 +146,9 @@ const TPL_CARD_PANES = `
                   <input id="cBrandRight" type="text" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1.5 text-xs font-semibold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
                   <input id="cCollabXCol" type="color" class="w-7 h-7" value="#e01b24" title="Collab × Color" />
                 </div>
+                <label id="linkWrap30" class="text-xs"><input type="checkbox" id="linkRight30"> <span id="linkLabel30"></span></label>
                 <div id="boxCHeadEmblem">
-                  <span class="block text-[10px] text-sumi-muted mb-0.5">Header Cutler Emblem</span>
+                  <span class="block text-[10px] text-sumi-muted mb-0.5">Header emblem</span>
                   <select id="cHeadEmblem" class="folio-field-sm"></select>
                 </div>
                 <select id="cHeadFont" class="folio-field-sm"></select>
@@ -205,7 +194,7 @@ const TPL_CARD_PANES = `
                 Show card through clear sticker areas
               </label>
               <div>
-                <span class="block text-[10px] text-sumi-muted mb-0.5">Hidden Window Cutler Emblem</span>
+                <span class="block text-[10px] text-sumi-muted mb-0.5">Hidden emblem</span>
                 <select id="cEggEmblem" class="folio-field"></select>
               </div>
               <div id="boxCustomEgg" class="hidden flex items-center gap-1.5">

@@ -81,6 +81,9 @@ function initCardEvents() {
   });
   bindCard('cBrandLeft', 'brandLeft');
   bindCard('cBrandRight', 'brandRight');
+  document.getElementById('linkRight30').onchange=e=>{
+    card.linkRight30=e.target.checked;commitHistoryNow();syncAllControls();renderStage();
+  };
   bindCard('cCollabXCol', 'collabXCol');
   bindCard('cHeadEmblem', 'headEmblem');
   bindCard('cHeadFont', 'headFont', null, null, null, true);

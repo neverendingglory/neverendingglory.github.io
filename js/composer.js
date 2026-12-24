@@ -7,11 +7,15 @@ function colour21(v){return /^#[0-9a-f]{6}$/i.test(v)?v:'#df302a'}
 function pose21(o){
  return `translate(${bound21(o.x,-500,1500)} ${bound21(o.y,-500,1500)}) rotate(${bound21(o.rotate,-360,360)}) scale(${o.flip?-1:1} 1)`;
 }
-function objectSVG21(o,i){
+function objectSVG21(o,i,prefix){
  const w=bound21(o.size,10,1600,300),ink=colour21(o.ink);
+ if(textileIndex35(o)>=0)return `<g data-object21="${i}" opacity="${bound21(o.opacity,0,100,100)/100}">${fabric35(o,prefix+'weave35-'+i)}</g>`;
  let body='';
- if(o.kind==='motif'&&Object.hasOwn(motifs20,o.motif)){
-  body=`<g transform="translate(${-w/2} ${-w/2}) scale(${w/100})">${motif20(o.motif,ink)}</g>`;
+ if(o.kind==='motif'&&ornMap34.has(o.motif)){
+  const a=ornMap34.get(o.motif);
+  body=`<g transform="scale(${w/a.w}) translate(${-a.w/2} ${-a.h/2})"><path d="${a.d}" fill-rule="evenodd" fill="${ink}"/></g>`;
+ }else if(o.kind==='motif'&&patternMap32.has(o.motif)&&Number(patternMap32.get(o.motif).number)<=28){
+  body=`<g transform="translate(${-w/2} ${-w/2}) scale(${w/100})">${Object.hasOwn(motifs20,o.motif)?motif20(o.motif,ink):buildStickerCornerSVG({bare32:true,cornerStyle:o.motif,gold:ink,accent:ink},0,100,1,3)}</g>`;
  }else if(o.kind==='label'){
   const text=String(o.text||'').slice(0,70);
   body=`<text dominant-baseline="central" text-anchor="middle" fill="${ink}" font-family="Montserrat,sans-serif" font-weight="900" font-size="${w/Math.max(1.5,Array.from(text).length*.72)}" stroke="#120f17" stroke-width="${w/90}" paint-order="stroke fill">${escXml(text)}</text>`;
@@ -23,13 +27,13 @@ function objectSVG21(o,i){
  }
  return `<g data-object21="${i}" transform="${pose21(o)}" opacity="${bound21(o.opacity,0,100,100)/100}">${body}</g>`;
 }
-function stack21(s,zone,layers){
+function stack21(s,zone,layers,prefix=''){
  return objects21(s).map((o,i)=>{
   if(o.hidden||o.zone!==zone||layers?.pressPart)return '';
   if(layers?.onlyObject!=null&&layers.onlyObject!==i)return '';
   if(layers?.foilPreview&&o.white!==false)return '';
   if(layers?.whiteProof&&o.white===false)return '';
-  return objectSVG21(o,i);
+  return objectSVG21(o,i,prefix);
  }).join('');
 }
 function base21(kind){return {kind,zone:'middle',x:500,y:540,size:380,rotate:0,opacity:100,ink:'#ffb837',white:true}}
@@ -102,14 +106,19 @@ function compose21(area,original){
  <div class="shelf21" id="shelf21"></div></div><div class="tools20">
  <h3>Layers</h3>
  <div class="labTools"><button id="import21">Import images</button><button id="caption21">Add text</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,.svg" id="files21"></div>
- <div class="row20">${select20('decoration21',Object.values(motifs20).map(v=>v[0]))}<button id="add21">Add motif</button></div>
- <div id="order21"></div><div id="controls21"></div>
+ <div class="row20"><select id="decoration21"></select><button id="add21">Add motif</button></div>
+ <div class="row20"><select id="orn34" aria-label="Cutler">${ornaments34.map((a,i)=>`<option value="${a.key}">${a.plate}${i%4+1} · ${escXml(local32(a.labels))}</option>`).join('')}</select>
+ <button id="add34">${local32(['Add ornament','装飾を追加','新增裝飾','添加装饰','장식 추가','เพิ่มลายตกแต่ง'])}</button></div>
+ <div id="swatch34"></div><button id="pack34">${local32(['12 ornaments · SVG ZIP','装飾12点 · SVG ZIP','12款裝飾 · SVG ZIP','12款装饰 · SVG ZIP','장식 12개 · SVG ZIP','ลายตกแต่ง 12 แบบ · SVG ZIP'])}</button>
+ ${textileTools35()}<div id="order21"></div><div id="controls21"></div>
  <div class="labTools"><button id="apply21" class="primary">Apply layers</button><button id="fullscreen21">Full screen</button></div>
  <p id="message20"></p></div></div>`;
+ setPatterns32(labEl('decoration21'));
  const view=labEl('canvas21'),order=labEl('order21'),controls=labEl('controls21'),shelf=labEl('shelf21');
  const draw=()=>{view.innerHTML=labPreview(s)};
- const label=o=>o.kind==='label'?o.text:o.kind==='motif'?motifs20[o.motif]?.[0]:o.name;
- function add(o){
+ const label=o=>textileIndex35(o)>=0?local32(textile35[textileIndex35(o)].slice(1)):o.kind==='label'?o.text:o.kind==='motif'?(ornMap34.has(o.motif)?local32(ornMap34.get(o.motif).labels):label32(o.motif)):o.name;
+ function add(o,first=false){
+  if(first){s.objects21.unshift(o);current=0;refresh();return}
   s.objects21.push(o);current=s.objects21.length-1;refresh();
  }
  function set(values){update21(s,current,values);draw()}
@@ -131,7 +140,8 @@ function compose21(area,original){
   <button id="up21">↑</button><button id="down21">↓</button><button id="remove21">Remove</button></div>
   ${o.kind==='label'?'<input id="text21" maxlength="70" aria-label="Text">':''}
   ${o.kind!=='image'?'<input id="ink21" type="color" aria-label="Ink">':''}
-  ${[['size',20,1400],['rotate',-180,180],['opacity',0,100],['x',0,1000],['y',0,1000]].map(([k,min,max])=>`<label class="row20">${k} ${range20(k+'21',min,max,o[k])}<output>${Number(o[k])}</output></label>`).join('')}
+  ${textileIndex35(o)>=0?`<label>${local32(['Ground','地色','底色','底色','바탕색','สีพื้น'])} <input type="color" id="ground3521"></label><label><input type="checkbox" id="clear3521"> ${local32(['Transparent ground','背景を透明に','透明背景','透明背景','투명 배경','พื้นโปร่งใส'])}</label>`:''}
+  ${[textileIndex35(o)>=0?['size',70,500]:['size',20,1400],...(textileIndex35(o)>=0?[['strength',0,100]]:[]),['rotate',-180,180],['opacity',0,100],['x',0,1000],['y',0,1000]].map(([k,min,max])=>`<label class="row20">${k==='strength'?local32(['Pattern strength','柄の濃さ','圖案濃度','图案浓度','무늬 농도','ความเข้มลาย']):k} ${range20(k+'21',min,max,o[k])}<output>${Number(o[k])}</output></label>`).join('')}
   <label><input type="checkbox" id="flip21"> Mirror</label> <label><input type="checkbox" id="white21"> Spot white</label></fieldset>`;
   labEl('show21').onclick=()=>{set({hidden:!o.hidden});refresh()};
   labEl('lock21').onclick=()=>{set({locked:!o.locked});refresh()};
@@ -141,7 +151,7 @@ function compose21(area,original){
    let j=current+dir;while(s.objects21[j]&&s.objects21[j].zone!==o.zone)j+=dir;
    if(s.objects21[j]){const arr=s.objects21;[arr[current],arr[j]]=[arr[j],arr[current]];current=j;refresh()}
   };
-  for(const k of ['x','y','rotate','size','opacity','text','ink','zone','flip','white']){
+  for(const k of ['x','y','rotate','size','strength','opacity','text','ink','clear35','ground35','zone','flip','white']){
    const field=controls.querySelector('#'+k+'21');if(!field)continue;
    if(field.type==='checkbox')field.checked=!!o[k];else field.value=o[k];
    field.oninput=()=>{set({[k]:field.type==='checkbox'?field.checked:field.type==='range'?+field.value:field.value});if(field.type==='range')field.nextElementSibling.value=field.value};
@@ -178,7 +188,16 @@ function compose21(area,original){
  labEl('files21').onchange=e=>load(Array.from(e.target.files));
  labEl('import21').onclick=()=>labEl('files21').click();
  labEl('caption21').onclick=()=>add({...base21('label'),text:'LIMITED',zone:'top',y:825});
- labEl('add21').onclick=()=>add({...base21('motif'),size:155,motif:Object.keys(motifs20)[labEl('decoration21').selectedIndex]});
+ setup35(add);
+ const ornament=labEl('orn34');
+ ornament.onchange=()=>{
+  const a=ornMap34.get(ornament.value);
+  labEl('swatch34').innerHTML=`<svg viewBox="0 0 ${a.w} ${a.h}"><path d="${a.d}" fill="#39241d" fill-rule="evenodd"/></svg><small>Cutler · ${a.plate} · PDF p. ${a.page}</small>`;
+ };
+ ornament.onchange();
+ labEl('pack34').onclick=async()=>downloadBlob(await pack34(),'Cutler_Ornaments_12.zip');
+ labEl('add34').onclick=()=>add({...base21('motif'),motif:ornament.value,size:ornament.selectedIndex<4?275:ornament.selectedIndex>=8?370:580,y:730,ink:s.gold||'#dbad42',zone:'middle'});
+ labEl('add21').onclick=()=>add({...base21('motif'),size:155,motif:labEl('decoration21').value});
  labEl('apply21').onclick=()=>{original.objects21=s.objects21;labSave('Layers applied')};
  labEl('fullscreen21').onclick=()=>labEl('pressLab').classList.toggle('wide21');
  refresh();
@@ -322,7 +341,7 @@ function customStock21(st,prefix){
  const url=getArtAsset(st?.foilAsset21);
  if(!url)return '';
  const tile=bound21(st.tile21,60,1000,250);
- return `<g id="${prefix}backdrop"><defs><pattern id="${prefix}ownStock" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse"><image href="${escXml(url)}" width="${tile}" height="${tile}" preserveAspectRatio="xMidYMid slice"/></pattern></defs><rect width="1000" height="1000" fill="${colour21(st.col1)}"/><rect width="1000" height="1000" fill="url(#${prefix}ownStock)"/></g>`;
+ return `<g id="${prefix}backdrop"><defs><pattern id="${prefix}ownStock" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse"><image href="${escXml(url)}" width="${tile}" height="${tile}" preserveAspectRatio="xMidYMid slice"/></pattern></defs><rect width="1000" height="1000" fill="${colour21(st.foilTint30||st.col1)}"/><rect width="1000" height="1000" fill="url(#${prefix}ownStock)"/></g>`;
 }
 function foilPanel21(area,s){
  const model={...s,backdrop:'holo',holoStyle:'custom21'};

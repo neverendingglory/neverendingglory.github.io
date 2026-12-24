@@ -138,7 +138,7 @@ function pressVariation(s){
   const groups={
     Border:{borderStyle:pickRand(labOptions('sBorderStyle')).value,cornerStyle:'match',borderFill:pickRand(['solid','gold-grad','silver-grad','copper-grad','rainbow-grad'])},
     Layout:{layoutMode:pickRand(['band','rails']),crestShape:pickRand(['diamond','octagon','hanko','double-circle','hanko-gourd'])},
-    Type:{titleFont:pickRand(TITLE_FONTS).family,kanjiFont:pickRand(KANJI_FONTS).family,titleFill:pickRand(['gradient','solid','chrome','sunset','gold'])},
+    Type:{titleFont:pickRand(/[ぁ-ヿ一-龯]/.test(s.titleText)?TITLE_FONTS.filter(f=>['Yuji Boku','Dela Gothic One'].includes(f.family)):TITLE_FONTS).family,kanjiFont:pickRand(KANJI_FONTS).family,titleFill:pickRand(['gradient','solid','chrome','sunset','gold'])},
     Palette:{col1:sw.col1,col2:sw.col2,accent:sw.accent,gold:sw.gold,colourway:sw.name},
     Foil:{holoStyle:pickRand(labOptions('sHoloStyle').filter(o=>!['reverse','cosmos','oil','custom21'].includes(o.value))).value,holoTexture:pickRand(labOptions('sHoloTexture')).value},
     Background:{backdrop:pickRand(['holo','holo','transparent','white']),starburstMode:pickRand(['none','rays','speedlines'])}
@@ -155,19 +155,20 @@ function labPreview(s){
   return renderStickerSVG(s,'lab'+(++pressSequence)+'-',{includeBackdrop:true,includeArt:true});
 }
 function installWorkshop(){
-  if(!labOptions('sHoloStyle').some(o=>o.value==='custom21'))labEl('sHoloStyle').add(new Option('Custom foil','custom21'));
+
   if(labEl('pressLab'))labEl('pressLab').remove();
-  for(const [key,name] of Object.entries(extraFoils)){
+  for(const [key,name] of Object.entries({...extraFoils,...stocks38})){
     if(!labOptions('sHoloStyle').some(o=>o.value===key))labEl('sHoloStyle').add(new Option(name,key));
   }
   const dlg=document.createElement('dialog');
+  if(!labOptions('sHoloStyle').some(o=>o.value==='custom21'))labEl('sHoloStyle').add(new Option('Custom foil','custom21'));
   dlg.id='pressLab';
-  dlg.innerHTML='<header><strong>箔 &nbsp; Design Lab</strong><small>HAKU PRESS &nbsp; 29.0</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
+  dlg.innerHTML='<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS &nbsp; 38.0</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
   document.body.append(dlg);
   dlg.onkeydown=e=>e.stopPropagation();
   dlg.onclose=()=>{if(!dlg.open)dlg.querySelector('section').replaceChildren()};
   labEl('labClose').onclick=()=>dlg.close();
-  const tabs=['Variations','Layers','Lettering','Surfaces','Card fit','Borders','Kit themes','Colourways','Foil','Light table','Rarity','Artwork','Builder','Vectors','Cuts','Bag Studio','Mockups','Releases','Print run','Print check','ICC proof','History'];
+  const tabs=['Variations','Layers','Layout check','Lettering','Series names','Surfaces','Card fit','Borders','Crests','Kit themes','Colourways','Foil','Compare foils','Light table','Rarity','Artwork','Builder','Vectors','Cuts','Bag Studio','Mockups','Releases','Print run','Print check','ICC proof','History'];
   const nav=dlg.querySelector('nav'), area=dlg.querySelector('section');
   for(const tab of tabs){
     const b=document.createElement('button');b.dataset.panel=tab;b.textContent=tab;b.onclick=()=>open(tab);nav.append(b);
@@ -176,6 +177,7 @@ function installWorkshop(){
   labEl('comparePocket24').onclick=()=>open('Card fit');
   labEl('runSetup').onclick=()=>open('Print run');
   labEl('layers21').onclick=()=>open('Layers');
+  labEl('check36').onclick=()=>open('Layout check');
   install20(open,dlg);
   const expand=document.createElement('button');
   expand.id='expand22';expand.textContent='Expand';
@@ -194,10 +196,14 @@ function installWorkshop(){
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.panel===tab));
     area.scrollTop=0;
     const s=stickers[ui.activeIdx];
+    if(tab==='Series names')return seriesNames30(area);
+    if(tab==='Crests')return crestPanel33(area,s);
     if(tab==='Lettering')return lettering29(area,s);
+    if(tab==='Compare foils')return compare38(area,s).catch(error20);
     if(tab==='Light table')return lightTable28(area,s).catch(error20);
     if(tab==='Surfaces')return surfaces23(area,s);
     if(tab==='Card fit')return fitPanel24(area);
+    if(tab==='Layout check')return layout36(area,s).catch(error20);
     if(tab==='Layers')return compose21(area,s);
     if(tab==='History')return history21(area).catch(error20);
     if(tab==='Builder')return builder20(area,s);
@@ -213,7 +219,7 @@ function installWorkshop(){
     let items=[],desc='Select a look to preview it on your artwork.';
     if(tab==='Borders')items=labOptions('sBorderStyle').map(o=>({name:o.name,style:{borderStyle:o.value,cornerStyle:'match',layoutMode:'band'}}));
     if(tab==='Kit themes'){
-      items=FULL_KIT_PRESETS.map(t=>({name:t.name,style:t.sticker,card:t.card}));
+      items=FULL_KIT_PRESETS.map(t=>({name:labOptions('sKitThemeSelect').find(o=>o.value===t.id)?.name||tUi(t.name),style:t.sticker,card:t.card}));
       desc='The seal is shown here. Applying a kit also changes the shared backing card.';
     }
     if(tab==='Colourways'){items=pressPalettes.map(p=>({...p,style:{...p.style,tint21:!!s.tint21}}));desc='Change the frame and lettering. Optionally map the main head’s shading to the same palette.'}
@@ -221,16 +227,14 @@ function installWorkshop(){
       items=labOptions('sHoloStyle').filter(o=>o.value!=='custom21').map(o=>({name:o.name,style:{holoStyle:o.value,backdrop:'holo'}}));
       desc='Select a stock, then move over your seal on the desk. Transparent exports omit the simulated stock.';
     }
-    if(tab==='Rarity'){
-      items=[['Common','C','white','prism','solid'],['Uncommon','U','holo','silver','silver-grad'],['Rare','R','holo','gold','gold-grad'],['Super rare','SR','holo','cracked','rainbow-grad'],['Secret','SEC','holo','oil','copper-grad'],['One of one','1/1','holo','confetti','gold-grad']].map(([name,badgePrefix,backdrop,holoStyle,borderFill])=>({name,style:{rarity:name,badgePrefix,backdrop,holoStyle,borderFill}}));
-      desc='Changes the badge prefix, foil and frame. Set edition quantities in Print run.';
-    }
+    if(tab==='Rarity')return collection37(area,s);
     if(tab==='Variations'){
       items=Array.from({length:24},(_,i)=>({name:'Study '+String(i+1).padStart(2,'0'),style:pressVariation(s)}));
       desc='Lock settings for the next roll and toolbar shuffle. Head artwork and wording stay fixed.';
     }
     area.innerHTML='<p>'+desc+'</p><div class="labTools"></div><div class="labActions"><span id="labChoice">Choose a design</span><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
     const tools=area.querySelector('.labTools'), grid=area.querySelector('.labGrid');
+    if(tab==='Borders')labEl('labChoice').textContent=label32(s.borderStyle);
     if(tab==='Colourways'){
       tools.innerHTML='<label><input type="checkbox" id="tint21"> Recolour main head</label>';
       const box=labEl('tint21');box.checked=!!s.tint21;
@@ -265,6 +269,7 @@ function installWorkshop(){
     if(tab==='Foil'){
       tools.innerHTML='<label>Desk reflection &nbsp; <input type="range" min="0" max="100" id="labGlare"></label>';
       tools.append(button20('Motion tilt',motion20));
+      tools.prepend(button20(tUi('Compare foils'),()=>open('Compare foils')));
       const own=button20('Custom foil',()=>{area.replaceChildren();foilPanel21(area,s)});
       own.id='custom21';tools.append(own);
       const bar=document.createElement('div');bar.className='labTools';
@@ -280,28 +285,16 @@ function installWorkshop(){
       light.oninput=()=>document.documentElement.style.setProperty('--lab-glare',light.value/100);
     }
     const sheet=document.createElement('button');
+    if(tab==='Borders')filterBorders32(tools,grid,items,sheet);
     sheet.textContent='Contact sheet PNG';
     sheet.onclick=async()=>{
       const chosen=items.filter((_,i)=>grid.children[i].classList.contains('starred'));
       sheet.disabled=true;
       try{
-        const views=chosen.length?chosen:items;
-        const c=document.createElement('canvas'),ctx=c.getContext('2d'),cols=Math.min(4,views.length);
-        c.width=cols*480;c.height=Math.ceil(views.length/cols)*520;
-        ctx.fillStyle='#f6efe0';ctx.fillRect(0,0,c.width,c.height);
-        for(const [i,item] of views.entries()){
-          sheet.textContent='Rendering '+(i+1)+' / '+views.length;
-          const model={...s,...item.style};
-          const svg=await injectEmbeddedFontsIntoSvg(labPreview(model),getStickerFontSpecs(model));
-          const png=await svgToPngBlob(svg.replace('width="100%" height="100%"','width="440" height="440"'),440,440);
-          const img=await createImageBitmap(png);
-          const x=i%cols*480+20,y=Math.floor(i/cols)*520+20;
-          ctx.drawImage(img,x,y);img.close();
-          ctx.fillStyle='#37231b';ctx.font='bold 20px Georgia';ctx.fillText(item.name,x,y+35+440,440);
-        }
-        c.toBlob(blob=>downloadBlob(blob,pressName(s,ui.activeIdx)+'_'+tab+'.png'));
+        const views=tab==='Borders'?items.filter((_,i)=>!grid.children[i].hidden):chosen.length?chosen:items;
+        await sheet37(s,views,sheet,tab);
       }catch(e){alert('Could not create contact sheet. '+e.message)}
-      finally{sheet.disabled=false;sheet.textContent='Contact sheet PNG'}
+      finally{sheet.disabled=false;sheet.textContent=local32(words20.get('Contact sheet PNG'))}
     };
     tools.append(sheet);
     let selected=null;
@@ -309,7 +302,7 @@ function installWorkshop(){
       if(!selected)return;
       for(const target of all?stickers:[s]) Object.assign(target,selected.style);
       if(selected.card)Object.assign(card,selected.card);
-      labSave(selected.name+' applied to '+(all?'series':'plate'));
+      labSave(studioLang==='ja'?selected.name+(all?' をシリーズに適用しました':' をシールに適用しました'):selected.name+' applied to '+(all?'series':'plate'));
     };
     labEl('labApply').onclick=()=>apply(false);
     labEl('labAll').onclick=()=>apply(true);
@@ -319,6 +312,7 @@ function installWorkshop(){
       if(item.style.titleFont)ensureFontLoaded(findFont(model.titleFont,TITLE_FONTS),model.titleText);
       if(item.style.kanjiFont)ensureFontLoaded(findFont(model.kanjiFont,KANJI_FONTS),model.kanjiText);
       btn.innerHTML='<span class="labThumb">'+labPreview(model)+'</span><span>'+escXml(item.name)+'</span>';
+      if(tab==='Borders')btn.querySelector('.labThumb').after(patternStrip32(item.style.borderStyle));
       btn.onclick=()=>{
         grid.querySelector('.selected')?.classList.remove('selected');tile.classList.add('selected');
         selected=item;labEl('labChoice').textContent=item.name;
@@ -481,12 +475,21 @@ function check22(area){
  })().catch(error20);
 }
 
+function surface30(st){
+ const base={backdrop:isClearSurface(st)?'transparent':st.backdrop,starburstMode:st.starburstMode||'none',
+  starburstCol:st.starburstCol||'#ffffff',starburstOp:st.starburstOp??22,centerFillMode:st.centerFillMode||'none',
+  centerFillCol:st.centerFillCol||'#111114',centerFillOp:st.centerFillOp??35,foilTint30:null};
+ if(st.backdrop==='holo'){
+  Object.assign(base,{foilLift38:st.foilLift38??null,holoStyle:st.holoStyle||'prism',holoTexture:st.holoTexture||'diamond',foilTint30:st.foilTint30||st.col1});
+  if(st.holoStyle==='custom21')Object.assign(base,{foilAsset21:st.foilAsset21,tile21:st.tile21||250});
+ }
+ return base;
+}
 function surfaces23(area,s){
  const index=ui.activeIdx,mm=getStickerMm();
  const label=st=>isClearSurface(st)?'Clear':st.backdrop==='holo'?'Foil · '+(labOptions('sHoloStyle').find(o=>o.value===(st.holoStyle||'prism'))?.name||st.holoStyle):st.backdrop;
- const stock=st=>({backdrop:isClearSurface(st)?'transparent':st.backdrop,starburstMode:st.starburstMode||'none',
-  ...(st.backdrop==='holo'?{holoStyle:st.holoStyle||'prism',holoTexture:st.holoTexture||'diamond',
-    ...(st.holoStyle==='custom21'?{foilAsset21:st.foilAsset21,tile21:st.tile21||250}:{})}:{})});
+ const ja=studioLang==='ja';
+ const stock=surface30;
  const matches=stickers.filter(t=>JSON.stringify(stock(t))===JSON.stringify(stock(s))).length;
  const prefix='surface'+(++pressSequence)+'-';
  area.innerHTML=`<h3>${escXml(s.titleText)} · ${mm} mm · ${escXml(label(s))}</h3>
@@ -498,23 +501,26 @@ function surfaces23(area,s){
  <p id="note23" role="status"></p>
  <div class="labTools"><label><input id="transparent23" type="checkbox"> Omit background in print exports</label>
  <label><input id="lock23" type="checkbox"> Keep this surface during Shuffle and Variations</label></div>
+ <label ${s.backdrop!=="holo"?"hidden":""}><input id="tint30" type="checkbox" ${s.foilTint30?'checked':''}> ${ja?'箔の色をインクの色から独立させる':'Keep foil tint independent of ink colours'}</label>
  <p>Checks indicate transparency. Sleeve lighting and moving reflections are preview effects. ${ui.exportArt?'':'Artwork export is off.'}</p>
  ${pocket24().warning?'<p class="warn23">'+pocket24().message+'</p>':''}
- <p>${matches} of ${stickers.length} plates use the same surface settings. Copying includes the background, starburst, foil style and texture where applicable. Each plate keeps its own ink colours.</p>
+ <p>${ja?`全${stickers.length}枚中${matches}枚の背景設定が一致しています。背景、集中線、内側の塗り、箔の色と質感をまとめてコピーします。文字や枠のインク色は変わりません。`:`${matches} of ${stickers.length} plates match. Copying includes the centre fill, burst, foil tint and texture. Title and frame ink colours stay separate.`}</p>
  <div class="labTools"><button class="primary" id="save23">Save settings</button><button id="series23">Copy surface and lock setting to series</button></div>`;
  const canvas=labEl('out23'),box=labEl('transparent23'),lock=labEl('lock23'),note=labEl('note23');
+ lock.onchange=()=>{if(lock.checked)labEl('tint30').checked=true};
+ labEl('tint30').onchange=e=>{if(!e.target.checked)lock.checked=false};
  lock.checked=!!s.lockStock23;box.checked=ui.exportTransparent;
  let seq=0;
  async function refresh(){
   const token=++seq,clear=box.checked;
-  note.textContent='Rendering PNG…';
+  note.textContent=ja?'PNGを生成中…':'Rendering PNG…';
   try{
    const img=await createImageBitmap(await makeStickerPng(index,640,false,clear));
    if(canvas.isConnected&&token===seq){
     const g=canvas.getContext('2d');g.clearRect(0,0,640,640);g.drawImage(img,0,0);
     const pixels=g.getImageData(0,0,640,640).data;
     let n=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]===0)n++;
-    note.textContent=(100*n/409600).toFixed(1)+'% fully transparent pixels at preview resolution. '+(clear&&!isClearSurface(s)?'Your preview stock is excluded from the PNG.':'');
+    note.textContent=ja?`完全に透明な部分は${(100*n/409600).toFixed(1)}%です。${clear&&!isClearSurface(s)?'プレビューの背景はPNGに含まれません。':''}`:(100*n/409600).toFixed(1)+'% fully transparent pixels at preview resolution. '+(clear&&!isClearSurface(s)?'Your preview stock is excluded from the PNG.':'');
    }
    img.close();
   }catch(e){if(token===seq)note.textContent=e.message}
@@ -524,17 +530,18 @@ function surfaces23(area,s){
   ui.exportTransparent=box.checked;
   const patch=stock(s);
   if(all)for(const t of stickers)Object.assign(t,patch,{lockStock23:lock.checked});
-  else s.lockStock23=lock.checked;
-  labSave(all?'Series surfaces matched':'Surface settings saved');
+  else {s.lockStock23=lock.checked;s.foilTint30=lock.checked||labEl('tint30').checked?patch.foilTint30:null;}
+  labSave(ja?(all?'シリーズの背景を統一しました':'背景設定を保存しました'):(all?'Series surfaces matched':'Surface settings saved'));
  }
  labEl('save23').onclick=()=>save(false);labEl('series23').onclick=()=>save(true);
 }
 
 // Compare sizes without changing the project until the user applies a choice.
 function fitPanel24(area){
+ const ja=studioLang==='ja';
  const sizes=[48,52,60],index=ui.activeIdx;
  let selected=getStickerMm();
- area.innerHTML=`<h3>Card fit · ${escXml(stickers[index].titleText)}</h3>
+ area.innerHTML=`<h3>${ja?"台紙合わせ":"Card fit"} · ${escXml(stickers[index].titleText)}</h3>
  <div class="labTools">
  <label><input type="checkbox" id="adapt24"> Fit pocket to seal</label>
  <label><input type="checkbox" id="sleeve24" checked> Show seal</label>
@@ -545,8 +552,8 @@ function fitPanel24(area){
  <p id="status24" role="status"></p>
  <div class="labTools"><button id="use24" class="primary"></button>
  <button id="pdf24">A4 fitting sheet · all sizes</button></div>
- <p>The size and pocket setting apply to the whole project. Cards stay 63 × 88 mm. Fit adjusts the printed frame and leaves 1 mm around the seal. It does not change the physical sleeve.</p>
- <p>Print the sheet at 100% on landscape A4. Measure the 100 mm bar, cut out the separate samples and place each seal over its matching card. The samples show the simulated stock and omit bleed.</p>`;
+ <p>${ja?"サイズと枠の設定はシリーズ全体に適用されます。台紙は63 × 88 mmのままです。自動調整では印刷枠の内側に各辺1 mmの余白を設けます。実際の袋の大きさは変わりません。":"The size and pocket setting apply to the whole project. Cards stay 63 × 88 mm. Fit adjusts the printed frame and leaves 1 mm around the seal. It does not change the physical sleeve."}</p>
+ <p>${ja?"A4横・倍率100%で印刷し、100 mmの目盛りを確認してください。見本を切り分けて対応する台紙に重ねます。見本は素材を模擬したもので、塗り足しは含みません。":"Print the sheet at 100% on landscape A4. Measure the 100 mm bar, cut out the separate samples and place each seal over its matching card. The samples show the simulated stock and omit bleed."}</p>`;
  const fit=labEl('adapt24'),sleeve=labEl('sleeve24'),guides=labEl('guides24'),grid=labEl('sizes24');
  const apply=labEl('use24'),pdf=labEl('pdf24'),status=labEl('status24');
  const through=labEl('through24');
@@ -557,7 +564,7 @@ function fitPanel24(area){
   selected=mm;
   Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sizes[i]===mm)));
   const pocket=pocket24(mm,fit.checked);
-  apply.textContent='Apply '+mm+' mm seal · '+pocket.width+' mm pocket';
+  apply.textContent=ja?`シール ${mm} mm・枠 ${pocket.width} mm を適用`:'Apply '+mm+' mm seal · '+pocket.width+' mm pocket';
   status.textContent=pocket.message;
   status.classList.toggle('warn23',pocket.warning);
  }
@@ -567,9 +574,9 @@ function fitPanel24(area){
   for(const mm of sizes){
    const pocket=pocket24(mm,fit.checked);
    const tile=button20('',()=>choose(mm));
-   tile.innerHTML='<strong>'+mm+' mm seal</strong>'+renderCardFrontSVG('compare'+mm+'-',{
+   tile.innerHTML='<strong>'+mm+(ja?' mm シール':' mm seal')+'</strong>'+renderCardFrontSVG('compare'+mm+'-',{
     includeBleed:false,deskPreview:true,showThrough24:through.checked,showSleeve:sleeve.checked,sealSize24:mm,fitPocket24:fit.checked,includeGuides:guides.checked
-   })+'<span>'+pocket.width+' mm pocket'+(pocket.warning?' · Check fit':'')+'</span>';
+   })+'<span>'+pocket.width+(ja?' mm 枠':' mm pocket')+(pocket.warning?(ja?'・要確認':' · Check fit'):'')+'</span>';
    grid.append(tile);
   }
   choose(selected);
@@ -577,7 +584,7 @@ function fitPanel24(area){
  fit.onchange=through.onchange=sleeve.onchange=guides.onchange=draw;
  apply.onclick=()=>{
   ui.stickerMm=selected;card.fitPocket24=fit.checked;card.showThroughClear=through.checked;
-  labSave('Card fit saved for the series');
+  labSave(ja?'台紙の設定を保存しました':'Card fit saved for the series');
  };
  pdf.onclick=async()=>{
   const fitted=fit.checked;

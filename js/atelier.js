@@ -1,26 +1,26 @@
 'use strict';
 const motifs20={
- uroko:['Uroko · scales','M0 100 50 0 100 100Z M25 50H75L50 100Z'],
- ichimatsu:['Ichimatsu · checks','M0 0H50V50H0Z M50 50H100V100H50Z',true],
- yagasuri:['Yagasuri · arrows','M0 0 50 30 100 0V35L50 65 0 35Z M50 0V100'],
- kagome:['Kagome · baskets','M50 2 96 76H4Z M4 24H96L50 98Z'],
- ajiro:['Ajiro · woven bamboo','M0 10H50M0 26H50M0 42H50M10 50V100M26 50V100M42 50V100M60 0V50M76 0V50M92 0V50M50 60H100M50 76H100M50 92H100'],
- karakusa:['Karakusa · vines','M0 50Q30 50 35 25C40 0 4 5 15 25Q22 33 24 20M100 50Q70 50 65 75C60 100 96 95 85 75Q78 67 76 80M0 50H100M40 50Q40 10 80 14Q77 39 40 50Z'],
- koiji:['Kōji-tsunagi · lattice','M0 0H100V100H0ZM0 50H100M25 0V50M75 50V100'],
- kumo:['Kumo · cloud','M5 70H78C103 70 96 40 75 48C86 19 41 7 37 36C7 24 0 49 27 50H58M25 83H91'],
- eye20:['Horror · eyes','M3 50Q50 -12 97 50Q50 112 3 50ZM31 50A19 19 0 1 0 69 50A19 19 0 1 0 31 50M50 39V61'],
- teeth20:['Horror · fangs','M5 6H45L22 80ZM55 6H95L78 80ZM28 94H72L50 36Z'],
- bone20:['Horror · bones','M19 43C-9 40 13 2 25 27C45 12 48 42 37 42L72 65C96 46 105 84 82 81C80 106 52 91 58 74Z'],
- web20:['Horror · spiderweb','M0 0 100 100M0 100 100 0M50 0V100M0 50H100M50 10Q50 50 90 50Q50 50 50 90Q50 50 10 50Q50 50 50 10ZM0 0Q50 20 100 0Q80 50 100 100Q50 80 0 100Q20 50 0 0'],
- ooze20:['Horror · ooze','M0 10H100V41Q85 30 83 61C81 105 57 104 58 62C59 16 45 18 42 53Q31 101 19 55Q16 32 0 40Z'],
- fire20:['Horror · ghost flames','M50 96C0 90 11 39 26 31Q26 62 41 54Q32 31 61 4Q52 27 76 42C113 84 63 95 50 96ZM43 91Q25 76 53 60Q50 65 62 76Q71 88 54 94'],
- tentacle20:['Horror · tentacles','M4 97C35 -38 116 -3 90 49C80 73 54 62 57 40Q68 55 74 38C80 14 35 24 44 97ZM19 77L34 81M24 60L37 65'],
- bolt20:['Horror · lightning','M43 2H86L56 39H81L14 98L36 57H10Z',true],
- skull20:['Horror · skulls','M27 69C-10 58 3 6 50 6C97 6 110 58 73 69V92H27ZM41 78V92M59 78V92M19 37 40 45 33 58 19 53ZM81 37 60 45 67 58 81 53ZM50 58 46 66H54Z'],
- bat20:['Horror · bats','M50 40Q28 8 3 16Q19 32 8 61Q31 52 34 76Q45 68 50 91Q55 68 66 76Q69 52 92 61Q81 32 97 16Q72 8 50 40Z',true]
+ uroko:['M0 100 50 0 100 100Z M25 50H75L50 100Z'],
+ ichimatsu:['M0 0H50V50H0Z M50 50H100V100H50Z',true],
+ yagasuri:['M0 0 50 30 100 0V35L50 65 0 35Z M50 0V100'],
+ kagome:['M50 2 96 76H4Z M4 24H96L50 98Z'],
+ ajiro:['M0 10H50M0 26H50M0 42H50M10 50V100M26 50V100M42 50V100M60 0V50M76 0V50M92 0V50M50 60H100M50 76H100M50 92H100'],
+ karakusa:['M0 50Q30 50 35 25C40 0 4 5 15 25Q22 33 24 20M100 50Q70 50 65 75C60 100 96 95 85 75Q78 67 76 80M0 50H100M40 50Q40 10 80 14Q77 39 40 50Z'],
+ koiji:['M0 0H100V100H0ZM0 50H100M25 0V50M75 50V100'],
+ kumo:['M5 70H78C103 70 96 40 75 48C86 19 41 7 37 36C7 24 0 49 27 50H58M25 83H91'],
+ eye20:['M3 50Q50 -12 97 50Q50 112 3 50ZM31 50A19 19 0 1 0 69 50A19 19 0 1 0 31 50M50 39V61'],
+ teeth20:['M5 6H45L22 80ZM55 6H95L78 80ZM28 94H72L50 36Z'],
+ bone20:['M19 43C-9 40 13 2 25 27C45 12 48 42 37 42L72 65C96 46 105 84 82 81C80 106 52 91 58 74Z'],
+ web20:['M0 0 100 100M0 100 100 0M50 0V100M0 50H100M50 10Q50 50 90 50Q50 50 50 90Q50 50 10 50Q50 50 50 10ZM0 0Q50 20 100 0Q80 50 100 100Q50 80 0 100Q20 50 0 0'],
+ ooze20:['M0 10H100V41Q85 30 83 61C81 105 57 104 58 62C59 16 45 18 42 53Q31 101 19 55Q16 32 0 40Z'],
+ fire20:['M50 96C0 90 11 39 26 31Q26 62 41 54Q32 31 61 4Q52 27 76 42C113 84 63 95 50 96ZM43 91Q25 76 53 60Q50 65 62 76Q71 88 54 94'],
+ tentacle20:['M4 97C35 -38 116 -3 90 49C80 73 54 62 57 40Q68 55 74 38C80 14 35 24 44 97ZM19 77L34 81M24 60L37 65'],
+ bolt20:['M43 2H86L56 39H81L14 98L36 57H10Z',true],
+ skull20:['M27 69C-10 58 3 6 50 6C97 6 110 58 73 69V92H27ZM41 78V92M59 78V92M19 37 40 45 33 58 19 53ZM81 37 60 45 67 58 81 53ZM50 58 46 66H54Z'],
+ bat20:['M50 40Q28 8 3 16Q19 32 8 61Q31 52 34 76Q45 68 50 91Q55 68 66 76Q69 52 92 61Q81 32 97 16Q72 8 50 40Z',true]
 };
 function motif20(k,col){
- const [,d,solid]=motifs20[k];
+ const [d,solid]=motifs20[k];
  return `<path d="${d}" stroke="${col}" stroke-width="5" stroke-linejoin="round" fill="${solid?col:'none'}"/>`;
 }
 const cuts20={bloom:'Chrysanthemum',burst:'Manga burst',scallop:'Scalloped seal',hex:'Hexagon',coffin:'Coffin',arch:'Arch',fan:'Fan',torii:'Shrine gate',torn:'Torn paper'};
@@ -348,7 +348,7 @@ async function paper20(kind,s,opts){
    else g.drawImage(art,x+(tw-k)/2,y,k,k);
    if(list){g.strokeStyle=dark;g.strokeRect(x+1,y+k+3,4,4)}
    text((st.badgeNum||i+1)+'  '+(hide?'???':st.titleText),x+tw/2+2,y+k+5,tw-12,list?3.6:5,red);
-   text([hide?'':st.colourway,st.rarity].filter(Boolean).join(' / '),x+tw/2,y+k+11,tw-4,3.1);
+   text([hide?'':st.colourway,hide?'':factionName37(st),rankName37(st)].filter(Boolean).join(' / '),x+tw/2,y+k+11,tw-4,3.1);
    if(!list)text(hide?'':st.plateText,x+tw/2,y+k+17,tw-5,3);
   }
   text((note||brand)+'   •   '+(page+1)+' / '+Math.ceil(stickers.length/cap),105,287,180,4);
@@ -469,8 +469,8 @@ function release20(area,s){
 }
 
 function install20(open,dlg){
- const add=(id,map)=>{const el=labEl(id);for(const [k,label] of Object.entries(map))if(!Array.from(el.options).some(o=>o.value===k))el.add(new Option(Array.isArray(label)?label[0]:label,k))};
- for(const id of ['sBorderStyle','sCornerStyle','cPattern'])add(id,motifs20);
+ const add=(id,map)=>{const el=labEl(id);for(const [k,label] of Object.entries(map))if(!Array.from(el.options).some(o=>o.value===k))el.add(new Option(label,k))};
+ syncPatterns32();
  add('sDieCutShape',cuts20);
  const sidebar=labEl('studioSidebar'),mode=labEl('workspace20');
  labEl('compact20')?.remove();
@@ -811,7 +811,7 @@ function localise20(dlg){
 for(const [key,label] of Object.entries({
  'Front and back':'表と裏','Front':'表','Back':'裏','Insert':'封入物','Card with seal':'シール付き台紙','Loose seal':'シールのみ','Figure only':'フィギュアのみ','Clear stock':'透明素材','No white ink':'白インクなし','Spot white mask':'白版','Finish':'仕上げ','Clear cello':'透明フィルム','Frosted matte':'半透明マット','Tinted vinyl':'色付きビニール','Staples':'ホチキス留め','1 · Centre':'中央1か所','2 · Sides':'両端2か所','3 · Wide':'3か所','Background':'背景','Warm paper':'生成りの紙','Charcoal':'チャコール','Cool grey':'クールグレー','Transparent':'透明','Visible bag length':'袋の見える長さ','Shared photo':'共通写真','Photo size':'写真の大きさ','Remove shared photo':'共通写真を削除','All views ZIP':'全方向の画像（ZIP）','Save setup':'設定を保存','Match photos by filename':'ファイル名で写真を照合','PNG views':'PNGの構図','Front and back together':'表裏を並べる','Front only':'表のみ','Back only':'裏のみ','All three views':'全3種','Pixels':'ピクセル数','A4 contact sheet':'A4一覧表','Series ZIP':'シリーズ一括出力（ZIP）',
  'Card sleeve':'台紙入り','PNG at trim':'仕上がりサイズのPNG','Omit background in print exports':'印刷用データから背景を除く','Keep this surface during Shuffle and Variations':'シャッフルやバリエーション作成時も表面加工を維持','Save settings':'設定を保存','Copy surface and lock setting to series':'表面加工と固定設定をシリーズ全体に適用','Checks indicate transparency. Sleeve lighting and moving reflections are preview effects.':'市松模様は透明部分です。スリーブの照明や反射の動きはプレビュー専用です。',
- 'Lettering':'和文レタリング','Surfaces':'表面加工','Card fit':'台紙合わせ','Light table':'透過・光沢確認','Bag Studio':'袋入り見本','Print check':'印刷チェック',
+ 'Series names':'シリーズ名簿','Lettering':'和文レタリング','Surfaces':'表面加工','Card fit':'台紙合わせ','Light table':'透過・光沢確認','Bag Studio':'袋入り見本','Print check':'印刷チェック',
  'View':'表示','Seal':'シール','Sleeve':'台紙入り','Side by side':'並べて表示','Studio background':'撮影背景','Ivory':'アイボリー','Graphite':'墨色','Deep teal':'深緑',
  'Light position':'光の位置','Gloss':'光沢','Tilt with the light':'光に合わせて傾ける','Inspect spot white in pink':'白版をピンクで確認','Play':'再生','Pause':'一時停止','Loop GIF':'ループGIF',
  'Drag across the preview to move the light. Both views use the same seal. The card shows through clear areas. Controls affect these previews and downloads only.':'プレビューをドラッグすると光が動きます。透明部分から台紙が透けて見えます。設定はこの画面とここからの書き出しにのみ反映されます。',

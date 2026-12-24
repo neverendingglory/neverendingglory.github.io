@@ -115,7 +115,8 @@ async function runPreflightPrintCheck() {
     const lineMm=(s.keyline||3)*getStickerMm()/1000;
     if(lineMm<.1)issues.push({level:'warn',text:'Plate '+label+' keyline is '+lineMm.toFixed(3)+' mm. Check the printer minimum.'});
     const sizing=renderStickerSVG(s,'pf20-',{includeArt:false,includeBackdrop:false,layers:{art:false,border:false,title:true,crestBadge:false}});
-    const fs=Number(sizing.match(/id="pf20-main-title"[^>]*font-size="([0-9.]+)"/)?.[1]);
+    const fs=Number(sizing.match(/data-fit31="([0-9.]+)"/)?.[1]);
+    if(sizing.includes('data-conflict31="1"'))issues.push({level:'warn',text:studioLang==='ja'?label+' のタイトルと絵や枠の重なりを確認してください。':'Plate '+label+' may have overlapping lettering. Check the frame and artwork.'});
     if(fs&&fs*getStickerMm()/1000<2)issues.push({level:'warn',text:'Plate '+label+' fitted title is below 2 mm. Review legibility.'});
     if(newCut20(s.dieCutShape))issues.push({level:'info',text:'Plate '+label+' uses a shaped cut. Check text, corner clearance and blade radius with your printer.'});
     const neonCols = [s.col1, s.col2, s.accent].filter(isNeonOutOfCmykGamut);
@@ -354,7 +355,7 @@ async function exportCompleteReleaseKit() {
   zip.file('plate_manifest.json',JSON.stringify(stickers.map((s,i)=>({
     sealMm:stMm, pocketMm:pocket24().width, fittedPocket:card.fitPocket24===true,
     filePrefix:pressName(s,i), title:s.titleText, badge:s.badgeNum, finishPreview:s.holoStyle,
-    colourway:s.colourway||null, rarity:s.rarity||null, dieCut:s.dieCutShape||'square',
+    colourway:s.colourway||null, rarity:s.rarity||null, faction:s.faction37||null, badgePrefix:s.badgePrefix||null, dieCut:s.dieCutShape||'square',
     gangRunCopies:s.printQty??(stickers.some(p=>p.printQty!=null)?0:'auto')
   })),null,2));
   const specs = [

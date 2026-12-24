@@ -297,13 +297,14 @@ function buildCardHeaderSVG(cols, centerY, isBack, s=stickers[ui.activeIdx]) {
   if (card.headerMode === 'collab') {
     const rawFs = Math.min(5.2, 4.2 * sc);
     const fitL = fitSvgTextToWidth(card.brandLeft, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
-    const fitR = fitSvgTextToWidth(card.brandRight, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
+    const right=card.linkRight30?s.titleText:card.brandRight;
+    const fitR = fitSvgTextToWidth(right, rawFs, 19.5, 0.2, 1.6, hFont.family, hFont.weight);
     const sharedFs = Math.min(fitL.fontSize, fitR.fontSize);
     const xFs = Math.min(5.4, sharedFs * 1.24).toFixed(2);
     return `<g id="card-header" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" text-anchor="middle" dominant-baseline="central">
       <text x="20.5" y="${centerY}" font-size="${sharedFs}" fill="${cols.gold}"${fitL.textLengthAttr}>${escXml(card.brandLeft)}</text>
       <text x="34.5" y="${centerY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="900" font-size="${xFs}" fill="${card.collabXCol}">×</text>
-      <text x="48.5" y="${centerY}" font-size="${sharedFs}" fill="${cols.textCol}"${fitR.textLengthAttr}>${escXml(card.brandRight)}</text>
+      <text x="48.5" y="${centerY}" font-size="${sharedFs}" fill="${cols.textCol}"${fitR.textLengthAttr}>${escXml(right)}</text>
     </g>`;
   }
 
@@ -323,7 +324,7 @@ function pocket24(size=getStickerMm(),fit=card.fitPocket24===true){
  const x=(69-width)/2,y=cy-width/2;
  const sx=(69-size)/2,sy=Math.min(cy-size/2,90-size);
  const box=(offset=0)=>`x="${+(x-offset).toFixed(2)}" y="${+(y-offset).toFixed(2)}" width="${width+2*offset}" height="${width+2*offset}"`;
- const message=size>width?`The ${size} mm seal extends beyond the 50 mm pocket. Choose Fit to seal or use separate packaging.`:
+ const message=studioLang==='ja'?(size>width?`${size} mmのシールは50 mmの枠に収まりません。枠をシールに合わせるか、別の袋を使用してください。`:width===62?'62 mmの枠は仕上がり線から左右各0.5 mmしか離れていません。安全幅57 mmを超えるため印刷会社にご確認ください。':`枠の幅 ${width} mm・各辺の余白 ${(width-size)/2} mm`):size>width?`The ${size} mm seal extends beyond the 50 mm pocket. Choose Fit to seal or use separate packaging.`:
  width===62?'The 62 mm frame is only 0.5 mm from trim on each side, outside the 57 mm safe width. Check registration with your printer.':
  `${width} mm pocket · ${(width-size)/2} mm clearance per side.`;
  return {size,width,cy,x,y,sx,sy,box,message,warning:size>width||width===62};

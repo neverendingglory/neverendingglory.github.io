@@ -31,22 +31,11 @@ const TPL_STICKER_PANES = `
             </div>
 
             <div class="folio-card p-2.5 space-y-2">
-              <label class="folio-head">Cutler (1880) Sticker Border</label>
-              <select id="sBorderStyle" class="folio-field">
-                <option value="raimon">1. Raimon Key Fret (雷紋)</option>
-                <option value="kikko">2. Bishamon Kikkō (毘沙門亀甲)</option>
-                <option value="sayagata">3. Sayagata Interlock (紗綾形)</option>
-                <option value="asanoha">4. Asanoha Star (麻の葉)</option>
-                <option value="shippo">5. Shippō Circles (七宝)</option>
-                <option value="tatewaku">6. Tatewaku Wave (立涌)</option>
-                <option value="hanabishi">7. Hanabishi Diamond (花菱)</option>
-                <option value="kakutsunagi">8. Kaku-Tsunagi Cross (角繋ぎ)</option>
-                <option value="meiji">9. Meiji Cloud &amp; Timber Scroll (Plate B)</option>
-                <option value="seigaiha">10. Seigaiha Waves (Plate G)</option>
-              </select>
+              <label class="folio-head">Sticker border</label>
+              <select id="sBorderStyle" class="folio-field"></select>
               <div class="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Die-Cut Shape (RIP)</label>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Sticker shape</label>
                   <select id="sDieCutShape" class="folio-field text-[11px]">
                     <option value="square">Square Seal</option>
                     <option value="circle">Circle Die-Cut</option>
@@ -55,7 +44,7 @@ const TPL_STICKER_PANES = `
                   </select>
                 </div>
                 <div>
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Border Rail Fill</label>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Border fill</label>
                   <select id="sBorderFill" class="folio-field text-[11px]">
                     <option value="solid">Flat Gold Trim</option>
                     <option value="gold-grad">Gold Foil Grad</option>
@@ -66,20 +55,8 @@ const TPL_STICKER_PANES = `
                 </div>
               </div>
               <div>
-                <label class="text-[10px] text-sumi-soft block mb-0.5">Corner Ornament (Mix &amp; Match)</label>
-                <select id="sCornerStyle" class="folio-field text-[11px]">
-                  <option value="match">Match Border Style</option>
-                  <option value="raimon">1. Raimon Key Fret</option>
-                  <option value="kikko">2. Bishamon Kikkō</option>
-                  <option value="sayagata">3. Sayagata Interlock</option>
-                  <option value="asanoha">4. Asanoha Star</option>
-                  <option value="shippo">5. Shippō Circles</option>
-                  <option value="tatewaku">6. Tatewaku Wave</option>
-                  <option value="hanabishi">7. Hanabishi Diamond</option>
-                  <option value="kakutsunagi">8. Kaku-Tsunagi Cross</option>
-                  <option value="meiji">9. Meiji Cloud Scroll</option>
-                  <option value="seigaiha">10. Seigaiha Waves</option>
-                </select>
+                <label class="text-[10px] text-sumi-soft block mb-0.5">Corner pattern</label>
+                <select id="sCornerStyle" class="folio-field text-[11px]"></select>
               </div>
               <div class="grid grid-cols-2 gap-1 bg-washi-well p-1 rounded-[2px] border border-brass-rule">
                 <button id="btnLayoutRails" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition">Clean Rails + Corners</button>
@@ -97,7 +74,7 @@ const TPL_STICKER_PANES = `
               </div>
               <label class="flex items-center gap-2 text-xs text-oxblood font-semibold cursor-pointer pt-1" title="Replace crisp geometric rails with hand-cut woodblock vector strokes via rough.js">
                 <input id="sRoughBorder" type="checkbox" class="folio-chk" />
-                Hand-Cut Woodblock Border (rough.js)
+                Woodblock border
               </label>
             </div>
           </div>
@@ -109,6 +86,8 @@ const TPL_STICKER_PANES = `
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Main Title &amp; Arch</span>
                 <span id="fontStatusBadge" class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">Ready</span>
               </div>
+              <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="folio-chk" id="sAutoTitle31" checked><span id="fitLabel31">Keep title clear of frame and artwork</span></label>
+              <div class="text-xs"><button type="button" class="ink-btn" id="check36">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden>Make room</button></div>
               <input id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
               <input id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional 2nd arched subtitle (e.g. 怪獣シリーズ)" />
               <select id="sTitleFont" class="folio-field"></select>
@@ -145,7 +124,7 @@ const TPL_STICKER_PANES = `
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Top-Left Seal Crest</span>
                 <select id="sCrestMode" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[11px] text-sumi">
                   <option value="kanji">Kanji / Text</option>
-                  <option value="kamon">Cutler Emblem</option>
+                  <option value="kamon">Emblem</option>
                   <option value="custom">Custom PNG/SVG</option>
                   <option value="none">Hidden</option>
                 </select>

@@ -172,6 +172,7 @@ function buildCutlerPatternDef(id, style, strokeCol, fillCol, tile, sw) {
 }
 
 function buildCutlerEmblemSVG(type, cx, cy, r, gold, accent, bg, kanjiText, kanjiFont) {
+  if(crestMap33.has(type))return crestArt33(crestMap33.get(type),cx,cy,r,gold,bg);
   if (!type || type === 'none') return '';
   const sw = +(r * 0.1).toFixed(2);
 
