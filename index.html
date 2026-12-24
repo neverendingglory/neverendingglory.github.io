@@ -134,11 +134,16 @@
     <span hidden id="lblHeadExportsSummary"></span>
   </div>
   <div popover id="menuExportPopover" class="header-popover">
+    <strong id="outSticker406"></strong>
     <button data-output="btnExpStickerPng" id="btnQuickStickerPng">Sticker PNG</button>
+    <button data-output="btnExpStickerSvg" id="outSvg406">Sticker SVG</button>
+    <strong id="outCard406"></strong>
     <button data-output="btnExpFrontPng" id="btnQuickFrontPng">Card front PNG</button>
     <button data-output="btnExpBackPng" id="btnQuickBackPng">Card back PNG</button>
+    <button data-output="btnExpCardPdf" id="outPdf406">Front + back PDF</button>
+    <strong id="outSeries406"></strong>
     <button data-output="btnExpReleaseKit1" id="btnQuickReleaseZip">Release ZIP</button>
-    <hr>
+    <strong id="outActive406"></strong>
     <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide">
           Quick Export PNG
         </button>
@@ -167,6 +172,7 @@
             <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi">+ Add</button>
             <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu">Manage</button>
             <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark">Dup</button>
+            <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnPair407">Compare</button>
           </div>
         </div>
         <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
@@ -218,6 +224,7 @@
         <button id="btnStickerSingle" class="px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold">Single</button>
         <button id="btnStickerCompare" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi">Compare 2</button>
         <button id="btnStickerGrid" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi">All Grid</button>
+        <select hidden id="compareFace407"></select>
       </div>
                <div id="stickerBackdropBar" class="flex flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
           <span id="lblStageSurface" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Surface:</span>
