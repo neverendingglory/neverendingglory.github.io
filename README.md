@@ -1,10 +1,40 @@
-# Haku Press Studio 40.30
+# Haku Press Studio 40.37
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.37
+
+- **6-language parity & live Production summary:** Added translations across all 6 languages in `js/i18n.js` for the new Design Lab, Production, and Menu labels, wired `#prodSpecSummary` to refresh live inside `syncAllControls()`, and tightened `#selLabPlate` sizing on mobile viewports.
+
+## Changes in 40.36
+
+- **Live Design Lab Undo/Redo & plate switcher:** Clicking **Undo** or **Redo** while inside the full-page Design Lab now refreshes the active tool live, and a compact plate selector (`#selLabPlate`) in Design Lab's header lets you switch between series plates without returning to the desk.
+- **Structured Production workspace, calmer modals & grouped Menu:** Upgraded **Production** with a live print-spec summary card and three grouped action sections, softened the five legacy modal shells onto `1px` theme borders and hairline dividers, and organized `#menuFilesPopover` under **Project**, **Artwork & Heads**, and **Workbench** headings.
+
+## Changes in 40.35
+
+- **Full-page Design Lab workspace:** Converted Design Lab (`#pressLab`) from a modal popup into a full-bleed 4th workspace tab (**Design Lab 工房**) right below the main header so Undo, Redo, Menu, and Export stay live and accessible without trapping you in a dialog. Clicking **Create**, **Studio**, **Production**, **← Back to Desk**, or pressing `Esc` returns straight to the proofing desk.
+
+## Changes in 40.34
+
+- **Light-header contrast & active collection state:** Fixed `#lblLabPath` and Design Lab header captions so they read cleanly in dark ink on Washi and Shiro light headers, adapted Starter Gallery proof checkerboards across all four themes, matched `favicon.svg` to the vermilion *shuiro* stamp ink, and marked the active featured look card (`aria-pressed="true"`) in Create mode so **Shōwa horror** highlights on initial load.
+
+## Changes in 40.33
+
+- **Atelier dialog header parity & tonbo fix:** Brought **Design Lab** and **Try heads & foils** dialog headers onto the same light paper header styling as the main bar in **Washi** and **Shiro** (keeping **Sumi** and **Aizome** dark), aligned active nav pills to vermilion ink, and fixed `currentColor` inheritance on double-line *tonbo* crop watermarks over Yakisugi and Cutting Mat desks.
+
+## Changes in 40.32
+
+- **Shōwa horror default look:** Fresh studio sessions now open directly in the **昭和ホラー · Shōwa horror** collection look (`web20` border & card pattern, `star38` holographic foil, `makie` palette with `bokashi-vignette` & `clouds6`, `Anton` sunset halftone lettering, rough border, and `hanko` crest).
+- **Japanese print atelier chrome:** Moved **Washi** and **Shiro** to a light paper header with vermilion (*shuiro*) hanko ink and warm-stone rules, added quiet kanji workspace companions (`制作`, `編集`, `入稿`) in non-JP/ZH locales, added a live vertical *tategaki* proof slug (`試刷 · 48㎜`) and subtle *tonbo* corner registration watermarks on the desktop proofing desk, and added a traditional dark-green **Desk: Cutting Mat** bench surface.
+
+## Changes in 40.31
+
+- **One-click Clear Cache & Update:** Added **Menu → Clear Cache & Update** to unregister the active service worker, wipe cached app files, and force-reload the latest hosted build from GitHub Pages while keeping all saved IndexedDB projects and browser preferences intact.
 
 ## Changes in 40.30
 
@@ -210,7 +240,7 @@ Use **Before** and **After** to inspect a design. For a sticker that already has
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.30.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.37.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.

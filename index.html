@@ -55,8 +55,9 @@
           <button type="button" data-workspace="Create">Create</button>
           <button type="button" data-workspace="Studio">Studio</button>
           <button type="button" data-workspace="Production">Production</button>
+          <button type="button" data-workspace="Lab">Design Lab</button>
         </div>
-    <select hidden style="display:none" aria-label="Workspace" id="selWorkspace"><option value="Create">Create</option><option value="Studio">Studio</option><option value="Production">Production</option></select>
+    <select hidden style="display:none" aria-label="Workspace" id="selWorkspace"><option value="Create">Create</option><option value="Studio">Studio</option><option value="Production">Production</option><option value="Lab">Design Lab</option></select>
     <div id="headerActions">
       <button id="btnMainUndo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Undo (Ctrl+Z)">↶ Undo</button>
 <button id="btnMainRedo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Redo (Ctrl+Y)">↷ Redo</button>
@@ -105,36 +106,29 @@
     <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Shuffle both card faces. Sticker and Full Kit views also shuffle the active sticker.">Shuffle Style</button>
   </div>
   <div popover id="menuFilesPopover" class="header-popover">
+    <strong class="menu-sec-lbl">Project</strong>
     <button id="btnSaveJsonMobile">Save JSON</button>
     <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
           <span id="lblLoadJsonText">Load JSON</span>
           <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
-
     <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
-<button id="btnToggleTheme" type="button" class="ink-btn px-2 py-1 text-[11px] font-mono font-semibold text-sumi" title="Toggle Sumi Night dark workbench mode">Night</button>
-<button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-mono font-semibold text-sumi" title="Keyboard &amp; Mouse Shortcuts (?)">?</button>
     <hr>
-    <span id="lblStageHeads" class="font-serif text-[10px] font-bold uppercase tracking-[0.1em] text-oxblood mr-0.5">Heads:</span>
-    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold">
-            + Add Head
-          </button>
-<button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold">
-            + All 5 Heads
-          </button>
-<button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium">
-            Picker &amp; Filters
-          </button>
-<button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-<button id="btnStageHeadsZip" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-sumi">
-                Cleaned Heads (.ZIP)
-              </button>
-<button id="btnStageBakeHtml" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-brass-dark">
-                Save HTML w/ Heads
-              </button>
+    <strong id="lblStageHeads" class="menu-sec-lbl">Artwork &amp; Heads</strong>
+    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold">+ Add Head</button>
+    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold">+ All 5 Heads</button>
+    <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium">Picker &amp; Filters</button>
+    <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
+    <button id="btnStageHeadsZip" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-sumi">Cleaned Heads (.ZIP)</button>
+    <button id="btnStageBakeHtml" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-brass-dark">Save HTML w/ Heads</button>
     <span id="stageHeadStatus" class="font-mono text-[9.5px] text-sumi-muted hidden xl:inline">0 / 5 heads</span>
     <span hidden id="lblHeadExportsSummary"></span>
+    <hr>
+    <strong class="menu-sec-lbl">Workbench</strong>
+    <button id="btnToggleTheme" type="button" class="ink-btn px-2 py-1 text-[11px] font-mono font-semibold text-sumi" title="Cycle interface theme (Washi · Sumi · Shiro · Aizome)">Theme</button>
+    <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Keyboard &amp; Mouse Shortcuts (?)">Keyboard Shortcuts (?)</button>
+    <button id="btnClearCacheUpdate" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Clear cached app files and reload the latest version (keeps saved projects)">Clear Cache &amp; Update</button>
   </div>
   <div popover id="menuExportPopover" class="header-popover">
     <strong id="lblExportSticker"></strong>
@@ -278,6 +272,7 @@
             <option value="washi">Desk: Washi</option>
             <option value="yakisugi">Desk: Yakisugi</option>
             <option value="hinoki">Desk: Hinoki</option>
+            <option value="mat">Desk: Cutting Mat</option>
           </select>
           <button id="btnToggleRulers" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-sumi text-washi-sheet border border-sumi" title="Toggle engraved millimeter stage rulers">mm</button>
 <button id="btnCmykProof" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Simulate CMYK ink gamut compression on stage (preview only)">CMYK</button>
@@ -292,6 +287,11 @@
         <div id="stageScroll" class="absolute inset-0 overflow-auto">
         <div id="stageCanvas"><div id="previewMount" class="m-auto p-3 sm:p-7 flex flex-wrap items-start gap-4 sm:gap-5"></div></div>
         </div>
+        <div id="deskProofSlug" aria-hidden="true">試刷 · 48mm</div>
+        <div class="desk-tonbo desk-tonbo-tl" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-tr" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-bl" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-br" aria-hidden="true"></div>
         <div id="stagePlateFilmstrip" aria-label="Series plates" hidden></div>
       </div>
     </main>

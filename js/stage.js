@@ -616,6 +616,21 @@ function renderStageNow() {
   mount.dataset.view = ui.mode;
   mount.style.transform = '';
   sub.textContent = `${s.badgePrefix || ''} ${s.badgeNum || ''} · ${s.titleText || ''}`;
+  const proofSlug = document.getElementById('deskProofSlug');
+  if (proofSlug) {
+    const sm = getStickerMm();
+    const slugMap = {
+      kit: `試刷 · ${sm}㎜＋台紙`,
+      sticker: `箔押試刷 · ${sm}㎜`,
+      'sticker-back': `裏面試刷 · ${sm}㎜`,
+      'card-front': '台紙表面 · 63×88㎜',
+      'card-back': '台紙裏面 · 63×88㎜',
+      spread: '台紙見開 · 63×88㎜',
+      'header-card': '袋頭台紙 · 試刷',
+      ofuda: '御札帯 · 30×110㎜',
+    };
+    proofSlug.textContent = slugMap[ui.mode] || `試刷 · ${sm}㎜`;
+  }
 
   const emptyArtOverlay = !hasStickerArt(s)
     ? `<button type="button" class="btn-drop-head-prompt absolute bottom-[16%] left-1/2 -translate-x-1/2 max-w-[90%] truncate px-2 sm:px-3 py-1 sm:py-1.5 rounded-[2px] bg-washi-sheet/95 hover:bg-oxblood text-sumi hover:text-washi-sheet border border-dashed border-oxblood text-[10px] sm:text-[11px] font-semibold shadow-[2px_2px_0_rgba(29,27,24,0.25)] transition">

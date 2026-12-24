@@ -428,11 +428,26 @@ function installWorkshop() {
     labEl('sHoloStyle').add(new Option('Custom foil', 'custom21'));
   dlg.id = 'pressLab';
   dlg.innerHTML =
-    '<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS</small><button id="labClose" aria-label="Close Design Lab">Close ×</button></header><nav></nav><section></section>';
-  document.body.append(dlg);
-  dlg.onkeydown = (e) => e.stopPropagation();
+    '<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS</small><button id="labClose" aria-label="Close Design Lab">← Back to Desk</button></header><nav></nav><section></section>';
+  const mainWrap = document.querySelector('#pressHeader + div');
+  if (mainWrap) mainWrap.append(dlg);
+  else document.body.append(dlg);
+  dlg.onkeydown = (e) => {
+    if (e.key === 'Escape' && dlg.open) {
+      const inp = document.getElementById('inpLabFilter');
+      if (document.activeElement === inp && inp.value) return;
+      e.preventDefault();
+      dlg.close();
+      return;
+    }
+    e.stopPropagation();
+  };
   dlg.onclose = () => {
+    document.body.classList.remove('is-lab-page');
     if (!dlg.open) dlg.querySelector('section').replaceChildren();
+    if (typeof window._syncWorkspaceAfterLabClose === 'function') {
+      window._syncWorkspaceAfterLabClose();
+    }
   };
   labEl('labClose').onclick = () => dlg.close();
   const tabs = [
@@ -521,7 +536,31 @@ function installWorkshop() {
   const crumb = document.createElement('span');
   crumb.id = 'lblLabPath';
   crumb.setAttribute('aria-live','polite');
-  labEl('labClose').before(back,crumb);
+  const plateSel = document.createElement('select');
+  plateSel.id = 'selLabPlate';
+  plateSel.setAttribute('aria-label', 'Active sticker plate');
+  const syncLabPlateSelect = () => {
+    plateSel.innerHTML = stickers
+      .map((st, idx) => `<option value="${idx}">${escXml(st.badgeNum || String(idx + 1).padStart(2, '0'))} · ${escXml(st.titleText || 'Plate')}</option>`)
+      .join('');
+    plateSel.value = String(ui.activeIdx);
+    plateSel.hidden = stickers.length < 2;
+  };
+  plateSel.onchange = () => {
+    const idx = parseInt(plateSel.value, 10);
+    if (Number.isNaN(idx) || idx === ui.activeIdx || !stickers[idx]) return;
+    ui.activeIdx = idx;
+    syncAllControls();
+    loadActiveFonts().then(() => {
+      renderStage();
+      if (dlg.open && menu.value) open(menu.value, true);
+    });
+  };
+  labEl('labClose').before(back, crumb, plateSel);
+  window._refreshOpenLabPanel = () => {
+    syncLabPlateSelect();
+    if (dlg.open && menu.value) open(menu.value, true);
+  };
   const sections = [];
   for (const b of [...nav.children]) {
     const labels = LAB_TOOL_GROUPS[b.dataset.panel];
@@ -600,12 +639,17 @@ function installWorkshop() {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
-      dlg.showModal();
+      dlg.show();
+      document.body.classList.add('is-lab-page');
+      if (typeof window._syncWorkspaceForLabOpen === 'function') {
+        window._syncWorkspaceForLabOpen();
+      }
     } else if (!returning && previous && previous !== tab) {
       labNavHistory.push(previous);
       if (labNavHistory.length > 32) labNavHistory.shift();
     }
     menu.value = tab;
+    syncLabPlateSelect();
     back.hidden = !labNavHistory.length;
     const prior = nav.querySelector('[data-panel="' + labNavHistory.at(-1) + '"]');
     const label = pickLocaleLabel(['Back','戻る','返回','返回','뒤로','ย้อนกลับ']);

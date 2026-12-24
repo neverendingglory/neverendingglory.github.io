@@ -841,11 +841,21 @@ function createDefaultStickers(idObj) {
       badgeNum: '01',
       titleText: id.toyName,
       plateText: id.studioName,
-      borderStyle: 'raimon',
-      col1: '#E01B24',
-      col2: '#990C15',
-      gold: '#DDB241',
-      accent: '#8E1616',
+      borderStyle: 'web20',
+      layoutMode: 'band',
+      col1: '#ff9c25',
+      col2: '#c51428',
+      gold: '#dfb064',
+      accent: '#111114',
+      titleFont: 'Anton',
+      titleFill: 'sunset',
+      crestShape: 'hanko',
+      roughBorder: true,
+      titleHalftone: true,
+      backdrop: 'holo',
+      holoStyle: 'star38',
+      starburstCol: '#ff9c25',
+      starburstOp: 23,
       artLibraryId: ids.wanyudoId ? 'sample' : null,
       artRawAssetId: ids.wanyudoId,
       artCleanAssetId: ids.wanyudoId,
@@ -937,17 +947,17 @@ function createDefaultCard(idObj) {
     patInk: '#d6a842',
     textCol: '#f5f2ea',
 
-    pattern: 'sayagata',
+    pattern: 'web20',
     patOp: 16,
     patScale: 1.0,
     patMarginOnly: false,
 
-    groundStyle: 'solid',
+    groundStyle: 'bokashi-vignette',
     groundHalftone: false,
     washiGrain: false,
     woodblockOffset: false,
     frameStyle: 'plateB',
-    overlay: 'none',
+    overlay: 'clouds6',
     ovOp: 45,
     showGuides: true,
 
@@ -956,7 +966,7 @@ function createDefaultCard(idObj) {
     brandRight: id.toyName,
     collabXCol: '#e01b24',
     headEmblem: 'kiku',
-    headFont: 'Alfa Slab One',
+    headFont: 'Anton',
     headSize: 1.0,
     logoLeftAssetId: null,
     logoRightAssetId: null,
@@ -1175,30 +1185,30 @@ function resetBackingCard() {
 function makeSticker(o) {
   const src = o || {};
   const st = {
-    name: 'No. 01 Crimson',
-    borderStyle: 'raimon',
+    name: 'No. 01 Shōwa Horror',
+    borderStyle: 'web20',
     cornerStyle: 'match',
     borderFill: 'solid',
     dieCutShape: 'square',
-    layoutMode: 'rails',
+    layoutMode: 'band',
     borderW: 1.0,
     cornerScale: 1.0,
     patternDens: 1.0,
     keyline: 3.0,
     cornerInlay: false,
     cornerInlayCol: '#531166',
-    roughBorder: false,
+    roughBorder: true,
 
     titleText: INITIAL_IDENTITY.toyName,
     subTitleText: '',
-    titleFont: 'Alfa Slab One',
+    titleFont: 'Anton',
     arch: 18,
     titleSize: 136,
     titleTrack: 6,
     titleY: 188,
     extrude: 18,
     outline: 16,
-    titleHalftone: false,
+    titleHalftone: true,
     titleJitter: false,
     dieCutCorners: false,
     inkBleed: false,
@@ -1209,7 +1219,7 @@ function makeSticker(o) {
     kanjiThick: 3.5,
     kamonType: 'kiku',
     crestCustomAssetId: null,
-    crestShape: 'double-circle',
+    crestShape: 'hanko',
 
     badgePrefix: 'No.',
     badgeNum: '01',
@@ -1219,14 +1229,14 @@ function makeSticker(o) {
     tategakiSide: 'none',
     tategakiText: '怪獣標本',
 
-    titleFill: 'gradient',
-    col1: '#E01B24',
-    col2: '#990C15',
-    gold: '#DDB241',
-    accent: '#8E1616',
+    titleFill: 'sunset',
+    col1: '#ff9c25',
+    col2: '#c51428',
+    gold: '#dfb064',
+    accent: '#111114',
     shadow: '#0a0a0c',
-    backdrop: 'transparent',
-    holoStyle: 'prism',
+    backdrop: 'holo',
+    holoStyle: 'star38',
     holoTexture: 'diamond',
     centerFillMode: 'none',
     centerFillCol: '#111114',
@@ -1236,8 +1246,8 @@ function makeSticker(o) {
     centerFillInvert: false,
     centerFillFoilMode: 'block',
     starburstMode: 'none',
-    starburstCol: '#ffffff',
-    starburstOp: 22,
+    starburstCol: '#ff9c25',
+    starburstOp: 23,
 
     artLibraryId: null,
     artRawAssetId: null,
@@ -1315,17 +1325,17 @@ let card = {
   patInk: '#d6a842',
   textCol: '#f5f2ea',
 
-  pattern: 'sayagata',
+  pattern: 'web20',
   patOp: 16,
   patScale: 1.0,
   patMarginOnly: false,
 
-  groundStyle: 'solid',
+  groundStyle: 'bokashi-vignette',
   groundHalftone: false,
   washiGrain: false,
   woodblockOffset: false,
   frameStyle: 'plateB',
-  overlay: 'none',
+  overlay: 'clouds6',
   ovOp: 45,
   showGuides: true,
 
@@ -1334,7 +1344,7 @@ let card = {
   brandRight: INITIAL_IDENTITY.toyName,
   collabXCol: '#e01b24',
   headEmblem: 'kiku',
-  headFont: 'Alfa Slab One',
+  headFont: 'Anton',
   headSize: 1.0,
   logoLeftAssetId: null,
   logoRightAssetId: null,
@@ -1585,6 +1595,7 @@ function performUndo() {
   historyFuture.push(captureStudioSnapshot());
   const prev = historyPast.pop();
   restoreSnapshot(prev);
+  if (typeof window._refreshOpenLabPanel === 'function') window._refreshOpenLabPanel();
   toast('Undid change');
 }
 
@@ -1594,6 +1605,7 @@ function performRedo() {
   historyPast.push(captureStudioSnapshot());
   const next = historyFuture.pop();
   restoreSnapshot(next);
+  if (typeof window._refreshOpenLabPanel === 'function') window._refreshOpenLabPanel();
   toast('Redid change');
 }
 

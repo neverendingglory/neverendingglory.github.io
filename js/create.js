@@ -62,7 +62,12 @@ function mountCreateSidebar(box, open) {
         writeStudioPref('lastTheme', i);
         applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
       });
+      const isActiveLook =
+        active &&
+        active.borderStyle === patch.style.borderStyle &&
+        String(active.col1 || '').toLowerCase() === String(patch.style.col1 || '').toLowerCase();
       button.dataset.look = i;
+      button.setAttribute('aria-pressed', String(!!isActiveLook));
       button.title = 'Apply ' + en + ' (' + ja + ')';
       const miniSvg = renderStickerSVG(previewModel, 'featthumb-' + i + '-' + (++pressSequence) + '-', {
         includeBackdrop: true,
@@ -71,8 +76,10 @@ function mountCreateSidebar(box, open) {
       button.innerHTML = '<div class="featured-mini-svg" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(pickEnJa(en, ja)) + '</span>';
       const old = previous.shift();
       // Keep keyboard focus and pointer targets stable while refreshing artwork.
-      if (old && old.dataset.look === button.dataset.look) old.innerHTML = button.innerHTML;
-      else if (old) old.replaceWith(button);
+      if (old && old.dataset.look === button.dataset.look) {
+        old.innerHTML = button.innerHTML;
+        old.setAttribute('aria-pressed', String(!!isActiveLook));
+      } else if (old) old.replaceWith(button);
       else host.append(button);
     }
   }

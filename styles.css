@@ -7458,3 +7458,500 @@ body[data-theme='aizome'] .ink-btn-sumi:hover {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Japanese Print Atelier Pass (v40.32)
+   - Light paper header on Washi & Shiro with vermilion shuiro hanko ink
+   - Quiet kanji companions on workspace tabs (auto-hidden in JP/ZH UI)
+   - Vertical tategaki desk proof slug & faint tonbo corner crop marks
+   - Traditional dark-green Japanese Cutting Mat desk surface
+   ========================================================================== */
+
+/* 1. Warm Washi toward vermilion shuiro stamp ink & quieter warm-stone rules */
+:root {
+  --red: #b83224;
+  --line: #d4cab8;
+}
+
+/* Light paper header for Washi & Shiro (Sumi & Aizome stay dark) */
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerTopBar {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border-bottom: 1px solid var(--line, #d4cab8);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #mastheadBrandTitle {
+  color: var(--ink, #1d1b18);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) .headerBrandMark > div:first-child {
+  background: #c83728;
+  border: 1px solid #9f2519;
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.35), 0 1px 4px rgba(160, 38, 25, 0.22);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs {
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > button,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > select {
+  color: var(--muted, #5c5347);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button[aria-pressed='true'] {
+  background: var(--sheet, #ffffff);
+  color: var(--ink, #1d1b18);
+  box-shadow: 0 1px 3px rgba(29, 27, 24, 0.1), inset 0 -2px 0 var(--red, #b83224);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button:not([aria-pressed='true']):hover,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > button:hover,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > select:hover {
+  color: var(--ink, #1d1b18);
+  background: var(--wash, #ece3d2);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #selStudioLang {
+  color-scheme: light;
+  color: var(--red, #b83224);
+  border: 1px solid var(--line, #d4cab8);
+  background: var(--paper, #f1eadc);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnSaveJson {
+  border: 1px solid var(--line, #d4cab8);
+  background: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnHeaderExport {
+  background: #c83728;
+  color: #fffaf0;
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnHeaderExport:hover {
+  background: #ad2b1e;
+  color: #fffaf0;
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions :is(#btnMainUndo, #btnMainRedo)::before {
+  background-color: var(--ink, #1d1b18);
+}
+body[data-theme='shiro'] #headerTopBar {
+  background: #ffffff;
+  border-bottom-color: #dde2ea;
+}
+body[data-theme='shiro'] #workspaceTabs {
+  background: #f2f4f8;
+  border-color: #d9dfe7;
+}
+body[data-theme='shiro'] #headerActions #btnSaveJson,
+body[data-theme='shiro'] #headerActions #selStudioLang {
+  background: #f7f8fa;
+  border-color: #d9dfe7;
+}
+
+/* 2. Quiet bilingual kanji companions on workspace tabs (Latin/KO/TH UI only) */
+@media (min-width: 640px) {
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button::after {
+    font-family: var(--font-serif);
+    font-size: 10.5px;
+    font-weight: 600;
+    margin-left: 5px;
+    opacity: 0.56;
+    letter-spacing: 0.04em;
+  }
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[aria-pressed='true']::after {
+    opacity: 0.78;
+    color: var(--red, #b83224);
+  }
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Create']::after {
+    content: '制作';
+  }
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Studio']::after {
+    content: '編集';
+  }
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Production']::after {
+    content: '入稿';
+  }
+  body.theme-sumi-night #workspaceTabs button[aria-pressed='true']::after,
+  body[data-theme='aizome'] #workspaceTabs button[aria-pressed='true']::after {
+    color: #2c2318;
+    opacity: 0.72;
+  }
+}
+
+/* 3. Vertical tategaki desk proof slug & faint tonbo corner marks (desktop) */
+#deskProofSlug,
+.desk-tonbo {
+  display: none;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  #deskProofSlug {
+    display: block;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--font-serif);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: var(--ink, #1d1b18);
+    opacity: 0.26;
+    user-select: none;
+  }
+  .desk-yakisugi #deskProofSlug,
+  .desk-cutting-mat #deskProofSlug {
+    color: #efe7d8;
+    opacity: 0.34;
+  }
+  body.is-stage-focused #deskProofSlug,
+  body.is-stage-focused .desk-tonbo {
+    display: none !important;
+  }
+
+  /* Subtle Japanese double-line tonbo corner registration watermarks */
+  .desk-tonbo {
+    display: block;
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    z-index: 5;
+    color: var(--ink, #1d1b18);
+    opacity: 0.22;
+  }
+  .desk-yakisugi .desk-tonbo,
+  .desk-cutting-mat .desk-tonbo {
+    color: #efe7d8;
+    opacity: 0.3;
+  }
+  .desk-tonbo::before,
+  .desk-tonbo::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+  }
+  .desk-tonbo-tl { top: 28px; left: 28px; }
+  .desk-tonbo-tr { top: 28px; right: 14px; }
+  .desk-tonbo-bl { bottom: 14px; left: 28px; }
+  .desk-tonbo-br { bottom: 14px; right: 14px; }
+  .desk-tonbo-tl::before { top: 0; left: 6px; width: 12px; height: 1px; box-shadow: 0 3px 0 currentColor; }
+  .desk-tonbo-tl::after { top: 6px; left: 0; width: 1px; height: 12px; box-shadow: 3px 0 0 currentColor; }
+  .desk-tonbo-tr::before { top: 0; right: 6px; width: 12px; height: 1px; box-shadow: 0 3px 0 currentColor; }
+  .desk-tonbo-tr::after { top: 6px; right: 0; width: 1px; height: 12px; box-shadow: -3px 0 0 currentColor; }
+  .desk-tonbo-bl::before { bottom: 0; left: 6px; width: 12px; height: 1px; box-shadow: 0 -3px 0 currentColor; }
+  .desk-tonbo-bl::after { bottom: 6px; left: 0; width: 1px; height: 12px; box-shadow: 3px 0 0 currentColor; }
+  .desk-tonbo-br::before { bottom: 0; right: 6px; width: 12px; height: 1px; box-shadow: 0 -3px 0 currentColor; }
+  .desk-tonbo-br::after { bottom: 6px; right: 0; width: 1px; height: 12px; box-shadow: -3px 0 0 currentColor; }
+}
+
+/* 4. Traditional dark-green Japanese Printmaker Cutting Mat desk surface */
+main.workbench-desk.desk-cutting-mat,
+body[data-theme='shiro'] main.workbench-desk.desk-cutting-mat,
+body.theme-sumi-night main.workbench-desk.desk-cutting-mat,
+body[data-theme='aizome'] main.workbench-desk.desk-cutting-mat {
+  background-color: #163730 !important;
+  background-image:
+    radial-gradient(ellipse 76% 68% at 50% 45%, rgba(44, 108, 92, 0.28) 0%, rgba(22, 55, 48, 0.08) 65%, rgba(8, 22, 19, 0.65) 100%),
+    linear-gradient(to right, rgba(242, 236, 220, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 236, 220, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(242, 236, 220, 0.19) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 236, 220, 0.19) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 20px 20px, 20px 20px, 100px 100px, 100px 100px !important;
+}
+.workbench-desk.desk-cutting-mat #previewMount span.font-serif {
+  color: #efe7d8;
+}
+.desk-cutting-mat #stageRulerTop,
+.desk-cutting-mat #stageRulerLeft {
+  filter: none !important;
+  background-color: rgba(16, 42, 36, 0.94) !important;
+  border-color: rgba(242, 236, 220, 0.28) !important;
+}
+.desk-cutting-mat #stageRulerTop {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(242, 236, 220, 0.25) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(90deg, rgba(242, 236, 220, 0.5) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(90deg, #f2ecdc 0 1.25px, transparent 1.25px var(--mm-major)) !important;
+}
+.desk-cutting-mat #stageRulerLeft {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(242, 236, 220, 0.25) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(180deg, rgba(242, 236, 220, 0.5) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(180deg, #f2ecdc 0 1.25px, transparent 1.25px var(--mm-major)) !important;
+}
+.desk-cutting-mat .ruler-origin {
+  background-color: #0f2923 !important;
+  border-right-color: rgba(242, 236, 220, 0.28) !important;
+  color: #e8dfca !important;
+}
+.desk-cutting-mat .ruler-lbl-top,
+.desk-cutting-mat .ruler-lbl-left {
+  color: #d6cebc !important;
+}
+
+
+/* ==========================================================================
+   Japanese Print Atelier Dialog Parity (v40.33)
+   - Light paper dialog headers for Design Lab & Starter Gallery on Washi & Shiro
+   - Vermilion accent alignment on Design Lab nav & PWA banner font unification
+   ========================================================================== */
+
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab header,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog header {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border-bottom: 1px solid var(--line, #d4cab8);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #labClose,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #btnLabBack,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog #btnStarterClose {
+  background: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #labClose:hover,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #btnLabBack:hover,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog #btnStarterClose:hover {
+  background: var(--wash, #ece3d2);
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+body[data-theme='shiro'] #pressLab header,
+body[data-theme='shiro'] #starterGalleryDialog header {
+  background: #ffffff;
+  color: #191c20;
+  border-bottom: 1px solid #d9dfe7;
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab nav button[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: #fffaf0;
+}
+#pwaUpdateBanner {
+  font-family: var(--font-ui);
+}
+
+
+/* ==========================================================================
+   Atelier Contrast & Active Look Polish (v40.34)
+   - Readable Design Lab breadcrumb (#lblLabPath) & header subtext on light themes
+   - Theme-adaptive Starter Gallery proof checkerboards (Sumi / Shiro / Aizome)
+   - Active collection indicator on Create featured look cards
+   ========================================================================== */
+
+/* 1. Readable breadcrumb & small caption inside light-paper Design Lab header */
+#lblLabPath {
+  font-family: var(--font-ui);
+}
+body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab header small,
+body:not(.theme-sumi-night):not([data-theme='aizome']) #lblLabPath {
+  color: var(--muted, #5c5347);
+}
+body[data-theme='aizome'] #lblLabPath,
+body[data-theme='aizome'] #pressLab header small {
+  color: #a9c0dc;
+}
+
+/* 2. Theme-adaptive proof checkerboards in Starter Gallery */
+body.theme-sumi-night #starterProofBox,
+body.theme-sumi-night #starterStocksGrid button > span:first-child,
+body[data-theme='aizome'] #starterProofBox,
+body[data-theme='aizome'] #starterStocksGrid button > span:first-child {
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.06) 0% 25%, rgba(0, 0, 0, 0.22) 0% 50%) 0/16px 16px;
+}
+body[data-theme='shiro'] #starterProofBox,
+body[data-theme='shiro'] #starterStocksGrid button > span:first-child {
+  background: repeating-conic-gradient(#eef1f5 0% 25%, #ffffff 0% 50%) 0/16px 16px;
+}
+
+/* 3. Active collection highlight on Create featured look tiles */
+#studioSidebar #featuredLooksGrid button[data-look][aria-pressed='true'] {
+  border-color: var(--red, #b83224);
+  box-shadow: 0 0 0 1px var(--red, #b83224), 0 4px 12px rgba(25, 18, 12, 0.14);
+}
+#studioSidebar #featuredLooksGrid button[data-look][aria-pressed='true'] span {
+  background: var(--wash, #f4e9d6);
+  color: var(--red, #b83224);
+  border-top-color: color-mix(in srgb, var(--red, #b83224) 35%, var(--line, #d4cab8));
+}
+
+
+/* ==========================================================================
+   Full-Page Design Lab Workspace (v40.35)
+   - Converts #pressLab from a giant modal popup into a seamless full-bleed
+     workspace page right below #pressHeader (Undo/Redo/Menu/Export stay live)
+   - Quiet kanji companion (工房) on the Design Lab workspace tab
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Lab']::after {
+    content: '工房';
+  }
+}
+
+/* Hide desk chrome when Design Lab page is active */
+body.is-lab-page #headerModeStrip,
+body.is-lab-page #studioSidebar,
+body.is-lab-page #sidebarResizer,
+body.is-lab-page main.workbench-desk {
+  display: none !important;
+}
+
+/* Full-bleed page layout for #pressLab[open] */
+#pressLab[open] {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Streamlined sub-header bar inside full-page Design Lab */
+#pressLab > header {
+  padding: 8px 18px !important;
+  min-height: 44px;
+}
+#pressLab > header > strong {
+  font-size: 16px !important;
+}
+#pressLab > header > small {
+  display: none !important;
+}
+#pressLab #labClose {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 11px !important;
+}
+
+@media (min-width: 761px) {
+  #pressLab[open] {
+    display: grid !important;
+    grid-template-columns: 204px minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+  }
+  #pressLab > section {
+    padding: 4px 28px 32px !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  body.is-lab-page {
+    overflow: hidden;
+  }
+  #pressLab[open] {
+    min-height: calc(100dvh - 108px) !important;
+  }
+}
+
+
+/* ==========================================================================
+   Final GUI Seam Polish (v40.36)
+   - Active-plate selector inside full-page Design Lab header (#selLabPlate)
+   - Structured Production workspace spec readout & grouped action grids
+   - Calmer 1px theme-native modal shells across all 5 legacy modals
+   ========================================================================== */
+
+/* 1. Compact plate switcher inside Design Lab header */
+#pressLab #selLabPlate {
+  margin-left: auto;
+  max-width: 190px;
+  height: 30px;
+  padding: 0 24px 0 9px !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+}
+#pressLab #selLabPlate:not([hidden]) + #labClose {
+  margin-left: 4px;
+}
+
+/* 2. Structured Production workspace */
+.prod-spec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-md, 4px);
+}
+.prod-spec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted, #5c5347);
+}
+.prod-spec-row strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink, #1d1b18);
+}
+.prod-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.prod-group-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #5c5347);
+}
+.prod-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#studioSidebar #compactToolsBar .prod-group-grid button {
+  padding: 8px 6px;
+  font-size: 12px;
+  text-align: center;
+}
+#studioSidebar #compactToolsBar .prod-group-grid button.prod-primary-btn {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+  font-weight: 650;
+}
+body[data-theme='aizome'] #studioSidebar #compactToolsBar .prod-group-grid button.prod-primary-btn {
+  color: #0e1a2b;
+}
+
+/* 3. Calmer 1px theme-native modal shells for all 5 legacy modals */
+:is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) > div {
+  border: 1px solid var(--line, #d4cab8) !important;
+  box-shadow: 0 20px 54px rgba(18, 14, 10, 0.28) !important;
+}
+:is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) .double-rule-b {
+  border-bottom: 1px solid var(--line, #d4cab8) !important;
+}
+:is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) .double-rule-t {
+  border-top: 1px solid var(--line, #d4cab8) !important;
+}
+
+
+/* Mobile responsive sizing for Design Lab header plate switcher (v40.37) */
+@media (max-width: 760px) {
+  #pressLab #selLabPlate {
+    max-width: 118px;
+    height: 28px;
+    font-size: 10.5px;
+    padding: 0 20px 0 6px !important;
+  }
+}

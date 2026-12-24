@@ -914,6 +914,82 @@ function init() {
   initMediaEvents();
   initExportEvents();
   restoreSidebarTabs();
+  try {
+    const curUrl = new URL(window.location.href);
+    if (curUrl.searchParams.has('_v')) {
+      curUrl.searchParams.delete('_v');
+      window.history.replaceState(null, '', curUrl.pathname + curUrl.search + curUrl.hash);
+    }
+  } catch {}
+
+  const clearCacheAndUpdateApp = async () => {
+    if (location.protocol === 'file:') {
+      toast(
+        pickLocaleLabel([
+          'Standalone HTML file has no web cache to clear.',
+          'ローカルHTML版にはクリアするWebキャッシュがありません。',
+          '單機版 HTML 沒有可清除的網頁快取。',
+          '单机版 HTML 没有可清除的网页缓存。',
+          '오프라인 HTML 파일에는 지울 웹 캐시가 없습니다.',
+          'ไฟล์ HTML แบบออฟไลน์ไม่มีแคชเว็บให้ล้าง',
+        ])
+      );
+      return false;
+    }
+    if (navigator.onLine === false) {
+      toast(
+        pickLocaleLabel([
+          'You are offline. Reconnect before clearing the app cache.',
+          'オフラインです。キャッシュを消去する前に再接続してください。',
+          '目前離線，請重新連線後再清除快取。',
+          '当前离线，请重新连接后再清除缓存。',
+          '오프라인 상태입니다. 다시 연결한 뒤 캐시를 지워주세요.',
+          'คุณออฟไลน์อยู่ โปรดเชื่อมต่ออินเทอร์เน็ตก่อนล้างแคช',
+        ])
+      );
+      return false;
+    }
+    toast(
+      pickLocaleLabel([
+        'Clearing app cache & checking for latest version…',
+        'キャッシュを消去して最新版を読み込んでいます…',
+        '正在清除快取並載入最新版本…',
+        '正在清除缓存并加载最新版本…',
+        '앱 캐시를 지우고 최신 버전을 불러오는 중…',
+        'กำลังล้างแคชและโหลดเวอร์ชันล่าสุด…',
+      ])
+    );
+    try {
+      if (typeof persistStudioState === 'function') await persistStudioState();
+    } catch {}
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((k) => k.startsWith('haku-press-')).map((k) => caches.delete(k))
+        );
+      }
+    } catch {}
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch {}
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('_v', String(Date.now()));
+    window.location.replace(nextUrl.toString());
+    return true;
+  };
+  window.clearCacheAndUpdateApp = clearCacheAndUpdateApp;
+
+  const btnClearCache = document.getElementById('btnClearCacheUpdate');
+  if (btnClearCache) {
+    btnClearCache.addEventListener('click', () => {
+      clearCacheAndUpdateApp();
+    });
+  }
+
   if (
     'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')

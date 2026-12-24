@@ -836,6 +836,7 @@ function syncAllControls() {
   if (mainDesk) {
     mainDesk.classList.toggle('desk-yakisugi', ui.deskSurface === 'yakisugi');
     mainDesk.classList.toggle('desk-hinoki', ui.deskSurface === 'hinoki');
+    mainDesk.classList.toggle('desk-cutting-mat', ui.deskSurface === 'mat');
   }
   const rTop = document.getElementById('stageRulerTop');
   const rLeft = document.getElementById('stageRulerLeft');
@@ -887,6 +888,7 @@ function syncAllControls() {
   if (typeof syncAllRangeTracks === 'function') syncAllRangeTracks();
   if (typeof syncAllColorSwatches === 'function') syncAllColorSwatches();
   if (typeof renderStagePlateFilmstrip === 'function') renderStagePlateFilmstrip();
+  if (typeof window._refreshProdSpecSummary === 'function') window._refreshProdSpecSummary();
 }
 
 function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {

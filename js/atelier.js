@@ -1168,17 +1168,47 @@ function installLabShell(open, dlg) {
   mode.value = ['Create', 'Studio', 'Production'].includes(pref) ? pref : 'Create';
   labEl('btnLabSearch').onclick = () => open('Search');
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
+  let lastDeskWorkspace = mode.value;
+  window._syncWorkspaceForLabOpen = () => {
+    if (['Create', 'Studio', 'Production'].includes(mode.value)) {
+      lastDeskWorkspace = mode.value;
+    }
+    for (const button of tabs)
+      button.setAttribute('aria-pressed', String(button.dataset.workspace === 'Lab'));
+  };
+  window._syncWorkspaceAfterLabClose = () => {
+    for (const button of tabs)
+      button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
+    requestAnimationFrame(() => {
+      if (ui.autoFit) applyFitZoom();
+    });
+  };
   for (const button of tabs)
     button.onclick = () => {
+      if (button.dataset.workspace === 'Lab') {
+        if (!dlg.open) {
+          const activePanel = dlg.querySelector('nav button[aria-pressed="true"]')?.dataset.panel;
+          open(activePanel || 'Collections');
+        }
+        return;
+      }
+      if (dlg.open) dlg.close();
       if (mode.value !== button.dataset.workspace) {
         mode.value = button.dataset.workspace;
+        lastDeskWorkspace = mode.value;
         update();
       }
       if (ui.sidebarCollapsed) labEl('btnToggleSidebar').click();
     };
   function update() {
+    if (['Create', 'Studio', 'Production'].includes(mode.value)) {
+      lastDeskWorkspace = mode.value;
+    }
     for (const button of tabs)
-      button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
+      button.setAttribute(
+        'aria-pressed',
+        String(dlg.open ? button.dataset.workspace === 'Lab' : button.dataset.workspace === mode.value)
+      );
     box.teardownCreateSteps?.();
     box.replaceChildren();
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
@@ -1192,25 +1222,72 @@ function installLabShell(open, dlg) {
       mountCreateSidebar(box, open);
       return;
     }
-    box.innerHTML = '<h3>Production</h3>';
-    for (const tab of ['Print check', 'Print run', 'ICC proof', 'Cuts', 'Releases', 'History'])
-      box.append(makeLabButton(tab, () => open(tab)));
-    box.append(
+    box.innerHTML = '';
+    const head = document.createElement('h3');
+    head.textContent = 'Production';
+    box.append(head);
+
+    const spec = document.createElement('div');
+    spec.id = 'prodSpecSummary';
+    spec.className = 'prod-spec-card';
+    const fillProdSpec = () => {
+      const el = document.getElementById('prodSpecSummary');
+      if (!el) return;
+      const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+      const choke = typeof ui.chokeMm === 'number' ? ui.chokeMm.toFixed(2) : '0.20';
+      const shop = ui.printShopPreset && ui.printShopPreset !== 'custom' ? ui.printShopPreset : 'Standard';
+      el.innerHTML = `
+        <div class="prod-spec-row"><span>${escXml(tUi('Plates'))}</span><strong>${stickers.length} × ${stMm}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : 'Trim'} · ${choke}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
+      `;
+    };
+    window._refreshProdSpecSummary = fillProdSpec;
+    box.append(spec);
+    fillProdSpec();
+
+    const addGroup = (title, items) => {
+      const grp = document.createElement('div');
+      grp.className = 'prod-group';
+      const lbl = document.createElement('span');
+      lbl.className = 'prod-group-lbl';
+      lbl.textContent = title;
+      const grid = document.createElement('div');
+      grid.className = 'prod-group-grid';
+      for (const el of items) grid.append(el);
+      grp.append(lbl, grid);
+      box.append(grp);
+    };
+
+    const btnRelease = makeLabButton('Release ZIP', () => labEl('btnExpReleaseKit2').click());
+    btnRelease.classList.add('prod-primary-btn');
+
+    addGroup('Pre-Flight & Proofing', [
       makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
-      makeLabButton('Release ZIP', () => labEl('btnExpReleaseKit2').click())
-    );
-    for (const [name, id] of [
-      ['Sticker exports', '[data-stab="export"]'],
-      ['Card exports', '[data-ctab="cexport"]'],
-    ])
-      box.append(
+      makeLabButton('Print check', () => open('Print check')),
+      makeLabButton('ICC proof', () => open('ICC proof')),
+      makeLabButton('History', () => open('History')),
+    ]);
+    addGroup('Cut & Print Files', [
+      makeLabButton('Print run', () => open('Print run')),
+      makeLabButton('Cuts', () => open('Cuts')),
+      makeLabButton('Releases', () => open('Releases')),
+      btnRelease,
+    ]);
+    addGroup(
+      'Export Shortcuts',
+      [
+        ['Sticker exports', '[data-stab="export"]'],
+        ['Card exports', '[data-ctab="cexport"]'],
+      ].map(([name, id]) =>
         makeLabButton(name, () => {
           mode.value = 'Studio';
           update();
           labEl(name.startsWith('Sticker') ? 'btnSideSticker' : 'btnSideCard').click();
           document.querySelector(id).click();
         })
-      );
+      )
+    );
   }
   mode.onchange = update;
   update();
