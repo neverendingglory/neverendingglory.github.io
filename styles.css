@@ -5898,3 +5898,1563 @@ body[data-theme='shiro'] .collection-split-compare {
   color: var(--muted);
   margin-right: 2px;
 }
+
+
+/* ==========================================================================
+   Visual Craft & UI Unification Pass (v40.24)
+   - Unified typography (--font-ui / --font-mono / --font-serif)
+   - Cohesive 3-step Cutler corner scale (--rad-sm / --rad-md / --rad-lg)
+   - Sleeker header chrome & floating frosted stage surface pill (desktop)
+   - Direct-on-desk artwork presentation with realistic two-stage shadows
+   - Richer workbench surfaces (Washi, Shiro, Sumi, Aizome, Hinoki, Yakisugi)
+   - Calmer sidebar cards, filled vernier sliders, custom select chevrons
+   - Sculpted dark-theme top rim highlights & quiet micro-transitions
+   ========================================================================== */
+
+:root {
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Cormorant Garamond', 'Shippori Mincho', Georgia, serif;
+  --rad-sm: 2px;
+  --rad-md: 4px;
+  --rad-lg: 8px;
+  --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
+  --track-empty: rgba(158, 127, 64, 0.34);
+  --surface-pill-bg: rgba(250, 246, 238, 0.86);
+  --surface-pill-border: rgba(158, 127, 64, 0.36);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235a5042' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+}
+
+body.theme-sumi-night {
+  --track-empty: rgba(212, 185, 130, 0.24);
+  --surface-pill-bg: rgba(26, 27, 25, 0.84);
+  --surface-pill-border: rgba(212, 185, 130, 0.28);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23d4c5a9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+}
+
+body[data-theme='aizome'] {
+  --track-empty: rgba(142, 178, 219, 0.28);
+  --surface-pill-bg: rgba(19, 34, 56, 0.86);
+  --surface-pill-border: rgba(142, 178, 219, 0.32);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a9c0dc' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+}
+
+body[data-theme='shiro'] {
+  --track-empty: rgba(25, 28, 32, 0.16);
+  --surface-pill-bg: rgba(255, 255, 255, 0.88);
+  --surface-pill-border: rgba(25, 28, 32, 0.14);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%234a525e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+}
+
+/* 1. Unified Typography & 3-Step Radius Scale */
+body,
+#pressHeader,
+#studioSidebar,
+#stageStatusRail,
+#stageSurfaceBar,
+#pressLab,
+#starterGalleryDialog,
+#projectsModal,
+#preflightModal {
+  font-family: var(--font-ui);
+}
+
+#mastheadBrandTitle,
+#compactToolsBar .create-intro h3,
+#compactToolsBar h3,
+#starterGalleryDialog h2,
+#pressLab header > strong {
+  font-family: var(--font-serif);
+}
+
+#workspaceTabs button,
+#headerActions > button,
+#headerActions > select,
+#headerModeStrip button,
+#stageStatusRail button,
+#stageStatusRail select,
+#stageSurfaceBar button,
+#stageSurfaceBar select,
+#studioSidebar #compactToolsBar button,
+#studioSidebar #compactToolsBar input,
+#studioSidebar #compactToolsBar > label,
+#studioSidebar :is(.ctab-btn, .stab-btn, #btnSideSticker, #btnSideCard),
+#pressLab nav button,
+#pressLab #inpLabFilter,
+#starterGalleryDialog button,
+#starterGalleryDialog h3,
+.studio-section-nav button,
+#headSizeQuickBar button {
+  font-family: var(--font-ui);
+}
+
+#stageSubInfo,
+#zoomLabel,
+#lblStorageQuota,
+.folio-val,
+.proj-tpl-lbl {
+  font-family: var(--font-mono);
+}
+
+/* Collapse 14 scattered corner radii into 3 clean steps: 2px / 4px / 8px */
+#studioSidebar :is(input, select, button):not([type='range']):not([type='checkbox']),
+#headerModeStrip button,
+#stageStatusRail :is(button, select),
+#stageSurfaceBar :is(button, select),
+#workspaceTabs button,
+#headerActions > :is(button, select),
+#pressLab button,
+#pressLab input:not([type='range']):not([type='checkbox']),
+#pressLab select,
+#starterGalleryDialog button,
+.studio-section-nav button,
+#headSizeQuickBar button,
+#studioSidebar #compactToolsBar button,
+#studioSidebar #compactToolsBar input,
+#studioSidebar #compactToolsBar #createStepNav button,
+#studioSidebar #createPaletteSwatches button.quick-look-swatch {
+  border-radius: var(--rad-sm) !important;
+}
+
+.folio-card,
+#workspaceTabs,
+#stageZoomGroup,
+#studioSidebar #createStepNav,
+.studio-section-nav,
+#headPlacementCard,
+#headSizeQuickBar,
+.collection-split-compare,
+.starterProofBox,
+.batch-fix-proposal,
+.preflight-review-line,
+#projectsList .project-card,
+#projectsList .project-thumb,
+#toast,
+#pwaUpdateBanner {
+  border-radius: var(--rad-md) !important;
+}
+
+#pressLab,
+#starterGalleryDialog,
+#pressHeader .header-popover,
+#projectsModal > div,
+#preflightModal > div,
+#artEditorModal > div,
+#shortcutsModal > div,
+#batchImportModal > div {
+  border-radius: var(--rad-lg) !important;
+}
+
+/* 2. Sleeker Header Chrome & Floating Frosted Stage Surface Pill */
+#headerTopBar {
+  min-height: 50px;
+  padding: 0 16px;
+  gap: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.headerBrandMark > div:first-child {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+  border-radius: var(--rad-sm);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 246, 221, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+#mastheadBrandTitle {
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+#workspaceTabs {
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#workspaceTabs button {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), box-shadow 150ms var(--ease-craft);
+}
+#headerActions > button,
+#headerActions > select {
+  height: 30px;
+  transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), border-color 150ms var(--ease-craft);
+}
+#headerModeStrip {
+  min-height: 40px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#headerLabGroup {
+  padding: 4px 10px;
+  gap: 5px;
+}
+#headerModeStrip button {
+  height: 29px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), border-color 150ms var(--ease-craft);
+}
+#headerModeStrip .mode-btn[aria-pressed='true'] {
+  box-shadow: 0 1px 2px rgba(20, 15, 10, 0.18);
+}
+#headerViewModes {
+  gap: 2px;
+  padding: 2px 0;
+}
+
+/* Float #stageSurfaceBar on desktop as a translucent workbench pill below the 18px ruler */
+@media (min-width: 1024px) {
+  #stageSurfaceBar {
+    position: absolute;
+    top: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 16;
+    max-width: calc(100% - 48px);
+    padding: 3px 6px;
+    background: var(--surface-pill-bg);
+    border: 1px solid var(--surface-pill-border);
+    border-radius: var(--rad-md);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px rgba(20, 15, 10, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    gap: 6px;
+  }
+  #stageSurfaceBar:empty {
+    display: none;
+  }
+  #stageSurfaceBar > div:not(.hidden) {
+    padding: 1px 3px;
+  }
+  #stageSurfaceBar button,
+  #stageSurfaceBar select {
+    height: 26px;
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  #previewMount {
+    padding-top: 66px !important;
+  }
+  body.is-stage-focused #previewMount {
+    padding-top: 28px !important;
+  }
+}
+
+/* 3. Direct-on-Desk Artwork Presentation & Upgraded Workbench Surfaces */
+#previewMount .specimen-mount {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 2px 4px rgba(25, 18, 12, 0.18)) drop-shadow(0 16px 32px rgba(25, 18, 12, 0.22));
+  transition: filter 180ms var(--ease-craft), transform 180ms var(--ease-craft);
+}
+body.theme-sumi-night #previewMount .specimen-mount,
+body[data-theme='aizome'] #previewMount .specimen-mount {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48)) drop-shadow(0 20px 38px rgba(0, 0, 0, 0.55));
+}
+#previewMount .specimen-mount:has(.holo-3d-card:hover) {
+  filter: drop-shadow(0 4px 8px rgba(25, 18, 12, 0.22)) drop-shadow(0 22px 40px rgba(25, 18, 12, 0.28));
+}
+.holo-3d-card:is(:hover, .is-shimmering) {
+  box-shadow: 0 0 0 1px rgba(255, 245, 220, 0.22);
+}
+#previewMount > div > span.font-serif {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+
+/* Richer workbench desk surfaces with studio spotlight vignette */
+main.workbench-desk:not(.desk-hinoki, .desk-yakisugi) {
+  background-color: #e8e1d5;
+  background-image:
+    radial-gradient(ellipse 75% 68% at 50% 45%, rgba(255, 251, 242, 0.62) 0%, rgba(226, 215, 198, 0.15) 65%, rgba(168, 150, 124, 0.28) 100%),
+    radial-gradient(rgba(122, 96, 44, 0.16) 0.75px, transparent 0.85px);
+  background-size: 100% 100%, 18px 18px;
+}
+body[data-theme='shiro'] main.workbench-desk:not(.desk-hinoki, .desk-yakisugi) {
+  background-color: #edf0f5;
+  background-image:
+    radial-gradient(ellipse 75% 70% at 50% 45%, rgba(255, 255, 255, 0.75) 0%, rgba(232, 237, 244, 0.25) 70%, rgba(196, 205, 219, 0.35) 100%),
+    radial-gradient(rgba(25, 28, 32, 0.08) 0.75px, transparent 0.85px);
+  background-size: 100% 100%, 18px 18px;
+}
+body.theme-sumi-night main.workbench-desk:not(.desk-hinoki, .desk-yakisugi) {
+  background-color: #161816;
+  background-image:
+    radial-gradient(ellipse 72% 65% at 50% 44%, rgba(62, 56, 46, 0.34) 0%, rgba(22, 24, 22, 0.15) 65%, rgba(8, 9, 8, 0.65) 100%),
+    radial-gradient(rgba(219, 200, 153, 0.12) 0.75px, transparent 0.85px);
+  background-size: 100% 100%, 18px 18px;
+}
+body[data-theme='aizome'] main.workbench-desk:not(.desk-hinoki, .desk-yakisugi) {
+  background-color: #0d192b;
+  background-image:
+    radial-gradient(ellipse 72% 65% at 50% 44%, rgba(44, 78, 122, 0.34) 0%, rgba(13, 25, 43, 0.15) 65%, rgba(5, 11, 20, 0.68) 100%),
+    radial-gradient(rgba(142, 178, 219, 0.15) 0.75px, transparent 0.85px);
+  background-size: 100% 100%, 18px 18px;
+}
+.workbench-desk.desk-hinoki {
+  background-color: #dcc39b;
+  background-image:
+    radial-gradient(ellipse 78% 72% at 50% 44%, rgba(255, 249, 236, 0.35) 0%, rgba(212, 180, 132, 0.08) 65%, rgba(124, 88, 44, 0.28) 100%),
+    repeating-linear-gradient(89deg, rgba(138, 98, 46, 0.055) 0px, rgba(138, 98, 46, 0.055) 2px, transparent 2px, transparent 15px),
+    repeating-linear-gradient(91deg, rgba(255, 248, 232, 0.14) 0px, rgba(255, 248, 232, 0.14) 4px, transparent 4px, transparent 29px);
+  background-size: 100% 100%, 72px 100%, 114px 100%;
+}
+.workbench-desk.desk-yakisugi {
+  background-color: #171412;
+  background-image:
+    radial-gradient(ellipse 75% 68% at 50% 42%, rgba(108, 78, 48, 0.22) 0%, rgba(23, 20, 18, 0.12) 65%, rgba(6, 5, 4, 0.78) 100%),
+    repeating-linear-gradient(89deg, rgba(255, 238, 214, 0.022) 0px, rgba(255, 238, 214, 0.022) 2px, transparent 2px, transparent 17px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0px, rgba(0, 0, 0, 0.26) 1px, transparent 1px, transparent 5px);
+  background-size: 100% 100%, 62px 100%, 100% 5px;
+}
+
+/* 4. Calmer Sidebar Cards & Cleaner Series Strip */
+#studioSidebar .folio-card {
+  background-color: var(--sheet);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(29, 27, 24, 0.04);
+  transition: border-color 150ms var(--ease-craft), box-shadow 150ms var(--ease-craft);
+}
+#studioSidebar .folio-card:hover {
+  border-color: color-mix(in srgb, var(--line) 70%, var(--red) 30%);
+}
+#studioSidebar #seriesStrip button {
+  transition: transform 140ms var(--ease-craft), border-color 140ms var(--ease-craft), background-color 140ms var(--ease-craft);
+}
+#studioSidebar #seriesStrip button:hover {
+  transform: translateY(-1px);
+}
+#studioSidebar #seriesStrip button.bg-sumi {
+  box-shadow: 0 0 0 1px var(--red);
+}
+
+/* 5. Tactile Form Controls: Filled Vernier Sliders, Custom Select Chevrons, Swatches */
+input[type='range'] {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--red, #9e3023) 0%,
+    var(--red, #9e3023) var(--range-pct, 50%),
+    var(--track-empty, rgba(158, 127, 64, 0.34)) var(--range-pct, 50%),
+    var(--track-empty, rgba(158, 127, 64, 0.34)) 100%
+  );
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  width: 11px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--ink, #1d1b18);
+  border: 1.5px solid var(--sheet, #faf6ee);
+  box-shadow: 0 0 0 1px var(--red, #9e3023), 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  background: var(--red, #9e3023);
+  transform: scale(1.12);
+}
+input[type='range']::-moz-range-thumb {
+  width: 11px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--ink, #1d1b18);
+  border: 1.5px solid var(--sheet, #faf6ee);
+  box-shadow: 0 0 0 1px var(--red, #9e3023), 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
+}
+input[type='range']::-moz-range-thumb:hover {
+  background: var(--red, #9e3023);
+  transform: scale(1.12);
+}
+
+/* Crisp unified chevron on selects inside sidebar, stage bars, and Design Lab */
+#studioSidebar select,
+#stageSurfaceBar select,
+#stageStatusRail select,
+#pressLab select,
+#projectsModal select,
+#preflightModal select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 11px 11px;
+  padding-right: 24px !important;
+}
+
+/* Recessed craft swatch chips on color pickers */
+input[type='color'] {
+  border-radius: var(--rad-sm);
+  transition: transform 120ms var(--ease-craft), box-shadow 120ms var(--ease-craft);
+}
+input[type='color']::-webkit-color-swatch {
+  border: 1px solid var(--line, #9e7f40);
+  border-radius: var(--rad-sm);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+input[type='color']:hover {
+  transform: scale(1.06);
+}
+
+/* 6. Sculpted Dark Themes (Sumi & Aizome) + Frosted Backdrops + Quiet Motion */
+body.theme-sumi-night #studioSidebar .folio-card,
+body.theme-sumi-night #pressHeader .header-popover,
+body.theme-sumi-night #stageSurfaceBar,
+body.theme-sumi-night #pressLab,
+body.theme-sumi-night #starterGalleryDialog,
+body.theme-sumi-night #projectsModal > div,
+body.theme-sumi-night #preflightModal > div,
+body[data-theme='aizome'] #studioSidebar .folio-card,
+body[data-theme='aizome'] #pressHeader .header-popover,
+body[data-theme='aizome'] #stageSurfaceBar,
+body[data-theme='aizome'] #pressLab,
+body[data-theme='aizome'] #starterGalleryDialog,
+body[data-theme='aizome'] #projectsModal > div,
+body[data-theme='aizome'] #preflightModal > div {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.folio-modal,
+#pressLab::backdrop,
+#starterGalleryDialog::backdrop {
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+@keyframes craftModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #pressLab[open],
+  #starterGalleryDialog[open],
+  #pressHeader .header-popover:popover-open {
+    animation: craftModalIn 150ms var(--ease-craft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pressLab[open],
+  #starterGalleryDialog[open],
+  #pressHeader .header-popover:popover-open {
+    animation: none !important;
+  }
+  #studioSidebar #seriesStrip button:hover,
+  input[type='range']::-webkit-slider-thumb:hover,
+  input[type='color']:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish II (v40.25)
+   - Segmented visual grouping for view-mode strip (Kit | Sticker | Card | Pack)
+   - Copyable monospace hex readouts inside .folio-swatch chips
+   - Subtle SVG turbulence washi paper-grain texture & 3D tilt rim sheen
+   - Floating bottom-center stage plate filmstrip on desktop
+   ========================================================================== */
+
+/* 1. Segmented visual grouping across the 8 view modes */
+#headerViewModes {
+  align-items: center;
+}
+#headerViewModes button.mode-btn {
+  position: relative;
+}
+#headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader) {
+  margin-left: 10px;
+}
+#headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader)::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+/* 2. Copyable monospace hex swatch chips */
+.folio-swatch {
+  gap: 8px;
+  min-height: 30px;
+  background-color: var(--paper, #f5efe3);
+  border-color: var(--line, #d8ccb5);
+  transition: border-color 140ms var(--ease-craft), background-color 140ms var(--ease-craft);
+}
+.folio-swatch:hover {
+  border-color: color-mix(in srgb, var(--line) 55%, var(--red) 45%);
+}
+.swatch-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.swatch-hex-btn {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--muted, #61594d) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em;
+  line-height: 1 !important;
+  padding: 3px 4px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  cursor: pointer;
+  transition: color 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
+}
+.swatch-hex-btn:hover {
+  color: var(--ink) !important;
+  background: var(--wash) !important;
+}
+.swatch-hex-btn[data-copied='1'] {
+  color: var(--red) !important;
+  background: var(--wash) !important;
+}
+
+/* 3. Subtle handmade washi paper-grain overlay on workbench desk + 3D specular rim */
+#deskFrame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+body[data-theme='shiro'] #deskFrame::before {
+  opacity: 0;
+}
+body.theme-sumi-night #deskFrame::before,
+body[data-theme='aizome'] #deskFrame::before {
+  opacity: 0.025;
+}
+.holo-3d-card:is(:hover, .is-shimmering) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 1px rgba(255, 245, 220, 0.28);
+}
+
+/* 4. Floating bottom-center stage plate filmstrip (desktop) */
+#stagePlateFilmstrip {
+  display: none;
+}
+@media (min-width: 1024px) {
+  #stagePlateFilmstrip:not([hidden]) {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: calc(100% - 48px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 6px;
+    background: var(--surface-pill-bg);
+    border: 1px solid var(--surface-pill-border);
+    border-radius: var(--rad-md);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(20, 15, 10, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  body.is-stage-focused #stagePlateFilmstrip {
+    display: none !important;
+  }
+  #stagePlateFilmstrip button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px 2px 3px;
+    height: 28px;
+    border-radius: var(--rad-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: none;
+    transition: background-color 130ms var(--ease-craft), color 130ms var(--ease-craft), border-color 130ms var(--ease-craft), transform 130ms var(--ease-craft);
+  }
+  #stagePlateFilmstrip button:hover {
+    background: var(--wash);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  #stagePlateFilmstrip button[aria-pressed='true'] {
+    background: var(--sheet);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  #stagePlateFilmstrip .film-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 2px;
+    border: 1.5px solid #b89455;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex: none;
+  }
+  #stagePlateFilmstrip .film-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  #stagePlateFilmstrip .film-add {
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    border-left: 1px solid var(--line);
+    border-radius: 0 var(--rad-sm) var(--rad-sm) 0;
+  }
+  #stagePlateFilmstrip .film-add:hover {
+    color: var(--red);
+  }
+  #previewMount {
+    padding-bottom: 58px !important;
+  }
+  body.is-stage-focused #previewMount {
+    padding-bottom: 28px !important;
+  }
+}
+body.theme-sumi-night #stagePlateFilmstrip,
+body[data-theme='aizome'] #stagePlateFilmstrip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+
+/* 5. Clean active tab indicator accent in Studio inspector */
+#studioSidebar :is(.ctab-btn, .stab-btn) {
+  transition: background-color 140ms var(--ease-craft), color 140ms var(--ease-craft), border-color 140ms var(--ease-craft);
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish III (v40.26)
+   - Theme-native engraved millimeter rulers (Washi, Sumi, Shiro, Aizome)
+   - Custom printmaker checkboxes (.folio-chk) & theme-native .folio-subbox
+   - Theme-aware scrollbars for Shiro & Aizome
+   - Polished Create mode look tiles, button contrast & stage status rail
+   ========================================================================== */
+
+:root {
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23faf6ee' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+}
+body[data-theme='aizome'] {
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230e1a2b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+}
+body[data-theme='shiro'] {
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+}
+
+/* 1. True theme-native millimeter rulers (replace invert filter hack) */
+body.theme-sumi-night #stageRulerTop,
+body.theme-sumi-night #stageRulerLeft {
+  filter: none !important;
+  background-color: rgba(25, 25, 23, 0.92);
+  border-color: #463f32;
+}
+body.theme-sumi-night #stageRulerTop {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(212, 185, 130, 0.28) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(90deg, rgba(212, 185, 130, 0.52) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(90deg, #e5d8bc 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body.theme-sumi-night #stageRulerLeft {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(212, 185, 130, 0.28) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(180deg, rgba(212, 185, 130, 0.52) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(180deg, #e5d8bc 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body.theme-sumi-night .ruler-origin {
+  background-color: #161614;
+  border-right-color: #463f32;
+  color: #c8b48a;
+}
+body.theme-sumi-night .ruler-lbl-top,
+body.theme-sumi-night .ruler-lbl-left {
+  color: #b7ad9a;
+}
+
+body[data-theme='shiro'] #stageRulerTop,
+body[data-theme='shiro'] #stageRulerLeft {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: #d2d8e1;
+}
+body[data-theme='shiro'] #stageRulerTop {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(90, 98, 110, 0.28) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(90deg, rgba(58, 66, 78, 0.55) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(90deg, #191c20 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body[data-theme='shiro'] #stageRulerLeft {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(90, 98, 110, 0.28) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(180deg, rgba(58, 66, 78, 0.55) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(180deg, #191c20 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body[data-theme='shiro'] .ruler-origin {
+  background-color: #f3f5f8;
+  border-right-color: #d2d8e1;
+  color: #4b5563;
+}
+body[data-theme='shiro'] .ruler-lbl-top,
+body[data-theme='shiro'] .ruler-lbl-left {
+  color: #5a626e;
+}
+
+body[data-theme='aizome'] #stageRulerTop,
+body[data-theme='aizome'] #stageRulerLeft {
+  filter: none !important;
+  background-color: rgba(16, 30, 51, 0.94);
+  border-color: #2d466b;
+}
+body[data-theme='aizome'] #stageRulerTop {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(142, 178, 219, 0.3) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(90deg, rgba(169, 192, 220, 0.58) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(90deg, #e0b868 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body[data-theme='aizome'] #stageRulerLeft {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(142, 178, 219, 0.3) 0 1px, transparent 1px var(--mm-minor)),
+    repeating-linear-gradient(180deg, rgba(169, 192, 220, 0.58) 0 1px, transparent 1px var(--mm-mid)),
+    repeating-linear-gradient(180deg, #e0b868 0 1.25px, transparent 1.25px var(--mm-major));
+}
+body[data-theme='aizome'] .ruler-origin {
+  background-color: #0c1726;
+  border-right-color: #2d466b;
+  color: #e0b868;
+}
+body[data-theme='aizome'] .ruler-lbl-top,
+body[data-theme='aizome'] .ruler-lbl-left {
+  color: #a9c0dc;
+}
+
+/* 2. Custom printmaker checkboxes (.folio-chk) & theme-aware .folio-subbox */
+input[type='checkbox'].folio-chk {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  flex: none;
+  margin: 0;
+  border-radius: var(--rad-sm, 2px);
+  border: 1.5px solid var(--line, #b5a384);
+  background-color: var(--sheet, #faf6ee);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 120ms var(--ease-craft), border-color 120ms var(--ease-craft), box-shadow 120ms var(--ease-craft);
+}
+input[type='checkbox'].folio-chk:hover {
+  border-color: var(--red, #9e3023);
+}
+input[type='checkbox'].folio-chk:checked {
+  background-color: var(--red, #9e3023);
+  border-color: var(--red, #9e3023);
+  background-image: var(--chk-tick);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 10px 10px;
+}
+input[type='checkbox'].folio-chk:focus-visible {
+  outline: 2px solid var(--red, #9e3023);
+  outline-offset: 1px;
+}
+input[type='checkbox'].folio-chk:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.folio-subbox {
+  background-color: var(--paper, #f5efe3);
+  border: 1px solid var(--line, #d8ccb5);
+  border-radius: var(--rad-md, 4px);
+}
+
+/* 3. Theme-native scrollbars for Shiro & Aizome */
+body[data-theme='shiro'] ::-webkit-scrollbar-track {
+  background: #f2f4f7;
+}
+body[data-theme='shiro'] ::-webkit-scrollbar-thumb {
+  background: #c5ccd6;
+  border-radius: 2px;
+}
+body[data-theme='shiro'] ::-webkit-scrollbar-thumb:hover {
+  background: #8f9aa8;
+}
+body[data-theme='aizome'] ::-webkit-scrollbar-track {
+  background: #0e1a2b;
+}
+body[data-theme='aizome'] ::-webkit-scrollbar-thumb {
+  background: #2d466b;
+  border-radius: 2px;
+}
+body[data-theme='aizome'] ::-webkit-scrollbar-thumb:hover {
+  background: #4b70a3;
+}
+
+/* 4. Create mode featured look tiles, primary CTA contrast & status rail polish */
+#studioSidebar #featuredLooksGrid button[data-look] {
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  border-radius: var(--rad-md) !important;
+  box-shadow: 0 1px 2px rgba(25, 18, 12, 0.06);
+  transition: transform 150ms var(--ease-craft), border-color 150ms var(--ease-craft), box-shadow 150ms var(--ease-craft);
+}
+#studioSidebar #featuredLooksGrid button[data-look]:hover {
+  transform: translateY(-2px);
+  border-color: var(--red);
+  box-shadow: 0 6px 14px rgba(25, 18, 12, 0.14);
+}
+#studioSidebar #featuredLooksGrid button[data-look] span {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 10.5px;
+  padding: 5px 4px;
+  border-top: 1px solid var(--line);
+}
+#studioSidebar #compactToolsBar #btnDownloadSticker {
+  background: var(--red);
+  color: var(--sheet);
+  border: 1px solid var(--red);
+  font-weight: 650;
+  box-shadow: 0 2px 6px rgba(25, 18, 12, 0.14);
+  transition: filter 140ms var(--ease-craft), transform 140ms var(--ease-craft);
+}
+#studioSidebar #compactToolsBar #btnDownloadSticker:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+body[data-theme='aizome'] #studioSidebar #compactToolsBar #btnDownloadSticker,
+body[data-theme='aizome'] #starterGalleryDialog #btnStarterApply,
+body[data-theme='aizome'] #studioSidebar #compactToolsBar #createStepNav button[aria-current='step'],
+body[data-theme='aizome'] #pwaUpdateBanner button.pwa-upd-primary {
+  color: #0e1a2b;
+  font-weight: 700;
+}
+body[data-theme='aizome'] #studioSidebar #compactToolsBar #createStepNav button[aria-current='step']::before {
+  background: #0e1a2b;
+}
+
+/* Subtle bottom stage status rail refinement */
+#stageStatusRail {
+  padding: 5px 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+#stageZoomGroup {
+  background: var(--sheet);
+}
+#stageStatusRail #btnFocusStage {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studioSidebar #featuredLooksGrid button[data-look]:hover,
+  #studioSidebar #compactToolsBar #btnDownloadSticker:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish IV (v40.27)
+   - Suppress empty #stageSurfaceBar on non-sticker modes & tighten stage padding
+   - Theme-native Design Lab (#pressLab) interiors for Washi, Sumi, Shiro, Aizome
+   - Keycap pill badges in #shortcutsModal & independent-card plate pips
+   - Theme-cohesive #artEditorModal & #batchImportModal surfaces
+   ========================================================================== */
+
+/* 1. Never render an empty floating frosted pill when #stageSurfaceBar is hidden */
+#stageSurfaceBar[hidden] {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  body:not(.has-surface-bar) #previewMount {
+    padding-top: 28px !important;
+  }
+}
+
+/* 2. Theme-native Design Lab (#pressLab) interior surfaces across all 4 themes */
+#pressLab {
+  background: var(--paper, #fbf8f1);
+  color: var(--ink, #282722);
+  border: 1px solid var(--line, #cec1ad);
+}
+#pressLab p {
+  color: var(--muted, #675643);
+}
+#pressLab .labActions {
+  background: var(--paper, #f7f1e5);
+  border-bottom: 1px solid var(--line, #c6b796);
+}
+#pressLab .labRow {
+  border-bottom-color: var(--line, #d4c4a9);
+  color: var(--ink, #282722);
+}
+#pressLab .labGrid .selected {
+  outline: 2.5px solid var(--red, #902b20);
+  outline-offset: 1px;
+}
+#pressLab .labPin {
+  color: var(--red, #852019);
+}
+#pressLab .labGrid article button:first-child {
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--line);
+  transition: transform 130ms var(--ease-craft), border-color 130ms var(--ease-craft), box-shadow 130ms var(--ease-craft);
+}
+#pressLab .labGrid article button:first-child:hover {
+  transform: translateY(-1px);
+  border-color: var(--red);
+  box-shadow: 0 4px 12px rgba(20, 15, 10, 0.14);
+}
+body.theme-sumi-night #pressLab .labThumb,
+body[data-theme='aizome'] #pressLab .labThumb {
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.06) 0% 25%, rgba(0, 0, 0, 0.16) 0% 50%) 0/16px 16px;
+}
+body[data-theme='shiro'] #pressLab .labThumb {
+  background: repeating-conic-gradient(#eef1f5 0% 25%, #ffffff 0% 50%) 0/16px 16px;
+}
+body[data-theme='shiro'] #pressLab #labNavRail {
+  background: var(--paper);
+  border-right-color: var(--line);
+}
+body[data-theme='shiro'] #pressLab nav button {
+  color: var(--ink);
+}
+body[data-theme='shiro'] #pressLab nav button:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--wash);
+  color: var(--red);
+}
+body[data-theme='aizome'] #pressLab nav button:not([aria-pressed='true']) {
+  color: var(--ink);
+}
+body[data-theme='aizome'] #pressLab nav button:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--wash);
+  color: var(--red);
+}
+body[data-theme='aizome'] #pressLab button.primary {
+  background: var(--red);
+  color: #0e1a2b;
+  border-color: var(--red);
+  font-weight: 700;
+}
+
+/* 3. Tactile keycap badges inside #shortcutsModal */
+#shortcutsModal .font-mono.text-oxblood {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--rad-sm, 2px);
+  border: 1px solid var(--line, #c7b89c);
+  border-bottom-width: 2px;
+  background: var(--sheet, #faf6ee);
+  color: var(--red, #8b2320);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+#shortcutsModal > div > div:last-child > div {
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+/* 4. Independent backing-card indicator pip in series strip & stage filmstrip */
+.plate-indep-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d4a648;
+  border: 1px solid rgba(29, 27, 24, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 250, 235, 0.45);
+  flex: none;
+  display: inline-block;
+}
+body.theme-sumi-night .plate-indep-dot,
+body[data-theme='aizome'] .plate-indep-dot {
+  background: #ebc883;
+  border-color: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 4px rgba(235, 200, 131, 0.45);
+}
+
+/* 5. Theme-cohesive #artEditorModal & #batchImportModal */
+#artEditorModal .ed-tool {
+  border-radius: var(--rad-sm);
+  transition: background-color 120ms var(--ease-craft), color 120ms var(--ease-craft);
+}
+body[data-theme='aizome'] #artEditorModal .ed-tool.bg-sumi {
+  background-color: var(--red);
+  color: #0e1a2b;
+}
+body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
+  background-color: #191c20;
+  color: #ffffff;
+}
+#batchImportModal textarea {
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: var(--rad-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pressLab .labGrid article button:first-child:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish V (v40.28)
+   - Theme-native direct canvas handles, rotation stem & frosted context menu
+   - Theme-native visual galleries, recent trays & frosted hover zoom card
+   - Frosted mobile bottom bar with top active accent & mobile swatch polish
+   - Project card hover elevation & Hanko studio typography alignment
+   ========================================================================== */
+
+/* 1. Direct canvas editing: theme-native selection box, handles, rotation stem & frosted context menu */
+.desk-tool-btn {
+  border-color: var(--line, #cbb994);
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+}
+.desk-tool-btn:hover {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+}
+.desk-tool-btn[aria-pressed='true'] {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+  background: var(--wash, #f4e9d6);
+}
+
+.art-selection-box {
+  border: 1.5px dashed color-mix(in srgb, var(--red, #9e3023) 72%, transparent);
+  border-radius: var(--rad-sm, 2px);
+}
+.art-edit-handle {
+  border-color: var(--red, #9e3023);
+  background: var(--sheet, #faf6ee);
+  transition: transform 110ms var(--ease-craft), background-color 110ms var(--ease-craft);
+}
+.art-edit-handle:hover {
+  transform: scale(1.18);
+  background: var(--red, #9e3023);
+}
+.art-h-rot {
+  color: var(--red, #9e3023);
+}
+.art-h-rot:hover {
+  transform: translateX(-50%) scale(1.12);
+  color: var(--sheet, #faf6ee);
+}
+.art-h-rot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 7px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--red, #9e3023) 72%, transparent);
+  pointer-events: none;
+}
+
+.stage-context-menu {
+  padding: 5px;
+  border-radius: var(--rad-md, 4px);
+  border: 1px solid var(--surface-pill-border, var(--line));
+  background: var(--surface-pill-bg, var(--sheet));
+  color: var(--ink, #1d1b18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(20, 15, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.stage-context-menu button {
+  font-family: var(--font-ui);
+  border-radius: var(--rad-sm, 2px);
+  transition: background-color 110ms var(--ease-craft), color 110ms var(--ease-craft);
+}
+.stage-context-menu button:hover {
+  background: var(--wash, #f4e9d6);
+  color: var(--red, #9e3023);
+}
+
+/* 2. Visual galleries, recent trays & hover zoom card unified onto theme tokens */
+.collection-mini-svg,
+.gallery-zoom-art {
+  background: var(--paper, #f2eadb);
+  border: 1px solid var(--line, #d8ccb5);
+}
+.featured-edit-btn {
+  border-color: var(--line, #cbb994);
+  font-family: var(--font-ui);
+  transition: border-color 120ms var(--ease-craft), color 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
+}
+.featured-edit-btn:hover {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+  background: var(--wash, #f4e9d6);
+}
+.featured-looks-picker {
+  border-color: var(--line, #cbb994);
+  border-radius: var(--rad-md, 4px);
+  background: var(--paper, #f5efe3);
+}
+.gallery-size-btn {
+  font-family: var(--font-mono);
+  border-color: var(--line, #cbb994);
+}
+.gallery-size-btn[aria-pressed='true'],
+.gallery-size-btn:hover {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+  background: var(--wash, #f4e9d6);
+}
+.visual-strip button,
+.palette-visual-card,
+.recent-foil-chip {
+  border-color: var(--line, #cbb994);
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+  transition: border-color 130ms var(--ease-craft), background-color 130ms var(--ease-craft), color 130ms var(--ease-craft), transform 130ms var(--ease-craft);
+}
+.visual-strip button[aria-pressed='true'],
+.visual-strip button:hover,
+.palette-visual-card[aria-pressed='true'],
+.palette-visual-card:hover,
+.recent-foil-chip:hover {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+  background: var(--wash, #f4e9d6);
+}
+.recent-materials-tray {
+  border-top-color: var(--line, #d8ccb5);
+}
+.recent-materials-row {
+  color: var(--muted, #6e6558);
+}
+.recent-colour-dot {
+  border-color: var(--line, #9e7f40);
+  transition: transform 110ms var(--ease-craft);
+}
+.recent-colour-dot:hover {
+  transform: scale(1.15);
+}
+.gallery-zoom-tip {
+  border-radius: var(--rad-md, 4px);
+  border: 1px solid var(--red, #9e3023);
+  background: var(--surface-pill-bg, var(--sheet));
+  color: var(--ink, #1d1b18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(20, 15, 10, 0.26);
+}
+.gallery-zoom-lbl {
+  font-family: var(--font-ui);
+}
+
+/* 3. Mobile & tablet craft polish */
+@media (max-width: 1023px) {
+  .mobile-bottom-nav {
+    background: var(--surface-pill-bg, var(--sheet));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top-color: var(--line, #ded6c7);
+  }
+  .mobile-bottom-nav button {
+    position: relative;
+    font-family: var(--font-ui);
+    border-radius: var(--rad-sm, 2px);
+    transition: background-color 130ms var(--ease-craft), color 130ms var(--ease-craft);
+  }
+  .mobile-bottom-nav button[aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--red, #9e3023);
+  }
+  .mobile-fullscreen-bar button {
+    border-radius: var(--rad-md, 4px);
+    background: var(--surface-pill-bg, var(--sheet));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--font-ui);
+  }
+}
+@media (max-width: 420px) {
+  .swatch-hex-btn {
+    display: none !important;
+  }
+}
+
+/* 4. Project dashboard & Hanko studio refinement */
+.autosave-status-pill {
+  border-radius: var(--rad-sm, 2px);
+  font-family: var(--font-mono);
+}
+.project-card {
+  transition: transform 140ms var(--ease-craft), border-color 140ms var(--ease-craft), box-shadow 140ms var(--ease-craft);
+}
+.project-card:hover {
+  border-color: var(--red, #9e3023);
+  box-shadow: 0 6px 16px rgba(20, 15, 10, 0.12);
+}
+.project-thumb-empty,
+.hanko-lab-form h3 {
+  font-family: var(--font-serif);
+}
+.hanko-preview-box {
+  border-radius: var(--rad-md, 4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(20, 15, 10, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-edit-handle:hover,
+  .art-h-rot:hover,
+  .recent-colour-dot:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish VI (v40.29)
+   - Complete theme-token migration for inspector typography & fields
+   - Theme-native pinned bar, section resets & slider value readouts
+   - Frosted header popovers (Menu & Export) with crisp section titles
+   - Frosted #toast with mobile bottom-nav clearance
+   - Head library & empty-stage prompt polish + filmstrip drag feedback
+   ========================================================================== */
+
+/* 1. Inspector core typography & form primitives onto theme tokens */
+.folio-head,
+.folio-head-sumi {
+  border-bottom-color: var(--line, #d8ccb5);
+}
+.folio-head {
+  color: var(--red, #8b2320);
+}
+.folio-head-sumi {
+  color: var(--ink, #1d1b18);
+}
+.folio-field,
+.folio-field-sm {
+  background-color: var(--paper, #f5efe3);
+  border: 1px solid var(--line, #c7b89c);
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+  transition: border-color 130ms var(--ease-craft), background-color 130ms var(--ease-craft), box-shadow 130ms var(--ease-craft);
+}
+.folio-field:focus,
+.folio-field-sm:focus {
+  border-color: var(--red, #8b2320);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red, #8b2320) 18%, transparent);
+}
+.folio-range-row {
+  color: var(--muted, #61594d);
+  font-family: var(--font-ui);
+  font-weight: 500;
+}
+.folio-val {
+  font-family: var(--font-mono);
+  color: var(--red, #8b2320);
+  font-variant-numeric: tabular-nums;
+}
+.folio-check {
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+}
+
+/* 2. Pinned tools bar & section reset icons onto theme tokens */
+.pinned-bar {
+  background: var(--paper, #f5efe3);
+  border-bottom: 1px solid var(--line, #d6c8ad);
+}
+.pinned-lbl {
+  font-family: var(--font-mono);
+  color: var(--muted, #756b5e);
+}
+.pinned-chip {
+  border-color: var(--line, #cbb994);
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+}
+.pinned-chip:hover {
+  border-color: var(--red, #9e3023);
+  color: var(--red, #9e3023);
+  background: var(--wash, #f4e9d6);
+}
+.pinned-edit-btn {
+  border-color: var(--line, #cbb994);
+  color: var(--muted, #756b5e);
+  font-family: var(--font-ui);
+}
+.pinned-edit-btn:hover,
+.pinned-edit-btn[aria-expanded='true'] {
+  color: var(--red, #9e3023);
+  border-color: var(--red, #9e3023);
+}
+.pinned-picker {
+  border-top-color: var(--line, #d6c8ad);
+}
+.pinned-opt {
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-ui);
+}
+.pinned-opt input {
+  accent-color: var(--red, #9e3023);
+}
+.folio-reset-btn {
+  color: var(--muted, #786f62);
+}
+.folio-reset-btn:hover {
+  color: var(--red, #9e3023);
+  border-color: color-mix(in srgb, var(--red, #9e3023) 45%, transparent);
+  background: var(--wash, #f4e9d6);
+}
+@keyframes hakuValPulse {
+  0% {
+    color: var(--red, #9e3023);
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 3. Frosted header popovers (#menuFilesPopover & #menuExportPopover) */
+#pressHeader .header-popover {
+  background: var(--surface-pill-bg, var(--sheet));
+  border: 1px solid var(--surface-pill-border, var(--line));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(18, 14, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  padding: 6px;
+}
+#pressHeader .header-popover > strong {
+  display: block;
+  padding: 6px 10px 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#pressHeader .header-popover :is(button, label) {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 7px 10px;
+  transition: background-color 110ms var(--ease-craft), color 110ms var(--ease-craft);
+}
+#pressHeader .header-popover :is(button, label):hover {
+  background: var(--wash);
+  color: var(--red);
+}
+#pressHeader .header-popover #btnQuickExport {
+  background: var(--red);
+  color: var(--sheet);
+  font-weight: 650;
+  margin-top: 2px;
+}
+#pressHeader .header-popover #btnQuickExport:hover {
+  filter: brightness(1.08);
+  background: var(--red);
+  color: var(--sheet);
+}
+body[data-theme='aizome'] #pressHeader .header-popover #btnQuickExport {
+  color: #0e1a2b;
+}
+
+/* 4. Frosted theme-native #toast with mobile bottom-nav clearance */
+#toast {
+  background: var(--surface-pill-bg, var(--sheet)) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--surface-pill-border, var(--line)) !important;
+  border-left: 3px solid var(--red) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(18, 14, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  font-family: var(--font-ui);
+}
+#toast > span:first-child {
+  border-radius: 999px;
+  background-color: var(--red) !important;
+  border-color: transparent !important;
+}
+@media (max-width: 1023px) {
+  #toast {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    left: 12px;
+    max-width: calc(100vw - 24px);
+    justify-content: center;
+  }
+}
+
+/* 5. Head library grid, empty-stage drop prompt & filmstrip drag cues */
+#headLibraryGrid button[data-hslot] {
+  border-radius: var(--rad-md, 4px) !important;
+  transition: transform 130ms var(--ease-craft), border-color 130ms var(--ease-craft), box-shadow 130ms var(--ease-craft);
+}
+#headLibraryGrid button[data-hslot]:hover {
+  transform: translateY(-1px);
+  border-color: var(--red) !important;
+  box-shadow: 0 4px 10px rgba(20, 15, 10, 0.14);
+}
+.btn-drop-head-prompt {
+  background: var(--surface-pill-bg, var(--sheet)) !important;
+  color: var(--ink) !important;
+  border: 1.5px dashed var(--red) !important;
+  border-radius: var(--rad-md, 4px) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(20, 15, 10, 0.18) !important;
+  font-family: var(--font-ui);
+}
+.btn-drop-head-prompt:hover {
+  background: var(--red) !important;
+  color: var(--sheet) !important;
+}
+body[data-theme='aizome'] .btn-drop-head-prompt:hover {
+  color: #0e1a2b !important;
+}
+#stagePlateFilmstrip button.series-plate-dragging {
+  opacity: 0.4;
+}
+#stagePlateFilmstrip button.series-plate-over {
+  border-color: var(--red);
+  background: var(--wash);
+}
+
+
+/* ==========================================================================
+   Visual Craft Polish VII (v40.30)
+   - Complete theme parity for .border-oxblood, .ink-btn-sumi, .ink-btn-oxblood
+   - Tactile active press feedback on buttons & segmented inspector tabs
+   ========================================================================== */
+
+/* 1. Active tab underlines & oxblood utility classes mapped to var(--red) */
+.border-oxblood {
+  border-color: var(--red, #8b2320) !important;
+}
+body[data-theme='shiro'] .text-oxblood {
+  color: var(--red, #b52820);
+}
+body[data-theme='shiro'] .bg-sumi,
+body[data-theme='shiro'] .ink-btn-sumi {
+  background-color: #191c20;
+  color: #ffffff;
+  border-color: #191c20;
+}
+body[data-theme='shiro'] .ink-btn-sumi:hover {
+  background-color: #2d323a;
+}
+body[data-theme='shiro'] .ink-btn-oxblood {
+  background-color: var(--red, #b52820);
+  color: #ffffff;
+  border-color: #941f18;
+}
+body[data-theme='shiro'] .ink-btn-oxblood:hover {
+  background-color: #9e211a;
+}
+
+body[data-theme='aizome'] .bg-sumi,
+body[data-theme='aizome'] .ink-btn-sumi {
+  background-color: #0c1726;
+  color: #f4eee0;
+  border-color: #3a5985;
+}
+body[data-theme='aizome'] .ink-btn-sumi:hover {
+  background-color: #1a2f4d;
+  border-color: #8eb2db;
+}
+
+/* 2. Crisp tactile press feedback across craft buttons */
+.ink-btn,
+.ink-btn-sumi,
+.ink-btn-oxblood,
+#headerModeStrip button,
+#workspaceTabs button {
+  transition:
+    background-color 130ms var(--ease-craft),
+    border-color 130ms var(--ease-craft),
+    color 130ms var(--ease-craft),
+    transform 90ms var(--ease-craft),
+    box-shadow 130ms var(--ease-craft);
+}
+.ink-btn:active:not(:disabled),
+.ink-btn-sumi:active:not(:disabled),
+.ink-btn-oxblood:active:not(:disabled),
+#headerModeStrip button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* 3. Refined inspector tab bar & Sticker/Card switcher */
+#studioSidebar :is(.ctab-btn, .stab-btn) {
+  position: relative;
+  border-bottom-width: 2px;
+}
+#studioSidebar :is(.ctab-btn, .stab-btn):hover:not(.text-oxblood) {
+  background: var(--wash);
+  color: var(--ink);
+}
+#studioSidebar :is(#btnSideSticker, #btnSideCard) {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-btn:active,
+  .ink-btn-sumi:active,
+  .ink-btn-oxblood:active,
+  #headerModeStrip button:active {
+    transform: none !important;
+  }
+}

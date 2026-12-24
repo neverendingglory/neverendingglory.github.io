@@ -1,10 +1,65 @@
-# Haku Press Studio 40.19
+# Haku Press Studio 40.30
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.30
+
+- **Theme parity for utility accents & buttons:** Mapped `.border-oxblood` to `var(--red)` so active inspector tab underlines render in antique gold on **Aizome 藍染** and crisp crimson on **Shiro 白**, added native **Aizome** and **Shiro** styles for `.ink-btn-sumi` and `.ink-btn-oxblood`, and added subtle tactile press feedback across craft buttons.
+
+## Changes in 40.29
+
+- **Complete inspector & popover token sweep:** Migrated `.folio-field`, `.folio-head`, `.folio-range-row`, `.folio-val`, `.folio-check`, `.pinned-bar`, and section reset buttons onto theme CSS variables so **Shiro 白** and **Aizome 藍染** have zero warm-cream or dark-oxblood bleed.
+- **Frosted popovers, mobile-safe toast & drag-reorder filmstrip:** Upgraded **Menu** and **Export** popovers and the status `#toast` with frosted theme surfaces (clearing the bottom navigation bar on mobile), polished head library thumbnails and empty-stage prompts, and enabled drag-to-reorder directly inside the desktop `#stagePlateFilmstrip`.
+
+## Changes in 40.28
+
+- **Theme-native direct editing & galleries:** Migrated canvas selection outlines, resize/rotate handles (with a connecting rotation stem), the frosted stage context menu, visual shape/palette strips, recent-material trays, and the hover-zoom tooltip onto theme CSS variables so they stay crisp across **Washi**, **Sumi**, **Shiro**, and **Aizome**.
+- **Mobile & project hub craft:** Upgraded the mobile bottom nav bar with a frosted backdrop and top active indicator bar, aligned fullscreen preview pills and autosave badges to the unified corner scale, hid hex swatch labels below 420 px to prevent narrow-phone crowding, and polished project cards and Hanko preview framing.
+
+## Changes in 40.27
+
+- **Clean stage bar hiding on card & packaging views:** `#stageSurfaceBar` now hides automatically in Card Front, Card Back, Spread, Sticker Back, Header Card, and Ofuda views so no empty frosted pill floats over the canvas, restoring top stage breathing room.
+- **Theme-native Design Lab & modals:** Migrated Design Lab's sticky `.labActions` bar, `.labRow` dividers, `.labThumb` checkerboards, and card tiles onto theme tokens across **Washi**, **Sumi**, **Shiro**, and **Aizome**, styled **Workbench Shortcuts** bindings as tactile keycap chips, and added gold indicator pips in the series strip and stage filmstrip for plates with independent backing cards.
+
+## Changes in 40.26
+
+- **Theme-native millimeter rulers:** Replaced the inverted filter hack on dark rulers with dedicated theme-native palettes for **Sumi 墨**, **Shiro 白**, and **Aizome 藍染** so tick marks and origin plaques match every desk surface cleanly.
+- **Custom printmaker checkboxes & scrollbars:** Styled `.folio-chk` checkboxes as crisp `14×14px` theme-aware squares with vector checkmarks, migrated `.folio-subbox` containers to theme tokens, and added matching **Shiro** and **Aizome** scrollbars.
+- **Create tile & Aizome contrast polish:** Added gentle hover elevation on Create's featured collection cards and ensured high-contrast dark ink on Aizome's antique-gold primary actions.
+
+## Changes in 40.25
+
+- **Floating stage plate filmstrip:** On desktop, a translucent bottom-center filmstrip lets you switch between plates (or add a new plate) directly on the proofing desk while keeping the sidebar free for styling controls.
+- **Copyable hex swatch chips:** Every colour picker in Studio now displays a live monospace hex readout right beside the swatch that copies to the clipboard on click.
+- **Segmented mode strip & washi grain:** Grouped the 8 view-mode buttons into four calm sections (`Kit | Sticker | Card | Packaging`) with hairline dividers, added a subtle procedural washi paper-grain texture over the proofing desk, and refined the specular rim sheen during 3D foil tilt.
+
+## Changes in 40.24
+
+- **Visual craft & UI unification:** Unified UI typography onto bundled `IBM Plex Sans`, `IBM Plex Mono`, and `Cormorant Garamond` / `Shippori Mincho`, and collapsed 14 mixed corner radii into a 3-step craft scale (`2px` controls, `4px` cards, `8px` dialogs).
+- **Direct-on-desk proofing & floating surface bar:** Removed the cream frame around stage artwork so die-cut stickers and cards sit directly on spotlight-lit Washi, Shiro, Sumi, Aizome, Hinoki, and Yakisugi workbench surfaces with realistic two-stage shadows; floated the desktop surface bar as a frosted translucent pill below the millimeter ruler and tightened the header chrome to give more vertical room to the canvas.
+- **Tactile controls & dark-theme depth:** Added live filled vernier tracks on all range sliders (`--range-pct`), unified custom chevrons on dropdowns, recessed color swatch chips, calmer `1px` sidebar cards, top-edge rim highlights on dark surfaces, frosted modal backdrops, and subtle reduced-motion-aware transitions.
+
+## Changes in 40.23
+
+- **Full-Kit animated shimmer loops:** Added a **Loop** subject selector (`Sticker Only`, `Card + Sticker`, `Full Kit`) under **Studio → Export → Social & Promo Exports** so both **3s WebM** and **Looping GIF** exports can showcase the whole packaged release with tilted foil shimmer.
+
+## Changes in 40.22
+
+- **48×48 mm Sticker Back (Ura-Seal):** Added a **Sticker back** view mode in the top bar that renders a classic Japanese Bikkuriman-style peel-off paper liner back reusing each plate's number, character name, lore, stats, studio brand, and custom hanko stamp—with **Sticker Back PNG** and **Sticker Back SVG** exports under **Studio → Export**.
+
+## Changes in 40.21
+
+- **Storage guardrails & upload cap:** Oversized raster head uploads above 2400 px on the longest side are automatically downscaled with high-quality smoothing before saving to IndexedDB, preventing browser quota crashes on multi-plate waves. **Menu → Projects** now shows a live local storage readout via `navigator.storage.estimate()`.
+
+## Changes in 40.20
+
+- **Custom font persistence:** Uploaded `.ttf`, `.otf`, `.woff` and `.woff2` fonts are now saved inside project JSON files and IndexedDB autosaves, and restored automatically into `document.fonts` on reload.
+- **PDF TrimBox & BleedBox geometry:** Backing card, header card and ofuda PDF exports now embed standard PDF `MediaBox`, `BleedBox` and `TrimBox` metadata for commercial RIP workflows.
+- **3-level Spot White opacity & StickerApp PSD naming:** Each sticker layer now supports **Solid 100%**, **Soft 30%** (frosted shimmer) or **Raw Foil 0%** underbase ink, with a **Frosted 30%** preset and print-shop-aware PSD layer naming (`HPI-White` / `die cut` when StickerApp is selected).
 
 ## Changes in 40.19
 
@@ -155,7 +210,7 @@ Use **Before** and **After** to inspect a design. For a sticker that already has
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.19.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.30.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.
