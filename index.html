@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F5EFE3" />
-  <meta name="description" content="Free browser-based prepress studio for sofubi header cards, 63x88mm backing cards, and 48-60mm holographic prism stickers." />
+  <meta name="description" content="Free browser-based prepress studio for Japanese jisaku prism seals (48-60mm), 63x88mm backing cards, and sofubi bag header cards." />
   <meta property="og:title" content="Haku Press Studio — Sofubi Prism Seal &amp; Header Card Press" />
-  <meta property="og:description" content="Design 48-60mm prism stickers, 63x88mm backing cards, folded bag headers, and print-ready Spot White masks locally in your browser." />
+  <meta property="og:description" content="Design 48-60mm Japanese jisaku prism seals, 63x88mm backing cards, folded sofubi bag headers, and print-ready Spot White masks locally in your browser." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Haku Press Studio sticker and backing card designs" />
+  <meta property="og:image:alt" content="Haku Press Studio jisaku prism seal and backing card designs" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://neverendingglory.github.io/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -79,13 +79,13 @@
 <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
     <div id="headerViewModes"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi">
-          Full Kit (Sticker + Card)
+          Full Kit (Seal + Card)
         </button>
         <button id="lblStickerModeBtn" data-mode="sticker" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
-          48×48 Sticker
+          48×48 Seal
         </button>
         <button id="btnModeStickerBack" data-mode="sticker-back" title="48×48 mm ura-seal peel-off liner back" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
-          Sticker back
+          Seal back
         </button>
         <button title="63 × 88 mm" id="btnModeCardFront" data-mode="card-front" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
           Card Front (63×88)
@@ -135,8 +135,8 @@
   </div>
   <div popover id="menuExportPopover" class="header-popover">
     <strong id="lblExportSticker"></strong>
-    <button data-output="btnExpStickerPng" id="btnQuickStickerPng">Sticker PNG</button>
-    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg">Sticker SVG</button>
+    <button data-output="btnExpStickerPng" id="btnQuickStickerPng">Seal PNG</button>
+    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg">Seal SVG</button>
     <strong id="lblExportCard"></strong>
     <button data-output="btnExpFrontPng" id="btnQuickFrontPng">Card front PNG</button>
     <button data-output="btnExpBackPng" id="btnQuickBackPng">Card back PNG</button>
@@ -156,7 +156,7 @@
             <button id="btnRenumberCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Sequentially renumber plates 01, 02, 03… (drag plates to reorder)">01..N</button>
             <button id="btnSyncAllCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Copy active border, font &amp; layout geometry to every card while keeping each card's colors, number &amp; head">Sync Style</button>
             <button id="btnBatchImport" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-oxblood" title="Batch import series plates from pasted text or CSV">Batch</button>
-            <button id="btnResetPlate" type="button" title="Reset active sticker style to defaults (keeps head art)" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-sumi">Reset</button>
+            <button id="btnResetPlate" type="button" title="Reset active seal style to defaults (keeps artwork)" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-sumi">Reset</button>
             <button id="btnDelCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash">Del</button>
   </div>
 </header>
@@ -183,7 +183,7 @@
       <!-- Editor target switcher (sticker vs card) -->
       <div class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
         <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi">
-          <span id="lblSideStickerBtn">Edit 48×48 Sticker</span>
+          <span id="lblSideStickerBtn">Edit 48×48 Seal</span>
         </button>
         <button id="btnSideCard" class="py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
           Edit 63×88 Backing Card
@@ -193,7 +193,7 @@
       <!-- Card & header tabs -->
       <div id="cardTabsNav" class="hidden grid-cols-5 border-b border-brass-rule bg-washi-ground text-[9.5px] font-semibold tracking-wide shrink-0">
         <button data-ctab="style" class="ctab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet" title="Card palette, background pattern, and frame"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="6" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="10" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="10" r="0.8" fill="currentColor" stroke="none"/></svg><span class="tab-lbl">Style</span></button>
-        <button data-ctab="front" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Card front header, logos, and sticker pocket"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="1.8" width="10" height="12.4" rx="1"/><rect x="5.2" y="5" width="5.6" height="5.6" rx="0.5"/></svg><span class="tab-lbl">Front</span></button>
+        <button data-ctab="front" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Card front header, logos, and seal pocket"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="1.8" width="10" height="12.4" rx="1"/><rect x="5.2" y="5" width="5.6" height="5.6" rx="0.5"/></svg><span class="tab-lbl">Front</span></button>
         <button data-ctab="back" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Card back credits, QR code, and barcode"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="1.8" width="10" height="12.4" rx="1"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3"/></svg><span class="tab-lbl">Back</span></button>
         <button data-ctab="header" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Folded sofubi bag header card and ofuda strip"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h11v4.5h-11zM6 7.2h4M4.5 9.5v4.5h7v-4.5"/></svg><span class="tab-lbl">Header</span></button>
         <button data-ctab="cexport" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Export print-ready card PNG, SVG, PSD, and PDF"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10"/></svg><span class="tab-lbl">Export</span></button>
@@ -201,10 +201,10 @@
 
       <!-- Sticker tabs -->
       <div id="stickerTabsNav" class="grid grid-cols-4 border-b border-brass-rule bg-washi-ground text-[10px] font-semibold tracking-wide shrink-0">
-        <button data-stab="border" class="stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet" title="Sticker shape, Japanese border motif, and corners"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"/><rect x="5" y="5" width="6" height="6" rx="0.5"/></svg><span class="tab-lbl">Border</span></button>
+        <button data-stab="border" class="stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet" title="Seal shape, Japanese border motif, and corners"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"/><rect x="5" y="5" width="6" height="6" rx="0.5"/></svg><span class="tab-lbl">Border</span></button>
         <button data-stab="text" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Title lettering, badge number, crest, and fonts"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h10M8 4v9M5.5 13h5"/></svg><span class="tab-lbl">Type</span></button>
-        <button data-stab="colors" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Monster artwork, cleanup, colors, and foil knockout"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="4.5"/><circle cx="6.5" cy="7" r="0.7" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7" r="0.7" fill="currentColor" stroke="none"/><path d="M5.5 13.5c1-1 4-1 5 0"/></svg><span class="tab-lbl">Art &amp; BG</span></button>
-        <button data-stab="export" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Export sticker PNG, SVG, Spot White mask, and ZIP"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10"/></svg><span class="tab-lbl">Export</span></button>
+        <button data-stab="colors" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Character artwork, cleanup, colours, and foil knockout"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="4.5"/><circle cx="6.5" cy="7" r="0.7" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7" r="0.7" fill="currentColor" stroke="none"/><path d="M5.5 13.5c1-1 4-1 5 0"/></svg><span class="tab-lbl">Art &amp; BG</span></button>
+        <button data-stab="export" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Export seal PNG, SVG, Spot White mask, and ZIP"><svg class="tab-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10"/></svg><span class="tab-lbl">Export</span></button>
       </div>
 
       <!-- Inspector body -->
@@ -272,7 +272,7 @@
       <div id="stageStatusRail">
         <div class="stage-status-group">
           <span id="stageSubInfo" class="font-mono text-oxblood font-semibold shrink-0">No. 01 · WANYUDO</span>
-          <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Sticker · Transparent (Clear)</span>
+          <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Seal · Transparent (Clear)</span>
         </div>
         <div id="stageZoomGroup">
           <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><span id="zoomLabel" class="font-mono text-oxblood font-semibold w-10 text-center">100%</span><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>

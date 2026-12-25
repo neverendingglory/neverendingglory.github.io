@@ -9480,3 +9480,43 @@ body[data-theme='aizome'] {
 .art-edit-handle {
   touch-action: none;
 }
+
+
+/* ==========================================================================
+   Yōkai / Jisaku Seal Character Builder Archetype Bar (v40.69)
+   ========================================================================== */
+
+.yokai-archetype-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.yokai-archetype-chip {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.yokai-archetype-chip:hover {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+
+
+/* Yōkai builder two-way seal palette sync row (v40.70) */
+.yokai-sync-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.yokai-sync-row button {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+}

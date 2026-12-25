@@ -6,6 +6,7 @@ Automatically discovers module order from the <script src="js/..."> tags in inde
 
 # glues the 21 js modules + css back into one portable html file (slush-casting for web apps)
 from pathlib import Path
+import argparse
 import base64
 import re
 
@@ -20,6 +21,10 @@ STYLE_LINK_RE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Bundle Haku Press Studio into a standalone HTML file.")
+    parser.add_argument("--out", default=OUT_FILE.name, help="Output filename (default: prism_seal_studio_bundled.html)")
+    args = parser.parse_args()
+    out_path = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
     import check_studio
     check_studio.run_checks(ROOT)
     html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -94,9 +99,9 @@ def main():
     new_html = new_html.replace('<link rel="stylesheet" href="vendor/layout.css" />','<style>'+css+'</style>')
     notices=(ROOT / "vendor/NOTICES.txt").read_text(encoding="utf-8")
     new_html=new_html.replace('</head>', '<script type="text/plain" id="vendorLicenses">'+notices.replace('</script','<\\/script')+'</script>\n</head>',1)
-    OUT_FILE.write_text(new_html, encoding="utf-8")
-    check_studio.verify_bundle(OUT_FILE)
-    print(f"Bundled {len(js_order)} JS modules into: {OUT_FILE} ({OUT_FILE.stat().st_size:,} bytes)")
+    out_path.write_text(new_html, encoding="utf-8")
+    check_studio.verify_bundle(out_path)
+    print(f"Bundled {len(js_order)} JS modules into: {out_path} ({out_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

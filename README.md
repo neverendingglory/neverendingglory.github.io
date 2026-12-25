@@ -1,10 +1,24 @@
-# Haku Press Studio 40.68
+# Haku Press Studio 40.70
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.70
+
+- **Local dev cache-busting, Yōkai Aura/Collar layer & 2-way Seal Palette Sync:**
+  - Disabled Service Worker caching on `localhost` / `127.0.0.1` in `js/app.js` (auto-unregistering stale local SWs and purging old `haku-press-` caches while keeping offline PWA caching active on `https:`), and added `Cache-Control: no-store` headers in `serve.py` so extracting a new version always boots fresh immediately.
+  - Added a 9th **Aura / Collar** layer to `MONSTER_PARTS` and `buildMonsterSvg()` (**Shimenawa Rope**, **Happi Collar**, **Sakura Petals**, **Lightning Bolts**, **Sunburst Rays**, and **Torii Gate**), added **Bakeneko** and **Shishimai** bonus archetypes to the Yōkai builder bar, and added **Pull Seal Colours** (`#btnYokaiPullSeal`) and **Push to Seal** (`#btnYokaiPushSeal`) two-way palette sync buttons.
+  - Completed the Seal wording sweep (`Seal exports`, `SEAL` full-set badge, preflight seal counts, and toolbar tooltips) and added `--out` filename support to `bundle.py`.
+
+## Changes in 40.69
+
+- **Traditional Yōkai / Jisaku Seal Builder & Seal Terminology:**
+  - Overhauled `MONSTER_PARTS`, `buildMonsterSvg()`, and `builder20()` in `js/atelier.js` into a cel-shaded Japanese **Yōkai builder** featuring traditional folklore & jisaku seal silhouettes (Oni Mask, Daruma Round, Tengu Mask, Kitsune Fox, Kappa Dome, Hannya Demon), authentic headgear/horns (Hannya Horns, Tokin Cap, Kabuto Crest, Kappa Dish, Single Oni Horn), folklore eyes & mouths, *kumadori* lines, tilted forehead *ofuda* talismans, *kaen* flame manes, *raijin* thunder-drum halos, *juzu* prayer beads, and *hitodama* wisps with two-tone cel shading, specular highlights, and one-click archetype preset chips.
+  - Upgraded `buildStarterHeads()` in `js/starter-gallery.js` with 7 curated folklore presets (**Oni**, **Tengu**, **Kitsune**, **Daruma**, **Kappa**, **Raijin**, and **Ofuda Oni**).
+  - Replaced generic "Sticker" terminology with **Seal** across workspace tabs, headings, buttons, and Create/Stage labels to match authentic Japanese *jisaku* / *omake* prism seals while keeping practical printer-facing specs clear.
 
 ## Changes in 40.68
 
