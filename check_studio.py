@@ -134,6 +134,16 @@ def run_checks(root: Path) -> None:
     if css_txt.count("{") != css_txt.count("}"):
         raise RuntimeError("Unbalanced curly braces in styles.css")
 
+    i18n_path = root / "js/i18n.js"
+    if i18n_path.is_file():
+        i18n_txt = i18n_path.read_text(encoding="utf-8")
+        m_map = re.search(r"const I18N_TEXT_MAP = \{([\s\S]*?)\n\};", i18n_txt)
+        if m_map:
+            raw_keys = re.findall(r"^\s*(?:'([^']+)'|([A-Za-z0-9_]+)):\s*\[", m_map.group(1), re.M)
+            dup_i18n = {k: v for k, v in Counter(a or b for a, b in raw_keys).items() if v > 1}
+            if dup_i18n:
+                raise RuntimeError(f"Duplicate keys in I18N_TEXT_MAP: {dup_i18n}")
+
 
 def verify_bundle(bundle_path: Path) -> None:
     txt = Path(bundle_path).read_text(encoding="utf-8")

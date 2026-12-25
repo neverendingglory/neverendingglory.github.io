@@ -1,10 +1,18 @@
-# Haku Press Studio 40.72
+# Haku Press Studio 40.73
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.73
+
+- **Release Kit Ura-Seal Parity, Shape Clearance & Static i18n Guards:**
+  - Bundled per-seal ura-seal backs (`seal_backs/` PNG + SVG) into both **Complete Release Kit (.ZIP)** (`js/export-kit.js`) and **All Series Seals (.ZIP)** (`js/events-export.js`), recorded `uraStock` and `hasCustomUraBack` in `plate_manifest.json`, and documented `/seal_backs/` in `print_specs.txt`.
+  - Updated `minShapeTy` and bottom nameplate widths (`pw`) in `js/svg-sticker.js` for the new `diamond`, `ema`, `scallop`, and `stamp` die-cut shapes so titles and bottom plates stay comfortably inside peaked and scalloped silhouettes.
+  - Added `card.ofudaText`, `card.ofudaStamp`, and per-seal `uraLore` / `uraRumor` / `uraOrigin` glyphs to `getCardFontSpecs()` and `getStickerFontSpecs()` in `js/catalog.js` (and replaced the last `'首'` fallbacks with `'箔'`) so exported SVGs always embed custom Japanese characters.
+  - Added an **Ofuda** quick-jump pill to Studio → Card → Header in `js/desk.js`, deduplicated 8 repeated keys in `js/i18n.js`, and extended `check_studio.py` to block duplicate keys in `I18N_TEXT_MAP`.
 
 ## Changes in 40.72
 
