@@ -1123,65 +1123,305 @@ function renderStickerSVG(c, idPrefix, opts) {
 }
 
 
-// Classic Japanese 48x48mm ura-seal (peel-off paper liner back) generator
+// Authentic Japanese 48x48mm uragaki (裏書) peel-off paper liner stocks
+const URA_SEAL_STOCKS = {
+  washi: {
+    label: 'Washi',
+    paper: '#f5eee0',
+    paperWell: '#ede3cf',
+    ink: '#211d1a',
+    inkSoft: '#5e5347',
+    stamp: '#c83728',
+    rule: '#bfb29a',
+    slit: 'rgba(33, 29, 26, 0.24)',
+    slitHi: 'rgba(255, 252, 245, 0.65)',
+  },
+  showa: {
+    label: 'Shōwa',
+    paper: '#f6eb9c',
+    paperWell: '#ede082',
+    ink: '#182f68',
+    inkSoft: '#3d5284',
+    stamp: '#b82722',
+    rule: '#b5a75b',
+    slit: 'rgba(24, 47, 104, 0.24)',
+    slitHi: 'rgba(255, 252, 224, 0.55)',
+  },
+  sky: {
+    label: 'Sky',
+    paper: '#dfecf2',
+    paperWell: '#d1e3ec',
+    ink: '#172c47',
+    inkSoft: '#445d7a',
+    stamp: '#b93228',
+    rule: '#9bb5c4',
+    slit: 'rgba(23, 44, 71, 0.24)',
+    slitHi: 'rgba(255, 255, 255, 0.6)',
+  },
+  kraft: {
+    label: 'Kraft',
+    paper: '#d7c29e',
+    paperWell: '#ccb48c',
+    ink: '#1f1914',
+    inkSoft: '#524436',
+    stamp: '#a8291e',
+    rule: '#9c8666',
+    slit: 'rgba(31, 25, 20, 0.26)',
+    slitHi: 'rgba(255, 246, 230, 0.35)',
+  },
+};
+
+// Classic Japanese 48x48mm ura-seal (裏書 / peel-off paper liner back) generator
 function renderStickerBackSVG(c, idPrefix, opts) {
   const {
     includeBleed = false,
     includeGuides = false,
     includeCropMarks = false,
+    showPeelSlit = false,
+    stockKey = (typeof ui !== 'undefined' && ui.stickerBackStock) || 'washi',
     widthAttr = '100%',
     heightAttr = '100%',
   } = opts || {};
+
+  const st = URA_SEAL_STOCKS[stockKey] || URA_SEAL_STOCKS.washi;
   const stMm = getStickerMm();
   const bleedU = includeBleed ? (2 / stMm) * 1000 : 0;
   const vbMin = -bleedU;
   const vbSpan = 1000 + bleedU * 2;
-  const ink = '#241d19';
-  const accent = (c && c.accent) || '#8e1616';
-  const paper = '#f6eedb';
-  const numStr = `${(c && c.badgePrefix) || 'No.'} ${(c && c.badgeNum) || '01'}`.trim();
-  const titleStr = (c && c.titleText) || 'MONSTER';
-  const jpSub = (c && c.jpName29 && c.jpName29 !== titleStr) ? c.jpName29 : '';
-  const brandStr = (card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS';
-  const loreRaw =
-    (card && card.backLore && card.backLore.trim()) ||
-    `${titleStr} — ${card?.statOrigin || 'TOKYO BAY'} · HT ${card?.statHeight || '45m'} · WT ${card?.statWeight || '22,000t'}`;
+  const ink = st.ink;
+  const inkSoft = st.inkSoft;
+  const stamp = st.stamp;
+  const paper = st.paper;
+  const paperWell = st.paperWell;
+  const rule = st.rule;
 
-  // Word-wrap lore into up to 4 neat lines for the 48mm liner back
-  const wrapBack = (text, maxChars, maxLines) => {
+  const numStr = `${(c && c.badgePrefix) || 'No.'}${(c && c.badgeNum) || '01'}`.trim();
+  const titleStr = ((c && c.titleText) || 'MONSTER').trim();
+  const jpSub = c && c.jpName29 && c.jpName29 !== titleStr ? c.jpName29.trim() : '';
+  const brandStr = ((card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS').trim();
+  const colourwayStr = ((c && c.colourway) || (card && card.hcColorway) || '1ST EDITION').trim();
+  const tategakiStr = ((c && c.tategakiText) || '怪獣標本').trim();
+  const hasCjkTitle = /[ぁ-ヿ一-龯]/.test(titleStr);
+  const titleFontFam = hasCjkTitle
+    ? "'Dela Gothic One', 'Yuji Boku', serif"
+    : `'${(c && c.titleFont) || 'Anton'}', 'Cormorant Garamond', serif`;
+  const titleLen = Array.from(titleStr).length;
+  const titleSize = titleLen > 14 ? 44 : titleLen > 10 ? 54 : titleLen > 7 ? 62 : 70;
+
+  // Convert hex ink color to normalized RGB for single-ink monochrome SVG cameo filter
+  const hexToRgb01 = (hex) => {
+    const clean = String(hex || '#211d1a').replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    return [isNaN(r) ? 0.13 : r, isNaN(g) ? 0.11 : g, isNaN(b) ? 0.1 : b];
+  };
+  const [ir, ig, ib] = hexToRgb01(ink);
+  const [pr, pg, pb] = hexToRgb01(paperWell);
+  // Map luminance L -> ink*(1-L) + paperWell*L so white becomes paperWell and dark becomes offset ink
+  const inkTintMatrix = [
+    (pr - ir) * 0.299, (pr - ir) * 0.587, (pr - ir) * 0.114, 0, ir,
+    (pg - ig) * 0.299, (pg - ig) * 0.587, (pg - ig) * 0.114, 0, ig,
+    (pb - ib) * 0.299, (pb - ib) * 0.587, (pb - ib) * 0.114, 0, ib,
+    0, 0, 0, 1, 0,
+  ].map((n) => Number(n).toFixed(4)).join(' ');
+
+  // Echo the active sticker's Cutler border motif as a quiet single-ink micro-ribbon
+  const borderMotif = (c && c.borderStyle) || 'web20';
+  const patId = `${idPrefix}ura-cutler`;
+  const patDef =
+    typeof buildCutlerPatternDef === 'function'
+      ? buildCutlerPatternDef(patId, borderMotif, ink, 'none', 28, 1.8)
+      : '';
+
+  // Monochrome cameo of uploaded head art (or fallback Cutler kamon crest)
+  const artHref = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(c) : null;
+  const cameoInner = artHref
+    ? `<image href="${artHref}" x="668" y="178" width="168" height="168" preserveAspectRatio="xMidYMid meet" filter="url(#${idPrefix}ura-inkstamp)"/>`
+    : typeof buildCutlerEmblemSVG === 'function'
+      ? buildCutlerEmblemSVG(
+          (card && card.headEmblem && card.headEmblem !== 'none' ? card.headEmblem : (c && c.kamonType) || 'kiku'),
+          752,
+          262,
+          68,
+          ink,
+          stamp,
+          paperWell,
+          (c && c.kanjiText) || '箔',
+          'Yuji Boku'
+        )
+      : '';
+
+  // Deterministic vertical tategaki characters stacked in right margin column
+  const tateChars = Array.from(tategakiStr).slice(0, 5);
+  const tateStep = tateChars.length > 4 ? 36 : 42;
+  const tateStartY = 262 - ((tateChars.length - 1) * tateStep) / 2;
+  const tateMarkup = tateChars
+    .map(
+      (ch, idx) =>
+        `<text x="904" y="${(tateStartY + idx * tateStep).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="30" font-weight="400" fill="${ink}">${escXml(ch)}</text>`
+    )
+    .join('');
+
+  // Bilingual-safe word/character wrapper for 48mm lore box
+  const wrapBack = (text, maxUnits, maxLines) => {
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) return [];
-    const words = clean.split(' ');
+    const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
     const lines = [];
     let cur = '';
-    for (const w of words) {
-      if (!cur) {
-        cur = w;
-      } else if ((cur + ' ' + w).length <= maxChars) {
-        cur += ' ' + w;
+    let curW = 0;
+    const tokens = clean.split(/(\s+)/);
+    for (const tok of tokens) {
+      if (!tok) continue;
+      if (/^\s+$/.test(tok)) {
+        if (cur && curW + 1 <= maxUnits) {
+          cur += ' ';
+          curW += 1;
+        }
+        continue;
+      }
+      let tokW = 0;
+      for (const ch of Array.from(tok)) tokW += charW(ch);
+      if (tokW > maxUnits) {
+        for (const ch of Array.from(tok)) {
+          const cw = charW(ch);
+          if (cur && curW + cw > maxUnits) {
+            lines.push(cur.trim());
+            if (lines.length >= maxLines) return lines;
+            cur = ch;
+            curW = cw;
+          } else {
+            cur += ch;
+            curW += cw;
+          }
+        }
+      } else if (cur && curW + tokW > maxUnits) {
+        lines.push(cur.trim());
+        if (lines.length >= maxLines) return lines;
+        cur = tok;
+        curW = tokW;
       } else {
-        lines.push(cur);
-        cur = w;
-        if (lines.length >= maxLines - 1) break;
+        cur += tok;
+        curW += tokW;
       }
     }
-    if (cur && lines.length < maxLines) lines.push(cur);
+    if (cur.trim() && lines.length < maxLines) lines.push(cur.trim());
     return lines;
   };
-  const loreLines = wrapBack(loreRaw, 30, 4);
 
-  const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
-  const rakGlyph = (card && card.rakkanText) || (c && c.kanjiText) || '箔';
-  const hankoMarkup = rakUrl
-    ? `<image href="${rakUrl}" x="792" y="792" width="124" height="124" preserveAspectRatio="xMidYMid meet"/>`
-    : `<g transform="translate(854,854)">
-        <rect x="-48" y="-48" width="96" height="96" rx="8" fill="none" stroke="${accent}" stroke-width="8"/>
-        <text x="0" y="6" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="56" font-weight="700" fill="${accent}">${escXml(Array.from(rakGlyph)[0] || '箔')}</text>
-      </g>`;
-
+  const isStatsMode = !!(card && card.backInfoMode === 'stats');
   const pwr = Math.max(0, Math.min(100, Number(card?.statPower ?? 85)));
   const def = Math.max(0, Math.min(100, Number(card?.statDefense ?? 70)));
   const spd = Math.max(0, Math.min(100, Number(card?.statSpeed ?? 60)));
+
+  const buildPips = (val, x0, y0, col) => {
+    const filled = Math.max(1, Math.min(5, Math.round(val / 20)));
+    let out = '';
+    for (let i = 0; i < 5; i++) {
+      const px = x0 + i * 24;
+      out +=
+        i < filled
+          ? `<rect x="${px}" y="${y0}" width="16" height="16" fill="${col}"/>`
+          : `<rect x="${px}" y="${y0}" width="16" height="16" fill="none" stroke="${inkSoft}" stroke-width="2"/>`;
+    }
+    return out;
+  };
+
+  let bodySection = '';
+  if (isStatsMode) {
+    // Authentic Shōwa kaiju zukan ledger (no rounded RPG progress bars)
+    bodySection = `
+      <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="86" y="392" width="276" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+      <text x="224" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">標本諸元 · SPECIMEN</text>
+
+      <!-- Upper zukan measurements -->
+      <line x1="68" y1="530" x2="932" y2="530" stroke="${ink}" stroke-width="2"/>
+      <line x1="356" y1="424" x2="356" y2="656" stroke="${rule}" stroke-width="2"/>
+      <line x1="644" y1="424" x2="644" y2="656" stroke="${rule}" stroke-width="2"/>
+
+      <g text-anchor="middle">
+        <text x="212" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">身長 · HT</text>
+        <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="38" font-weight="700" fill="${ink}">${escXml(String(card?.statHeight || '45m').slice(0, 12))}</text>
+
+        <text x="500" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">体重 · WT</text>
+        <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="36" font-weight="700" fill="${ink}">${escXml(String(card?.statWeight || '22,000t').slice(0, 12))}</text>
+
+        <text x="788" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">出現地 · ORIGIN</text>
+        <text x="788" y="498" font-family="'IBM Plex Sans', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(card?.statOrigin || 'TOKYO BAY').slice(0, 14))}</text>
+      </g>
+
+      <!-- Lower square ink-pip ratings -->
+      <g>
+        <text x="92" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">攻撃 PWR</text>
+        <text x="332" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${stamp}">${pwr}</text>
+        ${buildPips(pwr, 92, 594, stamp)}
+
+        <text x="380" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">防御 DEF</text>
+        <text x="620" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${ink}">${def}</text>
+        ${buildPips(def, 380, 594, ink)}
+
+        <text x="668" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">敏捷 SPD</text>
+        <text x="908" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${ink}">${spd}</text>
+        ${buildPips(spd, 668, 594, ink)}
+      </g>`;
+  } else {
+    const loreRaw =
+      (card && card.backLore && card.backLore.trim()) ||
+      `${titleStr} — ${card?.statOrigin || 'TOKYO BAY'} · HT ${card?.statHeight || '45m'} · WT ${card?.statWeight || '22,000t'}. ${colourwayStr} soft-vinyl edition specimen seal.`;
+    const loreLines = wrapBack(loreRaw, 35, 4);
+    const guideLines = [0, 1, 2, 3]
+      .map((i) => `<line x1="94" y1="${486 + i * 44}" x2="906" y2="${486 + i * 44}" stroke="${rule}" stroke-width="1.2" stroke-dasharray="4 4"/>`)
+      .join('');
+    bodySection = `
+      <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="86" y="392" width="256" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+      <text x="214" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">解説 · FIELD NOTES</text>
+      ${guideLines}
+      ${loreLines
+        .map(
+          (ln, i) =>
+            `<text x="98" y="${474 + i * 44}" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="27" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+        )
+        .join('')}`;
+  }
+
+  // Classic Bikkuriman / jisaku "Rumor" (ウワサ) collector strip
+  const rumorText =
+    (card && card.eggCaption && card.eggCaption.trim()) ||
+    `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
+  const rumorLines = wrapBack(rumorText, 38, 2);
+
+  // Square rakkan hanko seal & optional circular 検 (inspected) press mark
+  const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
+  const rakGlyph = (card && card.rakkanText) || (c && c.kanjiText) || '箔';
+  const hankoMarkup = rakUrl
+    ? `<image href="${rakUrl}" x="832" y="810" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>`
+    : `<g transform="translate(880,858)">
+        <rect x="-46" y="-46" width="92" height="92" rx="3" fill="none" stroke="${stamp}" stroke-width="7"/>
+        <rect x="-36" y="-36" width="72" height="72" rx="1" fill="none" stroke="${stamp}" stroke-width="2"/>
+        <text x="0" y="4" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="52" font-weight="400" fill="${stamp}">${escXml(Array.from(rakGlyph)[0] || '箔')}</text>
+      </g>`;
+
+  const kenMarkup = `<g transform="translate(778,858)" opacity="${card && card.showKenStamp === false ? '0.45' : '0.92'}">
+      <circle cx="0" cy="0" r="32" fill="none" stroke="${stamp}" stroke-width="3.5"/>
+      <line x1="-30" y1="-10" x2="30" y2="-10" stroke="${stamp}" stroke-width="2"/>
+      <line x1="-30" y1="12" x2="30" y2="12" stroke="${stamp}" stroke-width="2"/>
+      <text x="0" y="-20" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" fill="${stamp}">PRESS</text>
+      <text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', serif" font-size="22" fill="${stamp}">検</text>
+      <text x="0" y="21" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="${stamp}">${escXml(String(stMm))}</text>
+    </g>`;
+
+  // Preview-only center peel-slit (裏スリット) — strictly excluded from print exports
+  const peelSlitMarkup = showPeelSlit
+    ? `<g id="${idPrefix}peel-slit" pointer-events="none">
+        <line x1="500" y1="0" x2="500" y2="1000" stroke="${st.slit}" stroke-width="2.5"/>
+        <line x1="502.5" y1="0" x2="502.5" y2="1000" stroke="${st.slitHi}" stroke-width="1.5"/>
+        <polygon points="492,0 508,0 500,14" fill="${st.slit}"/>
+        <polygon points="492,1000 508,1000 500,986" fill="${st.slit}"/>
+      </g>`
+    : '';
 
   const cropMarks = includeCropMarks && includeBleed
     ? `<g stroke="#111111" stroke-width="3" fill="none">
@@ -1190,57 +1430,85 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       </g>`
     : '';
   const guides = includeGuides
-    ? `<rect x="40" y="40" width="920" height="920" fill="none" stroke="#00a8e8" stroke-width="3" stroke-dasharray="12 10"/>`
+    ? `<rect x="38" y="38" width="924" height="924" fill="none" stroke="#00a8e8" stroke-width="3" stroke-dasharray="12 10"/>`
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbMin.toFixed(2)} ${vbMin.toFixed(2)} ${vbSpan.toFixed(2)} ${vbSpan.toFixed(2)}" width="${widthAttr}" height="${heightAttr}">
+    <title>${stMm}×${stMm}mm URA-SEAL · 裏書</title>
+    <defs>
+      ${patDef}
+      <filter id="${idPrefix}ura-inkstamp" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="${inkTintMatrix}"/>
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.15" intercept="-0.06"/>
+          <feFuncG type="linear" slope="1.15" intercept="-0.06"/>
+          <feFuncB type="linear" slope="1.15" intercept="-0.06"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+
+    <!-- Liner Paper Ground -->
     <rect x="${vbMin.toFixed(2)}" y="${vbMin.toFixed(2)}" width="${vbSpan.toFixed(2)}" height="${vbSpan.toFixed(2)}" fill="${paper}"/>
-    <rect x="44" y="44" width="912" height="912" rx="14" fill="none" stroke="${ink}" stroke-width="10"/>
-    <rect x="64" y="64" width="872" height="872" rx="8" fill="none" stroke="${accent}" stroke-width="4"/>
 
-    <!-- Header bar: Number & Series -->
-    <rect x="86" y="88" width="210" height="64" rx="6" fill="${ink}"/>
-    <text x="191" y="122" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="34" font-weight="700" fill="${paper}">${escXml(numStr)}</text>
-    <text x="908" y="122" text-anchor="end" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="600" letter-spacing="2" fill="${accent}">${escXml(brandStr.toUpperCase().slice(0, 22))}</text>
-    <line x1="86" y1="176" x2="914" y2="176" stroke="${ink}" stroke-width="4"/>
+    <!-- Sharp Japanese Printmaker Double Frame -->
+    <rect x="38" y="38" width="924" height="924" fill="none" stroke="${ink}" stroke-width="6"/>
+    <rect x="50" y="50" width="900" height="900" fill="none" stroke="${ink}" stroke-width="2"/>
 
-    <!-- Character Name -->
-    <text x="500" y="252" text-anchor="middle" dominant-baseline="central" font-family="'Montserrat', 'IBM Plex Sans', sans-serif" font-size="68" font-weight="900" letter-spacing="3" fill="${ink}">${escXml(titleStr.slice(0, 18))}</text>
-    ${jpSub ? `<text x="500" y="314" text-anchor="middle" dominant-baseline="central" font-family="'Noto Serif JP', serif" font-size="34" font-weight="700" fill="${accent}">${escXml(jpSub.slice(0, 16))}</text>` : ''}
-    <line x1="120" y1="${jpSub ? 354 : 316}" x2="880" y2="${jpSub ? 354 : 316}" stroke="${accent}" stroke-width="3" stroke-dasharray="10 8"/>
+    <!-- Top & Bottom Cutler Pattern Micro-Ribbons (echoing front borderStyle) -->
+    ${patDef ? `<rect x="51" y="51" width="898" height="22" fill="url(#${patId})" opacity="0.22"/><line x1="50" y1="73" x2="950" y2="73" stroke="${ink}" stroke-width="2"/>` : ''}
+    ${patDef ? `<rect x="51" y="927" width="898" height="22" fill="url(#${patId})" opacity="0.22"/><line x1="50" y1="927" x2="950" y2="927" stroke="${ink}" stroke-width="2"/>` : ''}
 
-    <!-- Lore / Profile Box -->
-    <rect x="86" y="${jpSub ? 380 : 344}" width="828" height="236" rx="8" fill="#fbf6ea" stroke="${ink}" stroke-width="3"/>
-    ${loreLines
+    <!-- Zone 1: Top Register Band -->
+    <rect x="68" y="88" width="168" height="48" fill="${ink}"/>
+    <text x="152" y="113" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="30" font-weight="700" letter-spacing="1" fill="${paper}">${escXml(numStr)}</text>
+    <text x="252" y="113" dominant-baseline="central" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="30" font-weight="700" letter-spacing="2.5" fill="${ink}">${escXml(brandStr.toUpperCase().slice(0, 22))}</text>
+    <rect x="866" y="88" width="66" height="48" fill="none" stroke="${stamp}" stroke-width="3"/>
+    <text x="899" y="113" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', serif" font-size="26" fill="${stamp}">裏書</text>
+    <line x1="68" y1="150" x2="932" y2="150" stroke="${ink}" stroke-width="3"/>
+
+    <!-- Zone 2: Character Identity + Monochrome Ink Cameo + Vertical Tategaki Column -->
+    <text x="72" y="182" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" letter-spacing="2" fill="${inkSoft}">SPECIMEN · 標本名称</text>
+    <text x="72" y="256" font-family="${titleFontFam}" font-size="${titleSize}" font-weight="700" letter-spacing="2" fill="${ink}">${escXml(titleStr.slice(0, 18))}</text>
+    ${
+      jpSub
+        ? `<text x="72" y="314" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="34" fill="${stamp}">${escXml(jpSub.slice(0, 16))}</text>`
+        : `<text x="72" y="312" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="600" letter-spacing="1" fill="${stamp}">${escXml(colourwayStr.toUpperCase().slice(0, 24))}</text>`
+    }
+    <line x1="72" y1="340" x2="626" y2="340" stroke="${rule}" stroke-width="2"/>
+    <text x="72" y="370" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="600" fill="${inkSoft}">${escXml((c && c.kanjiText) || '箔')} · ${stMm}㎜角 · ${escXml(borderMotif.toUpperCase())}</text>
+
+    <!-- Monochrome Offset Cameo Frame -->
+    <rect x="650" y="166" width="204" height="196" fill="${paperWell}" stroke="${ink}" stroke-width="3"/>
+    <rect x="658" y="174" width="188" height="180" fill="none" stroke="${rule}" stroke-width="1.5"/>
+    ${cameoInner}
+
+    <!-- Vertical Tategaki Classification Column -->
+    <rect x="872" y="166" width="60" height="196" fill="none" stroke="${ink}" stroke-width="2"/>
+    ${tateMarkup}
+
+    <!-- Zone 3: Specimen Profile Box OR Shōwa Kaiju Ledger -->
+    ${bodySection}
+
+    <!-- Zone 4: Classic Japanese Rumor (ウワサ) Collector Strip -->
+    <rect x="68" y="684" width="864" height="94" fill="none" stroke="${ink}" stroke-width="2.5"/>
+    <rect x="74" y="690" width="852" height="82" fill="none" stroke="${rule}" stroke-width="1.2"/>
+    <rect x="260" y="670" width="480" height="28" fill="${paper}"/>
+    <text x="500" y="685" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Yuji Boku', monospace" font-size="19" font-weight="700" letter-spacing="1.5" fill="${stamp}">★ 怪獣界のウワサ · FIELD NOTE ★</text>
+    ${rumorLines
       .map(
         (ln, i) =>
-          `<text x="116" y="${(jpSub ? 434 : 398) + i * 48}" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="31" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+          `<text x="500" y="${rumorLines.length === 1 ? 736 : 724 + i * 32}" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="24" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
       )
       .join('')}
 
-    <!-- Compact Stat Bars -->
-    <g font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" fill="${ink}">
-      <text x="88" y="676">PWR</text>
-      <rect x="166" y="656" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
-      <rect x="166" y="656" width="${Math.round(5.6 * pwr)}" height="24" rx="4" fill="${accent}"/>
-      <text x="744" y="676">${pwr}</text>
-
-      <text x="88" y="724">DEF</text>
-      <rect x="166" y="704" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
-      <rect x="166" y="704" width="${Math.round(5.6 * def)}" height="24" rx="4" fill="${ink}"/>
-      <text x="744" y="724">${def}</text>
-
-      <text x="88" y="772">SPD</text>
-      <rect x="166" y="752" width="560" height="24" rx="4" fill="#e5dcc8" stroke="${ink}" stroke-width="2"/>
-      <rect x="166" y="752" width="${Math.round(5.6 * spd)}" height="24" rx="4" fill="#9e7f40"/>
-      <text x="744" y="772">${spd}</text>
-    </g>
-
-    <!-- Footer & Hanko Seal -->
-    <line x1="86" y1="808" x2="770" y2="808" stroke="${ink}" stroke-width="3"/>
-    <text x="88" y="852" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="600" fill="${ink}">${escXml((card?.footerText || 'COLLECTIBLE PRISM SEAL').slice(0, 34))}</text>
-    <text x="88" y="892" font-family="'IBM Plex Mono', monospace" font-size="21" fill="#6b5e50">${stMm}×${stMm}mm URA-SEAL LINER BACK</text>
+    <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
+    <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
+    <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>
+    <text x="72" y="886" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="600" fill="${inkSoft}">非売品 · ${stMm}㎜角 URA-SEAL · ${escXml(st.label.toUpperCase())}</text>
+    ${kenMarkup}
     ${hankoMarkup}
+
+    ${peelSlitMarkup}
     ${guides}
     ${cropMarks}
   </svg>`;

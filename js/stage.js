@@ -824,6 +824,8 @@ function renderStageNow() {
       includeBleed: !!ui.stickerBleed,
       includeGuides: showMarks && ui.stickerGuides,
       includeCropMarks: showMarks && ui.cropMarks,
+      showPeelSlit: ui.stickerBackSlit !== false,
+      stockKey: ui.stickerBackStock || 'washi',
     });
     mount.innerHTML = `<div class="specimen-mount${cmykCls}" style="${px(440)}">${svg}</div>`;
     return;

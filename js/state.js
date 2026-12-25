@@ -423,6 +423,8 @@ function buildSerializedStudioPayload() {
       chokeMm: ui.chokeMm,
       whiteMaskLayers: normalizeWhiteMaskLayers(ui.whiteMaskLayers),
       printShopPreset: ui.printShopPreset || 'stickerapp',
+      stickerBackStock: ui.stickerBackStock || 'washi',
+      stickerBackSlit: ui.stickerBackSlit !== false,
     },
   };
 }
@@ -491,6 +493,12 @@ function applyLoadedStudioState(saved, opts) {
     }
     if (typeof saved.exportPrefs.printShopPreset === 'string') {
       ui.printShopPreset = saved.exportPrefs.printShopPreset;
+    }
+    if (typeof saved.exportPrefs.stickerBackStock === 'string') {
+      ui.stickerBackStock = saved.exportPrefs.stickerBackStock;
+    }
+    if (typeof saved.exportPrefs.stickerBackSlit === 'boolean') {
+      ui.stickerBackSlit = saved.exportPrefs.stickerBackSlit;
     }
   }
   restoreProjectVectors(stickers, card);
@@ -1515,6 +1523,8 @@ const ui = {
   proofSplitPct: 50,
   cardRoundedCorners: false,
   deskSurface: 'washi',
+  stickerBackStock: 'washi',
+  stickerBackSlit: true,
   showRulers: window.innerWidth >= 1024,
   headerFolded: false,
   headerView: 'flat',

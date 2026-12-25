@@ -264,12 +264,18 @@ function syncModeUI() {
       : 'mode-btn px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
   });
   const isStickerMode = ui.mode === 'sticker';
+  const isStickerBackMode = ui.mode === 'sticker-back';
   const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
-  const hasSurfaceBar = isStickerMode || showBackdropBar;
+  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);
   document.getElementById('stickerBackdropBar').classList.toggle('flex', showBackdropBar);
+  const backBar = document.getElementById('stickerBackBar');
+  if (backBar) {
+    backBar.classList.toggle('hidden', !isStickerBackMode);
+    backBar.classList.toggle('flex', isStickerBackMode);
+  }
   const surfaceBar = document.getElementById('stageSurfaceBar');
   if (surfaceBar) surfaceBar.hidden = !hasSurfaceBar;
   document.body.classList.toggle('has-surface-bar', hasSurfaceBar);
@@ -319,6 +325,23 @@ function init() {
     syncAllControls();
     if (ui.showRulers) syncStageRulerScale(ui.zoom / 100);
   });
+  document.querySelectorAll('.ura-stock-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ui.stickerBackStock = btn.dataset.uraStock || 'washi';
+      syncAllControls();
+      renderStage();
+      scheduleAutosave();
+    });
+  });
+  const slitBtn = document.getElementById('btnTogglePeelSlit');
+  if (slitBtn) {
+    slitBtn.addEventListener('click', () => {
+      ui.stickerBackSlit = ui.stickerBackSlit === false;
+      syncAllControls();
+      renderStage();
+      scheduleAutosave();
+    });
+  }
   document.getElementById('btnCmykProof').addEventListener('click', () => {
     ui.cmykProof = !ui.cmykProof;
     if (!ui.cmykProof && !ui.matteProof) ui.proofSplit = false;
@@ -661,6 +684,9 @@ function init() {
       if (ui.mode === 'header-card') {
         const hdrTab = document.querySelector('.ctab-btn[data-ctab="header"]');
         if (hdrTab) hdrTab.click();
+      } else if (ui.mode === 'sticker-back') {
+        const backTab = document.querySelector('.ctab-btn[data-ctab="back"]');
+        if (backTab) backTab.click();
       }
       applyFitZoom();
     });

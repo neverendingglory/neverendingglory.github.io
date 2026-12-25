@@ -127,8 +127,18 @@ async function makeCardSvg(side, idPrefix, opts) {
 
 async function makeStickerBackSvg(idx, idPrefix, opts) {
   const s = stickers[idx];
-  const raw = renderStickerBackSVG(s, idPrefix, opts);
-  return await injectEmbeddedFontsIntoSvg(raw, getStickerFontSpecs(s));
+  const merged = {
+    showPeelSlit: false,
+    stockKey: ui.stickerBackStock || 'washi',
+    ...(opts || {}),
+  };
+  const raw = renderStickerBackSVG(s, idPrefix, merged);
+  const specs = [
+    ...getStickerFontSpecs(s),
+    { family: 'Yuji Boku', list: KANJI_FONTS, text: `${s.tategakiText || '怪獣標本'}裏書検箔${card?.rakkanText || ''}${s.jpName29 || ''}` },
+    { family: 'Dela Gothic One', list: TITLE_FONTS, text: `${s.titleText || ''}怪獣界のウワサ標本諸元解説非売品` },
+  ];
+  return await injectEmbeddedFontsIntoSvg(raw, specs);
 }
 
 async function makeStickerBackPng(idx, res, includeBleedOpt) {

@@ -887,6 +887,22 @@ function syncAllControls() {
   applySidebarCollapsedUI();
   if (typeof syncAllRangeTracks === 'function') syncAllRangeTracks();
   if (typeof syncAllColorSwatches === 'function') syncAllColorSwatches();
+  const activeUra = ui.stickerBackStock || 'washi';
+  document.querySelectorAll('.ura-stock-pill').forEach((btn) => {
+    const on = btn.dataset.uraStock === activeUra;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.className = on
+      ? 'ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition bg-sumi text-washi-sheet border border-sumi'
+      : 'ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
+  });
+  const slitBtn = document.getElementById('btnTogglePeelSlit');
+  if (slitBtn) {
+    const on = ui.stickerBackSlit !== false;
+    slitBtn.setAttribute('aria-pressed', String(on));
+    slitBtn.className = on
+      ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi'
+      : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
+  }
   if (typeof renderStagePlateFilmstrip === 'function') renderStagePlateFilmstrip();
   if (typeof window._refreshProdSpecSummary === 'function') window._refreshProdSpecSummary();
 }
