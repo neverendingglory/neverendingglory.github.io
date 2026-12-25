@@ -41,6 +41,10 @@ const TPL_STICKER_PANES = `
                     <option value="circle">Circle Die-Cut</option>
                     <option value="octagon">Octagon Seal</option>
                     <option value="shield">Showa Shield</option>
+                    <option value="ema">Shrine Ema Plaque</option>
+                    <option value="scallop">Scalloped Medallion</option>
+                    <option value="diamond">Kamon Diamond</option>
+                    <option value="stamp">Vintage Stamp</option>
                   </select>
                 </div>
                 <div>
@@ -274,7 +278,7 @@ const TPL_STICKER_PANES = `
                 <!-- Placement Sliders -->
                 <div id="headPlacementCard" class="space-y-1.5 folio-subbox">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Head Placement</span>
+                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Artwork Placement</span>
                     <div class="flex items-center gap-1">
                       <button id="btnFlipHeadX" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Flip head horizontally">Flip H</button>
                       <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset Pos</button>
@@ -534,7 +538,7 @@ const TPL_STICKER_PANES = `
             </div>
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Social &amp; Promo Exports</span>
-              <button id="btnExpPromoMockup" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-oxblood" title="Export a 1200×1200 social/promo mockup with your chosen foil stock &amp; drop shadow">Single Sticker Mockup PNG</button>
+              <button id="btnExpPromoMockup" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-oxblood" title="Export a 1200×1200 social/promo mockup with your chosen foil stock &amp; drop shadow">Single Seal Mockup PNG</button>
               <div class="flex items-center gap-1.5">
                 <select id="selPromoView" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 font-mono text-[10px] text-sumi" title="Choose whether the animated shimmer loop shows just the sticker, the card front with sticker, or the full kit">
                   <option value="0">Loop: Seal Only</option>

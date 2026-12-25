@@ -563,7 +563,13 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
           ? 'clip-path:polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);'
           : dcShape === 'shield'
             ? 'clip-path:polygon(4% 4.5%, 50% 0%, 96% 4.5%, 100% 12%, 100% 54%, 92% 72%, 75% 88%, 50% 100%, 25% 88%, 8% 72%, 0% 54%, 0% 12%);'
-            : stickerObj.dieCutCorners
+            : dcShape === 'ema'
+              ? 'clip-path:polygon(50% 0%, 100% 22%, 100% 97%, 0% 97%, 0% 22%);'
+              : dcShape === 'diamond'
+                ? 'clip-path:polygon(50% 1%, 99% 50%, 50% 99%, 1% 50%);'
+                : dcShape === 'scallop'
+                  ? 'clip-path:circle(50% at 50% 50%);'
+                  : stickerObj.dieCutCorners
               ? 'border-radius:2.5%;'
               : ''
     : '';

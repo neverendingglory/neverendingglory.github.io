@@ -454,6 +454,40 @@ function initStickerEvents() {
   bindSticker('sPlateText', 'plateText');
   bindSticker('sTategakiSide', 'tategakiSide');
   bindSticker('sTategakiText', 'tategakiText', null, null, null, true);
+  // Per-seal Ura-Seal back copy & stats bindings (v40.72)
+  document.getElementById('sUraInfoMode')?.addEventListener('change', (e) => {
+    stickers[ui.activeIdx].uraInfoMode = e.target.value;
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  });
+  bindSticker('sUraLore', 'uraLore');
+  bindSticker('sUraRumor', 'uraRumor');
+  bindSticker('sUraHeight', 'uraHeight');
+  bindSticker('sUraWeight', 'uraWeight');
+  bindSticker('sUraOrigin', 'uraOrigin');
+  bindSticker('sUraPower', 'uraPower', parseInt, 'vUraPwr');
+  bindSticker('sUraDefense', 'uraDefense', parseInt, 'vUraDef');
+  bindSticker('sUraSpeed', 'uraSpeed', parseInt, 'vUraSpd');
+  document.getElementById('btnResetUraBack')?.addEventListener('click', () => {
+    const s = stickers[ui.activeIdx];
+    if (!s) return;
+    Object.assign(s, {
+      uraInfoMode: '',
+      uraLore: '',
+      uraRumor: '',
+      uraHeight: '',
+      uraWeight: '',
+      uraOrigin: '',
+      uraPower: null,
+      uraDefense: null,
+      uraSpeed: null,
+    });
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    toast('Seal back reset to inherit card');
+  });
 
   bindSticker('sTitleFill', 'titleFill');
   bindSticker('sCol1', 'col1');

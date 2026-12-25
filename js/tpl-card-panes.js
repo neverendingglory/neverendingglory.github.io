@@ -105,6 +105,10 @@ const TPL_CARD_PANES = `
                   <option value="blossoms56">Plate 56 Scattered Blossoms</option>
                   <option value="clouds6">Cover &amp; Plate 6 Rolling Clouds (Kumo)</option>
                   <option value="bambooC">Plate C Bamboo Leaf Sprays</option>
+                  <option value="cranes">Soaring Edo Cranes</option>
+                  <option value="seigaihaCorners">Corner Wave Sprays (Seigaiha)</option>
+                  <option value="hitodama">Floating Hitodama Ghost Wisps</option>
+                  <option value="gildedDust">Sunago Gold-Leaf Sprinkles</option>
                 </select>
               </div>
               <div>
@@ -126,6 +130,10 @@ const TPL_CARD_PANES = `
                   <option value="bokashi-top">Top-Down Bokashi Ink Wash (to Washi)</option>
                   <option value="bokashi-vignette">Hiroshige Perimeter Bokashi Wipe</option>
                   <option value="kumo-split">Edo Kumo (Diagonal Cloud Split)</option>
+                  <option value="bokashi-bottom">Bottom-Up Bokashi Mist</option>
+                  <option value="sunago-glow">Sunago Radial Gold Aura</option>
+                  <option value="vertical-obi">Vertical Obi Sash Split</option>
+                  <option value="diagonal-slash">Shōwa Diagonal Ink Split</option>
                 </select>
                 <label class="folio-check">
                   <input id="cGroundHalftone" type="checkbox" class="folio-chk" />
@@ -213,6 +221,20 @@ const TPL_CARD_PANES = `
             <!-- 50x50mm Sticker Pocket & Easter Egg -->
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Seal pocket</span>
+              <div>
+                <span class="block text-[10px] text-sumi-muted mb-0.5">Pocket Border Style</span>
+                <select id="cPocketFrameStyle" class="folio-field-sm">
+                  <option value="match">Match Card Frame</option>
+                  <option value="double">Double Keylines</option>
+                  <option value="hairline">Single Hairline</option>
+                  <option value="brackets">Corner Brackets</option>
+                  <option value="raimon">Raimon Fret Corners</option>
+                  <option value="mokko">Mokkō Scalloped</option>
+                  <option value="brass">Riveted Brass</option>
+                  <option value="showaWeb">Shōwa Spiderweb</option>
+                  <option value="none">Borderless Pocket</option>
+                </select>
+              </div>
               <label class="flex items-center gap-2 text-xs"><input id="fitPocket24" type="checkbox" class="folio-chk"> Fit pocket to seal size</label>
               <p id="notePocket24" class="text-xs"></p>
               <button type="button" class="ink-btn px-2 py-1 text-xs" id="comparePocket24">Compare sizes &amp; print fitting sheet</button>
@@ -576,6 +598,45 @@ const TPL_CARD_PANES = `
                 <input id="hcShowBackQr" type="checkbox" class="folio-chk" />
                 Add Optional Mini QR on Header Back
               </label>
+            </div>
+
+            <div class="folio-card p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="folio-head">Ofuda Talisman Strip (30×110mm)</span>
+                <button id="btnPreviewOfudaStrip" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood">Preview</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Paper Stock</label>
+                  <select id="cOfudaStock" class="folio-field-sm">
+                    <option value="washi">Aged Washi</option>
+                    <option value="vermilion">Shrine Vermilion</option>
+                    <option value="sumi">Sumi Black</option>
+                    <option value="gold">Gold Leaf</option>
+                    <option value="aizome">Indigo Aizome</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Border Style</label>
+                  <select id="cOfudaBorder" class="folio-field-sm">
+                    <option value="double">Double Shrine Line</option>
+                    <option value="shimenawa">Shimenawa Rope</option>
+                    <option value="raimon">Raimon Fret Band</option>
+                    <option value="carved">Carved Corners</option>
+                    <option value="none">Borderless</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="col-span-2">
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Vertical Inscription</label>
+                  <input id="cOfudaText" type="text" maxlength="12" class="folio-field-sm font-serif" placeholder="Blank = seal tategaki" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Hanko Stamp</label>
+                  <input id="cOfudaStamp" type="text" maxlength="2" class="folio-field-sm font-serif text-center" placeholder="箔" />
+                </div>
+              </div>
             </div>
 
             <div class="folio-card p-2.5 space-y-2">

@@ -100,6 +100,37 @@ function buildCardOverlaysSVG(cols) {
       <path d="M0,0 Q4,-3 9,-1 Q4,1 0,0 Z"/><path d="M0,0 Q3,-5 7,-6 Q4,-2 0,0 Z"/><path d="M0,0 Q5,1 8,4 Q3,2 0,0 Z"/>
     </g>`;
     out = spray(7, 29, -15) + spray(62, 65, 165);
+  } else if (card.overlay === 'cranes') {
+    const crane = (tx, ty, sc) => `<g transform="translate(${tx},${ty}) scale(${sc})" fill="${cols.gold}" stroke="${cols.accent}" stroke-width="0.22">
+      <path d="M-7,1 Q-3,-3 1,-1 Q4,-5 8,-3 Q5,0 3,1 Q6,3 2,4 Q-1,2 -4,3 Z"/>
+      <circle cx="6.2" cy="-2.5" r="0.55" fill="${cols.accent}" stroke="none"/>
+    </g>`;
+    out = crane(15, 13, 0.95) + crane(54, 15, -0.85) + crane(55, 82, 0.85) + crane(14, 84, -0.78);
+  } else if (card.overlay === 'seigaihaCorners') {
+    const waveFan = (tx, ty, sx, sy) => `<g transform="translate(${tx},${ty}) scale(${sx},${sy})" fill="none" stroke="${cols.gold}" stroke-width="0.38">
+      <path d="M0,12 A12,12 0 0,1 12,0"/><path d="M0,9.5 A9.5,9.5 0 0,1 9.5,0" stroke="${cols.accent}"/>
+      <path d="M0,7 A7,7 0 0,1 7,0"/><path d="M0,4.5 A4.5,4.5 0 0,1 4.5,0" stroke="${cols.accent}"/>
+      <path d="M5,14 A9,9 0 0,1 14,5" opacity="0.7"/>
+    </g>`;
+    out = waveFan(6.5, 6.5, 1, 1) + waveFan(62.5, 6.5, -1, 1) + waveFan(6.5, 87.5, 1, -1) + waveFan(62.5, 87.5, -1, -1);
+  } else if (card.overlay === 'hitodama') {
+    const wisp = (tx, ty, sc) => `<g transform="translate(${tx},${ty}) scale(${sc})">
+      <path d="M0,4 C-2.6,3.5 -3.4,0 -0.2,-4.4 C-0.8,-1.2 2.4,-0.8 2.4,1.8 C2.4,3.5 1.4,4.3 0,4 Z" fill="${cols.accent}" stroke="${cols.gold}" stroke-width="0.35"/>
+      <circle cx="0" cy="1.8" r="1.05" fill="${cols.gold}"/>
+    </g>`;
+    out = wisp(10.5, 22, 1.0) + wisp(58.5, 24, 0.92) + wisp(10, 74, 0.9) + wisp(59, 76, 1.05);
+  } else if (card.overlay === 'gildedDust') {
+    const flakes = [
+      [10, 12, 1.1], [15, 16, 0.7], [58, 13, 1.0], [53, 18, 0.65],
+      [9, 34, 0.85], [60, 38, 0.9], [9.5, 56, 0.75], [59.5, 54, 0.85],
+      [11, 78, 1.05], [16, 84, 0.65], [58, 80, 1.1], [52, 85, 0.7],
+      [28, 9.5, 0.7], [42, 9.5, 0.8], [34.5, 86.2, 0.95],
+    ];
+    out = flakes
+      .map(([x, y, s], idx) =>
+        `<rect x="${(x - s / 2).toFixed(2)}" y="${(y - s / 2).toFixed(2)}" width="${s}" height="${s}" transform="rotate(${(idx * 29) % 75} ${x} ${y})" fill="${idx % 3 === 0 ? cols.accent : cols.gold}"/>`
+      )
+      .join('');
   }
   return `<g id="cutler-overlays" opacity="${op}">${out}</g>`;
 }
@@ -414,6 +445,33 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
       <path d="M0,64 C14,58 20,68 33,61 C44,55 52,65 69,56 L69,94 L0,94 Z" fill="${splitCol}" opacity="0.22"/>
       <path d="M0,64 C14,58 20,68 33,61 C44,55 52,65 69,56" fill="none" stroke="${cols.gold}" stroke-width="0.45" opacity="0.85"/>
     </g>`;
+  } else if (gStyle === 'bokashi-bottom') {
+    groundDefs += `<linearGradient id="${idPrefix}bokashiBot" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="${cols.accent}" stop-opacity="0.55"/>
+      <stop offset="38%" stop-color="${cols.baseBg}" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="${cols.baseBg}" stop-opacity="1"/>
+    </linearGradient>`;
+    groundLayer = `<g id="card-ground"><rect x="0" y="0" width="69" height="94" fill="${cols.baseBg}"/><rect x="0" y="0" width="69" height="94" fill="url(#${idPrefix}bokashiBot)"/></g>`;
+  } else if (gStyle === 'sunago-glow') {
+    groundDefs += `<radialGradient id="${idPrefix}sunagoGlow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="${cols.gold}" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="${cols.baseBg}" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="${cols.baseBg}" stop-opacity="1"/>
+    </radialGradient>`;
+    groundLayer = `<g id="card-ground"><rect x="0" y="0" width="69" height="94" fill="${cols.baseBg}"/><rect x="0" y="0" width="69" height="94" fill="url(#${idPrefix}sunagoGlow)"/></g>`;
+  } else if (gStyle === 'vertical-obi') {
+    groundLayer = `<g id="card-ground">
+      <rect x="0" y="0" width="69" height="94" fill="${cols.baseBg}"/>
+      <rect x="21.5" y="0" width="26" height="94" fill="${cols.accent}" opacity="0.22"/>
+      <line x1="21.5" y1="0" x2="21.5" y2="94" stroke="${cols.gold}" stroke-width="0.35" opacity="0.75"/>
+      <line x1="47.5" y1="0" x2="47.5" y2="94" stroke="${cols.gold}" stroke-width="0.35" opacity="0.75"/>
+    </g>`;
+  } else if (gStyle === 'diagonal-slash') {
+    groundLayer = `<g id="card-ground">
+      <rect x="0" y="0" width="69" height="94" fill="${cols.baseBg}"/>
+      <polygon points="0,0 69,0 69,36 0,68" fill="${cols.accent}" opacity="0.2"/>
+      <line x1="0" y1="68" x2="69" y2="36" stroke="${cols.gold}" stroke-width="0.5" opacity="0.8"/>
+    </g>`;
   }
 
   // Optional Offset Litho Halftone Dot Screen (Ami-ten)
@@ -689,6 +747,108 @@ function buildCardCropMarksSVG() {
   </g>`;
 }
 
+
+// Dynamic seal pocket frame matching card frame or standalone selection (v40.72)
+function buildCardPocketFrameSVG(pocket, cols, rawStyle, jumbo) {
+  let st = rawStyle || 'match';
+  if (st === 'match') {
+    const cf = card.frameStyle || 'double';
+    if (cf === 'none') st = 'none';
+    else if (cf === 'hairline') st = 'hairline';
+    else if (cf === 'raimon' || cf === 'raimonBand' || cf === 'koshi') st = 'raimon';
+    else if (cf === 'mokko' || cf === 'edoCartouche') st = 'mokko';
+    else if (cf === 'brassPlaque') st = 'brass';
+    else if (cf === 'showaWeb' || cf === 'showaBolt' || cf === 'kaijuSlime') st = 'showaWeb';
+    else if (cf === 'plateB' || cf === 'plateC' || cf === 'plateG' || cf === 'plate46' || cf === 'shimenawa') st = 'brackets';
+    else st = 'double';
+  }
+  const x = pocket.x;
+  const y = pocket.y;
+  const w = pocket.width;
+  const h = pocket.height;
+  const bgRect = `<rect ${pocket.box()} fill="${cols.baseBg}" stroke="none"/>`;
+  if (st === 'none') return bgRect;
+  if (jumbo || st === 'hairline') {
+    return `<rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="${jumbo ? 0.22 : 0.4}"/>`;
+  }
+  if (st === 'brackets') {
+    const L = 4.6;
+    const x2 = x + w;
+    const y2 = y + h;
+    return (
+      `${bgRect}` +
+      `<rect ${pocket.box(0.5)} fill="none" stroke="${cols.accent}" stroke-width="0.26" opacity="0.85"/>` +
+      `<g fill="none" stroke="${cols.gold}" stroke-width="0.7" stroke-linecap="square">` +
+      `<path d="M${x},${y + L} V${y} H${x + L}"/>` +
+      `<path d="M${x2 - L},${y} H${x2} V${y + L}"/>` +
+      `<path d="M${x},${y2 - L} V${y2} H${x + L}"/>` +
+      `<path d="M${x2 - L},${y2} H${x2} V${y2 - L}"/>` +
+      `</g>`
+    );
+  }
+  if (st === 'raimon') {
+    const x2 = x + w;
+    const y2 = y + h;
+    const box = (bx, by) =>
+      `<rect x="${bx.toFixed(2)}" y="${by.toFixed(2)}" width="3.4" height="3.4" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.42"/>` +
+      `<rect x="${(bx + 0.95).toFixed(2)}" y="${(by + 0.95).toFixed(2)}" width="1.5" height="1.5" fill="none" stroke="${cols.accent}" stroke-width="0.3"/>`;
+    return (
+      `<rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.52"/>` +
+      `<rect ${pocket.box(0.85)} fill="none" stroke="${cols.accent}" stroke-width="0.28"/>` +
+      box(x - 0.3, y - 0.3) +
+      box(x2 - 3.1, y - 0.3) +
+      box(x - 0.3, y2 - 3.1) +
+      box(x2 - 3.1, y2 - 3.1)
+    );
+  }
+  if (st === 'mokko') {
+    const x2 = x + w;
+    const y2 = y + h;
+    const r = 3.2;
+    const d = `M${x + r},${y} H${x2 - r} A${r},${r} 0 0,0 ${x2},${y + r} V${y2 - r} A${r},${r} 0 0,0 ${x2 - r},${y2} H${x + r} A${r},${r} 0 0,0 ${x},${y2 - r} V${y + r} A${r},${r} 0 0,0 ${x + r},${y} Z`;
+    return (
+      `${bgRect}` +
+      `<path d="${d}" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.62"/>` +
+      `<rect ${pocket.box(1.1)} fill="none" stroke="${cols.accent}" stroke-width="0.28"/>`
+    );
+  }
+  if (st === 'brass') {
+    const x2 = x + w;
+    const y2 = y + h;
+    const c = 1.6;
+    const d = `M${x + c},${y} H${x2 - c} L${x2},${y + c} V${y2 - c} L${x2 - c},${y2} H${x + c} L${x},${y2 - c} V${y + c} Z`;
+    const dot = (cx, cy) => `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="0.65" fill="${cols.gold}" stroke="${cols.accent}" stroke-width="0.22"/>`;
+    return (
+      `<path d="${d}" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.6"/>` +
+      `<rect ${pocket.box(0.95)} fill="none" stroke="${cols.accent}" stroke-width="0.26"/>` +
+      dot(x + 1.5, y + 1.5) +
+      dot(x2 - 1.5, y + 1.5) +
+      dot(x + 1.5, y2 - 1.5) +
+      dot(x2 - 1.5, y2 - 1.5)
+    );
+  }
+  if (st === 'showaWeb') {
+    const x2 = x + w;
+    const y2 = y + h;
+    const web = (cx, cy, sx, sy) =>
+      `<g transform="translate(${cx.toFixed(2)},${cy.toFixed(2)}) scale(${sx},${sy})" fill="none" stroke="${cols.gold}" stroke-width="0.28">` +
+      `<line x1="0" y1="0" x2="5.2" y2="5.2"/><path d="M0,3.2 Q2.2,2.2 3.2,0 M0,5.2 Q3.5,3.5 5.2,0" stroke="${cols.accent}"/>` +
+      `</g>`;
+    return (
+      `<rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.55"/>` +
+      `<rect ${pocket.box(0.9)} fill="none" stroke="${cols.accent}" stroke-width="0.3" stroke-dasharray="1.8 0.9"/>` +
+      web(x, y, 1, 1) +
+      web(x2, y, -1, 1) +
+      web(x, y2, 1, -1) +
+      web(x2, y2, -1, -1)
+    );
+  }
+  return (
+    `<rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.55"/>` +
+    `<rect ${pocket.box(0.9)} fill="none" stroke="${cols.accent}" stroke-width="0.32"/>`
+  );
+}
+
 function renderCardFrontSVG(idPrefix, opts) {
   const {
     includeBleed = true,
@@ -761,8 +921,7 @@ function renderCardFrontSVG(idPrefix, opts) {
     ${base.layers}
     <g transform="${jumbo ? 'translate(34.5 16.9) scale(.8) translate(-34.5 -19.2)' : 'translate(0 0)'}">${buildCardHeaderSVG(cols, CARD_HEADER_CENTER_Y, false, s)}</g>
     <g id="${idPrefix}sticker-pocket">
-      <rect ${pocket.box()} fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="${jumbo ? 0.22 : 0.55}"/>
-      ${jumbo ? '' : `<rect ${pocket.box(0.9)} fill="none" stroke="${cols.accent}" stroke-width="0.32"/>`}
+      ${buildCardPocketFrameSVG(pocket, cols, card.pocketFrameStyle, jumbo)}
       <g transform="translate(0 ${pocket.cy - 59.5})">${eggSvg}</g>
     </g>
     ${sleeveSvg}
@@ -2130,6 +2289,14 @@ function renderHeaderCardSVG(idPrefix, opts) {
   </svg>`;
 }
 
+const OFUDA_STOCK_THEMES = {
+  washi: { bg: '#FAF4E6', ink: '#1D1B18', accent: '#8B2320', pat: '#9E7F40', stampBg: '#A9261D', stampFg: '#FAF4E6' },
+  vermilion: { bg: '#B52A1E', ink: '#FFF5DC', accent: '#E8C56E', pat: '#F6DF9B', stampBg: '#1D1B18', stampFg: '#F6DF9B' },
+  sumi: { bg: '#1B1917', ink: '#F5EFE2', accent: '#D6A842', pat: '#D6A842', stampBg: '#B8281D', stampFg: '#FAF4E6' },
+  gold: { bg: '#E6C875', ink: '#1D1915', accent: '#8B2320', pat: '#7A5B1A', stampBg: '#A9261D', stampFg: '#FAF4E6' },
+  aizome: { bg: '#17273E', ink: '#F4EFE4', accent: '#DFB064', pat: '#7EA5D6', stampBg: '#C43225', stampFg: '#FAF4E6' },
+};
+
 function renderOfudaStripSVG(idPrefix, opts) {
   const {
     includeGuides = true,
@@ -2141,10 +2308,12 @@ function renderOfudaStripSVG(idPrefix, opts) {
   } = opts || {};
   const s = stickers[ui.activeIdx] || stickers[0];
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
+  const theme = OFUDA_STOCK_THEMES[card.ofudaStock || 'washi'] || OFUDA_STOCK_THEMES.washi;
+  const bStyle = card.ofudaBorder || 'double';
   const patTile = parseFloat((4.5 * card.patScale).toFixed(2));
   const patDef =
     card.pattern !== 'none'
-      ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, '#9E7F40', '#9E7F40', patTile, 0.16)
+      ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, theme.pat, theme.pat, patTile, 0.16)
       : '';
   const useBleed = !!includeBleed;
   const bgX = useBleed ? -3 : 0;
@@ -2152,17 +2321,47 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const bgW = useBleed ? 36 : 30;
   const bgH = useBleed ? 116 : 110;
 
-  const chars = Array.from((s.tategakiText || s.kanjiText || '怪獣封印').trim().normalize('NFC')).slice(
-    0,
-    12
-  );
+  const rawText = (card.ofudaText || '').trim() || (s.tategakiText || '').trim() || (s.kanjiText || '').trim() || '怪獣封印';
+  const chars = Array.from(rawText.normalize('NFC')).slice(0, 12);
   const step = Math.min(11.5, 64 / Math.max(1, chars.length));
   const startY = +(25 + (64 - (chars.length - 1) * step) / 2).toFixed(1);
   let vText = '';
   chars.forEach((ch, i) => {
     const angle = 'ー「」『』（）【】〜…'.includes(ch) ? `rotate(90 15 ${startY + i * step})` : '';
-    vText += `<text transform="${angle}" x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+    vText += `<text transform="${angle}" x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="${theme.ink}" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
   });
+
+  let ofudaFrameDefs = '';
+  let ofudaFrameSvg = '';
+  if (bStyle === 'double') {
+    ofudaFrameSvg =
+      `<rect x="2.2" y="2.2" width="25.6" height="105.6" fill="none" stroke="${theme.ink}" stroke-width="0.65"/>` +
+      `<rect x="3.5" y="3.5" width="23" height="103" fill="none" stroke="${theme.accent}" stroke-width="0.32"/>`;
+  } else if (bStyle === 'shimenawa') {
+    const ticks = [];
+    for (let y = 5; y <= 105; y += 3.2) {
+      ticks.push(`<line x1="1.6" y1="${(y - 0.6).toFixed(1)}" x2="2.8" y2="${(y + 0.6).toFixed(1)}"/><line x1="27.2" y1="${(y - 0.6).toFixed(1)}" x2="28.4" y2="${(y + 0.6).toFixed(1)}"/>`);
+    }
+    ofudaFrameSvg =
+      `<rect x="2.2" y="2.2" width="25.6" height="105.6" rx="1.2" fill="none" stroke="${theme.accent}" stroke-width="1.05"/>` +
+      `<g stroke="${theme.ink}" stroke-width="0.28">${ticks.join('')}</g>` +
+      `<rect x="3.8" y="3.8" width="22.4" height="102.4" fill="none" stroke="${theme.ink}" stroke-width="0.28"/>`;
+  } else if (bStyle === 'raimon') {
+    ofudaFrameDefs = buildCutlerPatternDef(`${idPrefix}ofRaimon`, 'raimon', theme.accent, theme.ink, 2.8, 0.22);
+    const bandD = 'M1.8 1.8H28.2V108.2H1.8ZM4.0 4.0V106.0H26.0V4.0Z';
+    ofudaFrameSvg =
+      `<path d="${bandD}" fill="url(#${idPrefix}ofRaimon)" fill-rule="evenodd"/>` +
+      `<rect x="1.8" y="1.8" width="26.4" height="106.4" fill="none" stroke="${theme.ink}" stroke-width="0.45"/>` +
+      `<rect x="4.0" y="4.0" width="22.0" height="102.0" fill="none" stroke="${theme.accent}" stroke-width="0.35"/>`;
+  } else if (bStyle === 'carved') {
+    const r = 2.6;
+    const d = `M${2.2 + r},2.2 H${27.8 - r} A${r},${r} 0 0,0 27.8,${2.2 + r} V${107.8 - r} A${r},${r} 0 0,0 ${27.8 - r},107.8 H${2.2 + r} A${r},${r} 0 0,0 2.2,${107.8 - r} V${2.2 + r} A${r},${r} 0 0,0 ${2.2 + r},2.2 Z`;
+    ofudaFrameSvg =
+      `<path d="${d}" fill="none" stroke="${theme.ink}" stroke-width="0.7"/>` +
+      `<rect x="4.0" y="4.0" width="22.0" height="102.0" fill="none" stroke="${theme.accent}" stroke-width="0.32"/>`;
+  }
+
+  const stampGlyph = Array.from((card.ofudaStamp || '').trim() || (card.rakkanText || '').trim() || (s.kanjiText || '').trim() || '箔')[0] || '箔';
 
   const guidesSvg = includeGuides
     ? `<g id="${idPrefix}of-guides" pointer-events="none">
@@ -2177,19 +2376,18 @@ function renderOfudaStripSVG(idPrefix, opts) {
 
   const vb = useBleed ? '-3 -3 36 116' : '0 0 30 110';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
-    <defs>${patDef}</defs>
-    <rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="#FAF4E6"/>
-    ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.14"/>` : ''}
-    <rect x="2.2" y="2.2" width="25.6" height="105.6" fill="none" stroke="#1D1B18" stroke-width="0.65"/>
-    <rect x="3.5" y="3.5" width="23" height="103" fill="none" stroke="#8B2320" stroke-width="0.32"/>
-    ${buildCutlerEmblemSVG(card.headEmblem || 'kiku', 15, 13.5, 5.2, '#8B2320', '#1D1B18', '#FAF4E6', s.kanjiText, s.kanjiFont)}
-    <line x1="6" y1="21.5" x2="24" y2="21.5" stroke="#1D1B18" stroke-width="0.3"/>
+    <defs>${patDef}${ofudaFrameDefs}</defs>
+    <rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${theme.bg}"/>
+    ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.16"/>` : ''}
+    ${ofudaFrameSvg}
+    ${buildCutlerEmblemSVG(card.headEmblem || 'kiku', 15, 13.5, 5.2, theme.accent, theme.ink, theme.bg, s.kanjiText, s.kanjiFont)}
+    <line x1="6" y1="21.5" x2="24" y2="21.5" stroke="${theme.ink}" stroke-width="0.3" opacity="0.8"/>
     ${vText}
-    <!-- Vermilion Hanko Seal -->
+    <!-- Hanko Seal -->
     <g transform="translate(15,96)">
-      <rect x="-4.5" y="-4.5" width="9" height="9" rx="0.8" fill="#A9261D"/>
-      <rect x="-3.7" y="-3.7" width="7.4" height="7.4" fill="none" stroke="#FAF4E6" stroke-width="0.3"/>
-      <text x="0" y="0.3" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.2" fill="#FAF4E6" text-anchor="middle" dominant-baseline="central">${escXml(card.rakkanText || s.kanjiText || '首')}</text>
+      <rect x="-4.5" y="-4.5" width="9" height="9" rx="0.8" fill="${theme.stampBg}"/>
+      <rect x="-3.7" y="-3.7" width="7.4" height="7.4" fill="none" stroke="${theme.stampFg}" stroke-width="0.3"/>
+      <text x="0" y="0.3" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.2" fill="${theme.stampFg}" text-anchor="middle" dominant-baseline="central">${escXml(stampGlyph)}</text>
     </g>
     ${cutContourSvg}
     ${useBleed && includeCropMarks ? buildRectCropMarksSVG(0, 0, 30, 110) : ''}

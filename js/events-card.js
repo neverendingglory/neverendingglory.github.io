@@ -41,6 +41,7 @@ function initCardEvents() {
   bindCard('cPatMarginOnly', 'patMarginOnly');
   bindCard('cFrameStyle', 'frameStyle');
   bindCard('cFrameWidth', 'frameWidth', parseFloat, 'vCFrameWidth', (v) => v.toFixed(1) + '×');
+  bindCard('cPocketFrameStyle', 'pocketFrameStyle');
   bindCard('cOverlay', 'overlay');
   bindCard('cOvOp', 'ovOp', parseInt, 'vCOvOp', (v) => v + '%');
   bindCard('cCornerRadius', 'cornerRadius', parseFloat, 'vCCornerRadius', (v) => v.toFixed(1) + 'mm');
@@ -338,6 +339,13 @@ function initCardEvents() {
   bindCard('hcAgeNote', 'hcAgeNote');
   bindCard('hcCautionBody', 'hcCautionBody');
   bindCard('hcShowBackQr', 'hcShowBackQr');
+  bindCard('cOfudaStock', 'ofudaStock');
+  bindCard('cOfudaBorder', 'ofudaBorder');
+  bindCard('cOfudaText', 'ofudaText');
+  bindCard('cOfudaStamp', 'ofudaStamp');
+  document.getElementById('btnPreviewOfudaStrip')?.addEventListener('click', () => {
+    document.getElementById('btnModeOfuda')?.click();
+  });
 
   const setHeaderView = (mode) => {
     ui.headerView = mode;

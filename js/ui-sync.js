@@ -428,7 +428,7 @@ async function loadActiveFonts() {
     ensureFontLoaded(findFont(s.titleFont, TITLE_FONTS), s.titleText),
     ensureFontLoaded(
       findFont(s.kanjiFont, KANJI_FONTS),
-      `${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}`
+      `${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaStamp || ''}`
     ),
     ensureFontLoaded(findFont(s.badgeFont, BADGE_FONTS), `${s.badgePrefix}${s.badgeNum}${s.plateText}`),
     ensureFontLoaded(findFont(card.headFont, TITLE_FONTS), `${card.brandLeft}${card.brandRight}`),
@@ -475,6 +475,8 @@ function syncAllControls() {
   if (fwEl) fwEl.value = fwVal;
   const vFwEl = document.getElementById('vCFrameWidth');
   if (vFwEl) vFwEl.textContent = fwVal.toFixed(1) + '×';
+  const pfEl = document.getElementById('cPocketFrameStyle');
+  if (pfEl) pfEl.value = card.pocketFrameStyle || 'match';
   document.getElementById('cOverlay').value = card.overlay;
   document.getElementById('cOvOp').value = card.ovOp;
   document.getElementById('vCOvOp').textContent = card.ovOp + '%';
@@ -653,6 +655,10 @@ function syncAllControls() {
   setVal('hcCopyright', card.hcCopyright || '');
   setVal('hcAgeNote', card.hcAgeNote || '');
   setVal('hcCautionBody', card.hcCautionBody || '');
+  setVal('cOfudaStock', card.ofudaStock || 'washi');
+  setVal('cOfudaBorder', card.ofudaBorder || 'double');
+  setVal('cOfudaText', card.ofudaText || '');
+  setVal('cOfudaStamp', card.ofudaStamp || '');
   const hcQrEl = document.getElementById('hcShowBackQr');
   if (hcQrEl) hcQrEl.checked = !!card.hcShowBackQr;
   const boxCaution = document.getElementById('boxHcCautionFields');
@@ -784,6 +790,36 @@ function syncAllControls() {
   if (tatTxtEl) tatTxtEl.value = s.tategakiText || '';
   const tatCnt = document.getElementById('vTategakiCount');
   if (tatCnt) tatCnt.textContent = `(${Array.from((s.tategakiText || '').trim()).length}/12)`;
+  const uModeEl = document.getElementById('sUraInfoMode');
+  const effUraMode = s.uraInfoMode || (card && card.backInfoMode) || 'lore';
+  if (uModeEl) uModeEl.value = s.uraInfoMode || '';
+  const uLoreEl = document.getElementById('sUraLore');
+  if (uLoreEl) uLoreEl.value = s.uraLore || '';
+  const uRumorEl = document.getElementById('sUraRumor');
+  if (uRumorEl) uRumorEl.value = s.uraRumor || '';
+  const boxULore = document.getElementById('boxUraLore');
+  const boxUStats = document.getElementById('boxUraStats');
+  if (boxULore) boxULore.classList.toggle('hidden', effUraMode === 'stats');
+  if (boxUStats) boxUStats.classList.toggle('hidden', effUraMode !== 'stats');
+  const setUra = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setUra('sUraHeight', s.uraHeight || '');
+  setUra('sUraWeight', s.uraWeight || '');
+  setUra('sUraOrigin', s.uraOrigin || '');
+  const uPwr = s.uraPower ?? card?.statPower ?? 85;
+  const uDef = s.uraDefense ?? card?.statDefense ?? 70;
+  const uSpd = s.uraSpeed ?? card?.statSpeed ?? 60;
+  setUra('sUraPower', uPwr);
+  setUra('sUraDefense', uDef);
+  setUra('sUraSpeed', uSpd);
+  const vUPwr = document.getElementById('vUraPwr');
+  const vUDef = document.getElementById('vUraDef');
+  const vUSpd = document.getElementById('vUraSpd');
+  if (vUPwr) vUPwr.textContent = uPwr;
+  if (vUDef) vUDef.textContent = uDef;
+  if (vUSpd) vUSpd.textContent = uSpd;
 
   document.getElementById('sTitleFill').value = s.titleFill;
   document.getElementById('sCol1').value = s.col1;

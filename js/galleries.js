@@ -170,6 +170,10 @@ function initVisualShapeSelector() {
     circle: '<circle cx="32" cy="32" r="24"/>',
     octagon: '<polygon points="21,8 43,8 56,21 56,43 43,56 21,56 8,43 8,21"/>',
     shield: '<path d="M12,10 H52 V34 C52,46 32,56 32,56 C32,56 12,46 12,34 Z"/>',
+    ema: '<polygon points="32,8 56,21 56,54 8,54 8,21"/>',
+    scallop: '<path d="M32,7 Q38,11 44,10 Q48,16 53,19 Q53,26 57,32 Q53,38 53,45 Q48,48 44,54 Q38,53 32,57 Q26,53 20,54 Q16,48 11,45 Q11,38 7,32 Q11,26 11,19 Q16,16 20,10 Q26,11 32,7 Z"/>',
+    diamond: '<polygon points="32,6 58,32 32,58 6,32"/>',
+    stamp: '<rect x="10" y="10" width="44" height="44" stroke-dasharray="5 3"/>',
   };
   function sync() {
     for (const b of wrap.children) {

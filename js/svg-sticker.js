@@ -292,6 +292,65 @@ function getDieCutPathData(c, inset) {
   if (dcShape === 'shield') {
     return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
   }
+  if (dcShape === 'ema') {
+    const roofY = +(pad + 220).toFixed(1);
+    const bot = +(1000 - pad - 30).toFixed(1);
+    return `<polygon points="500,${pad} ${1000 - pad},${roofY} ${1000 - pad},${bot} ${pad},${bot} ${pad},${roofY}"/>`;
+  }
+  if (dcShape === 'diamond') {
+    const mid = 500;
+    const p1 = +(pad + 12).toFixed(1);
+    const p2 = +(1000 - p1).toFixed(1);
+    return `<polygon points="${mid},${p1} ${p2},${mid} ${mid},${p2} ${p1},${mid}"/>`;
+  }
+  if (dcShape === 'scallop') {
+    const lobes = 16;
+    const rOut = 500 - pad;
+    const rIn = rOut - Math.max(18, 34 - pad * 0.08);
+    let d = '';
+    for (let i = 0; i < lobes; i++) {
+      const a0 = (i / lobes) * Math.PI * 2;
+      const aMid = ((i + 0.5) / lobes) * Math.PI * 2;
+      const a1 = ((i + 1) / lobes) * Math.PI * 2;
+      const x0 = (500 + Math.cos(a0) * rIn).toFixed(1);
+      const y0 = (500 + Math.sin(a0) * rIn).toFixed(1);
+      const xm = (500 + Math.cos(aMid) * rOut).toFixed(1);
+      const ym = (500 + Math.sin(aMid) * rOut).toFixed(1);
+      const x1 = (500 + Math.cos(a1) * rIn).toFixed(1);
+      const y1 = (500 + Math.sin(a1) * rIn).toFixed(1);
+      d += (i === 0 ? `M${x0},${y0}` : '') + `Q${xm},${ym} ${x1},${y1}`;
+    }
+    return `<path d="${d}Z"/>`;
+  }
+  if (dcShape === 'stamp') {
+    const r = 24;
+    const p0 = pad + r * 0.5;
+    const p1 = 1000 - p0;
+    const n = 9;
+    const step = (p1 - p0) / n;
+    let d = `M${p0.toFixed(1)},${p0.toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const mx = p0 + (i + 0.5) * step;
+      const ex = p0 + (i + 1) * step;
+      d += `Q${mx.toFixed(1)},${(p0 + r * 0.72).toFixed(1)} ${ex.toFixed(1)},${p0.toFixed(1)}`;
+    }
+    for (let i = 0; i < n; i++) {
+      const my = p0 + (i + 0.5) * step;
+      const ey = p0 + (i + 1) * step;
+      d += `Q${(p1 - r * 0.72).toFixed(1)},${my.toFixed(1)} ${p1.toFixed(1)},${ey.toFixed(1)}`;
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      const mx = p0 + (i + 0.5) * step;
+      const ex = p0 + i * step;
+      d += `Q${mx.toFixed(1)},${(p1 - r * 0.72).toFixed(1)} ${ex.toFixed(1)},${p1.toFixed(1)}`;
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      const my = p0 + (i + 0.5) * step;
+      const ey = p0 + i * step;
+      d += `Q${(p0 + r * 0.72).toFixed(1)},${my.toFixed(1)} ${p0.toFixed(1)},${ey.toFixed(1)}`;
+    }
+    return `<path d="${d}Z"/>`;
+  }
   return `<rect x="${pad}" y="${pad}" width="${sz}" height="${sz}"${c.dieCutCorners ? ' rx="25" ry="25"' : ''}/>`;
 }
 
@@ -348,7 +407,7 @@ function getHeadVerticalExtent(st,side) {
 function computeArchedTitleLayout(c, shape, box, cx, span, frame, size) {
   const auto = c.autoTitle31 !== false;
   const top =
-    frame + Math.max(0, shape === 'circle' ? 62 : isCustomCut(shape) ? 92 : shape === 'shield' ? 24 : 0);
+    frame + Math.max(0, shape === 'circle' || shape === 'scallop' ? 64 : shape === 'diamond' ? 118 : shape === 'ema' ? 76 : isCustomCut(shape) ? 92 : shape === 'shield' ? 24 : 0);
   const rot = ((c.artRot || 0) * Math.PI) / 180;
   const radius = 3.8 * (c.artScale || DEFAULT_HEAD_SCALE) * (Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot)));
   const overlapsX = Math.abs(500 + (c.artX || 0) - cx) < radius + Math.min(box.half, span);
@@ -661,54 +720,62 @@ function renderStickerSVG(c, idPrefix, opts) {
     )
   );
   const crestX =
-    (isCustomCut(dcShape)
-      ? 270
-      : dcShape === 'circle'
+    (isCustomCut(dcShape) || dcShape === 'diamond'
+      ? 278
+      : dcShape === 'circle' || dcShape === 'scallop'
         ? 248
-        : dcShape === 'octagon'
-          ? 226
-          : dcShape === 'shield'
-            ? 202
-            : Math.max(186, cornerEdge31 + 80)) + (Number(c.crestOffX) || 0);
-  const crestY =
-    (isCustomCut(dcShape)
-      ? 300
-      : dcShape === 'circle'
-        ? 258
-        : dcShape === 'octagon'
+        : dcShape === 'ema'
           ? 224
-          : dcShape === 'shield'
-            ? 206
-            : 182) + (Number(c.crestOffY) || 0);
-  const crestR = isCustomCut(dcShape)
+          : dcShape === 'octagon'
+            ? 226
+            : dcShape === 'shield'
+              ? 202
+              : Math.max(186, cornerEdge31 + 80)) + (Number(c.crestOffX) || 0);
+  const crestY =
+    (isCustomCut(dcShape) || dcShape === 'diamond'
+      ? 320
+      : dcShape === 'ema'
+        ? 272
+        : dcShape === 'circle' || dcShape === 'scallop'
+          ? 258
+          : dcShape === 'octagon'
+            ? 224
+            : dcShape === 'shield'
+              ? 206
+              : 182) + (Number(c.crestOffY) || 0);
+  const crestR = isCustomCut(dcShape) || dcShape === 'diamond'
     ? 52
-    : dcShape === 'circle'
+    : dcShape === 'circle' || dcShape === 'scallop'
       ? 60
-      : dcShape === 'octagon'
+      : dcShape === 'octagon' || dcShape === 'ema'
         ? 64
         : dcShape === 'shield'
           ? 66
           : 72;
   const badgeX =
-    (isCustomCut(dcShape)
-      ? 730
-      : dcShape === 'circle'
+    (isCustomCut(dcShape) || dcShape === 'diamond'
+      ? 722
+      : dcShape === 'circle' || dcShape === 'scallop'
         ? 768
-        : dcShape === 'octagon'
-          ? 790
-          : dcShape === 'shield'
-            ? 814
-            : Math.min(834, 1000 - cornerEdge31 - badgeRadius31)) + (Number(c.badgeOffX) || 0);
+        : dcShape === 'ema'
+          ? 786
+          : dcShape === 'octagon'
+            ? 790
+            : dcShape === 'shield'
+              ? 814
+              : Math.min(834, 1000 - cornerEdge31 - badgeRadius31)) + (Number(c.badgeOffX) || 0);
   const badgeY =
-    (isCustomCut(dcShape)
-      ? 296
-      : dcShape === 'circle'
-        ? 256
-        : dcShape === 'octagon'
-          ? 222
-          : dcShape === 'shield'
-            ? 204
-            : 180) + (Number(c.badgeOffY) || 0);
+    (isCustomCut(dcShape) || dcShape === 'diamond'
+      ? 318
+      : dcShape === 'ema'
+        ? 270
+        : dcShape === 'circle' || dcShape === 'scallop'
+          ? 256
+          : dcShape === 'octagon'
+            ? 222
+            : dcShape === 'shield'
+              ? 204
+              : 180) + (Number(c.badgeOffY) || 0);
   let crestFrame = '';
   if (c.crestShape === 'double-circle') {
     crestFrame = `<circle cx="${crestX}" cy="${crestY}" r="${crestR}" fill="#0a0a0c" stroke="${c.gold}" stroke-width="11"/><circle cx="${crestX}" cy="${crestY}" r="${crestR - 14}" fill="#ffffff" stroke="#0a0a0c" stroke-width="5"/>`;
@@ -1134,13 +1201,15 @@ function renderStickerSVG(c, idPrefix, opts) {
       c.showPlate && c.plateText
         ? (() => {
             const pFit = fitSvgTextToWidth(c.plateText, 26, 384, 0, 14, bFont.family, bFont.weight);
-            const py = isCustomCut(dcShape)
+            const py = isCustomCut(dcShape) || dcShape === 'diamond'
               ? 755
               : dcShape === 'shield'
                 ? 790
-                : dcShape === 'circle'
+                : dcShape === 'circle' || dcShape === 'scallop'
                   ? 842
-                  : 882;
+                  : dcShape === 'ema'
+                    ? 852
+                    : 882;
             const pw = isCustomCut(dcShape)
               ? 300
               : dcShape === 'shield'
@@ -1366,10 +1435,14 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     return lines;
   };
 
-  const isStatsMode = !!(card && card.backInfoMode === 'stats');
-  const pwr = Math.max(0, Math.min(100, Number(card?.statPower ?? 85)));
-  const def = Math.max(0, Math.min(100, Number(card?.statDefense ?? 70)));
-  const spd = Math.max(0, Math.min(100, Number(card?.statSpeed ?? 60)));
+  const effBackMode = (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
+  const isStatsMode = effBackMode === 'stats';
+  const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
+  const effWeight = (c && c.uraWeight && c.uraWeight.trim()) || card?.statWeight || '22,000t';
+  const effOrigin = (c && c.uraOrigin && c.uraOrigin.trim()) || card?.statOrigin || 'TOKYO BAY';
+  const pwr = Math.max(0, Math.min(100, Number(c?.uraPower ?? card?.statPower ?? 85)));
+  const def = Math.max(0, Math.min(100, Number(c?.uraDefense ?? card?.statDefense ?? 70)));
+  const spd = Math.max(0, Math.min(100, Number(c?.uraSpeed ?? card?.statSpeed ?? 60)));
 
   const buildPips = (val, x0, y0, col) => {
     const filled = Math.max(1, Math.min(5, Math.round(val / 20)));
@@ -1399,13 +1472,13 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
       <g text-anchor="middle">
         <text x="212" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">身長 · HT</text>
-        <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="38" font-weight="700" fill="${ink}">${escXml(String(card?.statHeight || '45m').slice(0, 12))}</text>
+        <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="38" font-weight="700" fill="${ink}">${escXml(String(effHeight).slice(0, 12))}</text>
 
         <text x="500" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">体重 · WT</text>
-        <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="36" font-weight="700" fill="${ink}">${escXml(String(card?.statWeight || '22,000t').slice(0, 12))}</text>
+        <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="36" font-weight="700" fill="${ink}">${escXml(String(effWeight).slice(0, 12))}</text>
 
         <text x="788" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">出現地 · ORIGIN</text>
-        <text x="788" y="498" font-family="'IBM Plex Sans', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(card?.statOrigin || 'TOKYO BAY').slice(0, 14))}</text>
+        <text x="788" y="498" font-family="'IBM Plex Sans', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(effOrigin).slice(0, 14))}</text>
       </g>
 
       <!-- Lower square ink-pip ratings -->
@@ -1424,8 +1497,9 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       </g>`;
   } else {
     const loreRaw =
+      (c && c.uraLore && c.uraLore.trim()) ||
       (card && card.backLore && card.backLore.trim()) ||
-      `${titleStr} — ${card?.statOrigin || 'TOKYO BAY'} · HT ${card?.statHeight || '45m'} · WT ${card?.statWeight || '22,000t'}. ${colourwayStr} soft-vinyl edition specimen seal.`;
+      `${titleStr} — ${effOrigin} · HT ${effHeight} · WT ${effWeight}. ${colourwayStr} soft-vinyl edition specimen seal.`;
     const loreLines = wrapBack(loreRaw, 35, 4);
     const guideLines = [0, 1, 2, 3]
       .map((i) => `<line x1="94" y1="${486 + i * 44}" x2="906" y2="${486 + i * 44}" stroke="${rule}" stroke-width="1.2" stroke-dasharray="4 4"/>`)
@@ -1445,6 +1519,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
   // Classic Bikkuriman / jisaku "Rumor" (ウワサ) collector strip
   const rumorText =
+    (c && c.uraRumor && c.uraRumor.trim()) ||
     (card && card.eggCaption && card.eggCaption.trim()) ||
     `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
   const rumorLines = wrapBack(rumorText, 38, 2);

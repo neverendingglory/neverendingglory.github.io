@@ -7,7 +7,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex flex-wrap items-center justify-between gap-2 bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Head Art Touch-Up &amp; Hair Patch Desk</h2>
+          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Artwork Touch-Up &amp; Masking Desk</h2>
           <p class="text-[11px] text-sumi-muted">Scroll to <strong class="text-sumi">Zoom</strong>, hold <strong class="text-sumi">Space + Drag</strong> to pan, use <strong class="text-oxblood">Lasso / Magic Wand</strong> to clear regions, or <strong class="text-brass-dark">Eyedropper / Brush</strong> to patch details.</p>
         </div>
         <button id="btnCloseArtEditor" class="ink-btn px-3 py-1 text-xs font-semibold">Cancel</button>
@@ -155,11 +155,11 @@ const TPL_MODALS = `
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Undo / Redo</span><span class="font-mono text-oxblood">Ctrl+Z / Ctrl+Y</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Jump to Series Plate 1–9</span><span class="font-mono text-oxblood">Keys 1 – 9</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Guides / Fit / 1:1 / Cycle Backdrop</span><span class="font-mono text-oxblood">G / F / 0 / B</span></div>
-        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Nudge Monster Head (1px / 10px)</span><span class="font-mono text-oxblood">Arrows / Shift+Arrows</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Nudge Artwork (1px / 10px)</span><span class="font-mono text-oxblood">Arrows / Shift+Arrows</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Zoom Preview Stage</span><span class="font-mono text-oxblood">Ctrl / Cmd + Wheel</span></div>
-        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Scale Monster Head on Stage</span><span class="font-mono text-oxblood">Shift + Mouse Wheel</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Scale Artwork on Stage</span><span class="font-mono text-oxblood">Shift + Mouse Wheel</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Reset Any Slider to Default</span><span class="font-mono text-oxblood">Double-Click Slider</span></div>
-        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Load Heads or Project JSON</span><span class="font-mono text-oxblood">Drag &amp; Drop onto Stage</span></div>
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Load Artwork or Project JSON</span><span class="font-mono text-oxblood">Drag &amp; Drop onto Stage</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Bypass Center Snap While Dragging</span><span class="font-mono text-oxblood">Hold Alt + Drag</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Move Title, Crest &amp; Badge</span><span class="font-mono text-oxblood">Drag Directly on Seal</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Enlarge Plate / Restore Full Kit</span><span class="font-mono text-oxblood">Double-Click Plate / Desk</span></div>
