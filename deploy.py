@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parent
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 def main():
+    import check_studio
+    check_studio.run_checks(ROOT)
     cli = argparse.ArgumentParser()
     cli.add_argument('--esbuild',help='Optional esbuild binary to compact the website assets')
     args=cli.parse_args()
@@ -33,16 +35,16 @@ def main():
                 subprocess.run([args.esbuild,str(ROOT/f.relative_to(stage)),'--charset=utf8','--target=es2022','--minify-whitespace','--minify-syntax','--minify-identifiers','--log-level=error','--outfile='+str(f)],check=True)
         worker=stage/'sw.js'
         revision=sha256(''.join(digest(p) for p in sorted(stage.rglob('*')) if p.is_file()).encode()).hexdigest()[:12]
-        worker.write_text(worker.read_text().replace("prefix + '40.62'", "prefix + '40.62-"+revision+"'"))
+        worker.write_text(worker.read_text().replace("prefix + '40.67'", "prefix + '40.67-"+revision+"'"))
         if dest.exists():shutil.rmtree(dest)
         stage.rename(dest)
-    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.62.zip','w',zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.67.zip','w',zipfile.ZIP_DEFLATED) as z:
         lines=[]
         for p in sorted(dest.rglob('*')):
             if p.is_file():
                 z.write(p,p.relative_to(dest))
                 lines.append(f'{digest(p)}  {p.relative_to(dest)}')
     previous.write_text('\n'.join(lines))
-    print('Built dist/ and Haku_Press_Pages_v40.62.zip')
+    print('Built dist/ and Haku_Press_Pages_v40.67.zip')
 if __name__=='__main__':
     main()

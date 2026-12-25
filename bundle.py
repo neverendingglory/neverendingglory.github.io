@@ -20,14 +20,17 @@ STYLE_LINK_RE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>
 
 
 def main():
+    import check_studio
+    check_studio.run_checks(ROOT)
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
     for filename,mime in [('favicon.svg','image/svg+xml'),('apple-touch-icon.png','image/png')]:
         data=base64.b64encode((ROOT/filename).read_bytes()).decode('ascii')
         html=html.replace('href="'+filename+'"','href="data:'+mime+';base64,'+data+'"')
-    # Strip web app manifest link in standalone file:// HTML to avoid console errors
+    # Strip web app manifest link/loader in standalone file:// HTML to avoid console errors
     html = re.sub(r'\s*<link\s+rel="manifest"\s+href="manifest\.webmanifest"\s*/?>', '', html)
+    html = re.sub(r'\s*<script\s+id="manifestLoader">.*?</script>', '', html)
     # Inline styles.css
     html, css_count = STYLE_LINK_RE.subn(lambda _m: f"<style>\n{css}\n  </style>", html, count=1)
     if css_count != 1:
@@ -92,6 +95,7 @@ def main():
     notices=(ROOT / "vendor/NOTICES.txt").read_text(encoding="utf-8")
     new_html=new_html.replace('</head>', '<script type="text/plain" id="vendorLicenses">'+notices.replace('</script','<\\/script')+'</script>\n</head>',1)
     OUT_FILE.write_text(new_html, encoding="utf-8")
+    check_studio.verify_bundle(OUT_FILE)
     print(f"Bundled {len(js_order)} JS modules into: {OUT_FILE} ({OUT_FILE.stat().st_size:,} bytes)")
 
 

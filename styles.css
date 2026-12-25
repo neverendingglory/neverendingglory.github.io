@@ -9256,3 +9256,227 @@ body[data-theme='aizome'] .prod-layer-pill[aria-pressed='true'] {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Iteration 3: Prepress Polish, Calibration Seal Box & Dark Bleed Guide (v40.65)
+   ========================================================================== */
+
+.cal-card-stage {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.cal-seal-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px dashed var(--ink, #1d1b18);
+  border-radius: 3px;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  flex: none;
+  text-align: center;
+  padding: 4px;
+}
+.cal-seal-box strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.cal-seal-box span {
+  font-size: 9.5px;
+  color: var(--muted, #5c5347);
+}
+.prod-cost-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.prod-cost-grid select {
+  width: 100%;
+  padding: 3px 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+#btnPreflightFixAllSafe {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border: 1px solid var(--red, #b83224);
+  border-radius: var(--rad-sm, 2px);
+  cursor: pointer;
+}
+body[data-theme='aizome'] #btnPreflightFixAllSafe {
+  color: #0e1a2b;
+}
+
+/* Crisp dark-theme contrast for #preflightBleedGuide diagram */
+body[data-theme='sumi'] .preflight-bleed-body,
+body[data-theme='aizome'] .preflight-bleed-body {
+  color: var(--ink, #f2ede4);
+}
+body[data-theme='sumi'] .preflight-bleed-body svg rect[stroke='#1e7b5f'],
+body[data-theme='aizome'] .preflight-bleed-body svg rect[stroke='#1e7b5f'] {
+  stroke: #34d399;
+}
+body[data-theme='sumi'] .preflight-bleed-body svg rect[stroke='#c83728'],
+body[data-theme='aizome'] .preflight-bleed-body svg rect[stroke='#c83728'],
+body[data-theme='sumi'] .preflight-bleed-body svg text[fill='#c83728'],
+body[data-theme='aizome'] .preflight-bleed-body svg text[fill='#c83728'] {
+  stroke: #f87171;
+  fill: #f87171;
+}
+body[data-theme='sumi'] .preflight-bleed-body svg text[fill='#c83728'],
+body[data-theme='aizome'] .preflight-bleed-body svg text[fill='#c83728'] {
+  stroke: none;
+}
+
+
+/* ==========================================================================
+   Iteration 4: Themed In-App Dialogs, Wall Controls & Pinned Swatches (v40.66)
+   ========================================================================== */
+
+dialog.studio-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(440px, calc(100vw - 24px));
+  width: 100%;
+  margin: auto;
+  overflow: visible;
+}
+dialog.studio-dialog::backdrop {
+  background: rgba(18, 15, 12, 0.56);
+  backdrop-filter: blur(2px);
+}
+.studio-dialog-box {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 2px solid var(--ink, #1d1b18);
+  border-radius: var(--rad-sm, 2px);
+  box-shadow: 6px 6px 0 rgba(29, 27, 24, 0.35);
+  overflow: hidden;
+}
+.studio-dialog-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line, #d4cab8);
+  background: var(--paper, #f1eadc);
+}
+.studio-dialog-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink, #1d1b18);
+}
+.studio-dialog-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.studio-dialog-msg {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink, #1d1b18);
+  white-space: pre-wrap;
+}
+.studio-dialog-input {
+  width: 100%;
+  padding: 7px 9px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  background: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+textarea.studio-dialog-input {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  resize: vertical;
+}
+.studio-dialog-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line, #d4cab8);
+  background: var(--paper, #f1eadc);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wall-face-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.wall-face-toggle button {
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: none;
+  cursor: pointer;
+}
+.wall-face-toggle button[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+}
+body[data-theme='aizome'] .wall-face-toggle button[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+.art-pal-pins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line, #d4cab8);
+}
+.art-pal-pin {
+  padding: 2px 7px !important;
+  min-height: 24px !important;
+  font-size: 10px !important;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--muted, #5c5347);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.art-pal-pin[aria-pressed='true'] {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+  background: var(--sheet, #faf6ee);
+}
+
+
+/* ==========================================================================
+   Iteration 5: Theme Token Consolidation & Mobile Drag Touch Guard (v40.67)
+   ========================================================================== */
+
+:root {
+  --on-red: var(--sheet, #fffaf0);
+}
+body[data-theme='aizome'] {
+  --on-red: #0e1a2b;
+}
+:is(.art-pal-looks, .era-filter-pill[aria-pressed='true'], #btnBagFlip3d[aria-pressed='true'], .cw-chips42 button[aria-pressed='true'], .folder-pill[aria-pressed='true'], .prod-layer-pill[aria-pressed='true'], .wall-face-toggle button[aria-pressed='true'], #btnPreflightFixAllSafe) {
+  color: var(--on-red);
+}
+
+/* Preserve smooth pointer-dragging on touchscreens */
+[data-drag-sticker='1'],
+.art-edit-handle {
+  touch-action: none;
+}

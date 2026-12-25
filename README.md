@@ -1,10 +1,53 @@
-# Haku Press Studio 40.62
+# Haku Press Studio 40.67
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.67
+
+- **Iteration 5 — Localization, accessibility & final QA sweep:**
+  - Localized `MOTIF_CULTURAL_NOTES` and era badges (`江戸` / `明治` / `昭和` / `平成`) in `js/pattern-names.js` and expanded 6-language translations in `js/i18n.js` for all Iteration 3–5 controls.
+  - Upgraded nested modal `Escape` dismissal (`closeTopmostModal()`) so inner modals and `#studioDialog` close one layer at a time, and added automatic `aria-expanded` syncing on all `<details>` disclosure summaries.
+  - Capped `window._studioPerf` to a 60-frame rolling average, added IndexedDB/browser storage quota reporting and a **Reset Counters** button (`#btnResetDiagnosticsPerf`) inside `#diagnosticsModal`.
+  - Consolidated active-button contrast into `--on-red` in `styles.css`, protected mobile pointer-dragging with `touch-action: none` on `[data-drag-sticker="1"]` and `.art-edit-handle`, and added `check_studio.verify_bundle()` to `bundle.py` to guarantee zero broken relative links in `prism_seal_studio_bundled.html`.
+
+## Changes in 40.66
+
+- **Iteration 4 — In-app themed dialogs & workflow polish:**
+  - Built a reusable top-layer `<dialog id="studioDialog">` helper (`studioAlert`, `studioConfirm`, `studioPrompt`) in `js/ui-sync.js` matching all 4 studio themes, and migrated all 17 native `window.prompt()` / `window.confirm()` / `alert()` calls across `app.js`, `events-card.js`, `header.js`, `pattern-names.js`, `project-hub.js`, `ui-sync.js`, and `workshop.js`.
+  - Upgraded **Collection Wall** with a **Front / Back** view toggle (`#btnWallViewFront` / `#btnWallViewBack`), arrow-key grid navigation, and lazy chunking (`Show more`) for large series, and added project counts plus an **Uncategorized** filter pill to `#projectFolderBar`.
+  - Fixed Bag Studio's `.bag-flip-card` aspect ratio dynamically for custom header proportions and disabled **3D Flip** cleanly whenever a layout warning is active.
+  - Added **Reset Lettering FX** (`#btnResetLetteringFx`) in Studio → Text & Fonts, a persistent **Snap** magnetic-guides toggle (`#btnToggleSnapGuides`) alongside `Alt` bypass, and **Keep Gold / Keep Ink** swatch pin toggles inside Create mode's auto-match palette strip.
+
+## Changes in 40.65
+
+- **Iteration 3 — Real-world prepress & print accuracy:**
+  - Cached SVG clearance measurements inside `applyLiveCollisionGuard()` (`measureGuardClearance()`) and made both `applyLiveCollisionGuard()` and `fitDefaultHead()` respect *tategaki* side strips and horizontal `artFlipX` optical bounds.
+  - Included `plateShift` in `measureArchedTitleBounds()` so vintage CMYK offset stays clear of border frames, tightened `kaiju-crest` header clearance & staple inset checks in `geometry42()` / `checkHeader42()`, and added panoramic framing proof lines to `dieline42()`.
+  - Upgraded the A6 Authenticity Certificate (`renderAuthenticityCertificateSVG()`) with optional artist name, issue date, and edition-number fields plus dynamic font auto-fitting for long titles, and added event-loop yielding + selectable `SVG` / `300 DPI PNG` / `Print PDF` output to the numbered edition ZIP batch exporter.
+  - Made the Production **Sheet & Cost Estimator** recalculate live on plate/size changes with `AUD` / `USD` / `JPY` / `EUR` currency support, and added a real-size 48mm prism seal reference box (`#calSealPreview`) alongside the 85.6mm ID card inside `#calibrateModal`.
+  - Tuned Pre-Flight so pure-vector crest designs log an info note rather than a missing-head penalty, added a **Fix all safe** batch button (`#btnPreflightFixAllSafe`), and improved `#preflightBleedGuide` contrast in `sumi` and `aizome` dark themes.
+
+## Changes in 40.64
+
+- **Iteration 2 — State integrity, save/load & undo completeness:**
+  - Added `outerStroke`, `shadowOffset`, `plateShift`, and `colourway` defaults to `makeSticker()`, `STYLE_PRESET_KEYS`, and `STYLE_FIELD_KEYS`, and removed duplicate keys in `createDefaultCard()`.
+  - Persisted `projectFolders` alongside `bagPhotoBack25` in `buildSerializedStudioPayload()` / `applyLoadedStudioState()` across JSON exports, IndexedDB saves, and `replaceAssets` loads.
+  - Fixed **Sync master style to whole kit** (`#btnSyncMasterKit42`) in `js/header.js` to write the real backing card fields (`accent`, `gold`, `patInk`, `pattern`) through `change()` so Header Studio Undo/Redo captures it cleanly, and wired `btnCloneColourwayCurrent` into undo history.
+  - Synced `card.hcColorway` and `sticker.colourway` bidirectionally when editing or switching plates.
+  - Derived style-only share links from `STYLE_SHARE_SCHEMA_KEYS` using `TextEncoder`/`TextDecoder` UTF-8 base64 (fixing the `titleFill` key mismatch), cleared stale `#style=` hashes on reset/project switch, and cleared `labNavHistory` via `_resetLabNavOnProjectSwitch()`.
+
+## Changes in 40.63
+
+- **Iteration 1 — Rock-solid startup, clean offline boot & build guards:**
+  - Permanently fixed the duplicate `shEl` / `vShEl` declaration in `js/ui-sync.js`.
+  - Added `check_studio.py` (automatically invoked by `bundle.py` and `deploy.py`) to block builds on block-scoped duplicate `const`/`let` declarations, top-level JS collisions, duplicate HTML IDs, or unbalanced CSS.
+  - Gated `manifest.webmanifest` loading in `index.html` to `http:`/`https:` so opening `index.html` over `file://` produces zero manifest CORS errors.
+  - Skipped redundant Google Fonts network stylesheet requests in `js/catalog.js` whenever a local bundled `.woff` face already supplies the font, and gated remote outline font fetches in `js/export-outlines.js` on `navigator.onLine`.
+  - Updated `sw.js` cache eviction to clean up both scoped and legacy `haku-press-v*` caches, and added `serve.py`, `start-studio.bat`, and `start-studio.sh` for one-click local HTTP launch.
 
 ## Changes in 40.62
 
