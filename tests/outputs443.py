@@ -15,6 +15,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto((root/file).as_uri())
         click=page.click
+        click('#btnAddCard')
         click('#btnComparePair')
         click('#btnExitCompare')
         click('#btnModeStickerBack')

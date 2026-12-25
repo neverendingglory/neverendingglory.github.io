@@ -12,6 +12,7 @@ with sync_playwright() as w:
   p.set_default_timeout(8000)
   p.goto((root/path).as_uri())
   C=p.click
+  C('#btnAddCard')
   top=p.locator('#pressHeader').bounding_box()['y']
   C('#createStepNav button:nth-child(2)')
   if width>1024:assert p.locator('#pressHeader').bounding_box()['y']==top

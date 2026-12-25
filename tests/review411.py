@@ -15,7 +15,7 @@ with sync_playwright() as w:
   C=p.click
   E=p.evaluate
   E("""()=>{
-    stickers=stickers.slice(0,3);
+    stickers=createWaveStickers(INITIAL_IDENTITY).slice(0,3);applyDemoMonsterNames();
     stickers.forEach(s=>Object.assign(s,{artScale:110,titleText:'KA',artY:-160}));
     stickers[2].artLocked=true;
     syncAllControls();renderStageNow();commitHistoryNow()

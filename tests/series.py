@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
     C=p.click
     E=p.evaluate
     E("""()=>{
-  stickers=stickers.slice(0,3);
+  stickers=createWaveStickers(INITIAL_IDENTITY).slice(0,3);
   const names=['WANYUDO','OUNI','TENGU'];
   stickers.forEach((s,i)=>{s.titleText=names[i];s.backdrop=['holo','white','holo'][i];s.holoStyle=['ice22','gold','lathe22'][i]});
   ui.activeIdx=1;card.brandLeft=card.backTitle='HAKU PRESS';card.credits[1].linkedTitle20=true;card.hcHoleType='euro';card.qrUrl='https://neverendingglory.github.io/';card.qrCaption='neverendingglory.github.io';

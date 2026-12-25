@@ -936,9 +936,19 @@ function generateSofubiIdentity(langOpt) {
 const INITIAL_IDENTITY = {
   ...LOCALIZED_SOFUBI_DATA.en,
   lang: 'en',
-  studioName: 'HAKU PRESS',
-  toyName: 'WANYUDO',
-  eggCaption: 'HAKU PRESS',
+  studioName: 'BAD PULL TOYS',
+  toyName: 'KUBI',
+  eggCaption: 'BAD PULL TOYS',
+  qrUrl: 'https://www.instagram.com/badpulltoys/',
+  qrCaption: '@badpulltoys',
+};
+
+const NEUTRAL_IDENTITY = {
+  ...LOCALIZED_SOFUBI_DATA.en,
+  lang: 'en',
+  studioName: 'YOUR STUDIO',
+  toyName: 'SEAL 01',
+  eggCaption: '',
   qrUrl: 'https://instagram.com/',
   qrCaption: '',
 };

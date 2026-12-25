@@ -28,6 +28,7 @@ with sync_playwright() as w:
         assert p.is_visible('#stageSurfaceBar')
 
         # 2. Independent backing-card pip appears in series strip and stage filmstrip
+        p.click('#btnAddCard')
         p.evaluate('setActiveCardIndependent(true)')
         assert p.locator('#stagePlateFilmstrip .plate-indep-dot').count() == 1
         assert p.locator('#seriesStrip .plate-indep-dot').count() == 1

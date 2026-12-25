@@ -37,7 +37,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
       check(r.lines.length===2 && r.lines.join('').replace(/\\s/g,'')===text.replace(/\\s/g,''),'lost description');
       check(!/^[、。]/u.test(r.lines[1]),'punctuation');
     }
-    stickers=stickers.slice(0,2);
+    stickers=createWaveStickers(INITIAL_IDENTITY).slice(0,2);applyDemoMonsterNames();
     sharedCard.showQr=true;
     sharedCard.qrUrl='https://example.org/';
     const copy=stickers[1].cardOverride=structuredClone(sharedCard);

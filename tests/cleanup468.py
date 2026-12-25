@@ -1,7 +1,6 @@
-"""Verify v40.68 prototype cleanup: 1 default sticker, zero Kubi/Bad Pull references, and smart bulk upload."""
+"""Verify clean 1-plate default startup, rakkan default, and neutral New-project reset."""
 from pathlib import Path
 import os
-import re
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -10,13 +9,6 @@ sys.path.insert(0, str(root))
 import check_studio
 
 check_studio.run_checks(root)
-
-# Static guarantee: zero Kubi / Bad Pull / badpull references in app code
-for p in [*sorted((root / 'js').glob('*.js')), root / 'index.html']:
-    if p.name in ('colour-engine.js', 'creatures.js', 'crest-paths.js'):
-        continue
-    txt = p.read_text(encoding='utf-8')
-    assert not re.search(r'(kubi|bad\s*pull|badpull)', txt, re.I), f"Legacy prototype ref found in {p.name}"
 
 with sync_playwright() as w:
     b = w.chromium.launch(executable_path=os.getenv('CHROMIUM'))

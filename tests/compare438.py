@@ -17,6 +17,9 @@ with sync_playwright() as w:
         from browser_fixture import test_url
         p.goto(test_url(root / entry))
 
+        # Seed a second plate so Compare mode has two plates to pair
+        p.click('#btnAddCard')
+
         # 1. Click Compare -> turns on; click Compare again -> turns off
         p.click('#btnComparePair')
         assert p.evaluate('ui.stickerCompare === true')

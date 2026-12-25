@@ -887,10 +887,10 @@ function createWaveStickers(idObj) {
   const ids = seedDefaultSampleAssets();
   return [
     makeSticker({
-      name: 'No. 01 Wanyudo',
+      name: `No. 01 ${id.toyName || 'KUBI'}`,
       badgeNum: '01',
       titleText: id.toyName,
-      kanjiText: '輪',
+      kanjiText: id.toyName === 'KUBI' ? '首' : id.toyName === 'WANYUDO' ? '輪' : '箔',
       colourway: 'Vermilion',
       plateText: id.studioName,
       borderStyle: 'web20',
@@ -1135,14 +1135,61 @@ function createDefaultCard(idObj) {
   };
 }
 
-// nuke the current session and start fresh (still easier than winning an ig lottery drop)
+function getSavedDefaultBrandProfile() {
+  if (typeof readStudioPref !== 'function') return null;
+  const list = readStudioPref('brandProfiles', []);
+  return Array.isArray(list) && list.length ? list[0] : null;
+}
+
+function getFreshProjectIdentity(profOpt) {
+  const base = typeof NEUTRAL_IDENTITY !== 'undefined' ? NEUTRAL_IDENTITY : INITIAL_IDENTITY;
+  const prof = profOpt !== undefined ? profOpt : getSavedDefaultBrandProfile();
+  if (!prof) return { ...base };
+  const studio = (prof.brandLeft || '').trim() || base.studioName;
+  return {
+    ...base,
+    studioName: studio,
+    eggCaption: studio,
+    qrUrl: (prof.qrUrl || '').trim() || base.qrUrl,
+    qrCaption: '',
+    hcMaterial: prof.hcMaterial || base.hcMaterial,
+  };
+}
+
+function applySavedBrandProfileToCard(targetCard, prof) {
+  if (!targetCard || !prof) return;
+  if (prof.brandLeft) targetCard.brandLeft = prof.brandLeft;
+  if (prof.backTitle || prof.brandLeft) targetCard.backTitle = prof.backTitle || prof.brandLeft;
+  if (prof.headerMode) targetCard.headerMode = prof.headerMode;
+  targetCard.qrUrl = prof.qrUrl || targetCard.qrUrl;
+  targetCard.showQr = !!prof.showQr;
+  if (prof.qrStyle) targetCard.qrStyle = prof.qrStyle;
+  if (prof.qrCenterIcon) targetCard.qrCenterIcon = prof.qrCenterIcon;
+  if (prof.hcMaterial) targetCard.hcMaterial = prof.hcMaterial;
+  targetCard.showRakkan = !!prof.showRakkan;
+  if (prof.rakkanText) targetCard.rakkanText = prof.rakkanText;
+  if (prof.logoDataUrl) targetCard.logoLeftAssetId = registerArtAsset(prof.logoDataUrl);
+  if (prof.rakkanDataUrl) targetCard.rakkanCustomAssetId = registerArtAsset(prof.rakkanDataUrl);
+  if (Array.isArray(targetCard.credits) && targetCard.credits[0] && !targetCard.credits[0].linkedTitle20) {
+    targetCard.credits[0].value = targetCard.brandLeft;
+  }
+}
+
+// nuke the current session and start fresh (uses neutral placeholder or saved Brand Profile, never the built-in demo brand)
 async function resetStudioProject() {
-  const freshId = INITIAL_IDENTITY;
+  const prof = getSavedDefaultBrandProfile();
+  const freshId = getFreshProjectIdentity(prof);
   artAssets = {};
   headLibrary = createDefaultHeadLibrary();
   stickers = createDefaultStickers(freshId);
-  applyDemoMonsterNames();
+  stickers.forEach((st) => {
+    st.artLibraryId = null;
+    st.artRawAssetId = null;
+    st.artCleanAssetId = null;
+    st.artEditedAssetId = null;
+  });
   sharedCard = createDefaultCard(freshId);
+  applySavedBrandProfileToCard(sharedCard, prof);
   card = sharedCard;
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;
@@ -1150,10 +1197,10 @@ async function resetStudioProject() {
   ui.stickerBleed = false;
   ui.gangStickerWhitePage = true;
   ui.gangStickerBackPage = false;
-  ui.gangStickerBackPage = false;
   ui.packBleed = false;
   ui.chokeMm = 0.2;
   ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
+  setActiveProjectId(null);
   clearStyleUrlHash();
   window._resetLabNavOnProjectSwitch?.();
   historyPast.length = 0;
@@ -1163,22 +1210,29 @@ async function resetStudioProject() {
   syncHistoryButtons();
   syncAllControls();
   loadActiveFonts().then(() => (ui.autoFit ? applyFitZoom() : renderStage()));
-  toast(`Started fresh project: ${freshId.studioName}`);
+  toast(prof ? `Started fresh project using brand profile: ${prof.name}` : `Started fresh project: ${freshId.studioName}`);
 }
 
 async function startProjectFromTemplate(templateId) {
-  const freshId = INITIAL_IDENTITY;
+  const prof = getSavedDefaultBrandProfile();
+  const freshId = getFreshProjectIdentity(prof);
   artAssets = {};
   headLibrary = createDefaultHeadLibrary();
-  stickers = templateId === 'wave' ? createWaveStickers(freshId) : createDefaultStickers(freshId);
-  applyDemoMonsterNames();
+  if (templateId === 'wave') {
+    stickers = createWaveStickers({ ...freshId, toyName: INITIAL_IDENTITY.toyName });
+    applyDemoMonsterNames({ ...freshId, toyName: INITIAL_IDENTITY.toyName });
+  } else {
+    stickers = createDefaultStickers(freshId);
+  }
   sharedCard = createDefaultCard(freshId);
+  applySavedBrandProfileToCard(sharedCard, prof);
   card = sharedCard;
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;
   ui.stickerMm = 48;
   ui.stickerBleed = false;
   ui.gangStickerWhitePage = true;
+  ui.gangStickerBackPage = false;
   ui.packBleed = false;
   ui.chokeMm = 0.2;
   ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
@@ -1401,9 +1455,11 @@ function makeSticker(o) {
 }
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
-function applyDemoMonsterNames() {
-  const names = ['WANYUDO', 'OUNI', 'TENGU', 'ONIBI', 'KAIJIN'];
-  const kanjis = ['輪', '妖', '天', '鬼', '怪'];
+function applyDemoMonsterNames(idObj) {
+  const lead = (idObj && idObj.toyName) || INITIAL_IDENTITY.toyName || 'KUBI';
+  const leadKanji = lead === 'KUBI' ? '首' : lead === 'WANYUDO' ? '輪' : '箔';
+  const names = [lead, 'OUNI', 'TENGU', 'ONIBI', 'KAIJIN'];
+  const kanjis = [leadKanji, '妖', '天', '鬼', '怪'];
   const cws = ['Vermilion', 'Jade', 'Azure', 'Plum', 'Scarlet'];
   stickers.forEach((st, i) => {
     if (i < names.length) {

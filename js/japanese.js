@@ -2,9 +2,12 @@
 // artwork language helpers (independent of ui locale so you can edit in english and print in kanji)
 // because every proper kaiju sounds 40% cooler in katakana
 const DEMO_YOKAI_NAMES = [
+  ['KUBI', '首', 'くび'],
   ['WANYUDO', '輪入道', 'わにゅうどう'],
   ['OUNI', 'オウニ', 'おうに'],
   ['TENGU', '天狗', 'てんぐ'],
+  ['ONIBI', '鬼火', 'おにび'],
+  ['KAIJIN', '怪人', 'かいじん'],
 ];
 function renderLetteringPanel(area, s) {
   const ja = studioLang === 'ja',

@@ -13,6 +13,9 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   p.on('pageerror',lambda e:(print(e.stack[:270]),errors.append(str(e))))
   p.goto((root/file).as_uri())
   C=p.click
+  # Load the 5-Seal Wave starter template via visible controls so all 3 builds start with WANYUDO..KAIJIN
+  C('#btnHeaderMenu');C('#btnProjects');C('#projectTemplatesBar button[data-ptpl="wave"]');C('#studioDialogOk')
+  p.wait_for_selector('#projectsModal',state='hidden')
   if file=='index.html':
    C('#btnComparePair')
    p.wait_for_selector('#selComparePlate')
@@ -70,7 +73,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   p.fill('#inpProjectFilter','crim')
   p.wait_for_function("document.querySelectorAll('.project-card').length===1")
   C('#btnCloseProjects')
-  assert p.input_value('#simpleTitle20')=='WANYUDO'
+  assert p.input_value('#simpleTitle20')=='KUBI'
   if file=='index.html':
    with p.expect_download(timeout=30000) as dl:C('#btnCreateSocialMockup')
    dl.value.save_as(tmp+'/mockup.png')

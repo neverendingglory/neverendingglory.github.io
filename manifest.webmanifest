@@ -1,7 +1,7 @@
 {
   "name": "Haku Press Studio",
   "short_name": "Haku Press",
-  "description": "Browser-based prepress studio for Japanese-style prism seals, backing cards, and folded sofubi bag headers.",
+  "description": "Browser-based prepress studio for Japanese jisaku prism seals, ura-seal backs, 63x88mm backing cards, folded sofubi bag headers, and ofuda talisman strips.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -13,6 +13,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.set_default_timeout(16000)
     def panel(tab):
         C('#btnLayers');C('[data-panel="'+tab+'"]')
+    E("""()=>{stickers=createWaveStickers(INITIAL_IDENTITY);applyDemoMonsterNames();syncAllControls();renderStageNow()}""")
     E("""()=>{Object.assign(stickers[0],{backdrop:'holo',holoStyle:'prism',centerFillMode:'wash',centerFillOp:0,starburstMode:'rays',starburstOp:8,starburstCol:'#ea4058'});renderStageNow()}""")
     panel('Surfaces')
     C('#series23')
@@ -35,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     with p.expect_download(timeout=60000) as dl:C('#proof30')
     dl.value.save_as(Path(os.getenv('OUT30',tmp))/'Haku_Series_Japanese.png')
     C('#apply30')
-    assert E('stickers.map(s=>s.titleText)')==['輪入道','オウニ','天狗','オウニ','天狗']
+    assert E('stickers.map(s=>s.titleText)')==['輪入道','オウニ','天狗','鬼火','怪人']
     E("""()=>{card.headerMode='collab';card.brandRight='CUSTOM';syncAllControls();document.getElementById('linkRight30').click()}""")
     assert E("card.linkRight30 && card.brandRight==='CUSTOM'")
     for side in ['front','back','header']:
@@ -43,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert E("applyLoadedStudioState(JSON.parse(JSON.stringify(buildSerializedStudioPayload())))&&card.linkRight30&&stickers[2].reading29==='てんぐ'")
     panel('Series names')
     C('#allLatin30');C('#apply30')
-    assert E('stickers[0].titleText')=='WANYUDO'
+    assert E('stickers[0].titleText')=='KUBI'
     E('performUndo()')
     assert E('stickers[0].titleText')=='輪入道'
     assert not errors

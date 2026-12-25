@@ -17,6 +17,10 @@ with sync_playwright() as w:
         from browser_fixture import test_url
         p.goto(test_url(root / entry))
 
+        # Seed 4 extra plates so the 5-plate stage filmstrip renders
+        for _ in range(4):
+            p.click('#btnAddCard')
+
         # 1. Verify floating desktop stage plate filmstrip renders & switches active plate
         assert p.is_visible('#stagePlateFilmstrip')
         assert p.locator('#stagePlateFilmstrip button[data-fidx]').count() == 5

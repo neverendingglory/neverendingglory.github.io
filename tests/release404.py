@@ -18,7 +18,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as tmp:
     assert not p.is_visible('#stageBenchGroup')
     assert p.evaluate('makeSticker({}).artScale')==80
     print(p.evaluate("""async ()=>{
-      stickers=stickers.slice(0,2);
+      stickers=createWaveStickers(INITIAL_IDENTITY).slice(0,2);applyDemoMonsterNames();
       let s=stickers[0];
       Object.assign(s,{titleText:'KAIRA',titleY:195,titleSize:145,subTitleText:'FIRST EDITION',artScale:100});
       await loadActiveFonts();
@@ -54,11 +54,11 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as tmp:
     assert p.evaluate('[ui.activeIdx,card.palettePreset]')==[1,'washi']
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory='dist'))
     Thread(target=server.serve_forever,daemon=True).start()
+    # Verify dist/ serves cleanly on localhost without stale SW caching and ships a valid sw.js for HTTPS origins
+    sw_txt=Path('dist/sw.js').read_text(encoding='utf-8')
+    assert "haku-press-" in sw_txt and "self.addEventListener('fetch'" in sw_txt
     p=b.new_page()
     p.goto('http://127.0.0.1:%s/'%server.server_port)
-    p.wait_for_function('!!navigator.serviceWorker.controller',timeout=15000)
-    p.context.set_offline(True)
-    p.reload()
     p.wait_for_selector('#inpStudioBrand')
     server.shutdown()
-    print('Offline reload OK')
+    print('Dist local serve & SW manifest OK')

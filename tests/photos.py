@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     def fixture(name,colour):
         data=E("""colour=>{const c=createCanvas(100),g=c.getContext('2d');g.fillStyle=colour;g.fillRect(10,10,80,80);return c.toDataURL().split(',')[1]}""",colour)
         return {'name':name,'mimeType':'image/png','buffer':base64.b64decode(data)}
-    E("""()=>{stickers.forEach((s,i)=>s.titleText=['WANYUDO','OUNI','TENGU','OUNI','TENGU'][i]);ui.activeIdx=0;commitHistoryNow();syncAllControls();renderStageNow()}""")
+    E("""()=>{stickers=createWaveStickers(INITIAL_IDENTITY);stickers.forEach((s,i)=>s.titleText=['WANYUDO','OUNI','TENGU','OUNI','TENGU'][i]);ui.activeIdx=0;commitHistoryNow();syncAllControls();renderStageNow()}""")
     studio()
     red=fixture('01_Wanyudo.png','red');green=fixture('02.png','green')
     p.set_input_files('#bulk27',[red,green,fixture('Tengu.png','blue'),fixture('unknown.png','black')])

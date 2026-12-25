@@ -235,6 +235,17 @@ async function runPreflightPrintCheck() {
       (i+1)+'번 스티커에 제목이 없습니다.',
       'แผ่นที่ '+(i+1)+' ยังไม่มีชื่อ'
     ])});
+    else if(/^\s*kubi\s*$/i.test(String(s.titleText||''))) {
+      issues.push({
+        level: 'warn',
+        plate: i,
+        view: 'text',
+        text: pickEnJa(
+          'Plate ' + (i + 1) + ' is still using the built-in demo name (KUBI). Replace with your own character name before printing.',
+          '第' + (i + 1) + '版がデモ用キャラクター名（KUBI）のままです。印刷前にご自身のキャラクター名へ変更してください。'
+        ),
+      });
+    }
     await Promise.all(getStickerFontSpecs(s).map(f=>ensureFontLoaded(findFont(f.family,f.list),f.text)));
     const label = `${s.badgePrefix || ''}${s.badgeNum || i + 1} (${s.titleText})`;
     const artStart=issues.length;
@@ -380,6 +391,16 @@ async function runPreflightPrintCheck() {
     if (/made in japan|日本製|日本制|일본 제조|ผลิตในญี่ปุ่น/i.test(
         [backing.hcMaterial,backing.footerText,backing.hcStampBottom].join(' ')))
       note('warn',pickEnJa('Check the country of manufacture on the card and header before printing.','印刷前に台紙とヘッダーの製造国表記を確認してください。'));
+    if (/bad\s*pull\s*toys/i.test([backing.brandLeft, backing.backTitle, backing.footerText, backing.hcMaker42].join(' '))) {
+      note(
+        'warn',
+        pickEnJa(
+          'Backing card / header still uses the built-in demo studio name (BAD PULL TOYS). Replace with your own studio name before printing.',
+          '台紙・ヘッダーがデモ用スタジオ名（BAD PULL TOYS）のままです。印刷前にご自身のブランド名へ変更してください。'
+        ),
+        'front'
+      );
+    }
     if (backing.showBarcode || backing.hcBackLayout==='retail') {
       const bars=encodeBarcodeBits(backing.barcodeVal,backing.barcodeFormat);
       if(!bars) note('error',pickEnJa('Barcode could not be encoded. Check the format, digits and check digit.','バーコードの形式・数字・チェックデジットを確認してください。'));
@@ -419,6 +440,14 @@ async function runPreflightPrintCheck() {
       if(!valid) note('error',pickEnJa('QR needs a complete http:// or https:// address.','QRには完全なURLを指定してください。'));
       else if(/^https?:\/\/(www\.)?instagram\.com\/?$/i.test(url))
         note('warn',pickEnJa('Add your Instagram handle to the QR address.','QRコードのURLにInstagramのユーザー名を追加してください。'));
+      else if(/^https?:\/\/(www\.)?instagram\.com\/badpulltoys\/?$/i.test(url))
+        note(
+          'warn',
+          pickEnJa(
+            'QR code still points to the built-in demo link (instagram.com/badpulltoys/). Replace with your own URL before printing.',
+            'QRコードがデモ用リンク（instagram.com/badpulltoys/）のままです。印刷前にご自身のURLへ変更してください。'
+          )
+        );
       if (backing.showBarcode && String(backing.barcodeVal || '').trim() === '4589000100014') {
         note('warn', pickEnJa('Backing card is still using the sample barcode (4589000100014). Replace with your own code.', '背面のバーコードがサンプル番号のままです。ご自身の番号に変更してください。'));
       }
