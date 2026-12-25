@@ -22,6 +22,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Resolve comment target number
+        id: target
+        env:
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          NUM="${ISSUE_NUM:-$PR_NUM}"
+          echo "number=${NUM:-unknown}" >> "$GITHUB_OUTPUT"
+
       - name: Run Gemini CLI
         uses: google-github-actions/run-gemini-cli@v0
         env:
@@ -30,7 +39,7 @@ jobs:
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: |
-            A user mentioned @gemini-cli in GitHub issue/PR #${{ github.event.issue.number || github.event.pull_request.number }}.
+            A user mentioned @gemini-cli in GitHub issue/PR #${{ steps.target.outputs.number }}.
             Comment body:
             ${{ github.event.comment.body }}
 
