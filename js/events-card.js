@@ -378,12 +378,10 @@ function initCardEvents() {
     });
   });
   document.getElementById('btnQuickOfudaEdit')?.addEventListener('click', () => {
-    document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
-    document.getElementById('btnSideCard')?.click();
-    document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
-    requestAnimationFrame(() => {
-      document.getElementById('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
+    if (typeof openOfudaStudio === 'function') openOfudaStudio();
+  });
+  document.getElementById('btnOpenOfudaStudio')?.addEventListener('click', () => {
+    if (typeof openOfudaStudio === 'function') openOfudaStudio();
   });
   document.getElementById('btnPreviewOfudaStrip')?.addEventListener('click', () => {
     document.getElementById('btnModeOfuda')?.click();

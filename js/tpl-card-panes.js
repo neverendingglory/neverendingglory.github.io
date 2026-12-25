@@ -603,7 +603,10 @@ const TPL_CARD_PANES = `
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-1">
                 <span class="folio-head">Ofuda &amp; Senjafuda Strip</span>
-                <button id="btnPreviewOfudaStrip" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood">Preview</button>
+                <div class="flex items-center gap-1">
+                  <button id="btnOpenOfudaStudio" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold">Ofuda Studio</button>
+                  <button id="btnPreviewOfudaStrip" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi">Preview</button>
+                </div>
               </div>
               <div id="ofudaPresetBar" class="grid grid-cols-2 gap-1">
                 <button type="button" data-ofuda-preset="fuin" class="ink-btn py-1 px-1.5 text-[10px] font-semibold text-sumi">Yōkai Fūin (封印)</button>

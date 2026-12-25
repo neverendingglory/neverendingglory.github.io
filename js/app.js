@@ -1022,7 +1022,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.81`,
+      `Haku Press Studio v40.82`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1083,13 +1083,8 @@ function init() {
       if (typeof openHeaderStudio === 'function') openHeaderStudio();
       else document.getElementById('btnModeHeader')?.click();
     } else if (target === 'ofuda') {
-      document.getElementById('btnModeOfuda')?.click();
-      document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
-      document.getElementById('btnSideCard')?.click();
-      document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
-      requestAnimationFrame(() => {
-        document.getElementById('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      });
+      if (typeof openOfudaStudio === 'function') openOfudaStudio();
+      else document.getElementById('btnModeOfuda')?.click();
     } else if (target === 'projects') {
       document.getElementById('btnProjects')?.click();
     }

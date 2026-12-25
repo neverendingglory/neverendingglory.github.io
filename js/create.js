@@ -489,11 +489,8 @@ function mountCreateSidebar(box, open) {
   ]);
   ofudaBtn.title = 'Design vertical yōkai sealing strips or Edo senjafuda collector slips';
   ofudaBtn.onclick = () => {
-    labEl('btnModeOfuda')?.click();
-    document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
-    labEl('btnSideCard')?.click();
-    document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
-    requestAnimationFrame(() => labEl('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    if (typeof openOfudaStudio === 'function') openOfudaStudio();
+    else labEl('btnModeOfuda')?.click();
   };
   packRow.append(hdrBtn, ofudaBtn);
   labEl('btnCreateReleaseKit').before(packRow);

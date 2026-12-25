@@ -445,8 +445,9 @@ function initStageContextMenu() {
       items.push(['Open Art & BG settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
       items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sBorderStyle')]);
     } else if (ui.mode === 'ofuda') {
-      items.push(['Customize Ofuda & Senjafuda', () => {
-        jumpToSidebarControl('card', 'header', 'cOfudaSize');
+      items.push(['Open Ofuda Studio', () => {
+        if (typeof openOfudaStudio === 'function') openOfudaStudio();
+        else jumpToSidebarControl('card', 'header', 'cOfudaSize');
       }]);
       items.push(['Cycle Ofuda layout', () => {
         const order = ['fuin', 'talisman', 'senjafuda', 'classic'];

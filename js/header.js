@@ -1504,3 +1504,446 @@ function openHeader42() {
   dlg.showModal();
   build();
 }
+
+
+// ==========================================================================
+// Ofuda & Senjafuda Studio Modal (v40.82)
+// ==========================================================================
+const OFUDA_STUDIO_TEMPLATES = [
+  {
+    id: 'yellow-fuin',
+    label: 'Yellow Fūin|黄紙封印|黃紙封印|黄纸封印|황지 부적|ยันต์เหลือง',
+    patch: {
+      ofudaSize: '40x140',
+      ofudaLayout: 'fuin',
+      ofudaStock: 'ki-washi',
+      ofudaBorder: 'double',
+      ofudaStampStyle: 'shuin-center',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+  {
+    id: 'unryu-talisman',
+    label: 'Unryū 3-Col|雲龍三行|雲龍三行|云龙三行|운룡 3열|กระดาษอุนริว',
+    patch: {
+      ofudaSize: '30x110',
+      ofudaLayout: 'talisman',
+      ofudaStock: 'unryu',
+      ofudaBorder: 'shimenawa',
+      ofudaStampStyle: 'shuin-dual',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+  {
+    id: 'edo-senjafuda',
+    label: 'Edo Senjafuda|江戸千社札|江戶千社札|江户千社札|에도 센자후다|เซ็นจะฟุดะ',
+    patch: {
+      ofudaSize: '48x144',
+      ofudaLayout: 'senjafuda',
+      ofudaStock: 'washi',
+      ofudaBorder: 'senja-waku',
+      ofudaStampStyle: 'hanko-bottom',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+  {
+    id: 'vermilion-box',
+    label: 'Vermilion Lid|朱箱封緘|朱紅盒封|朱红盒封|주홍 박스|แถบแดงปิดกล่อง',
+    patch: {
+      ofudaSize: '30x110',
+      ofudaLayout: 'classic',
+      ofudaStock: 'vermilion',
+      ofudaBorder: 'raimon',
+      ofudaStampStyle: 'hanko-bottom',
+      ofudaWeathered: false,
+      ofudaFoldPos: 35,
+    },
+  },
+  {
+    id: 'sumi-gold',
+    label: 'Sumi & Gold|墨金箔|墨金典藏|墨金典藏|먹과 금박|หมึกดำทอง',
+    patch: {
+      ofudaSize: '30x110',
+      ofudaLayout: 'talisman',
+      ofudaStock: 'sumi',
+      ofudaBorder: 'cloud-corner',
+      ofudaStampStyle: 'shuin-center',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+  {
+    id: 'aizome-indigo',
+    label: 'Aizome Scroll|藍染封印|藍染御札|蓝染御札|쪽빛 부적|ครามไอโซเมะ',
+    patch: {
+      ofudaSize: '40x140',
+      ofudaLayout: 'fuin',
+      ofudaStock: 'aizome',
+      ofudaBorder: 'carved',
+      ofudaStampStyle: 'shuin-dual',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+  {
+    id: 'mini-blindbox',
+    label: 'Mini Box Seal|小型箱封|迷你盲盒|迷你盲盒|미니 박스|กล่องสุ่มเล็ก',
+    patch: {
+      ofudaSize: '25x90',
+      ofudaLayout: 'classic',
+      ofudaStock: 'washi',
+      ofudaBorder: 'double',
+      ofudaStampStyle: 'hanko-bottom',
+      ofudaWeathered: true,
+      ofudaFoldPos: 35,
+    },
+  },
+  {
+    id: 'gold-shrine',
+    label: 'Gold Leaf|金箔御札|金箔御札|金箔御札|금박 부적|ทองคำเปลว',
+    patch: {
+      ofudaSize: '30x110',
+      ofudaLayout: 'talisman',
+      ofudaStock: 'gold',
+      ofudaBorder: 'shimenawa',
+      ofudaStampStyle: 'shuin-center',
+      ofudaWeathered: true,
+      ofudaFoldPos: 0,
+    },
+  },
+];
+
+function buildSafeOfudaShufflePatch(cur = card) {
+  const layouts = ['fuin', 'talisman', 'senjafuda', 'classic'];
+  const stocks = ['washi', 'unryu', 'ki-washi', 'vermilion', 'sumi', 'gold', 'aizome'];
+  const borders = ['double', 'shimenawa', 'raimon', 'carved', 'senja-waku', 'cloud-corner', 'none'];
+  const stamps = ['shuin-center', 'shuin-dual', 'hanko-bottom'];
+  const pickOther = (arr, val) => {
+    const pool = arr.filter((x) => x !== val);
+    return pool[Math.floor(Math.random() * pool.length)] || arr[0];
+  };
+  return {
+    ofudaLayout: pickOther(layouts, cur.ofudaLayout),
+    ofudaStock: pickOther(stocks, cur.ofudaStock),
+    ofudaBorder: pickOther(borders, cur.ofudaBorder),
+    ofudaStampStyle: pickOther(stamps, cur.ofudaStampStyle),
+    ofudaWeathered: Math.random() < 0.78,
+  };
+}
+
+function openOfudaStudio() {
+  const t = (s) => pickLocaleLabel(s.split('|'));
+  let dlg = labEl('ofudaStudioModal');
+  if (dlg) dlg.remove();
+  dlg = document.createElement('dialog');
+  dlg.id = 'ofudaStudioModal';
+  dlg.innerHTML =
+    '<header><strong>' +
+    escXml(t('Ofuda & Senjafuda Studio|お札・千社札スタジオ|御札與千社札工作室|御札与千社札工作室|부적 · 센자후다 스튜디오|สตูดิโอโอฟุดะและเซ็นจะฟุดะ')) +
+    '</strong><span id="ofudaStudioMeta"></span><button type="button" id="ofudaDoneBtn">' +
+    escXml(t('Done|完了|完成|完成|완료|เสร็จสิ้น')) +
+    '</button></header>' +
+    '<div class="grid42 ofuda-grid42">' +
+    '<div class="left42 ofuda-left42">' +
+    '<div class="ofuda-preview-bar">' +
+    '<label><input type="checkbox" id="ofudaShowGuides" checked> ' +
+    escXml(t('Guides & fold|ガイド・折線|輔助線與折線|辅助线与折线|가이드·접선|เส้นไกด์และรอยพับ')) +
+    '</label>' +
+    '<label><input type="checkbox" id="ofudaShowBleed"> ' +
+    escXml(t('3mm bleed|塗足3mm|出血3mm|出血3mm|여백 3mm|ตัดตก 3mm')) +
+    '</label>' +
+    '<button type="button" id="ofudaViewOnDeskBtn">' +
+    escXml(t('View on Desk|デスクで表示|在工作台檢視|在工作台查看|데스크에서 보기|ดูบนโต๊ะ')) +
+    '</button>' +
+    '</div>' +
+    '<div id="ofudaPreviewStage"></div>' +
+    '<div id="ofudaSizeReadout"></div>' +
+    '</div>' +
+    '<div class="right42 ofuda-right42">' +
+    '<div id="ofudaStudioBody" class="ofuda-studio-body"></div>' +
+    '</div>' +
+    '</div>' +
+    '<footer>' +
+    '<span id="ofudaStudioStatus"></span>' +
+    '<button type="button" id="ofudaExpPngBtn">PNG</button>' +
+    '<button type="button" id="ofudaExpSvgBtn">SVG</button>' +
+    '<button type="button" id="ofudaExpPdfBtn">1:1 PDF</button>' +
+    '<button type="button" id="ofudaExpPsdBtn">PSD</button>' +
+    '<button type="button" id="ofudaExpGangBtn" class="primary-ofuda-btn">' +
+    escXml(t('Gang-Run PDF|ギャングラン PDF|拼版 PDF|拼版 PDF|모아찍기 PDF|PDF พิมพ์รวม')) +
+    '</button>' +
+    '</footer>';
+  document.body.append(dlg);
+
+  const q = (sel) => dlg.querySelector(sel);
+  const stageEl = q('#ofudaPreviewStage');
+  const bodyEl = q('#ofudaStudioBody');
+  const metaEl = q('#ofudaStudioMeta');
+  const readoutEl = q('#ofudaSizeReadout');
+  const statusEl = q('#ofudaStudioStatus');
+  const guidesChk = q('#ofudaShowGuides');
+  const bleedChk = q('#ofudaShowBleed');
+  bleedChk.checked = !!ui.packBleed;
+
+  const paintPreview = () => {
+    const dims = typeof getOfudaDims === 'function' ? getOfudaDims(card) : { w: 30, h: 110 };
+    const useBleed = bleedChk.checked;
+    const outW = useBleed ? dims.w + 6 : dims.w;
+    const outH = useBleed ? dims.h + 6 : dims.h;
+    const foldPct = Math.max(0, Math.min(75, Number(card.ofudaFoldPos) || 0));
+    metaEl.textContent = `${dims.w}×${dims.h} mm · ${card.ofudaLayout || 'fuin'}`;
+    readoutEl.textContent = useBleed
+      ? `${outW}×${outH} mm (${dims.w}×${dims.h} mm trim + 3 mm bleed)${foldPct ? ` · Fold ${foldPct}%` : ''}`
+      : `${dims.w}×${dims.h} mm trim${foldPct ? ` · Box-lid fold at ${Math.round((dims.h * foldPct) / 100)} mm (${foldPct}%)` : ''}`;
+    stageEl.innerHTML = renderOfudaStripSVG('ofst-', {
+      includeGuides: guidesChk.checked,
+      includeBleed: useBleed,
+      includeCropMarks: useBleed && ui.cropMarks,
+    });
+    if (typeof inspectOfudaPreflight === 'function') {
+      const check = inspectOfudaPreflight(card, stickers[ui.activeIdx] || stickers[0]);
+      statusEl.textContent = check.findings.length
+        ? '⚠ ' + check.findings[0].text
+        : t('Ready for press · Print at 100% scale|印刷準備OK · 100%等倍印刷|可送印 · 100% 原寸列印|可送印 · 100% 原寸打印|인쇄 준비 완료 · 100% 출력|พร้อมพิมพ์ที่สเกล 100%');
+    }
+  };
+
+  const applyChange = (patch, commit = true, rebuildThumbs = false) => {
+    Object.assign(card, patch);
+    if (commit) commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    paintPreview();
+    if (rebuildThumbs) refreshShowcaseThumbs();
+    syncShowcasePressed();
+  };
+
+  const syncShowcasePressed = () => {
+    for (const b of bodyEl.querySelectorAll('button[data-ofuda-tpl]')) {
+      const tpl = OFUDA_STUDIO_TEMPLATES.find((x) => x.id === b.dataset.ofudaTpl);
+      if (!tpl) continue;
+      const match =
+        card.ofudaLayout === tpl.patch.ofudaLayout &&
+        card.ofudaStock === tpl.patch.ofudaStock &&
+        card.ofudaBorder === tpl.patch.ofudaBorder;
+      b.setAttribute('aria-pressed', String(match));
+    }
+  };
+
+  const refreshShowcaseThumbs = () => {
+    for (const b of bodyEl.querySelectorAll('button[data-ofuda-tpl]')) {
+      const tpl = OFUDA_STUDIO_TEMPLATES.find((x) => x.id === b.dataset.ofudaTpl);
+      if (!tpl) continue;
+      const prev = card;
+      try {
+        card = { ...prev, ...tpl.patch, ofudaWeathered: false };
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML(
+          'afterbegin',
+          renderOfudaStripSVG('oftpl-' + tpl.id + '-', { includeGuides: false, includeBleed: false })
+        );
+      } finally {
+        card = prev;
+      }
+    }
+  };
+
+  const buildControls = () => {
+    bodyEl.innerHTML =
+      '<div class="showcase-head42">' +
+      '<h3>' +
+      escXml(t('Template gallery|テンプレート見本|範本精選|模板精选|템플릿 갤러리|แกลเลอรีเทมเพลต')) +
+      '</h3>' +
+      '<button type="button" id="btnShuffleOfudaStudio" class="shuffle-btn42" title="' +
+      escXml(t('Randomizes layout, stock, border & stamp while keeping your strip size and box-lid fold|サイズと折り目位置を保持したまま見た目だけランダム変更|僅隨機變更外觀，保留尺寸與折線|仅随机变更外观，保留尺寸与折线|크기와 접선을 유지하고 스타일만 변경|สุ่มเฉพาะดีไซน์โดยคงขนาดและรอยพับ')) +
+      '">' +
+      escXml(t('Shuffle look|ランダム変更|隨機風格|随机风格|스타일 셔플|สุ่มสไตล์')) +
+      '</button>' +
+      '</div>' +
+      '<div id="ofudaShowcaseGrid" class="ofuda-showcase-grid"></div>' +
+      '<h3>' +
+      escXml(t('Format, paper & stamp|サイズ・用紙・朱印|尺寸・紙張與朱印|尺寸・纸张与朱印|규격 · 용지 · 주인|ขนาด กระดาษ และตรา')) +
+      '</h3>' +
+      '<div class="ofuda-form-grid">' +
+      '<label>' +
+      escXml(t('Strip format|帯サイズ|封條尺寸|封条尺寸|띠 규격|ขนาดแถบ')) +
+      '<select id="osSize">' +
+      '<option value="25x90">25×90mm (Mini Box)</option>' +
+      '<option value="30x110">30×110mm (Standard)</option>' +
+      '<option value="40x140">40×140mm (Tall Fūin)</option>' +
+      '<option value="48x144">48×144mm (Senjafuda)</option>' +
+      '</select></label>' +
+      '<label>' +
+      escXml(t('Layout|様式|版型|版型|양식|เลย์เอาต์')) +
+      '<select id="osLayout">' +
+      '<option value="fuin">Yōkai Fūin-Fuda (封印)</option>' +
+      '<option value="talisman">Classic 3-Column Ofuda</option>' +
+      '<option value="senjafuda">Edo Senjafuda Cartouche</option>' +
+      '<option value="classic">Minimal Sealing Strip</option>' +
+      '</select></label>' +
+      '<label>' +
+      escXml(t('Paper stock|用紙|紙張|纸张|용지|กระดาษ')) +
+      '<select id="osStock">' +
+      '<option value="washi">Aged Washi</option>' +
+      '<option value="unryu">Unryū Fiber Paper</option>' +
+      '<option value="ki-washi">Yellow Fūin Paper</option>' +
+      '<option value="vermilion">Shrine Vermilion</option>' +
+      '<option value="sumi">Sumi Black</option>' +
+      '<option value="gold">Gold Leaf</option>' +
+      '<option value="aizome">Indigo Aizome</option>' +
+      '</select></label>' +
+      '<label>' +
+      escXml(t('Border|枠|框線|边框|테두리|กรอบ')) +
+      '<select id="osBorder">' +
+      '<option value="double">Double Shrine Line</option>' +
+      '<option value="shimenawa">Shimenawa Rope</option>' +
+      '<option value="raimon">Raimon Fret Band</option>' +
+      '<option value="carved">Carved Corners</option>' +
+      '<option value="senja-waku">Senjafuda Heavy Frame</option>' +
+      '<option value="cloud-corner">Kumo Cloud Corners</option>' +
+      '<option value="none">Borderless</option>' +
+      '</select></label>' +
+      '<label>' +
+      escXml(t('Vermilion stamp|朱印|朱印|朱印|주인|ตราประทับ')) +
+      '<select id="osStampStyle">' +
+      '<option value="shuin-center">Overlapping Shuin (Center)</option>' +
+      '<option value="shuin-dual">Dual Shrine Stamps</option>' +
+      '<option value="hanko-bottom">Bottom Hanko Box</option>' +
+      '<option value="none">No Stamp</option>' +
+      '</select></label>' +
+      '<label>' +
+      escXml(t('Box-lid fold|箱蓋折線|盒蓋折線|盒盖折线|박스 접선|รอยพับฝากล่อง')) +
+      '<select id="osFoldPos">' +
+      '<option value="0">Off (Flat Strip)</option>' +
+      '<option value="35">Top Lid Crease (35%)</option>' +
+      '<option value="50">Center Fold (50%)</option>' +
+      '<option value="65">Lower Lip Fold (65%)</option>' +
+      '</select></label>' +
+      '</div>' +
+      '<label class="ofuda-check-row"><input type="checkbox" id="osWeathered"> ' +
+      escXml(t('Washi fiber & weathered shuin ink|和紙繊維・朱印かすれ質感|和紙纖維與朱印質感|和纸纤维与朱印质感|화지 질감 · 주인 번짐|พื้นผิววาชิและหมึกโบราณ')) +
+      '</label>' +
+      '<h3>' +
+      escXml(t('Inscriptions & stamp glyph|文字・落款|文字與落款|文字与落款|문구 · 낙관|ข้อความและอักษรตรา')) +
+      '</h3>' +
+      '<div class="ofuda-form-grid">' +
+      '<label>' +
+      escXml(t('Main spine text|中央縦書き|中央主文字|中央主文字|중앙 세로 문구|ข้อความหลัก')) +
+      '<input type="text" id="osText" maxlength="12" placeholder="Blank = seal tategaki"></label>' +
+      '<label>' +
+      escXml(t('Shuin / Hanko glyph|朱印・落款文字|朱印文字|朱印文字|도장 글자|อักษรตรา')) +
+      '<input type="text" id="osStamp" maxlength="2" placeholder="箔"></label>' +
+      '<label>' +
+      escXml(t('Right column / Daimei|右脇書き・題名|右側小字／題名|右侧小字／题名|우측 보조문구|คอลัมน์ขวา')) +
+      '<input type="text" id="osRightText" maxlength="14" placeholder="限定特製"></label>' +
+      '<label>' +
+      escXml(t('Left column / Maker|左脇書き・工房名|左側小字／作者|左侧小字／作者|좌측 제작자|คอลัมน์ซ้าย')) +
+      '<input type="text" id="osLeftText" maxlength="14" placeholder="BAD PULL TOYS"></label>' +
+      '</div>';
+
+    const grid = bodyEl.querySelector('#ofudaShowcaseGrid');
+    for (const tpl of OFUDA_STUDIO_TEMPLATES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ofuda-tpl-card';
+      b.dataset.ofudaTpl = tpl.id;
+      const cap = document.createElement('span');
+      cap.textContent = t(tpl.label);
+      b.append(cap);
+      b.onclick = () => {
+        applyChange({ ...tpl.patch }, true, false);
+        syncFormValues();
+        toast(`Applied Ofuda template: ${t(tpl.label)}`);
+      };
+      grid.append(b);
+    }
+
+    const syncFormValues = () => {
+      bodyEl.querySelector('#osSize').value = card.ofudaSize || '30x110';
+      bodyEl.querySelector('#osLayout').value = card.ofudaLayout || 'fuin';
+      bodyEl.querySelector('#osStock').value = card.ofudaStock || 'washi';
+      bodyEl.querySelector('#osBorder').value = card.ofudaBorder || 'double';
+      bodyEl.querySelector('#osStampStyle').value = card.ofudaStampStyle || 'shuin-center';
+      bodyEl.querySelector('#osFoldPos').value = String(card.ofudaFoldPos || 0);
+      bodyEl.querySelector('#osWeathered').checked = card.ofudaWeathered !== false;
+      bodyEl.querySelector('#osText').value = card.ofudaText || '';
+      bodyEl.querySelector('#osStamp').value = card.ofudaStamp || '';
+      bodyEl.querySelector('#osRightText').value = card.ofudaRightText || '';
+      bodyEl.querySelector('#osLeftText').value = card.ofudaLeftText || '';
+      syncShowcasePressed();
+    };
+
+    bodyEl.querySelector('#btnShuffleOfudaStudio').onclick = () => {
+      applyChange(buildSafeOfudaShufflePatch(card), true, false);
+      syncFormValues();
+      toast('Shuffled Ofuda look (size & fold kept)');
+    };
+
+    const bindSel = (id, key, parseFn) => {
+      bodyEl.querySelector('#' + id).onchange = (e) => {
+        const val = parseFn ? parseFn(e.target.value) : e.target.value;
+        applyChange({ [key]: val }, true, false);
+      };
+    };
+    bindSel('osSize', 'ofudaSize');
+    bindSel('osLayout', 'ofudaLayout');
+    bindSel('osStock', 'ofudaStock');
+    bindSel('osBorder', 'ofudaBorder');
+    bindSel('osStampStyle', 'ofudaStampStyle');
+    bindSel('osFoldPos', 'ofudaFoldPos', (v) => parseInt(v, 10) || 0);
+    bodyEl.querySelector('#osWeathered').onchange = (e) => {
+      applyChange({ ofudaWeathered: e.target.checked }, true, false);
+    };
+
+    const bindTxt = (id, key) => {
+      const inp = bodyEl.querySelector('#' + id);
+      inp.oninput = (e) => {
+        card[key] = e.target.value;
+        syncAllControls();
+        renderStage();
+        paintPreview();
+      };
+      inp.onchange = () => {
+        commitHistoryNow();
+        refreshShowcaseThumbs();
+      };
+    };
+    bindTxt('osText', 'ofudaText');
+    bindTxt('osStamp', 'ofudaStamp');
+    bindTxt('osRightText', 'ofudaRightText');
+    bindTxt('osLeftText', 'ofudaLeftText');
+
+    syncFormValues();
+    refreshShowcaseThumbs();
+  };
+
+  guidesChk.onchange = paintPreview;
+  bleedChk.onchange = () => {
+    ui.packBleed = bleedChk.checked;
+    syncAllControls();
+    paintPreview();
+    renderStage();
+  };
+  q('#ofudaViewOnDeskBtn').onclick = () => {
+    dlg.close();
+    labEl('btnModeOfuda')?.click();
+    if (ui.autoFit) applyFitZoom();
+  };
+  q('#ofudaDoneBtn').onclick = () => dlg.close();
+  q('#ofudaExpPngBtn').onclick = () => labEl('btnExpOfudaPng')?.click();
+  q('#ofudaExpSvgBtn').onclick = () => labEl('btnExpOfudaSvg')?.click();
+  q('#ofudaExpPdfBtn').onclick = () => labEl('btnExpOfudaPdf')?.click();
+  q('#ofudaExpPsdBtn').onclick = () => labEl('btnExpOfudaPsd')?.click();
+  q('#ofudaExpGangBtn').onclick = () => labEl('btnExpGangOfudaPdf')?.click();
+  dlg.onclose = () => {
+    dlg.remove();
+    renderStage();
+  };
+
+  buildControls();
+  dlg.showModal();
+  paintPreview();
+}

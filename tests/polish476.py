@@ -23,11 +23,13 @@ with sync_playwright() as w:
         p.goto((root / entry).as_uri())
         p.wait_for_selector('#previewMount svg')
 
-        # 1. Verify Start Screen Ofuda card and Create mode Ofuda button
+        # 1. Verify Start Screen Ofuda card opens Ofuda Studio and View on Desk switches to ofuda mode
         assert p.locator('#btnCreateOfuda').is_visible()
         p.click('#btnCreateStartScreen')
         assert p.locator('#startScreenModal [data-start-target="ofuda"]').is_visible()
         p.click('#startScreenModal [data-start-target="ofuda"]')
+        p.wait_for_selector('#ofudaStudioModal[open]')
+        p.click('#ofudaViewOnDeskBtn')
         assert p.evaluate("ui.mode === 'ofuda'")
 
         # 2. Verify Ofuda fold collision & Ura-seal overflow preflight helpers
