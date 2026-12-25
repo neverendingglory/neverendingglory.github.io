@@ -232,8 +232,9 @@ async function makeHeaderCardPng(dpi, includeBleed) {
 }
 
 async function makeOfudaStripPng(dpi, includeBleed) {
-  const mmW = includeBleed ? 36 : 30;
-  const mmH = includeBleed ? 116 : 110;
+  const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const mmW = includeBleed ? od.w + 6 : od.w;
+  const mmH = includeBleed ? od.h + 6 : od.h;
   const pxW = Math.round((mmW / 25.4) * (dpi || 300));
   const pxH = Math.round((mmH / 25.4) * (dpi || 300));
   const svg = await makeOfudaStripSvg('expofp-', {

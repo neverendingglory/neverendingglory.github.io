@@ -476,7 +476,11 @@ function getStagePxPerMm(scale) {
     const flat = (ui.headerView || 'flat') === 'flat';
     return (460 * scale) / (flat && ui.packBleed ? d.w + 6 : d.w);
   }
-  if (ui.mode === 'ofuda') return (165 * scale) / (ui.packBleed ? 36 : 30);
+  if (ui.mode === 'ofuda') {
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const ofBasePx = Math.round(165 * (od.w / 30));
+    return (ofBasePx * scale) / (ui.packBleed ? od.w + 6 : od.w);
+  }
   return (440 * scale) / stMm;
 }
 
@@ -672,7 +676,7 @@ function renderStageNow() {
       'card-back': '台紙裏面 · 63×88㎜',
       spread: '台紙見開 · 63×88㎜',
       'header-card': '袋頭台紙 · 試刷',
-      ofuda: '御札帯 · 30×110㎜',
+      ofuda: `御札帯 · ${(typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 }).w}×${(typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 }).h}㎜`,
     };
     proofSlug.textContent = slugMap[ui.mode] || `試刷 · ${sm}㎜`;
   }
@@ -1006,27 +1010,30 @@ function renderStageNow() {
 
   if (ui.mode === 'ofuda') {
     const useBleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const outW = useBleed ? od.w + 6 : od.w;
+    const outH = useBleed ? od.h + 6 : od.h;
+    const ofBasePx = Math.round(165 * (od.w / 30));
     info.textContent = _ts(
       'ofudaInfo',
-      { bleed: useBleed },
+      { bleed: useBleed, w: od.w, h: od.h, outW, outH },
       useBleed
-        ? '36×116mm Ofuda Sealing Strip (30×110mm Trim + 3mm Bleed)'
-        : '30×110mm Vertical Paper Ofuda Sealing Strip'
+        ? `${outW}×${outH}mm Ofuda Sealing Strip (${od.w}×${od.h}mm Trim + 3mm Bleed)`
+        : `${od.w}×${od.h}mm Vertical Paper Ofuda Sealing Strip`
     );
     const ofSvg = renderOfudaStripSVG('of-', {
       includeGuides: showMarks && card.showGuides,
       includeBleed: useBleed,
       includeCropMarks: showMarks && ui.cropMarks,
     });
-    const aspectCls = useBleed ? 'aspect-[36/116]' : 'aspect-[30/110]';
     const labelTxt = _ts(
       'ofuda',
-      { bleed: useBleed },
-      useBleed ? 'Ofuda Sealing Strip · 36×116mm (3mm Bleed)' : 'Ofuda Sealing Strip · 30×110mm'
+      { bleed: useBleed, w: od.w, h: od.h, outW, outH },
+      useBleed ? `Ofuda Sealing Strip · ${outW}×${outH}mm (3mm Bleed)` : `Ofuda Sealing Strip · ${od.w}×${od.h}mm`
     );
     mount.innerHTML = `<div class="flex flex-col items-center gap-1.5 shrink-0">
       <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${labelTxt}</span>
-      <div class="specimen-mount"><div style="${px(165)}" class="${aspectCls} overflow-hidden border border-brass-hair ${matteCls}">${ofSvg}</div></div>
+      <div class="specimen-mount"><div style="${px(ofBasePx)}aspect-ratio:${outW}/${outH};" class="overflow-hidden border border-brass-hair ${matteCls}">${ofSvg}</div></div>
     </div>`;
     return;
   }

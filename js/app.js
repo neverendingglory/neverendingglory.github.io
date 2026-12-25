@@ -77,7 +77,10 @@ function applyFitZoom() {
   } else if (ui.mode === 'header-card') {
     fit = Math.min(availW / 500, availH / 420);
   } else if (ui.mode === 'ofuda') {
-    fit = Math.min(availW / 240, availH / 640);
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const ofW = Math.round(165 * (od.w / 30));
+    const ofH = Math.round(ofW * (od.h / od.w));
+    fit = Math.min(availW / (ofW + 75), availH / (ofH + 55));
   } else {
     fit = Math.min(availW / 372, availH / 508);
   }
@@ -320,8 +323,9 @@ function syncModeUI() {
   });
   const isStickerMode = ui.mode === 'sticker';
   const isStickerBackMode = ui.mode === 'sticker-back';
+  const isOfudaMode = ui.mode === 'ofuda';
   const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
-  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode;
+  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode || isOfudaMode;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);
@@ -330,6 +334,11 @@ function syncModeUI() {
   if (backBar) {
     backBar.classList.toggle('hidden', !isStickerBackMode);
     backBar.classList.toggle('flex', isStickerBackMode);
+  }
+  const ofBar = document.getElementById('ofudaQuickBar');
+  if (ofBar) {
+    ofBar.classList.toggle('hidden', !isOfudaMode);
+    ofBar.classList.toggle('flex', isOfudaMode);
   }
   const surfaceBar = document.getElementById('stageSurfaceBar');
   if (surfaceBar) surfaceBar.hidden = !hasSurfaceBar;
@@ -1013,7 +1022,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.73`,
+      `Haku Press Studio v40.75`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1230,7 +1239,9 @@ function init() {
     const stPx = getStickerMm() * pxPerMm;
     const cardPx = 69 * pxPerMm;
     const hcPx = (!ui.headerFolded && ui.packBleed ? 106 : 100) * pxPerMm;
-    const ofPx = (ui.packBleed ? 36 : 30) * pxPerMm;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const ofBasePx = Math.round(165 * (od.w / 30));
+    const ofPx = (ui.packBleed ? od.w + 6 : od.w) * pxPerMm;
     let pct = 68;
     if ((ui.mode === 'sticker' || ui.mode === 'sticker-back') && !ui.stickerGrid && !ui.stickerCompare)
       pct = Math.round((stPx / 440) * 100);
@@ -1238,7 +1249,7 @@ function init() {
     else if (ui.mode === 'card-front' || ui.mode === 'card-back') pct = Math.round((cardPx / 350) * 100);
     else if (ui.mode === 'spread') pct = Math.round((cardPx / 305) * 100);
     else if (ui.mode === 'header-card') pct = Math.round((hcPx / 460) * 100);
-    else if (ui.mode === 'ofuda') pct = Math.round((ofPx / 165) * 100);
+    else if (ui.mode === 'ofuda') pct = Math.round((ofPx / ofBasePx) * 100);
     ui.actualZoom = true;
     updateZoom(pct, false, null, true);
     toast(`1:1 Physical Print Scale (${pct}% at ${Math.round(dpi)} DPI)`);

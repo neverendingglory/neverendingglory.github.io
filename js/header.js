@@ -2,6 +2,133 @@
 // All dimensions are millimetres in the folded face, measured from the score.
 
 // Interchangeable sofubi colourway label presets (v40.57)
+// Curated sofubi header archetypes (visual styling only — preserves bag width, punch & staples — v40.74)
+const HEADER_SHOWCASE_PRESETS = [
+  {
+    id: 'bullmark70s',
+    label: '70s Bullmark|70年代レトロ|70年代復古|70年代复古|70년대 레트로|เรโทรยุค 70',
+    patch: {
+      hcDesign42: 'retro',
+      hcShape: 'arched',
+      hcTitleWarp: 'arch',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#f4e6c4',
+      hcInk42: '#c92a22',
+      hcAccent42: '#1b2b4a',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'indieRiso',
+    label: 'Indie Riso Pulp|リソ風パルプ|孔版復古紙|孔版复古纸|리소 펄프|ริโซพัลป์',
+    patch: {
+      hcDesign42: 'scene',
+      hcShape: 'notched',
+      hcTitleWarp: 'wave',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#efe6d0',
+      hcInk42: '#1d1b18',
+      hcAccent42: '#d93829',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'minimalMark',
+    label: 'Minimal Mark|ミニマル印|極簡品牌標|极简品牌标|미니멀 마크|มินิมอล',
+    patch: {
+      hcDesign42: 'mark',
+      hcShape: 'rect',
+      hcTitleWarp: 'none',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: null,
+      hcBackTheme: 'white',
+    },
+  },
+  {
+    id: 'panoramicBanner',
+    label: 'Panoramic|パノラマ帯|全景橫幅|全景横幅|파노라마|พาโนรามา',
+    patch: {
+      hcDesign42: 'panoramic',
+      hcShape: 'rect',
+      hcTitleWarp: 'bulge',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: '#16161a',
+      hcInk42: '#e5b83b',
+      hcAccent42: '#c92c24',
+      hcBackTheme: 'sumi',
+    },
+  },
+  {
+    id: 'kaijuCrest',
+    label: 'Kaiju Crest|怪獣クレスト|怪獸冠飾|怪兽冠饰|괴수 크레스트|ทรงไคจู',
+    patch: {
+      hcDesign42: 'variant',
+      hcShape: 'kaiju-crest',
+      hcTitleWarp: 'arch',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'front',
+      hcPaper42: '#152338',
+      hcInk42: '#f2c14e',
+      hcAccent42: '#e03c31',
+      hcBackTheme: 'match',
+    },
+  },
+  {
+    id: 'scallopedCollector',
+    label: 'Scalloped|雲縁コレクター|雲邊典藏|云边典藏|스캘럽|ขอบหยัก',
+    patch: {
+      hcDesign42: 'variant',
+      hcShape: 'scalloped',
+      hcTitleWarp: 'none',
+      hcRisoMode: true,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: '#f7efe0',
+      hcInk42: '#8e1616',
+      hcAccent42: '#1d1b18',
+      hcBackTheme: 'washi',
+    },
+  },
+];
+
+function buildSafeHeaderShufflePatch(cur = card) {
+  const designs = ['mark', 'scene', 'retro', 'variant', 'panoramic'];
+  const shapes = ['rect', 'arched', 'scalloped', 'notched', 'kaiju-crest'];
+  const warps = ['none', 'arch', 'wave', 'bulge'];
+  const backThemes = ['match', 'washi', 'white', 'sumi'];
+  const palettes = [
+    { hcPaper42: null },
+    { hcPaper42: '#f4e6c4', hcInk42: '#c92a22', hcAccent42: '#1b2b4a' },
+    { hcPaper42: '#16161a', hcInk42: '#e5b83b', hcAccent42: '#c92c24' },
+    { hcPaper42: '#152338', hcInk42: '#f2c14e', hcAccent42: '#e03c31' },
+    { hcPaper42: '#efe6d0', hcInk42: '#1d1b18', hcAccent42: '#8e1616' },
+    { hcPaper42: '#23162b', hcInk42: '#f5d26b', hcAccent42: '#e33b6c' },
+  ];
+  const pickOther = (arr, currentVal) => {
+    const pool = arr.filter((v) => v !== currentVal);
+    return pool[Math.floor(Math.random() * pool.length)] || arr[0];
+  };
+  const pal = palettes[Math.floor(Math.random() * palettes.length)];
+  return {
+    hcDesign42: pickOther(designs, cur.hcDesign42),
+    hcShape: pickOther(shapes, cur.hcShape),
+    hcTitleWarp: warps[Math.floor(Math.random() * warps.length)],
+    hcRisoMode: Math.random() < 0.38,
+    hcAgedCard: Math.random() < 0.35,
+    hcBackTheme: backThemes[Math.floor(Math.random() * backThemes.length)],
+    ...pal,
+  };
+}
+
 const SOFUBI_COLOURWAY_PRESETS = [
   '1ST PAINTED',
   'GID · 蓄光',
@@ -830,6 +957,16 @@ function openHeader42() {
         b.insertAdjacentHTML('afterbegin',renderHeaderCardSVG('thumb42'+design,{viewMode:'folded-front',includeGuides:false}));
       }finally{card=old}
     }
+    for(const b of area.querySelectorAll('[data-showcase]')){
+      const preset = HEADER_SHOWCASE_PRESETS.find((x) => x.id === b.dataset.showcase);
+      if (!preset) continue;
+      const old = card;
+      try {
+        card = { ...old, ...preset.patch };
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML('afterbegin', renderHeaderCardSVG('sc42' + preset.id, { viewMode: 'folded-front', includeGuides: false }));
+      } finally { card = old; }
+    }
   }
   function build() {
     clearTimeout(tileTimer);
@@ -940,6 +1077,39 @@ function openHeader42() {
         );
       }
     } else if (tab === 1) {
+      const scHead = add('div', '');
+      scHead.className = 'showcase-head42';
+      const scTitle = document.createElement('h3');
+      scTitle.textContent = t('Header showcase|ヘッダー見本|吊卡精選|吊卡精选|헤더 쇼케이스|ตัวอย่างหัวกระดาษ');
+      scHead.append(scTitle);
+      const shufBtn = btn(
+        scHead,
+        t('Shuffle look|ランダム配色|隨機風格|随机风格|스타일 셔플|สุ่มสไตล์'),
+        () => {
+          change(buildSafeHeaderShufflePatch(card), true, false);
+          toast('Shuffled header look (size, hole & staples kept)');
+        }
+      );
+      shufBtn.id = 'btnShuffleHeader42';
+      shufBtn.className = 'shuffle-btn42';
+      shufBtn.title = t('Randomizes visual layout, shape, warp & inks without changing bag size, hole punch, or staples|サイズ・穴・ホッチキスを保持したまま見た目だけランダム変更|僅隨機變更外觀，保留尺寸、吊孔與釘書針|仅随机变更外观，保留尺寸、吊孔与订书针|크기·타공·스테이플을 유지하고 디자인만 변경|สุ่มเฉพาะดีไซน์โดยคงขนาดและรูแขวน');
+
+      const scGrid = add('div', '');
+      scGrid.id = 'headerShowcase42';
+      scGrid.className = 'tiles42 showcase-tiles42';
+      for (const preset of HEADER_SHOWCASE_PRESETS) {
+        const sb = btn(scGrid, t(preset.label), () => {
+          change({ ...preset.patch }, true, false);
+          toast(`Applied header style: ${t(preset.label)}`);
+        });
+        sb.dataset.showcase = preset.id;
+        const isMatch =
+          card.hcDesign42 === preset.patch.hcDesign42 &&
+          card.hcShape === preset.patch.hcShape &&
+          (card.hcPaper42 || null) === (preset.patch.hcPaper42 || null);
+        sb.setAttribute('aria-pressed', String(isMatch));
+      }
+
       add('h3', t('Front design|表面デザイン|正面設計|正面设计|앞면 디자인|แบบด้านหน้า'));
       const gallery = add('div', '');
       gallery.className = 'tiles42';

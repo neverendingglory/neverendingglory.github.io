@@ -248,7 +248,7 @@ function getCardFontSpecs(s = stickers[ui.activeIdx] || stickers[0]) {
     {
       family: s ? s.kanjiFont : 'Yuji Boku',
       list: KANJI_FONTS,
-      text: `${(s && s.kanjiText) || '箔'}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaStamp || ''}`,
+      text: `勅令${(s && s.kanjiText) || '箔'}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaRightText || ''}${card.ofudaLeftText || ''}${card.ofudaStamp || ''}`,
     },
     {
       family: 'Montserrat',

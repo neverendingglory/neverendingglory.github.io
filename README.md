@@ -1,10 +1,25 @@
-# Haku Press Studio 40.73
+# Haku Press Studio 40.75
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.75
+
+- **Authentic Ofuda & Senjafuda Overhaul:**
+  - Added 4 physical strip sizes via `getOfudaDims()` (`25×90mm` Mini Blind-Box, `30×110mm` Standard, `40×140mm` Tall Fūin Talisman, and `48×144mm` Edo Senjafuda Slip), wired dynamically across stage aspect ratio, 1:1 physical print scale, rulers, PNG/SVG/PDF exports, and Complete Release Kit ZIPs.
+  - Added 4 traditional folklore & collector layout archetypes (`fuin` Yōkai Fūin-Fuda with `勅令` crest and foot flourish, `talisman` 3-Column Ofuda with right/left vertical flanking annotations, `senjafuda` Edo woodblock *daimei* cartouche slip, and `classic` minimal strip) plus 4 one-click preset buttons and a live `#ofudaQuickBar` on the stage.
+  - Added authentic overlapping weathered vermilion *shuin* stamps (`shuin-center`, `shuin-dual`, `hanko-bottom`, `none`) using SVG turbulence ink displacement and multiply blending, plus handmade paper-grain weathering (`cOfudaWeathered`), two new stocks (`unryu` fiber paper and `ki-washi` yellow fūin paper), and two new borders (`senja-waku` and `cloud-corner`).
+  - Added a packaging **Box-Lid Fold Guide** (`cOfudaFoldPos`: Off / 35% / 50% / 65%) showing non-printing crease guides on the proofing desk and dashed fold tick marks in the 3mm bleed margin.
+
+## Changes in 40.74
+
+- **Header Studio Curated Showcase, Safe Shuffle & iPhone SE3 Mobile Polish:**
+  - Added a 6-archetype visual **Header showcase** (`#headerShowcase42`) to Header Studio's Front tab (**70s Bullmark**, **Indie Riso Pulp**, **Minimal Mark**, **Panoramic**, **Kaiju Crest**, and **Scalloped**) with live folded-front SVG thumbnails and full Undo/Redo support.
+  - Added a **Shuffle look** button (`#btnShuffleHeader42`) that randomizes visual styling (design, shape, title warp, riso/aged finish, and paper/ink palette) while preserving physical bag size, hang hole, and staple settings.
+  - Tightened mobile (`≤ 640px`) layout for iPhone SE3: docked `#stageSurfaceBar` (`Single / Compare 2 / All Grid`) flush across the top of the stage, reduced excess stage padding, and added smooth horizontal scroll with right-edge breathing room on `#headerViewModes`.
 
 ## Changes in 40.73
 

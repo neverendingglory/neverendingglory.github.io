@@ -2289,12 +2289,65 @@ function renderHeaderCardSVG(idPrefix, opts) {
   </svg>`;
 }
 
+const OFUDA_SIZE_PRESETS = {
+  '25x90': { w: 25, h: 90, label: '25×90mm (Mini Blind-Box)' },
+  '30x110': { w: 30, h: 110, label: '30×110mm (Standard Strip)' },
+  '40x140': { w: 40, h: 140, label: '40×140mm (Tall Fūin Talisman)' },
+  '48x144': { w: 48, h: 144, label: '48×144mm (Edo Senjafuda Slip)' },
+};
+
+function getOfudaDims(c = card) {
+  const key = (c && c.ofudaSize) || '30x110';
+  return OFUDA_SIZE_PRESETS[key] || OFUDA_SIZE_PRESETS['30x110'];
+}
+
 const OFUDA_STOCK_THEMES = {
-  washi: { bg: '#FAF4E6', ink: '#1D1B18', accent: '#8B2320', pat: '#9E7F40', stampBg: '#A9261D', stampFg: '#FAF4E6' },
-  vermilion: { bg: '#B52A1E', ink: '#FFF5DC', accent: '#E8C56E', pat: '#F6DF9B', stampBg: '#1D1B18', stampFg: '#F6DF9B' },
-  sumi: { bg: '#1B1917', ink: '#F5EFE2', accent: '#D6A842', pat: '#D6A842', stampBg: '#B8281D', stampFg: '#FAF4E6' },
-  gold: { bg: '#E6C875', ink: '#1D1915', accent: '#8B2320', pat: '#7A5B1A', stampBg: '#A9261D', stampFg: '#FAF4E6' },
-  aizome: { bg: '#17273E', ink: '#F4EFE4', accent: '#DFB064', pat: '#7EA5D6', stampBg: '#C43225', stampFg: '#FAF4E6' },
+  washi: { bg: '#FAF4E6', ink: '#1D1B18', accent: '#8B2320', pat: '#9E7F40', stampBg: '#B8281D', stampFg: '#FAF4E6', light: true },
+  unryu: { bg: '#F6EFE0', ink: '#1F1B17', accent: '#9E2A20', pat: '#B0925A', stampBg: '#BE2B1F', stampFg: '#FAF4E6', light: true, fibers: true },
+  'ki-washi': { bg: '#EED27B', ink: '#1C1712', accent: '#B42318', pat: '#9A6F18', stampBg: '#BA2419', stampFg: '#FDF5D9', light: true },
+  vermilion: { bg: '#B52A1E', ink: '#FFF5DC', accent: '#E8C56E', pat: '#F6DF9B', stampBg: '#1D1B18', stampFg: '#F6DF9B', light: false },
+  sumi: { bg: '#1B1917', ink: '#F5EFE2', accent: '#D6A842', pat: '#D6A842', stampBg: '#C42E22', stampFg: '#FAF4E6', light: false },
+  gold: { bg: '#E6C875', ink: '#1D1915', accent: '#8B2320', pat: '#7A5B1A', stampBg: '#B2251B', stampFg: '#FAF4E6', light: true },
+  aizome: { bg: '#17273E', ink: '#F4EFE4', accent: '#DFB064', pat: '#7EA5D6', stampBg: '#C43225', stampFg: '#FAF4E6', light: false },
+};
+
+const OFUDA_SHOWCASE_PRESETS = {
+  fuin: {
+    ofudaSize: '40x140',
+    ofudaLayout: 'fuin',
+    ofudaStock: 'ki-washi',
+    ofudaBorder: 'double',
+    ofudaStampStyle: 'shuin-center',
+    ofudaWeathered: true,
+    ofudaFoldPos: 0,
+  },
+  talisman: {
+    ofudaSize: '30x110',
+    ofudaLayout: 'talisman',
+    ofudaStock: 'unryu',
+    ofudaBorder: 'shimenawa',
+    ofudaStampStyle: 'shuin-dual',
+    ofudaWeathered: true,
+    ofudaFoldPos: 0,
+  },
+  senjafuda: {
+    ofudaSize: '48x144',
+    ofudaLayout: 'senjafuda',
+    ofudaStock: 'washi',
+    ofudaBorder: 'senja-waku',
+    ofudaStampStyle: 'hanko-bottom',
+    ofudaWeathered: true,
+    ofudaFoldPos: 0,
+  },
+  boxseal: {
+    ofudaSize: '30x110',
+    ofudaLayout: 'classic',
+    ofudaStock: 'vermilion',
+    ofudaBorder: 'raimon',
+    ofudaStampStyle: 'hanko-bottom',
+    ofudaWeathered: false,
+    ofudaFoldPos: 35,
+  },
 };
 
 function renderOfudaStripSVG(idPrefix, opts) {
@@ -2308,89 +2361,303 @@ function renderOfudaStripSVG(idPrefix, opts) {
   } = opts || {};
   const s = stickers[ui.activeIdx] || stickers[0];
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
+  const dims = getOfudaDims(card);
+  const W = dims.w;
+  const H = dims.h;
+  const cx = W / 2;
+  const sx = W / 30;
+  const sy = H / 110;
+  const u = Math.min(sx, sy);
+
   const theme = OFUDA_STOCK_THEMES[card.ofudaStock || 'washi'] || OFUDA_STOCK_THEMES.washi;
+  const layout = card.ofudaLayout || 'fuin';
   const bStyle = card.ofudaBorder || 'double';
-  const patTile = parseFloat((4.5 * card.patScale).toFixed(2));
+  const stampStyle = card.ofudaStampStyle || 'shuin-center';
+  const weathered = card.ofudaWeathered !== false;
+  const foldPos = Math.max(0, Math.min(75, Number(card.ofudaFoldPos) || 0));
+  const foldY = foldPos > 0 ? +((H * foldPos) / 100).toFixed(2) : null;
+
+  const patTile = parseFloat((4.5 * card.patScale * u).toFixed(2));
   const patDef =
     card.pattern !== 'none'
-      ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, theme.pat, theme.pat, patTile, 0.16)
+      ? buildCutlerPatternDef(`${idPrefix}ofPat`, card.pattern, theme.pat, theme.pat, patTile, +(0.16 * u).toFixed(2))
       : '';
   const useBleed = !!includeBleed;
   const bgX = useBleed ? -3 : 0;
   const bgY = useBleed ? -3 : 0;
-  const bgW = useBleed ? 36 : 30;
-  const bgH = useBleed ? 116 : 110;
+  const bgW = useBleed ? W + 6 : W;
+  const bgH = useBleed ? H + 6 : H;
 
-  const rawText = (card.ofudaText || '').trim() || (s.tategakiText || '').trim() || (s.kanjiText || '').trim() || '怪獣封印';
-  const chars = Array.from(rawText.normalize('NFC')).slice(0, 12);
-  const step = Math.min(11.5, 64 / Math.max(1, chars.length));
-  const startY = +(25 + (64 - (chars.length - 1) * step) / 2).toFixed(1);
-  let vText = '';
-  chars.forEach((ch, i) => {
-    const angle = 'ー「」『』（）【】〜…'.includes(ch) ? `rotate(90 15 ${startY + i * step})` : '';
-    vText += `<text transform="${angle}" x="15" y="${(startY + i * step).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${Math.min(8.5, step * 0.85).toFixed(1)}" fill="${theme.ink}" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
-  });
+  const weatherDefs = weathered
+    ? `<filter id="${idPrefix}ofShuinF" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="19" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="${(0.55 * u).toFixed(2)}" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="${idPrefix}ofPaperF" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8 0.25" numOctaves="3" seed="7" result="fib"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>`
+    : '';
 
+  // Swirling kozo mulberry fibers for Unryū paper stock
+  let unryuLayer = '';
+  if (theme.fibers) {
+    const strands = [
+      `M${(W * 0.08).toFixed(1)},${(H * 0.12).toFixed(1)} Q${(W * 0.42).toFixed(1)},${(H * 0.08).toFixed(1)} ${(W * 0.78).toFixed(1)},${(H * 0.17).toFixed(1)}`,
+      `M${(W * 0.88).toFixed(1)},${(H * 0.34).toFixed(1)} Q${(W * 0.55).toFixed(1)},${(H * 0.41).toFixed(1)} ${(W * 0.14).toFixed(1)},${(H * 0.38).toFixed(1)}`,
+      `M${(W * 0.12).toFixed(1)},${(H * 0.62).toFixed(1)} Q${(W * 0.48).toFixed(1)},${(H * 0.57).toFixed(1)} ${(W * 0.86).toFixed(1)},${(H * 0.68).toFixed(1)}`,
+      `M${(W * 0.82).toFixed(1)},${(H * 0.84).toFixed(1)} Q${(W * 0.45).toFixed(1)},${(H * 0.89).toFixed(1)} ${(W * 0.12).toFixed(1)},${(H * 0.82).toFixed(1)}`,
+    ];
+    unryuLayer = `<g fill="none" stroke="#FFFFFF" stroke-width="${(0.32 * u).toFixed(2)}" opacity="0.55" stroke-linecap="round">${strands
+      .map((d) => `<path d="${d}"/>`)
+      .join('')}</g>`;
+  }
+
+  const drawVerticalCol = (str, x, yTop, yBot, maxFs, col, maxChars = 12, bold = false) => {
+    const clean = String(str || '').trim();
+    if (!clean) return '';
+    const chars = Array.from(clean.normalize('NFC')).slice(0, maxChars);
+    const span = Math.max(10, yBot - yTop);
+    const step = Math.min(maxFs * 1.28, span / Math.max(1, chars.length));
+    const fs = Math.min(maxFs, step * 0.86);
+    const startY = yTop + (span - (chars.length - 1) * step) / 2;
+    return chars
+      .map((ch, i) => {
+        const cy = startY + i * step;
+        const rot = 'ー「」『』（）【】〜…－—'.includes(ch) ? ` transform="rotate(90 ${x.toFixed(2)} ${cy.toFixed(2)})"` : '';
+        return `<text${rot} x="${x.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'${kFont.family}', 'Noto Serif JP', serif" font-weight="${bold ? 700 : kFont.weight}" font-size="${fs.toFixed(2)}" fill="${col}" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+      })
+      .join('');
+  };
+
+  // Perimeter border styles (scaled to dynamic W × H)
+  const m1 = +(2.1 * u).toFixed(2);
+  const m2 = +(3.4 * u).toFixed(2);
   let ofudaFrameDefs = '';
   let ofudaFrameSvg = '';
   if (bStyle === 'double') {
     ofudaFrameSvg =
-      `<rect x="2.2" y="2.2" width="25.6" height="105.6" fill="none" stroke="${theme.ink}" stroke-width="0.65"/>` +
-      `<rect x="3.5" y="3.5" width="23" height="103" fill="none" stroke="${theme.accent}" stroke-width="0.32"/>`;
+      `<rect x="${m1}" y="${m1}" width="${(W - m1 * 2).toFixed(2)}" height="${(H - m1 * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(0.65 * u).toFixed(2)}"/>` +
+      `<rect x="${m2}" y="${m2}" width="${(W - m2 * 2).toFixed(2)}" height="${(H - m2 * 2).toFixed(2)}" fill="none" stroke="${theme.accent}" stroke-width="${(0.32 * u).toFixed(2)}"/>`;
   } else if (bStyle === 'shimenawa') {
     const ticks = [];
-    for (let y = 5; y <= 105; y += 3.2) {
-      ticks.push(`<line x1="1.6" y1="${(y - 0.6).toFixed(1)}" x2="2.8" y2="${(y + 0.6).toFixed(1)}"/><line x1="27.2" y1="${(y - 0.6).toFixed(1)}" x2="28.4" y2="${(y + 0.6).toFixed(1)}"/>`);
+    const stepT = 3.2 * u;
+    for (let y = m1 + 2.5 * u; y <= H - m1 - 2.5 * u; y += stepT) {
+      ticks.push(
+        `<line x1="${(m1 - 0.55 * u).toFixed(2)}" y1="${(y - 0.55 * u).toFixed(2)}" x2="${(m1 + 0.55 * u).toFixed(2)}" y2="${(y + 0.55 * u).toFixed(2)}"/>` +
+          `<line x1="${(W - m1 - 0.55 * u).toFixed(2)}" y1="${(y - 0.55 * u).toFixed(2)}" x2="${(W - m1 + 0.55 * u).toFixed(2)}" y2="${(y + 0.55 * u).toFixed(2)}"/>`
+      );
     }
     ofudaFrameSvg =
-      `<rect x="2.2" y="2.2" width="25.6" height="105.6" rx="1.2" fill="none" stroke="${theme.accent}" stroke-width="1.05"/>` +
-      `<g stroke="${theme.ink}" stroke-width="0.28">${ticks.join('')}</g>` +
-      `<rect x="3.8" y="3.8" width="22.4" height="102.4" fill="none" stroke="${theme.ink}" stroke-width="0.28"/>`;
+      `<rect x="${m1}" y="${m1}" width="${(W - m1 * 2).toFixed(2)}" height="${(H - m1 * 2).toFixed(2)}" rx="${(1.2 * u).toFixed(2)}" fill="none" stroke="${theme.accent}" stroke-width="${(1.05 * u).toFixed(2)}"/>` +
+      `<g stroke="${theme.ink}" stroke-width="${(0.28 * u).toFixed(2)}">${ticks.join('')}</g>` +
+      `<rect x="${(m2 + 0.3 * u).toFixed(2)}" y="${(m2 + 0.3 * u).toFixed(2)}" width="${(W - (m2 + 0.3 * u) * 2).toFixed(2)}" height="${(H - (m2 + 0.3 * u) * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(0.28 * u).toFixed(2)}"/>`;
   } else if (bStyle === 'raimon') {
-    ofudaFrameDefs = buildCutlerPatternDef(`${idPrefix}ofRaimon`, 'raimon', theme.accent, theme.ink, 2.8, 0.22);
-    const bandD = 'M1.8 1.8H28.2V108.2H1.8ZM4.0 4.0V106.0H26.0V4.0Z';
+    const b1 = +(1.7 * u).toFixed(2);
+    const b2 = +(3.9 * u).toFixed(2);
+    ofudaFrameDefs = buildCutlerPatternDef(`${idPrefix}ofRaimon`, 'raimon', theme.accent, theme.ink, +(2.8 * u).toFixed(2), +(0.22 * u).toFixed(2));
+    const bandD = `M${b1} ${b1}H${(W - b1).toFixed(2)}V${(H - b1).toFixed(2)}H${b1}ZM${b2} ${b2}V${(H - b2).toFixed(2)}H${(W - b2).toFixed(2)}V${b2}Z`;
     ofudaFrameSvg =
       `<path d="${bandD}" fill="url(#${idPrefix}ofRaimon)" fill-rule="evenodd"/>` +
-      `<rect x="1.8" y="1.8" width="26.4" height="106.4" fill="none" stroke="${theme.ink}" stroke-width="0.45"/>` +
-      `<rect x="4.0" y="4.0" width="22.0" height="102.0" fill="none" stroke="${theme.accent}" stroke-width="0.35"/>`;
+      `<rect x="${b1}" y="${b1}" width="${(W - b1 * 2).toFixed(2)}" height="${(H - b1 * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(0.45 * u).toFixed(2)}"/>` +
+      `<rect x="${b2}" y="${b2}" width="${(W - b2 * 2).toFixed(2)}" height="${(H - b2 * 2).toFixed(2)}" fill="none" stroke="${theme.accent}" stroke-width="${(0.35 * u).toFixed(2)}"/>`;
   } else if (bStyle === 'carved') {
-    const r = 2.6;
-    const d = `M${2.2 + r},2.2 H${27.8 - r} A${r},${r} 0 0,0 27.8,${2.2 + r} V${107.8 - r} A${r},${r} 0 0,0 ${27.8 - r},107.8 H${2.2 + r} A${r},${r} 0 0,0 2.2,${107.8 - r} V${2.2 + r} A${r},${r} 0 0,0 ${2.2 + r},2.2 Z`;
+    const r = +(2.6 * u).toFixed(2);
+    const d = `M${(m1 + r).toFixed(2)},${m1} H${(W - m1 - r).toFixed(2)} A${r},${r} 0 0,0 ${(W - m1).toFixed(2)},${(m1 + r).toFixed(2)} V${(H - m1 - r).toFixed(2)} A${r},${r} 0 0,0 ${(W - m1 - r).toFixed(2)},${(H - m1).toFixed(2)} H${(m1 + r).toFixed(2)} A${r},${r} 0 0,0 ${m1},${(H - m1 - r).toFixed(2)} V${(m1 + r).toFixed(2)} A${r},${r} 0 0,0 ${(m1 + r).toFixed(2)},${m1} Z`;
     ofudaFrameSvg =
-      `<path d="${d}" fill="none" stroke="${theme.ink}" stroke-width="0.7"/>` +
-      `<rect x="4.0" y="4.0" width="22.0" height="102.0" fill="none" stroke="${theme.accent}" stroke-width="0.32"/>`;
+      `<path d="${d}" fill="none" stroke="${theme.ink}" stroke-width="${(0.72 * u).toFixed(2)}"/>` +
+      `<rect x="${(m2 + 0.4 * u).toFixed(2)}" y="${(m2 + 0.4 * u).toFixed(2)}" width="${(W - (m2 + 0.4 * u) * 2).toFixed(2)}" height="${(H - (m2 + 0.4 * u) * 2).toFixed(2)}" fill="none" stroke="${theme.accent}" stroke-width="${(0.32 * u).toFixed(2)}"/>`;
+  } else if (bStyle === 'senja-waku') {
+    // Heavy Edo Senjafuda woodblock frame (子持ち枠: thick outer sumi + fine inner rule)
+    const w1 = +(2.4 * u).toFixed(2);
+    const w2 = +(4.1 * u).toFixed(2);
+    ofudaFrameSvg =
+      `<rect x="${w1}" y="${w1}" width="${(W - w1 * 2).toFixed(2)}" height="${(H - w1 * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(1.45 * u).toFixed(2)}"/>` +
+      `<rect x="${w2}" y="${w2}" width="${(W - w2 * 2).toFixed(2)}" height="${(H - w2 * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(0.32 * u).toFixed(2)}"/>`;
+  } else if (bStyle === 'cloud-corner') {
+    const corner = (tx, ty, fx, fy) =>
+      `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${(fx * u).toFixed(2)},${(fy * u).toFixed(2)})" fill="none" stroke="${theme.accent}" stroke-width="0.48" stroke-linecap="round">` +
+      `<path d="M0,5.2 Q0,1.4 2.4,1.4 Q3.4,1.4 3.4,2.4 Q3.4,3.3 2.5,3.3 Q1.8,3.3 1.8,2.6"/>` +
+      `<path d="M5.2,0 Q1.4,0 1.4,2.4"/>` +
+      `</g>`;
+    ofudaFrameSvg =
+      `<rect x="${m1}" y="${m1}" width="${(W - m1 * 2).toFixed(2)}" height="${(H - m1 * 2).toFixed(2)}" fill="none" stroke="${theme.ink}" stroke-width="${(0.55 * u).toFixed(2)}"/>` +
+      corner(m1 + 0.6 * u, m1 + 0.6 * u, 1, 1) +
+      corner(W - m1 - 0.6 * u, m1 + 0.6 * u, -1, 1) +
+      corner(m1 + 0.6 * u, H - m1 - 0.6 * u, 1, -1) +
+      corner(W - m1 - 0.6 * u, H - m1 - 0.6 * u, -1, -1);
   }
 
-  const stampGlyph = Array.from((card.ofudaStamp || '').trim() || (card.rakkanText || '').trim() || (s.kanjiText || '').trim() || '箔')[0] || '箔';
+  // Inscriptions & flanking columns
+  const mainText = (card.ofudaText || '').trim() || (s.tategakiText || '').trim() || (s.kanjiText || '').trim() || '怪獣封印';
+  const rightText = (card.ofudaRightText || '').trim();
+  const leftText = (card.ofudaLeftText || '').trim();
+  const brandClean = (card.brandLeft || 'HAKU PRESS').trim();
+  const cwClean = (card.hcColorway || s.colourway || '限定特製').trim();
+  const stampGlyphs = Array.from(((card.ofudaStamp || '').trim() || (card.rakkanText || '').trim() || (s.kanjiText || '').trim() || '箔').normalize('NFC'));
+  const stampChar1 = stampGlyphs[0] || '箔';
+  const stampChar2 = stampGlyphs[1] || '';
+
+  // Layout body composition
+  let bodySvg = '';
+  let shuinY = H * 0.48;
+
+  if (layout === 'fuin') {
+    // Yōkai Fūin-Fuda: Command crest header, dense brush spine, mystic sealing glyph at foot
+    const cmdY = 12.2 * sy;
+    bodySvg +=
+      `<g fill="none" stroke="${theme.accent}" stroke-width="${(0.45 * u).toFixed(2)}">` +
+      `<line x1="${(W * 0.22).toFixed(2)}" y1="${(cmdY - 4.4 * u).toFixed(2)}" x2="${(W * 0.78).toFixed(2)}" y2="${(cmdY - 4.4 * u).toFixed(2)}"/>` +
+      `<path d="M${(cx - 5.2 * u).toFixed(2)},${(cmdY - 1.5 * u).toFixed(2)} Q${cx.toFixed(2)},${(cmdY - 4.8 * u).toFixed(2)} ${(cx + 5.2 * u).toFixed(2)},${(cmdY - 1.5 * u).toFixed(2)}"/>` +
+      `<circle cx="${cx.toFixed(2)}" cy="${(cmdY - 2.3 * u).toFixed(2)}" r="${(1.1 * u).toFixed(2)}" fill="${theme.accent}" stroke="none"/>` +
+      `</g>` +
+      `<text x="${cx.toFixed(2)}" y="${(cmdY + 2.4 * u).toFixed(2)}" font-family="'${kFont.family}', serif" font-weight="700" font-size="${(5.4 * u).toFixed(2)}" fill="${theme.ink}" text-anchor="middle" dominant-baseline="central" letter-spacing="${(1.2 * u).toFixed(2)}">勅令</text>` +
+      `<line x1="${(W * 0.2).toFixed(2)}" y1="${(cmdY + 6.4 * u).toFixed(2)}" x2="${(W * 0.8).toFixed(2)}" y2="${(cmdY + 6.4 * u).toFixed(2)}" stroke="${theme.ink}" stroke-width="${(0.38 * u).toFixed(2)}"/>`;
+
+    const spineTop = cmdY + 10.5 * sy;
+    const spineBot = stampStyle === 'hanko-bottom' ? H - 22 * sy : H - 18.5 * sy;
+    bodySvg += drawVerticalCol(mainText, cx, spineTop, spineBot, 8.6 * u, theme.ink, 10, true);
+    if (rightText) bodySvg += drawVerticalCol(rightText, W - 7.0 * u, spineTop + 4 * sy, spineBot - 8 * sy, 3.0 * u, theme.accent, 14);
+    if (leftText) bodySvg += drawVerticalCol(leftText, 7.0 * u, spineTop + 8 * sy, spineBot - 4 * sy, 3.0 * u, theme.ink, 14);
+
+    // Traditional sweeping brush sigil (kaō / fūin flourish) at base
+    const sigY = stampStyle === 'hanko-bottom' ? H - 24 * sy : H - 10.5 * sy;
+    bodySvg += `<g fill="none" stroke="${theme.ink}" stroke-width="${(0.55 * u).toFixed(2)}" stroke-linecap="round" opacity="0.88">
+      <path d="M${(cx - 5.2 * u).toFixed(2)},${(sigY - 2.2 * u).toFixed(2)} Q${cx.toFixed(2)},${(sigY - 4.4 * u).toFixed(2)} ${(cx + 5.2 * u).toFixed(2)},${(sigY - 2.2 * u).toFixed(2)}"/>
+      <path d="M${(cx - 4.0 * u).toFixed(2)},${sigY.toFixed(2)} H${(cx + 4.0 * u).toFixed(2)} M${cx.toFixed(2)},${(sigY - 3.6 * u).toFixed(2)} V${(sigY + 3.4 * u).toFixed(2)}"/>
+      <path d="M${(cx - 3.6 * u).toFixed(2)},${(sigY + 2.2 * u).toFixed(2)} Q${cx.toFixed(2)},${(sigY + 4.4 * u).toFixed(2)} ${(cx + 4.4 * u).toFixed(2)},${(sigY + 1.4 * u).toFixed(2)}"/>
+    </g>`;
+    shuinY = H * 0.44;
+  } else if (layout === 'talisman') {
+    // Classic 3-Column Talisman: emblem top + bold center column + flanking right & left vertical annotations
+    bodySvg +=
+      buildCutlerEmblemSVG(card.headEmblem || 'kiku', cx, 12.2 * sy, 4.4 * u, theme.accent, theme.ink, theme.bg, s.kanjiText, s.kanjiFont) +
+      `<line x1="${(W * 0.18).toFixed(2)}" y1="${(19.2 * sy).toFixed(2)}" x2="${(W * 0.82).toFixed(2)}" y2="${(19.2 * sy).toFixed(2)}" stroke="${theme.ink}" stroke-width="${(0.32 * u).toFixed(2)}" opacity="0.75"/>`;
+
+    const colTop = 23.5 * sy;
+    const colBot = stampStyle === 'hanko-bottom' ? H - 20.5 * sy : H - 9.5 * sy;
+    const rCol = rightText || cwClean.slice(0, 10);
+    const lCol = leftText || brandClean.slice(0, 12);
+    bodySvg += drawVerticalCol(mainText, cx, colTop, colBot, 8.0 * u, theme.ink, 10, true);
+    bodySvg += drawVerticalCol(rCol, W - 6.8 * u, colTop + 2 * sy, colBot - 10 * sy, 2.85 * u, theme.accent, 14);
+    bodySvg += drawVerticalCol(lCol, 6.8 * u, colTop + 10 * sy, colBot - 2 * sy, 2.85 * u, theme.ink, 14);
+    shuinY = H * 0.49;
+  } else if (layout === 'senjafuda') {
+    // Edo Senjafuda Collector Slip: bold top daimei cartouche + large centered Edo lettering + decorative base band
+    const cartX = 5.4 * u;
+    const cartY = 5.8 * u;
+    const cartW = W - cartX * 2;
+    const cartH = 12.5 * sy;
+    const topTitle = rightText || brandClean.slice(0, 12);
+    const daimeiFit = fitSvgTextToWidth(topTitle, 4.2 * u, cartW - 3 * u, 0.35 * u, 2.2 * u, kFont.family, 700);
+    bodySvg +=
+      `<rect x="${cartX.toFixed(2)}" y="${cartY.toFixed(2)}" width="${cartW.toFixed(2)}" height="${cartH.toFixed(2)}" fill="${theme.accent}" stroke="${theme.ink}" stroke-width="${(0.6 * u).toFixed(2)}"/>` +
+      `<rect x="${(cartX + 1.0 * u).toFixed(2)}" y="${(cartY + 1.0 * u).toFixed(2)}" width="${(cartW - 2.0 * u).toFixed(2)}" height="${(cartH - 2.0 * u).toFixed(2)}" fill="none" stroke="${theme.bg}" stroke-width="${(0.28 * u).toFixed(2)}"/>` +
+      `<text x="${cx.toFixed(2)}" y="${(cartY + cartH / 2 + 0.2).toFixed(2)}" font-family="'${kFont.family}', 'Dela Gothic One', serif" font-weight="700" font-size="${daimeiFit.fontSize.toFixed(2)}" fill="${theme.bg}" text-anchor="middle" dominant-baseline="central"${daimeiFit.textLengthAttr}>${escXml(topTitle)}</text>`;
+
+    const bodyTop = cartY + cartH + 4.5 * sy;
+    const bodyBot = stampStyle === 'hanko-bottom' ? H - 22 * sy : H - 12 * sy;
+    bodySvg += drawVerticalCol(mainText, cx, bodyTop, bodyBot, 10.2 * u, theme.ink, 8, true);
+    if (leftText) {
+      const subBoxW = 5.2 * u;
+      const subBoxH = Math.min(bodyBot - bodyTop - 6 * sy, 36 * sy);
+      const subX = 5.4 * u;
+      const subY = bodyBot - subBoxH;
+      bodySvg +=
+        `<rect x="${subX.toFixed(2)}" y="${subY.toFixed(2)}" width="${subBoxW.toFixed(2)}" height="${subBoxH.toFixed(2)}" fill="${theme.bg}" stroke="${theme.ink}" stroke-width="${(0.42 * u).toFixed(2)}"/>` +
+        drawVerticalCol(leftText, subX + subBoxW / 2, subY + 2 * u, subY + subBoxH - 2 * u, 2.7 * u, theme.accent, 10);
+    }
+    shuinY = H * 0.56;
+  } else {
+    // Classic Minimal Sealing Strip
+    bodySvg +=
+      buildCutlerEmblemSVG(card.headEmblem || 'kiku', cx, 13.5 * sy, 5.0 * u, theme.accent, theme.ink, theme.bg, s.kanjiText, s.kanjiFont) +
+      `<line x1="${(W * 0.2).toFixed(2)}" y1="${(21.5 * sy).toFixed(2)}" x2="${(W * 0.8).toFixed(2)}" y2="${(21.5 * sy).toFixed(2)}" stroke="${theme.ink}" stroke-width="${(0.32 * u).toFixed(2)}" opacity="0.8"/>`;
+    const cTop = 25 * sy;
+    const cBot = stampStyle === 'hanko-bottom' ? H - 20 * sy : H - 10 * sy;
+    bodySvg += drawVerticalCol(mainText, cx, cTop, cBot, 8.4 * u, theme.ink, 12, false);
+    if (rightText) bodySvg += drawVerticalCol(rightText, W - 6.5 * u, cTop + 4 * sy, cBot - 8 * sy, 2.8 * u, theme.accent, 12);
+    if (leftText) bodySvg += drawVerticalCol(leftText, 6.5 * u, cTop + 8 * sy, cBot - 4 * sy, 2.8 * u, theme.ink, 12);
+    shuinY = H * 0.5;
+  }
+
+  // Vermilion Shuin / Hanko stamp rendering (organic weathered over-print or clean bottom hanko)
+  const filterAttr = weathered ? ` filter="url(#${idPrefix}ofShuinF)"` : '';
+  const blendAttr = theme.light ? ' style="mix-blend-mode:multiply"' : '';
+  const drawBigShuin = (yPos) => {
+    const half = +(Math.min(W * 0.34, 11.2 * u)).toFixed(2);
+    const inH = +(half - 1.15 * u).toFixed(2);
+    const glyphMarkup = stampChar2
+      ? `<line x1="0" y1="${(-inH).toFixed(2)}" x2="0" y2="${inH.toFixed(2)}" stroke="${theme.stampBg}" stroke-width="${(0.35 * u).toFixed(2)}" opacity="0.7"/>` +
+        `<text x="${(inH * 0.46).toFixed(2)}" y="0.3" font-family="'${kFont.family}', serif" font-weight="700" font-size="${(half * 0.82).toFixed(2)}" fill="${theme.stampBg}" text-anchor="middle" dominant-baseline="central">${escXml(stampChar1)}</text>` +
+        `<text x="${(-inH * 0.46).toFixed(2)}" y="0.3" font-family="'${kFont.family}', serif" font-weight="700" font-size="${(half * 0.82).toFixed(2)}" fill="${theme.stampBg}" text-anchor="middle" dominant-baseline="central">${escXml(stampChar2)}</text>`
+      : `<text x="0" y="0.4" font-family="'${kFont.family}', serif" font-weight="700" font-size="${(half * 1.28).toFixed(2)}" fill="${theme.stampBg}" text-anchor="middle" dominant-baseline="central">${escXml(stampChar1)}</text>`;
+    return `<g id="${idPrefix}of-shuin" transform="translate(${cx.toFixed(2)},${yPos.toFixed(2)}) rotate(-2.5)" opacity="${weathered ? '0.82' : '0.9'}"${blendAttr}${filterAttr}>
+      <rect x="${(-half).toFixed(2)}" y="${(-half).toFixed(2)}" width="${(half * 2).toFixed(2)}" height="${(half * 2).toFixed(2)}" rx="${(0.9 * u).toFixed(2)}" fill="none" stroke="${theme.stampBg}" stroke-width="${(1.15 * u).toFixed(2)}"/>
+      <rect x="${(-inH).toFixed(2)}" y="${(-inH).toFixed(2)}" width="${(inH * 2).toFixed(2)}" height="${(inH * 2).toFixed(2)}" fill="none" stroke="${theme.stampBg}" stroke-width="${(0.32 * u).toFixed(2)}"/>
+      ${glyphMarkup}
+    </g>`;
+  };
+
+  let stampSvg = '';
+  if (stampStyle === 'shuin-center') {
+    stampSvg = drawBigShuin(shuinY);
+  } else if (stampStyle === 'shuin-dual') {
+    const topSealY = layout === 'senjafuda' ? 24 * sy : 26.5 * sy;
+    const rx = +(3.4 * u).toFixed(2);
+    const ry = +(5.0 * u).toFixed(2);
+    stampSvg =
+      `<g transform="translate(${cx.toFixed(2)},${topSealY.toFixed(2)}) rotate(2)" opacity="${weathered ? '0.78' : '0.88'}"${blendAttr}${filterAttr}>
+        <ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="none" stroke="${theme.stampBg}" stroke-width="${(0.75 * u).toFixed(2)}"/>
+        <text x="0" y="0.2" font-family="'${kFont.family}', serif" font-weight="700" font-size="${(3.8 * u).toFixed(2)}" fill="${theme.stampBg}" text-anchor="middle" dominant-baseline="central">${escXml(stampChar1)}</text>
+      </g>` + drawBigShuin(H * 0.58);
+  } else if (stampStyle === 'hanko-bottom') {
+    const hHalf = +(4.5 * u).toFixed(2);
+    const hIn = +(3.7 * u).toFixed(2);
+    const hy = H - 12.2 * sy;
+    stampSvg = `<g id="${idPrefix}of-hanko" transform="translate(${cx.toFixed(2)},${hy.toFixed(2)})"${filterAttr}>
+      <rect x="${(-hHalf).toFixed(2)}" y="${(-hHalf).toFixed(2)}" width="${(hHalf * 2).toFixed(2)}" height="${(hHalf * 2).toFixed(2)}" rx="${(0.8 * u).toFixed(2)}" fill="${theme.stampBg}"/>
+      <rect x="${(-hIn).toFixed(2)}" y="${(-hIn).toFixed(2)}" width="${(hIn * 2).toFixed(2)}" height="${(hIn * 2).toFixed(2)}" fill="none" stroke="${theme.stampFg}" stroke-width="${(0.3 * u).toFixed(2)}"/>
+      <text x="0" y="0.3" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${(5.2 * u).toFixed(2)}" fill="${theme.stampFg}" text-anchor="middle" dominant-baseline="central">${escXml(stampChar1)}</text>
+    </g>`;
+  }
+
+  const paperGrainLayer = weathered
+    ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" filter="url(#${idPrefix}ofPaperF)" opacity="0.09" pointer-events="none"/>`
+    : '';
+
+  const foldGuideSvg =
+    includeGuides && foldY !== null
+      ? `<g id="${idPrefix}of-fold-guide" pointer-events="none">
+          <line x1="${bgX}" y1="${foldY}" x2="${bgX + bgW}" y2="${foldY}" stroke="#d97706" stroke-width="0.45" stroke-dasharray="1.8,1.0"/>
+          <rect x="${(cx - 10.5).toFixed(2)}" y="${(foldY - 2.3).toFixed(2)}" width="21" height="4.6" rx="0.8" fill="#1d1b18" opacity="0.86"/>
+          <text x="${cx.toFixed(2)}" y="${(foldY + 0.1).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.0" font-weight="700" fill="#fde68a" text-anchor="middle" dominant-baseline="central">FOLD · ${Math.round(foldY)}mm</text>
+        </g>`
+      : '';
 
   const guidesSvg = includeGuides
     ? `<g id="${idPrefix}of-guides" pointer-events="none">
-        ${useBleed ? '<rect x="-2.8" y="-2.8" width="35.6" height="115.6" fill="none" stroke="#ef4444" stroke-width="0.22" stroke-dasharray="1.4,0.9"/>' : ''}
-        <rect x="0.2" y="0.2" width="29.6" height="109.6" fill="none" stroke="#00ebff" stroke-width="0.25" stroke-dasharray="1.5,1"/>
-      </g>`
+        ${useBleed ? `<rect x="-2.8" y="-2.8" width="${W + 5.6}" height="${H + 5.6}" fill="none" stroke="#ef4444" stroke-width="0.22" stroke-dasharray="1.4,0.9"/>` : ''}
+        <rect x="0.2" y="0.2" width="${(W - 0.4).toFixed(1)}" height="${(H - 0.4).toFixed(1)}" fill="none" stroke="#00ebff" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+      </g>${foldGuideSvg}`
     : '';
 
   const cutContourSvg = includeCutContour
-    ? '<g id="CutContour"><rect x="0" y="0" width="30" height="110" fill="none" stroke="#EC008C" stroke-width="0.2"/></g>'
+    ? `<g id="CutContour"><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#EC008C" stroke-width="0.2"/></g>`
     : '';
 
-  const vb = useBleed ? '-3 -3 36 116' : '0 0 30 110';
+  const vb = useBleed ? `-3 -3 ${W + 6} ${H + 6}` : `0 0 ${W} ${H}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
-    <defs>${patDef}${ofudaFrameDefs}</defs>
+    <defs>${patDef}${ofudaFrameDefs}${weatherDefs}</defs>
     <rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${theme.bg}"/>
-    ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.16"/>` : ''}
+    ${unryuLayer}
+    ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.14"/>` : ''}
     ${ofudaFrameSvg}
-    ${buildCutlerEmblemSVG(card.headEmblem || 'kiku', 15, 13.5, 5.2, theme.accent, theme.ink, theme.bg, s.kanjiText, s.kanjiFont)}
-    <line x1="6" y1="21.5" x2="24" y2="21.5" stroke="${theme.ink}" stroke-width="0.3" opacity="0.8"/>
-    ${vText}
-    <!-- Hanko Seal -->
-    <g transform="translate(15,96)">
-      <rect x="-4.5" y="-4.5" width="9" height="9" rx="0.8" fill="${theme.stampBg}"/>
-      <rect x="-3.7" y="-3.7" width="7.4" height="7.4" fill="none" stroke="${theme.stampFg}" stroke-width="0.3"/>
-      <text x="0" y="0.3" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.2" fill="${theme.stampFg}" text-anchor="middle" dominant-baseline="central">${escXml(stampGlyph)}</text>
-    </g>
+    ${bodySvg}
+    ${stampSvg}
+    ${paperGrainLayer}
     ${cutContourSvg}
-    ${useBleed && includeCropMarks ? buildRectCropMarksSVG(0, 0, 30, 110) : ''}
+    ${useBleed && includeCropMarks ? buildRectCropMarksSVG(0, 0, W, H, foldY) : ''}
     ${guidesSvg}
   </svg>`;
 }

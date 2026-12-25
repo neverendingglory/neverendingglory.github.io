@@ -269,6 +269,14 @@
           <button type="button" id="btnTogglePeelSlit" aria-pressed="true" class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition" title="Toggle center peel-slit preview (never included in print exports)">Peel Slit</button>
           <button type="button" id="btnEditUraCopy" popovertarget="uraBackPopover" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Edit this seal's individual ura-seal back bio, rumor &amp; stats">Edit Back Copy</button>
         </div>
+        <div id="ofudaQuickBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
+          <span class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Ofuda:</span>
+          <button type="button" data-ofuda-layout="fuin" aria-pressed="true" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition">Fūin</button>
+          <button type="button" data-ofuda-layout="talisman" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">3-Col</button>
+          <button type="button" data-ofuda-layout="senjafuda" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Senjafuda</button>
+          <button type="button" data-ofuda-layout="classic" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Classic</button>
+          <button type="button" id="btnQuickOfudaEdit" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Open Ofuda &amp; Senjafuda controls in the sidebar">Customize</button>
+        </div>
         <div popover id="uraBackPopover" class="header-popover ura-back-popover">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
             <strong class="font-serif text-xs text-oxblood">Ura-Seal Back (This Seal)</strong>

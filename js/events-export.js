@@ -362,7 +362,8 @@ function initExportEvents() {
     } else if (ui.mode === 'ofuda') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
       const bleed = !!ui.packBleed;
-      const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
+      const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+      const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
       toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
       return {
         blob: await makeOfudaStripPng(300, bleed),
@@ -895,7 +896,8 @@ function initExportEvents() {
   bindExportClick('btnExpOfudaPng', 'Rendering…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;
-    const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
     toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
     downloadBlob(await makeOfudaStripPng(300, bleed), `${slug}_OfudaStrip_${tag}_300dpi.png`);
     toast('Downloaded Ofuda Strip PNG');
@@ -903,9 +905,10 @@ function initExportEvents() {
   bindExportClick('btnExpOfudaPdf', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;
-    const w = bleed ? 36 : 30,
-      h = bleed ? 116 : 110;
-    const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const w = bleed ? od.w + 6 : od.w,
+      h = bleed ? od.h + 6 : od.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${w}x${h}mm`;
     toast(`Building ${tag} Ofuda Strip PDF…`);
     const pxW = Math.round((w / 25.4) * 300),
       pxH = Math.round((h / 25.4) * 300);
@@ -925,9 +928,10 @@ function initExportEvents() {
   bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;
-    const w = bleed ? 36 : 30,
-      h = bleed ? 116 : 110;
-    const tag = bleed ? 'bleed_36x116mm' : '30x110mm';
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const w = bleed ? od.w + 6 : od.w,
+      h = bleed ? od.h + 6 : od.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${w}x${h}mm`;
     toast('Building Ofuda Strip SVG…');
     const svg = await makeOfudaStripSvg('expofs-', {
       includeGuides: false,

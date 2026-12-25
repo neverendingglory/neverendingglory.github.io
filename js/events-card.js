@@ -339,10 +339,52 @@ function initCardEvents() {
   bindCard('hcAgeNote', 'hcAgeNote');
   bindCard('hcCautionBody', 'hcCautionBody');
   bindCard('hcShowBackQr', 'hcShowBackQr');
+  document.getElementById('cOfudaSize')?.addEventListener('change', (e) => {
+    card.ofudaSize = e.target.value;
+    commitHistoryNow();
+    syncAllControls();
+    if (ui.mode === 'ofuda' && ui.autoFit) applyFitZoom();
+    else renderStage();
+  });
+  bindCard('cOfudaLayout', 'ofudaLayout');
   bindCard('cOfudaStock', 'ofudaStock');
   bindCard('cOfudaBorder', 'ofudaBorder');
+  bindCard('cOfudaStampStyle', 'ofudaStampStyle');
+  bindCard('cOfudaFoldPos', 'ofudaFoldPos', parseInt);
+  bindCard('cOfudaWeathered', 'ofudaWeathered');
   bindCard('cOfudaText', 'ofudaText');
+  bindCard('cOfudaRightText', 'ofudaRightText');
+  bindCard('cOfudaLeftText', 'ofudaLeftText');
   bindCard('cOfudaStamp', 'ofudaStamp');
+  document.querySelectorAll('#ofudaPresetBar button[data-ofuda-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const p = typeof OFUDA_SHOWCASE_PRESETS !== 'undefined' ? OFUDA_SHOWCASE_PRESETS[b.dataset.ofudaPreset] : null;
+      if (!p) return;
+      Object.assign(card, p);
+      commitHistoryNow();
+      syncAllControls();
+      if (ui.mode !== 'ofuda') document.getElementById('btnModeOfuda')?.click();
+      else if (ui.autoFit) applyFitZoom();
+      else renderStage();
+      toast(`Applied Ofuda preset: ${b.textContent.trim()}`);
+    });
+  });
+  document.querySelectorAll('#ofudaQuickBar .ofuda-layout-pill').forEach((b) => {
+    b.addEventListener('click', () => {
+      card.ofudaLayout = b.dataset.ofudaLayout || 'fuin';
+      commitHistoryNow();
+      syncAllControls();
+      renderStage();
+    });
+  });
+  document.getElementById('btnQuickOfudaEdit')?.addEventListener('click', () => {
+    document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
+    document.getElementById('btnSideCard')?.click();
+    document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
+    requestAnimationFrame(() => {
+      document.getElementById('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
   document.getElementById('btnPreviewOfudaStrip')?.addEventListener('click', () => {
     document.getElementById('btnModeOfuda')?.click();
   });

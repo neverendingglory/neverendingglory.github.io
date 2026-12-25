@@ -428,7 +428,7 @@ async function loadActiveFonts() {
     ensureFontLoaded(findFont(s.titleFont, TITLE_FONTS), s.titleText),
     ensureFontLoaded(
       findFont(s.kanjiFont, KANJI_FONTS),
-      `${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaStamp || ''}`
+      `勅令${s.kanjiText || ''}${s.tategakiText || ''}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaRightText || ''}${card.ofudaLeftText || ''}${card.ofudaStamp || ''}`
     ),
     ensureFontLoaded(findFont(s.badgeFont, BADGE_FONTS), `${s.badgePrefix}${s.badgeNum}${s.plateText}`),
     ensureFontLoaded(findFont(card.headFont, TITLE_FONTS), `${card.brandLeft}${card.brandRight}`),
@@ -655,10 +655,22 @@ function syncAllControls() {
   setVal('hcCopyright', card.hcCopyright || '');
   setVal('hcAgeNote', card.hcAgeNote || '');
   setVal('hcCautionBody', card.hcCautionBody || '');
+  setVal('cOfudaSize', card.ofudaSize || '30x110');
+  setVal('cOfudaLayout', card.ofudaLayout || 'fuin');
   setVal('cOfudaStock', card.ofudaStock || 'washi');
   setVal('cOfudaBorder', card.ofudaBorder || 'double');
+  setVal('cOfudaStampStyle', card.ofudaStampStyle || 'shuin-center');
+  setVal('cOfudaFoldPos', String(card.ofudaFoldPos || 0));
+  const ofWthEl = document.getElementById('cOfudaWeathered');
+  if (ofWthEl) ofWthEl.checked = card.ofudaWeathered !== false;
   setVal('cOfudaText', card.ofudaText || '');
+  setVal('cOfudaRightText', card.ofudaRightText || '');
+  setVal('cOfudaLeftText', card.ofudaLeftText || '');
   setVal('cOfudaStamp', card.ofudaStamp || '');
+  document.querySelectorAll('#ofudaQuickBar .ofuda-layout-pill').forEach((b) => {
+    const on = b.dataset.ofudaLayout === (card.ofudaLayout || 'fuin');
+    b.setAttribute('aria-pressed', String(on));
+  });
   const hcQrEl = document.getElementById('hcShowBackQr');
   if (hcQrEl) hcQrEl.checked = !!card.hcShowBackQr;
   const boxCaution = document.getElementById('boxHcCautionFields');

@@ -602,14 +602,42 @@ const TPL_CARD_PANES = `
 
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-1">
-                <span class="folio-head">Ofuda Talisman Strip (30×110mm)</span>
+                <span class="folio-head">Ofuda &amp; Senjafuda Strip</span>
                 <button id="btnPreviewOfudaStrip" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood">Preview</button>
+              </div>
+              <div id="ofudaPresetBar" class="grid grid-cols-2 gap-1">
+                <button type="button" data-ofuda-preset="fuin" class="ink-btn py-1 px-1.5 text-[10px] font-semibold text-sumi">Yōkai Fūin (封印)</button>
+                <button type="button" data-ofuda-preset="talisman" class="ink-btn py-1 px-1.5 text-[10px] font-semibold text-sumi">3-Col Talisman</button>
+                <button type="button" data-ofuda-preset="senjafuda" class="ink-btn py-1 px-1.5 text-[10px] font-semibold text-sumi">Edo Senjafuda</button>
+                <button type="button" data-ofuda-preset="boxseal" class="ink-btn py-1 px-1.5 text-[10px] font-semibold text-sumi">Box Lid Strip</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Strip Format</label>
+                  <select id="cOfudaSize" class="folio-field-sm">
+                    <option value="25x90">25×90mm (Mini Box)</option>
+                    <option value="30x110">30×110mm (Standard)</option>
+                    <option value="40x140">40×140mm (Tall Fūin)</option>
+                    <option value="48x144">48×144mm (Senjafuda)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Layout Archetype</label>
+                  <select id="cOfudaLayout" class="folio-field-sm">
+                    <option value="fuin">Yōkai Fūin-Fuda (封印)</option>
+                    <option value="talisman">Classic 3-Column Ofuda</option>
+                    <option value="senjafuda">Edo Senjafuda Cartouche</option>
+                    <option value="classic">Minimal Sealing Strip</option>
+                  </select>
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 <div>
                   <label class="text-[10px] text-sumi-soft block mb-0.5">Paper Stock</label>
                   <select id="cOfudaStock" class="folio-field-sm">
                     <option value="washi">Aged Washi</option>
+                    <option value="unryu">Unryū Fiber Paper</option>
+                    <option value="ki-washi">Yellow Fūin Paper</option>
                     <option value="vermilion">Shrine Vermilion</option>
                     <option value="sumi">Sumi Black</option>
                     <option value="gold">Gold Leaf</option>
@@ -623,18 +651,54 @@ const TPL_CARD_PANES = `
                     <option value="shimenawa">Shimenawa Rope</option>
                     <option value="raimon">Raimon Fret Band</option>
                     <option value="carved">Carved Corners</option>
+                    <option value="senja-waku">Senjafuda Heavy Frame</option>
+                    <option value="cloud-corner">Kumo Cloud Corners</option>
                     <option value="none">Borderless</option>
                   </select>
                 </div>
               </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Vermilion Stamp</label>
+                  <select id="cOfudaStampStyle" class="folio-field-sm">
+                    <option value="shuin-center">Overlapping Shuin (Center)</option>
+                    <option value="shuin-dual">Dual Shrine Stamps</option>
+                    <option value="hanko-bottom">Bottom Hanko Box</option>
+                    <option value="none">No Stamp</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Box-Lid Fold Guide</label>
+                  <select id="cOfudaFoldPos" class="folio-field-sm">
+                    <option value="0">Off (Flat Strip)</option>
+                    <option value="35">Top Lid Crease (35%)</option>
+                    <option value="50">Center Fold (50%)</option>
+                    <option value="65">Lower Lip Fold (65%)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="folio-check" title="Add handmade washi grain and organic woodblock ink weathering to the vermilion shuin stamp">
+                <input id="cOfudaWeathered" type="checkbox" checked class="folio-chk" />
+                Washi Fiber &amp; Weathered Shuin Ink
+              </label>
               <div class="grid grid-cols-3 gap-1.5">
                 <div class="col-span-2">
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Vertical Inscription</label>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Main Spine Text</label>
                   <input id="cOfudaText" type="text" maxlength="12" class="folio-field-sm font-serif" placeholder="Blank = seal tategaki" />
                 </div>
                 <div>
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Hanko Stamp</label>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Shuin / Hanko</label>
                   <input id="cOfudaStamp" type="text" maxlength="2" class="folio-field-sm font-serif text-center" placeholder="箔" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Right Column / Daimei</label>
+                  <input id="cOfudaRightText" type="text" maxlength="14" class="folio-field-sm font-serif" placeholder="e.g. 限定特製" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Left Column / Maker</label>
+                  <input id="cOfudaLeftText" type="text" maxlength="14" class="folio-field-sm font-serif" placeholder="e.g. 箔押工房" />
                 </div>
               </div>
             </div>

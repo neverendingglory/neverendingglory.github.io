@@ -677,9 +677,10 @@ async function exportCompleteReleaseKit() {
   zip.file(`packaging/${studioSlug}_HeaderCard_${hcTag}.svg`, hcSvg);
   zip.file(`packaging/${studioSlug}_HeaderCard_${hcTag}_300dpi.png`, await makeHeaderCardPng(300, packBleed));
 
-  const ofW = packBleed ? 36 : 30,
-    ofH = packBleed ? 116 : 110;
-  const ofTag = packBleed ? 'bleed_36x116mm' : '30x110mm';
+  const ofDims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const ofW = packBleed ? ofDims.w + 6 : ofDims.w,
+    ofH = packBleed ? ofDims.h + 6 : ofDims.h;
+  const ofTag = packBleed ? `bleed_${ofW}x${ofH}mm` : `${ofW}x${ofH}mm`;
   const ofSvg = await makeOfudaStripSvg('rkof-', {
     includeGuides: false,
     includeBleed: packBleed,

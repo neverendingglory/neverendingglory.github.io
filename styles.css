@@ -8018,7 +8018,7 @@ body[data-theme='aizome'] #btnComparePair[aria-pressed='true'] {
 
 
 /* Suppress empty frosted #stageSurfaceBar pill when Create mode hides #stickerBackdropBar in Full kit (v40.41) */
-body[data-workspace='Create'] #stageSurfaceBar:not(:has(#stickerViewToggle:not(.hidden), #stickerBackBar:not(.hidden))) {
+body[data-workspace='Create'] #stageSurfaceBar:not(:has(#stickerViewToggle:not(.hidden), #stickerBackBar:not(.hidden), #ofudaQuickBar:not(.hidden))) {
   display: none !important;
 }
 
@@ -9532,4 +9532,87 @@ body[data-theme='aizome'] {
 }
 .ura-back-popover:popover-open {
   display: flex;
+}
+
+
+/* ==========================================================================
+   Header Studio Showcase & iPhone SE3 Mobile Layout Polish (v40.74)
+   ========================================================================== */
+
+.showcase-head42 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.showcase-head42 h3 {
+  margin: 0;
+}
+.shuffle-btn42 {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+.showcase-tiles42 {
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  /* Dock Single / Compare 2 / All Grid flush across top of mobile stage instead of floating */
+  #stageSurfaceBar {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 4px 6px !important;
+    justify-content: flex-start;
+  }
+  #stageSurfaceBar #stickerViewToggle {
+    width: 100%;
+    display: flex;
+    gap: 4px;
+  }
+  #stageSurfaceBar #stickerViewToggle button {
+    flex: 1;
+    text-align: center;
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+  }
+
+  /* Give the seal preview tighter vertical padding on compact phones (SE3 375x667) */
+  #stageScroll {
+    padding: 6px 8px !important;
+  }
+
+  /* Prevent right-edge clipping on mode strip ("Both sides") with smooth scroll & end breathing room */
+  #headerViewModes {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-right: 14px;
+  }
+  #headerViewModes::-webkit-scrollbar {
+    display: none;
+  }
+  #headerViewModes button.mode-btn {
+    flex-shrink: 0;
+    padding-inline: 8px !important;
+    font-size: 11px !important;
+  }
+}
+
+
+/* Ofuda & Senjafuda quick stage bar pills (v40.75) */
+.ofuda-layout-pill {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  cursor: pointer;
+}
+.ofuda-layout-pill[aria-pressed='true'] {
+  background: var(--ink, #1d1b18);
+  color: var(--sheet, #faf6ee);
+  border-color: var(--ink, #1d1b18);
 }
