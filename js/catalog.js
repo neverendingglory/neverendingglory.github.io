@@ -214,9 +214,16 @@ function getStickerFontSpecs(s) {
       s.reading29,
       s.tategakiText,
       s.kanjiText,
+      s.uraLore,
+      s.uraRumor,
+      s.uraOrigin,
     ]),
     { family: s.titleFont, list: TITLE_FONTS, text: (s.titleText || 'TOY') + ' ' },
-    { family: s.kanjiFont, list: KANJI_FONTS, text: `${s.kanjiText || '首'}${s.tategakiText || ''} ` },
+    {
+      family: s.kanjiFont,
+      list: KANJI_FONTS,
+      text: `${s.kanjiText || '箔'}${s.tategakiText || ''}${s.uraLore || ''}${s.uraRumor || ''} `,
+    },
     {
       family: s.badgeFont,
       list: BADGE_FONTS,
@@ -241,7 +248,7 @@ function getCardFontSpecs(s = stickers[ui.activeIdx] || stickers[0]) {
     {
       family: s ? s.kanjiFont : 'Yuji Boku',
       list: KANJI_FONTS,
-      text: `${(s && s.kanjiText) || '首'}${card.rakkanText || ''}`,
+      text: `${(s && s.kanjiText) || '箔'}${card.rakkanText || ''}${card.ofudaText || ''}${card.ofudaStamp || ''}`,
     },
     {
       family: 'Montserrat',

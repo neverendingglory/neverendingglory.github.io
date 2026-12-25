@@ -598,6 +598,24 @@ async function exportCompleteReleaseKit() {
       `white_underbase/${base}_SpotWhite_${stTag}_${ui.chokeMm.toFixed(2)}mm_choke.png`,
       await makeWhiteUnderbasePng(i, stickerRes, ui.chokeMm, stBleed)
     );
+    if (typeof makeStickerBackPng === 'function') {
+      zip.file(
+        `seal_backs/${base}_SealBack_${stTag}_${stickerRes}px.png`,
+        await makeStickerBackPng(i, stickerRes, stBleed)
+      );
+    }
+    if (typeof makeStickerBackSvg === 'function') {
+      zip.file(
+        `seal_backs/${base}_SealBack_${stTag}.svg`,
+        await makeStickerBackSvg(i, `rksb${i}-`, {
+          includeBleed: stBleed,
+          includeGuides: false,
+          includeCropMarks: stBleed && ui.cropMarks,
+          widthAttr: `${stOutMm}mm`,
+          heightAttr: `${stOutMm}mm`,
+        })
+      );
+    }
   }
 
   const mmW = cardBleed ? '69mm' : '63mm';
@@ -692,6 +710,8 @@ async function exportCompleteReleaseKit() {
         faction: s.faction37 || null,
         badgePrefix: s.badgePrefix || null,
         dieCut: s.dieCutShape || 'square',
+        uraStock: ui.stickerBackStock || 'washi',
+        hasCustomUraBack: !!(s.uraLore || s.uraRumor || s.uraInfoMode || s.uraHeight || s.uraWeight || s.uraOrigin),
         gangRunCopies: s.printQty ?? (stickers.some((p) => p.printQty != null) ? 0 : 'auto'),
       })),
       null,
@@ -706,6 +726,7 @@ async function exportCompleteReleaseKit() {
     `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
     `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,
+    `   - Ura-Seal liner backs included in /seal_backs/ (${ui.stickerBackStock || 'washi'} stock, 300+ DPI PNG + SVG).`,
     `   - Spot White solid layers (100% opaque ink): ${getWhiteMaskSummary().solidLabel}.`,
     `   - Spot White soft layers (30% frosted shimmer): ${getWhiteMaskSummary().softLabel}.`,
     `   - Foil knockout layers (0% raw metallic shine-through): ${getWhiteMaskSummary().foilLabel}.`,

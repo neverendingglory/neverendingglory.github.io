@@ -750,6 +750,7 @@ function installArtSectionNav() {
       [card('hcSize'), 'Format|仕様|規格|规格|형식|รูปแบบ'],
       [card('hcStampMode'), 'Stamp|印章|印章|印章|도장|ตรา'],
       [card('hcBackLayout'), 'Back|裏面|背面|背面|뒷면|ด้านหลัง'],
+      [card('cOfudaStock'), 'Ofuda|お札|御札|御札|부적|ยันต์'],
       [card('btnExpHeaderPng2'), 'Export|書き出し|匯出|导出|내보내기|ส่งออก']
     ]
   };

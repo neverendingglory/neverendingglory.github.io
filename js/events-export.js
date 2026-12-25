@@ -467,8 +467,8 @@ function initExportEvents() {
     const s = stickers[ui.activeIdx];
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     const blob = await makeStickerBackPng(ui.activeIdx, res, !!ui.stickerBleed);
-    await shareOrDownloadBlob(blob, `${pressName(s, ui.activeIdx)}_StickerBack_${getStickerMm()}mm.png`);
-    toast('Downloaded Sticker Back PNG');
+    await shareOrDownloadBlob(blob, `${pressName(s, ui.activeIdx)}_SealBack_${getStickerMm()}mm.png`);
+    toast('Downloaded Seal Back PNG');
   });
   bindExportClick('btnExpStickerBackSvg', 'Building…', async () => {
     const s = stickers[ui.activeIdx];
@@ -481,8 +481,8 @@ function initExportEvents() {
       widthAttr: `${outMm}mm`,
       heightAttr: `${outMm}mm`,
     });
-    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_StickerBack_${stMm}mm.svg`);
-    toast('Downloaded Sticker Back SVG');
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_SealBack_${stMm}mm.svg`);
+    toast('Downloaded Seal Back SVG');
   });
   bindExportClick('btnExpWhiteMaskSvg', 'Generating…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
@@ -501,7 +501,7 @@ function initExportEvents() {
     await ensureLib('JSZip', 'vendor/jszip.min.js');
     if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
-    toast('Building Stickers ZIP…');
+    toast('Building Seals ZIP…');
     const zip = new JSZip();
     for (let i = 0; i < stickers.length; i++) {
       const s = stickers[i];
@@ -528,10 +528,25 @@ function initExportEvents() {
         `white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`,
         await makeWhiteUnderbasePng(i, res, ui.chokeMm, bleed)
       );
+      if (typeof makeStickerBackPng === 'function') {
+        zip.file(`seal_backs/${base}_SealBack_${tag}_${res}px.png`, await makeStickerBackPng(i, res, bleed));
+      }
+      if (typeof makeStickerBackSvg === 'function') {
+        zip.file(
+          `seal_backs/${base}_SealBack_${tag}.svg`,
+          await makeStickerBackSvg(i, `zsb${i}-`, {
+            includeBleed: bleed,
+            includeGuides: false,
+            includeCropMarks: bleed && ui.cropMarks,
+            widthAttr: `${outMm}mm`,
+            heightAttr: `${outMm}mm`,
+          })
+        );
+      }
     }
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
-    downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Stickers_${res}px.zip`);
-    toast('Downloaded Stickers ZIP');
+    downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Seals_${res}px.zip`);
+    toast('Downloaded Seals ZIP');
   });
 
   // Backing Card exports

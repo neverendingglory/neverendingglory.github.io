@@ -829,15 +829,19 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Arched extruded title: measure exact clearance from crest shape & number badge so strokes never touch
   const tFont = findFont(c.titleFont, TITLE_FONTS);
   const bFont = findFont(c.badgeFont, BADGE_FONTS);
-  const minShapeTy = isCustomCut(dcShape)
-    ? 296
-    : dcShape === 'circle'
-      ? 256
-      : dcShape === 'octagon'
-        ? 222
-        : dcShape === 'shield'
-          ? 206
-          : 0;
+  const minShapeTy = isCustomCut(dcShape) || dcShape === 'diamond'
+    ? 316
+    : dcShape === 'ema'
+      ? 268
+      : dcShape === 'circle' || dcShape === 'scallop'
+        ? 256
+        : dcShape === 'octagon'
+          ? 222
+          : dcShape === 'shield'
+            ? 206
+            : dcShape === 'stamp'
+              ? 200
+              : 0;
   const hasReading29 = !!(c.reading29 && String(c.reading29).trim() && ((c.titleText === c.jpName29 && c.letterMode29 === 'ja') || /[ぁ-ヿ一-龯]/.test(c.titleText || '')));
   const ty = Math.max(minShapeTy, c.titleY || 188, hasReading29 ? inOff + 160 : 0);
   const arch = c.arch ?? 18;
@@ -1210,13 +1214,15 @@ function renderStickerSVG(c, idPrefix, opts) {
                   : dcShape === 'ema'
                     ? 852
                     : 882;
-            const pw = isCustomCut(dcShape)
-              ? 300
+            const pw = isCustomCut(dcShape) || dcShape === 'diamond'
+              ? 280
               : dcShape === 'shield'
                 ? 320
-                : dcShape === 'circle'
+                : dcShape === 'circle' || dcShape === 'scallop'
                   ? 360
-                  : 420;
+                  : dcShape === 'ema'
+                    ? 380
+                    : 420;
             const px = 500 - pw / 2;
             return `<g id="${idPrefix}bottom-plate"><rect x="${px}" y="${py}" width="${pw}" height="52" rx="10" fill="#0a0a0c" stroke="${c.gold}" stroke-width="6.5"/><text x="500" y="${py + 27}" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" font-size="${pFit.fontSize}" fill="${c.gold}" text-anchor="middle" dominant-baseline="central"${pFit.textLengthAttr}>${escXml(c.plateText)}</text></g>`;
           })()
