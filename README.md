@@ -1,10 +1,25 @@
-# Haku Press Studio 40.70
+# Haku Press Studio 40.72
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.72
+
+- **Pocket Frames, Per-Seal Ura-Seal Editor, Ofuda Customization & Expanded Shapes/Grounds:**
+  - Upgraded the backing card front seal pocket with `buildCardPocketFrameSVG()` and `#cPocketFrameStyle` (9 styles including **Match Card Frame**, Corner Brackets, Raimon Fret, Mokkō Scalloped, Riveted Brass, Shōwa Spiderweb, Single Hairline, Double Keylines, and Borderless).
+  - Added per-seal ura-seal back fields (`uraInfoMode`, `uraLore`, `uraRumor`, `uraHeight`, `uraWeight`, `uraOrigin`, `uraPower`, `uraDefense`, `uraSpeed`) to each plate with clean fallback to the shared backing card, plus a live **Edit Back Copy** popover (`#uraBackPopover`) right on the Seal Back toolbar.
+  - Made the 30×110mm **Ofuda Talisman Strip** customizable (`cOfudaStock`, `cOfudaBorder`, `cOfudaText`, `cOfudaStamp`) with 5 traditional paper stocks, 5 border styles, custom vertical inscription & hanko stamp, and removed the leftover `'首'` fallback.
+  - Added 4 new seal die-cut shapes (`ema` Shrine Plaque, `scallop` Medallion, `diamond` Kamon Diamond, `stamp` Vintage Stamp), 4 new card margin overlays (`cranes`, `seigaihaCorners`, `hitodama`, `gildedDust`), and 4 new card ground washes (`bokashi-bottom`, `sunago-glow`, `vertical-obi`, `diagonal-slash`).
+  - Swept remaining legacy prototype labels (`Artwork Touch-Up & Masking Desk`, `Artwork Placement`, `Single Seal Mockup PNG`, and keyboard shortcuts wording) with 6-language i18n coverage.
+
+## Changes in 40.71
+
+- **Expanded Backing Card Borders & Frame Width Control:**
+  - Expanded `#cFrameStyle` and `js/svg-card.js` (`buildCardFrameSVG()`) from 6 corner styles to **18 distinct backing card frames**: Borderless (`none`), Single Fine Hairline (`hairline`), Pattern Band (`patternBand`, framing any active motif in an `evenodd` vector border band), Continuous Raimon Fret Band (`raimonBand`), Shimenawa Twisted Rope (`shimenawa`), Edo Woodblock Cartouche (`edoCartouche`), Riveted Brass Plaque (`brassPlaque`), Mokkō Scalloped Lacquer (`mokko`), Kōshi Timber Lattice Band (`koshi`), Shōwa Horror Spiderweb (`showaWeb`), Tokusatsu Lightning (`showaBolt`), and Kaiju Bio-Slime Drip (`kaijuSlime`), alongside all 6 classic Cutler corner frames.
+  - Added a **Frame Width** slider (`#cFrameWidth`, `0.5×–2.0×`) persisted in `card.frameWidth` and `STYLE_FIELD_KEYS`, updated the visual **Browse card frames** gallery (`js/galleries.js`) with custom preview thumbnails for all 18 borders, and added 6-language translations in `js/i18n.js`.
 
 ## Changes in 40.70
 

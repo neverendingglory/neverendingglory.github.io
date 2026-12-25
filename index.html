@@ -267,6 +267,39 @@
           <button type="button" data-ura-stock="sky" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Sky</button>
           <button type="button" data-ura-stock="kraft" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Kraft</button>
           <button type="button" id="btnTogglePeelSlit" aria-pressed="true" class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition" title="Toggle center peel-slit preview (never included in print exports)">Peel Slit</button>
+          <button type="button" id="btnEditUraCopy" popovertarget="uraBackPopover" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Edit this seal's individual ura-seal back bio, rumor &amp; stats">Edit Back Copy</button>
+        </div>
+        <div popover id="uraBackPopover" class="header-popover ura-back-popover">
+          <div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
+            <strong class="font-serif text-xs text-oxblood">Ura-Seal Back (This Seal)</strong>
+            <button type="button" id="btnResetUraBack" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-semibold">Inherit Card</button>
+          </div>
+          <label class="block text-[10px] text-sumi-muted">Back Content Mode
+            <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
+              <option value="">Inherit Backing Card</option>
+              <option value="lore">Field Notes / Lore</option>
+              <option value="stats">Kaiju Specimen Stats</option>
+            </select>
+          </label>
+          <div id="boxUraLore">
+            <label class="block text-[10px] text-sumi-muted">Seal Bio / Field Notes (blank = inherit card)</label>
+            <textarea id="sUraLore" rows="2" maxlength="140" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi mt-0.5 resize-none" placeholder="Leave blank to inherit card lore…"></textarea>
+          </div>
+          <div id="boxUraStats" class="hidden space-y-1">
+            <div class="grid grid-cols-3 gap-1">
+              <input id="sUraHeight" type="text" maxlength="12" placeholder="HT 45m" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+              <input id="sUraWeight" type="text" maxlength="12" placeholder="WT 22kt" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+              <input id="sUraOrigin" type="text" maxlength="14" placeholder="ORIGIN" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[9.5px] font-mono">
+              <label>PWR <span id="vUraPwr">85</span><input id="sUraPower" type="range" min="10" max="100" step="5" value="85" class="w-full" /></label>
+              <label>DEF <span id="vUraDef">70</span><input id="sUraDefense" type="range" min="10" max="100" step="5" value="70" class="w-full" /></label>
+              <label>SPD <span id="vUraSpd">60</span><input id="sUraSpeed" type="range" min="10" max="100" step="5" value="60" class="w-full" /></label>
+            </div>
+          </div>
+          <label class="block text-[10px] text-sumi-muted">Collector Rumor Strip (ウワサ)
+            <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = auto rumor line" />
+          </label>
         </div>
       </div>
       <div id="stageStatusRail">

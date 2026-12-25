@@ -9520,3 +9520,16 @@ body[data-theme='aizome'] {
   font-size: 10.5px;
   font-weight: 600;
 }
+
+
+/* Inline per-seal Ura-Seal back editor popover (v40.72) */
+.ura-back-popover {
+  width: min(310px, calc(100vw - 24px));
+  padding: 10px 12px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.ura-back-popover:popover-open {
+  display: flex;
+}
