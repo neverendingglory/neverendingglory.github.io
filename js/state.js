@@ -1017,6 +1017,7 @@ function createDefaultCard(idObj) {
     washiGrain: false,
     woodblockOffset: false,
     frameStyle: 'plateB',
+    frameWidth: 1.0,
     overlay: 'clouds6',
     ovOp: 45,
     showGuides: true,

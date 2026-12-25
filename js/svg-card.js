@@ -104,6 +104,268 @@ function buildCardOverlaysSVG(cols) {
   return `<g id="cutler-overlays" opacity="${op}">${out}</g>`;
 }
 
+
+// Full-perimeter & specialty backing card frame renderer (18 styles, scalable width — v40.71)
+function buildCardFrameSVG(idPrefix, cols, style, frameWidth) {
+  const st = style || 'double';
+  if (st === 'none') return { defs: '', markup: '' };
+  const fw = Math.max(0.5, Math.min(2.0, Number(frameWidth ?? 1.0) || 1.0));
+  const sw = (v) => (v * fw).toFixed(2);
+  const gold = cols.gold;
+  const accent = cols.accent;
+  const baseBg = cols.baseBg;
+
+  if (st === 'hairline') {
+    return {
+      defs: '',
+      markup: `<rect x="5.5" y="5.5" width="58" height="83" fill="none" stroke="${gold}" stroke-width="${sw(0.45)}"/>`,
+    };
+  }
+
+  // Band-style frames occupy the safe margin (outer 4.8..64.2 / 4.8..89.2, inner scaled with fw up to 8.2mm)
+  const bandW = +(1.7 + 0.85 * fw).toFixed(2); // ~2.12mm at 0.5x, 2.55mm at 1x, 3.4mm at 2x
+  const ox = 4.8;
+  const oy = 4.8;
+  const ow = 69 - ox * 2;
+  const oh = 94 - oy * 2;
+  const ix = +(ox + bandW).toFixed(2);
+  const iy = +(oy + bandW).toFixed(2);
+  const iw = +(69 - ix * 2).toFixed(2);
+  const ih = +(94 - iy * 2).toFixed(2);
+  const frameEvenOddD = `M${ox} ${oy}H${(ox + ow).toFixed(2)}V${(oy + oh).toFixed(2)}H${ox}ZM${ix} ${iy}V${(iy + ih).toFixed(2)}H${(ix + iw).toFixed(2)}V${iy}Z`;
+
+  if (st === 'patternBand') {
+    const patKey = card.pattern && card.pattern !== 'none' ? card.pattern : 'raimon';
+    const tile = parseFloat((3.6 * Math.max(0.6, Math.min(1.6, card.patScale || 1))).toFixed(2));
+    const patDef = buildCutlerPatternDef(`${idPrefix}frameBandPat`, patKey, gold, accent, tile, +(0.24 * Math.sqrt(fw)).toFixed(2));
+    const markup =
+      `<path d="${frameEvenOddD}" fill="${baseBg}" fill-rule="evenodd" opacity="0.92"/>` +
+      `<path d="${frameEvenOddD}" fill="url(#${idPrefix}frameBandPat)" fill-rule="evenodd"/>` +
+      `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${gold}" stroke-width="${sw(0.55)}"/>` +
+      `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none" stroke="${accent}" stroke-width="${sw(0.42)}"/>`;
+    return { defs: patDef, markup };
+  }
+
+  if (st === 'raimonBand') {
+    const patDef = buildCutlerPatternDef(`${idPrefix}raimonBandPat`, 'raimon', gold, accent, 3.2, +(0.26 * Math.sqrt(fw)).toFixed(2));
+    const cs = +(bandW + 0.6).toFixed(2);
+    const cornerBox = (x, y) =>
+      `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${baseBg}" stroke="${gold}" stroke-width="${sw(0.45)}"/>` +
+      `<rect x="${(x + cs * 0.24).toFixed(2)}" y="${(y + cs * 0.24).toFixed(2)}" width="${(cs * 0.52).toFixed(2)}" height="${(cs * 0.52).toFixed(2)}" fill="none" stroke="${accent}" stroke-width="${sw(0.36)}"/>`;
+    const markup =
+      `<path d="${frameEvenOddD}" fill="${baseBg}" fill-rule="evenodd" opacity="0.95"/>` +
+      `<path d="${frameEvenOddD}" fill="url(#${idPrefix}raimonBandPat)" fill-rule="evenodd"/>` +
+      `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${gold}" stroke-width="${sw(0.55)}"/>` +
+      `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none" stroke="${gold}" stroke-width="${sw(0.45)}"/>` +
+      cornerBox(ox, oy) +
+      cornerBox(+(69 - ox - cs).toFixed(2), oy) +
+      cornerBox(ox, +(94 - oy - cs).toFixed(2)) +
+      cornerBox(+(69 - ox - cs).toFixed(2), +(94 - oy - cs).toFixed(2));
+    return { defs: patDef, markup };
+  }
+
+  if (st === 'shimenawa') {
+    const rx = 5.4;
+    const ry = 5.4;
+    const rw = 69 - rx * 2;
+    const rh = 94 - ry * 2;
+    const twists = [];
+    for (let x = rx + 2.5; x < rx + rw - 2; x += 2.6) {
+      twists.push(
+        `<line x1="${(x - 0.7).toFixed(2)}" y1="${(ry - 0.75).toFixed(2)}" x2="${(x + 0.7).toFixed(2)}" y2="${(ry + 0.75).toFixed(2)}"/>` +
+          `<line x1="${(x - 0.7).toFixed(2)}" y1="${(ry + rh - 0.75).toFixed(2)}" x2="${(x + 0.7).toFixed(2)}" y2="${(ry + rh + 0.75).toFixed(2)}"/>`
+      );
+    }
+    for (let y = ry + 2.5; y < ry + rh - 2; y += 2.6) {
+      twists.push(
+        `<line x1="${(rx - 0.75).toFixed(2)}" y1="${(y - 0.7).toFixed(2)}" x2="${(rx + 0.75).toFixed(2)}" y2="${(y + 0.7).toFixed(2)}"/>` +
+          `<line x1="${(rx + rw - 0.75).toFixed(2)}" y1="${(y - 0.7).toFixed(2)}" x2="${(rx + rw + 0.75).toFixed(2)}" y2="${(y + 0.7).toFixed(2)}"/>`
+      );
+    }
+    const shide = (x, y, flipX = 1, flipY = 1) =>
+      `<g transform="translate(${x},${y}) scale(${flipX},${flipY})">` +
+      `<path d="M0,0 L2.2,1.2 L1.2,2.6 L3.0,3.8 L1.8,5.4 L0.3,4.3 L1.1,2.9 L-0.4,1.9 Z" fill="#faf6ee" stroke="${accent}" stroke-width="0.28"/>` +
+      `</g>`;
+    const markup =
+      `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="1.6" fill="none" stroke="${gold}" stroke-width="${sw(1.35)}"/>` +
+      `<g stroke="${accent}" stroke-width="${sw(0.35)}" stroke-linecap="round">${twists.join('')}</g>` +
+      `<rect x="7.3" y="7.3" width="54.4" height="79.4" fill="none" stroke="${accent}" stroke-width="${sw(0.3)}" opacity="0.8"/>` +
+      shide(8.0, 5.4, 1, 1) +
+      shide(61.0, 5.4, -1, 1) +
+      shide(8.0, 88.6, 1, -1) +
+      shide(61.0, 88.6, -1, -1);
+    return { defs: '', markup };
+  }
+
+  if (st === 'edoCartouche') {
+    const r = 3.6;
+    const outerD = `M${5.0 + r},5.0 H${64.0 - r} A${r},${r} 0 0,0 64.0,${5.0 + r} V${89.0 - r} A${r},${r} 0 0,0 ${64.0 - r},89.0 H${5.0 + r} A${r},${r} 0 0,0 5.0,${89.0 - r} V${5.0 + r} A${r},${r} 0 0,0 ${5.0 + r},5.0 Z`;
+    const r2 = 2.6;
+    const innerD = `M${6.6 + r2},6.6 H${62.4 - r2} A${r2},${r2} 0 0,0 62.4,${6.6 + r2} V${87.4 - r2} A${r2},${r2} 0 0,0 ${62.4 - r2},87.4 H${6.6 + r2} A${r2},${r2} 0 0,0 6.6,${87.4 - r2} V${6.6 + r2} A${r2},${r2} 0 0,0 ${6.6 + r2},6.6 Z`;
+    const diamond = (cx, cy) =>
+      `<polygon points="${cx},${cy - 1.3} ${cx + 1.3},${cy} ${cx},${cy + 1.3} ${cx - 1.3},${cy}" fill="${accent}" stroke="${gold}" stroke-width="0.32"/>`;
+    const markup =
+      `<path d="${outerD}" fill="none" stroke="${gold}" stroke-width="${sw(0.95)}"/>` +
+      `<path d="${innerD}" fill="none" stroke="${accent}" stroke-width="${sw(0.45)}"/>` +
+      diamond(34.5, 5.0) +
+      diamond(34.5, 89.0) +
+      diamond(5.0, 47.0) +
+      diamond(64.0, 47.0);
+    return { defs: '', markup };
+  }
+
+  if (st === 'brassPlaque') {
+    const rivet = (cx, cy) =>
+      `<circle cx="${cx}" cy="${cy}" r="1.05" fill="${gold}" stroke="${accent}" stroke-width="0.32"/>` +
+      `<circle cx="${(cx - 0.28).toFixed(2)}" cy="${(cy - 0.28).toFixed(2)}" r="0.32" fill="#fffaf0"/>`;
+    const markup =
+      `<path d="M5.2,7.8 L7.8,5.2 H61.2 L63.8,7.8 V86.2 L61.2,88.8 H7.8 L5.2,86.2 Z" fill="none" stroke="${gold}" stroke-width="${sw(0.95)}"/>` +
+      `<path d="M6.8,8.7 L8.7,6.8 H60.3 L62.2,8.7 V85.3 L60.3,87.2 H8.7 L6.8,85.3 Z" fill="none" stroke="${accent}" stroke-width="${sw(0.42)}"/>` +
+      `<rect x="27.5" y="4.5" width="14" height="1.5" rx="0.4" fill="${gold}" stroke="${accent}" stroke-width="0.25"/>` +
+      `<rect x="27.5" y="88.0" width="14" height="1.5" rx="0.4" fill="${gold}" stroke="${accent}" stroke-width="0.25"/>` +
+      rivet(7.8, 7.8) +
+      rivet(61.2, 7.8) +
+      rivet(7.8, 86.2) +
+      rivet(61.2, 86.2);
+    return { defs: '', markup };
+  }
+
+  if (st === 'mokko') {
+    // Four-lobed classical Japanese Mokkō mirror frame
+    const outerD =
+      'M13,5.4 Q34.5,3.8 56,5.4 Q63.6,5.4 63.6,13 Q65.2,47 63.6,81 Q63.6,88.6 56,88.6 Q34.5,90.2 13,88.6 Q5.4,88.6 5.4,81 Q3.8,47 5.4,13 Q5.4,5.4 13,5.4 Z';
+    const innerD =
+      'M14.2,7.0 Q34.5,5.6 54.8,7.0 Q62.0,7.0 62.0,14.2 Q63.4,47 62.0,79.8 Q62.0,87.0 54.8,87.0 Q34.5,88.4 14.2,87.0 Q7.0,87.0 7.0,79.8 Q5.6,47 7.0,14.2 Q7.0,7.0 14.2,7.0 Z';
+    const lobe = (cx, cy) =>
+      `<circle cx="${cx}" cy="${cy}" r="1.15" fill="${accent}" stroke="${gold}" stroke-width="0.35"/>`;
+    const markup =
+      `<path d="${outerD}" fill="none" stroke="${gold}" stroke-width="${sw(0.85)}"/>` +
+      `<path d="${innerD}" fill="none" stroke="${accent}" stroke-width="${sw(0.45)}"/>` +
+      lobe(8.6, 8.6) +
+      lobe(60.4, 8.6) +
+      lobe(8.6, 85.4) +
+      lobe(60.4, 85.4);
+    return { defs: '', markup };
+  }
+
+  if (st === 'koshi') {
+    const slats = [];
+    for (let x = ox + 2.2; x < ox + ow - 1.5; x += 2.2) {
+      slats.push(
+        `<line x1="${x.toFixed(2)}" y1="${oy}" x2="${x.toFixed(2)}" y2="${iy}"/>` +
+          `<line x1="${x.toFixed(2)}" y1="${(iy + ih).toFixed(2)}" x2="${x.toFixed(2)}" y2="${(oy + oh).toFixed(2)}"/>`
+      );
+    }
+    for (let y = oy + 2.2; y < oy + oh - 1.5; y += 2.2) {
+      slats.push(
+        `<line x1="${ox}" y1="${y.toFixed(2)}" x2="${ix}" y2="${y.toFixed(2)}"/>` +
+          `<line x1="${(ix + iw).toFixed(2)}" y1="${y.toFixed(2)}" x2="${(ox + ow).toFixed(2)}" y2="${y.toFixed(2)}"/>`
+      );
+    }
+    const midOx = +(ox + bandW * 0.5).toFixed(2);
+    const midOw = +(69 - midOx * 2).toFixed(2);
+    const midOh = +(94 - midOx * 2).toFixed(2);
+    const markup =
+      `<path d="${frameEvenOddD}" fill="${baseBg}" fill-rule="evenodd" opacity="0.88"/>` +
+      `<g stroke="${accent}" stroke-width="${sw(0.32)}">${slats.join('')}</g>` +
+      `<rect x="${midOx}" y="${midOx}" width="${midOw}" height="${midOh}" fill="none" stroke="${gold}" stroke-width="${sw(0.28)}" opacity="0.85"/>` +
+      `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${gold}" stroke-width="${sw(0.65)}"/>` +
+      `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none" stroke="${gold}" stroke-width="${sw(0.5)}"/>`;
+    return { defs: '', markup };
+  }
+
+  if (st === 'showaWeb') {
+    const webCorner = `<g fill="none" stroke="${gold}" stroke-width="${sw(0.38)}">
+      <line x1="5.0" y1="5.0" x2="14.5" y2="5.0"/>
+      <line x1="5.0" y1="5.0" x2="13.8" y2="8.8"/>
+      <line x1="5.0" y1="5.0" x2="11.8" y2="11.8"/>
+      <line x1="5.0" y1="5.0" x2="8.8" y2="13.8"/>
+      <line x1="5.0" y1="5.0" x2="5.0" y2="14.5"/>
+      <path d="M5.0,8.2 Q7.2,7.2 8.2,5.0 M5.0,11.0 Q8.4,9.6 9.6,8.4 Q10.6,7.0 11.0,5.0 M5.0,13.6 Q9.5,12.0 12.0,9.5 Q13.2,7.6 13.6,5.0" stroke="${accent}" stroke-width="${sw(0.32)}"/>
+    </g>`;
+    const defs = `<g id="${idPrefix}cfCorner">${webCorner}</g>`;
+    const markup =
+      `<rect x="5.0" y="5.0" width="59" height="84" fill="none" stroke="${gold}" stroke-width="${sw(0.62)}"/>` +
+      `<rect x="6.7" y="6.7" width="55.6" height="80.6" fill="none" stroke="${accent}" stroke-width="${sw(0.38)}" stroke-dasharray="2.4 1.2"/>` +
+      `<use href="#${idPrefix}cfCorner"/>` +
+      `<use href="#${idPrefix}cfCorner" transform="translate(69,0) scale(-1,1)"/>` +
+      `<use href="#${idPrefix}cfCorner" transform="translate(0,94) scale(1,-1)"/>` +
+      `<use href="#${idPrefix}cfCorner" transform="translate(69,94) scale(-1,-1)"/>`;
+    return { defs, markup };
+  }
+
+  if (st === 'showaBolt') {
+    const zigH = (y, amp) => {
+      let d = `M7.2,${y}`;
+      let sgn = 1;
+      for (let x = 10.2; x <= 61.8; x += 3.6) {
+        d += ` L${x.toFixed(1)},${(y + amp * sgn).toFixed(2)}`;
+        sgn *= -1;
+      }
+      return d + ` L61.8,${y}`;
+    };
+    const zigV = (x, amp) => {
+      let d = `M${x},7.2`;
+      let sgn = 1;
+      for (let y = 10.6; y <= 86.8; y += 3.8) {
+        d += ` L${(x + amp * sgn).toFixed(2)},${y.toFixed(1)}`;
+        sgn *= -1;
+      }
+      return d + ` L${x},86.8`;
+    };
+    const spark = (cx, cy) =>
+      `<polygon points="${cx},${cy - 1.9} ${cx + 0.6},${cy - 0.6} ${cx + 1.9},${cy} ${cx + 0.6},${cy + 0.6} ${cx},${cy + 1.9} ${cx - 0.6},${cy + 0.6} ${cx - 1.9},${cy} ${cx - 0.6},${cy - 0.6}" fill="${gold}" stroke="${accent}" stroke-width="0.25"/>`;
+    const amp = +(0.65 * Math.min(1.5, fw)).toFixed(2);
+    const markup =
+      `<path d="${zigH(5.8, amp)} ${zigH(88.2, -amp)} ${zigV(5.8, amp)} ${zigV(63.2, -amp)}" fill="none" stroke="${gold}" stroke-width="${sw(0.65)}" stroke-linejoin="miter"/>` +
+      `<rect x="7.4" y="7.4" width="54.2" height="79.2" fill="none" stroke="${accent}" stroke-width="${sw(0.38)}"/>` +
+      spark(5.8, 5.8) +
+      spark(63.2, 5.8) +
+      spark(5.8, 88.2) +
+      spark(63.2, 88.2);
+    return { defs: '', markup };
+  }
+
+  if (st === 'kaijuSlime') {
+    const topDrip =
+      'M4.8,4.8 H64.2 V10.2 Q62.4,10.2 62.2,8.4 Q61.8,6.8 59.6,7.0 Q57.6,7.2 57.2,10.8 Q56.8,12.2 55.6,12.2 Q54.4,12.2 54.0,9.6 Q53.4,7.0 49.0,7.0 Q46.2,7.0 45.6,9.2 Q45.2,10.6 44.0,10.6 Q42.8,10.6 42.4,8.6 Q41.8,6.8 36.2,6.8 Q33.2,6.8 32.6,9.8 Q32.2,11.6 30.8,11.6 Q29.4,11.6 29.0,8.8 Q28.4,7.0 22.8,7.0 Q19.4,7.0 18.8,10.2 Q18.4,11.4 17.2,11.4 Q16.0,11.4 15.6,9.2 Q15.0,7.0 9.6,7.0 Q7.0,7.0 6.8,9.8 Q6.6,11.2 4.8,11.2 Z';
+    const botDrip =
+      'M4.8,89.2 H64.2 V85.8 Q62.0,85.8 61.6,87.0 Q60.8,87.6 56.2,87.6 Q53.2,87.6 52.6,86.0 Q52.0,85.0 50.8,85.0 Q49.6,85.0 49.2,86.8 Q48.6,87.6 38.8,87.6 Q36.0,87.6 35.4,85.8 Q34.8,84.8 33.6,84.8 Q32.4,84.8 32.0,86.6 Q31.4,87.6 19.6,87.6 Q16.4,87.6 15.8,86.0 Q15.2,85.0 14.0,85.0 Q12.8,85.0 12.4,86.8 Q11.6,87.6 6.8,87.6 Q5.4,87.6 4.8,86.0 Z';
+    const markup =
+      `<path d="${topDrip}" fill="${accent}" stroke="${gold}" stroke-width="${sw(0.45)}" opacity="0.92"/>` +
+      `<path d="${botDrip}" fill="${accent}" stroke="${gold}" stroke-width="${sw(0.45)}" opacity="0.92"/>` +
+      `<rect x="5.4" y="5.4" width="58.2" height="83.2" rx="1.2" fill="none" stroke="${gold}" stroke-width="${sw(0.65)}"/>` +
+      `<circle cx="17.2" cy="13.2" r="0.7" fill="${accent}" stroke="${gold}" stroke-width="0.28"/>` +
+      `<circle cx="55.6" cy="14.0" r="0.65" fill="${accent}" stroke="${gold}" stroke-width="0.28"/>` +
+      `<circle cx="30.8" cy="13.5" r="0.55" fill="${gold}"/>`;
+    return { defs: '', markup };
+  }
+
+  // Original 6 classic Cutler corner & lacquer frames (double, plateB, raimon, plateC, plateG, plate46)
+  const cornerDef = buildCardFrameCorner(st, gold, accent, baseBg);
+  let frameSvg = `
+    <rect x="5.5" y="5.5" width="58" height="83" fill="none" stroke="${gold}" stroke-width="${sw(st === 'plateC' ? 0.85 : 0.6)}"/>
+    <rect x="7.1" y="7.1" width="54.8" height="79.8" fill="none" stroke="${accent}" stroke-width="${sw(0.4)}"/>`;
+  if (st === 'plateC') {
+    [22, 39, 56, 73].forEach((y) => {
+      frameSvg += `<line x1="4.7" y1="${y}" x2="6.3" y2="${y}" stroke="${gold}" stroke-width="${sw(0.6)}"/><line x1="62.7" y1="${y}" x2="64.3" y2="${y}" stroke="${gold}" stroke-width="${sw(0.6)}"/>`;
+    });
+    [20, 34.5, 49].forEach((x) => {
+      frameSvg += `<line x1="${x}" y1="4.7" x2="${x}" y2="6.3" stroke="${gold}" stroke-width="${sw(0.6)}"/><line x1="${x}" y1="87.7" x2="${x}" y2="89.3" stroke="${gold}" stroke-width="${sw(0.6)}"/>`;
+    });
+  }
+  const cornersLayer = cornerDef
+    ? `<use href="#${idPrefix}cfCorner"/>
+       <use href="#${idPrefix}cfCorner" transform="translate(69,0) scale(-1,1)"/>
+       <use href="#${idPrefix}cfCorner" transform="translate(0,94) scale(1,-1)"/>
+       <use href="#${idPrefix}cfCorner" transform="translate(69,94) scale(-1,-1)"/>`
+    : '';
+  return {
+    defs: cornerDef ? `<g id="${idPrefix}cfCorner">${cornerDef}</g>` : '',
+    markup: frameSvg + cornersLayer,
+  };
+}
+
 function buildCardBaseLayers(idPrefix, cols, includeBleed) {
   const vb = includeBleed ? '0 0 69 94' : '3 3 63 88';
   const patTile = parseFloat((6.0 * card.patScale).toFixed(2));
@@ -111,7 +373,7 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
     card.pattern !== 'none'
       ? buildCutlerPatternDef(`${idPrefix}diaper`, card.pattern, cols.patInk, cols.patInk, patTile, 0.24)
       : '';
-  const cornerDef = buildCardFrameCorner(card.frameStyle, cols.gold, cols.accent, cols.baseBg);
+  const frameObj = buildCardFrameSVG(idPrefix, cols, card.frameStyle, card.frameWidth);
 
   let diaperLayer = '';
   if (card.pattern !== 'none') {
@@ -125,25 +387,6 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
       diaperLayer += `<rect x="7.8" y="7.8" width="53.4" height="78.4" fill="${cols.baseBg}"/>`;
     }
   }
-
-  let frameSvg = `
-    <rect x="5.5" y="5.5" width="58" height="83" fill="none" stroke="${cols.gold}" stroke-width="${card.frameStyle === 'plateC' ? '0.85' : '0.6'}"/>
-    <rect x="7.1" y="7.1" width="54.8" height="79.8" fill="none" stroke="${cols.accent}" stroke-width="0.4"/>`;
-  if (card.frameStyle === 'plateC') {
-    [22, 39, 56, 73].forEach((y) => {
-      frameSvg += `<line x1="4.7" y1="${y}" x2="6.3" y2="${y}" stroke="${cols.gold}" stroke-width="0.6"/><line x1="62.7" y1="${y}" x2="64.3" y2="${y}" stroke="${cols.gold}" stroke-width="0.6"/>`;
-    });
-    [20, 34.5, 49].forEach((x) => {
-      frameSvg += `<line x1="${x}" y1="4.7" x2="${x}" y2="6.3" stroke="${cols.gold}" stroke-width="0.6"/><line x1="${x}" y1="87.7" x2="${x}" y2="89.3" stroke="${cols.gold}" stroke-width="0.6"/>`;
-    });
-  }
-
-  const cornersLayer = cornerDef
-    ? `<use href="#${idPrefix}cfCorner"/>
-       <use href="#${idPrefix}cfCorner" transform="translate(69,0) scale(-1,1)"/>
-       <use href="#${idPrefix}cfCorner" transform="translate(0,94) scale(1,-1)"/>
-       <use href="#${idPrefix}cfCorner" transform="translate(69,94) scale(-1,-1)"/>`
-    : '';
 
   // Ground wash & asymmetric Ma styles
   let groundDefs = '';
@@ -204,14 +447,14 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
 
   return {
     vb,
-    defs: `${patDef}${groundDefs}${halftoneDef}${grainDef}${cornerDef ? `<g id="${idPrefix}cfCorner">${cornerDef}</g>` : ''}`,
+    defs: `${patDef}${groundDefs}${halftoneDef}${grainDef}${frameObj.defs}`,
     layers: `
       ${groundLayer}
       ${groundTexLayer}
       ${halftoneLayer}
       <g${misregAttr}>${diaperLayer}</g>
       <g${misregAttr}>${buildCardOverlaysSVG(cols)}</g>
-      <g id="cutler-frame">${frameSvg}${cornersLayer}</g>
+      <g id="cutler-frame">${frameObj.markup}</g>
       ${grainLayer}`,
   };
 }

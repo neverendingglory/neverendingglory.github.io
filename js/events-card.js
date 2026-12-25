@@ -40,6 +40,7 @@ function initCardEvents() {
   bindCard('cPatScale', 'patScale', parseFloat, 'vCPatScale', (v) => v.toFixed(1) + '×');
   bindCard('cPatMarginOnly', 'patMarginOnly');
   bindCard('cFrameStyle', 'frameStyle');
+  bindCard('cFrameWidth', 'frameWidth', parseFloat, 'vCFrameWidth', (v) => v.toFixed(1) + '×');
   bindCard('cOverlay', 'overlay');
   bindCard('cOvOp', 'ovOp', parseInt, 'vCOvOp', (v) => v + '%');
   bindCard('cCornerRadius', 'cornerRadius', parseFloat, 'vCCornerRadius', (v) => v.toFixed(1) + 'mm');

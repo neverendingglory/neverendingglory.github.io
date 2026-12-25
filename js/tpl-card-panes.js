@@ -74,12 +74,28 @@ const TPL_CARD_PANES = `
                 <span class="block text-[10px] text-sumi-muted mb-0.5">Card &amp; Pocket Frame Style</span>
                 <select id="cFrameStyle" class="folio-field">
                   <option value="double">Double Lacquer Keylines</option>
+                  <option value="hairline">Single Fine Hairline</option>
+                  <option value="none">Borderless (No Frame)</option>
+                  <option value="patternBand">Pattern Band (Uses Active Motif)</option>
+                  <option value="raimonBand">Continuous Raimon Fret Band</option>
+                  <option value="shimenawa">Shimenawa Twisted Rope</option>
+                  <option value="edoCartouche">Edo Woodblock Cartouche</option>
+                  <option value="brassPlaque">Riveted Brass Plaque</option>
+                  <option value="mokko">Mokkō Scalloped Lacquer</option>
+                  <option value="koshi">Kōshi Timber Lattice Band</option>
+                  <option value="showaWeb">Shōwa Horror Spiderweb</option>
+                  <option value="showaBolt">Tokusatsu Lightning Frame</option>
+                  <option value="kaijuSlime">Kaiju Bio-Slime Drip</option>
                   <option value="plateB">Plate B Carved Timber Corners</option>
                   <option value="raimon">Plate A Raimon Fret Corners</option>
                   <option value="plateC">Plate C Bamboo Culm Frame</option>
                   <option value="plateG">Plate G Wave Crest Frame</option>
                   <option value="plate46">Plate 46 Folding Fan Corners</option>
                 </select>
+              </div>
+              <div>
+                <div class="folio-range-row"><span>Frame Width</span><span id="vCFrameWidth" class="folio-val">1.0×</span></div>
+                <input id="cFrameWidth" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full" />
               </div>
               <div>
                 <span class="block text-[10px] text-sumi-muted mb-0.5">Decorative Margin Overlay</span>

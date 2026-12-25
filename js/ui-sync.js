@@ -470,6 +470,11 @@ function syncAllControls() {
   document.getElementById('vCPatScale').textContent = card.patScale.toFixed(1) + '×';
   document.getElementById('cPatMarginOnly').checked = card.patMarginOnly;
   document.getElementById('cFrameStyle').value = card.frameStyle;
+  const fwVal = Number(card.frameWidth ?? 1.0);
+  const fwEl = document.getElementById('cFrameWidth');
+  if (fwEl) fwEl.value = fwVal;
+  const vFwEl = document.getElementById('vCFrameWidth');
+  if (vFwEl) vFwEl.textContent = fwVal.toFixed(1) + '×';
   document.getElementById('cOverlay').value = card.overlay;
   document.getElementById('cOvOp').value = card.ovOp;
   document.getElementById('vCOvOp').textContent = card.ovOp + '%';
