@@ -51,7 +51,7 @@ with sync_playwright() as w:
   C('#starterHeadsGrid button:nth-child(3)')
   C('#btnStarterBuilder')
   p.wait_for_selector('#pieceHead')
-  assert p.input_value('#pieceHead')=='Frog'
+  assert p.input_value('#pieceHead')=='Tengu Mask'
   C('#labClose')
   if file=='index.html':
    E('Object.assign(stickers[0],{artLocked:true,lockStock23:true});setStudioLanguage("ja")')
