@@ -7995,3 +7995,29 @@ body[data-theme='aizome'] #btnComparePair[aria-pressed='true'] {
   border-color: var(--ink, #1d1b18) !important;
   font-weight: 600;
 }
+
+
+/* Japanese uragaki sticker-back liner stock swatch indicators (v40.40) */
+.ura-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ura-stock-pill::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  flex: none;
+}
+.ura-stock-pill[data-ura-stock='washi']::before { background: #f5eee0; }
+.ura-stock-pill[data-ura-stock='showa']::before { background: #f6eb9c; }
+.ura-stock-pill[data-ura-stock='sky']::before { background: #dfecf2; }
+.ura-stock-pill[data-ura-stock='kraft']::before { background: #d7c29e; }
+
+
+/* Suppress empty frosted #stageSurfaceBar pill when Create mode hides #stickerBackdropBar in Full kit (v40.41) */
+body[data-workspace='Create'] #stageSurfaceBar:not(:has(#stickerViewToggle:not(.hidden), #stickerBackBar:not(.hidden))) {
+  display: none !important;
+}

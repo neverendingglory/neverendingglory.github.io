@@ -255,6 +255,14 @@
           <button id="btnAutoShimmer" type="button" class="hidden px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Animate light sweeping across the foil">Shimmer</button>
           <button data-bg="mat" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">Mat</button>
         </div>
+        <div id="stickerBackBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
+          <span id="lblUraStock" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Liner:</span>
+          <button type="button" data-ura-stock="washi" aria-pressed="true" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition">Washi</button>
+          <button type="button" data-ura-stock="showa" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Shōwa</button>
+          <button type="button" data-ura-stock="sky" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Sky</button>
+          <button type="button" data-ura-stock="kraft" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Kraft</button>
+          <button type="button" id="btnTogglePeelSlit" aria-pressed="true" class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition" title="Toggle center peel-slit preview (never included in print exports)">Peel Slit</button>
+        </div>
       </div>
       <div id="stageStatusRail">
         <div class="stage-status-group">
