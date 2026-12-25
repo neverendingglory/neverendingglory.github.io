@@ -473,7 +473,30 @@ function mountCreateSidebar(box, open) {
   bindExportClick('btnCreateSetMockup',pickEnJa('Rendering…','作成中…'),exportFullSetMockup);
   labEl('btnCreateSocialMockup').onclick = () => labEl('btnExpPromoMockup').click();
   bindExportClick('btnCreatePreflight',pickEnJa('Checking…','確認中…'),runPreflightPrintCheck);
-  labEl('btnCreateReleaseKit').before(headerButton42());
+  const packRow = document.createElement('div');
+  packRow.className = 'create-btn-row';
+  const hdrBtn = headerButton42();
+  const ofudaBtn = document.createElement('button');
+  ofudaBtn.type = 'button';
+  ofudaBtn.id = 'btnCreateOfuda';
+  ofudaBtn.textContent = pickLocaleLabel([
+    'Ofuda & Senjafuda',
+    'お札・千社札',
+    '御札・千社札',
+    '御札・千社札',
+    '부적 · 센자후다',
+    'แถบยันต์โอฟุดะ',
+  ]);
+  ofudaBtn.title = 'Design vertical yōkai sealing strips or Edo senjafuda collector slips';
+  ofudaBtn.onclick = () => {
+    labEl('btnModeOfuda')?.click();
+    document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
+    labEl('btnSideCard')?.click();
+    document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
+    requestAnimationFrame(() => labEl('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  };
+  packRow.append(hdrBtn, ofudaBtn);
+  labEl('btnCreateReleaseKit').before(packRow);
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   window.syncCreatePane = () => {

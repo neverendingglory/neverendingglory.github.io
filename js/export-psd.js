@@ -516,3 +516,49 @@ async function makeHeaderCardPsdBlob(dpi, includeBleed) {
     { name: 'CutContour_Fold_Holes', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
   ]);
 }
+
+
+async function makeOfudaPsdBlob(dpi, includeBleed) {
+  const dims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const mmW = includeBleed ? dims.w + 6 : dims.w;
+  const mmH = includeBleed ? dims.h + 6 : dims.h;
+  const resDpi = dpi || 300;
+  const pxW = Math.round((mmW / 25.4) * resDpi);
+  const pxH = Math.round((mmH / 25.4) * resDpi);
+
+  const baseOpts = {
+    includeGuides: false,
+    includeBleed: !!includeBleed,
+    includeCropMarks: false,
+    includeCutContour: false,
+    widthAttr: `${pxW}px`,
+    heightAttr: `${pxH}px`,
+  };
+
+  const paperSvg = await makeOfudaStripSvg('psdofp-', {
+    ...baseOpts,
+    layers: { paper: true, ink: false, stamp: false },
+  });
+  const inkSvg = await makeOfudaStripSvg('psdofi-', {
+    ...baseOpts,
+    layers: { paper: false, ink: true, stamp: false },
+  });
+  const stampSvg = await makeOfudaStripSvg('psdofs-', {
+    ...baseOpts,
+    layers: { paper: false, ink: false, stamp: true },
+  });
+  const guideSvg = renderOfudaStripSVG('psdofg-', {
+    ...baseOpts,
+    includeGuides: Number(card?.ofudaFoldPos) > 0,
+    includeCutContour: true,
+    includeCropMarks: !!includeBleed && ui.cropMarks,
+    layers: { paper: false, ink: false, stamp: false },
+  });
+
+  return encodeLayeredPsdBlob(pxW, pxH, resDpi, [
+    { name: 'Paper_Pattern', canvas: await svgStringToCanvas(paperSvg, pxW, pxH), hidden: false },
+    { name: 'Border_Inscription', canvas: await svgStringToCanvas(inkSvg, pxW, pxH), hidden: false },
+    { name: 'Vermilion_Shuin', canvas: await svgStringToCanvas(stampSvg, pxW, pxH), hidden: false },
+    { name: 'CutContour_Fold_Guide', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
+  ]);
+}

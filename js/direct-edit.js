@@ -420,12 +420,12 @@ function initStageContextMenu() {
           commitHistoryNow();
           toast('Centered artwork');
         }]);
-        items.push(['Reset head placement', () => {
+        items.push(['Reset artwork placement', () => {
           fitDefaultHead(s);
           syncAllControls();
           renderStage();
           commitHistoryNow();
-          toast('Reset head placement');
+          toast('Reset artwork placement');
         }]);
         items.push([s.artLocked ? 'Unlock artwork' : 'Lock artwork', () => {
           labEl('btnLockArtwork')?.click();
@@ -444,6 +444,64 @@ function initStageContextMenu() {
       }
       items.push(['Open Art & BG settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
       items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sBorderStyle')]);
+    } else if (ui.mode === 'ofuda') {
+      items.push(['Customize Ofuda & Senjafuda', () => {
+        jumpToSidebarControl('card', 'header', 'cOfudaSize');
+      }]);
+      items.push(['Cycle Ofuda layout', () => {
+        const order = ['fuin', 'talisman', 'senjafuda', 'classic'];
+        const next = order[(order.indexOf(card.ofudaLayout || 'fuin') + 1) % order.length];
+        card.ofudaLayout = next;
+        commitHistoryNow();
+        syncAllControls();
+        renderStage();
+        toast(`Ofuda layout: ${next}`);
+      }]);
+      items.push([Number(card.ofudaFoldPos) > 0 ? 'Hide box-lid fold guide' : 'Add box-lid fold guide (35%)', () => {
+        card.ofudaFoldPos = Number(card.ofudaFoldPos) > 0 ? 0 : 35;
+        commitHistoryNow();
+        syncAllControls();
+        renderStage();
+      }]);
+      items.push(['Export Ofuda PNG', () => labEl('btnExpOfudaPng')?.click()]);
+      items.push(['Export Ofuda Gang-Run PDF', () => labEl('btnExpGangOfudaPdf')?.click()]);
+      items.push(['Export Ofuda Layered PSD', () => labEl('btnExpOfudaPsd')?.click()]);
+    } else if (ui.mode === 'sticker-back') {
+      items.push(['Edit ura-seal back copy', () => {
+        const pop = labEl('uraBackPopover');
+        if (pop && typeof pop.showPopover === 'function') pop.showPopover();
+        else labEl('btnEditUraCopy')?.click();
+      }]);
+      items.push(['Cycle liner stock', () => {
+        const stocks = ['washi', 'showa', 'sky', 'kraft'];
+        ui.stickerBackStock = stocks[(stocks.indexOf(ui.stickerBackStock || 'washi') + 1) % stocks.length];
+        syncAllControls();
+        renderStage();
+        scheduleAutosave();
+      }]);
+      items.push([ui.stickerBackSlit === false ? 'Show peel slit preview' : 'Hide peel slit preview', () => {
+        labEl('btnTogglePeelSlit')?.click();
+      }]);
+      items.push(['Export Seal Back PNG', () => labEl('btnExpStickerBackPng')?.click()]);
+      items.push(['Export Mirrored Backs PDF', () => labEl('btnExpGangStickerBacksPdf')?.click()]);
+    } else if (ui.mode === 'header-card') {
+      items.push(['Open Header Studio', () => {
+        if (typeof openHeaderStudio === 'function') openHeaderStudio();
+        else jumpToSidebarControl('card', 'header', 'hcSize');
+      }]);
+      items.push(['Shuffle header look', () => {
+        if (typeof buildSafeHeaderShufflePatch === 'function') {
+          Object.assign(card, buildSafeHeaderShufflePatch(card));
+          commitHistoryNow();
+          syncAllControls();
+          renderStage();
+          toast('Shuffled header look (size, hole & staples kept)');
+        }
+      }]);
+      items.push([ui.headerFolded ? 'Show flat header sheet' : 'Show folded bag header', () => {
+        labEl(ui.headerFolded ? 'btnHcViewFlat' : 'btnHcViewFront')?.click();
+      }]);
+      items.push(['Export Header PNG', () => labEl('btnExpHeaderPng')?.click()]);
     } else if (enlargeMode === 'card-back' || ui.mode === 'card-back') {
       items.push(['Open Card Back settings', () => jumpToSidebarControl('card', 'back', 'cBackTitle')]);
     } else {

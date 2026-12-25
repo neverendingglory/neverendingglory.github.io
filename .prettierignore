@@ -1,0 +1,7 @@
+dist/
+vendor/
+fonts/
+js/creatures.js
+js/crest-paths.js
+js/typefaces.js
+js/colour-engine.js

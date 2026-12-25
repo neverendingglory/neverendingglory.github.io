@@ -421,6 +421,7 @@ function buildSerializedStudioPayload() {
       stickerMm: getStickerMm(),
       stickerBleed: !!ui.stickerBleed,
       gangStickerWhitePage: ui.gangStickerWhitePage !== false,
+      gangStickerBackPage: !!ui.gangStickerBackPage,
       packBleed: !!ui.packBleed,
       chokeMm: ui.chokeMm,
       whiteMaskLayers: normalizeWhiteMaskLayers(ui.whiteMaskLayers),
@@ -490,6 +491,9 @@ function applyLoadedStudioState(saved, opts) {
     }
     if (typeof saved.exportPrefs.gangStickerWhitePage === 'boolean') {
       ui.gangStickerWhitePage = saved.exportPrefs.gangStickerWhitePage;
+    }
+    if (typeof saved.exportPrefs.gangStickerBackPage === 'boolean') {
+      ui.gangStickerBackPage = saved.exportPrefs.gangStickerBackPage;
     }
     if (typeof saved.exportPrefs.packBleed === 'boolean') {
       ui.packBleed = saved.exportPrefs.packBleed;
@@ -1145,6 +1149,8 @@ async function resetStudioProject() {
   ui.stickerMm = 48;
   ui.stickerBleed = false;
   ui.gangStickerWhitePage = true;
+  ui.gangStickerBackPage = false;
+  ui.gangStickerBackPage = false;
   ui.packBleed = false;
   ui.chokeMm = 0.2;
   ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
@@ -1490,6 +1496,7 @@ const ui = {
   stickerMm: 48,
   stickerBleed: false,
   gangStickerWhitePage: true,
+  gangStickerBackPage: false,
   gangPaper: 'a4',
   packBleed: false,
   chokeMm: 0.2,

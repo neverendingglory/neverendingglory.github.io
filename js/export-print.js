@@ -465,7 +465,7 @@ async function buildHomeProofSheetPages(paperKey) {
   for (let off = p1Cap; off < stickers.length; off += contCap) {
     chunks.push(stickers.slice(off, off + contCap));
   }
-  const totalPages = chunks.length;
+  const totalPages = chunks.length + 1;
 
   const frontInner = renderCardFrontSVG('pfcf-', {
     includeBleed: false,
@@ -536,6 +536,91 @@ async function buildHomeProofSheetPages(paperKey) {
 
     pages.push(await injectEmbeddedFontsIntoSvg(rawSheet, pageSpecs));
   }
+
+  // Final Page: 1:1 Packaging & Ura-Seal Scissor Proof (Flat Header Card + Ofuda Strip + Active Ura-Seal Back)
+  const activeSeal = stickers[ui.activeIdx] || stickers[0];
+  const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+  const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const hcDrawW = Math.min(hcD.w, pageW - 24);
+  const hcScale = hcDrawW / hcD.w;
+  const hcDrawH = +(hcD.h * hcScale).toFixed(2);
+  const hcX = +(cx - hcDrawW / 2).toFixed(2);
+  const hcY = 22;
+
+  const hcInner = renderHeaderCardSVG('pfhc-', {
+    viewMode: 'flat',
+    includeGuides: false,
+    includeBleed: false,
+    widthAttr: String(hcDrawW),
+    heightAttr: String(hcDrawH),
+  });
+  const hcFoldY = +(hcY + hcDrawH / 2).toFixed(2);
+  const hcFoldLine = `<line x1="${(hcX - 3.2).toFixed(2)}" y1="${hcFoldY}" x2="${(hcX + hcDrawW + 3.2).toFixed(2)}" y2="${hcFoldY}" stroke="#d97706" stroke-width="0.24" stroke-dasharray="1.6,1.1"/>`;
+
+  const row2Y = +(hcY + hcDrawH + 14).toFixed(2);
+  const availH2 = Math.max(40, pageH - 22 - row2Y);
+  const ofScale = Math.min(1, availH2 / ofD.h);
+  const ofDrawW = +(ofD.w * ofScale).toFixed(2);
+  const ofDrawH = +(ofD.h * ofScale).toFixed(2);
+  const gap2 = 16;
+  const groupW2 = ofDrawW + gap2 + mm;
+  const ofX = +(cx - groupW2 / 2).toFixed(2);
+  const ofY = row2Y;
+  const backX = +(ofX + ofDrawW + gap2).toFixed(2);
+  const backY = row2Y;
+
+  const ofInner = renderOfudaStripSVG('pfof-', {
+    includeGuides: false,
+    includeBleed: false,
+    widthAttr: String(ofDrawW),
+    heightAttr: String(ofDrawH),
+  });
+  const foldPct = Math.max(0, Math.min(75, Number(card?.ofudaFoldPos) || 0));
+  const ofFoldLine =
+    foldPct > 0
+      ? (() => {
+          const fy = +(ofY + (ofDrawH * foldPct) / 100).toFixed(2);
+          return `<line x1="${(ofX - 3.2).toFixed(2)}" y1="${fy}" x2="${(ofX + ofDrawW + 3.2).toFixed(2)}" y2="${fy}" stroke="#d97706" stroke-width="0.24" stroke-dasharray="1.6,1.1"/>`;
+        })()
+      : '';
+
+  const uraInner =
+    typeof renderStickerBackSVG === 'function'
+      ? renderStickerBackSVG(activeSeal, 'pfura-', {
+          includeBleed: false,
+          includeGuides: false,
+          showPeelSlit: ui.stickerBackSlit !== false,
+          widthAttr: String(mm),
+          heightAttr: String(mm),
+        })
+      : '';
+
+  const packTitle = `${card.brandLeft || 'SOFUBI STUDIO'} · 1:1 PACKAGING & URA-SEAL PROOF (${isLetter ? 'US LETTER' : 'A4'} · PAGE ${totalPages}/${totalPages})`;
+  const hcScaleNote = hcScale < 0.999 ? ' · SCALED TO FIT' : '';
+  const ofScaleNote = ofScale < 0.999 ? ' · SCALED TO FIT' : '';
+  const packSheet = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pageW} ${pageH}" width="${pageW}mm" height="${pageH}mm">
+    <defs></defs>
+    <rect x="0" y="0" width="${pageW}" height="${pageH}" fill="#ffffff"/>
+    <text x="${cx}" y="11" font-family="Montserrat, sans-serif" font-weight="700" font-size="3.0" fill="#1d1b18" text-anchor="middle" letter-spacing="0.22">${escXml(packTitle)}</text>
+    <line x1="16" y1="14" x2="${pageW - 16}" y2="14" stroke="#9e7f40" stroke-width="0.25"/>
+    <g transform="translate(${hcX},${hcY})">${hcInner}</g>
+    ${cutRect(hcX, hcY, hcDrawW, hcDrawH)}
+    ${hcFoldLine}
+    <text x="${cx}" y="${(hcY + hcDrawH + 4).toFixed(2)}" font-family="Montserrat, sans-serif" font-size="2.3" fill="#61594d" text-anchor="middle">FLAT BAG HEADER (${hcD.w}×${hcD.h}mm TRIM · CENTER SCORE${hcScaleNote})</text>
+    <g transform="translate(${ofX},${ofY})">${ofInner}</g>
+    ${cutRect(ofX, ofY, ofDrawW, ofDrawH)}
+    ${ofFoldLine}
+    <text x="${(ofX + ofDrawW / 2).toFixed(2)}" y="${(ofY + ofDrawH + 4).toFixed(2)}" font-family="Montserrat, sans-serif" font-size="2.2" fill="#61594d" text-anchor="middle">OFUDA STRIP (${ofD.w}×${ofD.h}mm${foldPct ? ` · FOLD ${foldPct}%` : ''}${ofScaleNote})</text>
+    ${
+      uraInner
+        ? `<g transform="translate(${backX},${backY})">${uraInner}</g>
+           ${cutRect(backX, backY, mm, mm)}
+           <text x="${(backX + mm / 2).toFixed(2)}" y="${(backY + mm + 4).toFixed(2)}" font-family="Montserrat, sans-serif" font-size="2.2" fill="#61594d" text-anchor="middle">URA-SEAL BACK (${mm}×${mm}mm · ${escXml((ui.stickerBackStock || 'washi').toUpperCase())})</text>`
+        : ''
+    }
+    ${scaleBar}
+  </svg>`;
+  pages.push(await injectEmbeddedFontsIntoSvg(packSheet, [...getCardFontSpecs(activeSeal), ...getStickerFontSpecs(activeSeal)]));
 
   return pages;
 }
@@ -734,7 +819,7 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
 }
 
-async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt) {
+async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt, includeBackPageOpt) {
   await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
     toast('pdf-lib library unavailable');
@@ -744,6 +829,8 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
   const includeBleed = !!ui.stickerBleed;
   const includeWhitePage =
     typeof includeWhitePageOpt === 'boolean' ? includeWhitePageOpt : ui.gangStickerWhitePage !== false;
+  const includeBackPage =
+    typeof includeBackPageOpt === 'boolean' ? includeBackPageOpt : !!ui.gangStickerBackPage;
   const bleedMm = includeBleed ? 2 : 0;
   const drawMm = mm + bleedMm * 2;
   const paper = getGangPaperSpec(paperKeyOpt);
@@ -783,11 +870,12 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
     colorImgs[i] = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
   }
 
-  const drawSheet = (imgList, batch) => {
+  const drawSheet = (imgList, batch, mirrorCols = false) => {
     const page = pdfDoc.addPage([pageW, pageH]);
     const m = mmToPt(2.4);
     for (let i = 0; i < batch.length; i++) {
-      const c = i % cols;
+      const rawCol = i % cols;
+      const c = mirrorCols ? cols - 1 - rawCol : rawCol;
       const r = rows - 1 - Math.floor(i / cols);
       const x = startX + c * (drawSz + gap);
       const y = startY + r * (drawSz + gap);
@@ -837,10 +925,19 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt)
       whiteImgs[i] = await pdfDoc.embedPng(new Uint8Array(await wmBlob.arrayBuffer()));
     }
   }
+  const backImgs = [];
+  if (includeBackPage && typeof makeStickerBackPng === 'function') {
+    for (let i = 0; i < stickers.length; i++) {
+      if (!needed.has(i)) continue;
+      const bkBlob = await makeStickerBackPng(i, tileRes, includeBleed);
+      backImgs[i] = await pdfDoc.embedPng(new Uint8Array(await bkBlob.arrayBuffer()));
+    }
+  }
   for (let pos = 0; pos < jobs.length; pos += capacity) {
     const batch = jobs.slice(pos, pos + capacity);
-    drawSheet(colorImgs, batch);
-    if (includeWhitePage) drawSheet(whiteImgs, batch);
+    drawSheet(colorImgs, batch, false);
+    if (includeWhitePage) drawSheet(whiteImgs, batch, false);
+    if (includeBackPage && backImgs.length) drawSheet(backImgs, batch, true);
   }
 
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
@@ -972,6 +1069,182 @@ async function makeGangRunHeaderCardsPdfBlob(dpi, includeBleed, paperKeyOpt) {
         thickness: 0.4,
         dashArray: [2, 1.5],
       });
+    }
+  }
+  return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+}
+
+
+// Standalone mirrored Ura-Seal liner back gang-run sheet matching the front seal grid (v40.76)
+async function makeGangRunStickerBacksPdfBlob(res, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
+  if (typeof PDFLib === 'undefined') {
+    toast('pdf-lib library unavailable');
+    return null;
+  }
+  const mm = getStickerMm();
+  const includeBleed = !!ui.stickerBleed;
+  const bleedMm = includeBleed ? 2 : 0;
+  const drawMm = mm + bleedMm * 2;
+  const paper = getGangPaperSpec(paperKeyOpt);
+  const mmToPt = (v) => (v * 72) / 25.4;
+  const pageW = mmToPt(paper.w),
+    pageH = mmToPt(paper.h);
+  const trimSz = mmToPt(mm);
+  const drawSz = mmToPt(drawMm);
+  const bleedPt = mmToPt(bleedMm);
+  const gapMm = drawMm >= 62 ? 4 : 6;
+  const gap = mmToPt(gapMm);
+  const cols = Math.max(1, Math.floor((paper.w - 16 + gapMm) / (drawMm + gapMm)));
+  const rows = Math.max(1, Math.floor((paper.h - 16 + gapMm) / (drawMm + gapMm)));
+  const gridW = cols * drawSz + (cols - 1) * gap;
+  const gridH = rows * drawSz + (rows - 1) * gap;
+  const startX = (pageW - gridW) / 2;
+  const startY = (pageH - gridH) / 2;
+  const capacity = cols * rows;
+  const jobs = pressJobs(capacity);
+  if (!jobs.length) {
+    toast('Choose a positive quantity for at least one plate');
+    return null;
+  }
+  const needed = new Set(jobs);
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  pdfDoc.setTitle(`${card.brandLeft || 'Sofubi Studio'} — Mirrored Ura-Seal Backs ${paper.label} (${mm}mm)`);
+  const tileRes = res || 1024;
+  const backImgs = [];
+  for (let i = 0; i < stickers.length; i++) {
+    if (!needed.has(i)) continue;
+    const bkBlob = await makeStickerBackPng(i, tileRes, includeBleed);
+    backImgs[i] = await pdfDoc.embedPng(new Uint8Array(await bkBlob.arrayBuffer()));
+  }
+  const m = mmToPt(2.4);
+  for (let pos = 0; pos < jobs.length; pos += capacity) {
+    const batch = jobs.slice(pos, pos + capacity);
+    const page = pdfDoc.addPage([pageW, pageH]);
+    for (let i = 0; i < batch.length; i++) {
+      const c = cols - 1 - (i % cols);
+      const r = rows - 1 - Math.floor(i / cols);
+      const x = startX + c * (drawSz + gap);
+      const y = startY + r * (drawSz + gap);
+      page.drawImage(backImgs[batch[i]], { x, y, width: drawSz, height: drawSz });
+      const tx = x + bleedPt;
+      const ty = y + bleedPt;
+      const off = bleedPt + 1;
+      [
+        [tx, ty, -1, -1],
+        [tx + trimSz, ty, 1, -1],
+        [tx, ty + trimSz, -1, 1],
+        [tx + trimSz, ty + trimSz, 1, 1],
+      ].forEach(([cx, cy, dx, dy]) => {
+        page.drawLine({ start: { x: cx + dx * off, y: cy }, end: { x: cx + dx * (off + m), y: cy }, thickness: 0.35 });
+        page.drawLine({ start: { x: cx, y: cy + dy * off }, end: { x: cx, y: cy + dy * (off + m) }, thickness: 0.35 });
+      });
+    }
+    const regOff = mmToPt(8);
+    const regR = mmToPt(2.2);
+    [
+      [regOff, regOff],
+      [pageW - regOff, regOff],
+      [regOff, pageH - regOff],
+      [pageW - regOff, pageH - regOff],
+    ].forEach(([rx, ry]) => {
+      page.drawCircle({ x: rx, y: ry, size: regR * 0.65, borderWidth: 0.4 });
+      page.drawLine({ start: { x: rx - regR, y: ry }, end: { x: rx + regR, y: ry }, thickness: 0.35 });
+      page.drawLine({ start: { x: rx, y: ry - regR }, end: { x: rx, y: ry + regR }, thickness: 0.35 });
+    });
+  }
+  return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+}
+
+// Multi-up gang-run press sheet PDF for Ofuda & Senjafuda strips with trim marks & fold ticks (v40.76)
+async function makeGangRunOfudaPdfBlob(dpi, includeBleed, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
+  if (typeof PDFLib === 'undefined') {
+    toast('pdf-lib library unavailable');
+    return null;
+  }
+  const dims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const bleedMm = includeBleed ? 3 : 0;
+  const drawW = dims.w + bleedMm * 2;
+  const drawH = dims.h + bleedMm * 2;
+  const mmToPt = (v) => (v * 72) / 25.4;
+  const gapMm = 5;
+  const marginMm = 9;
+  const fitCount = (pw, ph) => {
+    const cols = Math.max(1, Math.floor((pw - marginMm * 2 + gapMm) / (drawW + gapMm)));
+    const rows = Math.max(1, Math.floor((ph - marginMm * 2 + gapMm) / (drawH + gapMm)));
+    return { pw, ph, cols, rows, total: cols * rows };
+  };
+  const paper = getGangPaperSpec(paperKeyOpt);
+  const port = fitCount(paper.w, paper.h);
+  const land = fitCount(paper.h, paper.w);
+  const best = land.total > port.total ? land : port;
+
+  const pageW = mmToPt(best.pw),
+    pageH = mmToPt(best.ph);
+  const stripW = mmToPt(drawW),
+    stripH = mmToPt(drawH);
+  const trimW = mmToPt(dims.w),
+    trimH = mmToPt(dims.h);
+  const bleedPt = mmToPt(bleedMm);
+  const gapPt = mmToPt(gapMm);
+  const gridW = best.cols * stripW + (best.cols - 1) * gapPt;
+  const gridH = best.rows * stripH + (best.rows - 1) * gapPt;
+  const startX = (pageW - gridW) / 2;
+  const startY = (pageH - gridH) / 2;
+
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  pdfDoc.setTitle(
+    `${card.brandLeft || 'Sofubi Studio'} — Gang-Run ${paper.label} (${best.total} × ${dims.w}×${dims.h}mm Ofuda Strips)`
+  );
+  const page = pdfDoc.addPage([pageW, pageH]);
+  const pxW = Math.round((drawW / 25.4) * (dpi || 300));
+  const pxH = Math.round((drawH / 25.4) * (dpi || 300));
+  const svg = await makeOfudaStripSvg('gangof-', {
+    includeGuides: false,
+    includeBleed: !!includeBleed,
+    includeCropMarks: false,
+    widthAttr: `${pxW}px`,
+    heightAttr: `${pxH}px`,
+  });
+  const pngBlob = await svgToPngBlob(svg, pxW, pxH);
+  const img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+
+  const foldPct = Math.max(0, Math.min(75, Number(card.ofudaFoldPos) || 0));
+  const m = mmToPt(2.2);
+  for (let r = 0; r < best.rows; r++) {
+    for (let c = 0; c < best.cols; c++) {
+      const x = startX + c * (stripW + gapPt);
+      const y = startY + (best.rows - 1 - r) * (stripH + gapPt);
+      page.drawImage(img, { x, y, width: stripW, height: stripH });
+      const tx = x + bleedPt,
+        ty = y + bleedPt;
+      const off = bleedPt + 0.8;
+      [
+        [tx, ty, -1, -1],
+        [tx + trimW, ty, 1, -1],
+        [tx, ty + trimH, -1, 1],
+        [tx + trimW, ty + trimH, 1, 1],
+      ].forEach(([cx, cy, dx, dy]) => {
+        page.drawLine({ start: { x: cx + dx * off, y: cy }, end: { x: cx + dx * (off + m), y: cy }, thickness: 0.35 });
+        page.drawLine({ start: { x: cx, y: cy + dy * off }, end: { x: cx, y: cy + dy * (off + m) }, thickness: 0.35 });
+      });
+      if (foldPct > 0) {
+        // PDF y grows upward from bottom of trim box
+        const foldY = ty + trimH * (1 - foldPct / 100);
+        page.drawLine({
+          start: { x: tx - off - m, y: foldY },
+          end: { x: tx - off, y: foldY },
+          thickness: 0.4,
+          dashArray: [2, 1.5],
+        });
+        page.drawLine({
+          start: { x: tx + trimW + off, y: foldY },
+          end: { x: tx + trimW + off + m, y: foldY },
+          thickness: 0.4,
+          dashArray: [2, 1.5],
+        });
+      }
     }
   }
   return new Blob([await pdfDoc.save()], { type: 'application/pdf' });

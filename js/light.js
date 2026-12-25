@@ -1,14 +1,14 @@
 'use strict';
 // animated foil lighting and glare masks for promo previews
 // simulating that exact 2am desk-lamp tilt after a fresh mail day
-async function renderLightTableLayers(index, n, withCard = false, model = stickers[index]) {
+async function renderLightTableLayers(index, n, withCard = false, model = stickers[index], withBack = false) {
   const s = model,
     foil = s.backdrop === 'holo',
     clear = isClearSurface(s);
   const shape = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 1000 1000">${getDieCutPathData(s, 0)}</svg>`;
   const cardWidth = Math.round(n * 0.82),
     cardHeight = Math.round((cardWidth * 88) / 63);
-  const [base, cut, white, front] = await Promise.all([
+  const [base, cut, white, front, back] = await Promise.all([
     renderStickerCanvas(s, n, true),
     svgStringToCanvas(shape, n, n),
     foil || clear ? makeWhiteUnderbaseCanvas(index, n, ui.chokeMm, null, false, true) : null,
@@ -20,6 +20,19 @@ async function renderLightTableLayers(index, n, withCard = false, model = sticke
           widthAttr: cardWidth,
           heightAttr: cardHeight,
         }).then((xml) => svgStringToCanvas(xml, cardWidth, cardHeight))
+      : null,
+    withBack && typeof renderStickerBackSVG === 'function'
+      ? svgStringToCanvas(
+          renderStickerBackSVG(s, 'lightbk28-', {
+            includeBleed: false,
+            includeGuides: false,
+            showPeelSlit: ui.stickerBackSlit !== false,
+            widthAttr: n,
+            heightAttr: n,
+          }),
+          n,
+          n
+        )
       : null,
   ]);
   if (white) {
@@ -46,6 +59,7 @@ async function renderLightTableLayers(index, n, withCard = false, model = sticke
     foil,
     clear,
     front,
+    back,
     n,
     tile,
     work: createCanvas(n),
@@ -215,7 +229,22 @@ function drawLitProofCanvas(canvas, l, phase, opts = {}) {
     } else g.drawImage(seal, 0, 0, width, width);
     g.restore();
   }
-  if (view === 2) {
+  if (view === 3 && l.back) {
+    const size = Math.min(W, H) * (opts.fill || 0.78);
+    const cosA = Math.cos(a);
+    const showBack = cosA < 0;
+    const scaleX = Math.max(0.03, Math.abs(cosA));
+    const tiltY = opts.tilt ? 0.08 * Math.sin(a) : 0;
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.transform(scaleX, tiltY * Math.sign(cosA || 1), 0, 1, 0, 0);
+    g.shadowBlur = size * 0.045;
+    g.shadowOffsetX = size * 0.015 * Math.sin(a);
+    g.shadowOffsetY = size * 0.028;
+    g.shadowColor = '#190f0e66';
+    g.drawImage(showBack ? l.back : seal, -size / 2, -size / 2, size, size);
+    g.restore();
+  } else if (view === 2) {
     show(false, W * 0.272, Math.min(W * 0.46, H * 0.82));
     show(true, W * 0.763, Math.min(W * 0.41, H * 0.615));
   } else show(view === 1, W / 2, Math.min(W, H) * (opts.fill || (view === 1 ? 0.61 : 0.83)));
@@ -235,7 +264,7 @@ async function renderLightTablePanel(area, s) {
     area,
     'Light table',
     `<p>${escXml(s.titleText)} · ${getStickerMm()} mm · ${hasFoil ? 'Foil' : clear ? 'Clear' : escXml(s.backdrop || 'Paper')}</p>
- <label>View ${makeLabSelect('view28', ['Seal', 'Sleeve', 'Side by side'])}</label>
+ <label>View ${makeLabSelect('view28', ['Seal', 'Sleeve', 'Side by side', 'Front ↔ Back flip'])}</label>
  <label>Studio background ${makeLabSelect('bg28', ['Ivory', 'Graphite', 'Deep teal'])}</label>
  <label class="lab-row">Light position ${makeLabRange('phase28', 0, 360, 28)}</label>
  <label class="lab-row" ${hasFoil ? '' : 'hidden'}>Foil ${makeLabRange('strength28', 0, 100, 76)}</label>
@@ -256,7 +285,7 @@ async function renderLightTablePanel(area, s) {
   c.style.cursor = 'ew-resize';
   c.setAttribute('aria-label', 'Move light across the product');
   pic.replaceChildren(c);
-  const l = await renderLightTableLayers(idx, 900, true);
+  const l = await renderLightTableLayers(idx, 900, true, stickers[idx], true);
   if (!pic.isConnected) return;
   const opts = () => ({
     view: by('view').selectedIndex,
@@ -348,7 +377,7 @@ async function renderLightTablePanel(area, s) {
       pair = cfg.view === 2;
     const controls = area.querySelectorAll('input,select,button');
     controls.forEach((n) => (n.disabled = true));
-    const key = pressName(s, idx) + '_' + ['seal', 'sleeve', 'pair'][cfg.view];
+    const key = pressName(s, idx) + '_' + (['seal', 'sleeve', 'pair', 'flip'][cfg.view] || 'seal');
     try {
       if (gif === 'webm') {
         status.textContent = 'Rendering video…';
@@ -363,7 +392,7 @@ async function renderLightTablePanel(area, s) {
         if (alive()) downloadBlob(blob, key + '.webm');
       } else if (!gif) {
         status.textContent = 'Rendering PNG…';
-        const hi = await renderLightTableLayers(idx, 2000, cfg.view !== 0);
+        const hi = await renderLightTableLayers(idx, 2000, cfg.view === 1 || cfg.view === 2, stickers[idx], cfg.view === 3);
         if (!alive()) return;
         const out = pair ? createCanvas(2500, 1600) : createCanvas(2000);
         const blob = await exportLitCanvasPng(drawLitProofCanvas(out, hi, phase, cfg));

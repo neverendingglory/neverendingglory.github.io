@@ -2356,9 +2356,13 @@ function renderOfudaStripSVG(idPrefix, opts) {
     includeBleed = false,
     includeCropMarks = false,
     includeCutContour = false,
+    layers = null,
     widthAttr = '100%',
     heightAttr = '100%',
   } = opts || {};
+  const showPaper = !layers || layers.paper !== false;
+  const showInk = !layers || layers.ink !== false;
+  const showStamp = !layers || layers.stamp !== false;
   const s = stickers[ui.activeIdx] || stickers[0];
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const dims = getOfudaDims(card);
@@ -2649,13 +2653,9 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const vb = useBleed ? `-3 -3 ${W + 6} ${H + 6}` : `0 0 ${W} ${H}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>${patDef}${ofudaFrameDefs}${weatherDefs}</defs>
-    <rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${theme.bg}"/>
-    ${unryuLayer}
-    ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.14"/>` : ''}
-    ${ofudaFrameSvg}
-    ${bodySvg}
-    ${stampSvg}
-    ${paperGrainLayer}
+    ${showPaper ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${theme.bg}"/>${unryuLayer}${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}ofPat)" opacity="0.14"/>` : ''}${paperGrainLayer}` : ''}
+    ${showInk ? `${ofudaFrameSvg}${bodySvg}` : ''}
+    ${showStamp ? stampSvg : ''}
     ${cutContourSvg}
     ${useBleed && includeCropMarks ? buildRectCropMarksSVG(0, 0, W, H, foldY) : ''}
     ${guidesSvg}

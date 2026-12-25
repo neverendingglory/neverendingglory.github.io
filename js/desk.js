@@ -691,7 +691,7 @@ function localizeOutputMenu() {
   const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
   const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace
     ? (ui.selCompareFace===2 ? 'card-back' : 'card-front') : ui.mode;
-  const name = ui.mode==='sticker-back' ? pickEnJa('Sticker Back PNG','シール裏面 PNG')
+  const name = ui.mode==='sticker-back' ? pickEnJa('Seal Back PNG','シール裏面 PNG')
     : ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
     : ui.mode==='ofuda' ? pickEnJa('Ofuda PNG','お札 PNG')
     : labEl(ids[outputMode] || 'btnQuickFrontPng').textContent;

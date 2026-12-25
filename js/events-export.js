@@ -179,6 +179,13 @@ function initExportEvents() {
       scheduleAutosave();
     });
   }
+  const gsbEl = document.getElementById('chkGangStickerBack');
+  if (gsbEl) {
+    gsbEl.addEventListener('change', (e) => {
+      ui.gangStickerBackPage = e.target.checked;
+      scheduleAutosave();
+    });
+  }
 
   document.getElementById('chkExportTransparent').addEventListener('change', (e) => {
     ui.exportTransparent = e.target.checked;
@@ -691,11 +698,15 @@ function initExportEvents() {
   bindExportClick('btnExpGangCardsPdf', 'Building PDF…', async () => {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
-    toast('Building A4 Gang-Run PDF (9 Backing Cards)…');
+    const paper = getGangPaperSpec();
+    const cols = Math.max(1, Math.floor((paper.w - 12) / 63));
+    const rows = Math.max(1, Math.floor((paper.h - 12) / 88));
+    const perSheet = cols * rows;
+    toast(`Building ${paper.label} Gang-Run PDF (${perSheet} Backing Cards)…`);
     const blob = await makeGangRunCardsPdfBlob(Math.min(300, dpi));
     if (blob) {
-      downloadBlob(blob, `${slug}_GangRun_A4_9Cards.pdf`);
-      toast('Downloaded A4 Gang-Run Cards PDF');
+      downloadBlob(blob, `${slug}_GangRun_${paper.label.replace(/\s+/g, '')}_${perSheet}Cards.pdf`);
+      toast(`Downloaded ${paper.label} Gang-Run Cards PDF`);
     }
   });
 
@@ -703,18 +714,35 @@ function initExportEvents() {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 1024;
     const mm = getStickerMm();
     const withWhite = ui.gangStickerWhitePage !== false;
+    const withBack = !!ui.gangStickerBackPage;
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
-    toast(`Building ${getGangPaperSpec().label} Gang-Run PDF (${mm}mm Stickers)…`);
-    const blob = await makeGangRunStickersPdfBlob(res, withWhite);
+    toast(`Building ${getGangPaperSpec().label} Gang-Run PDF (${mm}mm Seals)…`);
+    const blob = await makeGangRunStickersPdfBlob(res, withWhite, undefined, withBack);
     if (blob) {
-      const suffix = withWhite ? '_Color+SpotWhite' : '';
+      const parts = [];
+      if (withWhite) parts.push('SpotWhite');
+      if (withBack) parts.push('DuplexBack');
+      const suffix = parts.length ? '_Color+' + parts.join('+') : '';
       downloadBlob(blob, `${slug}_GangRun_${getGangPaperSpec().label}_${mm}mm${suffix}.pdf`);
       toast(`Downloaded ${getGangPaperSpec().label} Gang-Run (${mm}mm) PDF`);
     }
   });
 
+  bindExportClick('btnExpGangStickerBacksPdf', 'Building PDF…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 1024;
+    const mm = getStickerMm();
+    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const paper = getGangPaperSpec();
+    toast(`Building mirrored ${paper.label} Ura-Seal Backs PDF (${mm}mm)…`);
+    const blob = await makeGangRunStickerBacksPdfBlob(res);
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_MirroredBacks_${paper.label}_${mm}mm.pdf`);
+      toast(`Downloaded Mirrored Seal Backs (${paper.label}) PDF`);
+    }
+  });
+
   // Promo Video & Series Lineup
-  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : 'Sticker');
+  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : v === 3 ? 'FrontBackFlip' : 'Seal');
   bindExportClick('btnExpPromoVideo', 'Rendering 3s…', async () => {
     const s = stickers[ui.activeIdx];
     const withTilt = document.getElementById('chkVideoTilt').checked;
@@ -925,6 +953,35 @@ function initExportEvents() {
       toast('Downloaded Ofuda Strip PDF');
     }
   });
+  const doExportGangOfudaPdf = async () => {
+    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const paper = getGangPaperSpec();
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Building ${paper.label} Gang-Run PDF (${tag} Ofuda Strips)…`);
+    const blob = await makeGangRunOfudaPdfBlob(300, bleed);
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_Ofuda_${paper.label}_${tag}.pdf`);
+      toast(`Downloaded ${paper.label} Gang-Run Ofuda PDF`);
+    }
+  };
+  bindExportClick('btnExpGangOfudaPdf', 'Building PDF…', doExportGangOfudaPdf);
+  bindExportClick('btnExpGangOfudaPdf2', 'Building PDF…', doExportGangOfudaPdf);
+
+  bindExportClick('btnExpOfudaPsd', 'Building PSD…', async () => {
+    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Building layered ${tag} Ofuda Strip PSD (300 DPI)…`);
+    const blob = await makeOfudaPsdBlob(300, bleed);
+    if (blob) {
+      downloadBlob(blob, `${slug}_OfudaStrip_${tag}_300dpi.psd`);
+      toast('Downloaded Layered Ofuda Strip PSD');
+    }
+  });
+
   bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;

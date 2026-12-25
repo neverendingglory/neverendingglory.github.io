@@ -1,0 +1,6 @@
+dist/
+.dist-hashes
+node_modules/
+__pycache__/
+prism_seal_studio_bundled.html
+Haku_Press_Pages_*.zip

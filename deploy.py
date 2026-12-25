@@ -35,16 +35,16 @@ def main():
                 subprocess.run([args.esbuild,str(ROOT/f.relative_to(stage)),'--charset=utf8','--target=es2022','--minify-whitespace','--minify-syntax','--minify-identifiers','--log-level=error','--outfile='+str(f)],check=True)
         worker=stage/'sw.js'
         revision=sha256(''.join(digest(p) for p in sorted(stage.rglob('*')) if p.is_file()).encode()).hexdigest()[:12]
-        worker.write_text(worker.read_text().replace("prefix + '40.75'", "prefix + '40.75-"+revision+"'"))
+        worker.write_text(worker.read_text().replace("prefix + '40.79'", "prefix + '40.79-"+revision+"'"))
         if dest.exists():shutil.rmtree(dest)
         stage.rename(dest)
-    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.75.zip','w',zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.79.zip','w',zipfile.ZIP_DEFLATED) as z:
         lines=[]
         for p in sorted(dest.rglob('*')):
             if p.is_file():
                 z.write(p,p.relative_to(dest))
                 lines.append(f'{digest(p)}  {p.relative_to(dest)}')
     previous.write_text('\n'.join(lines))
-    print('Built dist/ and Haku_Press_Pages_v40.75.zip')
+    print('Built dist/ and Haku_Press_Pages_v40.79.zip')
 if __name__=='__main__':
     main()

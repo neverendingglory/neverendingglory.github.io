@@ -1022,7 +1022,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.75`,
+      `Haku Press Studio v40.79`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1082,6 +1082,14 @@ function init() {
     } else if (target === 'header') {
       if (typeof openHeaderStudio === 'function') openHeaderStudio();
       else document.getElementById('btnModeHeader')?.click();
+    } else if (target === 'ofuda') {
+      document.getElementById('btnModeOfuda')?.click();
+      document.querySelector('#workspaceTabs [data-workspace="Studio"]')?.click();
+      document.getElementById('btnSideCard')?.click();
+      document.querySelector('.ctab-btn[data-ctab="header"]')?.click();
+      requestAnimationFrame(() => {
+        document.getElementById('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
     } else if (target === 'projects') {
       document.getElementById('btnProjects')?.click();
     }
@@ -1097,12 +1105,12 @@ function init() {
     {
       sel: '#headerViewModes',
       title: '2. Live Proof Views · 試刷ビュー',
-      body: 'Inspect Full Kit, 48×48 Sticker, Japanese Uragaki Sticker Back, Card Front/Back, or Bag Header with real millimeter rulers. Press F for Fit or 0 for 1:1 physical size.',
+      body: 'Inspect Full Kit, 48×48 Seal, Japanese Ura-Seal Back, Card Front/Back, Bag Header, or Ofuda Strip with real millimeter rulers. Press F for Fit or 0 for 1:1 physical size.',
     },
     {
       sel: '#studioSidebar',
       title: '3. Series Plates & Inspector · 編集パネル',
-      body: 'Upload head art, switch between series plates, toggle Compare mode, and dial in borders, foils, and Japanese typography.',
+      body: 'Upload artwork or build a Yōkai, switch between series plates, toggle Compare mode, and dial in borders, foils, and Japanese typography.',
     },
     {
       sel: '#btnHeaderExport',

@@ -48,7 +48,7 @@ with sync_playwright() as w:
             const grs = Array.from(document.querySelectorAll('#cGroundStyle option')).map(o => o.value);
             const ofStocks = Array.from(document.querySelectorAll('#cOfudaStock option')).map(o => o.value);
             const ofBorders = Array.from(document.querySelectorAll('#cOfudaBorder option')).map(o => o.value);
-            if (pfs.length !== 9 || ovs.length !== 9 || grs.length !== 8 || ofStocks.length !== 5 || ofBorders.length !== 5) return false;
+            if (pfs.length !== 9 || ovs.length !== 9 || grs.length !== 8 || ofStocks.length !== 7 || ofBorders.length !== 7) return false;
             for (const pf of pfs) {
                 card.pocketFrameStyle = pf;
                 const svg = renderCardFrontSVG('pf72-', { includeBleed: true });

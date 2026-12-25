@@ -526,6 +526,10 @@ const TPL_STICKER_PANES = `
                   <input id="chkGangStickerWhite" type="checkbox" checked class="folio-chk" />
                   Spot white after each colour sheet
                 </label>
+                <label class="folio-check" title="Append a horizontally mirrored Ura-Seal liner back sheet after each colour page for duplex printing">
+                  <input id="chkGangStickerBack" type="checkbox" class="folio-chk" />
+                  Mirrored ura-seal back sheet (duplex)
+                </label>
                 <div class="flex gap-1">
                   <select id="selGangPaperSticker" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 font-mono text-[10px] text-sumi">
                     <option value="a4" selected>A4</option>
@@ -544,6 +548,7 @@ const TPL_STICKER_PANES = `
                   <option value="0">Loop: Seal Only</option>
                   <option value="1">Loop: Card + Seal</option>
                   <option value="2">Loop: Full Kit</option>
+                  <option value="3">Loop: Front ↔ Back Flip</option>
                 </select>
                 <label class="flex items-center gap-1 text-[10px] text-sumi cursor-pointer shrink-0 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1">
                   <input id="chkVideoTilt" type="checkbox" checked class="folio-chk" />
@@ -618,6 +623,7 @@ const TPL_STICKER_PANES = `
                 <button id="btnExpStickerBackPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Seal Back PNG</button>
                 <button id="btnExpStickerBackSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Seal Back SVG</button>
               </div>
+              <button id="btnExpGangStickerBacksPdf" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Export a standalone horizontally mirrored Ura-Seal back gang-run PDF aligned to the front seal grid">Mirrored Seal Backs Sheet (PDF)</button>
             </div>
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head-sumi">Proof Sheet &amp; Release Kit</span>

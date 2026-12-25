@@ -127,18 +127,19 @@ const TPL_MODALS = `
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
           <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Batch Series Plate Importer</h2>
-          <p class="font-mono text-[10px] text-sumi-muted">One plate per line: <code class="text-oxblood">Number, Title, Optional #Hex</code></p>
+          <p class="font-mono text-[10px] text-sumi-muted">One plate per line: <code class="text-oxblood">No, Title, #Hex, Kanji/JP, Ura-Seal Bio</code></p>
         </div>
         <button id="btnCloseBatchModal" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Cancel</button>
       </div>
       <div class="p-3 space-y-2">
-        <textarea id="txtBatchCsv" rows="7" class="w-full bg-washi-sheet border border-brass-rule rounded-[2px] p-2 font-mono text-xs text-sumi focus:outline-none focus:border-oxblood" placeholder="01, MARUGON, #E01B24&#10;02, ONIGON, #15A34A&#10;03, DOKUMARU, #0099CC&#10;04, KAIJIN, #6B3D7A"></textarea>
+        <textarea id="txtBatchCsv" rows="7" class="w-full bg-washi-sheet border border-brass-rule rounded-[2px] p-2 font-mono text-xs text-sumi focus:outline-none focus:border-oxblood" placeholder="01 | WANYUDO | #E01B24 | 輪入道 | Flaming ox-cart spirit roaming Kyoto streets.&#10;02 | TENGU | #C92C24 | 天狗 | Mountain trickster bearing the tokin cap.&#10;03 | KITSUNE | #DFB064 | 狐 | Nine-tailed shrine guardian of the torii gate."></textarea>
         <label class="flex items-center gap-2 text-xs text-sumi cursor-pointer">
           <input id="chkBatchReplace" type="checkbox" class="folio-chk" />
           Replace existing series (uncheck to append)
         </label>
       </div>
-      <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-end gap-2">
+      <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2">
+        <button id="btnBatchSample" type="button" class="ink-btn px-3 py-1.5 text-xs font-semibold text-sumi">Load 5-Yōkai Sample</button>
         <button id="btnRunBatchImport" type="button" class="ink-btn-oxblood px-4 py-1.5 text-xs font-semibold">Import Plates</button>
       </div>
     </div>
@@ -283,6 +284,21 @@ const TPL_MODALS = `
             <strong>Sofubi Bag Header</strong>
             <small>Folded Header Card · Staples &amp; Punch</small>
             <span>Open Header Studio to size a folded bag topper with Euro-slot/round hole and bag preview.</span>
+          </span>
+        </button>
+        <button type="button" data-start-target="ofuda" class="start-card">
+          <span class="start-card-illu" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="20" y="6" width="24" height="52" rx="1.5"/>
+              <rect x="24" y="10" width="16" height="44" stroke-dasharray="2 2"/>
+              <path d="M32 18v20"/>
+              <rect x="27" y="42" width="10" height="10" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="start-card-body">
+            <strong>Ofuda &amp; Senjafuda Strip</strong>
+            <small>25×90 to 48×144 mm · Shuin &amp; Box Fold</small>
+            <span>Vertical yōkai sealing talisman or Edo collector slip with weathered shuin stamp &amp; box-lid fold guide.</span>
           </span>
         </button>
         <button type="button" data-start-target="projects" class="start-card">

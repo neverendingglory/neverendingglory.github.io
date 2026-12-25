@@ -701,6 +701,7 @@ const TPL_CARD_PANES = `
                   <input id="cOfudaLeftText" type="text" maxlength="14" class="folio-field-sm font-serif" placeholder="e.g. 箔押工房" />
                 </div>
               </div>
+              <button id="btnExpGangOfudaPdf2" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Tile Ofuda &amp; Senjafuda strips multi-up onto a press sheet PDF with trim marks and box-lid fold ticks">Gang-Run Sheet (Ofuda PDF)</button>
             </div>
 
             <div class="folio-card p-2.5 space-y-2">
@@ -802,11 +803,13 @@ const TPL_CARD_PANES = `
                 <button id="btnExpHeaderPsd" type="button" class="ink-btn py-1.5 text-[10px] font-semibold text-oxblood">PSD</button>
               </div>
               <button id="btnExpGangHeaderPdf" type="button" class="ink-btn w-full py-1 text-[10.5px] font-semibold text-sumi">Gang-Run A4 Sheet (Header Cards PDF)</button>
-              <div class="grid grid-cols-3 gap-1 pt-1 border-t border-brass-hair">
-                <button id="btnExpOfudaPng" type="button" class="ink-btn-sumi py-1.5 text-[10.5px] font-semibold">Ofuda PNG</button>
-                <button id="btnExpOfudaSvg" type="button" class="ink-btn py-1.5 text-[10.5px] font-semibold text-sumi">SVG</button>
-                <button id="btnExpOfudaPdf" type="button" class="ink-btn py-1.5 text-[10.5px] font-semibold text-oxblood">1:1 PDF</button>
+              <div class="grid grid-cols-4 gap-1 pt-1 border-t border-brass-hair">
+                <button id="btnExpOfudaPng" type="button" class="ink-btn-sumi py-1.5 text-[10px] font-semibold">Ofuda PNG</button>
+                <button id="btnExpOfudaSvg" type="button" class="ink-btn py-1.5 text-[10px] font-semibold text-sumi">SVG</button>
+                <button id="btnExpOfudaPdf" type="button" class="ink-btn py-1.5 text-[10px] font-semibold text-oxblood">PDF</button>
+                <button id="btnExpOfudaPsd" type="button" class="ink-btn py-1.5 text-[10px] font-semibold text-oxblood" title="Layered Photoshop .PSD (Paper, Inscription, Vermilion Shuin &amp; CutContour/Fold guides)">PSD</button>
               </div>
+              <button id="btnExpGangOfudaPdf" type="button" class="ink-btn w-full py-1 text-[10.5px] font-semibold text-sumi" title="Tile Ofuda strips multi-up onto A4/A3/Letter PDF with trim marks and fold ticks">Gang-Run Sheet (Ofuda Strips PDF)</button>
               <label class="folio-check" title="Add 3mm print bleed to Header Card &amp; Ofuda exports; pairs with Crop Marks, CutContour &amp; Text Outlines above">
                 <input id="chkPackBleed" type="checkbox" class="folio-chk" />
                 3mm Bleed on Header &amp; Ofuda Exports

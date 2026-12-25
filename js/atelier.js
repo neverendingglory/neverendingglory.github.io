@@ -1553,9 +1553,12 @@ function installLabShell(open, dlg) {
       const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
       const choke = typeof ui.chokeMm === 'number' ? ui.chokeMm.toFixed(2) : '0.20';
       const shop = ui.printShopPreset && ui.printShopPreset !== 'custom' ? ui.printShopPreset : 'Standard';
+      const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+      const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
       el.innerHTML = `
         <div class="prod-spec-row"><span>${escXml(tUi('Plates'))}</span><strong>${stickers.length} × ${stMm}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : 'Trim'} · ${choke}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>Hdr ${hcD.w}×${hcD.h} · Ofuda ${ofD.w}×${ofD.h}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
       `;
       if (typeof window._refreshProdCostEstimator === 'function') window._refreshProdCostEstimator();
@@ -1619,8 +1622,14 @@ function installLabShell(open, dlg) {
       const sheets = Math.ceil(totalStickers / perA4);
       const totalCost = sheets * sheetCost;
       const perUnit = totalCost / Math.max(1, totalStickers);
+      const cardSheets = Math.ceil(totalStickers / 9);
+      const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+      const fitOf = (pw, ph) =>
+        Math.max(1, Math.floor((pw - 18 + 5) / (ofD.w + 5))) * Math.max(1, Math.floor((ph - 18 + 5) / (ofD.h + 5)));
+      const ofPerA4 = Math.max(fitOf(210, 297), fitOf(297, 210));
+      const ofSheets = Math.ceil(totalStickers / ofPerA4);
       costDet.querySelector('#outProdCost').textContent =
-        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea)`;
+        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea) · Cards: ${cardSheets} A4 · Ofuda: ${ofSheets} A4 (${ofPerA4}/sheet)`;
     };
     costDet.querySelector('#inpCostQty').oninput = updateCostEst;
     costDet.querySelector('#inpCostSheet').oninput = updateCostEst;
@@ -1662,6 +1671,8 @@ function installLabShell(open, dlg) {
     addGroup('Cut & Print Files', [
       makeLabButton('Print run', () => open('Print run')),
       makeLabButton('Cuts', () => open('Cuts')),
+      Object.assign(makeLabButton('Ofuda Gang PDF', () => labEl('btnExpGangOfudaPdf')?.click()), { id: 'btnProdGangOfuda' }),
+      Object.assign(makeLabButton('Mirrored Backs PDF', () => labEl('btnExpGangStickerBacksPdf')?.click()), { id: 'btnProdGangBacks' }),
       makeLabButton('Releases', () => open('Releases')),
       btnRelease,
     ]);
@@ -1670,6 +1681,7 @@ function installLabShell(open, dlg) {
       [
         ['Seal exports', '[data-stab="export"]'],
         ['Card exports', '[data-ctab="cexport"]'],
+        ['Ofuda & Header', '[data-ctab="header"]'],
       ].map(([name, id]) =>
         makeLabButton(name, () => {
           mode.value = 'Studio';
@@ -1889,7 +1901,7 @@ async function renderMockupPanel(area, s) {
   const pic = makeLabBlock(
     area,
     'Product mockups',
-    `<label>Scene ${makeLabSelect('scene20', ['Bag and header', 'Figure and seal', 'Collector binder', 'Scatter', 'Stack', 'Display stand'])}</label><p>Choose a transparent toy photograph. Without a photo the bag shows your head artwork.</p><input type="file" id="photo20" accept="image/png,image/jpeg,image/webp"><label>Surface <input id="desk20" type="color" value="#96734f"></label>
+    `<label>Scene ${makeLabSelect('scene20', ['Bag and header', 'Figure and seal', 'Collector binder', 'Scatter', 'Stack', 'Display stand', 'Box & Ofuda strip', 'Seal front + back'])}</label><p>Choose a transparent toy photograph. Without a photo the bag shows your head artwork.</p><input type="file" id="photo20" accept="image/png,image/jpeg,image/webp"><label>Surface <input id="desk20" type="color" value="#96734f"></label>
  <label class="lab-row">Toy size ${makeLabRange('toy20', 35, 150, 100)}</label>
  <label class="lab-row">Toy height ${makeLabRange('toyY20', -220, 220, 0)}</label>
  <label class="lab-row">Light ${makeLabRange('light20', 0, 100, 57)}</label>
@@ -1914,6 +1926,33 @@ async function renderMockupPanel(area, s) {
     );
     const seals = await Promise.all(stickers.slice(0, 9).map((st) => renderStickerCanvas(st, 650, true)));
     const active = await renderStickerCanvas(s, 1000, true);
+    const activeBack =
+      typeof renderStickerBackSVG === 'function'
+        ? await svgStringToCanvas(
+            renderStickerBackSVG(s, 'mockB-', {
+              includeBleed: false,
+              includeGuides: false,
+              showPeelSlit: ui.stickerBackSlit !== false,
+              widthAttr: 1000,
+              heightAttr: 1000,
+            }),
+            1000,
+            1000
+          )
+        : active;
+    const ofDims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const ofPxW = 360,
+      ofPxH = Math.round((360 * ofDims.h) / ofDims.w);
+    const ofudaImg = await svgStringToCanvas(
+      await makeOfudaStripSvg('mockOf-', {
+        includeGuides: false,
+        includeBleed: false,
+        widthAttr: ofPxW,
+        heightAttr: ofPxH,
+      }),
+      ofPxW,
+      ofPxH
+    );
     let toy = src ? await loadImageElement(src) : active;
     if (!pic.isConnected) return;
     function draw() {
@@ -2048,7 +2087,7 @@ async function renderMockupPanel(area, s) {
             0.11 + Math.sin(i) * 0.02,
             4
           );
-      } else {
+      } else if (scene === 5) {
         g.fillStyle = '#2b2024';
         g.fillRect(132, 220, 1536, 1300);
         drawReleaseLabel(g, card.brandLeft, 900, 381, 1390, 80, '#f7db8c');
@@ -2058,6 +2097,107 @@ async function renderMockupPanel(area, s) {
         g.fillStyle = '#b48956';
         g.fillRect(55, 1480, 1690, 96);
         g.fillRect(120, 931, 1560, 37);
+      } else if (scene === 6) {
+        // Blind-box cube sealed across the top lid & front lip with the active Ofuda strip + prism seal beside it
+        const bx = 260,
+          by = 590,
+          bw = 760,
+          bh = 760,
+          dx = 260,
+          dy = -195;
+        // Soft ground shadow under box
+        g.save();
+        g.fillStyle = 'rgba(18,10,5,0.42)';
+        g.beginPath();
+        g.moveTo(bx + 30, by + bh + 25);
+        g.lineTo(bx + bw + 30, by + bh + 25);
+        g.lineTo(bx + bw + dx + 60, by + bh + dy + 25);
+        g.lineTo(bx + dx + 30, by + bh + dy + 25);
+        g.closePath();
+        g.filter = 'blur(26px)';
+        g.fill();
+        g.restore();
+
+        // Top lid face (kraft / sumi collector box)
+        g.fillStyle = '#d9c5a0';
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx + dx, by + dy);
+        g.lineTo(bx + bw + dx, by + dy);
+        g.lineTo(bx + bw, by);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = 'rgba(30,22,14,0.22)';
+        g.lineWidth = 3;
+        g.stroke();
+
+        // Right side face (shaded)
+        g.fillStyle = '#a89068';
+        g.beginPath();
+        g.moveTo(bx + bw, by);
+        g.lineTo(bx + bw + dx, by + dy);
+        g.lineTo(bx + bw + dx, by + bh + dy);
+        g.lineTo(bx + bw, by + bh);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        // Front face
+        g.fillStyle = '#c8b087';
+        g.fillRect(bx, by, bw, bh);
+        g.strokeRect(bx, by, bw, bh);
+
+        // Lid seam line on front face
+        g.strokeStyle = 'rgba(30,22,14,0.28)';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(bx, by + 18);
+        g.lineTo(bx + bw, by + 18);
+        g.stroke();
+
+        // Subtle studio mark on front lower left of box
+        drawReleaseLabel(g, card.brandLeft || 'HAKU PRESS', bx + 205, by + bh - 84, 340, 38, '#2b2016');
+
+        // Wrap Ofuda strip over top lid (top 35% or foldPos) and down front face (remaining 65%)
+        const foldRatio = Math.max(0.24, Math.min(0.65, (Number(card.ofudaFoldPos) || 35) / 100));
+        const stripW = Math.round(bw * Math.min(0.38, Math.max(0.24, (ofDims.w / 100) * 0.92)));
+        const sx0 = bx + (bw - stripW) / 2;
+        const srcSplitY = Math.round(ofudaImg.height * foldRatio);
+        const frontH = Math.min(bh - 70, Math.round((stripW * ofudaImg.height * (1 - foldRatio)) / ofudaImg.width));
+
+        // Top lid portion (affine skew matching lid plane)
+        g.save();
+        const topDepth = Math.min(0.88, Math.max(0.45, foldRatio * 1.45));
+        g.transform(1, 0, dx / (-dy), 1, sx0, by);
+        g.shadowColor = 'rgba(20,12,6,0.22)';
+        g.shadowBlur = 8;
+        g.drawImage(ofudaImg, 0, 0, ofudaImg.width, srcSplitY, 0, dy * topDepth, stripW, -dy * topDepth);
+        g.restore();
+
+        // Front portion folding 90 degrees down
+        g.save();
+        g.shadowColor = 'rgba(20,12,6,0.34)';
+        g.shadowBlur = 14;
+        g.shadowOffsetY = 8;
+        g.drawImage(ofudaImg, 0, srcSplitY, ofudaImg.width, ofudaImg.height - srcSplitY, sx0, by, stripW, frontH);
+        // Subtle fold crease highlight at lip
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.fillRect(sx0, by - 2, stripW, 5);
+        g.restore();
+
+        // Companion prism seal leaning next to the box
+        place(active, 1410, 1210, 560, 560, 0.09, 28);
+        shine(1130, 930, 560, 560, light * 0.52);
+      } else {
+        // Scene 7: Seal front + ura-seal liner back side-by-side showcase
+        place(active, 555, 910, 740, 740, -0.055, 30);
+        g.save();
+        g.translate(555, 910);
+        g.rotate(-0.055);
+        shine(-370, -370, 740, 740, light * 0.6);
+        g.restore();
+        place(activeBack, 1265, 920, 740, 740, 0.055, 28);
+        drawReleaseLabel(g, (card.brandLeft || 'HAKU PRESS') + '  ·  FRONT & URA-SEAL', 900, 1590, 1480, 44, '#faf4e6');
       }
     }
     for (const el of area.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
@@ -2165,6 +2305,8 @@ Cut margin in mm|余白 mm|邊距 mm|边距 mm|여백 mm|ระยะขอบ �
 Preview cut|カット確認|預覽切線|预览切线|칼선 미리보기|ดูแนวตัด
 Cut only|カット線のみ|僅切線|仅切线|칼선만|เฉพาะเส้นตัด
 Product mockups|商品見本|商品模擬|商品模拟|상품 목업|ภาพจำลองสินค้า
+Box & Ofuda strip|箱＋お札帯|盲盒與御札|盲盒与御札|박스·부적 띠|กล่องและแถบยันต์
+Seal front + back|シール表＋裏|貼紙正反面|贴纸正反面|씰 앞·뒷면|ซีลหน้าและหลัง
 Scene|場面|場景|场景|장면|ฉาก
 Surface|台面|桌面|桌面|표면|พื้นผิว
 Toy size|玩具サイズ|玩具尺寸|玩具尺寸|장난감 크기|ขนาดของเล่น

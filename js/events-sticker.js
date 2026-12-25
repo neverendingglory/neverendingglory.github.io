@@ -109,6 +109,17 @@ function initStickerEvents() {
   document.getElementById('btnCloseBatchModal').addEventListener('click', () => {
     batchModal.classList.add('hidden');
   });
+  document.getElementById('btnBatchSample')?.addEventListener('click', () => {
+    const ta = document.getElementById('txtBatchCsv');
+    if (!ta) return;
+    ta.value = [
+      '01 | WANYUDO | #E01B24 | 輪入道 | Flaming ox-cart demon guarding the dusk road.',
+      '02 | TENGU | #C92C24 | 天狗 | Mountain goblin wearing the hexagonal tokin cap.',
+      '03 | KITSUNE | #DFB064 | 狐 | Nine-tailed shrine trickster of the vermilion torii.',
+      '04 | KAPPA | #3CA374 | 河童 | River imp whose water dish holds its ancient strength.',
+      '05 | RAIJIN | #4A6FD6 | 雷神 | Thunder deity ringed by five mitsudomoe taiko drums.',
+    ].join('\n');
+  });
   document.getElementById('btnRunBatchImport').addEventListener('click', () => {
     const raw = (document.getElementById('txtBatchCsv').value || '').trim();
     if (!raw) return toast('Paste at least one line first');
@@ -118,33 +129,51 @@ function initStickerEvents() {
     raw.split(/\r?\n/).forEach((line) => {
       const clean = line.trim();
       if (!clean) return;
-      const parts = clean
-        .split(/[,|\t]+/)
-        .map((p) => p.trim())
-        .filter(Boolean);
+      const delim = clean.includes('|') ? '|' : clean.includes('\t') ? '\t' : ',';
+      const parts = clean.split(delim).map((p) => p.trim());
       let num = '',
         title = '',
-        col = '';
+        col = '',
+        jpStr = '',
+        bioStr = '';
       if (parts.length === 1) {
         num = String((replace ? 0 : stickers.length) + created.length + 1).padStart(2, '0');
         title = parts[0];
       } else {
-        num = parts[0];
-        title = parts[1];
-        col = parts[2] && /^#[0-9a-f]{6}$/i.test(parts[2]) ? parts[2] : '';
+        num = parts[0] || String((replace ? 0 : stickers.length) + created.length + 1).padStart(2, '0');
+        title = parts[1] || '';
+        const colCandidate = parts[2] || '';
+        if (/^#[0-9a-f]{6}$/i.test(colCandidate)) {
+          col = colCandidate;
+          jpStr = parts[3] || '';
+          bioStr = parts.slice(4).join(delim === ',' ? ', ' : ' ').trim();
+        } else {
+          jpStr = colCandidate;
+          bioStr = parts.slice(3).join(delim === ',' ? ', ' : ' ').trim();
+        }
       }
+      if (!title) return;
       const next = makeSticker({
         ...template,
         photo27: null,
         badgeNum: num.slice(0, 6),
         titleText: title.slice(0, 20),
         name: `No. ${num} ${title}`.trim(),
+        uraLore: bioStr.slice(0, 140),
         artLibraryId: null,
         artRawAssetId: null,
         artEditedAssetId: null,
         artCleanAssetId: null,
       });
       if (col) next.col1 = col;
+      if (jpStr) {
+        const glyphs = Array.from(jpStr.normalize('NFC'));
+        next.kanjiText = glyphs[0] || next.kanjiText;
+        if (glyphs.length > 1) {
+          next.jpName29 = jpStr.slice(0, 16);
+          next.tategakiText = jpStr.slice(0, 12);
+        }
+      }
       created.push(next);
     });
     if (!created.length) return toast('No valid rows found');

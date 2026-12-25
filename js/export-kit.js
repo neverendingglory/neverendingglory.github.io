@@ -127,6 +127,84 @@ function computePreflightScore(issues, passes) {
   return { score, status, grade, errN, warnN, infoN, passN: (passes || []).length };
 }
 
+
+function wrapUraBackCountLines(text, maxUnits) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return 0;
+  const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
+  let lines = 1;
+  let curW = 0;
+  for (const tok of clean.split(/(\s+)/)) {
+    if (!tok) continue;
+    if (/^\s+$/.test(tok)) {
+      if (curW > 0 && curW + 1 <= maxUnits) curW += 1;
+      continue;
+    }
+    let tokW = 0;
+    for (const ch of Array.from(tok)) tokW += charW(ch);
+    if (tokW > maxUnits) {
+      for (const ch of Array.from(tok)) {
+        const cw = charW(ch);
+        if (curW > 0 && curW + cw > maxUnits) {
+          lines++;
+          curW = cw;
+        } else curW += cw;
+      }
+    } else if (curW > 0 && curW + tokW > maxUnits) {
+      lines++;
+      curW = tokW;
+    } else curW += tokW;
+  }
+  return lines;
+}
+
+function inspectOfudaPreflight(c, s) {
+  const dims = typeof getOfudaDims === 'function' ? getOfudaDims(c) : { w: 30, h: 110 };
+  const W = dims.w;
+  const H = dims.h;
+  const sy = H / 110;
+  const u = Math.min(W / 30, sy);
+  const layout = c.ofudaLayout || 'fuin';
+  const stampStyle = c.ofudaStampStyle || 'shuin-center';
+  const foldPos = Math.max(0, Math.min(75, Number(c.ofudaFoldPos) || 0));
+  const findings = [];
+  const rawText = (c.ofudaText || '').trim() || (s?.tategakiText || '').trim() || (s?.kanjiText || '').trim() || '怪獣封印';
+  const charCount = Array.from(rawText.normalize('NFC')).length;
+  if (charCount > 12) {
+    findings.push({
+      level: 'warn',
+      view: 'ofuda',
+      text: `Ofuda spine text has ${charCount} chars (only first 12 print). Trim to 12 characters or fewer.`,
+    });
+  }
+  if (foldPos > 0) {
+    const foldY = (H * foldPos) / 100;
+    const shuinY = layout === 'fuin' ? H * 0.44 : layout === 'talisman' ? H * 0.49 : layout === 'senjafuda' ? H * 0.56 : H * 0.5;
+    const shuinHalf = Math.min(W * 0.34, 11.2 * u);
+    const hitsShuin =
+      (stampStyle === 'shuin-center' && Math.abs(foldY - shuinY) < shuinHalf + 1.5) ||
+      (stampStyle === 'shuin-dual' &&
+        (Math.abs(foldY - H * 0.58) < shuinHalf + 1.5 || Math.abs(foldY - 26.5 * sy) < 6 * u));
+    if (hitsShuin) {
+      findings.push({
+        level: 'warn',
+        view: 'ofuda',
+        text: `Ofuda box-lid fold (${foldPos}% / ${Math.round(foldY)}mm) crosses the vermilion shuin stamp. Shift fold position or switch to Bottom Hanko.`,
+      });
+    }
+    const spineTop = layout === 'fuin' ? 22.7 * sy : layout === 'senjafuda' ? 22.8 * sy : 24 * sy;
+    const spineBot = stampStyle === 'hanko-bottom' ? H - 21 * sy : H - 14 * sy;
+    if (foldY > spineTop + 3 && foldY < spineBot - 3) {
+      findings.push({
+        level: 'warn',
+        view: 'ofuda',
+        text: `Ofuda box-lid fold (${foldPos}% / ${Math.round(foldY)}mm) bends across the main vertical kanji spine.`,
+      });
+    }
+  }
+  return { dims, findings };
+}
+
 async function runPreflightPrintCheck() {
   const issues = [];
   const passes = [];
@@ -355,10 +433,10 @@ async function runPreflightPrintCheck() {
   if (!ui.exportTransparent) {
     issues.push({
       level: 'warn',
-      text: 'Sticker export transparency is OFF — imitation backdrop will be baked into print PNGs.',
+      text: 'Seal export transparency is OFF — imitation backdrop will be baked into print PNGs.',
     });
   } else {
-    passes.push(`Sticker PNG export is set to Transparent (${stMm}×${stMm}mm) for real prism foil stock.`);
+    passes.push(`Seal PNG export is set to Transparent (${stMm}×${stMm}mm) for real prism foil stock.`);
   }
 
   const colsCheck = [
@@ -389,10 +467,46 @@ async function runPreflightPrintCheck() {
   }
 
   const priorCard42=card;
+  let uraOverflowCount = 0;
   try{
     for(const [i,st] of plates.entries()){
       card=st.cardOverride||sharedCard;
       for (const key of checkHeader42(st)) issues.push({level:'error',view:'header',plate:i,text:st.badgeNum+' · Header · '+say42(faults42[key])});
+      const effMode = st.uraInfoMode || card.backInfoMode || 'lore';
+      if (effMode !== 'stats') {
+        const loreStr = (st.uraLore && st.uraLore.trim()) || (card.backLore && card.backLore.trim()) || '';
+        const lLines = wrapUraBackCountLines(loreStr, 35);
+        if (lLines > 4) {
+          uraOverflowCount++;
+          issues.push({
+            level: 'warn',
+            view: 'sticker-back',
+            plate: i,
+            text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Ura-seal field notes wrap to ${lLines} lines (max 4 fit on 48mm liner). Shorten back bio.`,
+          });
+        }
+      }
+      const rumStr = (st.uraRumor && st.uraRumor.trim()) || (card.eggCaption && card.eggCaption.trim()) || '';
+      const rLines = wrapUraBackCountLines(rumStr, 38);
+      if (rLines > 2) {
+        uraOverflowCount++;
+        issues.push({
+          level: 'warn',
+          view: 'sticker-back',
+          plate: i,
+          text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Ura-seal rumor strip wraps to ${rLines} lines (max 2 fit). Trim rumor copy.`,
+        });
+      }
+    }
+    card = priorCard42;
+    const ofRes = inspectOfudaPreflight(card, plates[ui.activeIdx] || plates[0]);
+    if (ofRes.findings.length) {
+      ofRes.findings.forEach((f) => issues.push({ ...f, plate: ui.activeIdx }));
+    } else {
+      passes.push(`Ofuda strip (${ofRes.dims.w}×${ofRes.dims.h}mm) layout & fold clearance verified.`);
+    }
+    if (uraOverflowCount === 0) {
+      passes.push(`All ${plates.length} ura-seal liner back(s) fit cleanly within the field notes & rumor frames.`);
     }
   }finally{card=priorCard42}
   const resEl=labEl('preflightResults'), modal=labEl('preflightModal');
@@ -450,6 +564,18 @@ async function runPreflightPrintCheck() {
     syncAllControls();
     document.querySelector('#workspaceTabs [data-workspace="Studio"]').click();
     if(row.view==='header') return openHeader42();
+    if(row.view==='ofuda') {
+      labEl('btnModeOfuda')?.click();
+      labEl('btnSideCard')?.click();
+      document.querySelector('[data-ctab="header"]')?.click();
+      requestAnimationFrame(() => labEl('cOfudaSize')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      return;
+    }
+    if(row.view==='sticker-back') {
+      labEl('btnModeStickerBack')?.click();
+      loadActiveFonts().then(renderStage);
+      return;
+    }
     if(row.view==='back'||row.view==='front') {
       labEl(row.view==='back'?'btnModeCardBack':'btnModeCardFront').click();
       document.querySelector('[data-ctab="'+row.view+'"]').click();
@@ -529,13 +655,18 @@ function renderPrinterSpecSheetSVG() {
   const bleedMm = ui.stickerBleed ? 2 : 0;
   const brand = ((card && card.brandLeft) || 'HAKU PRESS').trim().toUpperCase();
   const wm = getWhiteMaskSummary();
+  const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+  const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const foldPct = Math.max(0, Math.min(75, Number(card?.ofudaFoldPos) || 0));
+  const foldNote = foldPct > 0 ? ` · Box-lid crease at ${Math.round((ofD.h * foldPct) / 100)} mm (${foldPct}%)` : '';
   const rows = [
     ['STUDIO / CLIENT', brand],
-    ['STICKER FORMAT', `${stMm} × ${stMm} mm (${bleedMm ? `${stMm + 4} × ${stMm + 4} mm with 2mm bleed` : 'Exact Trim'})`],
-    ['TOTAL PLATES', `${stickers.length} unique design(s)`],
+    ['SEAL FORMAT', `${stMm} × ${stMm} mm (${bleedMm ? `${stMm + 4} × ${stMm + 4} mm with 2mm bleed` : 'Exact Trim'}) · ${stickers.length} plate(s)`],
+    ['URA-SEAL BACKS', `/seal_backs/ · ${(ui.stickerBackStock || 'washi').toUpperCase()} liner stock (PNG + SVG per plate)`],
     ['WHITE UNDERBASE', `Choke ${ui.chokeMm.toFixed(2)} mm · Solid: ${wm.solidLabel} · Foil KO: ${wm.foilLabel}`],
-    ['DIE-CUT / RIP', ui.cutContour ? 'Magenta #EC008C CutContour layer included' : 'Standard square trim'],
+    ['DIE-CUT / RIP', ui.cutContour ? 'Magenta #EC008C CutContour layer included' : 'Standard trim (see plate_manifest.json)'],
     ['BACKING CARD', '63 × 88 mm (69 × 94 mm with 3 mm bleed) · 350–400 gsm matte cardstock'],
+    ['BAG HEADER & OFUDA', `Header ${hcD.w}×${hcD.h} mm · Ofuda ${ofD.w}×${ofD.h} mm (${card?.ofudaLayout || 'fuin'})${foldNote}`],
     ['EMBEDDED FONTS', ui.embedFonts ? 'Embedded in SVG' : 'Outlined / External'],
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm">
@@ -547,15 +678,16 @@ function renderPrinterSpecSheetSVG() {
     ${rows
       .map(
         ([k, v], idx) => `
-      <rect x="150" y="${380 + idx * 145}" width="1800" height="120" fill="#f1eadc" stroke="#c8beab" stroke-width="2"/>
-      <text x="190" y="${430 + idx * 145}" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" fill="#5c5347">${escXml(k)}</text>
-      <text x="190" y="${476 + idx * 145}" font-family="'IBM Plex Sans', sans-serif" font-size="32" font-weight="600" fill="#1d1b18">${escXml(v)}</text>`
+      <rect x="150" y="${370 + idx * 136}" width="1800" height="114" fill="#f1eadc" stroke="#c8beab" stroke-width="2"/>
+      <text x="190" y="${416 + idx * 136}" font-family="'IBM Plex Mono', monospace" font-size="23" font-weight="700" fill="#5c5347">${escXml(k)}</text>
+      <text x="190" y="${460 + idx * 136}" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="600" fill="#1d1b18">${escXml(v)}</text>`
       )
       .join('')}
-    <text x="150" y="1500" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="#c83728">PRODUCTION NOTES:</text>
-    <text x="150" y="1555" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">1. Print CMYK artwork at 100% scale (do not auto-fit to page).</text>
-    <text x="150" y="1605" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">2. Map /white_underbase/ masks to Spot White ink behind transparent/foil stickers.</text>
-    <text x="150" y="1655" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">3. Align magenta CutContour (#EC008C) and header SCORE/PUNCH lines to trim.</text>
+    <text x="150" y="1530" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="#c83728">PRODUCTION NOTES:</text>
+    <text x="150" y="1585" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">1. Print CMYK artwork at 100% scale (do not auto-fit to page).</text>
+    <text x="150" y="1635" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">2. Map /white_underbase/ masks to Spot White ink behind transparent/foil seals.</text>
+    <text x="150" y="1685" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">3. Print /seal_backs/ onto release liner stock; mirror columns for duplex sheets.</text>
+    <text x="150" y="1735" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">4. Align magenta CutContour (#EC008C), header SCORE/PUNCH, and ofuda fold ticks to trim.</text>
     <text x="150" y="2800" font-family="'IBM Plex Mono', monospace" font-size="22" fill="#5c5347">Generated offline by Haku Press Studio · Verify physical proof before full press run.</text>
   </svg>`;
 }
@@ -691,6 +823,10 @@ async function exportCompleteReleaseKit() {
   });
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}.svg`, ofSvg);
   zip.file(`packaging/${studioSlug}_OfudaStrip_${ofTag}_300dpi.png`, await makeOfudaStripPng(300, packBleed));
+  if (typeof PDFLib !== 'undefined' && typeof makeGangRunOfudaPdfBlob === 'function') {
+    const ofGangPdf = await makeGangRunOfudaPdfBlob(300, packBleed, paperKey);
+    if (ofGangPdf) zip.file(`packaging/${studioSlug}_OfudaStrip_GangRun_${paperKey.toUpperCase()}_${ofTag}.pdf`, ofGangPdf);
+  }
 
   const outPx = Math.round((stickerRes * stOutMm) / stMm);
   zip.file(

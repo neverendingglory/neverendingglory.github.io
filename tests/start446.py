@@ -20,7 +20,7 @@ with sync_playwright() as w:
         assert p.is_hidden('#startScreenModal')
         p.click('#btnCreateStartScreen')
         assert p.is_visible('#startScreenModal')
-        assert p.locator('#startScreenModal .start-card').count() == 4
+        assert p.locator('#startScreenModal .start-card').count() == 5
 
         # 2. Choosing 48x48 Prism Seal switches to sticker mode and closes modal
         p.click('#startScreenModal [data-start-target="sticker"]')

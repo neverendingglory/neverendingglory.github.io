@@ -1,10 +1,42 @@
-# Haku Press Studio 40.75
+# Haku Press Studio 40.79
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.79
+
+- **Layered Ofuda PSD, Context-Aware Stage Right-Click Menus, Rich Batch CSV Importer & Test Suite Sync:**
+  - Added layered Photoshop export for Ofuda & Senjafuda strips (`makeOfudaPsdBlob()`, `#btnExpOfudaPsd`) with 4 separate layers (`Paper_Pattern`, `Border_Inscription`, `Vermilion_Shuin`, `CutContour_Fold_Guide`) backed by layer-selective `renderOfudaStripSVG()`.
+  - Upgraded the stage right-click context menu (`js/direct-edit.js`) with tailored actions for **Ofuda Strip** (Customize, Cycle layout, Toggle box-lid fold, PNG/Gang PDF/PSD), **Seal Back / Ura-Seal** (Edit Back Copy, Cycle liner stock, Toggle peel slit, PNG/Mirrored Backs PDF), and **Bag Header** (Header Studio, Shuffle look, Flat/Folded toggle, PNG).
+  - Expanded the **Batch Series Plate Importer** (`#batchImportModal`, `js/events-sticker.js`) to parse optional Japanese Kanji/name (column 4) and per-seal Ura-Seal Bio (column 5) alongside number, title, and hex colour, plus a one-click **Load 5-Yōkai Sample** button (`#btnBatchSample`).
+  - Updated stale version and layout assertions in `tests/gui436.py`, `tests/qa462.py`, and `tests/final467.py` to stay evergreen across releases, and added `tests/polish479.py`.
+
+## Changes in 40.78
+
+- **1:1 Packaging & Ura-Seal Scissor Proof Page, Production Parity & Final Label Sweep:**
+  - Extended `buildHomeProofSheetPages()` (`js/export-print.js`) to append a dedicated **1:1 Packaging & Ura-Seal Proof** page featuring the active flat Sofubi Bag Header (with center fold score line), dynamic Ofuda/Senjafuda Strip (with box-lid fold crease when enabled), and active Ura-Seal Liner Back alongside the 50 mm scale check bar.
+  - Upgraded the **Production** workspace (`js/atelier.js`) with a live `Packaging` dimensions row in `#prodSpecSummary`, Backing Card & Ofuda A4 sheet counts in `#outProdCost`, and one-click `Ofuda Gang PDF`, `Mirrored Backs PDF`, and `Ofuda & Header` shortcuts.
+  - Replaced the last leftover prototype labels (`+ Click or Drop Artwork`, `Active Artwork (Behind Seal)`, `Seal Back PNG`, and preflight transparency wording) with matching 6-language entries in `js/i18n.js`.
+
+## Changes in 40.77
+
+- **Light Table Flip Parity, Printer Spec Sheet & Launch Kit Polish:**
+  - Added **Front ↔ Back flip** (`view === 3`) to Design Lab's **Light Table** (`js/light.js`) with live ura-seal back rendering and matching PNG, GIF, and WebM export filenames (`_flip.*`).
+  - Updated `renderPrinterSpecSheetSVG()` and `exportCompleteReleaseKit()` (`js/export-kit.js`) to report `SEAL FORMAT`, `/seal_backs/` ura-seal liner stock, dynamic Bag Header + Ofuda dimensions & box-lid fold crease notes, and bundle a multi-up Ofuda Gang-Run PDF inside `packaging/`.
+  - Fixed `btnExpGangCardsPdf` (`js/events-export.js`) to compute dynamic card counts and filenames for A4, A3, and US Letter instead of hardcoding `A4_9Cards`.
+  - Expanded **Social Launch Kit (.ZIP)** (`js/export-promo.js`) to bundle the active plate's `1200px` Ura-Seal Back PNG, `300dpi` Ofuda Strip PNG, and dynamic seal dimensions in `caption_template.txt`, and updated Quick Tour copy in `js/app.js`.
+
+## Changes in 40.76
+
+- **Ofuda & Duplex Ura-Seal Gang-Run PDFs, Extended Pre-Flight, Promo Mockups & Discoverability:**
+  - Added multi-up **Gang-Run Ofuda PDF** export (`makeGangRunOfudaPdfBlob()`, `#btnExpGangOfudaPdf`, `#btnExpGangOfudaPdf2`) tiling any active Ofuda/Senjafuda size across A4/A3/Letter with corner trim marks and dashed box-lid fold tick marks.
+  - Added horizontally mirrored **Duplex Ura-Seal Back Sheets** to `makeGangRunStickersPdfBlob()` (`#chkGangStickerBack`) plus a standalone **Mirrored Seal Backs Sheet (PDF)** exporter (`makeGangRunStickerBacksPdfBlob()`, `#btnExpGangStickerBacksPdf`) aligned to the front seal grid.
+  - Extended **Pre-Flight Print Check** (`js/export-kit.js`) to inspect Ofuda box-lid fold collisions against the shuin stamp & vertical kanji spine (`inspectOfudaPreflight()`) and flag per-seal ura-seal bio/rumor text overflow (`wrapUraBackCountLines()`), with one-click jump-to-edit links.
+  - Added two new **Product Mockups** in Design Lab (`Box & Ofuda strip` cube blind-box wrap and `Seal front + back` showcase) plus a **Loop: Front ↔ Back Flip** (`view = 3`) shimmer animation mode for WebM & GIF exports.
+  - Added an **Ofuda & Senjafuda Strip** launcher card on the Start Screen (`data-start-target="ofuda"`) and a quick **Ofuda & Senjafuda** button (`#btnCreateOfuda`) in Create mode.
 
 ## Changes in 40.75
 

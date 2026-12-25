@@ -101,11 +101,16 @@ async function exportPromoVideoWebm(idx, withTilt, view = 0) {
     return null;
   }
   const v = Number(view) || 0;
-  return recordShimmerLoop(createCanvas(720), await renderLightTableLayers(idx, 600, v !== 0), 0, {
-    view: v,
-    tilt: withTilt,
-    fill: v === 0 ? 0.75 : 0.84,
-  });
+  return recordShimmerLoop(
+    createCanvas(720),
+    await renderLightTableLayers(idx, 600, v === 1 || v === 2, stickers[idx], v === 3),
+    0,
+    {
+      view: v,
+      tilt: withTilt,
+      fill: v === 0 || v === 3 ? 0.76 : 0.84,
+    }
+  );
 }
 
 // Pure-JS GIF89a encoder (median-cut 256-color global palette + 15-bit LUT + LZW + NETSCAPE2.0 loop)
@@ -369,7 +374,7 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
 
 async function exportPromoGif(idx, withTilt, view = 0) {
   const v = Number(view) || 0;
-  const layers = await renderLightTableLayers(idx, 420, v !== 0);
+  const layers = await renderLightTableLayers(idx, 420, v === 1 || v === 2, stickers[idx], v === 3);
   const W = 400,
     H = 400;
   const frameCount = 24;
@@ -698,16 +703,28 @@ async function exportSocialLaunchKitZip() {
   }
   const shopPng = await makeStickerPng(ui.activeIdx, 1200, false, true);
   if (shopPng) zip.file(`${slug}_Shop_Transparent_1200px.png`, shopPng);
+  if (typeof makeStickerBackPng === 'function') {
+    const backPng = await makeStickerBackPng(ui.activeIdx, 1200, false);
+    if (backPng) zip.file(`${slug}_UraSeal_Back_1200px.png`, backPng);
+  }
+  if (typeof makeOfudaStripPng === 'function') {
+    const ofPng = await makeOfudaStripPng(300, false);
+    if (ofPng) {
+      const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+      zip.file(`${slug}_OfudaStrip_${od.w}x${od.h}mm.png`, ofPng);
+    }
+  }
 
   const cw = (card && card.hcColorway) || (s && s.colourway) || '1st Edition';
   const brand = (card && card.brandLeft) || 'Haku Press';
+  const stMm = getStickerMm();
   const caption = [
     `${s.titleText || 'New Release'} — ${cw}`,
     `By ${brand}`,
     card && card.editionTotal ? `Limited Edition of ${card.editionTotal}` : '',
     '',
-    '48mm Japanese prism seal + sofubi packaging.',
-    '#sofubi #kaiju #jisakuseal #stickerart #indietoys',
+    `${stMm}mm Japanese prism seal + sofubi packaging.`,
+    '#sofubi #kaiju #jisakuseal #omakeseal #indietoys',
   ]
     .filter((l, i, arr) => l || (i > 0 && arr[i - 1]))
     .join('\n');

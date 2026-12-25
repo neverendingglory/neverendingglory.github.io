@@ -1018,6 +1018,8 @@ function syncAllControls() {
   if (sbEl) sbEl.checked = !!ui.stickerBleed;
   const gswEl = document.getElementById('chkGangStickerWhite');
   if (gswEl) gswEl.checked = ui.gangStickerWhitePage !== false;
+  const gsbEl = document.getElementById('chkGangStickerBack');
+  if (gsbEl) gsbEl.checked = !!ui.gangStickerBackPage;
   const mm = getStickerMm();
   const selMm = document.getElementById('selStickerMm');
   if (selMm) selMm.value = String(mm);

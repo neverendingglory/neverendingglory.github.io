@@ -316,7 +316,7 @@ async function ensureFontLoaded(fontObj, sampleText) {
 // cutler 1880 palettes + dentoshoku traditional pigments
 const CUTLER_EMBLEMS = [
   { id: 'kanji', label: 'Kanji Seal Crest (首 / Custom)' },
-  { id: 'monster-egg', label: 'Active Monster Head (Behind Sticker)' },
+  { id: 'monster-egg', label: 'Active Artwork (Behind Seal)' },
   { id: 'custom-egg', label: 'Custom Uploaded PNG / SVG' },
   { id: 'kiku', label: 'Kiku-mon (16-Petal Chrysanthemum — p. xi)' },
   { id: 'kiri', label: 'Kiri-mon (Paulownia Crest — p. xi)' },
