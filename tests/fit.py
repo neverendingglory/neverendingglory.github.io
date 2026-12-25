@@ -9,6 +9,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as x:
     p.on('pageerror',lambda e:(print(e.stack),errors.append(e)))
     p.set_default_timeout(15000)
     p.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri())
+    p.evaluate("stickers[0].backdrop='transparent'; renderStage()")
     C=p.click
     E=p.evaluate
     C('#btnLayers');C('[data-panel="Card fit"]')

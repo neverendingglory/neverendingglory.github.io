@@ -14,7 +14,8 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         # 1. Click Compare -> turns on; click Compare again -> turns off
         p.click('#btnComparePair')
@@ -26,7 +27,7 @@ with sync_playwright() as w:
 
         # 2. Click Compare -> exit via #btnExitCompare
         p.click('#btnComparePair')
-        assert p.is_visible('#btnExitCompare')
+        p.wait_for_selector('#btnExitCompare', state='visible')
         p.click('#btnExitCompare')
         assert p.evaluate('ui.stickerCompare === false')
 

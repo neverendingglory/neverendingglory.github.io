@@ -14,7 +14,8 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         # 1. Verify Design Lab header matches light paper on Washi & Shiro, dark on Aizome
         p.click('#btnLayers')

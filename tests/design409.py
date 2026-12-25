@@ -42,6 +42,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
    }""")
   C('[data-look="0"]')
   C('#btnMatchCardColors')
+  p.wait_for_function("document.getElementById('cPalettePreset').value==='sync'")
   assert p.input_value('#cPalettePreset')=='sync'
   C('#btnLayers')
   def panel(name):

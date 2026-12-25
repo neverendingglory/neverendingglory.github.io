@@ -14,8 +14,11 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
+        assert not p.is_visible("#stageSurfaceBar")  # Create hides the empty bar
+        p.click('#workspaceTabs [data-workspace="Studio"]')
         # 1. Surface bar visible in kit/sticker, completely hidden in card-front/card-back/header-card
         assert p.is_visible('#stageSurfaceBar')
         p.click('#btnModeCardFront')

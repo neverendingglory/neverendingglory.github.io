@@ -14,7 +14,8 @@ with sync_playwright() as w:
         p.set_default_timeout(15000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         # 1. Verify 3-level Spot White controls & backward-compatible boolean normalization
         p.click('#workspaceTabs [data-workspace="Studio"]')
@@ -35,8 +36,14 @@ with sync_playwright() as w:
         # 3. Verify PDF TrimBox / BleedBox helper exists and runs cleanly on Backing Card PDF
         has_boxes = p.evaluate("""async () => {
             const blob = await makeCardPrintPdfBlob(150, true);
-            const txt = new TextDecoder('latin1').decode(new Uint8Array(await blob.arrayBuffer()));
-            return txt.includes('/TrimBox') && txt.includes('/BleedBox');
+            const pdf = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
+            const mm = pt => pt * 25.4 / 72;
+            const close = (pt, expected) => Math.abs(mm(pt)-expected)<0.01;
+            return pdf.getPageCount()===2 && pdf.getPages().every(page=>{
+                const trim=page.getTrimBox(), bleed=page.getBleedBox();
+                return close(trim.x,3)&&close(trim.y,3)&&close(trim.width,63)&&close(trim.height,88)
+                  &&close(bleed.width,69)&&close(bleed.height,94);
+            });
         }""")
         assert has_boxes
 

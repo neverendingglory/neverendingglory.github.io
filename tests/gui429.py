@@ -14,7 +14,8 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         # 1. Verify desktop stage filmstrip buttons are draggable
         assert p.evaluate("document.querySelector('#stagePlateFilmstrip button[data-fidx]')?.draggable === true")
@@ -36,7 +37,7 @@ with sync_playwright() as w:
 
         # 3. Verify mobile toast sits clear of the 56px bottom nav bar
         p.set_viewport_size({'width': 390, 'height': 844})
-        p.wait_for_timeout(150)
+        p.wait_for_function("parseFloat(getComputedStyle(document.getElementById('toast')).bottom)>=60")
         bottom_px = p.evaluate("parseFloat(getComputedStyle(document.getElementById('toast')).bottom)")
         assert bottom_px >= 60, bottom_px
 

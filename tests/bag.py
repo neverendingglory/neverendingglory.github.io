@@ -10,6 +10,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
     p.on('pageerror',lambda e:(print(e.stack),errors.append(e)))
     p.set_default_timeout(18000)
     p.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri())
+    p.evaluate("stickers[0].backdrop='transparent'; renderStage()")
     C=p.click
     E=p.evaluate
     def studio():

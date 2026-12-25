@@ -23,10 +23,12 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         C('#add34');C('#caption21');C('#apply21')
         C('#btnLayers');C('[data-panel="Layout check"]')
         p.wait_for_selector('#marks36',state='attached')
+        before_size=E("Number(document.querySelector('#marks36').ownerSVGElement.querySelector('[data-fit31]').dataset.fit31)")
         print(mode,p.inner_text('#issues36')[:300])
         C('#art36');C('#fix36')
         print(p.inner_text('#result36'),p.inner_text('#diff36'))
         assert "→ 0 " in p.inner_text("#result36")
+        assert E("Number(document.querySelector('#marks36').ownerSVGElement.querySelector('[data-fit31]').dataset.fit31)")>=before_size
         assert p.is_enabled('#apply36')
         C('#reset36');assert not p.is_enabled('#apply36')
         C('#fix36');C('#apply36')

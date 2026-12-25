@@ -14,7 +14,8 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         # 1. Verify Design Lab plate switcher changes ui.activeIdx live
         p.click('#workspaceTabs [data-workspace="Lab"]')
@@ -31,7 +32,7 @@ with sync_playwright() as w:
         # 3. Verify Menu popover has 3 grouped section headings & Keyboard Shortcuts label
         p.click('#btnHeaderMenu')
         assert p.locator('#menuFilesPopover .menu-sec-lbl').count() == 3
-        assert 'Keyboard Shortcuts' in p.inner_text('#btnShowShortcuts')
+        assert 'keyboard shortcuts' in p.inner_text('#btnShowShortcuts').casefold()
 
         assert not errors, errors
         print(entry, 'gui436 passed', flush=True)

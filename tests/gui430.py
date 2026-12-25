@@ -14,14 +14,17 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        from browser_fixture import test_url
+        p.goto(test_url(root / entry))
 
         p.click('#workspaceTabs [data-workspace="Studio"]')
         p.evaluate("setStudioTheme('aizome')")
+        p.evaluate("async()=>{const el=document.querySelector('#stickerTabsNav .border-oxblood'); getComputedStyle(el).borderBottomColor; await Promise.allSettled(el.getAnimations().map(a=>a.finished))}")
         border_col = p.evaluate("getComputedStyle(document.querySelector('#stickerTabsNav .border-oxblood')).borderBottomColor")
         assert border_col == 'rgb(224, 184, 104)', border_col
 
         p.evaluate("setStudioTheme('shiro')")
+        p.evaluate("async()=>{const el=document.querySelector('#stickerTabsNav .border-oxblood'); getComputedStyle(el).borderBottomColor; await Promise.allSettled(el.getAnimations().map(a=>a.finished))}")
         border_col_shiro = p.evaluate("getComputedStyle(document.querySelector('#stickerTabsNav .border-oxblood')).borderBottomColor")
         assert border_col_shiro == 'rgb(181, 40, 32)', border_col_shiro
 

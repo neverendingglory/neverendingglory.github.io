@@ -45,7 +45,7 @@ with sync_playwright() as w:
     p.wait_for_function('document.getElementById("selComparePlate").value==="0"')
     if width==1440:assert p.input_value('#inpStudioBrand')=='BETA'
   C('#btnHeaderExport')
-  assert p.inner_text('#lblExportActive')==p.inner_text('#btnQuickBackPng')
+  assert p.text_content('#lblExportActive')==p.text_content('#btnQuickBackPng')
   if width==1440:
    p.evaluate("""()=>{window.copiedSide=null;
     const draw=makeCardPng;
