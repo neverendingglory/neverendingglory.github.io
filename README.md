@@ -1,10 +1,18 @@
-# Haku Press Studio 40.37
+# Haku Press Studio 40.39
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.39
+
+- **Consistent toggles across 1:1, Design Lab, and 48×48 Sticker:** Clicking **1:1** a second time now toggles back to **FIT** (with an active highlight while in 1:1 scale), clicking the **Design Lab** workspace tab while it is already open closes Design Lab and returns to the previous desk workspace, and clicking **48×48 Sticker** in the top view strip exits Compare or Grid mode back to single-sticker view.
+
+## Changes in 40.38
+
+- **Toggleable Compare mode:** Clicking **Compare** in the Series Plates bar a second time now turns Compare mode off and returns to single-sticker view, with an active highlight on `#btnComparePair`, a direct `×` exit button (`#btnExitCompare`) on the compare header, and `Esc` support.
 
 ## Changes in 40.37
 
@@ -240,7 +248,7 @@ Use **Before** and **After** to inspect a design. For a sticker that already has
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.37.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.39.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.

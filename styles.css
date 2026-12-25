@@ -7955,3 +7955,43 @@ body[data-theme='aizome'] #studioSidebar #compactToolsBar .prod-group-grid butto
     padding: 0 20px 0 6px !important;
   }
 }
+
+
+/* Compare mode toggle & exit button (v40.38) */
+#btnComparePair[aria-pressed='true'] {
+  background: var(--red, #b83224) !important;
+  color: var(--sheet, #fffaf0) !important;
+  border-color: var(--red, #b83224) !important;
+}
+body[data-theme='aizome'] #btnComparePair[aria-pressed='true'] {
+  color: #0e1a2b !important;
+}
+#btnExitCompare {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rad-sm, 2px);
+  border: 1px solid var(--line, #d4cab8);
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+#btnExitCompare:hover {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+  background: var(--wash, #f4e9d6);
+}
+
+
+/* Active highlight for 1:1 Actual Size toggle (v40.39) */
+#btnZoomActual[aria-pressed='true'] {
+  background: var(--ink, #1d1b18) !important;
+  color: var(--sheet, #fffaf0) !important;
+  border-color: var(--ink, #1d1b18) !important;
+  font-weight: 600;
+}
