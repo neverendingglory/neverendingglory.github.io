@@ -69,7 +69,7 @@ const I18N_ID_MAP = {
   btnHeaderMenu: ['Menu', 'メニュー', '選單', '菜单', '메뉴', 'เมนู'],
   btnHeaderExport: ['Export', '書き出し', '匯出', '导出', '내보내기', 'ส่งออก'],
   btnFocusStage: ['Focus', '集中表示', '專注', '专注', '집중', 'โฟกัส'],
-  btnQuickStickerPng: ['Sticker PNG', 'シール PNG', '貼紙 PNG', '贴纸 PNG', '스티커 PNG', 'สติกเกอร์ PNG'],
+  btnQuickStickerPng: ['Seal PNG', 'シール PNG', '貼紙 PNG', '贴纸 PNG', '씰 PNG', 'ซีล PNG'],
   btnQuickFrontPng: [
     'Card front PNG',
     '台紙表 PNG',
@@ -163,7 +163,7 @@ const I18N_ID_MAP = {
   btnExpStickerSvg: ['Layered SVG', 'レイヤーSVG', '分層 SVG', '分层 SVG', '레이어 SVG', 'SVG แยกเลเยอร์'],
   btnExpStickerPsd: ['Layered PSD', 'レイヤーPSD', '分層 PSD', '分层 PSD', '레이어 PSD', 'PSD แยกเลเยอร์'],
   btnExpAllStickersZip: [
-    'All Series Stickers (.ZIP)',
+    'All Series Seals (.ZIP)',
     '全シール一括 (.ZIP)',
     '全系列貼紙 (.ZIP)',
     '全系列贴纸 (.ZIP)',
@@ -277,7 +277,7 @@ const I18N_ID_MAP = {
     'บันทึก PNG ตัดพื้นหลัง',
   ],
   btnSampleHeadColors: [
-    'Sample Sticker Palette from Head',
+    'Sample Seal Palette from Artwork',
     '頭部画像から配色を抽出',
     '從頭雕擷取配色',
     '从头雕提取配色',
@@ -406,7 +406,7 @@ const I18N_TEXT_MAP = {
   'Create steps': ['作成手順', '建立步驟', '创建步骤', '만들기 단계', 'ขั้นตอนการสร้าง'],
   'No matching controls': ['該当なし', '找不到相符項目', '找不到匹配项', '일치하는 항목 없음', 'ไม่พบรายการที่ตรงกัน'],
   Frame: ['枠', '邊框', '边框', '프레임', 'กรอบ'],
-  Sticker: ['シール', '貼紙', '贴纸', '스티커', 'สติกเกอร์'],
+  Seal: ['シール', '貼紙', '贴纸', '씰', 'ซีล'],
   Card: ['台紙', '背卡', '背卡', '카드', 'การ์ด'],
   'Possible overlap or tight spacing (0.4 mm)': ['重なり・間隔を確認（0.4 mm）', '可能重疊或間距過窄（0.4 mm）', '可能重叠或间距过窄（0.4 mm）', '겹침 또는 간격 부족 가능성 (0.4 mm)', 'อาจทับซ้อนหรือระยะห่างแคบเกินไป (0.4 มม.)'],
   'Check the country of manufacture on the card and header before printing.': ['印刷前に台紙とヘッダーの製造国表記を確認してください。', '印刷前請確認背卡與頭卡上的製造國標示。', '印刷前请确认背卡与头卡上的制造国标识。', '인쇄 전에 카드와 헤더의 제조국 표기를 확인하세요.', 'โปรดตรวจสอบประเทศผู้ผลิตบนการ์ดและหัวถุงก่อนพิมพ์'],
@@ -446,19 +446,19 @@ const I18N_TEXT_MAP = {
   'Bag header PNG': ['ヘッダー PNG', '頭卡 PNG', '头卡 PNG', '헤더 PNG', 'หัวถุง PNG'],
   'Ofuda PNG': ['お札 PNG', '御札 PNG', '御札 PNG', '부적 PNG', 'โอฟุดะ PNG'],
   'Starter templates': ['テンプレートから作成', '範本快速開始', '模板快速开始', '시작 템플릿', 'เทมเพลตเริ่มต้น'],
-  'Single Sticker + Card': ['シール1枚＋台紙', '單張貼紙＋背卡', '单张贴纸＋背卡', '스티커 1장 + 카드', 'สติกเกอร์ 1 ชิ้น + การ์ด'],
-  '5-Sticker Wave': ['5枚シリーズ（共通台紙）', '5張系列（共用背卡）', '5张系列（共用背卡）', '5장 시리즈 (공용 카드)', 'ซีรีส์ 5 แผ่น (การ์ดร่วม)'],
+  'Single Seal + Card': ['シール1枚＋台紙', '單張貼紙＋背卡', '单张贴纸＋背卡', '씰 1장 + 카드', 'ซีล 1 ชิ้น + การ์ด'],
+  '5-Seal Wave': ['5枚シリーズ（共通台紙）', '5張系列（共用背卡）', '5张系列（共用背卡）', '5장 시리즈 (공용 카드)', 'ซีรีส์ 5 แผ่น (การ์ดร่วม)'],
   'Bag Header + Ofuda': ['ヘッダー＋お札', '頭卡＋御札', '头卡＋御札', '헤더 + 부적', 'หัวถุง + โอฟุดะ'],
   'Solid 100%': ['不透明 100%', '實白 100%', '实白 100%', '불투명 100%', 'ขาวทึบ 100%'],
   'Soft 30%': ['半透明 30%', '半透白 30%', '半透白 30%', '반투명 30%', 'ขาวโปร่ง 30%'],
   'Raw Foil 0%': ['箔出し 0%', '裸箔 0%', '裸箔 0%', '포일 노출 0%', 'ฟอยล์เปลือย 0%'],
   'Frosted 30%': ['フロスト 30%', '霧面 30%', '磨砂 30%', '반투명 30%', 'ฟรอสต์ 30%'],
   Storage: ['保存容量', '儲存空間', '存储空间', '저장 공간', 'พื้นที่จัดเก็บ'],
-  'Sticker back': ['シール裏面', '貼紙背面', '贴纸背面', '스티커 뒷면', 'ด้านหลังสติกเกอร์'],
-  'Sticker Back PNG': ['シール裏面 PNG', '貼紙背面 PNG', '贴纸背面 PNG', '스티커 뒷면 PNG', 'ด้านหลังสติกเกอร์ PNG'],
-  'Sticker Back SVG': ['シール裏面 SVG', '貼紙背面 SVG', '贴纸背面 SVG', '스티커 뒷면 SVG', 'ด้านหลังสติกเกอร์ SVG'],
-  'Loop: Sticker Only': ['ループ：シール単体', '循環：僅貼紙', '循环：仅贴纸', '루프: 스티커만', 'ลูป: เฉพาะสติกเกอร์'],
-  'Loop: Card + Sticker': ['ループ：台紙＋シール', '循環：背卡＋貼紙', '循环：背卡＋贴纸', '루프: 카드 + 스티커', 'ลูป: การ์ด + สติกเกอร์'],
+  'Seal back': ['シール裏面', '貼紙背面', '贴纸背面', '씰 뒷면', 'ด้านหลังซีล'],
+  'Seal Back PNG': ['シール裏面 PNG', '貼紙背面 PNG', '贴纸背面 PNG', '씰 뒷면 PNG', 'ด้านหลังซีล PNG'],
+  'Seal Back SVG': ['シール裏面 SVG', '貼紙背面 SVG', '贴纸背面 SVG', '씰 뒷면 SVG', 'ด้านหลังซีล SVG'],
+  'Loop: Seal Only': ['ループ：シール単体', '循環：僅貼紙', '循环：仅贴纸', '루프: 씰만', 'ลูป: เฉพาะซีล'],
+  'Loop: Card + Seal': ['ループ：台紙＋シール', '循環：背卡＋貼紙', '循环：背卡＋贴纸', '루프: 카드 + 씰', 'ลูป: การ์ด + ซีล'],
   'Loop: Full Kit': ['ループ：フルセット', '循環：完整套組', '循环：完整套组', '루프: 풀 키트', 'ลูป: ชุดเต็ม'],
   'Clear Cache & Update': ['キャッシュ消去・更新', '清除快取並更新', '清除缓存并更新', '캐시 지우기 및 업데이트', 'ล้างแคชและอัปเดต'],
   '← Back to Desk': ['← 作業台へ戻る', '← 返回工作台', '← 返回工作台', '← 작업대로 돌아가기', '← กลับไปที่โต๊ะงาน'],
@@ -1002,14 +1002,14 @@ const I18N_TEXT_MAP = {
     '무광 350g 인쇄 시뮬레이션',
     'จำลองพิมพ์กระดาษด้าน 350g',
   ],
-  'Preview Active Sticker in Clear Sleeve': [
+  'Preview Active Seal in Clear Sleeve': [
     '透明スリーブ入りシールを表示',
     '預覽透明袋內的貼紙',
     '预览透明袋内的贴纸',
     '투명 슬리브 씰 미리보기',
     'แสดงตัวอย่างสติกเกอร์ในซองใส',
   ],
-  'Show card through clear sticker areas': [
+  'Show card through clear seal areas': [
     '透明部分に台紙を表示',
     '透明區域顯示底卡',
     '透明区域显示底卡',
@@ -1093,7 +1093,7 @@ const I18N_TEXT_MAP = {
     '헤더/부적 3mm 여백 추가',
     'เพิ่มตัดตก 3mm ให้หัวถุง/ยันต์',
   ],
-  'Export Matched Card Front/Back per Sticker': [
+  'Export Matched Card Front/Back per Seal': [
     'シール毎に連動台紙も書出す',
     '依每張貼紙輸出對應背卡',
     '按每张贴纸输出对应背卡',
@@ -1235,7 +1235,7 @@ const I18N_TEXT_MAP = {
     '업로드한 헤드 아트 포함',
     'รวมภาพหัวที่อัปโหลด',
   ],
-  '2mm Print Bleed on Sticker Exports': [
+  '2mm Print Bleed on Seal Exports': [
     'シール書出しに塗足2mm追加',
     '貼紙輸出加上 2mm 出血',
     '贴纸输出加上 2mm 出血',
@@ -1446,7 +1446,7 @@ const I18N_TEXT_MAP = {
     'ดูดสี / แปรง',
   ],
   'to patch details.': ['で細部修正。', '修補細節。', '修补细节。', '로 세부 보정.', 'เพื่อแต่งรายละเอียด'],
-  'Review sticker spacing, backing cards, QR codes and print settings.': [
+  'Review seal spacing, backing cards, QR codes and print settings.': [
     'シールの間隔、台紙、QRコード、印刷設定を確認します。',
     '檢查貼紙間距、背卡、QR 碼與列印設定。',
     '检查贴纸间距、背卡、二维码与打印设置。',
@@ -1750,7 +1750,7 @@ const I18N_TEXT_MAP = {
     '전통색 · 화지와 주홍',
     'สีญี่ปุ่น · กระดาษวาชิและแดง',
   ],
-  'Sync Accent to Active Sticker': [
+  'Sync Accent to Active Seal': [
     'シール配色と連動',
     '同步目前貼紙配色',
     '同步当前贴纸配色',
@@ -2990,7 +2990,7 @@ function applyStudioLanguage() {
   const lblMode = document.getElementById('lblStickerModeBtn');
   if (lblMode) {
     const modeMap = [
-      `${mm}×${mm} Sticker`,
+      `${mm}×${mm} Seal`,
       `${mm}×${mm} シール`,
       `${mm}×${mm} 貼紙`,
       `${mm}×${mm} 贴纸`,
@@ -3002,7 +3002,7 @@ function applyStudioLanguage() {
   const lblSide = document.getElementById('lblSideStickerBtn');
   if (lblSide) {
     const sideMap = [
-      `Edit ${mm}×${mm} Sticker`,
+      `Edit ${mm}×${mm} Seal`,
       `${mm}×${mm} シールを編集`,
       `編輯 ${mm}×${mm} 貼紙`,
       `编辑 ${mm}×${mm} 贴纸`,
@@ -3014,7 +3014,7 @@ function applyStudioLanguage() {
   const lblHead = document.getElementById('lblStickerExportHead');
   if (lblHead) {
     const headMap = [
-      `${mm}×${mm}mm Sticker Exports`,
+      `${mm}×${mm}mm Seal Exports`,
       `${mm}×${mm}mm シール書出し`,
       `${mm}×${mm}mm 貼紙輸出`,
       `${mm}×${mm}mm 贴纸导出`,

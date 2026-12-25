@@ -593,7 +593,7 @@ function renderStageNow() {
   const compactLabels = document.getElementById('stageScroll').clientWidth < 820;
   const locale = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   const shortLabel = [
-    ['Sticker', 'シール', '貼紙', '贴纸', '스티커', 'สติกเกอร์'],
+    ['Seal', 'シール', '貼紙', '贴纸', '씰', 'ซีล'],
     ['Card front', 'カード表', '卡片正面', '卡片正面', '카드 앞면', 'ด้านหน้า'],
     ['Card back', 'カード裏', '卡片背面', '卡片背面', '카드 뒷면', 'ด้านหลัง'],
   ].map((row) => row[locale]);
@@ -693,7 +693,7 @@ function renderStageNow() {
     info.textContent = _ts(
       'kit',
       { mm: stMm, bg: bgLabel },
-      `Full Release Kit · ${stMm}×${stMm} Sticker (${bgLabel}) + 63×88 Backing Card Front & Back`
+      `Full Release Kit · ${stMm}×${stMm} Prism Seal (${bgLabel}) + 63×88 Backing Card Front & Back`
     );
     const stickerBox = buildStickerStageCardHtml(s, 'kitst-', {
       sizeStyle: px(288),
@@ -717,7 +717,7 @@ function renderStageNow() {
     mount.innerHTML = `
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[0] : _ts('plate1', { mm: stMm }, `Plate I · ${stMm}×${stMm}mm Sticker`))} <span class="font-mono text-oxblood">(${escXml(s.badgeNum)})</span></span>
-        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="sticker" title="Double-click to enlarge sticker">${stickerBox}</div>
+        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="sticker" title="Double-click to enlarge seal">${stickerBox}</div>
       </div>
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[1] : _ts('plate2', {}, 'Plate II · 63×88mm Card Front'))}</span>
@@ -807,7 +807,7 @@ function renderStageNow() {
       info.textContent = _ts(
         'grid',
         { mm: stMm },
-        `${stMm}×${stMm}mm Sticker Series Sheet — Click any plate to edit`
+        `${stMm}×${stMm}mm Seal Series Sheet — Click any plate to edit`
       );
       let html = `<div style="${px(580)}" class="grid grid-cols-2 gap-4">`;
       stickers.forEach((item, idx) => {
@@ -837,7 +837,7 @@ function renderStageNow() {
       info.textContent = _ts(
         'sticker',
         { mm: stMm, bg: bgLabel },
-        `${stMm}×${stMm}mm Japanese Prism Sticker · ${bgLabel}`
+        `${stMm}×${stMm}mm Japanese Prism Seal · ${bgLabel}`
       );
       const stickerBox = buildStickerStageCardHtml(s, 'st-', {
         sizeStyle: px(440),
@@ -858,7 +858,7 @@ function renderStageNow() {
 
   if (ui.mode === 'sticker-back') {
     const stMm = getStickerMm();
-    info.textContent = `${s.badgeNum || ui.activeIdx + 1} · ${s.titleText || ''} · ${stMm}×${stMm}mm ${tUi('Sticker back')}`;
+    info.textContent = `${s.badgeNum || ui.activeIdx + 1} · ${s.titleText || ''} · ${stMm}×${stMm}mm ${tUi('Seal back')}`;
     const svg = renderStickerBackSVG(s, 'stback-', {
       includeBleed: !!ui.stickerBleed,
       includeGuides: showMarks && ui.stickerGuides,

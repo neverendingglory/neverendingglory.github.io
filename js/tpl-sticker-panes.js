@@ -31,11 +31,11 @@ const TPL_STICKER_PANES = `
             </div>
 
             <div class="folio-card p-2.5 space-y-2">
-              <label class="folio-head">Sticker border</label>
+              <label class="folio-head">Seal border</label>
               <select id="sBorderStyle" class="folio-field"></select>
               <div class="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Sticker shape</label>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Seal shape</label>
                   <select id="sDieCutShape" class="folio-field text-[11px]">
                     <option value="square">Square Seal</option>
                     <option value="circle">Circle Die-Cut</option>
@@ -381,7 +381,7 @@ const TPL_STICKER_PANES = `
                   </button>
                 </div>
                 <button id="btnSampleHeadColors" type="button" class="ink-btn w-full py-1.5 px-2 text-[11px] font-semibold text-brass-dark">
-                  Sample Sticker Palette from Head
+                  Sample Seal Palette from Artwork
                 </button>
 
 
@@ -471,7 +471,7 @@ const TPL_STICKER_PANES = `
               </div>
             </div>
             <div class="folio-card p-2.5 space-y-2">
-              <span id="lblStickerExportHead" class="folio-head">48×48mm Sticker Exports</span>
+              <span id="lblStickerExportHead" class="folio-head">48×48mm Seal Exports</span>
               <div class="grid grid-cols-2 gap-1.5">
                 <select id="selStickerMm" class="bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1.5 font-mono text-[11px] text-oxblood font-semibold" title="Physical square seal size (updates SVG mm, choke math, 1:1 scale &amp; A4 sheets)">
                   <option value="48" selected>48×48mm (Classic)</option>
@@ -509,14 +509,14 @@ const TPL_STICKER_PANES = `
               </label>
               <label class="folio-check" title="Expand sticker PNG, SVG, Spot White &amp; A4 Gang-Run exports by 2mm per side for full-bleed die-cut trimming">
                 <input id="chkStickerBleed" type="checkbox" class="folio-chk" />
-                2mm Print Bleed on Sticker Exports
+                2mm Print Bleed on Seal Exports
               </label>
               <button id="btnExpStickerPng" class="ink-btn-sumi w-full py-2 text-xs font-semibold">Download Transparent PNG</button>
               <div class="grid grid-cols-2 gap-1.5">
                 <button id="btnExpStickerSvg" class="ink-btn py-2 text-xs font-semibold text-sumi">Layered SVG</button>
                 <button id="btnExpStickerPsd" type="button" class="ink-btn py-2 text-xs font-semibold text-oxblood" title="Layered Photoshop .PSD with separate Creature Art, Border, Title, Spot White &amp; CutContour layers">Layered PSD</button>
               </div>
-              <button id="btnExpAllStickersZip" class="ink-btn w-full py-2 text-xs font-semibold text-brass-dark">All Series Stickers (.ZIP)</button>
+              <button id="btnExpAllStickersZip" class="ink-btn w-full py-2 text-xs font-semibold text-brass-dark">All Series Seals (.ZIP)</button>
               <div class="pt-1 border-t border-brass-hair space-y-1">
                 <label class="folio-check" title="Append Page 2 with the registered Spot White underbase mask + 4-corner registration marks">
                   <input id="chkGangStickerWhite" type="checkbox" checked class="folio-chk" />
@@ -537,8 +537,8 @@ const TPL_STICKER_PANES = `
               <button id="btnExpPromoMockup" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-oxblood" title="Export a 1200×1200 social/promo mockup with your chosen foil stock &amp; drop shadow">Single Sticker Mockup PNG</button>
               <div class="flex items-center gap-1.5">
                 <select id="selPromoView" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 font-mono text-[10px] text-sumi" title="Choose whether the animated shimmer loop shows just the sticker, the card front with sticker, or the full kit">
-                  <option value="0">Loop: Sticker Only</option>
-                  <option value="1">Loop: Card + Sticker</option>
+                  <option value="0">Loop: Seal Only</option>
+                  <option value="1">Loop: Card + Seal</option>
                   <option value="2">Loop: Full Kit</option>
                 </select>
                 <label class="flex items-center gap-1 text-[10px] text-sumi cursor-pointer shrink-0 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1">
@@ -611,8 +611,8 @@ const TPL_STICKER_PANES = `
                 <button id="btnExpWhiteMaskSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">White Mask SVG</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair" title="Export 48×48mm Bikkuriman-style peel-off liner back (ura-seal)">
-                <button id="btnExpStickerBackPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Sticker Back PNG</button>
-                <button id="btnExpStickerBackSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Sticker Back SVG</button>
+                <button id="btnExpStickerBackPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Seal Back PNG</button>
+                <button id="btnExpStickerBackSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Seal Back SVG</button>
               </div>
             </div>
             <div class="folio-card p-2.5 space-y-2">
@@ -624,7 +624,7 @@ const TPL_STICKER_PANES = `
               </div>
               <label class="folio-check">
                 <input id="chkKitPerCard2" type="checkbox" class="folio-chk" />
-                Export Matched Card Front/Back per Sticker
+                Export Matched Card Front/Back per Seal
               </label>
               <button id="btnPreflightCheck2" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-brass-dark">Run Pre-Flight Print Check</button>
               <button id="btnExpReleaseKit2" class="ink-btn-oxblood w-full py-2 text-xs font-semibold tracking-wide">Download Complete Release Kit (.ZIP)</button>

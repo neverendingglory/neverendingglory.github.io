@@ -224,154 +224,405 @@ function applyCustomArt(s, xml, builder = null) {
   labSave('Vector head applied');
 }
 const MONSTER_PARTS = {
-  Head: ['Oni', 'Slime', 'Skull', 'Cat', 'Frog', 'Cyclops'],
-  Horns: ['Twin', 'Crown', 'Antlers', 'None'],
-  Eyes: ['Angry', 'Cyclops', 'Trio', 'Swarm', 'Sleepy'],
-  Nose: ['Bat', 'Beak', 'Boar', 'Skull', 'None'],
-  Mouth: ['Fangs', 'Block teeth', 'Grin', 'Scream', 'Wraparound'],
-  Skin: ['Plain', 'Scales', 'Moon craters', 'Gill slits'],
-  Hair: ['Bare', 'Flame crest', 'Shaggy fringe', 'Topknot'],
-  Extras: ['Tentacles', 'Spikes', 'Ears', 'Bolts', 'None'],
+  Head: ['Oni Mask', 'Daruma Round', 'Tengu Mask', 'Kitsune Fox', 'Kappa Dome', 'Hannya Demon'],
+  Horns: ['Hannya Horns', 'Tokin Cap', 'Kabuto Crest', 'Kappa Dish', 'Single Oni Horn', 'None'],
+  Eyes: ['Kabuki Glare', 'Daruma Staring', 'Kitsune Slit', 'Hitotsume (One-Eye)', 'Three-Eye Yōkai', 'Fierce Crescent'],
+  Nose: ['Oni Snout', 'Tengu Long Nose', 'Karasu Beak', 'Kitsune Snout', 'None'],
+  Mouth: ['Hannya Fangs', 'Daruma Scowl', 'Kabuki Grin', 'Kitsune Smirk', 'Fierce Roar'],
+  Skin: ['Kumadori Lines', 'Forehead Ofuda', 'Gold Scales', 'Yōkai Markings', 'Plain'],
+  Hair: ['Kaen Flame Mane', 'Daruma Brows & Beard', 'Kabuki Lion Mane', 'Chōnmage Topknot', 'Bare'],
+  Extras: ['Raijin Drum Halo', 'Juzu Prayer Beads', 'Kitsune Ears', 'Hitodama Wisps', 'Pointed Oni Ears', 'None'],
+  Aura: ['None', 'Shimenawa Rope', 'Happi Collar', 'Sakura Petals', 'Lightning Bolts', 'Sunburst Rays', 'Torii Gate'],
 };
+
+function shadeHex20(hex, delta) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return hex || '#221935';
+  const n = parseInt(m[1], 16);
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) + 255 * delta);
+  const g = clamp(((n >> 8) & 255) + 255 * delta);
+  const b = clamp((n & 255) + 255 * delta);
+  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
 function buildMonsterSvg(d) {
-  const [skin, ink, light, hot] = d.colours;
-  const path = (v, c = skin) => `<path d="${v}" fill="${c}"/>`;
-  const oval = (x, y, r, h, c) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}"/>`;
+  const cols = Array.isArray(d.colours) && d.colours.length >= 4 ? d.colours : ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'];
+  const [skin, ink, light, hot] = cols;
+  const skinShade = shadeHex20(skin, -0.2);
+  const skinHi = shadeHex20(skin, 0.22);
+  const hotShade = shadeHex20(hot, -0.2);
+  const pick = (k) => {
+    const arr = MONSTER_PARTS[k] || [];
+    const raw = Number(d[k]?.n) || 0;
+    return Math.max(0, Math.min(arr.length - 1, raw));
+  };
+  const path = (v, c = skin, extra = '') => `<path d="${v}" fill="${c}"${extra}/>`;
+  const strokePath = (v, sw = 10, c = ink) => `<path d="${v}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
+  const oval = (x, y, r, h, c, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}"${extra}/>`;
   const pair = (g) => g + `<g transform="translate(1000 0) scale(-1 1)">${g}</g>`;
-  const eye = (x, y, r) =>
-    oval(x, y, r, r * 0.92, light) +
-    oval(x, y, r * 0.53, r * 0.65, hot) +
-    oval(x, y, r * 0.27, r * 0.43, ink) +
-    oval(x - r * 0.23, y - r * 0.32, 11, 11, light);
-  const teeth = Array.from({ length: 8 }, (_, i) => {
-    const x = 245 + i * 64,
-      y = 647 - 40 * Math.cos((Math.PI * (i + 0.5)) / 4);
-    return d.Mouth.n === 0
-      ? path(`M${x} ${y}l31 ${i === 0 || i === 7 ? 122 : 76} 32 -${i === 0 || i === 7 ? 122 : 76}Z`, light)
-      : `<rect x="${x}" y="${y}" width="64" height="77" rx="14" fill="${light}"/>`;
-  }).join('');
-  const face = [
-    'M500 156Q175 111 153 471L103 607Q118 757 255 774Q321 943 500 918Q679 943 745 774Q882 757 897 607L847 471Q825 111 500 156Z',
-    'M500 85Q245 50 195 380C160 620 -20 726 155 838C284 930 287 803 312 867C358 997 443 911 482 920Q887 984 897 734C905 594 752 63 500 85Z',
-    'M500 95C62 78 58 597 199 656L279 680L274 828Q500 984 726 828L721 680L801 656C942 597 938 78 500 95Z',
-    'M154 75L376 208Q500 174 624 208L846 75L840 445Q999 875 500 916Q1 875 160 445Z',
-    'M500 245C256 -18 89 210 148 448C-83 770 191 896 500 883C809 896 1083 770 852 448C911 210 744 -18 500 245Z',
-    'M500 65C290 65 228 182 182 442Q2 906 500 934Q998 906 818 442C772 182 710 65 500 65Z',
+
+  // Traditional cel-shaded jisaku seal eyes
+  const kabukiEye = (x, y, r) =>
+    path(
+      `M${x - r * 1.15} ${y - r * 0.35}Q${x - r * 0.1} ${y - r * 0.95} ${x + r * 0.98} ${y + r * 0.05}Q${x + r * 0.08} ${y + r * 0.92} ${x - r * 1.15} ${y - r * 0.35}Z`,
+      light
+    ) +
+    oval(x + r * 0.04, y + r * 0.04, r * 0.48, r * 0.52, hot, ` stroke-width="10"`) +
+    oval(x + r * 0.06, y + r * 0.04, r * 0.24, r * 0.3, ink, ` stroke="none"`) +
+    oval(x - r * 0.16, y - r * 0.18, r * 0.16, r * 0.16, light, ` stroke="none"`) +
+    oval(x + r * 0.22, y + r * 0.18, r * 0.08, r * 0.08, light, ` stroke="none"`) +
+    path(
+      `M${x - r * 1.38} ${y - r * 0.88}Q${x - r * 0.15} ${y - r * 1.25} ${x + r * 1.18} ${y - r * 0.06}L${x + r * 0.85} ${y - r * 0.02}Q${x - r * 0.18} ${y - r * 0.68} ${x - r * 1.38} ${y - r * 0.88}Z`,
+      ink
+    );
+
+  const darumaEye = (x, y, r) =>
+    oval(x, y, r, r * 0.96, light) +
+    oval(x, y, r * 0.72, r * 0.68, hot, ` stroke-width="9"`) +
+    oval(x, y, r * 0.42, r * 0.42, ink, ` stroke="none"`) +
+    oval(x - r * 0.24, y - r * 0.26, r * 0.19, r * 0.19, light, ` stroke="none"`) +
+    oval(x + r * 0.2, y + r * 0.22, r * 0.09, r * 0.09, light, ` stroke="none"`);
+
+  const kitsuneEye = (x, y) =>
+    path(`M${x - 122} ${y - 24}Q${x - 10} ${y - 62} ${x + 92} ${y + 22}Q${x - 8} ${y + 52} ${x - 122} ${y - 24}Z`, light) +
+    path(`M${x - 134} ${y - 36}Q${x - 32} ${y - 74} ${x + 98} ${y + 18}L${x + 68} ${y + 8}Q${x - 28} ${y - 46} ${x - 134} ${y - 36}Z`, hot, ` stroke-width="8"`) +
+    oval(x - 12, y - 4, 24, 34, hot, ` stroke-width="8"`) +
+    oval(x - 12, y - 4, 9, 26, ink, ` stroke="none"`) +
+    oval(x - 22, y - 14, 9, 9, light, ` stroke="none"`);
+
+  const facePaths = [
+    // 0: Oni Mask — broad-jawed Noh/sofubi oni silhouette
+    'M500 142C300 132 184 226 164 434L126 570C122 700 206 764 268 796C328 914 422 924 500 916C578 924 672 914 732 796C794 764 878 700 874 570L836 434C816 226 700 132 500 142Z',
+    // 1: Daruma Round — chunky roly-poly chibi sphere
+    'M500 120C248 120 124 274 124 522C124 768 256 914 500 914C744 914 876 768 876 522C876 274 752 120 500 120Z',
+    // 2: Tengu Mask — proud mountain spirit mask with chiseled cheekbones
+    'M500 124C320 124 196 224 176 410L158 552L236 694C294 824 388 922 500 924C612 922 706 824 764 694L842 552L824 410C804 224 680 124 500 124Z',
+    // 3: Kitsune Fox — graceful tapered Japanese fox mask
+    'M500 166C326 166 198 280 160 472C146 574 220 676 312 764L500 922L688 764C780 676 854 574 840 472C802 280 674 166 500 166Z',
+    // 4: Kappa Dome — wide river-imp dome with plump cheeks
+    'M500 164C290 164 186 254 168 432C112 560 124 748 258 830C342 894 426 912 500 912C574 912 658 894 742 830C876 748 888 560 832 432C814 254 710 164 500 164Z',
+    // 5: Hannya Demon — angular sculpted Noh demon mask
+    'M500 132C334 132 222 216 192 386L152 518L226 606L218 726C282 848 390 928 500 928C610 928 718 848 782 726L774 606L848 518L808 386C778 216 666 132 500 132Z',
   ];
+
+  const headIdx = pick('Head');
+  const headCelShadow =
+    headIdx === 1
+      ? path('M500 226C312 226 218 332 218 510C218 696 318 796 500 796C682 796 782 696 782 510C782 332 688 226 500 226Z', light, ` stroke-width="10"`) +
+        path('M676 232C786 314 844 452 820 622C794 786 672 886 500 894C642 842 742 732 762 568C778 436 742 314 676 232Z', skinShade, ` stroke="none" opacity="0.72"`) +
+        path('M224 268Q292 174 432 162Q322 204 262 288Z', skinHi, ` stroke="none" opacity="0.65"`)
+      : path(
+          'M720 218C814 328 842 486 802 652C762 796 648 886 498 902C628 846 720 744 748 594C774 452 762 324 720 218Z',
+          skinShade,
+          ` stroke="none" opacity="0.68"`
+        ) +
+        path('M246 276Q328 178 468 176Q352 216 284 304Z', skinHi, ` stroke="none" opacity="0.6"`) +
+        oval(246, 548, 22, 14, light, ` stroke="none" opacity="0.45"`);
+
+  // Tomoe drum helper for Raijin Halo
+  const tomoeDrum = (cx, cy, rot) =>
+    `<g transform="translate(${cx} ${cy}) rotate(${rot})">` +
+    oval(0, 0, 74, 74, light, ` stroke-width="14"`) +
+    oval(0, 0, 58, 58, 'none', ` stroke="${hot}" stroke-width="6"`) +
+    `<g fill="${ink}" stroke="none">` +
+    `<circle cx="0" cy="-22" r="13"/><path d="M0 -35A26 26 0 0 1 24 -8A16 16 0 0 0 4 -12Z"/>` +
+    `<g transform="rotate(120)"><circle cx="0" cy="-22" r="13"/><path d="M0 -35A26 26 0 0 1 24 -8A16 16 0 0 0 4 -12Z"/></g>` +
+    `<g transform="rotate(240)"><circle cx="0" cy="-22" r="13"/><path d="M0 -35A26 26 0 0 1 24 -8A16 16 0 0 0 4 -12Z"/></g>` +
+    `</g></g>`;
+
   const groups = {
-    Head:
-      path(face[d.Head.n]) +
-      pair(
-        path('M209 529Q210 729 402 850Q180 784 209 529Z', hot) +
-          oval(248, 533, 15, 22, light) +
-          oval(300, 568, 10, 13, ink)
-      ),
-    Horns: [
-      pair(
-        path('M217 293Q99 122 196 29Q206 150 345 199Z', light) +
-          path('M186 179L245 135M201 231L291 166', 'none')
-      ),
-      path('M270 242L309 53L406 156L500 20L594 156L691 53L730 242Z', hot),
-      pair(
-        path(
-          'M207 332L141 180L45 137L52 92L144 130L157 32L200 40L184 169L258 103L280 131L211 212L279 273Z',
-          light
-        )
-      ),
+    Aura: [
+      // 0: None
       '',
-    ][d.Horns.n],
-    Eyes: [
-      pair(eye(344, 408, 105) + path('M192 288Q330 275 482 431L426 401Q241 358 192 288Z', ink)),
-      eye(500, 385, 164),
-      pair(eye(329, 427, 89)) + eye(500, 270, 81),
-      pair(eye(267, 438, 72) + eye(387, 293, 74) + eye(430, 454, 58)),
-      pair(path('M217 375Q328 472 444 384Q317 533 217 375Z', light)),
-    ][d.Eyes.n],
-    Nose: [
-      path('M375 501L475 531L500 484L525 531L625 501Q597 616 500 593Q403 616 375 501Z', hot) +
-        pair(oval(464, 555, 10, 18, ink)),
-      path('M431 511Q500 429 569 511L500 635Z', hot),
-      oval(500, 551, 115, 61, hot) + pair(oval(452, 550, 17, 27, ink)),
-      pair(path('M477 494L433 566L485 567Z', ink)),
+      // 1: Shimenawa Rope (braided shrine rope + white zigzag shide paper streamers framing bottom)
+      `<g>` +
+        path('M98 730Q500 946 902 730Q894 824 500 974Q106 824 98 730Z', hot) +
+        strokePath('M192 806L236 862M322 868L364 926M482 900L518 958M678 868L636 926M808 806L764 862', 11, ink) +
+        path('M246 820L214 878L252 894L224 962L276 942L292 882L264 864Z', light, ` stroke-width="10"`) +
+        path('M500 896L470 950L504 964L486 994L532 978L536 936L514 924Z', light, ` stroke-width="10"`) +
+        path('M754 820L786 878L748 894L776 962L724 942L708 882L736 864Z', light, ` stroke-width="10"`) +
+        `</g>`,
+      // 2: Happi Collar (bold festival kimono V-collar framing lower bust like classic Bikkuriman seals)
+      `<g>` +
+        path('M116 742L276 686L500 908L724 686L884 742L934 976H66Z', ink) +
+        path('M244 700L500 936L756 700L810 730L500 980L190 730Z', hot, ` stroke-width="13"`) +
+        path('M286 734L500 924L714 734', 'none', ` stroke="${light}" stroke-width="12"`) +
+        `</g>`,
+      // 3: Sakura Petals (asymmetrical swirling cherry blossom petals around mask)
+      `<g>` +
+        path('M118 196Q166 140 202 206Q152 246 118 196Z', light, ` stroke-width="10"`) +
+        path('M820 156Q886 124 892 198Q832 222 820 156Z', hot, ` stroke-width="10"`) +
+        path('M72 642Q138 610 154 682Q96 706 72 642Z', hot, ` stroke-width="10"`) +
+        path('M856 672Q922 640 936 712Q874 736 856 672Z', light, ` stroke-width="10"`) +
+        path('M188 864Q252 848 258 914Q202 924 188 864Z', light, ` stroke-width="10"`) +
+        path('M766 856Q826 832 838 898Q782 912 766 856Z', hot, ` stroke-width="10"`) +
+        `</g>`,
+      // 4: Lightning Bolts (jagged golden raijin bolts behind silhouette)
+      pair(
+        path('M186 116L62 296L156 296L42 520L242 308L148 308L252 152Z', hot, ` stroke-width="12"`) +
+          path('M170 154L92 276L164 276L94 422L204 316L142 316Z', light, ` stroke="none" opacity="0.6"`)
+      ),
+      // 5: Sunburst Rays (classic Shōwa radiating energy spokes behind bust)
+      `<g>` +
+        Array.from({ length: 12 }, (_, i) => {
+          const a1 = ((i * 30 - 7) * Math.PI) / 180;
+          const a2 = ((i * 30 + 7) * Math.PI) / 180;
+          const x1 = (500 + Math.cos(a1) * 476).toFixed(1);
+          const y1 = (500 + Math.sin(a1) * 476).toFixed(1);
+          const x2 = (500 + Math.cos(a2) * 476).toFixed(1);
+          const y2 = (500 + Math.sin(a2) * 476).toFixed(1);
+          return path(`M500 500L${x1} ${y1}L${x2} ${y2}Z`, i % 2 ? hot : light, ` stroke-width="8"`);
+        }).join('') +
+        `</g>`,
+      // 6: Torii Gate (vermilion shrine torii arch framing the yōkai)
+      `<g>` +
+        path('M74 176Q500 226 926 176L902 254Q500 294 98 254Z', hot, ` stroke-width="14"`) +
+        `<rect x="136" y="302" width="728" height="44" rx="6" fill="${hot}" stroke="${ink}" stroke-width="13"/>` +
+        `<rect x="206" y="254" width="64" height="670" rx="8" fill="${hot}" stroke="${ink}" stroke-width="14"/>` +
+        `<rect x="730" y="254" width="64" height="670" rx="8" fill="${hot}" stroke="${ink}" stroke-width="14"/>` +
+        `<rect x="466" y="256" width="68" height="72" rx="4" fill="${ink}" stroke="${ink}" stroke-width="10"/>` +
+        `</g>`,
+    ][pick('Aura')],
+
+    Extras: [
+      // 0: Raijin Drum Halo (5 taiko drums with mitsudomoe on golden thunder ring)
+      `<circle cx="500" cy="480" r="408" fill="none" stroke="${hot}" stroke-width="20"/>` +
+        `<circle cx="500" cy="480" r="408" fill="none" stroke="${ink}" stroke-width="6"/>` +
+        tomoeDrum(500, 78, 0) +
+        tomoeDrum(164, 240, -52) +
+        tomoeDrum(836, 240, 52) +
+        tomoeDrum(106, 558, -108) +
+        tomoeDrum(894, 558, 108),
+      // 1: Juzu Prayer Beads (chunky wooden/crimson Buddhist prayer beads framing lower jaw)
+      Array.from({ length: 9 }, (_, i) => {
+        const ang = (Math.PI * (0.14 + (i / 8) * 0.72));
+        const bx = 500 + Math.cos(ang) * 388;
+        const by = 528 + Math.sin(ang) * 392;
+        const isMain = i === 4;
+        const r = isMain ? 62 : 48;
+        return (
+          oval(bx, by, r, r, isMain ? hot : light, ` stroke-width="14"`) +
+          oval(bx - r * 0.26, by - r * 0.26, r * 0.22, r * 0.18, '#ffffff', ` stroke="none" opacity="0.65"`)
+        );
+      }).join(''),
+      // 2: Kitsune Ears (tall shrine-fox ears with crimson inner fur tufts)
+      `<g>` +
+        path('M240 310L116 44Q254 88 378 214Z', skin) +
+        path('M224 274L154 102Q244 134 324 218Z', hot, ` stroke-width="10"`) +
+        path('M760 310L894 56Q756 96 626 216Z', skin) +
+        path('M776 274L854 110Q764 138 680 220Z', hot, ` stroke-width="10"`) +
+        `</g>`,
+      // 3: Hitodama Wisps (asymmetrical floating ghostly yōkai flames)
+      `<g>` +
+        path('M112 520C42 464 50 326 118 256C98 334 152 344 158 418C164 484 146 534 112 520Z', hot) +
+        oval(114, 444, 24, 34, light, ` stroke="none"`) +
+        path('M878 396C952 346 958 206 882 126C904 206 842 222 838 296C834 358 848 408 878 396Z', hot) +
+        oval(878, 322, 26, 36, light, ` stroke="none"`) +
+        oval(88, 594, 16, 16, light, ` stroke-width="10"`) +
+        oval(914, 464, 14, 14, light, ` stroke-width="10"`) +
+        `</g>`,
+      // 4: Pointed Oni Ears with gold ear rings
+      pair(
+        path('M194 434L54 318L92 522Q144 592 206 588Z', skin) +
+          path('M178 468L102 400L122 504Z', skinShade, ` stroke-width="8"`) +
+          `<circle cx="112" cy="574" r="34" fill="none" stroke="${hot}" stroke-width="16"/>` +
+          `<circle cx="112" cy="574" r="34" fill="none" stroke="${ink}" stroke-width="6"/>`
+      ),
+      // 5: None
       '',
-    ][d.Nose.n],
+    ][pick('Extras')],
+
+    Head: path(facePaths[headIdx], skin) + headCelShadow + path(facePaths[headIdx], 'none', ` stroke-width="18"`),
+
     Skin: [
-      '',
+      // 0: Kumadori Lines (Kabuki flame-swept cheek & temple stripes)
+      pair(
+        path('M192 478Q254 532 362 518Q284 574 184 534Z', hot, ` stroke-width="8"`) +
+          path('M210 610Q288 648 370 618Q304 686 218 666Z', hot, ` stroke-width="8"`) +
+          path('M248 258Q324 274 398 232Q338 308 242 296Z', hot, ` stroke-width="8"`)
+      ),
+      // 1: Forehead Ofuda (slightly tilted yellow paper talisman pasted on forehead)
+      `<g transform="translate(500 256) rotate(-7)">` +
+        `<rect x="-66" y="-114" width="132" height="224" rx="6" fill="${light}" stroke="${ink}" stroke-width="12"/>` +
+        `<rect x="-50" y="-98" width="100" height="192" fill="none" stroke="${hot}" stroke-width="5"/>` +
+        `<path d="M-28 -56H28M0 -76V-28M-22 -28H22M-24 2H24M-20 34H22M0 2V62M-28 62H28" fill="none" stroke="${hot}" stroke-width="10" stroke-linecap="round"/>` +
+        `</g>`,
+      // 2: Gold Scales (layered Edo uroko dragon scales on cheeks & temples)
       pair(
         Array.from({ length: 4 }, (_, i) =>
-          path('M' + (201 + i * 12) + ' ' + (481 + 39 * i) + 'q35 54 70 0q-32 94 -70 0Z', i % 2 ? hot : light)
+          path(
+            `M${196 + i * 16} ${498 + i * 42}Q${232 + i * 16} ${558 + i * 42} ${268 + i * 16} ${498 + i * 42}Q${232 + i * 16} ${588 + i * 42} ${196 + i * 16} ${498 + i * 42}Z`,
+            i % 2 ? hot : light,
+            ` stroke-width="8"`
+          )
         ).join('')
       ),
+      // 3: Yōkai Markings (shrine-fox crimson cheek swirls + forehead sacred jewel)
       pair(
-        oval(239, 522, 34, 27, hot) +
-          oval(246, 516, 14, 10, ink) +
-          oval(303, 567, 18, 22, light) +
-          oval(282, 483, 12, 11, ink) +
-          oval(380, 217, 23, 18, hot)
-      ),
-      pair(
-        path(
-          'M174 471Q227 521 300 501Q240 560 174 471ZM172 524Q238 578 321 544Q258 618 172 524ZM181 580Q236 617 314 594Q243 670 181 580Z',
-          ink
-        )
-      ),
-    ][d.Skin.n],
-    Hair: [
+        path('M226 514Q276 544 338 518Q292 574 222 552Z', hot, ` stroke-width="7"`) +
+          path('M264 598Q316 618 358 594Q322 642 266 626Z', hot, ` stroke-width="7"`)
+      ) +
+        path('M500 184L526 234L500 284L474 234Z', hot, ` stroke-width="9"`) +
+        oval(500, 234, 8, 12, light, ` stroke="none"`),
+      // 4: Plain
       '',
+    ][pick('Skin')],
+
+    Hair: [
+      // 0: Kaen Flame Mane (billowing Fudō Myō-ō temple flames behind crown)
       path(
-        'M297 239Q234 180 283 71Q306 148 414 156Q389 65 526 15Q483 104 601 118L716 51Q692 254 539 272Z',
+        'M186 356C136 226 208 112 314 148C294 64 388 18 468 92C498 16 588 12 602 98C690 36 786 98 742 190C834 176 870 282 814 358Q734 218 500 218Q266 218 186 356Z',
         hot
-      ) + path('M376 214L473 166L505 219L618 163L554 249Z', light),
+      ) +
+        path(
+          'M272 246Q312 146 410 174Q462 96 534 156Q618 102 664 188Q716 168 730 248Q604 198 500 202Q396 198 272 246Z',
+          light,
+          ` stroke-width="8"`
+        ),
+      // 1: Daruma Brows & Beard (iconic crane-wing eyebrows & tortoise-tail beard)
+      pair(
+        path('M232 324Q336 238 474 316L446 346Q336 296 244 364L276 312Z', ink) +
+          path('M244 720Q346 842 486 816Q394 904 282 848Q240 806 244 720Z', ink) +
+          strokePath('M286 784Q354 834 426 832', 7, light)
+      ) +
+        path('M420 824Q500 946 580 824Q500 866 420 824Z', ink),
+      // 2: Kabuki Lion Mane (dramatic sweeping white/ink renjishi side locks)
       path(
-        'M143 382Q161 64 488 88Q770 52 865 367L730 275L763 352L597 237L544 374L477 243L316 342L339 258Z',
-        ink
-      ) + pair(path('M258 234Q312 121 471 132L353 171L364 192Z', hot)),
-      oval(500, 92, 137, 72, ink) +
-        oval(500, 140, 94, 29, hot) +
-        path('M190 290Q212 129 500 159Q788 129 810 290Q628 182 500 309Q372 182 190 290Z', ink) +
-        pair(path('M275 213Q365 166 473 194L337 215Z', light)),
-    ][d.Hair.n],
-    Mouth:
-      d.Mouth.n === 4
-        ? path('M108 545Q500 733 892 545Q859 896 500 877Q141 896 108 545Z', hot) +
-          path('M139 598Q500 754 861 598Q767 857 500 837Q233 857 139 598Z', ink) +
-          pair(
-            Array.from({ length: 6 }, (_, i) => {
-              const x = 500 - 57 * i,
-                y = 674 - 2 * i * i;
-              return path(
-                'M' + x + ' ' + y + 'l-57 -' + (4 * i + 2) + 'q0 78 26 79q30 5 31 -' + (77 - 4 * i) + 'Z',
-                light
-              );
-            }).join('') +
-              path(
-                'M499 823L499 763L440 765L433 817ZM432 817L427 754L371 753L365 800ZM364 800L352 740L296 733L310 777Z',
-                light
-              )
-          )
-        : d.Mouth.n === 3
-          ? oval(500, 741, 137, 140, ink) + oval(500, 798, 109, 60, hot)
-          : d.Mouth.n === 2
-            ? path('M231 614Q500 803 769 614Q500 944 231 614Z', light)
-            : path('M201 585Q500 736 799 585Q813 857 500 849Q187 857 201 585Z', ink) +
-              oval(500, 795, 126, 43, hot) +
-              teeth,
-    Extras: pair(
-      [
-        path('M225 833C45 1002 -49 567 95 607C170 625 114 765 86 675C43 776 164 812 179 723Z', hot),
-        path('M181 671L23 636L150 565L14 443L179 456L44 248L219 315Z', light),
-        path('M195 607Q28 553 30 295L231 404Z'),
-        path('M182 546H88V598H30V394H88V445H182Z', light),
-        '',
-      ][d.Extras.n]
-    ),
+        'M142 426C128 214 274 74 500 78C726 74 872 214 858 426L786 322L774 440L704 268Q500 210 296 268L226 440L214 322Z',
+        light
+      ) +
+        pair(
+          path('M174 378Q218 184 420 158Q290 214 234 352Z', hot, ` stroke-width="8"`)
+        ),
+      // 3: Chōnmage Topknot (Edo samurai topknot + crimson cord + side locks)
+      path('M444 164L430 62Q500 22 570 62L556 164Z', ink) +
+        `<rect x="436" y="102" width="128" height="32" rx="10" fill="${hot}" stroke="${ink}" stroke-width="10"/>` +
+        path('M190 326Q224 144 500 162Q776 144 810 326Q640 202 500 264Q360 202 190 326Z', ink) +
+        pair(strokePath('M276 226Q372 182 464 214', 8, light)),
+      // 4: Bare
+      '',
+    ][pick('Hair')],
+
+    Horns: [
+      // 0: Hannya Horns (curved golden/ivory demon horns with engraved ridges)
+      pair(
+        path('M244 264Q126 130 204 22Q222 140 354 198Z', light) +
+          path('M244 264Q180 176 204 22Q218 134 304 216Z', hotShade, ` stroke="none" opacity="0.35"`) +
+          strokePath('M192 152L248 118M212 196L288 156M238 236L322 192', 9, ink) +
+          path('M244 264Q126 130 204 22Q222 140 354 198Z', 'none', ` stroke-width="16"`)
+      ),
+      // 1: Tokin Cap (iconic hexagonal black yamabushi/tengu cap with crimson cord)
+      `<g>` +
+        path('M418 184L432 82L500 54L568 82L582 184Z', ink) +
+        path('M442 104L500 78L558 104L548 164H452Z', shadeHex20(ink, 0.14), ` stroke="none"`) +
+        strokePath('M352 214Q500 172 648 214', 18, hot) +
+        strokePath('M352 214Q500 172 648 214', 6, ink) +
+        oval(500, 184, 24, 18, hot, ` stroke-width="10"`) +
+        `</g>`,
+      // 2: Kabuto Crest (samurai crescent-moon kuwagata crest + sun disc)
+      path('M226 76Q328 212 500 206Q672 212 774 76Q674 278 500 264Q326 278 226 76Z', hot) +
+        oval(500, 188, 52, 52, light, ` stroke-width="12"`) +
+        oval(500, 188, 28, 28, skin, ` stroke="none"`),
+      // 3: Kappa Dish (water-holding sara dish on top of dome with liquid sheen)
+      oval(500, 194, 178, 56, light, ` stroke-width="14"`) +
+        oval(500, 198, 134, 34, '#6ec8d6', ` stroke-width="8"`) +
+        path('M418 192Q464 176 520 184', 'none', ` stroke="#ffffff" stroke-width="8"`),
+      // 4: Single Oni Horn (central spiral horn with ridges)
+      path('M432 216Q442 96 500 20Q558 96 568 216Q500 242 432 216Z', light) +
+        strokePath('M454 172Q500 156 546 172M468 124Q500 112 532 124M482 82Q500 74 518 82', 9, ink),
+      // 5: None
+      '',
+    ][pick('Horns')],
+
+    Eyes: [
+      // 0: Kabuki Glare
+      pair(kabukiEye(344, 418, 92)),
+      // 1: Daruma Staring
+      pair(darumaEye(346, 424, 96)),
+      // 2: Kitsune Slit
+      pair(kitsuneEye(354, 434)),
+      // 3: Hitotsume (One-Eye folklore cyclops)
+      oval(500, 412, 166, 132, light) +
+        oval(500, 412, 92, 92, hot, ` stroke-width="12"`) +
+        oval(500, 412, 46, 56, ink, ` stroke="none"`) +
+        oval(466, 376, 26, 26, light, ` stroke="none"`) +
+        oval(536, 444, 12, 12, light, ` stroke="none"`) +
+        path('M286 286Q500 218 714 286Q500 278 286 286Z', ink),
+      // 4: Three-Eye Yōkai
+      pair(kabukiEye(336, 442, 76)) +
+        path('M500 206Q558 278 500 352Q442 278 500 206Z', light, ` stroke-width="12"`) +
+        oval(500, 279, 24, 34, hot, ` stroke-width="8"`) +
+        oval(500, 279, 10, 22, ink, ` stroke="none"`) +
+        oval(492, 268, 7, 7, light, ` stroke="none"`),
+      // 5: Fierce Crescent (Noh/fox laughing crescent eyes)
+      pair(
+        path('M226 418Q346 332 454 434Q346 392 226 418Z', hot, ` stroke-width="12"`) +
+          path('M248 416Q346 368 432 426Q346 404 248 416Z', ink, ` stroke="none"`)
+      ),
+    ][pick('Eyes')],
+
+    Nose: [
+      // 0: Oni Snout
+      path('M406 544Q432 468 500 486Q568 468 594 544Q566 606 500 582Q434 606 406 544Z', skinShade, ` stroke-width="13"`) +
+        pair(oval(464, 548, 16, 22, ink, ` stroke="none"`)) +
+        oval(500, 512, 18, 10, skinHi, ` stroke="none"`),
+      // 1: Tengu Long Nose (iconic bold protruding tengu nose with slight 3/4 drop)
+      path('M444 484Q500 448 556 484L572 644Q500 710 428 644Z', skin, ` stroke-width="15"`) +
+        path('M502 478L554 494L566 638Q532 674 498 674Z', skinShade, ` stroke="none" opacity="0.6"`) +
+        oval(476, 616, 18, 28, skinHi, ` stroke="none" opacity="0.72"`) +
+        path('M444 484Q500 448 556 484L572 644Q500 710 428 644Z', 'none', ` stroke-width="15"`),
+      // 2: Karasu Beak (sharp crow-tengu / kappa hooked beak)
+      path('M408 532Q500 442 592 532Q544 636 500 662Q456 636 408 532Z', hot, ` stroke-width="14"`) +
+        strokePath('M432 548Q500 594 568 548', 10, ink) +
+        oval(478, 514, 18, 10, light, ` stroke="none" opacity="0.7"`),
+      // 3: Kitsune Snout (dainty pointed fox nose)
+      path('M462 536Q500 518 538 536L500 586Z', ink) +
+        oval(490, 544, 9, 6, light, ` stroke="none" opacity="0.75"`),
+      // 4: None
+      '',
+    ][pick('Nose')],
+
+    Mouth: [
+      // 0: Hannya Fangs (wide Noh grimace with curved upper & lower fangs)
+      path('M216 626Q500 732 784 626Q796 846 500 842Q204 846 216 626Z', ink) +
+        oval(500, 774, 134, 48, hot, ` stroke-width="8"`) +
+        pair(
+          path('M264 652L292 786L344 676Z', light, ` stroke-width="10"`) +
+            path('M348 676L382 744L418 688Z', light, ` stroke-width="10"`) +
+            path('M422 688L460 742L500 692Z', light, ` stroke-width="10"`) +
+            path('M308 810L334 736L370 818Z', light, ` stroke-width="10"`)
+        ),
+      // 1: Daruma Scowl (stoic determined downturn mouth)
+      path('M324 726Q500 634 676 726Q500 696 324 726Z', ink) +
+        strokePath('M388 766Q500 740 612 766', 10, ink),
+      // 2: Kabuki Grin (bold mischievous smile with sharp corner canines)
+      path('M226 628Q500 778 774 628Q716 862 500 854Q284 862 226 628Z', light) +
+        strokePath('M258 688Q500 806 742 688', 11, ink) +
+        pair(strokePath('M348 692L342 796M424 716L422 824', 9, ink)),
+      // 3: Kitsune Smirk (sly asymmetrical fox grin with peeking fang)
+      strokePath('M326 688Q412 752 500 694Q588 752 674 684', 15, ink) +
+        path('M574 718L594 786L626 708Z', light, ` stroke-width="10"`),
+      // 4: Fierce Roar (classic kaiju/komainu open roar)
+      path('M178 588Q500 710 822 588Q836 884 500 878Q164 884 178 588Z', hot) +
+        path('M210 622Q500 732 790 622Q772 848 500 842Q228 848 210 622Z', ink) +
+        oval(500, 788, 128, 48, hot, ` stroke-width="8"`) +
+        pair(
+          path('M236 632L276 774L324 662Z', light, ` stroke-width="10"`) +
+            path('M334 664L368 742L404 680Z', light, ` stroke-width="10"`) +
+            path('M414 682L456 744L498 690Z', light, ` stroke-width="10"`) +
+            path('M286 814L318 726L358 824Z', light, ` stroke-width="10"`) +
+            path('M378 828L410 758L446 832Z', light, ` stroke-width="10"`)
+        ),
+    ][pick('Mouth')],
   };
+
   return parseSvgString(
-    `<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="15">` +
-      ['Extras', 'Head', 'Skin', 'Horns', 'Hair', 'Eyes', 'Nose', 'Mouth']
+    `<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="16">` +
+      ['Aura', 'Extras', 'Head', 'Skin', 'Hair', 'Horns', 'Eyes', 'Nose', 'Mouth']
         .map((key) => {
-          const p = d[key];
-          return `<g transform="translate(${500 + Number(p.x)} ${500 + Number(p.y)}) rotate(${Number(p.rot)}) scale(${Number(p.scale) / 100}) translate(-500 -500)">${groups[key]}</g>`;
+          const p = d[key] || { x: 0, y: 0, scale: 100, rot: 0 };
+          return `<g transform="translate(${500 + Number(p.x || 0)} ${500 + Number(p.y || 0)}) rotate(${Number(p.rot || 0)}) scale(${Number(p.scale || 100) / 100}) translate(-500 -500)">${groups[key]}</g>`;
         })
         .join('') +
       '</g>'
@@ -379,24 +630,53 @@ function buildMonsterSvg(d) {
 }
 
 function builder20(area, s) {
-  const d = structuredClone(s.builder20 || { colours: ['#72c597', '#221935', '#fff0c4', '#e84b37'] });
+  const d = structuredClone(s.builder20 || { colours: ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'] });
   const keys = Object.keys(MONSTER_PARTS);
-  keys.forEach((key) => (d[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0 }));
+  keys.forEach((key) => {
+    d[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0 };
+    d[key].n = Math.max(0, Math.min(MONSTER_PARTS[key].length - 1, Number(d[key].n) || 0));
+  });
+  const basePresets = typeof buildStarterHeads === 'function' ? buildStarterHeads() : [];
+  const mkExtraPreset = (labels, indices, colours) => {
+    const model = { colours };
+    keys.forEach((part, i) => {
+      model[part] = { n: indices[i] ?? 0, x: 0, y: 0, scale: 100, rot: 0 };
+    });
+    return { labels, model };
+  };
+  const presets = [
+    ...basePresets,
+    mkExtraPreset(['Bakeneko', '化け猫', '化貓', '化猫', '바케네코', 'แมวปีศาจ'], [3, 5, 2, 3, 3, 3, 4, 2, 3], ['#f3c669', '#24182b', '#fff5d6', '#e03c31']),
+    mkExtraPreset(['Shishimai', '獅子舞', '舞獅', '舞狮', '사자춤', 'สิงโตชิชิ'], [0, 2, 1, 0, 4, 2, 2, 4, 2], ['#c92420', '#18141c', '#fff6dc', '#e8b339']),
+  ];
+  const presetHtml = presets.length
+    ? '<div id="yokaiArchetypeRow" class="yokai-archetype-row">' +
+      presets
+        .map(
+          (pr, idx) =>
+            `<button type="button" class="yokai-archetype-chip" data-archetype="${idx}">${escXml(pickLocaleLabel(pr.labels))}</button>`
+        )
+        .join('') +
+      '</div>'
+    : '';
+
   const pic = makeLabBlock(
     area,
-    'Monster builder',
-    '<div class="ink-preview-chip">' +
+    'Yōkai builder',
+    presetHtml +
+      '<div class="ink-preview-chip">' +
       d.colours
         .map((c, i) => `<input type="color" aria-label="Ink ${i + 1}" value="${escXml(c)}">`)
         .join('') +
       '</div>' +
+      '<div class="yokai-sync-row"><button type="button" id="btnYokaiPullSeal">Pull Seal Colours</button><button type="button" id="btnYokaiPushSeal">Push to Seal</button></div>' +
       keys
         .map(
           (k) =>
             `<div class="lab-row"><label>${k}</label>${makeLabSelect('piece' + k, MONSTER_PARTS[k])}<label><input type="checkbox" id="pin${k}"> Lock</label></div>`
         )
         .join('') +
-      '<p>Choose a part in Adjust and drag on the head to move it.</p><button id="mutate20">Mutate</button><hr><label>Adjust ' +
+      '<p>Pick a yōkai archetype or drag any selected part on the preview to adjust.</p><button id="mutate20">Mutate</button><hr><label>Adjust ' +
       makeLabSelect('adjust20', keys) +
       '</label>' +
       ['x', 'y', 'scale', 'rot']
@@ -405,7 +685,7 @@ function builder20(area, s) {
             `<label class="lab-row">${['X', 'Y', 'Size', 'Rotation'][i]} ${makeLabRange('p20' + k, k === 'scale' ? 30 : -160, 160, 0)}</label>`
         )
         .join('') +
-      '<button id="saveMonster20">Head SVG</button><button class="primary" id="useMonster20">Apply artwork</button>'
+      '<button id="saveMonster20">Save Yōkai SVG</button><button class="primary" id="useMonster20">Apply to seal</button>'
   );
   const draw = () => (pic.innerHTML = buildMonsterSvg(d));
   pic.style.touchAction = 'none';
@@ -442,9 +722,10 @@ function builder20(area, s) {
         draw();
       };
     });
-  part.onchange = sync;
   sync();
-  area.querySelectorAll('.ink-preview-chip input').forEach(
+  part.onchange = sync;
+  const colorInputs = area.querySelectorAll('.ink-preview-chip input');
+  colorInputs.forEach(
     (el, i) =>
       (el.oninput = () => {
         d.colours[i] = el.value;
@@ -461,6 +742,40 @@ function builder20(area, s) {
       draw();
     };
   });
+  area.querySelectorAll('.yokai-archetype-chip').forEach((btn) => {
+    btn.onclick = () => {
+      const pr = presets[Number(btn.dataset.archetype)];
+      if (!pr || !pr.model) return;
+      d.colours = pr.model.colours.slice();
+      colorInputs.forEach((inp, i) => {
+        if (d.colours[i]) inp.value = d.colours[i];
+      });
+      keys.forEach((key) => {
+        if (!labEl('pin' + key).checked && pr.model[key]) {
+          d[key] = structuredClone(pr.model[key]);
+          labEl('piece' + key).selectedIndex = d[key].n;
+        }
+      });
+      sync();
+      draw();
+    };
+  });
+  labEl('btnYokaiPullSeal').onclick = () => {
+    d.colours = [s.col1 || '#d93829', s.accent || '#1e1624', s.gold || '#fff1cc', s.col2 || '#f5b82e'];
+    colorInputs.forEach((inp, i) => {
+      if (d.colours[i]) inp.value = d.colours[i];
+    });
+    draw();
+    toast('Pulled active seal colours into Yōkai builder');
+  };
+  labEl('btnYokaiPushSeal').onclick = () => {
+    const [cSkin, cInk, cLight, cHot] = d.colours;
+    Object.assign(s, { col1: cSkin, col2: cHot, gold: cLight, accent: cInk });
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    toast('Applied Yōkai palette to active seal');
+  };
   labEl('mutate20').onclick = () => {
     for (const k of keys)
       if (!labEl('pin' + k).checked)
@@ -472,7 +787,7 @@ function builder20(area, s) {
       pressVector(svgToDataUrl(buildMonsterSvg(d)))
         .place(1000)
         .replace(' x="-500" y="-500"', ''),
-      pressName(s, ui.activeIdx) + '_monster'
+      pressName(s, ui.activeIdx) + '_yokai'
     );
   labEl('useMonster20').onclick = () => applyCustomArt(s, buildMonsterSvg(d), d);
   draw();
@@ -481,7 +796,7 @@ function renderVectorPanel(area, s) {
   const url = getStickerArtUrl(s);
   if (!isPressSvg(url)) {
     area.innerHTML =
-      '<p>Import an SVG with Add Head, use Monster builder or trace a bitmap in Artwork first.</p>';
+      '<p>Import an SVG with Add Artwork, use Yōkai builder or trace a bitmap in Artwork first.</p>';
     return;
   }
   const root = new DOMParser().parseFromString(
@@ -682,7 +997,7 @@ function renderCutPanel(area, s) {
   const pic = makeLabBlock(
     area,
     'Contour cut',
-    '<p>Standalone head sticker. Trace the transparent edge or load a separate flat SVG silhouette. Each disconnected island gets its own cut. Inspect small details before printing.</p><label>Cut margin in mm <input id="pad20" type="number" min="0" max="4" value="1" step=".25"></label><p>Optional cut silhouette</p><input type="file" id="shape20" accept=".svg"><button id="buildCut20">Preview cut</button><button id="cut20" class="primary" disabled>CutContour SVG</button><button id="line20" disabled>Cut only</button>'
+    '<p>Standalone die-cut seal. Trace the transparent edge or load a separate flat SVG silhouette. Each disconnected island gets its own cut. Inspect small details before printing.</p><label>Cut margin in mm <input id="pad20" type="number" min="0" max="4" value="1" step=".25"></label><p>Optional cut silhouette</p><input type="file" id="shape20" accept=".svg"><button id="buildCut20">Preview cut</button><button id="cut20" class="primary" disabled>CutContour SVG</button><button id="line20" disabled>Cut only</button>'
   );
   let svg = '',
     line = '';
@@ -1353,13 +1668,13 @@ function installLabShell(open, dlg) {
     addGroup(
       'Export Shortcuts',
       [
-        ['Sticker exports', '[data-stab="export"]'],
+        ['Seal exports', '[data-stab="export"]'],
         ['Card exports', '[data-ctab="cexport"]'],
       ].map(([name, id]) =>
         makeLabButton(name, () => {
           mode.value = 'Studio';
           update();
-          labEl(name.startsWith('Sticker') ? 'btnSideSticker' : 'btnSideCard').click();
+          labEl(name.startsWith('Seal') ? 'btnSideSticker' : 'btnSideCard').click();
           document.querySelector(id).click();
         })
       )
@@ -1778,7 +2093,7 @@ Colourways|配色|配色|配色|배색|ชุดสี
 Foil|箔|箔膜|箔膜|박|ฟอยล์
 Rarity|レア度|稀有度|稀有度|희귀도|ความหายาก
 Artwork|原画|圖稿|图稿|원화|งานภาพ
-Builder|怪獣作成|怪獸製作|怪兽制作|괴수 제작|สร้างสัตว์ประหลาด
+Builder|妖怪作成|妖怪製作|妖怪制作|요괴 제작|สร้างโยไค
 Vectors|ベクター|向量|矢量|벡터|เวกเตอร์
 Cuts|型抜き|模切|模切|칼선|ไดคัท
 Mockups|商品見本|商品模擬|商品模拟|목업|ภาพจำลอง
@@ -1802,20 +2117,23 @@ Palette|色見本|色盤|调色板|팔레트|จานสี
 Background|背景|背景|背景|배경|พื้นหลัง
 Desk reflection|反射光|反光|反光|반사광|แสงสะท้อน
 Motion tilt|端末の傾き|裝置傾斜|设备倾斜|기울기|การเอียง
-Monster builder|怪獣メーカー|怪獸製作器|怪兽制作器|괴수 만들기|สร้างสัตว์ประหลาด
+Yōkai builder|妖怪メーカー|妖怪製作器|妖怪制作器|요괴 만들기|สร้างโยไค
 Head|頭|頭部|头部|머리|หัว
 Horns|角|角|角|뿔|เขา
 Eyes|目|眼睛|眼睛|눈|ตา
 Nose|鼻|鼻子|鼻子|코|จมูก
 Mouth|口|嘴|嘴|입|ปาก
 Extras|装飾|裝飾|装饰|장식|ส่วนเสริม
+Aura|背景・襟|背景與衣領|背景与衣领|배경·옷깃|ออร่าและปกเสื้อ
+Pull Seal Colours|シールの色を取込|套用貼紙配色|套用贴纸配色|씰 색상 가져오기|ดึงสีจากซีล
+Push to Seal|シールへ配色適用|推送至貼紙|推送至贴纸|씰에 색상 적용|ส่งสีไปยังซีล
 Lock|固定|鎖定|锁定|잠금|ล็อก
 Mutate|変異|變異|变异|변이|สุ่มเปลี่ยน
 Adjust|調整|調整|调整|조정|ปรับ
 Size|サイズ|大小|大小|크기|ขนาด
 Rotation|回転|旋轉|旋转|회전|หมุน
-Head SVG|頭部 SVG|頭部 SVG|头部 SVG|머리 SVG|หัว SVG
-Apply artwork|原画を適用|套用圖稿|应用图稿|원화 적용|ใช้ภาพ
+Save Yōkai SVG|妖怪 SVG保存|儲存妖怪 SVG|保存妖怪 SVG|요괴 SVG 저장|บันทึก SVG โยไค
+Apply to seal|シールに適用|套用至貼紙|应用到贴纸|씰에 적용|ใช้กับซีล
 Monster breakout|枠の飛び出し|突破邊框|突破边框|프레임 돌출|ภาพทะลุกรอบ
 Behind frame|枠の後ろ|框後|框后|프레임 뒤|หลังกรอบ
 Over frame|枠の前|框前|框前|프레임 앞|หน้ากรอบ

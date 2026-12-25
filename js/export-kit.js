@@ -398,7 +398,7 @@ async function runPreflightPrintCheck() {
   const resEl=labEl('preflightResults'), modal=labEl('preflightModal');
   const summary=labEl('preflightSummary');
   const counts=pickLocaleLabel([
-    plates.length+(plates.length===1?' sticker':' stickers')+' · '+cardIndices.length+(cardIndices.length===1?' card set':' card sets'),
+    plates.length+(plates.length===1?' seal':' seals')+' · '+cardIndices.length+(cardIndices.length===1?' card set':' card sets'),
     plates.length+' 枚 · 台紙 '+cardIndices.length+' 組',
     plates.length+' 張貼紙 · '+cardIndices.length+' 組背卡',
     plates.length+' 张贴纸 · '+cardIndices.length+' 组背卡',

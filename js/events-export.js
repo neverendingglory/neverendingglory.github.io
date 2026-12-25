@@ -347,7 +347,7 @@ function initExportEvents() {
       return {
         blob: await makeStickerPng(ui.activeIdx, res),
         filename: `${s.titleText}_${s.badgeNum}_${res}px.png`,
-        label: 'Sticker PNG',
+        label: 'Seal PNG',
       };
     } else if (ui.mode === 'header-card') {
       const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');

@@ -36,7 +36,7 @@ const TPL_CARD_PANES = `
                 <option value="shuiro">Dentōshoku · Shu-iro &amp; Sumi (Cinnabar &amp; Soot)</option>
                 <option value="uguisu">Dentōshoku · Uguisu-cha &amp; Kin (Olive Tea &amp; Gold)</option>
                 <option value="washi">Dentōshoku · Washi &amp; Sumi (Raw Paper &amp; Vermilion)</option>
-                <option value="sync">Sync Accent to Active Sticker</option>
+                <option value="sync">Sync Accent to Active Seal</option>
               </select>
               <div class="grid grid-cols-2 gap-1.5 pt-0.5">
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Base Ground</span><input id="cBaseBg" type="color" class="w-5 h-5" /></label>
@@ -196,17 +196,17 @@ const TPL_CARD_PANES = `
 
             <!-- 50x50mm Sticker Pocket & Easter Egg -->
             <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Sticker pocket</span>
+              <span class="folio-head">Seal pocket</span>
               <label class="flex items-center gap-2 text-xs"><input id="fitPocket24" type="checkbox" class="folio-chk"> Fit pocket to seal size</label>
               <p id="notePocket24" class="text-xs"></p>
               <button type="button" class="ink-btn px-2 py-1 text-xs" id="comparePocket24">Compare sizes &amp; print fitting sheet</button>
               <label class="flex items-center gap-2 text-xs font-medium text-sumi cursor-pointer" title="Uncheck to inspect the hidden Easter egg printed behind the sticker">
                 <input id="cPreviewSleeve" type="checkbox" checked class="folio-chk" />
-                Preview Active Sticker in Clear Sleeve
+                Preview Active Seal in Clear Sleeve
               </label>
               <label class="flex items-center gap-2 text-[11px] text-sumi-soft cursor-pointer pl-4">
                 <input id="cShowThroughClear" type="checkbox" class="folio-chk" />
-                Show card through clear sticker areas
+                Show card through clear seal areas
               </label>
               <div>
                 <span class="block text-[10px] text-sumi-muted mb-0.5">Hidden emblem</span>
@@ -675,7 +675,7 @@ const TPL_CARD_PANES = `
               <span class="folio-head-sumi">Complete Release Kit (.ZIP)</span>
               <label class="folio-check">
                 <input id="chkKitPerCard1" type="checkbox" class="folio-chk" />
-                Export Matched Card Front/Back per Sticker
+                Export Matched Card Front/Back per Seal
               </label>
               <button id="btnPreflightCheck1" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-brass-dark">Run Pre-Flight Print Check</button>
               <button id="btnExpReleaseKit1" class="ink-btn-oxblood w-full py-2 text-xs font-semibold tracking-wide" title="Bundles all 48×48mm Stickers (PNG + SVG + White Underbase Masks) + 63×88mm Card Front &amp; Back (Bleed PNG + mm SVG) + 1:1 Proof Sheet + print_specs.txt">Download Complete Release Kit (.ZIP)</button>

@@ -1,8 +1,8 @@
 'use strict';
 
 function mountCreateSidebar(box, open) {
-  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　シール工房</small><div class="create-intro-row"><h3>Make a sticker</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Sticker, Full Kit, Bag Header, Projects)">Start…</button></div>
- <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.</p></details></div>
+  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　自作シール工房</small><div class="create-intro-row"><h3>Make a seal</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Prism Seal, Full Kit, Bag Header, Projects)">Start…</button></div>
+ <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one seal. Series edits affect shared cards.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
  <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
  <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button></div>
@@ -10,7 +10,7 @@ function mountCreateSidebar(box, open) {
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
-  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Sticker No. <em class="scope-badge">Plate</em></label><input aria-label="Sticker number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No. <em class="scope-badge">Plate</em></label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
  </div>
  <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
@@ -35,11 +35,11 @@ function mountCreateSidebar(box, open) {
   <select id="selCreateQrStyle" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
  </div>
  <label>04　Save &amp; export</label>
- <button id="btnDownloadSticker">Download sticker PNG</button>
+ <button id="btnDownloadSticker">Download seal PNG</button>
  <button type="button" id="btnCreateSetMockup">Full set mockup · 1800 × 1200 PNG</button>
  <button type="button" id="btnCreateSocialMockup">Social mockup · 1200 × 1200 PNG</button>
  <button id="btnCreatePreflight" type="button">Check whole series</button>
- <output id="createKitSummary"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete sticker + backing card + proof sheet release ZIP">Save complete sticker &amp; card kit (.ZIP)</button>
+ <output id="createKitSummary"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete prism seal + backing card + proof sheet release ZIP">Save complete seal &amp; card kit (.ZIP)</button>
  <div class="create-btn-row"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
@@ -421,8 +421,8 @@ function mountCreateSidebar(box, open) {
     const synced=card.palettePreset==='sync';
     updateCardLinkButton.disabled=synced;
     updateCardLinkButton.textContent=(synced ?
-      pickLocaleLabel(['Matching sticker colours','シールの色と連動中','已配合貼紙顏色','已匹配贴纸颜色','스티커 색상 연동 중','จับคู่สีสติกเกอร์แล้ว']) :
-      pickLocaleLabel(['Match sticker colours','シールの色と連動','配合貼紙顏色','匹配贴纸颜色','스티커 색상 맞추기','จับคู่สีสติกเกอร์']))+' · '+
+      pickLocaleLabel(['Matching seal colours','シールの色と連動中','已配合貼紙顏色','已匹配贴纸颜色','씰 색상 연동 중','จับคู่สีซีลแล้ว']) :
+      pickLocaleLabel(['Match seal colours','シールの色と連動','配合貼紙顏色','匹配贴纸颜色','씰 색상 맞추기','จับคู่สีซีล']))+' · '+
       (isActiveCardIndependent()?pickEnJa('This card','専用台紙'):pickEnJa('Shared card','共通台紙'));
     for (const [key,id,labels] of channels) {
       const colour = labEl(id+'QuickInk');

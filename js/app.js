@@ -1013,7 +1013,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.68`,
+      `Haku Press Studio v40.70`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1498,10 +1498,20 @@ function init() {
     });
   }
 
-  if (
-    'serviceWorker' in navigator &&
-    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-  ) {
+  const isLocalDevHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && isLocalDevHost) {
+    // Keep local folder launches fresh: unregister stale SWs & wipe old haku-press caches
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => {});
+    if ('caches' in window) {
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((k) => k.startsWith('haku-press-')).map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
+  } else if ('serviceWorker' in navigator && location.protocol === 'https:') {
     let swReloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (swReloading) return;

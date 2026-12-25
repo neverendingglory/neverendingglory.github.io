@@ -606,7 +606,7 @@ async function exportFullSetMockup() {
   mount(front,columns[1],486,679);
   mount(back,columns[2],486,679);
   const labels=[
-    pickLocaleLabel(['STICKER','シール','貼紙','贴纸','스티커','สติกเกอร์']),
+    pickLocaleLabel(['SEAL','シール','貼紙','贴纸','씰','ซีล']),
     pickLocaleLabel(['CARD FRONT','台紙・表','卡片正面','卡片正面','카드 앞면','ด้านหน้า']),
     pickLocaleLabel(['CARD BACK','台紙・裏','卡片背面','卡片背面','카드 뒷면','ด้านหลัง']),
   ];

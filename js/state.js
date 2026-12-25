@@ -1165,10 +1165,10 @@ async function startProjectFromTemplate(templateId) {
   ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
 
   let targetMode = window.innerWidth < 1024 ? 'sticker' : 'kit';
-  let label = '5-Sticker Wave';
+  let label = '5-Seal Wave';
   if (templateId === 'single') {
     stickers = stickers.slice(0, 1);
-    label = 'Single Sticker + Card';
+    label = 'Single Seal + Card';
   } else if (templateId === 'header') {
     stickers = stickers.slice(0, 1);
     targetMode = 'header-card';

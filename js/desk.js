@@ -680,13 +680,13 @@ function localizeOutputMenu() {
   const label = (id,values) => {labEl(id).textContent = pickLocaleLabel(values);};
   const px = labEl('selStickerRes').value || 2048;
   const dpi = labEl('selCardDpi').value || 600;
-  label('lblExportSticker',['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
+  label('lblExportSticker',['Seal','シール','貼紙','贴纸','씰','ซีล']);
   labEl('lblExportSticker').textContent += ' · '+px+' px';
   label('lblExportCard',['Backing card','台紙','背卡','背卡','카드','การ์ด']);
   labEl('lblExportCard').textContent += ' · '+dpi+' dpi';
   label('lblExportSeries',['Series','シリーズ','系列','系列','시리즈','ซีรีส์']);
   labEl('lblExportSeries').textContent += ' × '+stickers.length;
-  label('btnQuickStickerSvg',['Sticker SVG','シール SVG','貼紙 SVG','贴纸 SVG','스티커 SVG','สติกเกอร์ SVG']);
+  label('btnQuickStickerSvg',['Seal SVG','シール SVG','貼紙 SVG','贴纸 SVG','씰 SVG','ซีล SVG']);
   label('btnQuickCardPdf',['Front + back PDF','表裏 PDF','正反面 PDF','正反面 PDF','앞뒷면 PDF','หน้าและหลัง PDF']);
   const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
   const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace

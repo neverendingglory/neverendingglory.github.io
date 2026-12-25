@@ -79,7 +79,7 @@ const TPL_MODALS = `
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
           <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Pre-Flight Print Check</h2>
-          <p class="font-mono text-[10px] text-sumi-muted">Review sticker spacing, backing cards, QR codes and print settings.</p>
+          <p class="font-mono text-[10px] text-sumi-muted">Review seal spacing, backing cards, QR codes and print settings.</p>
         </div>
         <button id="btnClosePreflight" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
       </div>
@@ -253,7 +253,7 @@ const TPL_MODALS = `
           <span class="start-card-body">
             <strong>48×48 Prism Seal</strong>
             <small>48 / 52 / 60 mm · Foil &amp; Uragaki Back</small>
-            <span>Single collectible sticker with holographic stock, Cutler border, and printed liner back.</span>
+            <span>Single collectible jisaku seal with holographic stock, Cutler border, and ura-seal liner back.</span>
           </span>
         </button>
         <button type="button" data-start-target="kit" class="start-card">
@@ -265,7 +265,7 @@ const TPL_MODALS = `
             </svg>
           </span>
           <span class="start-card-body">
-            <strong>Full Kit (Sticker + Card)</strong>
+            <strong>Full Kit (Seal + Card)</strong>
             <small>63×88 mm Backing Card + 48 mm Seal</small>
             <span>Matched trading-card mount with front/back layout, QR code, and print-ready bleed.</span>
           </span>
@@ -354,8 +354,8 @@ const TPL_MODALS = `
           </div>
           <div id="projectTemplatesBar" class="proj-tpl-bar">
             <span class="proj-tpl-lbl">Starter templates</span>
-            <button type="button" data-ptpl="single" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Single Sticker + Card</button>
-            <button type="button" data-ptpl="wave" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">5-Sticker Wave</button>
+            <button type="button" data-ptpl="single" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Single Seal + Card</button>
+            <button type="button" data-ptpl="wave" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">5-Seal Wave</button>
             <button type="button" data-ptpl="header" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Bag Header + Ofuda</button>
             <button type="button" id="btnCloneColourwayCurrent" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood" title="Duplicate current release as a new sofubi colourway">+ New Colourway</button>
           </div>
@@ -367,7 +367,7 @@ const TPL_MODALS = `
           <select id="selProjectSort" aria-label="Sort projects">
             <option value="date">Recently edited</option>
             <option value="name">Name A–Z</option>
-            <option value="count">Most stickers</option>
+            <option value="count">Most seals</option>
           </select>
         </div>
         <div id="projectsList" class="flex-1 overflow-y-auto p-3 text-xs"></div>
