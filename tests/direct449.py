@@ -16,14 +16,21 @@ with sync_playwright() as w:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto((root / entry).as_uri())
 
-        # 1. In Create mode, clicking the number badge focuses #inpCreateBadgeNum in place
+        # 1. In Create mode, clicking a number opens the quick editor and More returns to Create
         p.click('#lblStickerModeBtn')
         p.wait_for_selector('[data-drag-sticker="1"] g[id$="-number-badge"]')
         p.click('[data-drag-sticker="1"] g[id$="-number-badge"]')
+        p.wait_for_selector('#quick88 [data-control=sBadgeNum]')
+        p.click('#quick88 footer button:last-child')
         assert p.evaluate("document.activeElement?.id === 'inpCreateBadgeNum'")
 
-        # 2. In Create mode, clicking the border frame switches to Studio -> Border tab
-        p.click('[data-drag-sticker="1"] g[id$="-border-frame"]', force=True)
+        # 2. In Create mode, the border quick editor keeps Create until More is chosen
+        p.wait_for_timeout(600)
+        r=p.locator('[data-drag-sticker="1"]').first.bounding_box()
+        p.mouse.click(r['x']+r['width']*.04,r['y']+r['height']*.6)
+        p.wait_for_selector('#quick88 [data-control=sBorderStyle]')
+        assert p.evaluate("document.body.dataset.workspace === 'Create'")
+        p.click('#quick88 footer button:last-child')
         assert p.evaluate("document.body.dataset.workspace === 'Studio'")
         assert p.is_visible('#sBorderStyle')
 

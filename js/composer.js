@@ -590,50 +590,6 @@ function saveStudioSnapshot(payload, id, force = false) {
   snapshotSaveQueue = job.catch(() => {});
   return job;
 }
-async function renderHistoryPanel(area) {
-  const id = activeProjectId;
-  area.innerHTML =
-    '<p>Up to eight local snapshots per project. Automatic snapshots are spaced at least 90 seconds apart. Unnamed sessions share the autosave history on this browser.</p><button id="snap21">Save snapshot</button><div id="snapshotList"></div><p id="message20"></p>';
-  const list = labEl('snapshotList');
-  labEl('snap21').onclick = async () => {
-    try {
-      await saveStudioSnapshot(buildSerializedStudioPayload(), id, true);
-      renderHistoryPanel(area);
-    } catch (e) {
-      showLabError(e);
-    }
-  };
-  await snapshotSaveQueue;
-  const items = (await idbGetKey(SNAPSHOT_DB_KEY(id))) || [];
-  if (!items.length) list.textContent = 'No saved snapshots yet.';
-  for (const { ts, payload } of items) {
-    const row = document.createElement('div');
-    row.className = 'lab-row';
-    row.append(
-      new Date(ts).toLocaleString() +
-        ' · ' +
-        payload.stickers.length +
-        ' plates · ' +
-        payload.stickers[0].titleText,
-      makeLabButton('JSON', () =>
-        downloadBlob(
-          new Blob([JSON.stringify(payload)], { type: 'application/json' }),
-          'Haku_' + ts + '.json'
-        )
-      ),
-      makeLabButton('Restore', async () => {
-        try {
-          await saveStudioSnapshot(buildSerializedStudioPayload(), id, true);
-          applyLoadedStudioState(payload);
-          labSave('Snapshot restored');
-        } catch (e) {
-          showLabError(e);
-        }
-      })
-    );
-    list.append(row);
-  }
-}
 // Single-strip TIFF, separated CMYK and one unassociated alpha channel.
 function encodeCmykTiff(bytes, profile, w, h, mm) {
   const tags = [

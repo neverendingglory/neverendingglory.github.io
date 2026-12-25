@@ -97,6 +97,7 @@ def main():
     new_html = new_html.replace("</head>", lazy_tags + "\n</head>", 1)
     css = (ROOT / "vendor/layout.css").read_text(encoding="utf-8")
     new_html = new_html.replace('<link rel="stylesheet" href="vendor/layout.css" />','<style>'+css+'</style>')
+    new_html=new_html.replace('<link rel="stylesheet" href="vendor/coloris.min.css" />',"<style>"+(ROOT/"vendor/coloris.min.css").read_text(encoding="utf-8")+"</style>")
     notices=(ROOT / "vendor/NOTICES.txt").read_text(encoding="utf-8")
     new_html=new_html.replace('</head>', '<script type="text/plain" id="vendorLicenses">'+notices.replace('</script','<\\/script')+'</script>\n</head>',1)
     out_path.write_text(new_html, encoding="utf-8")

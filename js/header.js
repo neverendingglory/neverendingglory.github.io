@@ -1097,6 +1097,7 @@ function openHeader42() {
       const scGrid = add('div', '');
       scGrid.id = 'headerShowcase42';
       scGrid.className = 'tiles42 showcase-tiles42';
+      scGrid.before(catalogueButton87('headerCatalogue',()=>openPackaging87(scGrid,false)));
       for (const preset of HEADER_SHOWCASE_PRESETS) {
         const sb = btn(scGrid, t(preset.label), () => {
           change({ ...preset.patch }, true, false);
@@ -1501,6 +1502,7 @@ function openHeader42() {
     setActiveCardIndependent(scope.value === 'own');
     build();
   };
+  editorSwitch90(dlg);
   dlg.showModal();
   build();
 }
@@ -1845,6 +1847,7 @@ function openOfudaStudio() {
       '</div>';
 
     const grid = bodyEl.querySelector('#ofudaShowcaseGrid');
+    grid.before(catalogueButton87('ofudaCatalogue',()=>openPackaging87(grid,true)));
     for (const tpl of OFUDA_STUDIO_TEMPLATES) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1944,6 +1947,7 @@ function openOfudaStudio() {
   };
 
   buildControls();
+  editorSwitch90(dlg);
   dlg.showModal();
   paintPreview();
 }

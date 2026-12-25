@@ -20,6 +20,13 @@
   <title>Haku Press Studio — Sofubi Prism Seal &amp; Backing Card Press</title>
 
   <link rel="stylesheet" href="vendor/layout.css" />
+  <link rel="stylesheet" href="vendor/coloris.min.css" />
+  <script defer src="vendor/coloris.min.js"></script>
+  <script defer src="vendor/embla-carousel.umd.js"></script>
+  <script defer src="vendor/floating-ui.core.umd.min.js"></script>
+  <script defer src="vendor/floating-ui.dom.umd.min.js"></script>
+  <script defer src="vendor/fuse.basic.min.js"></script>
+  <script defer src="vendor/wanakana.min.js"></script>
   <script defer src="vendor/paths.js"></script>
   <!-- Core startup libraries (heavy export/prepress libs load on demand via ensureLib) -->
   <script defer src="vendor/qrcode.min.js"></script>
@@ -75,7 +82,7 @@
     </div>
   </div>
   <div id="headerModeStrip">
-    <div id="headerLabGroup"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch">Search</button>
+    <div id="headerLabGroup"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
 <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
     <div id="headerViewModes"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi">
@@ -103,6 +110,7 @@
           Ofuda Strip
         </button>
 </div>
+    <button type="button" id="shelf90" class="ink-btn" aria-haspopup="dialog" aria-label="Favourites and recent designs" title="Favourites and recent designs">★</button>
     <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Shuffle both card faces. Sticker and Full Kit views also shuffle the active sticker.">Shuffle Style</button>
   </div>
   <div popover id="menuFilesPopover" class="header-popover">
@@ -402,11 +410,16 @@
   <script defer src="js/japanese.js"></script>
   <script defer src="js/foils.js"></script>
   <script defer src="js/collections.js"></script>
+  <script defer src="js/catalogue.js"></script>
   <script defer src="js/starter-gallery.js"></script>
+  <script defer src="js/inks.js"></script>
   <script defer src="js/create.js"></script>
   <script defer src="js/workshop.js"></script>
   <script defer src="js/galleries.js"></script>
+  <script defer src="js/quick-edit.js"></script>
   <script defer src="js/direct-edit.js"></script>
+  <script defer src="js/versions.js"></script>
+  <script defer src="js/shelf.js"></script>
   <script defer src="js/project-hub.js"></script>
   <script defer src="js/desk.js"></script>
   <script defer src="js/app.js"></script>

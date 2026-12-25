@@ -3,6 +3,7 @@
 // Direct canvas editing: selection outlines, resize/rotate handles, dblclick zoom, lock & context menu
 function installDirectEditing() {
   initCanvasToolbar();
+  initQuickEdit88();
   initStageDoubleClicks();
   initStageContextMenu();
 }
@@ -128,31 +129,7 @@ function enhanceStageDirectEdit(mount) {
   if (!s) return;
 
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
-    let downPt = null;
-    box.addEventListener('pointerdown', (e) => {
-      downPt = { x: e.clientX, y: e.clientY, target: e.target };
-    });
-    box.addEventListener('pointerup', (e) => {
-      if (!downPt || e.button !== 0) return;
-      const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
-      const tgt = downPt.target;
-      downPt = null;
-      if (moved > 5 || tgt.closest('button, input, .art-edit-handle')) return;
-      if (tgt.closest('g[id$="-kanji-crest"]')) {
-        jumpToSidebarControl('sticker', 'text', 'sCrestMode');
-      } else if (tgt.closest('g[id$="-border-frame"], g[id$="-corner-ornaments"]')) {
-        jumpToSidebarControl('sticker', 'border', 'sBorderStyle');
-      } else if (tgt.closest('g[id$="-number-badge"]')) {
-        jumpToSidebarControl('sticker', 'text', 'sBadgeNum');
-      } else if (tgt.closest('g[id$="-main-title"]')) {
-        jumpToSidebarControl('sticker', 'text', 'sTitleText');
-      } else if (hasStickerArt(s)) {
-        jumpToSidebarControl('sticker', 'colors', 'sArtScale');
-      }
-    });
-
-
-    // Vertical drag on the arched title to adjust titleY directly (clean click still opens inline text edit)
+    // Vertical drag on the arched title to adjust titleY directly (a click opens quick edit)
     const titleGroup = box.querySelector('g[id$="-main-title"]');
     if (titleGroup && !titleGroup.dataset.titleDragBound) {
       titleGroup.dataset.titleDragBound = '1';
@@ -192,7 +169,7 @@ function enhanceStageDirectEdit(mount) {
       });
     }
 
-    // Direct drag for Crest & Number Badge (clean click still jumps to settings / inline edit)
+    // Direct drag for Crest & Number Badge (a click opens quick edit)
     for (const [sel, kx, ky] of [
       ['g[id$="-kanji-crest"]', 'crestOffX', 'crestOffY'],
       ['g[id$="-number-badge"]', 'badgeOffX', 'badgeOffY'],

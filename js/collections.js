@@ -500,6 +500,8 @@ function renderCollectionsPanel(area, s, source) {
   next.setAttribute('aria-label',pickLocaleLabel(['Next look','次のスタイル','下一款','下一款','다음 스타일','ถัดไป']));
   controls.append(search,previous,counter,next);
   body.before(controls);
+  const browse = catalogueButton87("labCatalogue", () => openLooks87(matches.map(i=>items[i]),matches.indexOf(current)));
+  controls.before(browse);
   if (!saved && !recent) {
     const eraBar = document.createElement('div');
     eraBar.id = 'collectionEraBar';
@@ -557,6 +559,7 @@ function renderCollectionsPanel(area, s, source) {
       if (show) matches.push(i);
     });
     body.hidden = !matches.length;
+    browse.disabled = !matches.length;
     empty.hidden = !!matches.length;
     previous.disabled = next.disabled = matches.length < 2;
     if (!matches.length) {counter.textContent = '0 / 0'; return;}

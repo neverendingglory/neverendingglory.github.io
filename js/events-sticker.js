@@ -40,6 +40,7 @@ function initStickerEvents() {
 
   // Dentōshoku Traditional Japanese Pigment Swatches
   const dentoWrap = document.getElementById('dentoshokuSwatches');
+  if (dentoWrap) dentoWrap.before(inkLibraryButton("studioInkLibrary"));
   if (dentoWrap && typeof DENTOSHOKU_SWATCHES !== 'undefined') {
     dentoWrap.innerHTML = DENTOSHOKU_SWATCHES.map(
       (sw, idx) =>

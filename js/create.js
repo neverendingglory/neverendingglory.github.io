@@ -124,6 +124,7 @@ function mountCreateSidebar(box, open) {
   let refreshTimer;
   let lastSignature;
   const grid = labEl('featuredLooksGrid');
+  labEl("btnBrowseCollections").before(catalogueButton87("createCatalogue", () => openLooks87()));
   window.scheduleFeaturedLooksRefresh = () => {
     if (!grid.isConnected) return;
     const active = stickers[ui.activeIdx];
@@ -292,6 +293,32 @@ function mountCreateSidebar(box, open) {
     scheduleHistoryCommit();
   };
 
+  const suggestion = document.createElement('button');
+  suggestion.type = 'button';
+  suggestion.id = 'kanaSuggestion';
+  suggestion.hidden = true;
+  jpInp.after(suggestion);
+  function suggestKana() {
+    const romaji = title.value.normalize('NFKC').trim().toLowerCase();
+    let kana = '';
+    if (window.wanakana && /^[a-z]+(?:[ '-][a-z]+)*$/.test(romaji)) {
+      kana = wanakana.toKatakana(romaji);
+    }
+    // Don't offer partial conversions, truncated names or existing lettering.
+    suggestion.hidden = !kana || /[a-z]/i.test(kana) || kana.length > jpInp.maxLength || kana === jpInp.value.trim();
+    suggestion.dataset.kana = kana;
+    const prior = jpInp.value.trim();
+    suggestion.textContent = pickLocaleLabel(['Use katakana','カタカナを使う','使用片假名','使用片假名','가타카나 사용','ใช้คาตากานะ']) + '　' + (prior ? prior + ' → ' : '') + kana;
+  }
+  title.addEventListener('input', suggestKana);
+  jpInp.addEventListener('input', suggestKana);
+  suggestion.onclick = () => {
+    suggestKana();
+    if (suggestion.hidden) return;
+    jpInp.value = suggestion.dataset.kana;
+    jpInp.dispatchEvent(new Event('input', {bubbles:true}));
+    jpInp.focus({preventScroll:true});
+  };
   const seriesInp = labEl('inpCreateSeriesName');
   seriesInp.oninput = () => {
     if (!Array.isArray(card.credits)) card.credits = [];
@@ -396,6 +423,7 @@ function mountCreateSidebar(box, open) {
   });
   updateCardLinkButton.id='btnMatchCardColors';
   custom.after(updateCardLinkButton);
+  custom.before(inkLibraryButton("createInkLibrary"));
   const channels = [
     ['col1','sCol1',['Primary','主色','主色','主色','기본색','สีหลัก']],
     ['col2','sCol2',['Secondary','副色','次色','次色','보조색','สีรอง']],
@@ -509,6 +537,7 @@ function mountCreateSidebar(box, open) {
     labEl('createKitSummary').textContent=pickLocaleLabel(['Backing card sets','台紙セット数','背卡組數','背卡套数','카드 세트','ชุดการ์ด'])+' × '+count;
     if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
     if (jpInp && document.activeElement !== jpInp) jpInp.value = s.kanjiText || s.jpName29 || '';
+    suggestKana();
     const serRow = Array.isArray(card.credits) ? card.credits.find((r) => /series/i.test(r.label || '')) : null;
     if (seriesInp && document.activeElement !== seriesInp) seriesInp.value = serRow ? serRow.value : '';
     if (qrUrlInp && document.activeElement !== qrUrlInp) qrUrlInp.value = card.qrUrl || '';
@@ -633,7 +662,7 @@ function mountCreateSidebar(box, open) {
     }
   };
 }
-function renderStudioFinder(area, open) {
+function renderStudioFinder(area, open, previousQuery = '') {
   area.innerHTML =
     '<input type="search" id="inpFinderQuery" placeholder="Search tools, settings or styles" aria-label="Search"><div id="finderResults"></div>';
   const input = labEl('inpFinderQuery'),
@@ -646,6 +675,32 @@ function renderStudioFinder(area, open) {
     '도구, 설정 또는 스타일 검색',
     'ค้นหาเครื่องมือ การตั้งค่า หรือสไตล์',
   ]);
+  const leave = action => () => {
+    labEl('pressLab').close();
+    action();
+  };
+  const view = pickLocaleLabel(['View','表示','檢視','视图','보기','มุมมอง']);
+  const workspace = pickLocaleLabel(['Workspace','作業画面','工作區','工作区','작업 공간','พื้นที่ทำงาน']);
+  const commands = [
+    ['btnModeHeader', 'Header Studio', 'folded bag packaging sofubi ヘッダー 台紙', openHeader42],
+    ['btnModeOfuda', 'Ofuda & Senjafuda Studio', 'talisman strip box seal お札 千社札', openOfudaStudio],
+  ];
+  for (const [id,name,keywords,launch] of commands) {
+    const button = labEl(id);
+    rows.push([studioLang === 'en' ? name : button.textContent.trim() + ' · ' + name,
+      keywords, leave(() => { button.click(); launch(); }), view]);
+  }
+  rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
+  rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
+  for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
+    if (!commands.some(([id]) => button.id === id)) {
+      rows.push([button.textContent.trim(), button.dataset.mode, leave(() => button.click()), view]);
+    }
+  }
+  for (const button of document.querySelectorAll('#workspaceTabs button[data-workspace]')) {
+    if (button.dataset.workspace !== 'Lab') rows.push([button.textContent.trim(),button.dataset.workspace,
+      leave(() => button.click()),workspace]);
+  }
   const aliases = {
     'Print check': 'TAC total ink coverage bleed dpi preflight',
     'ICC proof': 'CMYK channels split separation colour profile gamut',
@@ -660,7 +715,7 @@ function renderStudioFinder(area, open) {
 
   for (const b of document.querySelectorAll('#pressLab nav button')) {
     const tab = b.dataset.panel;
-    if (tab !== 'Search') rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab)]);
+    if (tab !== 'Search') rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab), 'Design Lab']);
   }
   STUDIO_COLLECTIONS.forEach(([jp, en], i) =>
     rows.push([
@@ -669,7 +724,7 @@ function renderStudioFinder(area, open) {
       () => {
         open('Collections');
         area.querySelectorAll('.collection-list button')[i].click();
-      },
+      }, pickEnJa('Collection','コレクション'),
     ])
   );
   for (const el of document.querySelectorAll(
@@ -726,19 +781,67 @@ function renderStudioFinder(area, open) {
       },
     ]);
   }
+  const out = labEl('finderResults');
+  const helper = document.createElement('div');
+  helper.className = 'finder-guide';
+  helper.textContent = pickLocaleLabel(['↑ ↓ Choose　↵ Open　Esc Close','↑ ↓ 選択　↵ 開く　Esc 閉じる','↑ ↓ 選擇　↵ 開啟　Esc 關閉','↑ ↓ 选择　↵ 打开　Esc 关闭','↑ ↓ 선택　↵ 열기　Esc 닫기','↑ ↓ เลือก　↵ เปิด　Esc ปิด']);
+  out.before(helper);
+  input.setAttribute('role','combobox');
+  input.setAttribute('aria-controls',out.id);
+  input.setAttribute('aria-expanded','true');
+  out.setAttribute('role','listbox');
+  const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const entries = rows.map(([label,extra,go,group]) => ({
+    label, name:normalize(label), command:group === view ? normalize(extra + ' ' + label).split(/\s+/) : [], tags:normalize(extra), go, group:group || pickEnJa('Studio','スタジオ')
+  }));
+  let index, selected = -1;
+  function select(i, scroll) {
+    const buttons = out.children;
+    if (!buttons.length) return;
+    buttons[selected]?.setAttribute('aria-selected','false');
+    selected = (i + buttons.length) % buttons.length;
+    const button = buttons[selected];
+    button.setAttribute('aria-selected','true');
+    input.setAttribute('aria-activedescendant',button.id);
+    if (scroll) button.scrollIntoView({block:'nearest'});
+  }
   function filter() {
-    const out = labEl('finderResults');
+    const query = normalize(input.value);
+    const terms = query.split(/\s+/);
+    const score = item => item.name === query ? 0 : item.name.startsWith(query) ? 1 : item.name.includes(query) ? 2 : 3;
+    const results = entries.filter(item => terms.every(t => (item.name+' '+item.tags).includes(t)));
+    if (query) results.sort((a,b) => score(a)-score(b));
+    if (query.length >= 3 && results.length < 6 && window.Fuse) {
+      index ||= new Fuse(entries, {keys:[{name:'command',weight:1},{name:'name',weight:0.8},{name:'tags',weight:0.2}],threshold:0.32,ignoreLocation:true});
+      for (const {item} of index.search(query,{limit:10})) if (!results.includes(item)) results.push(item);
+    }
     out.replaceChildren();
-    const terms = input.value.toLowerCase().trim().split(/\s+/);
-    for (const [label, extra, go] of rows)
-      if (terms.every((x) => (label + ' ' + extra).toLowerCase().includes(x)))
-        out.append(makeLabButton(label, go));
-    if (!out.children.length) out.textContent = pickEnJa('No matching controls', '該当なし');
+    selected = -1;
+    input.removeAttribute('aria-activedescendant');
+    results.forEach(({label,group,go},i) => {
+      const b = makeLabButton(label, go);
+      b.id = 'finderOption'+i;
+      b.setAttribute('role','option');
+      b.setAttribute('aria-selected','false');
+      const tag = document.createElement('small');
+      tag.textContent = group;
+      b.prepend(tag);
+      out.append(b);
+    });
+    if (!results.length) out.textContent = pickEnJa('No matching controls', '該当なし');
+    else select(0,false);
   }
   input.oninput = filter;
-  input.onkeydown = (e) => {
-    if (e.key === 'Enter') labEl('finderResults').firstElementChild?.click();
+  input.onkeydown = e => {
+    if (e.isComposing) return;
+    if (['ArrowDown','ArrowUp','Enter'].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Enter') out.children[selected]?.click();
+      else select(selected + (e.key === 'ArrowDown' ? 1 : -1),true);
+    }
   };
+  input.value = previousQuery;
   filter();
   input.focus();
 }

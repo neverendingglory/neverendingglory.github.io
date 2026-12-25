@@ -1,10 +1,48 @@
-# Haku Press Studio 40.84
+# Haku Press Studio 40.90
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, and vertical *ofuda* / *senjafuda* strips locally in your browser. Start with your own artwork or assemble a character in **Design Lab → Builder** (Yōkai builder).
 
 ![Example Yōkai artwork rendered in Vintage kaiju and Ukiyo-e prism seal styles](docs/process.png)
+
+## Changes in 40.90
+
+Use ★ next to Shuffle Style for recent saved projects, recent looks, favourite styles and individual borders, foils and packaging templates. Stars save locally in the current browser. Template selections open the appropriate editor and apply to the current card, including any plates that share it. Use the switcher next to Done to move between editors or return to Full kit.
+
+## Changes in 40.89
+
+Star projects to keep them above the selected sort order. Open History on the active project or go to Design Lab → History. Enter a name to keep up to 12 versions per project, or leave it blank for a rolling snapshot (last eight). Select a thumbnail to compare seals with the slider. Restore brings back all plates and first saves the current design to rolling history.
+
+History is local to this browser and site. Unnamed drafts share a history. Deleting a saved project removes its named versions. Use JSON to keep a separate backup of a version.
+
+## Changes in 40.88
+
+Click or tap the active seal’s artwork, name, number, crest, border or exposed paper for a compact editor. Click a backing-card heading to edit its text. A mirrored heading edits the linked brand. Shared cards are labelled. **More** goes to the corresponding sidebar controls. Edits take effect immediately. Use Undo to revert changes, or Escape to dismiss the panel.
+
+Drag to reposition, double-click lettering for inline editing, or select Pan to move the desk. On phones the controls dock at the bottom. All Floating UI scripts and MIT notices are bundled locally.
+
+## Changes in 40.87
+
+**Browse catalogue** is available in Create → Style, Design Lab → Collections, Favourites and Recent, Header Studio → Front, and Ofuda Studio. Search for “catalogue” with Ctrl or Cmd + K to open the seal book directly.
+
+Swipe, drag, use the arrow keys or jump to a numbered page. Home and End skip to the first and last pages. Compare the current design with **Show original**. Escape or × closes the catalogue without applying the design. **Apply template** commits the preview. With multiple seals, choose the separate-card option to keep a collection change local to one seal. Header and Ofuda templates use the existing card scope. Review the strip size and fold before applying an Ofuda template.
+
+Embla Carousel 8.6.0 is bundled locally under the MIT licence. See vendor/NOTICES.txt.
+
+## Changes in 40.86
+
+Open **Japanese inks** under **Create → Style**, **Studio → Seal → Colours**, or Search. Select an ink channel, then search the 250 swatches by Japanese name, romanisation or hex. **Pairs** suggests twelve colours near the opposite hue of your current ink. Switch channels to use a suggested colour elsewhere. The star and recent lists are local to this browser.
+
+**Apply inks** commits the four seal channels together. Reset restores the opening values. Close or Escape discards the draft. Matching a shared card affects the plates that use that card. Individual colour fields elsewhere show the previous and proposed colours side by side. Colours are screen approximations, not calibrated print references.
+
+Colour picker from @melloware/coloris 0.26.0. Japanese colour names and values from nippon-colors 1.0.0. Both are bundled locally with their MIT notices in vendor/NOTICES.txt.
+
+## Changes in 40.85
+
+- Use **Search** or **Ctrl / Cmd + K** to find a view, workspace, collection, Design Lab tool or individual setting. Arrow keys select and Enter opens the result. Use Back inside Design Lab to restore your query.
+- **Create → Art** offers a katakana spelling for compatible romanised names. Selecting the suggestion updates the Japanese name and seal stamp together. Review the reading before printing. This is phonetic conversion and does not translate names into kanji.
+- Local Fuse.js 7.1.0 and WanaKana 5.3.1 copies support offline use. Licences are in vendor/NOTICES.txt.
 
 ## Changes in 40.84
 
@@ -529,7 +567,7 @@ Use **Before** and **After** to inspect a design. For a seal with an independent
 
 - **Local launch (Windows / macOS / Linux):** Extract the full ZIP first, then run `start-studio.bat` (Windows), `./start-studio.sh` (macOS/Linux), or `python3 serve.py`. The local server avoids browser `file://` font restrictions and sends `Cache-Control: no-store` headers so fresh builds load immediately.
 - **Portable standalone HTML:** Run `python3 bundle.py` (optionally `--out custom.html`) to build `prism_seal_studio_bundled.html` with local libraries, artwork, and bundled fonts embedded.
-- **GitHub Pages:** Run `python3 deploy.py`, then copy the **contents** of `dist/` into your Pages repository (via GitHub Desktop or `git push`). The script also builds `Haku_Press_Pages_v40.84.zip` with the same layout and cache-busted `sw.js`. If your domain changes, update both social image URLs in `index.html`.
+- **GitHub Pages:** Run `python3 deploy.py`, then copy the **contents** of `dist/` into your Pages repository (via GitHub Desktop or `git push`). The script also builds `Haku_Press_Pages_v40.90.zip` with the same layout and cache-busted `sw.js`. If your domain changes, update both social image URLs in `index.html`.
 - **Compact build:** Install esbuild locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static site needs no Node runtime.
 - **Formatting & tests:** Run `python3 check_studio.py` for static JS/HTML/CSS/i18n checks, and `npx prettier --check "js/*.js" styles.css` for formatting. The Playwright suite in `tests/` requires Playwright, Chromium, and Pillow (`CHROMIUM` env var if Chromium is outside default PATH).
 

@@ -643,6 +643,7 @@ try {
 
 function setActiveProjectId(id) {
   activeProjectId = id || null;
+  if (id) writeStudioPref("opened90", [id, ...recentIds90().filter(value => value !== id)].slice(0, 12));
   try {
     if (activeProjectId) localStorage.setItem(ACTIVE_PROJECT_LS_KEY, activeProjectId);
     else localStorage.removeItem(ACTIVE_PROJECT_LS_KEY);
@@ -813,6 +814,9 @@ async function deleteSavedProject(id) {
   const list = await listSavedProjects();
   const next = list.filter((p) => p.id !== id);
   await snapshotSaveQueue;
+  await updateVersions89(id, 'clear');
+  const pinned=projectPins89();
+  if(pinned.delete(id)) writeStudioPref('projectPins89',[...pinned]);
   await idbDeleteKey(SNAPSHOT_DB_KEY(id));
   await idbDeleteKey(id);
   await idbPutKey('projects_index', next);

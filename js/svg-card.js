@@ -629,7 +629,7 @@ function buildCardHeaderSVG(cols, centerY, isBack, s = stickers[ui.activeIdx]) {
           s.kanjiFont
         )
       : '';
-    return `<g id="card-header">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.backTitle)}</text></g>`;
+    return `<g id="card-header" data-back-title="1">${emb}<text x="34.5" y="${ty.toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fit.fontSize}" fill="${cols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(card.backTitle)}</text></g>`;
   }
 
   if (card.headerMode === 'logos') {
@@ -721,7 +721,7 @@ function getCardPocketMetrics(size = getStickerMm(), fit = card.fitPocket24 === 
         : width === 62
           ? 'The 62 mm frame is only 0.5 mm from trim on each side, outside the 57 mm safe width. Check registration with your printer.'
           : `${width} mm pocket · ${(width - size) / 2} mm clearance per side.`;
-  return { size, width, cy, x, y, sx, sy, box, message, warning: size > width || width === 62 };
+  return { size, width, height: width, cy, x, y, sx, sy, box, message, warning: size > width || width === 62 };
 }
 
 function buildCardGuidesSVG(showPocket, pocket = getCardPocketMetrics()) {

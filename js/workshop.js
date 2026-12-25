@@ -530,7 +530,8 @@ function installWorkshop() {
     if (!labNavHistory.length) return;
     filter.value = '';
     filter.oninput();
-    open(labNavHistory.pop(), true);
+    const prior = labNavHistory.pop();
+    open(prior.tab, true, prior.query);
     if (back.hidden) labEl('labClose').focus();
   };
   const crumb = document.createElement('span');
@@ -680,7 +681,7 @@ function installWorkshop() {
     renderRecentLabTools(menu.value);
   };
   window.openBag42=()=>open('Bag Studio');
-  function open(tab, returning = false) {
+  function open(tab, returning = false, query = '') {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
@@ -690,7 +691,7 @@ function installWorkshop() {
         window._syncWorkspaceForLabOpen();
       }
     } else if (!returning && previous && previous !== tab) {
-      labNavHistory.push(previous);
+      labNavHistory.push({tab:previous, query:labEl('inpFinderQuery')?.value || ''});
       if (labNavHistory.length > 32) labNavHistory.shift();
     }
     menu.value = tab;
@@ -698,7 +699,7 @@ function installWorkshop() {
     renderRecentLabTools(tab);
     syncLabPlateSelect();
     back.hidden = !labNavHistory.length;
-    const prior = nav.querySelector('[data-panel="' + labNavHistory.at(-1) + '"]');
+    const prior = nav.querySelector('[data-panel="' + labNavHistory.at(-1)?.tab + '"]');
     const label = pickLocaleLabel(['Back','戻る','返回','返回','뒤로','ย้อนกลับ']);
     back.textContent = '← ' + label;
     back.title = prior ? label + ' · ' + prior.textContent : label;
@@ -716,7 +717,7 @@ function installWorkshop() {
     }
     area.scrollTop = 0;
     const s = stickers[ui.activeIdx];
-    if (tab === 'Search') return renderStudioFinder(area, open);
+    if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Series names') return renderSeriesNamesPanel(area);
     if (tab === 'Crests')

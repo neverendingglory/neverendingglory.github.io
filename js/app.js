@@ -182,8 +182,9 @@ async function renderProjectsModalList() {
   const projects = await listSavedProjects();
   if (revision !== projectLibraryRev) return;
   const order = labEl('selProjectSort').value;
-  projects.sort((a,b)=>order === 'name' ? a.name.localeCompare(b.name,undefined,{numeric:true}) :
-    order === 'count' ? b.plateCount-a.plateCount : b.updatedAt-a.updatedAt);
+  const pins = projectPins89();
+  projects.sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)) || (order === 'name' ? a.name.localeCompare(b.name,undefined,{numeric:true}) :
+    order === 'count' ? b.plateCount-a.plateCount : b.updatedAt-a.updatedAt));
   const activeMeta = activeProjectId ? projects.find((p) => p.id === activeProjectId) : null;
   if (statusEl) {
     statusEl.textContent = activeMeta
@@ -284,6 +285,7 @@ async function renderProjectsModalList() {
         <div class="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
           <div>
             <div class="flex items-center gap-1.5">
+              <button type="button" data-pact="pin" data-pid="${escXml(p.id)}" aria-pressed="${pins.has(p.id)}" aria-label="${pickEnJa('Pin project','固定')} · ${escXml(p.name)}" title="${pins.has(p.id)?pickEnJa('Unpin','固定解除'):pickEnJa('Pin to top','上部に固定')}">${pins.has(p.id)?'★':'☆'}</button>
               <span class="font-semibold text-sumi truncate" title="${escXml(p.name)}">${escXml(p.name)}</span>
               ${foldersMap[p.id] ? `<span class="project-folder-badge">${escXml(foldersMap[p.id])}</span>` : ''}
               ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
@@ -291,7 +293,7 @@ async function renderProjectsModalList() {
             <div class="project-card-meta">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
           </div>
           <div class="flex items-center flex-wrap gap-1">
-            ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
+            ${isAct ? `<button type="button" data-pact="history" data-pid="${escXml(p.id)}" class="ink-btn-sumi">${pickEnJa('History','履歴')}</button>` : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
             <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
             <button type="button" data-pact="tag" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Assign folder / collection tag">Folder</button>
             <button type="button" data-pact="colourway" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px] text-oxblood" title="Duplicate release as a new colourway">Colourway</button>
@@ -563,7 +565,18 @@ function init() {
       if (!btn) return;
       const act = btn.dataset.pact;
       const pid = btn.dataset.pid;
-      if (act === 'load') {
+      if (act === 'pin') {
+        const pins = projectPins89();
+        if (pins.has(pid)) pins.delete(pid); else pins.add(pid);
+        writeStudioPref('projectPins89', [...pins]);
+        await renderProjectsModalList();
+        const target=[...projListEl.querySelectorAll('[data-pact=pin]')].find(b=>b.dataset.pid===pid);
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'nearest'});
+      } else if (act === 'history' && pid === activeProjectId) {
+        closeProjBtn.click();
+        document.querySelector('#pressLab nav [data-panel="History"]').click();
+      } else if (act === 'load') {
         const ok = await loadSavedProjectById(pid);
         if (ok) {
           await renderProjectsModalList();
@@ -618,7 +631,7 @@ function init() {
           }
         }
       } else if (act === 'del') {
-        if (!(await studioConfirm('Delete this saved project from local browser storage?', 'Delete Project'))) return;
+        if (!(await studioConfirm('Delete this saved project and its named versions from this browser?', 'Delete Project'))) return;
         await deleteSavedProject(pid);
         await renderProjectsModalList();
         toast('Deleted saved project');
@@ -688,6 +701,14 @@ function init() {
     });
   });
 
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
+    if (isAnyModalOpen() || document.querySelector('dialog[open]:not(#pressLab)')) return;
+    e.preventDefault();
+    const input = document.querySelector('#pressLab[open] #inpFinderQuery');
+    if (input) { input.focus(); input.select(); }
+    else document.getElementById('btnLabSearch').click();
+  }, true);
   // Global keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.getElementById('studioDialog')?.open) return;

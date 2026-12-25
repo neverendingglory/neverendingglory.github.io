@@ -153,6 +153,7 @@ const TPL_MODALS = `
         <button id="btnCloseShortcuts" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
       </div>
       <div class="p-3.5 space-y-2 text-xs text-sumi">
+        <div class="flex justify-between border-b border-brass-hair pb-1"><span>Search commands</span><span class="font-mono text-oxblood">Ctrl / Cmd + K</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Undo / Redo</span><span class="font-mono text-oxblood">Ctrl+Z / Ctrl+Y</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Jump to Series Plate 1–9</span><span class="font-mono text-oxblood">Keys 1 – 9</span></div>
         <div class="flex justify-between border-b border-brass-hair pb-1"><span>Guides / Fit / 1:1 / Cycle Backdrop</span><span class="font-mono text-oxblood">G / F / 0 / B</span></div>

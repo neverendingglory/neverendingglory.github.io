@@ -620,6 +620,7 @@ function initTouchColourBar() {
   document.addEventListener('focusin', (e) => {
     if (window.innerWidth > 1023) return;
     if (!e.target || e.target.type !== 'color') return;
+    if (typeof openInkLibrary === "function") return;
     activeInput = e.target;
     const lbl = e.target.closest('label')?.textContent?.trim() || 'Quick colour';
     labEl('lblTouchColour').textContent = lbl.slice(0, 28);

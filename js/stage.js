@@ -135,20 +135,18 @@ function bindInteractiveStageFeatures(mount) {
     });
     if (!hasStickerArt(s)) return;
     box.classList.add('cursor-grab');
-    let dragging = false;
+    let dragging = false, movedArt = false;
     let startX = 0,
       startY = 0,
       origX = 0,
       origY = 0;
 
     box.addEventListener('pointerdown', (e) => {
-      if (ui.stageSpaceDown || e.button === 1 || e.target.closest('button, .art-edit-handle')) return;
-      if (s.artLocked) {
-        toast('Artwork is locked — unlock to move');
-        return;
-      }
+      if (ui.stageSpaceDown || e.button !== 0 || !e.isPrimary || e.target.closest('button, .art-edit-handle, [data-object21]')) return;
+      if (s.artLocked) return;
       e.preventDefault();
       box.setPointerCapture(e.pointerId);
+      movedArt = false;
       dragging = true;
       box.classList.remove('cursor-grab');
       box.classList.add('cursor-grabbing', 'is-dragging-art');
@@ -212,6 +210,8 @@ function bindInteractiveStageFeatures(mount) {
 
     box.addEventListener('pointermove', (e) => {
       if (!dragging) return;
+      if (!movedArt && Math.hypot(e.clientX-startX,e.clientY-startY)<5) return;
+      movedArt = true;
       const rect = box.getBoundingClientRect();
       const factor = 1000 / Math.max(1, rect.width);
       let nx = Math.max(-300, Math.min(300, Math.round(origX + (e.clientX - startX) * factor)));
@@ -252,6 +252,7 @@ function bindInteractiveStageFeatures(mount) {
       setSnapGuides(false, false, 0, 0, false);
       box.classList.remove('cursor-grabbing', 'is-dragging-art');
       box.classList.add('cursor-grab');
+      if (!movedArt) return;
       commitHistoryNow();
       renderStage();
     };
