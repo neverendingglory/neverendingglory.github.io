@@ -1108,9 +1108,9 @@ function buildRectCropMarksSVG(x, y, w, h, foldY) {
   </g>`;
 }
 
-function buildHeaderHolePathD(holeType, cx, cy) {
+function buildHeaderHolePathD(holeType, cx, cy, diameter=6) {
   if (holeType === 'round') {
-    const r = 3.0;
+    const r = diameter/2;
     return `M ${(cx - r).toFixed(2)},${cy.toFixed(2)} A ${r},${r} 0 1,0 ${(cx + r).toFixed(2)},${cy.toFixed(2)} A ${r},${r} 0 1,0 ${(cx - r).toFixed(2)},${cy.toFixed(2)} Z`;
   }
   if (holeType === 'euro') {
@@ -1333,7 +1333,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const halfH = H / 2;
   const cx = W / 2;
 
-  const cols = getCardColors(opts?.plate26);
+  const geo = geometry42(card,dims);
+  const issues = opts?.headerIssues || [];
+  const cols = inks42(card,opts?.plate26);
   const backTheme = card.hcBackTheme || 'match';
   const bCols =
     backTheme === 'washi'
@@ -1348,7 +1350,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const patTile = parseFloat((5.5 * card.patScale).toFixed(2));
   const patDef =
-    card.pattern !== 'none'
+    card.hcDesign42!=='mark' && card.pattern !== 'none'
       ? buildCutlerPatternDef(`${idPrefix}hcPat`, card.pattern, cols.patInk, cols.patInk, patTile, 0.22)
       : '';
   const op = (card.patOp / 100).toFixed(2);
@@ -1360,26 +1362,26 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
   const holeType = card.hcHoleType || 'none';
   const hasHole = holeType !== 'none';
-  const holeDist = 6.2;
+  const holeDist = geo.offset;
   const shape = card.hcShape || 'rect';
   const warpMode = card.hcTitleWarp || 'none';
   const risoOn = !!card.hcRisoMode;
   const agedOn = !!card.hcAgedCard;
   const stampMode = card.hcStampMode || 'none';
 
-  const topSafe = hasHole ? 10.6 : shape === 'arched' ? 6.6 : 5.4;
-  const botSafe = halfH - (shape === 'scalloped' ? 7.8 : 6.6);
-  const safeH = Math.max(15, botSafe - topSafe);
+  const topSafe = geo.top;
+  const botSafe = geo.bottom;
+  const safeH = Math.max(1, botSafe - topSafe);
   const safeMidY = +(topSafe + safeH / 2).toFixed(2);
 
   const frontLayout = card.hcFrontLayout || 'left-art';
   const backLayout = card.hcBackLayout || 'caution';
-  const fTitleStr = (s.titleText || 'TOY').trim();
-  const fBrandStr = (card.brandLeft || 'SOFUBI STUDIO').trim();
+  const fTitleStr = (card.hcName42 ?? s.titleText ?? '').trim();
+  const fBrandStr = (card.hcMaker42 ?? card.brandLeft ?? '').trim();
   const colorwayStr = (card.hcColorway || '').trim();
-  const matStr = (card.hcMaterial || 'PVC / SOFT VINYL').trim();
+  const matStr = (card.hcMaterial ?? '').trim();
   const copyStr = (card.hcCopyright || `© ${fBrandStr}`).trim();
-  const ageStr = (card.hcAgeNote || '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+').trim();
+  const ageStr = (card.hcAgeNote ?? '').trim();
   const cautionBody = (card.hcCautionBody || '').trim();
 
   const wornFilterAttr = agedOn ? ` filter="url(#${idPrefix}hcWornF)"` : '';
@@ -1444,8 +1446,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
         )
       : '';
 
-  const hcArtHref = getCardHeaderArtUrl() || getStickerArtUrl(s);
+  const hcArtHref = card.hcSource42==='blank'?null:card.hcSource42==='link'?getStickerArtUrl(s):card.hcSource42==='frozen'?getArtAsset(card.hcFrozen42):card.hcSource42==='custom'?getCardHeaderArtUrl():getCardHeaderArtUrl() || getStickerArtUrl(s);
   const buildFrontContent = () => {
+    if (card.hcDesign42) return front42(card,geo,cols,hcArtHref,fTitleStr,fBrandStr,colorwayStr,issues)+frontStampSvg;
     const risoFrameEcho = risoOn
       ? `<rect x="3.4" y="3.3" width="${W - 6}" height="${halfH - 6}" fill="none" stroke="#00A6A6" stroke-width="0.45" opacity="0.45"/>`
       : '';
@@ -1623,6 +1626,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       <rect x="3" y="3" width="${W - 6}" height="${halfH - 6}" fill="none" stroke="${bCols.gold}" stroke-width="0.55"/>
       <rect x="4.5" y="4.5" width="${W - 9}" height="${halfH - 9}" fill="none" stroke="${bCols.accent}" stroke-width="0.3"/>`;
 
+    if(backLayout==='repeat') return buildFrontContent();
     let miniQrSvg = '';
     let qrRightReserve = 0;
     if (card.hcShowBackQr && card.qrUrl?.trim() && backLayout !== 'retail') {
@@ -1632,23 +1636,25 @@ function renderHeaderCardSVG(idPrefix, opts) {
       const qy = +(safeMidY - qSz / 2).toFixed(2);
       const mat = getQrMatrix(card.qrUrl, 'M');
       const n = mat.length;
-      const qPad = 1.1;
+      const qPad = 4*qSz/(n+8);
       const mod = (qSz - qPad * 2) / n;
       let cells = '';
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (mat[r][c]) {
-            cells += `<rect x="${(qx + qPad + c * mod).toFixed(3)}" y="${(qy + qPad + r * mod).toFixed(3)}" width="${(mod + 0.02).toFixed(3)}" height="${(mod + 0.02).toFixed(3)}"/>`;
+            cells += `<rect x="${(qx + qPad + c * mod).toFixed(3)}" y="${(qy + qPad + r * mod).toFixed(3)}" width="${(mod).toFixed(3)}" height="${(mod).toFixed(3)}"/>`;
           }
         }
       }
-      miniQrSvg = `<g id="${idPrefix}hc-back-qr"><rect x="${qx}" y="${qy}" width="${qSz.toFixed(2)}" height="${qSz.toFixed(2)}" rx="0.6" fill="#ffffff" stroke="${bCols.gold}" stroke-width="0.3"/><g fill="#0c0d10">${cells}</g></g>`;
+      miniQrSvg = `<g id="${idPrefix}hc-back-qr"><rect x="${qx}" y="${qy}" width="${qSz.toFixed(2)}" height="${qSz.toFixed(2)}" fill="#ffffff"/><g fill="#0c0d10">${cells}</g></g>`;
     }
 
+    if(backLayout==='blocks') return blocks42(card,geo,bCols,qrRightReserve,issues)+miniQrSvg+backStampSvg;
+    if(card.hcStampMode==='back'&&backLayout!=='retail')qrRightReserve+=16;
     const contentW = W - 14 - qrRightReserve;
     const contentCx = +(7 + contentW / 2).toFixed(2);
 
-    if (backLayout === 'minimal') {
+    if (backLayout === 'minimal'||(backLayout==='caution'&&!ageStr&&!cautionBody)) {
       const fBrand = fitSvgTextToWidth(
         fBrandStr,
         Math.min(5.2, safeH * 0.24),
@@ -1660,7 +1666,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       );
       const fCopy = fitSvgTextToWidth(copyStr, 2.0, contentW - 4, 0.2, 1.3, 'Montserrat', 600);
       const fMat = fitSvgTextToWidth(matStr, 1.75, contentW - 4, 0.18, 1.2, 'IBM Plex Mono', 600);
-      const emb = !hasHole
+      const emb = !hasHole && safeH>=19
         ? buildCutlerEmblemSVG(
             card.backEmblem || card.headEmblem || 'kiku',
             contentCx,
@@ -1673,10 +1679,10 @@ function renderHeaderCardSVG(idPrefix, opts) {
             s.kanjiFont
           )
         : '';
-      const brandY = +(hasHole ? topSafe + safeH * 0.28 : topSafe + safeH * 0.48).toFixed(2);
+      const brandY = +(topSafe + safeH*(emb ? .48 : .28)).toFixed(2);
       return `<g${wornFilterAttr}>${frame}${emb}${miniQrSvg}
         <text x="${contentCx}" y="${brandY}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
-        <text x="${contentCx}" y="${(brandY + 5.6).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fCopy.tracking}"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
+        <text x="${contentCx}" y="${(brandY + Math.min(5.6,safeH*.31)).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fCopy.tracking}"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
         <text x="${contentCx}" y="${(botSafe - 1.2).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="middle" dominant-baseline="central" letter-spacing="${fMat.tracking}"${fMat.textLengthAttr}>${escXml(matStr)}</text></g>${backStampSvg}`;
     }
 
@@ -1755,13 +1761,16 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const boxW = +(contentW - 0.4).toFixed(2);
     const fBrand = fitSvgTextToWidth(`${fBrandStr}  ·  ${copyStr}`, 2.4, boxW, 0.2, 1.35, 'Montserrat', 700);
     const boxY = +(topSafe + 4.4).toFixed(2);
-    const boxH = +Math.max(10.5, botSafe - boxY - 3.8).toFixed(2);
-    const fAge = fitSvgTextToWidth(`⚠ ${ageStr}`, 1.85, boxW - 3.6, 0.08, 1.15, 'Noto Sans JP', 700);
+    const boxH = +Math.max(1, botSafe - boxY - (matStr?3.8:0)).toFixed(2);
+    const fAge = fitSvgTextToWidth((ageStr?'⚠ '+ageStr:''), 1.85, boxW - 3.6, 0.08, 1.15, 'Noto Sans JP', 700);
     const bodyFs = boxH >= 14 ? 1.55 : 1.35;
-    const maxBodyLines = boxH >= 15 ? 3 : 2;
-    const bodyLines = wrapTextToLines(cautionBody, boxW - 4.0, 'Noto Sans JP', 400, bodyFs, maxBodyLines);
-    const bodyStartY = +(boxY + 5.8).toFixed(2);
+
+    const bodyLines = flow42(cautionBody,boxW-4,bodyFs);
+    const bodyStartY = +(boxY + (ageStr?6.4:2.6)).toFixed(2);
     const bodyLineH = +(bodyFs * 1.42).toFixed(2);
+    const fits = boxH >= (ageStr?4.4:0) && (!bodyLines.length || bodyStartY+(bodyLines.length-1)*bodyLineH+1<=boxY+boxH);
+    if (!fits) issues.push('copy');
+    if(!fits) return frame+miniQrSvg+error42(contentCx,safeMidY);
     const bodySvg = bodyLines
       .map(
         (ln, idx) =>
@@ -1774,16 +1783,16 @@ function renderHeaderCardSVG(idPrefix, opts) {
       <text x="${contentCx}" y="${(topSafe + 1.8).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(`${fBrandStr}  ·  ${copyStr}`)}</text>
       <g id="${idPrefix}hc-caution-box">
         <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="0.6" fill="${backTheme === 'washi' || backTheme === 'white' ? 'rgba(29,27,24,0.05)' : 'rgba(0,0,0,0.22)'}" stroke="${bCols.gold}" stroke-width="0.3"/>
-        <text x="${contentCx}" y="${(boxY + 2.6).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fAge.tracking}"${fAge.textLengthAttr}>${escXml(`⚠ ${ageStr}`)}</text>
-        <line x1="${(boxX + 1.8).toFixed(2)}" y1="${(boxY + 4.2).toFixed(2)}" x2="${(boxX + boxW - 1.8).toFixed(2)}" y2="${(boxY + 4.2).toFixed(2)}" stroke="${bCols.gold}" stroke-width="0.18" opacity="0.55"/>
+        <text x="${contentCx}" y="${(boxY + 2.6).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fAge.tracking}"${fAge.textLengthAttr}>${escXml((ageStr?'⚠ '+ageStr:''))}</text>
+        <line opacity="${ageStr ? .55 : 0}" x1="${(boxX + 1.8).toFixed(2)}" y1="${(boxY + 4.2).toFixed(2)}" x2="${(boxX + boxW - 1.8).toFixed(2)}" y2="${(boxY + 4.2).toFixed(2)}" stroke="${bCols.gold}" stroke-width="0.18"/>
         ${bodySvg}
       </g>
       <text x="${contentCx}" y="${(botSafe - 0.9).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="middle" dominant-baseline="central" letter-spacing="${fMat.tracking}"${fMat.textLengthAttr}>${escXml(matStr)}</text></g>${backStampSvg}`;
   };
 
-  const holeTopD = hasHole ? buildHeaderHolePathD(holeType, cx, halfH - holeDist) : '';
-  const holeBotD = hasHole ? buildHeaderHolePathD(holeType, cx, halfH + holeDist) : '';
-  const holeSingleD = hasHole ? buildHeaderHolePathD(holeType, cx, holeDist) : '';
+  const holeTopD = geo.lower;
+  const holeBotD = geo.lower;
+  const holeSingleD = geo.punch;
 
   const showGuides = includeGuides && (!layers || layers.guides !== false);
   const guidesSvg =
@@ -1794,26 +1803,17 @@ function renderHeaderCardSVG(idPrefix, opts) {
         <line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00ebff" stroke-width="0.35" stroke-dasharray="2,1.2"/>
         <rect x="${(cx - 28).toFixed(1)}" y="${(halfH - 2.6).toFixed(1)}" width="56" height="2.2" rx="0.4" fill="rgba(10,10,14,0.82)"/>
         <text x="${cx}" y="${(halfH - 1.0).toFixed(1)}" font-family="'Noto Sans JP', IBM Plex Mono, monospace" font-size="1.6" fill="#00ebff" text-anchor="middle">${escXml(`${tUi('FOLD LINE')} (${W}×${halfH}mm ${tUi('FOLDED')}${useBleed ? ' · ' + tUi('3mm BLEED') : ''})`)}</text>
-        ${hasHole ? `<path d="${holeTopD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/><path d="${holeBotD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/>` : ''}
-        ${(() => {
-          const cnt = Number(card.hcStapleCount) || 2;
-          const xs = getStaplePositions(cnt);
-          return xs
-            .map(
-              (f) =>
-                `<line x1="${(W * f - 3).toFixed(1)}" y1="${(H - 4.5).toFixed(1)}" x2="${(W * f + 3).toFixed(1)}" y2="${(H - 4.5).toFixed(1)}" stroke="#34d399" stroke-width="0.45"/><line x1="${(W * f - 3).toFixed(1)}" y1="4.5" x2="${(W * f + 3).toFixed(1)}" y2="4.5" stroke="#34d399" stroke-width="0.45"/>`
-            )
-            .join('');
-        })()}
+        ${hasHole ? `<path transform="translate(0 ${H}) scale(1 -1)" d="${holeTopD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/><path d="${holeBotD}" fill="none" stroke="#facc15" stroke-width="0.28" stroke-dasharray="1,0.8"/>` : ''}
+        ${hardware42(geo)}
       </g>`
       : '';
 
   const cutContourSvg =
     includeCutContour && isFlat
       ? `<g id="CutContour">
-        <path d="${flatSilD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>
-        ${hasHole ? `<path d="${holeTopD}" fill="none" stroke="#EC008C" stroke-width="0.22"/><path d="${holeBotD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>` : ''}
-        <line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00AEEF" stroke-width="0.22" stroke-dasharray="1.8,1.2"/>
+        <path id="CUT" d="${flatSilD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>
+        ${hasHole ? `<path transform="translate(0 ${H}) scale(1 -1)" d="${holeTopD}" fill="none" stroke="#EC008C" stroke-width="0.22"/><path d="${holeBotD}" fill="none" stroke="#EC008C" stroke-width="0.22"/>` : ''}
+        <line id="SCORE" x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#00AEEF" stroke-width="0.22" stroke-dasharray="1.8,1.2"/>
       </g>`
       : '';
 
@@ -1835,7 +1835,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       <defs>${patDef}${extraDefs}</defs>
       <g${shape !== 'rect' ? ` clip-path="url(#${idPrefix}hcHalfClip)"` : ''}>
         <rect x="0" y="0" width="${W}" height="${halfH}" fill="${isBackView ? bCols.baseBg : cols.baseBg}"/>
-        ${card.pattern !== 'none' ? `<rect x="0" y="0" width="${W}" height="${halfH}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}
+        ${card.hcDesign42!=='mark' && card.pattern !== 'none' ? `<rect x="0" y="0" width="${W}" height="${halfH}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}
         <g>${isBackView ? buildBackContent() : buildFrontContent()}</g>
         ${finishOverlays(0, 0, W, halfH)}
       </g>
@@ -1849,15 +1849,15 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const bgLayer =
     showBackLayer || showFrontLayer
       ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="${cols.baseBg}"/>
-       ${card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}`
+       ${card.hcDesign42!=='mark' && card.pattern !== 'none' ? `<rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}`
       : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>${patDef}${extraDefs}</defs>
     <g${clipFlatAttr}>
       ${layers ? '' : bgLayer}
-      ${showBackLayer ? `<g id="${idPrefix}hc-back" transform="rotate(180 ${cx} ${halfH / 2})">${layers || backTheme !== 'match' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${bCols.baseBg}"/>${card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${backTheme === 'white' ? '0.08' : op}"/>` : ''}` : ''}${buildBackContent()}</g>` : ''}
-      ${showFrontLayer ? `<g id="${idPrefix}hc-front" transform="translate(0,${halfH})">${layers ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${cols.baseBg}"/>${card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}` : ''}${buildFrontContent()}</g>` : ''}
+      ${showBackLayer ? `<g id="${idPrefix}hc-back" transform="rotate(180 ${cx} ${halfH / 2})">${layers || backTheme !== 'match' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${bCols.baseBg}"/>${card.hcDesign42!=='mark' && card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${backTheme === 'white' ? '0.08' : op}"/>` : ''}` : ''}${buildBackContent()}</g>` : ''}
+      ${showFrontLayer ? `<g id="${idPrefix}hc-front" transform="translate(0,${halfH})">${layers ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="${cols.baseBg}"/>${card.hcDesign42!=='mark' && card.pattern !== 'none' ? `<rect x="${bgX}" y="0" width="${bgW}" height="${halfH + (useBleed ? 3 : 0)}" fill="url(#${idPrefix}hcPat)" opacity="${op}"/>` : ''}` : ''}${buildFrontContent()}</g>` : ''}
       ${layers ? '' : finishOverlays(bgX, bgY, bgW, bgH)}
     </g>
     ${cutContourSvg}

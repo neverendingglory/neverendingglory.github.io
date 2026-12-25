@@ -527,7 +527,7 @@ function syncAllControls() {
   setVal('hcCustomH', card.hcCustomH || 90);
   setVal('hcBackTheme', card.hcBackTheme || 'match');
   setVal('hcBagFinish', card.hcBagFinish || 'clear');
-  setVal('hcStapleCount', String(card.hcStapleCount || 2));
+  setVal('hcStapleCount', String(card.hcStapleCount ?? 2));
   setVal('hcFrontLayout', card.hcFrontLayout || 'left-art');
   setVal('hcBackLayout', card.hcBackLayout || 'caution');
   setVal('hcHoleType', card.hcHoleType || 'none');
@@ -852,6 +852,8 @@ function syncAllControls() {
   const selMm = document.getElementById('selStickerMm');
   if (selMm) selMm.value = String(mm);
   applyStudioLanguage();
+  window.syncRetail42?.();
+  document.querySelectorAll('.launch42').forEach(b=>b.textContent=headerName42());
   document.querySelectorAll('.studio-section-nav').forEach(nav => nav.refreshLabels());
 
   const cmykBtn = document.getElementById('btnCmykProof');

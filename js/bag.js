@@ -2,10 +2,10 @@
 // shared geometry for header guides, flip preview, and bagged product renders
 // nothing says authentic sofubi like a crisp header card and two staples that could survive a kaiju attack
 function getStaplePositions(n) {
-  return Number(n) === 1 ? [0.5] : Number(n) === 3 ? [0.18, 0.5, 0.82] : [0.22, 0.78];
+  return Number(n) === 0 ? [] : Number(n) === 1 ? [0.5] : Number(n) === 3 ? [0.18, 0.5, 0.82] : [0.22, 0.78];
 }
 function computeBagLayout(model, dims, photo) {
-  const w = dims.w,
+  const w = dims.bag || dims.w,
     h = dims.h / 2,
     length = model.length;
   const cw = model.insert === 1 ? getStickerMm() : 63,
@@ -58,8 +58,9 @@ function renderBagCanvas(m, art, view, px) {
     cardY,
     hasCard,
   } = computeBagLayout(m, art.dims, art.photo);
+  const width = Math.max(w,art.dims.w);
   const pair = view === 0,
-    S = Math.min((px * 0.84) / (pair ? w * 2.17 : w), (px * 0.86) / (L + h)),
+    S = Math.min((px * 0.84) / (pair ? width * 2.17 : width), (px * 0.86) / (L + h)),
     cut = m.surface === 3;
   const light = m.light / 100;
   if (!cut) {
@@ -197,10 +198,11 @@ function renderBagCanvas(m, art, view, px) {
       }
     }
     film();
-    layer(back ? art.headerB : art.headerF, w / 2, h / 2, w, h, 1.25);
-    for (const f of getStaplePositions(m.staples)) {
-      const x = w * f,
-        y = h - 4.5;
+    layer(back ? art.headerB : art.headerF, w / 2, h / 2, art.dims.w, h, 1.25);
+    const geo=geometry42(art.dims.hard || card,art.dims,m.staples);
+    for (const f of geo.positions) {
+      const x = w/2 + (back?-1:1)*(f-art.dims.w/2),
+        y = h - geo.edge;
       g.save();
       g.lineCap = 'round';
       shadow(0.23, 0.75);
@@ -210,34 +212,42 @@ function renderBagCanvas(m, art, view, px) {
             [0.62, 3],
           ]
         : [[-3, 3]]) {
-        line(x + a, y, x + b, y, '#39414b', 0.54);
-        line(x + a, y - 0.08, x + b, y - 0.08, '#f8f9fc', 0.26);
+        line(x + a * geo.crown/6, y, x + b * geo.crown/6, y, '#39414b', 0.54);
+        line(x + a * geo.crown/6, y - 0.08, x + b * geo.crown/6, y - 0.08, '#f8f9fc', 0.26);
       }
       g.restore();
     }
     g.restore();
   }
   if (pair) {
-    pack(false, px / 2 - w * S * 0.585);
-    pack(true, px / 2 + w * S * 0.585);
+    pack(false, px / 2 - width * S * 0.585);
+    pack(true, px / 2 + width * S * 0.585);
   } else pack(view === 2, px / 2);
   return out;
 }
 
+function bagDimensions42(backing=card){
+  const prior=card;
+  try{
+    card=backing;
+    const dims={...getHeaderCardDims(),bag:geometry42().bag};
+    return Object.defineProperty(dims,'hard',{value:backing});
+  }finally{card=prior}
+}
 async function renderBagStudioPanel(area, s) {
-  const dims = getHeaderCardDims(),
+  const dims = bagDimensions42(),
     idx = ui.activeIdx,
     prev = card.bag25 || {};
   const finishes = ['clear', 'frosted', 'tinted'];
   const pic = makeLabBlock(
     area,
     'Bag Studio',
-    `<p>${dims.w} mm bag width · ${dims.w} × ${dims.h / 2} mm folded header</p>
+    `<p>${dims.bag} mm bag width · ${dims.w} × ${dims.h / 2} mm folded header</p>
  <label>View ${makeLabSelect('view25', ['Front and back', 'Front', 'Back'])}</label>
  <label>Insert ${makeLabSelect('insert25', ['Card with seal', 'Loose seal', 'Figure only'])}</label>
  <label id="under25">Clear stock ${makeLabSelect('white25', ['No white ink', 'Spot white mask'])}</label>
  <label>Finish ${makeLabSelect('finish25', ['Clear cello', 'Frosted matte', 'Tinted vinyl'])}</label>
- <label>Staples ${makeLabSelect('staples25', ['1 · Centre', '2 · Sides', '3 · Wide'])}</label>
+ <label>Staples ${makeLabSelect('staples25', ['1 · Centre', '2 · Sides', '3 · Wide','0 · None'])}</label>
  <label>Background ${makeLabSelect('surface25', ['Warm paper', 'Charcoal', 'Cool grey', 'Transparent'])}</label>
  <label>Visible bag length <output id="mm25"></output> ${makeLabRange('length25', 80, 300, 110)}</label>
  <label>Reflections ${makeLabRange('light25', 0, 100, 64)}</label>
@@ -257,6 +267,8 @@ async function renderBagStudioPanel(area, s) {
     else if (prev[k] != null) node.value = prev[k];
   }
   pic.parentNode.classList.add('bag-studio');
+  const editHeader=makeLabButton(headerName42(),()=>{labEl('labClose').click();openHeader42()});
+  area.querySelector('.lab-tools-col')?.prepend(editHeader);
   const preview = document.createElement('div');
   preview.className = 'photo-proof-thumb';
   const picker = document.createElement('select');
@@ -279,7 +291,7 @@ async function renderBagStudioPanel(area, s) {
   let clear = isClearSurface(s);
   el('under').hidden = !clear;
   if (prev.white == null) el('white').selectedIndex = 1;
-  el('staples').selectedIndex = (+card.hcStapleCount || 2) - 1;
+  el('staples').selectedIndex = ((card.hcStapleCount??2)+3)%4;
   el('finish').selectedIndex = Math.max(0, finishes.indexOf(card.hcBagFinish));
   let source = getArtAsset(card.bagPhoto25),
     revision = 0,
@@ -290,7 +302,7 @@ async function renderBagStudioPanel(area, s) {
     Object.fromEntries(
       controls.map((k) => {
         const node = el(k);
-        return [k, node.tagName === 'SELECT' ? node.selectedIndex + (k === 'staples' ? 1 : 0) : +node.value];
+        return [k, node.tagName === 'SELECT' ? (k==='staples'?(node.selectedIndex+1)%4:node.selectedIndex) : +node.value];
       })
     );
   let shared = null,
@@ -302,7 +314,7 @@ async function renderBagStudioPanel(area, s) {
     if (!pic.isConnected) return;
     art.photo = individual || shared;
     const m = model(),
-      plan = computeBagLayout(m, dims, art.photo);
+      plan = computeBagLayout(m, art.dims, art.photo);
     el('under').hidden = !clear || m.insert === 2;
     el('mm').textContent = m.length + ' mm';
     el('scale').disabled = !art.photo;
@@ -436,7 +448,7 @@ async function renderBagStudioPanel(area, s) {
     try {
       const data = getArtAsset(plate.photo27);
       const [next, figure] = await Promise.all([
-        i === idx ? original : renderBagArtAssets(i, dims),
+        i === idx ? original : renderBagArtAssets(i, bagDimensions42(plate.cardOverride||sharedCard)),
         data ? loadImageElement(data) : null,
       ]);
       if (!pic.isConnected) return;
@@ -474,7 +486,15 @@ async function renderBagStudioPanel(area, s) {
   draw();
 }
 
-async function renderBagArtAssets(idx, dims) {
+function renderBagArtAssets(idx, dims) {
+  const prior=card;
+  try{
+    card=dims.hard||card;
+    return renderBagPlate42(idx,dims);
+  }finally{card=prior}
+}
+async function renderBagPlate42(idx, dims) {
+  const backing=dims.hard||card;
   const s = stickers[idx],
     clear = isClearSurface(s),
     art = { dims };
@@ -491,12 +511,12 @@ async function renderBagArtAssets(idx, dims) {
       1500,
       hh
     );
-    if (card.hcHoleType && card.hcHoleType !== 'none') {
+    if (backing.hcHoleType && backing.hcHoleType !== 'none') {
       const ctx = img.getContext('2d');
       ctx.save();
       ctx.scale(1500 / dims.w, hh / (dims.h / 2));
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fill(new Path2D(buildHeaderHolePathD(card.hcHoleType, dims.w / 2, 6.2)));
+      ctx.fill(new Path2D(geometry42(backing,dims).punch));
       ctx.restore();
     }
     return img;
@@ -734,7 +754,8 @@ function mountSeriesBagExporter(
         const saved = getArtAsset(s.photo27);
         if (s.photo27 && !saved) throw Error('Missing photo for plate ' + (i + 1) + '. Replace or clear it.');
         const photo = saved ? await loadImageElement(saved) : getShared();
-        const plan = computeBagLayout(m, dim, photo);
+        const plateDims=bagDimensions42(s.cardOverride||sharedCard);
+        const plan = computeBagLayout(m, plateDims, photo);
         if (plan.warning) throw Error('Plate ' + (i + 1) + ' · ' + plan.warning);
         const stock = isClearSurface(s)
           ? 'Clear'
@@ -744,6 +765,7 @@ function mountSeriesBagExporter(
                 s.holoStyle)
             : s.backdrop.charAt(0).toUpperCase() + s.backdrop.slice(1);
         const row = {
+          header: plateDims,
           plate: i + 1,
           title: String(s.titleText || 'Untitled'),
           badge: String(s.badgeNum || ''),
@@ -755,7 +777,7 @@ function mountSeriesBagExporter(
           photo: saved ? 'individual' : photo ? 'shared' : 'none',
           files: [],
         };
-        const asset = i === activeIdx ? { ...activeArt } : await renderBagArtAssets(i, dim);
+        const asset = i === activeIdx ? { ...activeArt } : await renderBagArtAssets(i, plateDims);
         asset.photo = photo;
         if (stopped()) return;
         if (j % 6 === 0)

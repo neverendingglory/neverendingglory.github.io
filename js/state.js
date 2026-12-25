@@ -113,6 +113,9 @@ const CARD_ASSET_FIELDS = [
   'rakkanCustomAssetId',
   'groundTexAssetId',
   'hcCustomArtAssetId',
+  'hcLogo42',
+  'hcFrozen42',
+  'hcRear42',
 ];
 
 function collectAssetIdsFromObject(targetSet, obj, fields) {
@@ -210,12 +213,8 @@ function normalizeCardState(rawCard) {
   if (!next.hcBackLayout) next.hcBackLayout = 'caution';
   if (!next.hcHoleType) next.hcHoleType = 'none';
   if (typeof next.hcColorway !== 'string') next.hcColorway = '1ST COLOR';
-  if (typeof next.hcMaterial !== 'string') next.hcMaterial = 'PVC / SOFT VINYL';
-  if (typeof next.hcCopyright !== 'string') next.hcCopyright = '';
-  if (typeof next.hcAgeNote !== 'string') next.hcAgeNote = '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+';
-  if (typeof next.hcCautionBody !== 'string') {
-    next.hcCautionBody =
-      '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。';
+  for (const field of ['hcMaterial','hcCopyright','hcAgeNote','hcCautionBody']) {
+    if (typeof next[field] !== 'string') next[field] = '';
   }
   if (typeof next.hcShowBackQr !== 'boolean') next.hcShowBackQr = false;
   if (!next.hcShape) next.hcShape = 'rect';
@@ -241,7 +240,7 @@ function normalizeCardState(rawCard) {
   if (typeof next.hcCustomH !== 'number') next.hcCustomH = 90;
   if (!next.hcBackTheme) next.hcBackTheme = 'match';
   if (!next.hcBagFinish) next.hcBagFinish = 'clear';
-  if (![1, 2, 3].includes(Number(next.hcStapleCount))) next.hcStapleCount = 2;
+  next.hcStapleCount = next.hcStapleCount != null && [0, 1, 2, 3].includes(Number(next.hcStapleCount)) ? Number(next.hcStapleCount) : 2;
   delete next.logoLeftData;
   delete next.logoRightData;
   delete next.eggCustomDataUrl;
@@ -275,7 +274,8 @@ function getStickerMm() {
 
 const HEADER_CARD_SIZES = {
   '100x80': { w: 100, h: 80, label: '100×80mm (Mini · 40mm Folded)' },
-  '120x90': { w: 120, h: 90, label: '120×90mm (Std · 45mm Folded)' },
+  '120x90': { w: 120, h: 90, label: '120×90mm (45mm folded)' },
+  '122x100': {w:122,h:100,label:'122×100mm (50mm folded)'},
   '140x100': { w: 140, h: 100, label: '140×100mm (Med · 50mm Folded)' },
   '160x110': { w: 160, h: 110, label: '160×110mm (Kaiju · 55mm Folded)' },
 };
@@ -449,7 +449,7 @@ function applyLoadedStudioState(saved, opts) {
   }
   if (saved.card) {
     sharedCard = normalizeCardState({
-      ...(sharedCard || card),
+      ...Object.fromEntries(Object.entries(sharedCard || card).filter(([key])=>!/^hc(.*42$|Pos)/.test(key))),
       bagPhoto25: null,
       bag25: null,
       ...saved.card,
@@ -1021,19 +1021,18 @@ function createDefaultCard(idObj) {
     showKenStamp: false,
     showBarcode: false,
     barcodeFormat: 'CODE128',
-    barcodeVal: '4589000100014',
-    barcodePrice: '¥1,200 · ED-01',
+    barcodeVal: '',
+    barcodePrice: '',
     footerText: id.footerText,
     hcSize: '100x80',
     hcFrontLayout: 'left-art',
     hcBackLayout: 'caution',
     hcHoleType: 'none',
     hcColorway: '1ST COLOR',
-    hcMaterial: 'PVC / SOFT VINYL',
+    hcMaterial: '',
     hcCopyright: '',
-    hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
-    hcCautionBody:
-      '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
+    hcAgeNote: '',
+    hcCautionBody: '',
     hcShowBackQr: false,
     hcShape: 'rect',
     hcTitleWarp: 'none',
@@ -1399,19 +1398,18 @@ let card = {
   showKenStamp: false,
   showBarcode: false,
   barcodeFormat: 'CODE128',
-  barcodeVal: '4589000100014',
-  barcodePrice: '¥1,200 · ED-01',
+  barcodeVal: '',
+  barcodePrice: '',
   footerText: '',
   hcSize: '100x80',
   hcFrontLayout: 'left-art',
   hcBackLayout: 'caution',
   hcHoleType: 'none',
   hcColorway: '1ST COLOR',
-  hcMaterial: 'PVC / SOFT VINYL',
+  hcMaterial: '',
   hcCopyright: '',
-  hcAgeNote: '対象年齢15歳以上 / FOR ADULT COLLECTORS AGES 15+',
-  hcCautionBody:
-    '小さな部品があります。誤飲・窒息の危険がありますので小さなお子様には与えないでください。高温多湿・直射日光を避けて保管してください。',
+  hcAgeNote: '',
+  hcCautionBody: '',
   hcShowBackQr: false,
   hcShape: 'rect',
   hcTitleWarp: 'none',

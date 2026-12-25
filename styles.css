@@ -8021,3 +8021,178 @@ body[data-theme='aizome'] #btnComparePair[aria-pressed='true'] {
 body[data-workspace='Create'] #stageSurfaceBar:not(:has(#stickerViewToggle:not(.hidden), #stickerBackBar:not(.hidden))) {
   display: none !important;
 }
+
+/* Header Studio */
+#studioSidebar button.launch42,.launch42 {display:block;width:100%;border:1px solid #966643;background:#842e20;color:white;padding:10px;font:700 14px system-ui;border-radius:7px}
+#studio42{margin:auto;padding:0;width:min(1140px,96vw);height:min(800px,94dvh);max-height:none;max-width:none;border:1px solid #9e804a;background:var(--paper);color:var(--ink);border-radius:14px;font:500 14px/1.45 system-ui}
+#studio42::backdrop{background:#19120bc4}
+#studio42[open]{display:flex;flex-direction:column;overflow:hidden}
+#studio42 :is(header,footer,nav){display:flex;align-items:center;gap:7px;padding:12px;background:var(--sheet)}
+#studio42 header{border-bottom:1px solid var(--line)}
+#studio42 footer{border-top:1px solid var(--line)}
+#studio42 header strong{font:700 21px Georgia,serif}
+#studio42 :is(header,footer) span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studio42 button,#studio42 input,#studio42 select,#studio42 textarea {background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;max-width:100%;font:inherit}
+#studio42 button {font-weight:650;cursor:pointer}
+#studio42 button:hover{border-color:#b27b25}
+#studio42 [aria-pressed=true],#studio42 #zip42{background:#902f20;color:white}
+#studio42 button:disabled{opacity:.48;cursor:default}
+.grid42{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(366px,1fr)}
+.left42,.right42{display:flex;min-width:0;min-height:0;flex-direction:column}
+.left42 {background:var(--wash);text-align:center}
+#art42{min-height:0;flex:1;display:flex;padding:20px}
+#art42 svg{width:100%;height:100%;filter:drop-shadow(2px 5px 4px #15100742)}
+#sizes42{padding:10px;font:600 13px system-ui}
+#errors42{overflow:auto;max-height:22%;color:var(--red)}
+#studio42 #errors42 button{color:var(--red);font-size:12px}
+#studio42 nav button{flex:1;padding:7px 3px;font-size:13px}
+.right42{border-left:1px solid var(--line)}
+#controls42{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#controls42 h3{margin:0;font:bold 18px Georgia,serif}
+#controls42 label,.file42{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600}
+#controls42 :is(input,select,textarea):not([type=checkbox]){width:56%;font-weight:400}
+#controls42 input[type=color]{padding:1px;height:34px}
+#controls42 input[type=checkbox]{width:20px;height:20px;accent-color:#902f20}
+.tiles42{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#controls42 .tiles42 button{padding:5px;font-size:12px}
+.tiles42 svg{display:block;width:100%;height:69px;margin-bottom:4px}
+@media(max-width:780px){
+#studio42{width:100vw;height:100dvh;border-radius:0}
+.grid42{grid-template-columns:1fr;grid-template-rows:39% 61%}
+#studio42 :is(nav,header,footer){gap:4px;padding:5px}
+#studio42 header strong{font:700 14px system-ui}
+#studio42 #scope42{max-width:40%}
+#studio42 header span{display:none}
+#studio42 :is(header,footer) :is(select,button,span),#studio42 nav button,#sizes42{font-size:11px;padding:6px 3px}
+#art42{padding:6px}
+#controls42{padding:10px}
+}
+
+/* Keep the floating controls inside the proofing area, below the masthead. */
+@media (min-width: 1024px) {
+  main:has(> #stageSurfaceBar) { position: relative; }
+}
+@media (min-width: 1024px) and (max-width: 1140px) {
+  #headerTopBar .headerBrandMark > div:last-child { display: none; }
+}
+body[data-theme='aizome'] #stickerPanes .folio-val { color: var(--red); }
+body[data-theme] #stickerTabsNav .border-oxblood { border-bottom-color: var(--red) !important; }
+
+/* Header preview and editing workspace */
+#studio42 .left42 {
+  background-color:var(--wash);
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 13%, transparent) .75px,transparent .9px);
+  background-size:12px 12px;
+}
+#studio42 #art42 {overflow:hidden;position:relative;user-select:none;cursor:zoom-in;touch-action:manipulation}
+#studio42 #art42.zoom44 {touch-action:none;cursor:grab}
+#studio42 #art42.zoom44:active {cursor:grabbing}
+#art42 > svg {pointer-events:none;transform-origin:center}
+#studio42 :focus-visible {outline:2px solid var(--red);outline-offset:-2px}
+#studio42 nav {border-bottom:1px solid var(--line)}
+#studio42 nav :is(button,select) {min-height:36px}
+#studio42 .left42 nav {background:var(--paper);gap:4px}
+#studio42 .left42 nav button {flex:0 0 36px;font-size:17px;padding:2px}
+#studio42 .left42 nav #face44 {font-weight:650;font-size:13px;max-width:130px;flex:1;padding:4px 6px}
+#studio42 .left42 nav #reset44 {font:600 12px system-ui;flex-basis:52px}
+#studio42 .left42 nav [data-mode=bag] {margin-left:auto;flex:0 1 auto;padding:4px 9px;font-size:13px}
+#studio42 #sizes42 {background:var(--paper);border-top:1px solid var(--line);font:600 12px/1.5 system-ui}
+#studio42 #errors42:not(:empty){background:var(--paper);padding:4px}
+#studio42 #errors42 button{border-color:var(--red)}
+#studio42 :is(#undo42,#redo44){font-size:19px;line-height:1;padding:5px 9px;min-width:36px;min-height:36px}
+#studio42 #done42{background:var(--ink);color:var(--sheet)}
+#studio42 #controls42 .tiles42 [aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+#studio42 #controls42 {scrollbar-gutter:stable}
+#studio42 #controls42 > *{flex-shrink:0}
+#studio42 #controls42 .file42 input{font-size:12px;flex:1}
+#studio42 #controls42 .file42{flex-wrap:wrap}
+#studio42 .right42 nav button{border-radius:0;background:transparent;color:var(--ink);border:0;border-bottom:3px solid transparent}
+#studio42 .right42 nav button[aria-pressed=true]{color:var(--red);border-bottom-color:currentColor}
+#studio42 .right42 nav button:hover{background:var(--wash)}
+#studio42 .right42 nav {padding-bottom:0;align-items:stretch}
+#studio42 .right42 nav button{padding-bottom:12px}
+@media(max-width:780px){
+  #studio42 header{justify-content:space-between;gap:6px}
+  #studio42 #scope42 {margin-left:auto}
+  #studio42 header strong{max-width:42%;line-height:1.2}
+  #studio42 :is(header,footer) :is(button,select){min-height:36px;padding:5px 7px;font-size:12px}
+  #studio42 .left42 nav [data-mode=bag]{font-size:12px;padding:4px 6px}
+  #studio42 .right42 nav button{padding:7px 2px;font-size:12px}
+  #studio42 #sizes42{font-size:10.5px;padding:4px}
+  #studio42 footer span{visibility:hidden}
+  #studio42 footer{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+  #studio42 #controls42 :is(input,textarea):not([type=checkbox],[type=file]){font-size:16px}
+  #studio42 #controls42 label{overflow-wrap:anywhere}
+  #studio42 .right42{border-left:none;border-top:1px solid var(--line)}
+  #studio42 .grid42{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:460px) and (min-width:650px){
+  #studio42 {width:100vw;height:100dvh;border-radius:0}
+  #studio42 .grid42 {grid-template-columns:minmax(0,1fr) minmax(310px,43%);grid-template-rows:100%}
+  #studio42 :is(nav,header,footer){padding:4px}
+  #studio42 #art42{padding:5px}
+  #studio42 #sizes42{font-size:10px;padding:3px}
+}
+
+
+/* ==========================================================================
+   Batch 1: Chrome Rhythm, De-duplication & Clear Selected States (v40.45)
+   - Consistent 30px mode-strip rhythm & quiet divider after #headerLabGroup
+   - Neutral #explore ("Variations") so Export remains the sole primary CTA
+   - Crisp vermilion/accent selected indicators on mode pills, surface pills,
+     sidebar tabs, and theme chips across Washi, Sumi, Shiro, and Aizome
+   ========================================================================== */
+
+#headerModeStrip {
+  min-height: 40px;
+}
+#headerLabGroup {
+  padding-right: 8px;
+  border-right: 1px solid var(--line, #d4cab8);
+}
+#headerModeStrip button,
+#headerLabGroup button,
+#headerViewModes button.mode-btn,
+#headerModeStrip #btnShuffleStyle {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+#headerModeStrip #explore {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+}
+#headerModeStrip #explore:hover {
+  background: var(--wash, #ece3d2);
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+
+/* Unmistakable active/selected indicators */
+#headerViewModes button.mode-btn[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--red, #b83224);
+  font-weight: 650;
+}
+#stageSurfaceBar button[aria-pressed='true'],
+#stageSurfaceBar button.bg-sumi {
+  box-shadow: inset 0 -2px 0 var(--red, #b83224);
+}
+.theme-picker-chip[aria-pressed='true'] {
+  border-color: var(--red, #b83224) !important;
+  box-shadow: 0 0 0 1px var(--red, #b83224);
+}
+#studioSidebar .stab-btn.border-oxblood,
+#studioSidebar .ctab-btn.border-oxblood {
+  background: var(--wash, #f4e9d6);
+  font-weight: 700;
+}
+
+@media (max-width: 550px) {
+  #headerLabGroup {
+    padding-right: 6px;
+    border-right: 0;
+  }
+}

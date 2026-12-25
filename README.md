@@ -1,10 +1,50 @@
-# Haku Press Studio 40.41
+# Haku Press Studio 40.45
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.45
+
+- **Batch 1 — Chrome & duplication audit:** Relabeled `#explore` in the mode strip from the duplicate "Design Lab" to **Variations** with neutral craft styling so **Export** stays the sole primary vermilion CTA, standardized `30px` button height and group separation across `#headerModeStrip`, and added crisp vermilion active indicators on selected view-mode buttons, surface pills, theme chips, and inspector tabs.
+
+## Header Studio in 40.44
+
+![Inspecting the front of a 122 mm folded header with Japanese and Latin lettering](docs/header44.png)
+
+- Open **Create → Header Studio**. Use the selector above the artwork to inspect Front, Back or Flat while leaving the current settings open. The Size, Front, Back and Print tabs change the editing panel and select a matching view.
+- Use **+** to zoom up to 6×, then drag to pan. Click the percentage to fit the entire design again. Double-click the preview to toggle zoom. With keyboard focus in the preview, use +, −, arrow keys and 0. These controls only change the view.
+- Undo and Redo now keep the dialog open. Both use the project's existing history. The selector beside Done switches between a shared card and an independent release. Changes to sharing affect the backing card as well.
+- Front design thumbnails refresh after you type. The desktop footer shows whether the ZIP contains a master or files for each release. Watch for a progress label while the print files are generated.
+- Run `python3 tests/header444.py` after building to check the new controls in the editor, Pages and standalone versions.
+
+## Changes in 40.43
+
+- **Preview** keeps the desktop Compare and liner controls inside the work area. At narrow desktop widths the header keeps the seal and hides the long brand title to leave room for Export. Fit accounts for the space occupied by the toolbars.
+- **Design Lab → Layout check** now tries shifting the title down when it touches the upper frame. Review the suggested Y position before applying. The preview checks for new collisions and a reduction in title size. Use Undo to restore the original.
+- **Design Lab search** clears the filter on the first Escape. Press Escape again to close the lab.
+- **Studio → Export** renders the backing card in Card + Sticker and Full Kit shimmer GIF and WebM exports.
+- **Testing** uses Playwright with Chromium and Pillow. Build the standalone and Pages versions first. Run the numbered tests and other scripts in tests/ individually, excluding browser_fixture.py, a helper. Tests that inspect private state use a temporary copy of the standalone page with a test bridge. The shipped file keeps those internals private. outputs443.py checks both unmodified builds offline, including the Compare and liner buttons, GIF frames and WebM file signature.
+
+## Header Studio in 40.42
+
+Open **Create → Header Studio** or use the shortcut in the Studio header panel. **On bag** opens Bag Studio. Changes save to the current project as you edit.
+
+![Retro kaijū artwork with a Japanese and English title in Header Studio](docs/header42.png)
+
+1. **Size** — Measure the opening of the filled bag. Choose a flat size or type a width and folded height. For a 120 mm bag, try the 122 × 100 mm preset, turn off Match bag to header and enter 120 mm. This gives a 50 mm folded face with 1 mm overhang on either side. Use Save these dimensions to recall the last size on this device.
+2. **Hardware** — Choose no punch, a round hole or a Euro-slot. The round starting point is 6 mm across, centred 6.2 mm from the fold. Enter zero to three staples, crown width, edge inset and positions across the face. Check the flat guide against your actual equipment.
+3. **Front** — Try Maker mark, Illustrated toy, Retro kaijū or Colour release. Classic layouts are still available. Keep the name, artwork and colours linked or adjust them separately. Choose Yes to keep a link active. Choose Japanese, Latin or both and optionally leave a patch for a handwritten label.
+4. **Back** — Story & credits lets you move fields up with ↑, add a lineup image and reserve room for a signature. Other options include a repeated front, minimal mark, edition box, caution box and retail barcode. QR URL, barcode data and edition total use the backing card fields. Confirm all product claims yourself. Imported projects may contain sample details.
+5. **Scope** — Shared card affects every linked release. Own card + header copies the backing card too. Freeze as print master captures the current links and chooses a single design for the run. With a classic front it switches to Colour release, so review the result. To vary each plate, restore the links and choose Each release in Print.
+6. **Proof PDF** — Print at 100%, measure the 50 mm line, fold a paper sample and check both holes against the hanger. Try the staples with a filled bag. Scan the actual printed codes. A proof can show unresolved errors. Fix these before printing final artwork.
+7. **Print ZIP** — Use the art SVG for ink. Centre the trim-size finishing SVG over the artwork, including when the art has an extra 3 mm of bleed on each side. CUT, SCORE and PUNCH are named SVG elements. Ask your printer to map them to its finishing workflow. Keep assembly proofs off the press. Check the manifest quantities before ordering. Without explicit counts, each design contributes one copy.
+
+The bag preview is an estimate. The software cannot verify stock thickness, die tolerances, print colour, product marking requirements or retail barcode compliance.
+
+Run `python3 tests/header442.py` for the offline browser and export checks. Set `CHROMIUM` to the Chromium executable when needed.
 
 ## Changes in 40.41
 
@@ -256,7 +296,7 @@ Use **Before** and **After** to inspect a design. For a sticker that already has
 
 - For a portable copy, run `python3 bundle.py` and open `prism_seal_studio_bundled.html`. This embeds local libraries, illustration data and bundled fonts. Optional web fonts can require a connection.
 - For development, open `index.html` directly or run `python3 -m http.server 8000` and visit `http://localhost:8000`. A local server avoids browser restrictions on reading font files for exports.
-- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.41.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
+- For GitHub Pages, run `python3 deploy.py`. Upload the **contents** of `dist/` to the publishing root. The script also creates `Haku_Press_Pages_v40.44.zip` with the same layout. Keep source, tests and build tools on your development branch. If the domain changes, update both social image URLs in `index.html`.
 - For the compact build, install esbuild 0.28.2 locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static application needs no Node runtime.
 - The source uses Prettier 3.10.3 with the checked-in settings. Run `npx prettier --check "js/*.js" styles.css`. Generated vector paths, font manifests and third-party libraries are excluded.
 - The Python tests use Playwright, Chromium and Pillow. After bundling and building, run `python3 tests/create.py` and `python3 tests/shuffle.py`. Set `CHROMIUM` to an installed executable if necessary.

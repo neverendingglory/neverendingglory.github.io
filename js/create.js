@@ -420,6 +420,7 @@ function mountCreateSidebar(box, open) {
   bindExportClick('btnCreateSetMockup',pickEnJa('Rendering…','作成中…'),exportFullSetMockup);
   labEl('btnCreateSocialMockup').onclick = () => labEl('btnExpPromoMockup').click();
   bindExportClick('btnCreatePreflight',pickEnJa('Checking…','確認中…'),runPreflightPrintCheck);
+  labEl('btnCreateReleaseKit').before(headerButton42());
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   window.syncCreatePane = () => {

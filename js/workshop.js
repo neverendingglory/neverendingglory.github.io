@@ -605,6 +605,7 @@ function installWorkshop() {
   filter.onkeydown = (e) => {
     if (e.isComposing) return;
     if (e.key === 'Escape' && filter.value) {
+      e.stopPropagation();
       e.preventDefault();
       filter.value = '';
       filter.oninput();
@@ -635,6 +636,7 @@ function installWorkshop() {
     filter.value = '';
     filter.oninput();
   });
+  window.openBag42=()=>open('Bag Studio');
   function open(tab, returning = false) {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {

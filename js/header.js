@@ -1,0 +1,1061 @@
+'use strict';
+// All dimensions are millimetres in the folded face, measured from the score.
+function geometry42(c = card, d = getHeaderCardDims(), count = c.hcStapleCount ?? 2) {
+  const w = d.w,
+    h = d.h / 2,
+    num = (key, f, min, max) => Math.max(min, Math.min(max, Number(c[key]) || f));
+  const bag = num('hcBagWidth42', w, 30, 280),
+    offset = num('hcHoleOffset42', 6.2, 2, 40),
+    diameter = num('hcDiameter42', 6, 3, 12);
+  const edge = num('hcEdge42', 4.5, 1, 30),
+    crown = num('hcCrown42', 6, 3, 20);
+  const positions = getStaplePositions(count).map(
+    (v, i) => (w * num('hcPos' + count + '_' + i, v * 100, 1, 99)) / 100
+  );
+  const type = c.hcHoleType || 'none',
+    path = (y) => buildHeaderHolePathD(type, w / 2, y, diameter);
+  const top = Math.max(
+    c.hcShape === 'arched' ? 6.6 : 5.4,
+    type === 'none' ? 0 : offset + (type === 'euro' ? 1.9 : diameter / 2) + 1.4
+  );
+  const bottom = h - Math.max(c.hcShape === 'scalloped' ? 7.8 : 6.6, positions.length ? edge + 2 : 0);
+  return {
+    w,
+    h,
+    bag,
+    offset,
+    diameter,
+    crown,
+    edge,
+    positions,
+    top,
+    bottom,
+    punch: path(offset),
+    lower: path(h + offset),
+  };
+}
+function hardware42(g) {
+  const { w, h, crown, positions, edge } = g;
+  return positions
+    .flatMap((x) =>
+      [edge, 2 * h - edge].map(
+        (y) =>
+          `<rect x="${x - crown / 2 - 1}" y="${y - 1.3}" width="${crown + 2}" height="2.6" fill="#30d496" fill-opacity=".3" stroke="#15775d" stroke-width=".15"/><path stroke="#15775d" stroke-width=".4" d="M${x - crown / 2} ${y}h${crown}"/>`
+      )
+    )
+    .join('');
+}
+function inks42(c, s) {
+  const base = getCardColors(s);
+  if (c.hcDesign42 === 'mark')
+    return { baseBg: '#fffaf0', textCol: '#141414', gold: '#141414', accent: '#141414', patInk: '#141414' };
+  if (!c.hcPaper42) return base;
+  const hex = (v, f) => (/^#[0-9a-f]{6}$/i.test(v) ? v : f);
+  return {
+    ...base,
+    baseBg: hex(c.hcPaper42, base.baseBg),
+    gold: hex(c.hcInk42, base.gold),
+    textCol: hex(c.hcInk42, base.textCol),
+    accent: hex(c.hcAccent42, base.accent),
+    patInk: hex(c.hcInk42, base.patInk),
+  };
+}
+function flow42(raw, width, fs) {
+  if (!raw) return [];
+  const lines = [];
+  for (const para of raw.split(/\r?\n/)) {
+    let line = '';
+    for (const ch of Array.from(para)) {
+      if (line && measureSvgTextWidth(line + ch, 'Noto Sans JP', 400, fs, 0.05) > width) {
+        const tail = Array.from(line);
+        if (tail.length > 1 && (/[、。）」』！？，．]/.test(ch) || /[（「『]/.test(tail.at(-1)))) {
+          const carry = tail.pop();
+          lines.push(tail.join(''));
+          line = carry;
+        } else {
+          lines.push(line);
+          line = '';
+        }
+      }
+      line += ch;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+function text42(str, x, y, w, fs, colour, align = 'middle', bold = 700) {
+  if (!str) return '';
+  const f = fitSvgTextToWidth(str, fs, w, 0, Math.min(fs, 1.6), 'Noto Sans JP', bold);
+  return `<text x="${x}" y="${y}" text-anchor="${align}" font-family="Noto Sans JP, sans-serif" font-size="${f.fontSize}" font-weight="${bold}" fill="${colour}" dominant-baseline="central"${f.textLengthAttr}>${escXml(String(str))}</text>`;
+}
+function error42(x, y) {
+  return text42('⚠  OVERFLOW', x, y, 30, 2.6, '#d34228');
+}
+function image42(url, x, y, w, h, crop = false) {
+  if (!url || w <= 0 || h <= 0) return '';
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden"><image href="${escXml(url)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid ${crop ? 'slice' : 'meet'}"/></svg>`;
+}
+function front42(c, g, ink, art, name, maker, variant, issues) {
+  const { w, h, top, bottom } = g,
+    H = bottom - top,
+    mark = c.hcDesign42 === 'mark',
+    retro = c.hcDesign42 === 'retro',
+    scene = c.hcDesign42 === 'scene';
+  const logo = getArtAsset(c.hcLogo42),
+    right = c.hcAlign42 === 'right',
+    gap = c.hcStampMode === 'front' ? 16 : 0;
+  const a = !mark && art && !scene ? Math.min(w * 0.41, H * 1.4) : 0;
+  const x = 6 + (right ? 0 : a),
+    width = w - 12 - a - gap,
+    cx = x + width / 2,
+    y = top + H / 2;
+  const pos = Math.max(-10, Math.min(10, Number(c.hcY42) || 0));
+  const scale = Math.max(0.3, Math.min(1.8, Number(c.hcScale42) / 100 || 1));
+  const jp = c.hcJP42 || '',
+    title = !c.hcLang42 || c.hcLang42 === 'latin' ? name : jp || name;
+  const secondary = c.hcLang42 === 'both' && jp ? name : '';
+  const series = c.hcSeries42 || '';
+  let svg = '';
+  if (scene && art) svg = image42(art, 0, 0, w, h, c.hcCrop42);
+  if (c.hcDesign42 === 'variant' && !c.hcBlank42 && variant) {
+    const bw = Math.min(width * 0.65, 27);
+    svg +=
+      '<rect x="' +
+      (cx - bw / 2) +
+      '" y="' +
+      (bottom - H * 0.23) +
+      '" width="' +
+      bw +
+      '" height="' +
+      H * 0.22 +
+      '" fill="' +
+      ink.accent +
+      '"/>';
+    svg += text42(variant, cx, bottom - H * 0.12, bw - 1, Math.min(3, H * 0.14), '#fff');
+  }
+  if (scene)
+    svg += `<rect x="4" y="${top + H * 0.47}" width="${w - 8}" height="${H * 0.53}" fill="${ink.baseBg}" opacity=".92"/>`;
+  if (retro)
+    svg += `<path d="M2 2H${w - 2}V${h - 2}H2Z" fill="none" stroke="${ink.accent}" stroke-width="1.2"/>`;
+  if (a) {
+    const size = Math.min(a - 1, H) * scale;
+    const ax = right ? w - 6 - gap - a / 2 : 6 + a / 2;
+    if (size > H + 0.1 || size > a) issues.push('art');
+    svg += image42(art, ax - size / 2, y - size / 2, size, size, c.hcCrop42);
+  }
+  const t = scene ? top + H * 0.47 : top,
+    span = bottom - t;
+  if (span < 9 || width < 14 || Math.abs(pos) > span * (c.hcDesign42 === 'variant' ? 0.04 : 0.085))
+    issues.push('space');
+  if (mark && logo) svg += image42(logo, x, t + span * 0.18, width, span * 0.62);
+  else
+    svg += text42(
+      mark ? maker : title,
+      cx,
+      t + span * 0.42 + pos,
+      width,
+      Math.min(12, span * (scene || c.hcDesign42 === 'variant' ? 0.31 : 0.38)),
+      ink.gold,
+      'middle',
+      900
+    );
+  svg += text42(series, cx, t + span * 0.08, width, Math.min(2.5, span * 0.13), ink.textCol);
+  const label = c.hcBlank42 || c.hcDesign42 === 'variant' ? '' : variant;
+  const details = [secondary, mark ? '' : maker, label].filter(Boolean).join('  /  ');
+  const band = c.hcBlank42 ? Math.min(23, width * 0.36) : 0;
+  svg += text42(
+    details,
+    cx - band / 2,
+    t + span * (c.hcDesign42 === 'variant' && label === '' && !c.hcBlank42 && variant ? 0.68 : 0.84),
+    width - band,
+    Math.min(2.6, span * 0.14),
+    ink.textCol
+  );
+  if (band)
+    svg += `<rect x="${x + width - band}" y="${bottom - 4}" width="${band}" height="4" fill="white" stroke="${ink.gold}" stroke-width=".18"/>`;
+  if (logo && !mark) svg += image42(logo, x, t, Math.min(9, width * 0.2), span * 0.18);
+  return svg;
+}
+const block42 = [
+  'Story',
+  'Sculpt',
+  'Paint',
+  'Illustration',
+  'Manufacturer',
+  'Contact',
+  'Edition',
+  'Origin',
+  'Material',
+  'AgeNote',
+  'CautionBody',
+];
+function order42(c) {
+  return [...new Set([...(Array.isArray(c.hcOrder42) ? c.hcOrder42 : []), ...block42])].filter((k) =>
+    block42.includes(k)
+  );
+}
+function blocks42(c, g, ink, qr, issues) {
+  const { w, top, bottom } = g,
+    H = bottom - top,
+    art = getArtAsset(c.hcRear42),
+    reserve = art ? Math.min(26, w * 0.26) : 0;
+  const left = 6 + reserve,
+    width = w - 12 - qr - reserve - (c.hcStampMode === 'back' ? 16 : 0),
+    limit = bottom - (c.hcSign42 ? 6 : 0);
+  const rows = order42(c)
+    .map((k) =>
+      String(c['hc' + k + (['Material', 'AgeNote', 'CautionBody'].includes(k) ? '' : '42')] || '').trim()
+    )
+    .filter(Boolean);
+  let fs = 2.35,
+    lines;
+  for (; fs >= 1.59; fs -= 0.15) {
+    lines = flow42(rows.join('\n'), width, fs);
+    if (lines.length * fs * 1.36 <= limit - top) break;
+  }
+  if (width < 15 || fs < 1.59) {
+    issues.push('copy');
+    return error42(w / 2, g.h / 2);
+  }
+  let out = image42(art, 5, top, reserve - 1, H);
+  out += lines
+    .map((l, i) => text42(l, left, top + fs * (0.7 + 1.36 * i), width, fs, ink.textCol, 'start', 400))
+    .join('');
+  if (c.hcSign42)
+    out += `<rect x="${left}" y="${limit + 0.5}" width="${width}" height="5.5" fill="white" stroke="${ink.gold}" stroke-width=".18"/>`;
+  return out;
+}
+const say42 = (str) => pickLocaleLabel(str.split('|'));
+const faults42 = {
+  copy: 'Back text overflows. Increase height or edit copy.|裏面の文章が収まりません。高さまたは文章を調整してください。|背面文字溢出|背面文字溢出|뒷면 글자 넘침|ข้อความด้านหลังล้น',
+  space:
+    'Increase height or check title spacing.|高さと文字位置を確認|檢查高度和字距|检查高度和字距|높이와 간격 확인|ตรวจสอบความสูง',
+  punch: 'Punch crosses the fold or trim.|穴の位置を確認|檢查孔位|检查孔位|구멍 위치 확인|ตรวจตำแหน่งรู',
+  staples:
+    'Check staple clearance and bag width.|針位置と袋幅を確認|檢查釘位和袋寬|检查钉位和袋宽|스테이플 위치 확인|ตรวจลวดเย็บและความกว้าง',
+  qr: 'Check QR link or change back layout.|QRリンクと裏面を確認|檢查連結或版面|检查链接或版面|QR 링크 확인|ตรวจลิงก์ QR',
+  hidden:
+    'Back hides entered copy. Choose Story or confirm omission.|裏面の非表示項目を確認|確認隱藏內容|确认隐藏内容|숨긴 내용 확인|ตรวจเนื้อหาที่ซ่อน',
+  code: 'Check retail barcode and price.|バーコードと価格を確認|檢查條碼與價格|检查条码与价格|바코드 확인|ตรวจบาร์โค้ด',
+  art: 'Check artwork size or upload an image.|原画とサイズを確認|檢查圖片和尺寸|检查图片和尺寸|그림 확인|ตรวจภาพ',
+  stamp:
+    'Move the stamp away from the code.|印とコードの重なりを確認|印章與編碼重疊|印章与编码重叠|도장 위치 확인|ตรวจตำแหน่งตรา',
+};
+function checkHeader42(s = stickers[ui.activeIdx]) {
+  const g = geometry42(),
+    issues = [],
+    c = card,
+    layout = c.hcBackLayout;
+  if (g.bottom - g.top < 10) issues.push('space');
+  if (g.punch && (g.offset <= (c.hcHoleType === 'round' ? g.diameter / 2 : 3.9) || g.offset >= g.h - 4))
+    issues.push('punch');
+  if (
+    g.positions.some(
+      (x, i, a) =>
+        Math.abs(x - g.w / 2) + g.crown / 2 + 1 > Math.min(g.bag, g.w) / 2 ||
+        x < 9 ||
+        x > g.w - 9 ||
+        g.edge < 1.5 ||
+        a.slice(0, i).some((z) => Math.abs(x - z) < g.crown + 2)
+    )
+  )
+    issues.push('staples');
+  if (
+    layout === 'edition' &&
+    (g.bottom - g.top < 21 || g.w - (c.hcShowBackQr ? 19 : 0) - (c.hcStampMode === 'back' ? 16 : 0) < 60)
+  )
+    issues.push('space');
+  if (layout === 'retail' && g.bottom - g.top < 15) issues.push('space');
+  if (c.hcShowBackQr) {
+    try {
+      const code = qrcode(0, 'M');
+      code.addData(c.qrUrl);
+      code.make();
+      if (!/^[\x21-\x7E]+$/.test(c.qrUrl)) issues.push('qr');
+    } catch {
+      issues.push('qr');
+    }
+  }
+  if (
+    c.hcShowBackQr &&
+    (['retail', 'repeat'].includes(layout) || !/^https?:\/\/[^\s]+$/i.test(c.qrUrl || ''))
+  )
+    issues.push('qr');
+  if (layout === 'retail' && (!encodeBarcodeBits(c.barcodeVal, c.barcodeFormat) || g.w < 78))
+    issues.push('code');
+  if ((c.hcShowBackQr || layout === 'retail') && c.hcStampMode === 'back') issues.push('stamp');
+  if (c.hcSource42 === 'custom' && !getCardHeaderArtUrl() && c.hcDesign42 !== 'mark') issues.push('art');
+  if (
+    layout !== 'blocks' &&
+    !c.hcOmit42 &&
+    ((layout === 'repeat' && c.hcMaterial) ||
+      (layout !== 'caution' && c.hcCautionBody) ||
+      (!['caution', 'retail'].includes(layout) && c.hcAgeNote) ||
+      block42.some((k) => !['Material', 'AgeNote', 'CautionBody'].includes(k) && c['hc' + k + '42']) ||
+      c.hcRear42 ||
+      c.hcSign42)
+  )
+    issues.push('hidden');
+  try {
+    renderHeaderCardSVG('test42-', { headerIssues: issues, plate26: s, includeGuides: false });
+  } catch {
+    issues.push('space');
+  }
+  return [...new Set(issues)];
+}
+function requireHeader42(st) {
+  const errors = checkHeader42(st);
+  if (errors.length)
+    throw Error(
+      'Header ' +
+        (st?.badgeNum || stickers[ui.activeIdx].badgeNum) +
+        ' · ' +
+        errors.map((e) => say42(faults42[e])).join(' ')
+    );
+}
+function dieline42(proof = false) {
+  const g = geometry42(),
+    { w, h, lower } = g,
+    H = h * 2,
+    d = buildHeaderFlatSilhouetteD(card.hcShape, w, H);
+  const ops = `<g stroke-width=".18" fill="none"><path id="CUT" stroke="#ec008c" d="${d}"/><g id="PUNCH" stroke="#8245c7">${lower ? `<path d="${lower}"/><path transform="translate(0 ${H}) scale(1 -1)" d="${lower}"/>` : ''}</g><line id="SCORE" x1="0" x2="${w}" y1="${h}" y2="${h}" stroke="#009abc" stroke-dasharray="2 1"/></g>`;
+  if (!proof)
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${H}mm" viewBox="0 0 ${w} ${H}">${ops}</svg>`;
+  const a = renderHeaderCardSVG('proof42-', { includeGuides: false, widthAttr: w, heightAttr: H });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w + 12}mm" height="${H + 32}mm" viewBox="-6 -9 ${w + 12} ${H + 32}"><rect x="-6" y="-9" width="${w + 12}" height="${H + 32}" fill="white"/>${a}${ops}${hardware42(g)}
+ <g font-family="sans-serif" font-size="2.5" fill="#191919"><text y="-4">BACK · 180° / FOLD AT ${h} mm</text><text y="${H + 4}">FRONT · ${w} × ${h} mm · BAG ${g.bag} mm</text><text y="${H + 9}">PROOF ONLY · PRINT 100%</text><path d="M0 ${H + 14}h50" stroke="black" stroke-width=".3"/><text y="${H + 19}">50 mm</text></g></svg>`;
+}
+async function headerZip42(zip, all, bleed) {
+  const fallbackQty = stickers.some((s) => s.printQty != null) ? 0 : 1;
+  const prev = ui.activeIdx,
+    items = [],
+    indices = all ? stickers.map((_, i) => i) : [prev];
+  try {
+    for (const i of indices) {
+      ui.activeIdx = i;
+      const st = stickers[i],
+        g = geometry42();
+      requireHeader42(st);
+      const base = 'packaging/headers/' + (all ? 'plate-' + String(i + 1).padStart(3, '0') : 'master');
+      const pad = bleed ? 6 : 0;
+      const art = await makeHeaderCardSvg('art42-', {
+        includeBleed: bleed,
+        includeGuides: false,
+        includeCropMarks: false,
+        includeCutContour: false,
+        widthAttr: g.w + pad + 'mm',
+        heightAttr: 2 * g.h + pad + 'mm',
+      });
+      zip.file(base + '-art.svg', ui.outlineText ? await convertSvgTextToOutlines(art) : art);
+      zip.file(base + '-finishing.svg', dieline42());
+      zip.file(base + '-proof.svg', await injectEmbeddedFontsIntoSvg(dieline42(true), getCardFontSpecs(st)));
+      items.push({
+        plate: i + 1,
+        badge: st.badgeNum,
+        variant: card.hcColorway,
+        flatMM: [g.w, 2 * g.h],
+        foldedMM: [g.w, g.h],
+        bagMM: g.bag,
+        bleedMM: pad / 2,
+        quantity: all
+          ? (st.printQty ?? fallbackQty)
+          : stickers.reduce((sum, x) => sum + Number(x.printQty ?? fallbackQty), 0),
+        filename: base + '-art.svg',
+      });
+    }
+  } finally {
+    ui.activeIdx = prev;
+  }
+  zip.file('packaging/headers/manifest.json', JSON.stringify(items, null, 2));
+  zip.file(
+    'packaging/headers/README.txt',
+    'Print art only. Centre the trim-sized finishing SVG on the artwork. CUT = outer edge, SCORE = fold, PUNCH = hanger. Confirm spot names, stock and die with printer. Proof at 100%, verify 50 mm, fold and assemble on a filled bag. Verify all product claims, warnings, origin and printed codes.'
+  );
+}
+const headerName42 = () => say42('Header Studio|ヘッダー台紙|吊卡工作室|吊卡工作室|헤더 스튜디오|สตูดิโอหัวถุง');
+function headerButton42() {
+  const b = makeLabButton(headerName42(), () => openHeader42());
+  b.className = 'launch42';
+  b.type = 'button';
+  return b;
+}
+function installHeader42() {
+  labEl('hcSize').parentElement.before(headerButton42());
+  labEl('hcFrontLayout').addEventListener('input', () => {
+    card.hcDesign42 = '';
+  });
+
+  labEl('hcBackLayout').addEventListener('change', () => {
+    card.hcOmit42 = false;
+    sync42();
+  });
+  function sync42() {
+    const retail = ['retail', 'repeat'].includes(card.hcBackLayout);
+    labEl('hcShowBackQr').disabled = retail && !card.hcShowBackQr;
+    labEl('hcCautionBody').parentElement.hidden = card.hcBackLayout === 'retail';
+  }
+  window.syncRetail42 = sync42;
+  sync42();
+}
+function openHeader42() {
+  if (document.getElementById('studio42')) return;
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  let st = stickers[ui.activeIdx];
+  const t = say42;
+  const dlg = document.createElement('dialog');
+  dlg.id = 'studio42';
+  dlg.setAttribute('aria-label', headerName42());
+  dlg.innerHTML =
+    '<header><strong></strong><span></span><button id="done42"></button></header><div class="grid42"><div class="left42"><nav></nav><div id="art42" tabindex="0"></div><output id="sizes42"></output><div id="errors42" role="status"></div></div><div class="right42"><nav></nav><div id="controls42"></div></div></div><footer><button id="undo42">↶</button><button id="redo44">↷</button><span></span><button id="proof42"></button><button id="zip42"></button></footer>';
+  document.body.append(dlg);
+  const q = (sel) => dlg.querySelector(sel);
+  q('strong').textContent = headerName42();
+  q('header span').textContent = st.badgeNum + ' · ' + st.titleText;
+  q('#done42').textContent = t('Done|完了|完成|完成|완료|เสร็จ');
+  q('#proof42').textContent = t('Proof PDF|校正 PDF|校樣 PDF|校样 PDF|교정 PDF|ตัวอย่าง PDF');
+  q('#zip42').textContent = t('Print ZIP|印刷 ZIP|印刷 ZIP|印刷 ZIP|인쇄 ZIP|พิมพ์ ZIP');
+  const undo = q('#undo42'), redo = q('#redo44');
+  function nameControl(el, text) {
+    el.title = text;
+    el.setAttribute('aria-label', text);
+    return el;
+  }
+  nameControl(undo,t('Undo|元に戻す|復原|撤销|실행 취소|เลิกทำ'));
+  nameControl(redo,t('Redo|やり直す|重做|重做|다시 실행|ทำซ้ำ'));
+  const linkChoices={yes:t('Yes|はい|是|是|예|ใช่'),no:t('No|いいえ|否|否|아니요|ไม่')};
+  const area = q('#controls42'),
+    views = q('.left42 nav'),
+    tabs = q('.right42 nav');
+  let view = 'folded-front',
+    tab = 1,
+    working = false;
+  function done() {
+    if (working) return;
+    resize.disconnect();
+    clearTimeout(tileTimer);
+    dlg.close();
+    dlg.remove();
+    syncAllControls();
+    renderStage();
+    persistStudioState();
+  }
+  dlg.onkeydown = (e) => e.stopPropagation();
+  dlg.oncancel = (e) => {
+    e.preventDefault();
+    done();
+  };
+  q('#done42').onclick = done;
+  function rewind(action) {
+    if(working) return;
+    const scroll=area.scrollTop;
+    action();
+    st=stickers[ui.activeIdx];
+    q('header span').textContent=st.badgeNum+' · '+st.titleText;
+    scope.value=isActiveCardIndependent()?'own':'shared';
+    build();
+    area.scrollTop=scroll;
+  }
+  undo.onclick=()=>rewind(performUndo);
+  redo.onclick=()=>rewind(performRedo);
+  const btn = (parent, label, fn) => {
+    const b = makeLabButton(label, fn);
+    b.type = 'button';
+    parent.append(b);
+    return b;
+  };
+  const words = [
+    'Front|表面|正面|正面|앞면|ด้านหน้า',
+    'Back|裏面|背面|背面|뒷면|ด้านหลัง',
+    'Flat|展開図|展開|展开|전개도|แผ่นราบ',
+    'On bag|袋装着時|袋裝|袋装|포장|บนถุง',
+  ];
+  const art=q('#art42');
+  const preview=t('Preview|プレビュー|預覽|预览|미리보기|ตัวอย่าง');
+  nameControl(views,preview);
+  nameControl(tabs,t('Edit header|ヘッダー編集|編輯吊卡|编辑吊卡|헤더 편집|แก้ไขหัวถุง'));
+  const face=nameControl(add('select','',views),preview);
+  face.id='face44';
+  ['folded-front','folded-back','flat'].forEach((mode,i)=>face.add(new Option(t(words[i]),mode)));
+  face.onchange=()=>{view=face.value;zoomTo(1);paint()};
+  const zoomOut=nameControl(btn(views,'−',()=>zoomTo(zoom/1.5)),t('Zoom out|縮小|縮小|缩小|축소|ย่อ'));
+  const reset=nameControl(btn(views,'',()=>zoomTo(1)),t('Fit preview|全体表示|符合視窗|适合窗口|화면 맞춤|พอดี'));
+  reset.id='reset44';
+  const zoomIn=nameControl(btn(views,'+',()=>zoomTo(zoom*1.5)),t('Zoom in|拡大|放大|放大|확대|ขยาย'));
+  const bag=btn(views,t(words[3]),()=>{done();window.openBag42()});
+  bag.dataset.mode='bag';
+  let zoom=1, dx=0, dy=0, drag=null;
+  nameControl(art,t('Zoom in to drag or use arrow keys. Double-click to zoom or fit.|拡大後にドラッグまたは矢印キーで移動。ダブルクリックで拡大・縮小。|放大後可拖曳或使用方向鍵。雙擊縮放。|放大后可拖动或使用方向键。双击缩放。|확대 후 드래그하거나 방향키를 사용하세요. 두 번 클릭하면 확대 또는 축소됩니다.|ขยายแล้วลากหรือใช้ปุ่มลูกศร ดับเบิลคลิกเพื่อซูม'));
+  function position(){
+    const svg=art.firstElementChild;
+    if(!svg)return;
+    const box=svg.viewBox.baseVal;
+    const k=Math.min(svg.clientWidth/box.width,svg.clientHeight/box.height)*zoom;
+    const clamp=(v,limit)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,limit));
+    dx=clamp(dx,(k*box.width-svg.clientWidth)/2);
+    dy=clamp(dy,(k*box.height-svg.clientHeight)/2);
+    svg.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
+    reset.textContent=zoom===1?t('Fit|全体|符合|适合|맞춤|พอดี'):Math.round(zoom*100)+'%';
+    zoomOut.disabled=zoom===1;
+    zoomIn.disabled=zoom===6;
+    art.classList.toggle('zoom44',zoom>1);
+  }
+  function zoomTo(next){
+    next=Math.min(6,Math.max(1,next));
+    dx*=next/zoom;dy*=next/zoom;zoom=next;position();
+  }
+  const resize=new ResizeObserver(position);
+  resize.observe(art);
+  art.ondblclick=()=>zoomTo(zoom===1?2.25:1);
+  art.onpointerdown=e=>{
+    if(zoom===1||e.button!==0||!e.isPrimary)return;
+    drag={id:e.pointerId,x:e.clientX-dx,y:e.clientY-dy};
+    art.setPointerCapture(e.pointerId);
+  };
+  art.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    dx=e.clientX-drag.x;dy=e.clientY-drag.y;position();
+  };
+  art.onlostpointercapture=()=>{drag=null};
+  art.onkeydown=e=>{
+    const move={ArrowUp:[0,30],ArrowDown:[0,-30],ArrowLeft:[30,0],ArrowRight:[-30,0]}[e.key];
+    if(move){dx+=move[0];dy+=move[1];position()}
+    else if(e.key==='+'||e.key==='=')zoomIn.click();
+    else if(e.key==='-')zoomOut.click();
+    else if(e.key==='0')reset.click();
+    else return;
+    e.preventDefault();
+  };
+  const titles = ['Size|寸法|尺寸|尺寸|크기|ขนาด', words[0], words[1], 'Print|印刷|印刷|印刷|인쇄|พิมพ์'];
+  function go(i) {
+    tab = i;
+    zoomTo(1);
+    view = ['flat', 'folded-front', 'folded-back', 'flat'][i];
+    build();
+    area.scrollTop = 0;
+  }
+  titles.forEach((label, i) => btn(tabs, t(label), () => go(i)));
+  function change(patch, rebuild = true, delayed = false) {
+    if (patch.hcBackLayout) patch.hcOmit42 = false;
+    if (!delayed && historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(card, patch);
+    if (delayed) scheduleHistoryCommit();
+    else commitHistoryNow();
+    if(rebuild)build();
+    else {
+      paint();
+      clearTimeout(tileTimer);
+      if(tab===1)tileTimer=setTimeout(refreshTiles,180);
+    }
+  }
+  function paint() {
+    const g = geometry42();
+    q('#art42').innerHTML = renderHeaderCardSVG('studio42-', {
+      viewMode: view,
+      includeGuides: view === 'flat',
+    });
+    face.value=view;
+    position();
+    undo.disabled=working||labEl('btnMainUndo').disabled;
+    redo.disabled=working||labEl('btnMainRedo').disabled;
+    q('#sizes42').textContent =
+      g.w +
+      ' × ' +
+      g.h +
+      ' mm  ·  ' +
+      t(words[2]) +
+      ' ' +
+      g.w +
+      ' × ' +
+      g.h * 2 +
+      ' mm  ·  ' +
+      t('Bag|袋|袋|袋|봉투|ถุง') +
+      ' ' +
+      g.bag +
+      ' mm' + (g.w===g.bag?'':'  ·  Δ '+ ((g.w-g.bag)/2)+' mm / '+t('side|片側|側|侧|쪽|ด้าน'));
+    const errors = checkHeader42();
+    const out = q('#errors42');
+    out.replaceChildren();
+    errors.forEach((e) =>
+      btn(out, '⚠ ' + say42(faults42[e]), () =>
+        go(['punch', 'staples', 'space'].includes(e) ? 0 : e === 'art' ? 1 : 2)
+      )
+    );
+    q('#zip42').disabled = working || !!errors.length;
+    q('footer span').textContent = errors.length
+      ? t('Check the highlighted settings|設定を確認|檢查標示設定|检查标记设置|설정 확인|ตรวจการตั้งค่า')
+      : card.hcRun42==='master'?t('One print master|共通原稿 1 点|一份共用稿|一份共用稿|공통 원본 1개|ต้นฉบับเดียว')
+      : t('One file set per release|各版ごとに出力|各版分開輸出|各版单独输出|버전별 파일|แยกไฟล์ตามรุ่น');
+
+    for (const [i, b] of Array.from(tabs.children).entries())
+      b.setAttribute('aria-pressed', String(i === tab));
+  }
+  function add(tag, text, parent = area) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  const label = (txt) => add('label', txt);
+  function input(key, txt, def = '', kind = 'text', min, max, step = 1) {
+    const l = label(txt),
+      node = document.createElement(kind === 'textarea' ? 'textarea' : 'input');
+    l.append(node);
+    node.dataset.key = key;
+    if (kind !== 'textarea') node.type = kind;
+    if (kind === 'number') {
+      node.min = min;
+      node.max = max;
+      node.step = step;
+    }
+    node.value = card[key] ?? def;
+    if (kind === 'checkbox') node.checked = !!card[key];
+    node.oninput = () => {
+      if ((kind === 'number' && !node.validity.valid) || (kind === 'number' && !node.value)) return;
+      const val = kind === 'number' ? +node.value : kind === 'checkbox' ? node.checked : node.value;
+      const patch = { [key]: val };
+      if (['hcAgeNote', 'hcCautionBody'].includes(key)) patch.hcOmit42 = false;
+      change(patch, kind === 'checkbox', kind !== 'checkbox');
+    };
+    if (kind === 'number') node.onchange = () => (node.value = card[key] ?? def);
+    return node;
+  }
+  function select(key, txt, values, def, handler) {
+    const el = document.createElement('select');
+    el.dataset.key = key;
+    label(txt).append(el);
+    for (const [k, v] of Object.entries(values)) el.add(new Option(v, k));
+    el.value = card[key] ?? def;
+    el.onchange = () => (handler ? handler(el.value) : change({ [key]: el.value }));
+    return el;
+  }
+  const labels44={
+    hcSize:{custom:'Custom size|自由サイズ|自訂尺寸|自定尺寸|사용자 지정|กำหนดเอง'},
+    hcShape:{
+      rect:'Rectangle|長方形|矩形|矩形|직사각형|สี่เหลี่ยม',
+      arched:'Arched shoulders|アーチ肩|拱肩|拱肩|아치형|ไหล่โค้ง',
+      scalloped:'Scalloped edge|波型|波浪邊|波浪边|물결형|ขอบหยัก',
+      notched:'Ticket notch|切り欠き|票券切口|票券切口|티켓형|ขอบตั๋ว'},
+    hcHoleType:{
+      none:'No hole|穴なし|無孔|无孔|구멍 없음|ไม่เจาะรู',
+      round:'Round hole|丸穴|圓孔|圆孔|원형 구멍|รูกลม',
+      euro:'Euro-slot|ユーロ穴|歐式掛孔|欧式挂孔|유로 슬롯|รูแขวนยูโร'},
+    hcFrontLayout:{
+      'left-art':'Art on left|左にイラスト|左側插圖|左侧插图|왼쪽 그림|ภาพด้านซ้าย',
+      centered:'Centred|中央揃え|置中|居中|가운데|กึ่งกลาง',
+      'split-banner':'Split banner|分割帯|分割橫幅|分割横幅|분할 배너|แถบแบ่ง'},
+    hcBackLayout:{
+      caution:'Maker & warnings|メーカー・注意事項|廠商與注意事項|厂商和注意事项|제조사 및 주의 사항|ผู้ผลิตและคำเตือน',
+      edition:'Edition & credits|限定番号・クレジット|版號與名單|版号与名单|에디션 및 제작진|รุ่นและเครดิต',
+      minimal:'Minimal|シンプル|簡約|简约|간결하게|เรียบง่าย',
+      repeat:'Repeat front|表面と同じ|同正面|同正面|앞면과 동일|เหมือนด้านหน้า',
+      retail:'Retail barcode|販売用バーコード|零售條碼|零售条码|판매용 바코드|บาร์โค้ดขายปลีก'},
+    hcBackTheme:{
+      match:'Match front|表面に合わせる|配合正面|匹配正面|앞면과 동일|ตามด้านหน้า',
+      washi:'Cream washi|生成り和紙|米色和紙|米色和纸|미색 화지|วาชิสีครีม',
+      white:'White|白|白色|白色|흰색|สีขาว',
+      sumi:'Sumi black|墨黒|墨黑|墨黑|먹색|ดำหมึก'},
+    hcStampMode:{none:'Off|なし|關閉|关闭|끄기|ปิด',front:words[0],back:words[1]}
+  };
+  function original(id){
+    return Object.fromEntries(Array.from(labEl(id).options,o=>{
+      const key=o.value, translation=labels44[id]?.[key];
+      const dimensions=id==='hcSize'&&HEADER_CARD_SIZES[key];
+      return [key,translation?t(translation):dimensions?dimensions.w+' × '+dimensions.h+' mm':o.textContent.trim()];
+    }));
+  }
+  function file(key, txt) {
+    const row = add('div', '');
+    row.className = 'file42';
+    const l = add('label', txt, row),
+      el = document.createElement('input');
+    el.type = 'file';
+    el.accept = 'image/png,image/jpeg,image/webp';
+    l.append(el);
+    el.onchange = () => {
+      const dest = card;
+      if(!el.files[0])return;
+      readFileAsDataUrl(el.files[0], (url) => {
+        if (dest === card && dlg.open)
+          change({
+            [key]: registerArtAsset(url),
+            ...(key === 'hcCustomArtAssetId' ? { hcSource42: 'custom' } : {}),
+          });
+      });
+    };
+    if (card[key])
+      btn(row, '×', () =>
+        change({ [key]: null, ...(key === 'hcCustomArtAssetId' ? { hcSource42: 'link' } : {}) })
+      ).title = t('Remove|削除|移除|移除|제거|ลบ');
+  }
+  let tileTimer;
+  function refreshTiles(){
+    for(const b of area.querySelectorAll('[data-design]')){
+      const design=b.dataset.design, old=card;
+      try{
+        card={...old,hcDesign42:design};
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML('afterbegin',renderHeaderCardSVG('thumb42'+design,{viewMode:'folded-front',includeGuides:false}));
+      }finally{card=old}
+    }
+  }
+  function build() {
+    clearTimeout(tileTimer);
+    area.replaceChildren();
+    const g = geometry42(),
+      num = (k, l, d, a, b, s) => input(k, l, d, 'number', a, b, s),
+      tick = (k, l) => input(k, l, false, 'checkbox');
+    if (tab === 0) {
+      add('h3', t('Bag & fold|袋と折り|包裝與折線|包装与折线|봉투와 접기|ถุงและรอยพับ'));
+      select(
+        'hcSize',
+        t('Flat size|展開サイズ|展開尺寸|展开尺寸|전개 크기|ขนาดแผ่น'),
+        original('hcSize'),
+        '100x80',
+        (v) => change({ hcSize: v, hcCustomW: g.w, hcCustomH: g.h * 2 })
+      );
+      if (card.hcSize === 'custom') {
+        num('hcCustomW', t('Header width|ヘッダー幅|吊卡寬|吊卡宽|헤더 너비|ความกว้าง'), g.w, 60, 220);
+        const folded = num(
+          'height42',
+          t('Folded height|折りたたみ時の高さ|折後高度|折后高度|접은 높이|ความสูงพับ'),
+          g.h,
+          25,
+          80,
+          0.5
+        );
+        folded.oninput = () => {
+          if (folded.value && folded.validity.valid) change({ hcCustomH: +folded.value * 2 }, false, true);
+        };
+        folded.onchange = () => (folded.value = getHeaderCardDims().h / 2);
+      }
+      const link = t('Match bag to header|袋幅を連動|袋寬連動|袋宽联动|너비 연결|เชื่อมความกว้าง');
+      select('bagLink42', link, linkChoices, card.hcBagWidth42 ? 'no' : 'yes', (v) =>
+        change({ hcBagWidth42: v === 'yes' ? null : g.bag })
+      );
+      if (card.hcBagWidth42)
+        num('hcBagWidth42', t('Bag opening|袋口の幅|袋口寬|袋口宽|봉투 너비|ปากถุง'), g.w, 30, 280, 0.5);
+      const saved = readStudioPref('headerSize42', null);
+      btn(area, t('Save these dimensions|寸法を保存|儲存尺寸|保存尺寸|크기 저장|บันทึกขนาด'), () => {
+        const d = geometry42();
+        writeStudioPref('headerSize42', [d.w, d.h * 2, card.hcBagWidth42]);
+        build();
+      });
+      if (saved)
+        btn(area, '↳ ' + saved[0] + ' × ' + saved[1] + ' mm', () =>
+          change({ hcSize: 'custom', hcCustomW: saved[0], hcCustomH: saved[1], hcBagWidth42: saved[2] })
+        );
+      select('hcShape', t('Shape|形状|形狀|形状|모양|รูปทรง'), original('hcShape'), 'rect');
+      select('hcHoleType', t('Hang hole|吊り穴|吊孔|吊孔|걸이 구멍|รูแขวน'), original('hcHoleType'), 'none');
+      if (g.punch) {
+        if (card.hcHoleType === 'round') num('hcDiameter42', 'Ø mm', 6, 3, 12, 0.1);
+        num('hcHoleOffset42', t('From fold|折り線から|距折線|距折线|접힘 간격|จากรอยพับ'), 6.2, 2, 40, 0.1);
+      }
+      select('hcStapleCount', t('Staples|ホチキス|釘數|钉数|스테이플|ลวดเย็บ'), [0, 1, 2, 3], 2, (v) =>
+        change({ hcStapleCount: +v })
+      );
+      if (g.positions.length) {
+        num('hcCrown42', t('Crown width|針幅|釘寬|钉宽|심 너비|ความกว้างลวด'), 6, 3, 20, 0.5);
+        num('hcEdge42', t('Edge inset|端から|距邊|距边|가장자리|จากขอบ'), 4.5, 1, 30, 0.5);
+        g.positions.forEach((x, i) =>
+          num(
+            'hcPos' + g.positions.length + '_' + i,
+            'X ' + (i + 1) + ' (%)',
+            Math.round((x / g.w) * 100),
+            1,
+            99
+          )
+        );
+      }
+    } else if (tab === 1) {
+      add('h3', t('Front design|表面デザイン|正面設計|正面设计|앞면 디자인|แบบด้านหน้า'));
+      const gallery = add('div', '');
+      gallery.className = 'tiles42';
+      for (const [design, title] of Object.entries({
+        mark: 'Maker mark|ロゴ|品牌|品牌|로고|โลโก้',
+        scene: 'Illustrated toy|イラスト|插圖|插图|일러스트|ภาพวาด',
+        retro: 'Retro kaijū|昭和怪獣|復古怪獸|复古怪兽|복고 괴수|ไคจู',
+        variant: 'Colour release|限定色|配色|配色|한정색|สีพิเศษ',
+      })) {
+        const b = btn(gallery, t(title), () => change({ hcDesign42: design }));
+        b.dataset.design = design;
+        b.setAttribute('aria-pressed', String(card.hcDesign42 === design));
+
+      }
+      refreshTiles();
+      select(
+        'hcFrontLayout',
+        t('Classic layouts|従来の配置|經典版型|经典版型|기본 레이아웃|รูปแบบเดิม'),
+        { '-': '—', ...original('hcFrontLayout') },
+        'left-art',
+        (v) => {
+          if (v !== '-') change({ hcFrontLayout: v, hcDesign42: '' });
+        }
+      ).value = card.hcDesign42 ? '-' : card.hcFrontLayout;
+      input('hcMaker42', t('Maker|メーカー名|品牌|品牌|제작자|ผู้ผลิต'), card.brandLeft);
+      const link = t('Use sticker name|シール名を連動|使用貼紙名|使用贴纸名|스티커 이름|ใช้ชื่อสติกเกอร์');
+      const linked = card.hcName42 == null;
+      select('nameLink42', link, linkChoices, linked ? 'yes' : 'no', (v) =>
+        change({ hcName42: v === 'yes' ? null : st.titleText })
+      );
+      if (!linked) input('hcName42', t('Title|名前|名稱|名称|이름|ชื่อ'));
+      if (card.hcDesign42) {
+        input('hcSeries42', t('Series|シリーズ名|系列|系列|시리즈|ซีรีส์'));
+        input('hcJP42', t('Japanese title|日本語名|日文名|日文名|일본어 이름|ชื่อญี่ปุ่น'));
+        select(
+          'hcLang42',
+          t('Print title|印刷名|印刷名稱|印刷名称|인쇄 이름|ชื่อพิมพ์'),
+          { latin: 'ABC', jp: '日本語', both: '日本語 + ABC' },
+          'latin'
+        );
+        num('hcY42', t('Title offset (mm)|文字位置 (mm)|標題位移 (mm)|标题偏移 (mm)|제목 위치 (mm)|ตำแหน่งชื่อ (mm)'), 0, -10, 10, 0.25);
+        file('hcLogo42', t('Logo|ロゴ|標誌|标志|로고|โลโก้'));
+        tick('hcBlank42', t('Blank label area|ラベル余白|標籤留白|标签留白|라벨 여백|เว้นที่ฉลาก'));
+      }
+      input('hcColorway', t('Colourway|カラー名|配色名|配色名|색상명|ชื่อสี'));
+      select(
+        'hcSource42',
+        t('Artwork|原画|圖稿|图稿|원화|ภาพ'),
+        {
+          link: t('Sticker|シール|貼紙|贴纸|스티커|สติกเกอร์'),
+          custom: t('Upload|入稿|上傳|上传|업로드|อัปโหลด'),
+          blank: '—',
+          ...(card.hcFrozen42 ? { frozen: t('Print master|共通原稿|共用稿|共用稿|공통 원본|ต้นฉบับ') } : {}),
+        },
+        card.hcCustomArtAssetId ? 'custom' : 'link'
+      );
+      file('hcCustomArtAssetId', t('Illustration|イラスト|插畫|插画|그림|ภาพวาด'));
+      if (['retro', 'variant'].includes(card.hcDesign42)) {
+        select('hcAlign42', t('Art side|原画位置|位置|位置|방향|ด้าน'), { left: '←', right: '→' }, 'left');
+        num('hcScale42', t('Art scale (%)|イラスト倍率 (%)|插圖比例 (%)|插图比例 (%)|그림 크기 (%)|ขนาดภาพ (%)'), 100, 30, 180);
+      }
+      if (card.hcDesign42)
+        tick('hcCrop42', t('Crop to fill|全面にトリミング|裁切填滿|裁切填满|채우기|ครอบภาพ'));
+      const col = inks42(card, st);
+      select(
+        'inkLink42',
+        t('Card colours|台紙の色と連動|背卡配色|背卡配色|카드 색상|สีการ์ด'),
+        linkChoices,
+        card.hcPaper42 ? 'no' : 'yes',
+        (v) =>
+          change(
+            v === 'yes'
+              ? { hcPaper42: null }
+              : { hcPaper42: col.baseBg, hcInk42: col.gold, hcAccent42: col.accent }
+          )
+      );
+      if (card.hcPaper42)
+        for (const [k, l] of [
+          ['hcPaper42', 'Paper|紙|紙|纸|종이|กระดาษ'],
+          ['hcInk42', 'Ink|インク|油墨|油墨|잉크|หมึก'],
+          ['hcAccent42', 'Accent|差し色|強調色|强调色|강조색|สีเน้น'],
+        ])
+          input(k, t(l), '#222222', 'color');
+      const freeze = btn(
+        area,
+        t('Freeze as print master|共通原稿として固定|固定為共用稿|固定为共用稿|공통 원본 고정|ตรึงต้นฉบับ'),
+        () => {
+          const id =
+            card.hcSource42 === 'blank'
+              ? null
+              : card.hcSource42 === 'frozen'
+                ? card.hcFrozen42
+                : card.hcSource42 === 'custom' || (!card.hcSource42 && card.hcCustomArtAssetId)
+                  ? card.hcCustomArtAssetId
+                  : registerArtAsset(getStickerArtUrl(st));
+          change({
+            hcDesign42: card.hcDesign42 || 'variant',
+            hcName42: card.hcName42 ?? st.titleText,
+            hcMaker42: card.hcMaker42 ?? card.brandLeft,
+            hcFrozen42: id,
+            hcSource42: id ? 'frozen' : 'blank',
+            hcPaper42: col.baseBg,
+            hcInk42: col.gold,
+            hcAccent42: col.accent,
+            hcRun42: 'master',
+          });
+        }
+      );
+      freeze.id = 'freeze42';
+    } else if (tab === 2) {
+      const labels = [
+        'Story|物語|故事|故事|이야기|เรื่องราว',
+        'Sculpt|原型|原型|原型|원형|ปั้น',
+        'Paint|彩色|彩色|彩色|채색|ลงสี',
+        'Illustration|イラスト|插畫|插画|그림|ภาพวาด',
+        'Manufacturer|製造元|製造商|制造商|제조사|ผู้ผลิต',
+        'Contact|連絡先|聯絡|联系|연락처|ติดต่อ',
+        'Edition|版数|版次|版次|판|รุ่น',
+        'Origin|原産国|原產地|原产地|원산지|แหล่งผลิต',
+        'Material|材質|材質|材质|재질|วัสดุ',
+        'Age|対象年齢|年齡|年龄|연령|อายุ',
+        'Warnings|注意事項|注意事項|注意事项|주의|คำเตือน',
+      ];
+      const l = card.hcBackLayout;
+      select(
+        'hcBackLayout',
+        t(words[1]),
+        {
+          ...original('hcBackLayout'),
+          blocks: t('Story & credits|物語と作者|故事與作者|故事与作者|이야기와 제작진|เรื่องและเครดิต'),
+          repeat: t('Repeat front|表面と同じ|重複正面|重复正面|앞면 반복|ซ้ำด้านหน้า'),
+        },
+        'caution',
+        (v) => change({ hcBackLayout: v, hcOmit42: false })
+      );
+      if (l !== 'repeat')
+        select('hcBackTheme', t('Paper|用紙|紙|纸|용지|กระดาษ'), original('hcBackTheme'), 'match');
+      if (l === 'blocks') {
+        file('hcRear42', t('Back image|裏面の画像|背面圖|背面图|뒷면 그림|ภาพหลัง'));
+        tick('hcSign42', t('Signature space|サイン欄|簽名欄|签名栏|서명란|ช่องลายเซ็น'));
+      }
+      const order = order42(card);
+      for (const [i, k] of order.entries()) {
+        if (
+          l !== 'blocks' &&
+          !(k === 'Material' && l !== 'repeat') &&
+          !(k === 'AgeNote' && ['retail', 'caution'].includes(l)) &&
+          !(k === 'CautionBody' && l === 'caution')
+        )
+          continue;
+        const key = 'hc' + k + (['Material', 'AgeNote', 'CautionBody'].includes(k) ? '' : '42');
+        const field = input(
+          key,
+          t(labels[block42.indexOf(k)]),
+          '',
+          ['Story', 'CautionBody'].includes(k) ? 'textarea' : 'text'
+        );
+        if (l === 'blocks' && i > 0)
+          btn(field.parentElement, '↑', () => {
+            [order[i - 1], order[i]] = [order[i], order[i - 1]];
+            change({ hcOrder42: order });
+          }).title = '↑ ' + t(labels[block42.indexOf(k)]);
+      }
+      if (l === 'edition') input('editionTotal', t('Edition size|限定数|版數|版数|한정 수량|จำนวนผลิต'));
+      if (l !== 'blocks' && l !== 'repeat') input('hcCopyright', '©');
+      if (l === 'retail') {
+        select('barcodeFormat', t('Format|形式|格式|格式|형식|รูปแบบ'), original('cBarcodeFormat'), 'CODE128');
+        input('barcodeVal', t('Barcode|バーコード|條碼|条码|바코드|บาร์โค้ด'));
+        input('barcodePrice', t('Price|価格|價格|价格|가격|ราคา'));
+      }
+      if (!['repeat', 'retail'].includes(l) || card.hcShowBackQr) tick('hcShowBackQr', 'QR');
+      if (card.hcShowBackQr) input('qrUrl', 'QR URL');
+      if (l !== 'blocks' && (card.hcOmit42 || checkHeader42().includes('hidden')))
+        tick(
+          'hcOmit42',
+          t(
+            'Omit hidden back fields|非表示項目を印刷しない|略過隱藏欄位|略过隐藏字段|숨긴 항목 제외|ละเว้นข้อมูลที่ซ่อน'
+          )
+        );
+      select('hcStampMode', t('Stamp|印章|印章|印章|도장|ตรา'), original('hcStampMode'), 'none');
+      if (card.hcStampMode !== 'none') {
+        input('hcStampTop', t('Upper arc|上段|上排|上排|위|ด้านบน'));
+        input('hcStampBottom', t('Lower arc|下段|下排|下排|아래|ด้านล่าง'));
+      }
+      if (card.hcStampMode !== 'none')
+        input('hcStampCenter', t('Seal text|印文|印文|印文|도장 글자|ข้อความตรา'));
+    } else {
+      add('h3', t('Print run|印刷設定|印刷設定|印刷设置|인쇄 설정|การพิมพ์'));
+      select(
+        'hcRun42',
+        t('ZIP contents|ZIP の内容|ZIP 內容|ZIP 内容|ZIP 파일|เนื้อหา ZIP'),
+        {
+          all: t('Each release|各版|各版本|各版本|개별|ทุกรุ่น'),
+          master: t('Active as master|現在の版を共通に|目前為母版|当前为母版|현재 마스터|รุ่นปัจจุบัน'),
+        },
+        'all'
+      );
+      const bleed = t('Bleed · 3 mm|塗り足し 3 mm|出血 3 mm|出血 3 mm|도련 3 mm|ตัดตก 3 mm');
+      const pad = tick('bleed42', bleed);
+      pad.checked = !!ui.packBleed;
+      pad.oninput = () => {
+        ui.packBleed = pad.checked;
+        syncAllControls();
+        paint();
+      };
+      add(
+        'p',
+        t(
+          'Print artwork only. Align CUT, SCORE and PUNCH to trim. Check the 50 mm line at 100% and test on a filled bag.|印刷は絵柄のみ。仕上がりに加工線を合わせ、原寸の50 mmと実物の袋を確認。|僅印圖稿。檢查原尺寸50 mm及實袋。|仅印图稿。检查原尺寸50 mm及实袋。|그림만 인쇄하고 50 mm와 봉투를 확인하세요.|พิมพ์เฉพาะภาพ ตรวจเส้น 50 mm และถุงจริง'
+        )
+      );
+      add(
+        'p',
+        t(
+          'Verify product details, origin, age, warnings and codes before printing.|製品情報、原産国、対象年齢、注意事項、コードを確認。|確認產品、產地、年齡、警語與編碼。|确认产品、产地、年龄、警语与编码。|제품 정보와 주의사항을 확인하세요.|ตรวจข้อมูลสินค้าและคำเตือน'
+        )
+      );
+      btn(area, t('Check series|全版確認|檢查系列|检查系列|시리즈 확인|ตรวจชุด'), () => {
+        done();
+        labEl('btnPreflightCheck2').click();
+      });
+    }
+    paint();
+  }
+  async function exportFiles(proof) {
+    if (working) return;
+    working = true;
+    const trigger=q(proof?'#proof42':'#zip42');
+    const title=trigger.textContent;
+    trigger.textContent=t('Preparing…|作成中…|準備中…|准备中…|준비 중…|กำลังเตรียม…');
+    dlg.setAttribute('aria-busy','true');
+    scope.disabled = true;
+    q('.grid42').inert = true;
+    for (const b of dlg.querySelectorAll('footer button,header button')) b.disabled = true;
+    try {
+      await loadActiveFonts();
+      await document.fonts.ready;
+      if (proof) {
+        const g = geometry42(),
+          svg = await injectEmbeddedFontsIntoSvg(dieline42(true), getCardFontSpecs(st));
+        const blob = await makeSinglePagePdfFromSvg(svg, g.w + 12, g.h * 2 + 32, 300, 'Assembly proof');
+        if (blob) downloadBlob(blob, 'Header_proof_100pct.pdf');
+      } else {
+        await ensureLib('JSZip', 'vendor/jszip.min.js');
+        const zip = new JSZip();
+        await headerZip42(zip, card.hcRun42 !== 'master', !!ui.packBleed);
+        downloadBlob(await zip.generateAsync({ type: 'blob' }), 'Header_print.zip');
+      }
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      working = false;
+      trigger.textContent=title;
+      dlg.removeAttribute('aria-busy');
+      scope.disabled = false;
+      q('.grid42').inert = false;
+      for (const b of dlg.querySelectorAll('footer button,header button')) b.disabled = false;
+      paint();
+    }
+  }
+  q('#zip42').onclick = () => exportFiles(false);
+  q('#proof42').onclick = () => exportFiles(true);
+  const scope = add('select', '', q('header'));
+  scope.id = 'scope42';
+  nameControl(scope,t('Card sharing|台紙の共有|台紙共用|背卡共享|카드 공유|การแชร์การ์ด'));
+  q('#done42').before(scope);
+  scope.add(new Option(t('Shared card|共通台紙|共用背卡|共用背卡|공유 카드|การ์ดร่วม'), 'shared'));
+  scope.add(
+    new Option(
+      t('Own card + header|個別台紙とヘッダー|獨立背卡和吊卡|独立背卡和吊卡|개별 카드|การ์ดแยก'),
+      'own'
+    )
+  );
+  scope.value = isActiveCardIndependent() ? 'own' : 'shared';
+  scope.onchange = () => {
+    if (
+      scope.value === 'shared' &&
+      !confirm(
+        t(
+          'Replace this card and header with the shared version?|台紙とヘッダーを共通設定に戻しますか？|改用共用版本？|改用共用版本？|공유 설정으로 변경할까요?|ใช้แบบร่วมไหม'
+        )
+      )
+    ) {
+      scope.value = 'own';
+      return;
+    }
+    setActiveCardIndependent(scope.value === 'own');
+    build();
+  };
+  dlg.showModal();
+  build();
+}

@@ -136,6 +136,30 @@ function previewBatchLayoutFix(original, view, gap, t, fix, allowArt, resize) {
         draft.autoTitle31 = true;
         r = scan();
       }
+      // Measure the rendered glyphs, including the outline. Move only when the
+      // new title clears the frame without shrinking or adding a collision.
+      const heading = r.boxes.find(b=>b.key==='title');
+      if (heading && r.issues.some(([a,b])=>a===heading&&!b)) {
+        const previousY=draft.titleY ?? 188;
+        const baseline=title();
+        const distance=gap+10;
+        for(let offset=1;offset<=72;offset++){
+          const y=previousY+offset;
+          if(y>260)break;
+          const moved={...heading,y:heading.y+offset};
+          if(!boxWithinSafeArea(r.shape,moved,distance))continue;
+          draft.titleY=y;
+          const candidate=scan();
+          if(title()>=baseline && candidate.issues.length<r.issues.length &&
+             pairs(candidate).every(pair=>prior.includes(pair))){
+            r=candidate;
+            break;
+          }
+          draft.titleY=previousY;
+          r=scan();
+          break;
+        }
+      }
       if (!draft.artLocked && allowArt && r.boxes.some((b) => b.key === 'art' && b.hit)) {
         const top =
           Math.max(
@@ -176,6 +200,8 @@ function previewBatchLayoutFix(original, view, gap, t, fix, allowArt, resize) {
       }
     }
     const changes = [];
+    if (draft.titleY !== original.titleY)
+      changes.push(t('Title moved down', 'タイトルを下に移動')+' · Y '+draft.titleY);
     if (draft.autoTitle31 !== original.autoTitle31)
       changes.push(t('Title fit enabled', 'タイトルの自動調整'));
     if (['artX', 'artY', 'artScale'].some((k) => draft[k] !== original[k]))
@@ -199,7 +225,7 @@ function previewBatchLayoutFix(original, view, gap, t, fix, allowArt, resize) {
 }
 
 function applyBatchLayoutFix(original, draft) {
-    for (const k of ['autoTitle31', 'artX', 'artY', 'artScale', 'objects21'])
+    for (const k of ['autoTitle31', 'titleY', 'artX', 'artY', 'artScale', 'objects21'])
       if (draft[k] !== undefined) original[k] = draft[k];
 }
 

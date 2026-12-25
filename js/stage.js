@@ -877,13 +877,14 @@ function renderStageNow() {
       const bagArtHtml = artHref
         ? `<img src="${artHref}" alt="Bagged Toy" class="w-[62%] h-[68%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.22)] ${bagFinish === 'frosted' ? 'opacity-75' : 'opacity-90'} select-none pointer-events-none"/>`
         : `<span class="font-serif text-xs uppercase tracking-[0.18em] text-sumi/35 select-none">${escXml(tUi('Sofubi Poly Bag'))}</span>`;
-      const stCount = Number(card.hcStapleCount) || 2;
-      const stPositions = getStaplePositions(stCount).map((f) => 100 * f - 4.5 + '%');
+      const geo42=geometry42();
+      const stPositions=geo42.positions;
+      const stapleStyle42=x=>'left:'+100*(x-geo42.crown/2)/d.w+'%;width:'+100*geo42.crown/d.w+'%;bottom:'+100*geo42.edge/geo42.h+'%';
       const staplesFrontHtml = stPositions
-        .map((lp) => `<span class="hc-staple-front" style="left:${lp}"></span>`)
+        .map((lp) => `<span class="hc-staple-front" style="${stapleStyle42(lp)}"></span>`)
         .join('');
       const staplesBackHtml = stPositions
-        .map((lp) => `<span class="hc-staple-back" style="left:${lp}"></span>`)
+        .map((lp) => `<span class="hc-staple-back" style="${stapleStyle42(d.w-lp)}"></span>`)
         .join('');
       const bagH = Math.round(230 * scale);
       const flippedCls = ui.headerFlipped3d ? ' is-flipped' : '';
@@ -899,14 +900,14 @@ function renderStageNow() {
                 ${frontSvg}
                 ${staplesFrontHtml}
               </div>
-              <div class="hc-poly-bag ${bagFinishCls} mx-[3%] flex items-center justify-center" style="height:${bagH}px;">${bagArtHtml}</div>
+              <div class="hc-poly-bag ${bagFinishCls} flex items-center justify-center" style="width:${100*geo42.bag/d.w}%;margin-left:${50*(1-geo42.bag/d.w)}%;height:${bagH}px;">${bagArtHtml}</div>
             </div>
             <div class="hc-3d-face hc-3d-face-back">
               <div style="aspect-ratio:${d.w}/${halfH};" class="relative overflow-hidden drop-shadow-[0_6px_12px_rgba(29,27,24,0.28)] ${matteCls}">
                 ${backSvg}
                 ${staplesBackHtml}
               </div>
-              <div class="hc-poly-bag ${bagFinishCls} mx-[3%] flex items-center justify-center" style="height:${bagH}px;">${bagArtHtml}</div>
+              <div class="hc-poly-bag ${bagFinishCls} flex items-center justify-center" style="width:${100*geo42.bag/d.w}%;margin-left:${50*(1-geo42.bag/d.w)}%;height:${bagH}px;">${bagArtHtml}</div>
             </div>
           </div>
         </div>

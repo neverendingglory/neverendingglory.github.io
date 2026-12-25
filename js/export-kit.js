@@ -317,6 +317,13 @@ async function runPreflightPrintCheck() {
     );
   }
 
+  const priorCard42=card;
+  try{
+    for(const [i,st] of plates.entries()){
+      card=st.cardOverride||sharedCard;
+      for (const key of checkHeader42(st)) issues.push({level:'error',view:'header',plate:i,text:st.badgeNum+' · Header · '+say42(faults42[key])});
+    }
+  }finally{card=priorCard42}
   const resEl=labEl('preflightResults'), modal=labEl('preflightModal');
   const summary=labEl('preflightSummary');
   const counts=pickLocaleLabel([
@@ -357,6 +364,7 @@ async function runPreflightPrintCheck() {
     ui.activeIdx=idx;
     syncAllControls();
     document.querySelector('#workspaceTabs [data-workspace="Studio"]').click();
+    if(row.view==='header') return openHeader42();
     if(row.view==='back'||row.view==='front') {
       labEl(row.view==='back'?'btnModeCardBack':'btnModeCardFront').click();
       document.querySelector('[data-ctab="'+row.view+'"]').click();
@@ -489,6 +497,7 @@ async function exportCompleteReleaseKit() {
   }
 
   // Bundle matching Sofubi Header Card & Ofuda Sealing Strip (with full vector/bleed parity)
+  await headerZip42(zip,card.hcRun42!=='master',packBleed);
   const hcDims = getHeaderCardDims();
   const hcW = packBleed ? hcDims.w + 6 : hcDims.w,
     hcH = packBleed ? hcDims.h + 6 : hcDims.h;

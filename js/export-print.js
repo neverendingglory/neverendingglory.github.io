@@ -189,6 +189,7 @@ async function makeCardPng(side, dpi, includeBleed) {
 }
 
 async function makeHeaderCardSvg(idPrefix, opts) {
+  if((!opts?.viewMode||opts.viewMode==='flat')&&!opts?.foldedOnly)requireHeader42(opts?.plate26);
   const finalOpts = opts && opts.forVectorExport ? { ...opts, includeCutContour: ui.cutContour } : opts;
   let out = renderHeaderCardSVG(idPrefix, finalOpts);
   if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);

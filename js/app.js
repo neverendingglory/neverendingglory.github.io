@@ -54,13 +54,15 @@ function applyFitZoom() {
   const sc = document.getElementById('stageScroll');
   if (!sc) return renderStage();
   const isMobile = window.innerWidth < 1024;
+  const mountStyle = getComputedStyle(document.getElementById('previewMount'));
+  const verticalPad = parseFloat(mountStyle.paddingTop)+parseFloat(mountStyle.paddingBottom);
   const pad = isMobile ? 24 : 48;
   const availW = Math.max(160, sc.clientWidth - pad);
-  const availH = Math.max(110, sc.clientHeight - pad);
+  const availH = Math.max(110, sc.clientHeight - verticalPad);
   let fit = 1;
   if (ui.mode === 'kit') {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
-    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (sc.clientHeight - 68) / 322);
+    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (availH - 28) / 322);
   } else if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
       fit = Math.min((availW-40) / 660, (availH-36) / (ui.selCompareFace ? 450 : 330));
@@ -71,7 +73,7 @@ function applyFitZoom() {
       fit = Math.min(availW / 460, availH / 460);
     }
   } else if (ui.mode === 'spread') {
-    fit = Math.min((sc.clientWidth - 64) / 610, (sc.clientHeight - 55) / 416);
+    fit = Math.min((sc.clientWidth - 64) / 610, (availH - 28) / 416);
   } else if (ui.mode === 'header-card') {
     fit = Math.min(availW / 500, availH / 420);
   } else if (ui.mode === 'ofuda') {
@@ -982,6 +984,7 @@ function init() {
   initStickerEvents();
   initMediaEvents();
   initExportEvents();
+  installHeader42();
   restoreSidebarTabs();
   try {
     const curUrl = new URL(window.location.href);

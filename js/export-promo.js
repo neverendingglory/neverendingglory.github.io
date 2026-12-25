@@ -101,7 +101,7 @@ async function exportPromoVideoWebm(idx, withTilt, view = 0) {
     return null;
   }
   const v = Number(view) || 0;
-  return recordShimmerLoop(createCanvas(720), await renderLightTableLayers(idx, 600), 0, {
+  return recordShimmerLoop(createCanvas(720), await renderLightTableLayers(idx, 600, v !== 0), 0, {
     view: v,
     tilt: withTilt,
     fill: v === 0 ? 0.75 : 0.84,
@@ -369,7 +369,7 @@ function buildGif89aFromRgbaFrames(frames, width, height, delayCs) {
 
 async function exportPromoGif(idx, withTilt, view = 0) {
   const v = Number(view) || 0;
-  const layers = await renderLightTableLayers(idx, 420);
+  const layers = await renderLightTableLayers(idx, 420, v !== 0);
   const W = 400,
     H = 400;
   const frameCount = 24;

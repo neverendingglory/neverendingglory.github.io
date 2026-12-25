@@ -394,8 +394,8 @@ const TPL_CARD_PANES = `
                 <label class="text-[10.5px] text-sumi-soft block mb-0.5">Bag Width &amp; Flat Size Preset</label>
                 <select id="hcSize" class="folio-field font-mono text-[11px]">
                   <option value="100x80">100×80mm (Mini · 40mm Folded)</option>
-                  <option value="120x90">120×90mm (Std · 45mm Folded)</option>
-                  <option value="140x100">140×100mm (Med · 50mm Folded)</option>
+                  <option value="120x90">120×90mm (45mm Folded)</option>
+                  <option value="122x100">122×100mm (50mm folded)</option><option value="140x100">140×100mm (Med · 50mm Folded)</option>
                   <option value="160x110">160×110mm (Kaiju · 55mm Folded)</option>
                   <option value="custom">Custom Dimensions (mm)…</option>
                 </select>
@@ -433,9 +433,9 @@ const TPL_CARD_PANES = `
                 <div>
                   <label class="text-[10px] text-sumi-soft block mb-0.5">Hang Hole (RIP)</label>
                   <select id="hcHoleType" class="folio-field text-[11px]">
-                    <option value="none" selected>No Hole (Indie Std)</option>
+                    <option value="none" selected>No hole</option>
                     <option value="euro">Euro-Slot</option>
-                    <option value="round">6mm Round Hole</option>
+                    <option value="round">Round hole</option>
                   </select>
                 </div>
               </div>
@@ -485,7 +485,7 @@ const TPL_CARD_PANES = `
                 <div>
                   <label class="text-[10px] text-sumi-soft block mb-0.5">Staple Placement</label>
                   <select id="hcStapleCount" class="folio-field text-[11px]">
-                    <option value="1">1 Center Staple</option>
+                    <option value="0">No staples</option><option value="1">1 Center Staple</option>
                     <option value="2" selected>2 Side Staples</option>
                     <option value="3">3 Wide Staples</option>
                   </select>
@@ -525,10 +525,10 @@ const TPL_CARD_PANES = `
               <span class="folio-head">Header Back Layout &amp; Sofubi Copy</span>
               <div class="grid grid-cols-2 gap-1.5">
                 <select id="hcBackLayout" class="folio-field text-[11px]">
-                <option value="caution">Classic JP/EN 15+ Caution Box</option>
+                <option value="caution">Maker / optional caution box</option>
                 <option value="edition">Edition Box + Rakkan &amp; Credits</option>
                 <option value="minimal">Minimal Indie (Emblem + ©)</option>
-                <option value="retail">Retail Shop (Barcode + Caution)</option>
+                <option value="blocks">Story / Credits</option><option value="repeat">Repeat front</option><option value="retail">Retail Shop (Barcode + Caution)</option>
                 </select>
                 <select id="hcBackTheme" class="folio-field text-[11px]" title="Use an independent clean cream or white stock for the Header Back while keeping a dark graphic Front">
                   <option value="match">Back: Match Front</option>
