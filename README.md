@@ -1,10 +1,18 @@
-# Haku Press Studio 40.67
+# Haku Press Studio 40.68
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.68
+
+- **Prototype cleanup & 1-plate default:**
+  - Changed the default starting lineup in `js/state.js` from 5 plates to **1 sticker plate** (`createDefaultStickers()`), while preserving the full 5-plate lineup in `createWaveStickers()` for the **5-Sticker Wave** starter template.
+  - Removed all leftover `Bad Pull Toys` / `Kubi` / `badpulltoys` references across `js/app.js`, `js/export-kit.js`, `js/i18n.js`, `js/project-hub.js`, `js/state.js` (IndexedDB renamed to `HakuPressStudioDB_v1`), and `js/tpl-modals.js`.
+  - Replaced hardcoded "All 5 Heads" / "Monster Head" labels with general artwork wording, removed filename color-routing hacks in `handleBulkFiles()`, and made bulk artwork upload automatically append new plates when dropping more files than currently exist.
+  - Deduplicated `let card = createDefaultCard(INITIAL_IDENTITY)` in `js/state.js`, updated default crest kanji / rakkan stamp to `怪` / `箔`, cleaned up `index.html` status defaults, and added a Pre-Flight warning when the sample barcode (`4589000100014`) is left unchanged.
 
 ## Changes in 40.67
 
