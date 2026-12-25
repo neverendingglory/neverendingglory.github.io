@@ -4,15 +4,22 @@
 // no webpack, no 400mb node_modules. just double click index.html like it's 2004.
 function syncFitButtonUI() {
   const fitBtn = document.getElementById('btnZoomFit');
-  if (!fitBtn) return;
-  fitBtn.className = ui.autoFit
-    ? 'ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-sumi text-washi-sheet border border-sumi text-[10px] font-mono uppercase font-semibold'
-    : 'ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase';
+  if (fitBtn) {
+    fitBtn.className = ui.autoFit
+      ? 'ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-sumi text-washi-sheet border border-sumi text-[10px] font-mono uppercase font-semibold'
+      : 'ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase';
+    fitBtn.setAttribute('aria-pressed', String(!!ui.autoFit));
+  }
+  const actualBtn = document.getElementById('btnZoomActual');
+  if (actualBtn) {
+    actualBtn.setAttribute('aria-pressed', String(!!ui.actualZoom));
+  }
 }
 
-function updateZoom(val, keepAutoFit, anchorPt) {
+function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
   const prevZoom = ui.zoom || 100;
   if (!keepAutoFit) ui.autoFit = false;
+  if (!keepActualZoom) ui.actualZoom = false;
   ui.zoom = Math.max(20, Math.min(180, val));
   document.getElementById('zoomLabel').textContent = ui.zoom + '%';
   syncFitButtonUI();
@@ -627,9 +634,29 @@ function init() {
   // Mode switcher & sidebar target buttons
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      ui.mode = btn.dataset.mode;
-      if (ui.mode === 'sticker') ui.sidebarPanel = 'sticker';
-      else if (ui.mode !== 'kit') ui.sidebarPanel = 'card';
+      const nextMode = btn.dataset.mode;
+      ui.mode = nextMode;
+      if (nextMode === 'sticker') {
+        ui.sidebarPanel = 'sticker';
+        if (ui.stickerCompare || ui.stickerGrid) {
+          ui.stickerCompare = false;
+          ui.stickerGrid = false;
+          ui.selCompareFace = 0;
+          const pairBtn = document.getElementById('btnComparePair');
+          if (pairBtn) pairBtn.setAttribute('aria-pressed', 'false');
+          const onCls = 'px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold';
+          const offCls = 'px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi';
+          for (const [id, on] of [['btnStickerSingle', true], ['btnStickerCompare', false], ['btnStickerGrid', false]]) {
+            const el = document.getElementById(id);
+            if (el) {
+              el.setAttribute('aria-pressed', String(on));
+              el.className = on ? onCls : offCls;
+            }
+          }
+        }
+      } else if (nextMode !== 'kit') {
+        ui.sidebarPanel = 'card';
+      }
       syncModeUI();
       if (ui.mode === 'header-card') {
         const hdrTab = document.querySelector('.ctab-btn[data-ctab="header"]');
@@ -732,6 +759,10 @@ function init() {
   document.getElementById('btnZoomIn').addEventListener('click', () => updateZoom(ui.zoom + 10, false));
   document.getElementById('btnZoomFit').addEventListener('click', applyFitZoom);
   document.getElementById('btnZoomActual').addEventListener('click', () => {
+    if (ui.actualZoom) {
+      applyFitZoom();
+      return;
+    }
     // 1 mm = 3.7795 CSS px at 96 DPI
     const pxPerMm96 = 3.7795;
     const stPx = getStickerMm() * pxPerMm96;
@@ -744,7 +775,8 @@ function init() {
     else if (ui.mode === 'spread') pct = Math.round((261 / 305) * 100);
     else if (ui.mode === 'header-card') pct = Math.round((hcPx / 460) * 100);
     else if (ui.mode === 'ofuda') pct = Math.round((ofPx / 165) * 100);
-    updateZoom(pct, false);
+    ui.actualZoom = true;
+    updateZoom(pct, false, null, true);
     toast(`1:1 Physical Print Scale (${pct}% at 96 DPI)`);
   });
 

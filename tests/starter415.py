@@ -46,7 +46,7 @@ with sync_playwright() as w:
    assert E("JSON.stringify([stickers.slice(1),sharedCard])")==others
    assert E("stickers[0].builder20.Head.n")==0
   C('#btnMainUndo')
-  assert p.input_value('#sBorderStyle')=='raimon'
+  assert p.input_value('#sBorderStyle')=='web20'
   C('#btnChooseStarter')
   C('#starterHeadsGrid button:nth-child(3)')
   C('#btnStarterBuilder')

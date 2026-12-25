@@ -1186,7 +1186,9 @@ function installLabShell(open, dlg) {
   for (const button of tabs)
     button.onclick = () => {
       if (button.dataset.workspace === 'Lab') {
-        if (!dlg.open) {
+        if (dlg.open) {
+          dlg.close();
+        } else {
           const activePanel = dlg.querySelector('nav button[aria-pressed="true"]')?.dataset.panel;
           open(activePanel || 'Collections');
         }
