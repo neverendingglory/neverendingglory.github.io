@@ -339,7 +339,7 @@ const TPL_MODALS = `
       <div id="projectPaneList" class="flex-1 flex flex-col min-h-0">
         <div class="p-3 border-b border-brass-rule bg-washi-ground/70 space-y-2">
           <div class="flex gap-1.5">
-            <input id="inpNewProjectName" type="text" maxlength="40" placeholder="Project name (e.g. Kubi Wave 1)" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-xs text-sumi focus:outline-none focus:border-oxblood" />
+            <input id="inpNewProjectName" type="text" maxlength="40" placeholder="Project name (e.g. Kaiju Wave 1)" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-xs text-sumi focus:outline-none focus:border-oxblood" />
             <button id="btnSaveProjectAs" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold shrink-0">Save As</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">

@@ -618,7 +618,7 @@ function saveStylePresetsToLocal() {
 function openStudioDB() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
-    const req = indexedDB.open('KubiStudioDB_v1', 1);
+    const req = indexedDB.open('HakuPressStudioDB_v1', 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains('state')) {
         req.result.createObjectStore('state');
@@ -866,7 +866,7 @@ function createDefaultHeadLibrary() {
   return [
     {
       id: 'sample',
-      label: '01 Sample Head',
+      label: '01 Sample Art',
       swatch: '#E01B24',
       rawAssetId: ids.wanyudoId,
       editedAssetId: null,
@@ -878,7 +878,7 @@ function createDefaultHeadLibrary() {
   ];
 }
 
-function createDefaultStickers(idObj) {
+function createWaveStickers(idObj) {
   const id = idObj || INITIAL_IDENTITY;
   const ids = seedDefaultSampleAssets();
   return [
@@ -886,6 +886,8 @@ function createDefaultStickers(idObj) {
       name: 'No. 01 Wanyudo',
       badgeNum: '01',
       titleText: id.toyName,
+      kanjiText: '輪',
+      colourway: 'Vermilion',
       plateText: id.studioName,
       borderStyle: 'web20',
       layoutMode: 'band',
@@ -911,7 +913,9 @@ function createDefaultStickers(idObj) {
     makeSticker({
       name: 'No. 02 Ouni',
       badgeNum: '02',
-      titleText: id.toyName,
+      titleText: 'OUNI',
+      kanjiText: '妖',
+      colourway: 'Jade',
       plateText: id.studioName,
       borderStyle: 'kikko',
       col1: '#15A34A',
@@ -927,7 +931,9 @@ function createDefaultStickers(idObj) {
     makeSticker({
       name: 'No. 03 Tengu',
       badgeNum: '03',
-      titleText: id.toyName,
+      titleText: 'TENGU',
+      kanjiText: '天',
+      colourway: 'Azure',
       plateText: id.studioName,
       borderStyle: 'asanoha',
       titleFill: 'chrome',
@@ -942,7 +948,7 @@ function createDefaultStickers(idObj) {
       artY: 85,
     }),
     makeSticker({
-      name: 'No. 04 Ouni • Plum',
+      name: 'No. 04 Oni • Plum',
       artLibraryId: ids.ouniId ? 'sample' : null,
       artRawAssetId: ids.ouniId,
       artCleanAssetId: ids.ouniId,
@@ -950,7 +956,9 @@ function createDefaultStickers(idObj) {
       artScale: DEFAULT_HEAD_SCALE,
       artY: 85,
       badgeNum: '04',
-      titleText: id.toyName,
+      titleText: 'ONIBI',
+      kanjiText: '鬼',
+      colourway: 'Plum',
       plateText: id.studioName,
       borderStyle: 'hanabishi',
       col1: '#E31888',
@@ -961,7 +969,7 @@ function createDefaultStickers(idObj) {
       cornerInlayCol: '#531166',
     }),
     makeSticker({
-      name: 'No. 05 Tengu • Red',
+      name: 'No. 05 Kaiju • Red',
       artLibraryId: ids.tenguId ? 'sample' : null,
       artRawAssetId: ids.tenguId,
       artCleanAssetId: ids.tenguId,
@@ -969,7 +977,9 @@ function createDefaultStickers(idObj) {
       artScale: DEFAULT_HEAD_SCALE,
       artY: 85,
       badgeNum: '05',
-      titleText: id.toyName,
+      titleText: 'KAIJIN',
+      kanjiText: '怪',
+      colourway: 'Scarlet',
       plateText: id.studioName,
       borderStyle: 'sayagata',
       titleFill: 'sunset',
@@ -981,6 +991,10 @@ function createDefaultStickers(idObj) {
       cornerInlayCol: '#4a0818',
     }),
   ];
+}
+
+function createDefaultStickers(idObj) {
+  return createWaveStickers(idObj).slice(0, 1);
 }
 
 function createDefaultCard(idObj) {
@@ -1054,7 +1068,7 @@ function createDefaultCard(idObj) {
     showEditionBox: false,
     editionTotal: '50',
     showRakkan: false,
-    rakkanText: '首',
+    rakkanText: '箔',
     rakkanCustomAssetId: null,
     showKenStamp: false,
     showBarcode: false,
@@ -1137,7 +1151,7 @@ async function startProjectFromTemplate(templateId) {
   const freshId = INITIAL_IDENTITY;
   artAssets = {};
   headLibrary = createDefaultHeadLibrary();
-  stickers = createDefaultStickers(freshId);
+  stickers = templateId === 'wave' ? createWaveStickers(freshId) : createDefaultStickers(freshId);
   applyDemoMonsterNames();
   sharedCard = createDefaultCard(freshId);
   card = sharedCard;
@@ -1264,7 +1278,7 @@ function makeSticker(o) {
     inkBleed: false,
 
     crestMode: 'kanji',
-    kanjiText: '首',
+    kanjiText: '怪',
     kanjiFont: 'Yuji Boku',
     kanjiThick: 3.5,
     kamonType: 'kiku',
@@ -1360,121 +1374,19 @@ function makeSticker(o) {
 
 let stickers = createDefaultStickers(INITIAL_IDENTITY);
 function applyDemoMonsterNames() {
-  ['WANYUDO', 'OUNI', 'TENGU', 'OUNI', 'TENGU'].forEach((name, i) => {
-    stickers[i].titleText = name;
-    stickers[i].kanjiText = ['輪', '妖', '天', '妖', '天'][i];
-    stickers[i].colourway = ['Vermilion', 'Jade', 'Azure', 'Plum', 'Scarlet'][i];
+  const names = ['WANYUDO', 'OUNI', 'TENGU', 'ONIBI', 'KAIJIN'];
+  const kanjis = ['輪', '妖', '天', '鬼', '怪'];
+  const cws = ['Vermilion', 'Jade', 'Azure', 'Plum', 'Scarlet'];
+  stickers.forEach((st, i) => {
+    if (i < names.length) {
+      st.titleText = names[i];
+      st.kanjiText = kanjis[i];
+      st.colourway = cws[i];
+    }
   });
 }
 applyDemoMonsterNames();
-let card = {
-  palettePreset: 'makie',
-  baseBg: '#111114',
-  gold: '#d6a842',
-  accent: '#b82025',
-  patInk: '#d6a842',
-  textCol: '#f5f2ea',
-
-  pattern: 'web20',
-  patOp: 16,
-  patScale: 1.0,
-  patMarginOnly: false,
-
-  groundStyle: 'bokashi-vignette',
-  groundHalftone: false,
-  washiGrain: false,
-  woodblockOffset: false,
-  frameStyle: 'plateB',
-  overlay: 'clouds6',
-  ovOp: 45,
-  showGuides: true,
-
-  headerMode: 'brand',
-  brandLeft: INITIAL_IDENTITY.studioName,
-  brandRight: INITIAL_IDENTITY.toyName,
-  collabXCol: '#e01b24',
-  headEmblem: 'kiku',
-  headFont: 'Anton',
-  headSize: 1.0,
-  logoLeftAssetId: null,
-  logoRightAssetId: null,
-  logoLeftScale: 1.0,
-  logoRightScale: 1.0,
-
-  fitPocket24: false,
-  previewSleeve: true,
-  showThroughClear: false,
-  eggEmblem: 'crane-sun',
-  eggCustomAssetId: null,
-  eggCaption: INITIAL_IDENTITY.eggCaption,
-  eggOp: 26,
-
-  mirrorHeader: true,
-  backEmblem: 'kiri',
-  backTitle: INITIAL_IDENTITY.studioName,
-
-  credits: [
-    { label: 'TOY:', value: INITIAL_IDENTITY.studioName },
-    { label: 'CHARACTER:', value: stickers[0].titleText, linkedTitle20: true },
-    { label: 'SERIES:', value: 'PRISM SEAL 01' },
-  ],
-  credSize: 2.2,
-  credTrack: 0.25,
-
-  showQr: true,
-  qrUrl: INITIAL_IDENTITY.qrUrl || 'https://instagram.com/',
-  qrCaption: INITIAL_IDENTITY.qrCaption,
-  qrSize: 27,
-  qrPad: 2.5,
-  qrEcc: 'M',
-  qrStyle: 'classic',
-  qrCenterIcon: 'kaiju',
-  qrRounded: false,
-  qrWhiteBox: true,
-
-  backLore: '',
-  showEditionBox: false,
-  editionTotal: '50',
-  showRakkan: false,
-  rakkanText: '首',
-  rakkanCustomAssetId: null,
-  showKenStamp: false,
-  showBarcode: false,
-  barcodeFormat: 'CODE128',
-  barcodeVal: '',
-  barcodePrice: '',
-  footerText: '',
-  hcSize: '100x80',
-  hcFrontLayout: 'left-art',
-  hcBackLayout: 'caution',
-  hcHoleType: 'none',
-  hcColorway: '1ST COLOR',
-  hcMaterial: '',
-  hcCopyright: '',
-  hcAgeNote: '',
-  hcCautionBody: '',
-  hcShowBackQr: false,
-  hcShape: 'rect',
-  hcTitleWarp: 'none',
-  hcRisoMode: false,
-  hcAgedCard: false,
-  hcStampMode: 'none',
-  hcStampTop: 'LIMITED EDITION',
-  hcStampBottom: 'SOFT VINYL TOY',
-  hcStampCenter: '限定',
-  cornerRadius: 2.5,
-  groundTexAssetId: null,
-  groundTexOp: 28,
-  backInfoMode: 'lore',
-  statHeight: '45m',
-  statWeight: '22,000t',
-  statOrigin: 'TOKYO BAY',
-  statPower: 85,
-  statDefense: 70,
-  statSpeed: 60,
-  qrFgCol: '#0c0d10',
-  qrBgCol: '#ffffff',
-};
+let card = createDefaultCard(INITIAL_IDENTITY);
 let sharedCard = card;
 
 function syncActiveCardBinding() {

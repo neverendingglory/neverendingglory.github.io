@@ -115,8 +115,8 @@ const I18N_ID_MAP = {
     '63×88 배경카드 편집',
     'แก้ไขการ์ดหลัง 63×88',
   ],
-  btnStageAddHead: ['+ Add Head', '+ 頭部追加', '+ 新增頭雕', '+ 新增头雕', '+ 헤드 추가', '+ เพิ่มภาพหัว'],
-  btnStageBulkHeads: ['+ All 5 Heads', '+ 5種一括', '+ 批次5款', '+ 批量5款', '+ 5종 일괄', '+ เพิ่มทั้ง 5'],
+  btnStageAddHead: ['+ Add Artwork', '+ 原画追加', '+ 新增原畫', '+ 新增原画', '+ 아트워크 추가', '+ เพิ่มภาพ'],
+  btnStageBulkHeads: ['+ Bulk Artwork', '+ 原画一括', '+ 批次原畫', '+ 批量原画', '+ 일괄 추가', '+ เพิ่มหลายภาพ'],
   btnStageJumpFilters: [
     'Picker & Filters',
     '選択・補正',
@@ -125,7 +125,7 @@ const I18N_ID_MAP = {
     '선택 및 필터',
     'คลังภาพและฟิลเตอร์',
   ],
-  lblStageHeads: ['Heads:', '頭部:', '頭雕:', '头雕:', '헤드:', 'ภาพหัว:'],
+  lblStageHeads: ['Artwork:', '原画:', '原畫:', '原画:', '아트워크:', 'อาร์ตเวิร์ก:'],
   lblStageSurface: ['Surface:', '下地:', '桌面:', '桌面:', '바탕:', 'พื้นโต๊ะ:'],
   lblHeadExportsSummary: [
     'Head Exports ▾',
@@ -1277,9 +1277,9 @@ const I18N_TEXT_MAP = {
     '헤드 추가 (현재 카드)',
     'เพิ่มภาพหัว (ใบนี้)',
   ],
-  'Bulk Add All 5 Heads': ['5種一括読込', '一次匯入5款', '一次导入5款', '5종 일괄 추가', 'เพิ่มทั้ง 5 หัวพร้อมกัน'],
-  'Auto-matches colors': ['色を自動割当', '自動對應顏色', '自动匹配颜色', '색상 자동 매칭', 'จับคู่สีอัตโนมัติ'],
-  'Monster Head Picker': ['頭部ライブラリ', '頭雕圖庫', '头雕图库', '헤드 피커', 'คลังภาพหัว'],
+  'Bulk Add Artwork': ['原画一括読込', '批次匯入原畫', '批量导入原画', '아트워크 일괄 추가', 'เพิ่มหลายภาพพร้อมกัน'],
+  'Auto-adds plates if needed': ['必要に応じて自動追加', '自動新增貼紙版位', '按需自动新增版位', '필요 시 자동 추가', 'เพิ่มแผ่นอัตโนมัติเมื่อจำเป็น'],
+  'Artwork Library': ['原画ライブラリ', '原畫圖庫', '原画图库', '아트워크 라이브러리', 'คลังอาร์ตเวิร์ก'],
   'Replace existing series (uncheck to append)': [
     '既存シリーズを置換 (解除で追加)',
     '取代現有系列 (取消則附加)',
@@ -2541,12 +2541,12 @@ const I18N_PLACEHOLDER_MAP = {
     '프리셋 이름 (예: 쇼와 골드)',
     'ชื่อพรีเซ็ต (เช่น ทองโชวะ)',
   ],
-  'Project name (e.g. Kubi Wave 1)': [
-    'プロジェクト名 (例: クビ 1期)',
-    '專案名稱 (例: 首 1期)',
-    '项目名称 (例: 首 1期)',
-    '프로젝트 이름 (예: 쿠비 1기)',
-    'ชื่อโปรเจกต์ (เช่น Kubi รุ่น 1)',
+  'Project name (e.g. Kaiju Wave 1)': [
+    'プロジェクト名 (例: 怪獣 1期)',
+    '專案名稱 (例: 怪獸 1期)',
+    '项目名称 (例: 怪兽 1期)',
+    '프로젝트 이름 (예: 괴수 1기)',
+    'ชื่อโปรเจกต์ (เช่น Kaiju รุ่น 1)',
   ],
   'Optional 2nd arched subtitle (e.g. 怪獣シリーズ)': [
     '2段目サブタイトル (例: 怪獣シリーズ)',
@@ -2635,11 +2635,11 @@ function tUi(enStr) {
 function tStageCount(loaded, total) {
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   const map = [
-    `${loaded} / ${total} heads`,
-    `${loaded} / ${total} 頭部`,
-    `${loaded} / ${total} 頭雕`,
-    `${loaded} / ${total} 头雕`,
-    `${loaded} / ${total} 헤드`,
+    `${loaded} / ${total} art`,
+    `${loaded} / ${total} 原画`,
+    `${loaded} / ${total} 原畫`,
+    `${loaded} / ${total} 原画`,
+    `${loaded} / ${total} 아트워크`,
     `${loaded} / ${total} ภาพ`,
   ];
   return map[idx] || map[0];

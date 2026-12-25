@@ -1013,7 +1013,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.67`,
+      `Haku Press Studio v40.68`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1558,12 +1558,7 @@ function init() {
 
   // Initial render & font warm-up (restore baked standalone state or IndexedDB autosave)
   const applySavedState = (saved) => {
-    if (!applyLoadedStudioState(saved)) return false;
-    // Upgrade legacy placeholder names while preserving uploaded heads
-    if (card.brandLeft === 'BAD PULL TOYS' && stickers.every((st) => st.titleText === 'KUBI')) {
-      applySofubiIdentity(INITIAL_IDENTITY, true);
-    }
-    return true;
+    return !!applyLoadedStudioState(saved);
   };
 
   if (EMBEDDED_STATE) {

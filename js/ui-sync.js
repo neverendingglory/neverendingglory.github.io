@@ -604,7 +604,7 @@ function syncAllControls() {
   const rkEl = document.getElementById('cShowRakkan');
   if (rkEl) rkEl.checked = !!card.showRakkan;
   const rkTxt = document.getElementById('cRakkanText');
-  if (rkTxt) rkTxt.value = card.rakkanText || '首';
+  if (rkTxt) rkTxt.value = card.rakkanText || '箔';
   const kenEl = document.getElementById('cShowKenStamp');
   if (kenEl) kenEl.checked = !!card.showKenStamp;
   const bcEl = document.getElementById('cShowBarcode');

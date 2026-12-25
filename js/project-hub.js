@@ -186,7 +186,7 @@ function renderBrandProfiles() {
     '<div class="font-semibold text-sumi">Save Current Studio Branding</div>' +
     '<p class="text-[10.5px] text-sumi-muted">Stores brand name, logo, QR link, material line, and custom hanko stamp so you can reuse them across future toy lines.</p>' +
     '<div class="flex gap-1.5">' +
-    '<input id="inpBrandProfileName" type="text" maxlength="40" placeholder="Profile name (e.g. Bad Pull Toys)" value="' +
+    '<input id="inpBrandProfileName" type="text" maxlength="40" placeholder="Profile name (e.g. Haku Press)" value="' +
     escXml(card.brandLeft || '') +
     '" class="flex-1 bg-washi-ground border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi" />' +
     '<button id="btnSaveBrandProfile" type="button" class="ink-btn-oxblood px-3 py-1 text-[11px] font-semibold shrink-0">Save Profile</button>' +

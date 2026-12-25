@@ -233,39 +233,39 @@ const TPL_STICKER_PANES = `
 
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
-                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Head Art &amp; Cleanup Filters</span>
+                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork &amp; Cleanup Filters</span>
                 <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold">Clear</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
-                  <span class="text-[11px] font-semibold text-sumi block">Add Head (This Card)</span>
+                  <span class="text-[11px] font-semibold text-sumi block">Add Artwork (This Plate)</span>
                   <span class="font-mono text-[9px] text-sumi-muted block">PNG / JPG / WebP / SVG</span>
                   <input id="inpArtFile" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
                 <label class="block border border-dashed border-oxblood hover:bg-oxblood-wash rounded-[2px] p-2 text-center cursor-pointer bg-oxblood-wash/40 transition">
-                  <span class="text-[11px] font-semibold text-oxblood block">Bulk Add All 5 Heads</span>
-                  <span class="font-mono text-[9px] text-sumi-muted block">Auto-matches colors</span>
+                  <span class="text-[11px] font-semibold text-oxblood block">Bulk Add Artwork</span>
+                  <span class="font-mono text-[9px] text-sumi-muted block">Auto-adds plates if needed</span>
                   <input id="inpBulkArt" type="file" multiple accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
               </div>
               <input id="inpSlotArt" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
 
-              <!-- Monster Head Library Picker (Click any head to put it on the active card) -->
+              <!-- Artwork Library Picker -->
               <div class="bg-washi-well border border-brass-rule rounded-[2px] p-2 space-y-2">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi truncate">Monster Head Picker</span>
+                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi truncate">Artwork Library</span>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <span id="headAssetStats" class="font-mono text-[9px] text-sumi-muted" title="Deduplicated image assets currently stored in memory">0 imgs</span>
-                    <button id="btnAddHeadSlot" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Add a new head slot">+ Slot</button>
+                    <button id="btnAddHeadSlot" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Add a new artwork slot">+ Slot</button>
                   </div>
                 </div>
                 <div id="headLibraryGrid" class="grid grid-cols-5 gap-1.5"></div>
                 <div class="grid grid-cols-2 gap-1.5 pt-1">
                   <button id="btnExportHeadsZip" type="button" class="ink-btn py-1 px-2 text-[10px] font-semibold text-sumi">
-                    Cleaned Heads (.ZIP)
+                    Cleaned Artwork (.ZIP)
                   </button>
                   <button id="btnDownloadSelfContainedHtml" type="button" class="ink-btn py-1 px-2 text-[10px] font-semibold text-oxblood">
-                    Save HTML w/ Heads
+                    Save Portable HTML
                   </button>
                 </div>
               </div>

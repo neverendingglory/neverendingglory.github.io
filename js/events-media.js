@@ -156,47 +156,56 @@ function initMediaEvents() {
     persistStudioState();
     toast(
       target.artBgMode && target.artBgMode !== 'none'
-        ? 'Head loaded + background & stray bits auto-cleaned!'
+        ? 'Artwork loaded + background & stray bits auto-cleaned!'
         : isPressSvg(getStickerArtUrl(target))
-          ? 'Vector head loaded'
-          : 'Head art loaded & auto-trimmed!'
+          ? 'Vector artwork loaded'
+          : 'Artwork loaded & auto-trimmed!'
     );
   };
 
   const handleBulkFiles = async (fileList) => {
     const files = Array.from(fileList || []).filter(
-      (f) => /^image\//i.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)
+      (f) => /^image\//i.test(f.type) || /\.(png|jpe?g|webp|svg)$/i.test(f.name)
     );
     if (!files.length) return;
-    toast(`Processing ${files.length} head(s)…`);
+    toast(`Processing ${files.length} artwork file(s)…`);
     const used = new Set();
-    for (const f of files) {
-      const n = f.name.toLowerCase();
+    const baseStyle = stickers[ui.activeIdx] || stickers[0];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
       let target = -1;
-      if (n.includes('top_box') || n.includes('pink')) target = 0;
-      else if (n.includes('green')) target = 1;
-      else if (n.includes('blue')) target = 2;
-      else if (n.includes('purple')) target = 3;
-      else if (n.includes('red')) target = 4;
-      if (target === -1 || target >= stickers.length || used.has(target)) {
-        target = -1;
-        for (let k = 0; k < stickers.length; k++) {
-          if (!used.has(k)) {
-            target = k;
-            break;
-          }
+      for (let k = 0; k < stickers.length; k++) {
+        if (!used.has(k)) {
+          target = k;
+          break;
         }
       }
-      if (target >= 0 && target < stickers.length) {
-        if ((await loadHeadIntoCard(f, target, target)) !== false) used.add(target);
+      if (target === -1) {
+        const nextNum = String(stickers.length + 1).padStart(2, '0');
+        const stem = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().toUpperCase().slice(0, 18);
+        const cloned = makeSticker({
+          ...(baseStyle ? structuredClone(baseStyle) : {}),
+          name: `No. ${nextNum} ${stem || 'Plate'}`,
+          badgeNum: nextNum,
+          titleText: stem || `PLATE ${nextNum}`,
+          cardOverride: null,
+          artLibraryId: null,
+          artRawAssetId: null,
+          artEditedAssetId: null,
+          artCleanAssetId: null,
+          artLocked: false,
+        });
+        stickers.push(cloned);
+        target = stickers.length - 1;
       }
+      if ((await loadHeadIntoCard(f, target, target)) !== false) used.add(target);
     }
     openMonstersTab();
     commitHistoryNow();
     syncAllControls();
     renderStage();
     persistStudioState();
-    toast(`Loaded, cleaned & saved ${used.size} head(s) to picker!`);
+    toast(`Loaded & cleaned ${used.size} artwork file(s)!`);
   };
 
   document.getElementById('inpArtFile').addEventListener('change', (e) => {

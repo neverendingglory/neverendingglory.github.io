@@ -175,7 +175,7 @@ async function runPreflightPrintCheck() {
         });
       } else {
         missingArt++;
-        issues.push({ level: 'warn', plate: i, view: 'art', text: `Plate ${label} has no monster head art loaded.` });
+        issues.push({ level: 'warn', plate: i, view: 'art', text: `Plate ${label} has no artwork loaded.` });
       }
     } else {
       const dims = await new Promise((resolve) => {
@@ -341,7 +341,9 @@ async function runPreflightPrintCheck() {
       if(!valid) note('error',pickEnJa('QR needs a complete http:// or https:// address.','QRには完全なURLを指定してください。'));
       else if(/^https?:\/\/(www\.)?instagram\.com\/?$/i.test(url))
         note('warn',pickEnJa('Add your Instagram handle to the QR address.','QRコードのURLにInstagramのユーザー名を追加してください。'));
-      else if(/badpulltoys/i.test(url)) note('warn','Verify the QR destination ('+url+').');
+      if (backing.showBarcode && String(backing.barcodeVal || '').trim() === '4589000100014') {
+        note('warn', pickEnJa('Backing card is still using the sample barcode (4589000100014). Replace with your own code.', '背面のバーコードがサンプル番号のままです。ご自身の番号に変更してください。'));
+      }
       if(backing.showQr && contrast) note('warn',contrast);
       if(valid && svg) {
         const result=await verifyCardBackQrScannable(svg,url);
@@ -740,23 +742,23 @@ async function exportCleanedHeadsZip() {
       if (url) items.push({ name: `${pressName(s, i)}_head_clean.png`, url });
     });
   }
-  if (!items.length) return toast('Load your monster heads first (+ Load All 5 Heads)');
+  if (!items.length) return toast('Load artwork first (+ Bulk Artwork)');
 
-  toast(`Packaging ${items.length} cleaned head(s)…`);
+  toast(`Packaging ${items.length} cleaned artwork file(s)…`);
   const zip = new JSZip();
   for (const it of items) {
     const blob = await (await fetch(it.url)).blob();
     zip.file(isPressSvg(it.url) ? it.name.replace(/png$/, 'svg') : it.name, blob);
   }
   const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
-  downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Cleaned_Monster_Heads.zip`);
-  toast(`Downloaded ${items.length} cleaned heads (.ZIP)`);
+  downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Cleaned_Artwork.zip`);
+  toast(`Downloaded ${items.length} cleaned artwork file(s) (.ZIP)`);
 }
 
 function downloadStandaloneHtmlWithHeads() {
   const hasAnyHead = headLibrary.some((h) => !!getSlotThumbUrl(h)) || stickers.some((s) => hasStickerArt(s));
   if (!hasAnyHead) {
-    return toast('Load your 5 monster heads first, then save the HTML!');
+    return toast('Load artwork first, then save the portable HTML!');
   }
   try {
     const clone = document.documentElement.cloneNode(true);
