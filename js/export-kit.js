@@ -111,6 +111,22 @@ function inspectSeriesSticker(st) {
   });
 }
 
+// Compute 0-100 Print-Readiness Score from preflight issues (v40.59)
+function computePreflightScore(issues, passes) {
+  const errN = issues.filter((r) => r.level === 'error').length;
+  const warnN = issues.filter((r) => r.level === 'warn').length;
+  const infoN = issues.filter((r) => r.level === 'info').length;
+  const score = Math.max(0, Math.min(100, 100 - errN * 22 - warnN * 7 - infoN * 2));
+  const status = errN > 0 || score < 65 ? 'fix' : warnN > 0 || score < 90 ? 'check' : 'ready';
+  const grade =
+    status === 'ready'
+      ? pickEnJa('Print Ready', '入稿準備OK')
+      : status === 'check'
+        ? pickEnJa('Minor Checks', '軽微な確認あり')
+        : pickEnJa('Needs Fixes', '要修正あり');
+  return { score, status, grade, errN, warnN, infoN, passN: (passes || []).length };
+}
+
 async function runPreflightPrintCheck() {
   const issues = [];
   const passes = [];
@@ -158,19 +174,47 @@ async function runPreflightPrintCheck() {
       const minPx = Math.round((getStickerMm() / 25.4) * 300 * ((0.76 * (s.artScale || DEFAULT_HEAD_SCALE)) / 100));
       if (!dims) issues.push({ level: 'warn', text: 'Unreadable artwork on ' + label });
       if (dims && !isPressSvg(artUrl) && Math.max(dims.w, dims.h) < minPx) {
+        const safeScale = Math.max(
+          25,
+          Math.min(
+            s.artScale || DEFAULT_HEAD_SCALE,
+            Math.floor((Math.max(dims.w, dims.h) / ((getStickerMm() / 25.4) * 300 * 0.76)) * 100)
+          )
+        );
+        const effDpi = Math.max(1, Math.round((Math.max(dims.w, dims.h) * 300) / Math.max(1, minPx)));
         issues.push({
           level: 'warn',
-          text: `Plate ${label} head art is ${dims.w}×${dims.h}px (recommend ≥ ${minPx}px for crisp 300 DPI at ${s.artScale}% scale).`,
+          plate: i,
+          view: 'art',
+          text: `Plate ${label} head art is ${dims.w}×${dims.h}px (~${effDpi} DPI; recommend ≥ ${minPx}px for crisp 300 DPI at ${s.artScale}% scale).`,
+          fixLabel: `Scale → ${safeScale}%`,
+          fix: () => {
+            s.artScale = safeScale;
+            commitHistoryNow();
+            syncAllControls();
+            renderStage();
+          },
         });
       }
     }
     const artEnd=issues.length;
     const lineMm = ((s.keyline || 3) * getStickerMm()) / 1000;
-    if (lineMm < 0.1)
+    if (lineMm < 0.1) {
+      const safeKl = Math.max(3, Math.ceil((0.15 * 1000) / getStickerMm()));
       issues.push({
         level: 'warn',
-        text: 'Plate ' + label + ' keyline is ' + lineMm.toFixed(3) + ' mm. Check the printer minimum.',
+        plate: i,
+        view: 'text',
+        text: 'Plate ' + label + ' keyline is ' + lineMm.toFixed(3) + ' mm. Check the printer minimum (≥ 0.15 mm).',
+        fixLabel: 'Fix → 0.15mm',
+        fix: () => {
+          s.keyline = safeKl;
+          commitHistoryNow();
+          syncAllControls();
+          renderStage();
+        },
       });
+    }
     const sizing = renderStickerSVG(s, 'pf20-', {
       includeArt: false,
       includeBackdrop: false,
@@ -185,11 +229,23 @@ async function runPreflightPrintCheck() {
             ? label + ' のタイトルと絵や枠の重なりを確認してください。'
             : 'Plate ' + label + ' may have overlapping lettering. Check the frame and artwork.',
       });
-    if (fs && (fs * getStickerMm()) / 1000 < 2)
+    const titleMm = fs ? (fs * getStickerMm()) / 1000 : 0;
+    if (fs && titleMm < 2.2) {
       issues.push({
         level: 'warn',
-        text: 'Plate ' + label + ' fitted title is below 2 mm. Review legibility.',
+        plate: i,
+        view: 'text',
+        text: `Plate ${label} fitted title is ${titleMm.toFixed(2)} mm tall (below 2.2 mm physical legibility threshold).`,
+        fixLabel: 'Boost title',
+        fix: () => {
+          s.titleSize = Math.max(128, Number(s.titleSize || 100));
+          s.autoTitle31 = true;
+          commitHistoryNow();
+          syncAllControls();
+          renderStage();
+        },
       });
+    }
     if (isCustomCut(s.dieCutShape))
       issues.push({
         level: 'info',
@@ -334,9 +390,23 @@ async function runPreflightPrintCheck() {
     '스티커 '+plates.length+'장 · 카드 '+cardIndices.length+'세트',
     'สติกเกอร์ '+plates.length+' ชิ้น · การ์ด '+cardIndices.length+' ชุด'
   ]);
-  const errors=issues.filter(row=>row.level==='error').length;
-  summary.textContent=counts+' · '+(errors ? errors+pickEnJa(' to fix',' 件要修正') :
-    issues.length+pickEnJa(' to review',' 件要確認'));
+  const readiness = computePreflightScore(issues, passes);
+  const scoreCard = labEl('preflightScoreCard');
+  const scoreVal = labEl('preflightScoreVal');
+  const scoreGrade = labEl('preflightScoreGrade');
+  const scoreFill = labEl('preflightScoreFill');
+  if (scoreCard) {
+    scoreCard.dataset.status = readiness.status;
+  }
+  if (scoreVal) scoreVal.textContent = String(readiness.score);
+  if (scoreGrade) scoreGrade.textContent = readiness.grade;
+  if (scoreFill) scoreFill.style.width = readiness.score + '%';
+  const errors = readiness.errN;
+  summary.textContent =
+    `Score ${readiness.score}/100 · ` +
+    counts +
+    ' · ' +
+    (errors ? errors + pickEnJa(' to fix', ' 件要修正') : issues.length + pickEnJa(' to review', ' 件要確認'));
   const order={error:0,warn:1,info:2};
   issues.sort((a,b)=>order[a.level]-order[b.level]);
   const filter=labEl('selPreflightFilter');
@@ -391,6 +461,14 @@ async function runPreflightPrintCheck() {
       const message=document.createElement('span');
       message.textContent=row.text;
       line.append(tag,message);
+      if (typeof row.fix === 'function') {
+        const fixBtn = makeLabButton(row.fixLabel || pickEnJa('Fix', '修正'), () => {
+          row.fix();
+          recheck();
+        });
+        fixBtn.className = 'preflight-fix-btn';
+        line.append(fixBtn);
+      }
       if(Number.isInteger(row.plate)) {
         const button=makeLabButton(row.view==='layout'?pickEnJa('Inspect','確認'):pickEnJa('Edit','編集'),()=>edit(row));
         button.dataset.index=row.plate;
@@ -406,12 +484,50 @@ async function runPreflightPrintCheck() {
   const report=labEl('btnSavePreflightReport');
   report.textContent=pickEnJa('Save report','レポート保存');
   report.onclick=()=>{
-    const lines=['Haku Press Studio · '+counts,...issues.map(r=>'['+r.level.toUpperCase()+'] '+r.text),...passes.map(t=>'[OK] '+t)];
+    const lines=['Haku Press Studio · Print-Readiness Score: '+readiness.score+'/100 ('+readiness.grade+') · '+counts,...issues.map(r=>'['+r.level.toUpperCase()+'] '+r.text),...passes.map(t=>'[OK] '+t)];
     downloadBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'Haku_Press_Preflight.txt');
   };
   modal.classList.remove('hidden');
   setupBatchLayoutReview(issues,plates,show,recheck);
   filter.focus();
+}
+
+
+// Auto-generated A4 Printer Instruction Sheet SVG for Release Kit ZIP (v40.60)
+function renderPrinterSpecSheetSVG() {
+  const stMm = getStickerMm();
+  const bleedMm = ui.stickerBleed ? 2 : 0;
+  const brand = ((card && card.brandLeft) || 'HAKU PRESS').trim().toUpperCase();
+  const wm = getWhiteMaskSummary();
+  const rows = [
+    ['STUDIO / CLIENT', brand],
+    ['STICKER FORMAT', `${stMm} × ${stMm} mm (${bleedMm ? `${stMm + 4} × ${stMm + 4} mm with 2mm bleed` : 'Exact Trim'})`],
+    ['TOTAL PLATES', `${stickers.length} unique design(s)`],
+    ['WHITE UNDERBASE', `Choke ${ui.chokeMm.toFixed(2)} mm · Solid: ${wm.solidLabel} · Foil KO: ${wm.foilLabel}`],
+    ['DIE-CUT / RIP', ui.cutContour ? 'Magenta #EC008C CutContour layer included' : 'Standard square trim'],
+    ['BACKING CARD', '63 × 88 mm (69 × 94 mm with 3 mm bleed) · 350–400 gsm matte cardstock'],
+    ['EMBEDDED FONTS', ui.embedFonts ? 'Embedded in SVG' : 'Outlined / External'],
+  ];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm">
+    <rect x="0" y="0" width="2100" height="2970" fill="#faf6ee"/>
+    <rect x="90" y="90" width="1920" height="2790" fill="none" stroke="#1d1b18" stroke-width="6"/>
+    <text x="150" y="210" font-family="'IBM Plex Mono', monospace" font-size="34" font-weight="700" fill="#c83728" letter-spacing="4">HAKU PRESS STUDIO · PRINTER INSTRUCTION SHEET · 入稿仕様書</text>
+    <text x="150" y="290" font-family="'Cormorant Garamond', serif" font-size="72" font-weight="700" fill="#1d1b18">${escXml(brand)} — RELEASE KIT</text>
+    <line x1="150" y1="330" x2="1950" y2="330" stroke="#1d1b18" stroke-width="4"/>
+    ${rows
+      .map(
+        ([k, v], idx) => `
+      <rect x="150" y="${380 + idx * 145}" width="1800" height="120" fill="#f1eadc" stroke="#c8beab" stroke-width="2"/>
+      <text x="190" y="${430 + idx * 145}" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" fill="#5c5347">${escXml(k)}</text>
+      <text x="190" y="${476 + idx * 145}" font-family="'IBM Plex Sans', sans-serif" font-size="32" font-weight="600" fill="#1d1b18">${escXml(v)}</text>`
+      )
+      .join('')}
+    <text x="150" y="1500" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="#c83728">PRODUCTION NOTES:</text>
+    <text x="150" y="1555" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">1. Print CMYK artwork at 100% scale (do not auto-fit to page).</text>
+    <text x="150" y="1605" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">2. Map /white_underbase/ masks to Spot White ink behind transparent/foil stickers.</text>
+    <text x="150" y="1655" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">3. Align magenta CutContour (#EC008C) and header SCORE/PUNCH lines to trim.</text>
+    <text x="150" y="2800" font-family="'IBM Plex Mono', monospace" font-size="22" fill="#5c5347">Generated offline by Haku Press Studio · Verify physical proof before full press run.</text>
+  </svg>`;
 }
 
 async function exportCompleteReleaseKit() {
@@ -576,6 +692,7 @@ async function exportCompleteReleaseKit() {
     '   - Ornamental motifs derived from Thomas W. Cutler (1880), A Grammar of Japanese Ornament and Design (Public Domain).',
   ].join('\n');
   zip.file('print_specs.txt', specs);
+  zip.file('PRINTER_SPEC_SHEET.svg', renderPrinterSpecSheetSVG());
 
   downloadBlob(await zip.generateAsync({ type: 'blob' }), `${studioSlug}_Complete_Release_Kit.zip`);
   toast('Downloaded Complete Release Kit (.ZIP)');

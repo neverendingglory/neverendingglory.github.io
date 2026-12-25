@@ -379,6 +379,9 @@ function initStickerEvents() {
   bindSticker('sTitleY', 'titleY', parseFloat, 'vTitleY');
   bindSticker('sExtrude', 'extrude', parseFloat, 'vExtrude');
   bindSticker('sOutline', 'outline', parseFloat, 'vOutline');
+  bindSticker('sOuterStroke', 'outerStroke', parseFloat, 'vOuterStroke');
+  bindSticker('sShadowOffset', 'shadowOffset', parseFloat, 'vShadowOffset');
+  bindSticker('sPlateShift', 'plateShift', parseFloat, 'vPlateShift');
   bindSticker('sTitleHalftone', 'titleHalftone');
   bindSticker('sTitleJitter', 'titleJitter');
   bindSticker('sInkBleed', 'inkBleed');

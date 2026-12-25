@@ -447,6 +447,7 @@ const TPL_CARD_PANES = `
                     <option value="arched">Arched Shoulders</option>
                     <option value="scalloped">Scalloped Cloud Lip</option>
                     <option value="notched">Vintage Ticket-Notch</option>
+                    <option value="kaiju-crest">Kaiju Crest (Die-Cut)</option>
                   </select>
                 </div>
                 <div>

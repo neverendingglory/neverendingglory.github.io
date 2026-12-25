@@ -1248,6 +1248,60 @@ function installLabShell(open, dlg) {
     box.append(spec);
     fillProdSpec();
 
+    // Quick Prepress Layer Inspection toggles (v40.60)
+    const layerBar = document.createElement('div');
+    layerBar.id = 'prodLayerInspectBar';
+    layerBar.className = 'prod-layer-bar';
+    const mkLayerToggle = (id, label, getVal, setVal) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = id;
+      b.className = 'prod-layer-pill';
+      const sync = () => b.setAttribute('aria-pressed', String(!!getVal()));
+      b.textContent = label;
+      b.onclick = () => {
+        setVal(!getVal());
+        sync();
+        syncAllControls();
+        renderStage();
+      };
+      sync();
+      return b;
+    };
+    layerBar.append(
+      mkLayerToggle('btnProdLayerWhite', 'White Mask', () => ui.previewWhiteMask, (v) => { ui.previewWhiteMask = v; }),
+      mkLayerToggle('btnProdLayerCut', 'CutContour', () => ui.cutContour, (v) => { ui.cutContour = v; }),
+      mkLayerToggle('btnProdLayerCrops', 'Crop Marks', () => ui.cropMarks, (v) => { ui.cropMarks = v; })
+    );
+    box.append(layerBar);
+
+    // Quick Paper Usage & Print Cost Estimator (v40.60)
+    const costDet = document.createElement('details');
+    costDet.id = 'prodCostEstimator';
+    costDet.className = 'prod-cost-card';
+    costDet.innerHTML = `<summary>Sheet &amp; Cost Estimator</summary>
+      <div class="prod-cost-grid">
+        <label>Qty / plate <input id="inpCostQty" type="number" min="1" max="5000" value="50"></label>
+        <label>Sheet cost ($) <input id="inpCostSheet" type="number" min="0.1" max="500" step="0.25" value="4.50"></label>
+      </div>
+      <output id="outProdCost" aria-live="polite"></output>`;
+    const updateCostEst = () => {
+      const qty = Math.max(1, parseInt(costDet.querySelector('#inpCostQty').value, 10) || 50);
+      const sheetCost = Math.max(0, parseFloat(costDet.querySelector('#inpCostSheet').value) || 4.5);
+      const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+      const perA4 = stMm >= 60 ? 12 : stMm >= 52 ? 15 : 20;
+      const totalStickers = qty * stickers.length;
+      const sheets = Math.ceil(totalStickers / perA4);
+      const totalCost = sheets * sheetCost;
+      const perUnit = totalCost / Math.max(1, totalStickers);
+      costDet.querySelector('#outProdCost').textContent =
+        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. $${totalCost.toFixed(2)} ($${perUnit.toFixed(2)}/ea)`;
+    };
+    costDet.querySelector('#inpCostQty').oninput = updateCostEst;
+    costDet.querySelector('#inpCostSheet').oninput = updateCostEst;
+    updateCostEst();
+    box.append(costDet);
+
     const addGroup = (title, items) => {
       const grp = document.createElement('div');
       grp.className = 'prod-group';
@@ -1262,12 +1316,15 @@ function installLabShell(open, dlg) {
     };
 
     const btnRelease = makeLabButton('Release ZIP', () => labEl('btnExpReleaseKit2').click());
+    const btnSocialKit = Object.assign(makeLabButton('Social Launch Kit', () => exportSocialLaunchKitZip()), { id: 'btnProdSocialKit' });
     btnRelease.classList.add('prod-primary-btn');
 
+    addGroup('Launch & Sharing', [btnSocialKit, Object.assign(makeLabButton('Copy Style Link', () => labEl('btnCopyStyleLink')?.click()), { id: 'btnProdStyleLink' })]);
     addGroup('Pre-Flight & Proofing', [
       makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
       makeLabButton('Print check', () => open('Print check')),
       makeLabButton('ICC proof', () => open('ICC proof')),
+      Object.assign(makeLabButton('Calibrate 1:1', () => window.openCalibrateModal?.()), { id: 'btnOpenCalibrate11' }),
       makeLabButton('History', () => open('History')),
     ]);
     addGroup('Cut & Print Files', [

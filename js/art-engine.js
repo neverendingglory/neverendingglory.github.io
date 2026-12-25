@@ -659,6 +659,68 @@ function samplePaletteFromHead(dataUrl) {
   });
 }
 
+// Generate 4 curated colourway suggestions from sampled artwork pigments (v40.52)
+async function samplePaletteSuggestionsFromHead(dataUrl) {
+  const base = await samplePaletteFromHead(dataUrl);
+  if (!base) return [];
+  const shiftHex = (hex, deg, lumMul = 1, satMul = 1) => {
+    const rgb = parseHexRgb(hex);
+    if (!rgb) return hex;
+    let r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    h = (h + deg / 360 + 1) % 1;
+    s = Math.max(0.08, Math.min(0.95, s * satMul));
+    l = Math.max(0.12, Math.min(0.88, l * lumMul));
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue2rgb = (t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const toH = (v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0');
+    return `#${toH(hue2rgb(h + 1 / 3))}${toH(hue2rgb(h))}${toH(hue2rgb(h - 1 / 3))}`;
+  };
+  return [
+    { id: 'matched', label: 'Matched', col1: base.col1, col2: base.col2, accent: base.accent, gold: base.gold },
+    {
+      id: 'complement',
+      label: 'Contrast',
+      col1: shiftHex(base.col1, 180, 1.02, 1.08),
+      col2: shiftHex(base.col2, 165, 0.96, 1.05),
+      accent: shiftHex(base.accent, 180, 0.85, 1.0),
+      gold: base.gold,
+    },
+    {
+      id: 'showa',
+      label: 'Shōwa',
+      col1: '#d93829',
+      col2: shiftHex(base.col1, 35, 1.12, 1.05),
+      accent: '#2a1614',
+      gold: '#f2c96b',
+    },
+    {
+      id: 'midnight',
+      label: 'Midnight',
+      col1: shiftHex(base.col1, -25, 0.62, 0.9),
+      col2: shiftHex(base.col2, 20, 0.45, 0.85),
+      accent: '#141722',
+      gold: '#e7d39a',
+    },
+  ];
+}
+
 // touch-up modal (brush, eraser, restore, wand, eyedropper)
 // basically mini-ms-paint for fixing hair tips and paint rub
 function initArtEditorModal() {
@@ -1252,19 +1314,33 @@ function measureHeadBounds(st,source) {
   const ctx=c.getContext('2d');
   ctx.drawImage(source,(size-width*ratio)/2,(size-height*ratio)/2,width*ratio,height*ratio);
   const rgba=ctx.getImageData(0,0,size,size).data;
-  let first=size,last=-1;
-  for(let y=0;y<size;y++) {
-    for(let x=0;x<size;x++) {
-      if(rgba[4*(y*size+x)+3]>0) {
-        first=Math.min(first,y);
-        last=y;
-        break;
+  let first = size, last = -1, left = size, right = -1;
+  let sumX = 0, mass = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const a = rgba[4 * (y * size + x) + 3];
+      if (a > 8) {
+        if (y < first) first = y;
+        if (y > last) last = y;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        sumX += x * a;
+        mass += a;
       }
     }
   }
-  if(last<first) return;
-  st.headBoundsCache={id:st.artCleanAssetId,top:Math.min(.5,Math.max(.05,.5-(first-3)/size)),
-    bottom:Math.min(.5,Math.max(.05,(last+4)/size-.5))};
+  if (last < first || right < left) return;
+  const boxCenter = (left + right) / (2 * size);
+  const massCenter = mass > 0 ? sumX / (mass * size) : boxCenter;
+  const visualCenter = 0.65 * boxCenter + 0.35 * massCenter;
+  st.headBoundsCache = {
+    id: st.artCleanAssetId,
+    top: Math.min(0.5, Math.max(0.05, 0.5 - (first - 3) / size)),
+    bottom: Math.min(0.5, Math.max(0.05, (last + 4) / size - 0.5)),
+    left: Math.min(0.5, Math.max(0.05, 0.5 - (left - 3) / size)),
+    right: Math.min(0.5, Math.max(0.05, (right + 4) / size - 0.5)),
+    centerOffsetX: Math.max(-0.18, Math.min(0.18, visualCenter - 0.5)),
+  };
 }
 
 async function refreshHeadBounds(st) {
@@ -1277,4 +1353,20 @@ async function refreshHeadBounds(st) {
     await img.decode();
     if(st.artCleanAssetId===id) measureHeadBounds(st,img);
   } catch { /* Retain square clearance if the browser cannot read this image. */ }
+}
+
+
+// Asset memory summary for Diagnostics panel (v40.62)
+function getAssetMemorySummary() {
+  let count = 0;
+  let bytes = 0;
+  if (typeof artAssets !== 'undefined' && artAssets && typeof artAssets === 'object') {
+    for (const v of Object.values(artAssets)) {
+      if (typeof v === 'string' && v.length) {
+        count++;
+        bytes += v.length;
+      }
+    }
+  }
+  return { count, bytes, mb: +(bytes / (1024 * 1024)).toFixed(2) };
 }

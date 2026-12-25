@@ -1,10 +1,78 @@
-# Haku Press Studio 40.45
+# Haku Press Studio 40.62
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese-style collectible stickers, their backing cards and folded sofubi bag headers in a browser. Start with an image or make a head in **Design Lab → Builder**.
 
 ![A six-eyed head drawn in Builder, followed by the Vintage kaiju and Ukiyo-e versions of the same sticker](docs/process.png)
+
+## Changes in 40.62
+
+- **Batch 18 — Performance, mobile polish & full QA audit:** Added visibility-aware render coalescing and live frame-timing metrics (`window._studioPerf`) in `js/stage.js`, added `getAssetMemorySummary()` in `js/art-engine.js`, added a zero-telemetry **Studio Diagnostics** modal (`#diagnosticsModal`, **Menu → Diagnostics…**) with one-click report copy and runtime error capture, added 6-language translations for recent labels in `js/i18n.js`, and added `:focus-visible` accessibility rings, `touch-action: manipulation`, mobile safe-area padding, and `prefers-reduced-motion` support.
+
+## Changes in 40.61
+
+- **Batch 17 — Social drop templates, launch kit & style links:** Added `renderSocialDropSvg()` (1080×1080 Instagram 1:1, 1080×1350 Instagram 4:5, and 1200×1680 Japanese toy exhibition poster) and one-click **Social Launch Kit (.ZIP)** export (`exportSocialLaunchKitZip()`, bundling all 3 drop graphics, a 1200px transparent shop PNG, and a ready-to-paste `caption_template.txt`), plus compact **style-only share links** (`buildStyleShareUrl()` / `#style=...` URL hash loader).
+
+## Changes in 40.60
+
+- **Batch 16 — 1:1 screen calibration, layer preview & printer sheet:** Added a credit-card (85.6 mm) **1:1 Screen Calibration** wizard (`#calibrateModal` / `openCalibrateModal()`) wired into **1:1** actual-size zoom, added quick **White Mask / CutContour / Crop Marks** layer toggles (`#prodLayerInspectBar`) and a live **Sheet & Cost Estimator** (`#prodCostEstimator`) in Production, and bundled an auto-generated A4 `PRINTER_SPEC_SHEET.svg` (`renderPrinterSpecSheetSVG()`) inside Release Kit ZIP exports.
+
+## Changes in 40.59
+
+- **Batch 15 — Print-readiness score, DPI & small-text checks:** Upgraded `#preflightModal` with a 0–100 **Print-Readiness Score** banner (`computePreflightScore()`, `#preflightScoreCard`) and visual **Bleed & Safe Area** diagram (`#preflightBleedGuide`), and added one-click **Fix** buttons for low-DPI artwork scaling, sub-2.2mm physical title legibility, and thin keylines.
+
+## Changes in 40.58
+
+- **Batch 14 — Project folders, colourway cloning & collection wall:** Added folder/collection tags (`setProjectFolder()` + `#projectFolderBar` filter pills) and one-click **Colourway** cloning (`#btnCloneColourwayCurrent` and per-project `Colourway` action) inside the Projects modal, plus a visual **Collection Wall** tab (`#projectPaneWall`) displaying every plate in the active series together with click-to-edit navigation.
+
+## Changes in 40.57
+
+- **Batch 13 — Edition numbering, colourway labels & COA:** Added interchangeable sofubi colourway preset chips (`#colourwayChips42`) in Header Studio → Front, added a matching Japanese A6 **Authenticity Certificate** generator (`renderAuthenticityCertificateSVG()` / `#btnExportCoa42`), added a **Numbered edition headers (.ZIP)** batch exporter (`#btnExportEditionZip42`) for `01/N`…`N/N` runs, and added a one-click **Sync master style to whole kit** action (`#btnSyncMasterKit42`).
+
+## Changes in 40.56
+
+- **Batch 12 — Bag Studio realism & front/back toy photos:** Added an optional **Back toy photo** upload (`#photoBack25` / `card.bagPhotoBack25`) so front and back views can show distinct toy photography instead of mirroring, upgraded polybag rendering with top-gusset compression shading, diagonal cellophane crinkle facets, and 3-pass metallic staple shading with puncture shadows, and added an interactive **3D Flip** (`#btnBagFlip3d`) front/back rotation preview.
+
+## Changes in 40.55
+
+- **Batch 11 — Toy dimension calculator & irregular header shapes:** Added a physical **Toy size calculator** (`#toySizeCalc42`) inside Header Studio's Size tab that computes recommended polybag and folded header dimensions from toy width, depth, and height with one-click apply, added the **Kaiju Crest** (`kaiju-crest`) irregular die-cut silhouette to `buildHeaderHalfSilhouetteD()` / `buildHeaderFlatSilhouetteD()`, and added a **Panoramic** (`panoramic`) front header template.
+
+## Changes in 40.54
+
+- **Batch 10 — Historical eras, motif reference notes & traditional palettes:** Grouped the 15 studio collections by Japanese historical period (**Edo 江戸**, **Meiji 明治**, **Shōwa 昭和**, **Heisei Indie 平成**) with a live era filter bar (`#collectionEraBar`) in Design Lab → Collections, added a searchable **Motif Reference Card** (`#collectionMotifNote` + `MOTIF_CULTURAL_NOTES`) explaining each border motif's cultural meaning, and expanded `DENTOSHOKU_SWATCHES` with 4 additional traditional Japanese colour palettes (**Kuchinashi**, **Benikaba**, **Asagi**, **Wakakusa**).
+
+## Changes in 40.53
+
+- **Batch 9 — Japanese typography & native terminology pass:** Added `tategakiGlyphTransform()` to rotate extended Japanese vertical punctuation and long-vowel marks (`ー`, `〜`, `「」`, `（）`, `：`, `→`) and optically nudge small kana (`っ`, `ゃ`, `ゅ`, `ょ`, `ッ`, `ャ`, etc.) on both the front *tategaki* title strip and the *uragaki* sticker back, refined furigana (`reading29`) sizing and tracking so it renders above any Japanese title, and expanded native Japanese terminology in `js/i18n.js`.
+
+## Changes in 40.52
+
+- **Batch 8 — Smart colourway sets & metallic finish upgrade:** Added `samplePaletteSuggestionsFromHead()` to generate 4 curated colourways (**Matched**, **Contrast**, **Shōwa**, **Midnight**) from uploaded artwork inside Create mode (`#createArtPalettes`) with a direct **4 Looks →** jump into Variations, plus upgraded anisotropic specular highlights for metallic Gold and Silver foil stocks.
+
+## Changes in 40.51
+
+- **Batch 7 — Multi-outline lettering & vintage print wear:** Added independent **Outer Stroke** (`outerStroke`), **Drop Shadow** (`shadowOffset`), and **Vintage Plate Shift** (`plateShift` — subtle Shōwa offset-press cyan/vermilion misregistration) sliders in Studio → Text & Fonts, wired directly into `renderStickerSVG()` and `measureArchedTitleBounds()`.
+
+## Changes in 40.50
+
+- **Batch 6 — Live collision guard & silhouette auto-placement:** Upgraded `measureHeadBounds()` to compute horizontal alpha silhouette bounds and visual center-of-mass (`centerOffsetX`) so `fitDefaultHead()` optically centers asymmetric monster art, and added an optional **Auto-avoid overlap** toggle (`ui.autoAvoidOverlap`, available in Studio → Sticker Art and Design Lab → Layout check) that nudges head Y and scale clear of the title and bottom frame live.
+
+## Changes in 40.49
+
+- **Batch 5 — Click-to-edit polish & magnetic alignment:** Direct clicking on sticker elements now works from **Create** mode too (focusing `#simpleTitle20` / `#inpCreateBadgeNum` in place for name and number clicks, and switching smoothly to **Studio** with a vermilion focus pulse for border, crest, and head-art clicks), and artwork dragging now snaps magnetically to both center (`0`) and rule-of-thirds (`1/3`, `2/3`) guides with dashed visual lines.
+
+## Changes in 40.48
+
+- **Batch 4 — Recently used tools & Design Lab polish:** Added a persistent **Recent tools** quick-jump strip (`#labRecentTools`) inside Design Lab's navigation rail that remembers the last 5 tools you opened, hides automatically while filtering, and highlights the active tool, alongside unified panel heading and card spacing across Design Lab.
+
+## Changes in 40.47
+
+- **Batch 3 — Skippable quick tour, shortcut hints & prepress tips:** Added a non-blocking 4-step spotlight walkthrough (`#quickTourOverlay`, launched from **Menu → Quick Tour…** or **Start Screen → Quick Tour…**) with Back/Next/Skip/`Esc` support, added inline `<kbd>` shortcut hints, and added a miniature illustrated **Bleed & White Choke** explainer inside the Sticker Export pane.
+
+## Changes in 40.46
+
+- **Batch 2 — Visual start screen & illustrated mode icons:** Added an illustrated 4-card **What are you making?** visual launcher (`#startScreenModal`, accessible from **Menu → Start Screen…** and **Create → Start…**) for jumping directly into **48×48 Prism Seal**, **Full Kit (Sticker + Card)**, **Sofubi Bag Header**, or **Saved Projects & Brands**, and added illustrated monochrome icons to all view-mode buttons in `#headerViewModes`.
 
 ## Changes in 40.45
 

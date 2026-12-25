@@ -61,7 +61,28 @@ function initCanvasToolbar() {
 }
 
 function jumpToSidebarControl(side, tab, inputId) {
-  if (document.body.dataset.workspace === 'Create') return;
+  const pulseTarget = (el) => {
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('jump-focus-pulse');
+    void el.offsetWidth;
+    el.classList.add('jump-focus-pulse');
+    setTimeout(() => el.classList.remove('jump-focus-pulse'), 1100);
+  };
+  if (document.body.dataset.workspace === 'Create') {
+    const createMap = { sTitleText: 'simpleTitle20', sBadgeNum: 'inpCreateBadgeNum' };
+    const createEl = createMap[inputId] ? labEl(createMap[inputId]) : null;
+    if (createEl) {
+      pulseTarget(createEl);
+      createEl.focus?.();
+      return;
+    }
+    const studioBtn = document.querySelector('#workspaceTabs [data-workspace="Studio"]');
+    if (studioBtn) studioBtn.click();
+  } else if (document.body.dataset.workspace === 'Production') {
+    const studioBtn = document.querySelector('#workspaceTabs [data-workspace="Studio"]');
+    if (studioBtn) studioBtn.click();
+  }
   const sideBtn = labEl(side === 'card' ? 'btnSideCard' : 'btnSideSticker');
   if (sideBtn) sideBtn.click();
   const attr = side === 'card' ? 'ctab' : 'stab';
@@ -78,7 +99,7 @@ function jumpToSidebarControl(side, tab, inputId) {
         if (tog) tog.setAttribute('aria-expanded', 'true');
       }
     }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    pulseTarget(el);
   });
 }
 
@@ -102,7 +123,9 @@ function enhanceStageDirectEdit(mount) {
         jumpToSidebarControl('sticker', 'text', 'sCrestMode');
       } else if (tgt.closest('g[id$="-border-frame"], g[id$="-corner-ornaments"]')) {
         jumpToSidebarControl('sticker', 'border', 'sBorderStyle');
-      } else if (tgt.closest('g[id$="-main-title"], g[id$="-number-badge"]')) {
+      } else if (tgt.closest('g[id$="-number-badge"]')) {
+        jumpToSidebarControl('sticker', 'text', 'sBadgeNum');
+      } else if (tgt.closest('g[id$="-main-title"]')) {
         jumpToSidebarControl('sticker', 'text', 'sTitleText');
       } else if (hasStickerArt(s)) {
         jumpToSidebarControl('sticker', 'colors', 'sArtScale');

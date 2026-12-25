@@ -152,6 +152,34 @@ function renderBagCanvas(m, art, view, px) {
       }
       g.restore();
     }
+    // Subtle top-gusset compression shadow & diagonal cellophane crinkle facets (v40.56)
+    const topPinch = g.createLinearGradient(0, 0, 0, Math.min(18, L * 0.14));
+    topPinch.addColorStop(0, 'rgba(20, 22, 30, 0.22)');
+    topPinch.addColorStop(0.45, 'rgba(255, 255, 255, ' + (0.14 * light).toFixed(3) + ')');
+    topPinch.addColorStop(1, 'rgba(20, 22, 30, 0)');
+    g.fillStyle = topPinch;
+    g.fillRect(0, 0, w, Math.min(18, L * 0.14));
+    if (light > 0.05) {
+      g.save();
+      for (const [x1, y1, x2, y2, a] of [
+        [w * 0.12, L * 0.14, w * 0.44, L * 0.36, 0.22],
+        [w * 0.86, L * 0.24, w * 0.52, L * 0.54, 0.18],
+        [w * 0.18, L * 0.62, w * 0.62, L * 0.82, 0.16],
+      ]) {
+        const cr = g.createLinearGradient(x1, y1, x2, y2);
+        cr.addColorStop(0, 'rgba(255,255,255,0)');
+        cr.addColorStop(0.46, 'rgba(22,24,34,' + (0.11 * light).toFixed(3) + ')');
+        cr.addColorStop(0.52, 'rgba(255,255,255,' + (a * light).toFixed(3) + ')');
+        cr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.strokeStyle = cr;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.quadraticCurveTo((x1 + x2) / 2 + 4, (y1 + y2) / 2 - 5, x2, y2);
+        g.stroke();
+      }
+      g.restore();
+    }
     for (let i = 0; i < 6; i++)
       line(0, L - 0.3 - i * 0.49, w, L - 0.3 - i * 0.49, i % 2 ? '#ffffffc9' : '#35394859', 0.24);
     for (let x = 0.4; x < w; x += 0.8) line(x, L - 0.4, x + 0.2, L - 2.5, '#ffffff6a', 0.19);
@@ -167,13 +195,14 @@ function renderBagCanvas(m, art, view, px) {
     g.fillStyle = cut ? '#f8f9fb14' : '#f4f2ec6b';
     g.fillRect(0, h, w, L);
     g.restore();
-    if (art.photo) {
+    const sidePhoto = back && art.photoBack ? art.photoBack : art.photo;
+    if (sidePhoto) {
       g.save();
-      if (back) {
+      if (back && !art.photoBack) {
         g.translate(w, 0);
         g.scale(-1, 1);
       }
-      layer(art.photo, w / 2, photoY, pw, ph, 1.7, m.finish === 1);
+      layer(sidePhoto, w / 2, photoY, pw, ph, 1.7, m.finish === 1);
       g.restore();
     }
     if (hasCard) {
@@ -212,8 +241,17 @@ function renderBagCanvas(m, art, view, px) {
             [0.62, 3],
           ]
         : [[-3, 3]]) {
-        line(x + a * geo.crown/6, y, x + b * geo.crown/6, y, '#39414b', 0.54);
-        line(x + a * geo.crown/6, y - 0.08, x + b * geo.crown/6, y - 0.08, '#f8f9fc', 0.26);
+        const xA = x + (a * geo.crown) / 6;
+        const xB = x + (b * geo.crown) / 6;
+        // Staple puncture indentation + metallic chrome 3-pass shading (v40.56)
+        g.fillStyle = 'rgba(18, 20, 26, 0.55)';
+        g.beginPath();
+        g.arc(xA, y + 0.06, 0.34, 0, Math.PI * 2);
+        g.arc(xB, y + 0.06, 0.34, 0, Math.PI * 2);
+        g.fill();
+        line(xA, y + 0.14, xB, y + 0.14, 'rgba(15, 18, 24, 0.42)', 0.62);
+        line(xA, y, xB, y, '#4a5360', 0.58);
+        line(xA, y - 0.1, xB, y - 0.1, '#ffffff', 0.24);
       }
       g.restore();
     }
@@ -251,12 +289,14 @@ async function renderBagStudioPanel(area, s) {
  <label>Background ${makeLabSelect('surface25', ['Warm paper', 'Charcoal', 'Cool grey', 'Transparent'])}</label>
  <label>Visible bag length <output id="mm25"></output> ${makeLabRange('length25', 80, 300, 110)}</label>
  <label>Reflections ${makeLabRange('light25', 0, 100, 64)}</label>
- <label>Shared photo <input id="photo25" type="file" accept="image/png,image/webp,image/jpeg"></label>
- <label>Photo size ${makeLabRange('scale25', 20, 100, 94)}</label><button id="btnRemoveBagPhoto">Remove shared photo</button>
+ <label>Front toy photo <input id="photo25" type="file" accept="image/png,image/webp,image/jpeg"></label>
+ <label>Back toy photo (optional) <input id="photoBack25" type="file" accept="image/png,image/webp,image/jpeg"></label>
+ <label>Photo size ${makeLabRange('scale25', 20, 100, 94)}</label>
+ <div class="labTools"><button id="btnRemoveBagPhoto">Remove front photo</button><button id="btnRemoveBagPhotoBack" disabled>Remove back photo</button></div>
  <p id="info25" role="status">Rendering the artwork…</p>
- <div class="labTools"><button id="png25" class="primary" disabled>PNG · 2400 px</button>
+ <div class="labTools"><button id="btnBagFlip3d" type="button" aria-pressed="false">3D Flip</button><button id="png25" class="primary" disabled>PNG · 2400 px</button>
  <button id="zip25" disabled>All views ZIP</button><button id="save25" disabled>Save setup</button></div>
- <p>Save setup keeps the shared photo in your project and updates the header finish and staple count. The back mirrors the figure photo. A loose seal has a plain liner. Bag sizing is a flat visual estimate.</p>`
+ <p>Save setup keeps your front and optional back toy photos in the project and updates the header finish and staple count. Without a back photo, the back mirrors the front figure. Bag sizing is a flat visual estimate.</p>`
   );
   const el = (id) => area.querySelector('#' + id + '25');
   const controls = ['view', 'insert', 'white', 'finish', 'staples', 'surface', 'length', 'light', 'scale'];
@@ -294,10 +334,13 @@ async function renderBagStudioPanel(area, s) {
   el('staples').selectedIndex = ((card.hcStapleCount??2)+3)%4;
   el('finish').selectedIndex = Math.max(0, finishes.indexOf(card.hcBagFinish));
   let source = getArtAsset(card.bagPhoto25),
+    sourceBack = getArtAsset(card.bagPhotoBack25),
     revision = 0,
     ready = false,
     loading = false,
-    busy = false;
+    busy = false,
+    flip3dMode = false,
+    flip3dBack = false;
   const model = () =>
     Object.fromEntries(
       controls.map((k) => {
@@ -306,21 +349,28 @@ async function renderBagStudioPanel(area, s) {
       })
     );
   let shared = null,
+    sharedBack = null,
     individual = null;
   const original = { dims };
   let art = original,
     shown = idx;
+  const flipBtn = area.querySelector('#btnBagFlip3d');
+  const remBackBtn = area.querySelector('#btnRemoveBagPhotoBack');
   function draw() {
     if (!pic.isConnected) return;
     art.photo = individual || shared;
+    art.photoBack = sharedBack || null;
     const m = model(),
       plan = computeBagLayout(m, art.dims, art.photo);
     el('under').hidden = !clear || m.insert === 2;
     el('mm').textContent = m.length + ' mm';
-    el('scale').disabled = !art.photo;
+    el('scale').disabled = !art.photo && !art.photoBack;
     picker.disabled = !ready || busy || loading;
     area.querySelector('#btnRemoveBagPhoto').disabled = !shared || busy || loading;
+    if (remBackBtn) remBackBtn.disabled = !sharedBack || busy || loading;
     el('photo').disabled = !ready || busy;
+    if (el('photoBack')) el('photoBack').disabled = !ready || busy;
+    if (flipBtn) flipBtn.setAttribute('aria-pressed', String(flip3dMode));
     for (const id of ['png', 'zip', 'save']) el(id).disabled = !ready || busy || loading || !!plan.warning;
     if (!ready || busy || loading) return;
     el('info').textContent =
@@ -347,7 +397,35 @@ async function renderBagStudioPanel(area, s) {
       pic.replaceChildren();
       return;
     }
-    pic.replaceChildren(renderBagCanvas(m, art, m.view, 1100));
+    if (flip3dMode) {
+      const scene = document.createElement('div');
+      scene.className = 'bag-flip-scene';
+      const card3d = document.createElement('div');
+      card3d.className = 'bag-flip-card' + (flip3dBack ? ' is-flipped' : '');
+      const fFace = document.createElement('div');
+      fFace.className = 'bag-flip-face bag-flip-front';
+      fFace.append(renderBagCanvas(m, art, 1, 900));
+      const bFace = document.createElement('div');
+      bFace.className = 'bag-flip-face bag-flip-back';
+      bFace.append(renderBagCanvas(m, art, 2, 900));
+      card3d.append(fFace, bFace);
+      const toggleFlip = () => {
+        flip3dBack = !flip3dBack;
+        card3d.classList.toggle('is-flipped', flip3dBack);
+        flipNowBtn.textContent = flip3dBack ? '↻ Show Front' : '↻ Flip to Back';
+      };
+      card3d.onclick = toggleFlip;
+      const flipNowBtn = document.createElement('button');
+      flipNowBtn.type = 'button';
+      flipNowBtn.id = 'btnFlipBagNow';
+      flipNowBtn.className = 'bag-flip-now-btn';
+      flipNowBtn.textContent = flip3dBack ? '↻ Show Front' : '↻ Flip to Back';
+      flipNowBtn.onclick = toggleFlip;
+      scene.append(card3d, flipNowBtn);
+      pic.replaceChildren(scene);
+    } else {
+      pic.replaceChildren(renderBagCanvas(m, art, m.view, 1100));
+    }
   }
   for (const k of controls) el(k).oninput = draw;
   el('photo').onchange = async (e) => {
@@ -374,6 +452,32 @@ async function renderBagStudioPanel(area, s) {
       }
     }
   };
+  if (el('photoBack')) {
+    el('photoBack').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const token = ++revision;
+      loading = true;
+      draw();
+      try {
+        const data = await readLayerImageFile(file),
+          photo = await loadImageElement(data);
+        if (pic.isConnected && token === revision) {
+          sourceBack = data;
+          sharedBack = photo;
+          if (+el('length').value <= 110) el('length').value = 180;
+          labEl('message20').textContent = '';
+        }
+      } catch (e) {
+        if (pic.isConnected) showLabError(e);
+      } finally {
+        if (token === revision) {
+          loading = false;
+          draw();
+        }
+      }
+    };
+  }
   area.querySelector('#btnRemoveBagPhoto').onclick = () => {
     revision++;
     loading = false;
@@ -382,11 +486,29 @@ async function renderBagStudioPanel(area, s) {
     el('photo').value = '';
     draw();
   };
+  if (remBackBtn) {
+    remBackBtn.onclick = () => {
+      revision++;
+      loading = false;
+      sharedBack = null;
+      sourceBack = null;
+      if (el('photoBack')) el('photoBack').value = '';
+      draw();
+    };
+  }
+  if (flipBtn) {
+    flipBtn.onclick = () => {
+      flip3dMode = !flip3dMode;
+      if (!flip3dMode) flip3dBack = false;
+      draw();
+    };
+  }
   el('save').onclick = () => {
     const m = model();
     Object.assign(card, {
       bag25: m,
       bagPhoto25: source ? registerArtAsset(source) : null,
+      bagPhotoBack25: sourceBack ? registerArtAsset(sourceBack) : null,
       hcBagFinish: finishes[m.finish],
       hcStapleCount: m.staples,
     });
@@ -427,14 +549,18 @@ async function renderBagStudioPanel(area, s) {
   draw();
   const token = revision;
   const own = getArtAsset(s.photo27);
-  const [assets, photo, platePhoto] = await Promise.all([
+  const [assets, photo, photoBack, platePhoto] = await Promise.all([
     renderBagArtAssets(idx, dims),
     source ? loadImageElement(source).catch(() => null) : null,
+    sourceBack ? loadImageElement(sourceBack).catch(() => null) : null,
     own ? loadImageElement(own) : null,
   ]);
   if (!pic.isConnected) return;
   Object.assign(art, assets);
-  if (revision === token) shared = photo;
+  if (revision === token) {
+    shared = photo;
+    sharedBack = photoBack;
+  }
   individual = platePhoto;
   if (!prev.length && stickers.some((t) => t.photo27)) el('length').value = 180;
   ready = true;

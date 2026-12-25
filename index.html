@@ -107,6 +107,7 @@
   </div>
   <div popover id="menuFilesPopover" class="header-popover">
     <strong class="menu-sec-lbl">Project</strong>
+    <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Start Screen…</button>
     <button id="btnSaveJsonMobile">Save JSON</button>
     <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
@@ -127,7 +128,9 @@
     <hr>
     <strong class="menu-sec-lbl">Workbench</strong>
     <button id="btnToggleTheme" type="button" class="ink-btn px-2 py-1 text-[11px] font-mono font-semibold text-sumi" title="Cycle interface theme (Washi · Sumi · Shiro · Aizome)">Theme</button>
-    <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Keyboard &amp; Mouse Shortcuts (?)">Keyboard Shortcuts (?)</button>
+    <button id="btnOpenQuickTour" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Take a 4-step guided walkthrough of the studio">Quick Tour…</button>
+    <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi flex items-center justify-between gap-2" title="Keyboard &amp; Mouse Shortcuts (?)"><span>Keyboard Shortcuts</span><kbd class="kbd-hint">?</kbd></button>
+    <button id="btnOpenDiagnostics" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Inspect render performance, asset memory, and runtime errors">Diagnostics…</button>
     <button id="btnClearCacheUpdate" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Clear cached app files and reload the latest version (keeps saved projects)">Clear Cache &amp; Update</button>
   </div>
   <div popover id="menuExportPopover" class="header-popover">
@@ -140,6 +143,8 @@
     <button data-output="btnExpCardPdf" id="btnQuickCardPdf">Front + back PDF</button>
     <strong id="lblExportSeries"></strong>
     <button data-output="btnExpReleaseKit1" id="btnQuickReleaseZip">Release ZIP</button>
+    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold">Social Launch Kit (.ZIP)</button>
+    <button id="btnCopyStyleLink" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy a compact URL sharing colours, border, font, and foil (no images)">Copy Style Link</button>
     <strong id="lblExportActive"></strong>
     <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide">
           Quick Export PNG
@@ -271,7 +276,7 @@
         </div>
         <div id="stageZoomGroup">
           <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><span id="zoomLabel" class="font-mono text-oxblood font-semibold w-10 text-center">100%</span><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>
-<button id="btnZoomFit" class="ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase">Fit</button>
+<button id="btnZoomFit" title="Fit artwork to desk (F)" class="ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase">Fit</button>
 <button id="btnZoomActual" type="button" class="px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase" title="Actual physical print size on a 96 DPI screen (48mm / 63×88mm)">1:1</button>
 <button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1">Fit</button>
         </div>

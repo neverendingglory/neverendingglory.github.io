@@ -107,6 +107,7 @@ const STICKER_ASSET_FIELDS = [
 ];
 const CARD_ASSET_FIELDS = [
   'bagPhoto25',
+  'bagPhotoBack25',
   'logoLeftAssetId',
   'logoRightAssetId',
   'eggCustomAssetId',
@@ -425,6 +426,7 @@ function buildSerializedStudioPayload() {
       printShopPreset: ui.printShopPreset || 'stickerapp',
       stickerBackStock: ui.stickerBackStock || 'washi',
       stickerBackSlit: ui.stickerBackSlit !== false,
+      autoAvoidOverlap: !!ui.autoAvoidOverlap,
     },
   };
 }
@@ -451,6 +453,7 @@ function applyLoadedStudioState(saved, opts) {
     sharedCard = normalizeCardState({
       ...Object.fromEntries(Object.entries(sharedCard || card).filter(([key])=>!/^hc(.*42$|Pos)/.test(key))),
       bagPhoto25: null,
+      bagPhotoBack25: null,
       bag25: null,
       ...saved.card,
       fitPocket24: saved.card.fitPocket24 === true,
@@ -499,6 +502,9 @@ function applyLoadedStudioState(saved, opts) {
     }
     if (typeof saved.exportPrefs.stickerBackSlit === 'boolean') {
       ui.stickerBackSlit = saved.exportPrefs.stickerBackSlit;
+    }
+    if (typeof saved.exportPrefs.autoAvoidOverlap === 'boolean') {
+      ui.autoAvoidOverlap = saved.exportPrefs.autoAvoidOverlap;
     }
   }
   restoreProjectVectors(stickers, card);
@@ -1523,6 +1529,7 @@ const ui = {
   deskSurface: 'washi',
   stickerBackStock: 'washi',
   stickerBackSlit: true,
+  autoAvoidOverlap: false,
   showRulers: window.innerWidth >= 1024,
   headerFolded: false,
   headerView: 'flat',

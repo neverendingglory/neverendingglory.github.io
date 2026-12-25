@@ -206,10 +206,45 @@ async function renderProjectsModalList() {
       return '';
     }
   };
+  const foldersMap = typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {};
+  const folderSet = [...new Set(projects.map((p) => foldersMap[p.id]).filter(Boolean))].sort();
+  const folderBar = document.getElementById('projectFolderBar');
+  if (folderBar) {
+    if (!folderSet.length) {
+      folderBar.hidden = true;
+      window._activeProjectFolder = '';
+    } else {
+      folderBar.hidden = false;
+      const curF = window._activeProjectFolder || '';
+      if (curF && !folderSet.includes(curF)) window._activeProjectFolder = '';
+      folderBar.replaceChildren();
+      for (const f of ['', ...folderSet]) {
+        const fb = document.createElement('button');
+        fb.type = 'button';
+        fb.className = 'folder-pill';
+        fb.dataset.folder = f;
+        fb.setAttribute('aria-pressed', String((window._activeProjectFolder || '') === f));
+        fb.textContent = f || 'All';
+        fb.onclick = () => {
+          window._activeProjectFolder = f;
+          renderProjectsModalList();
+        };
+        folderBar.append(fb);
+      }
+    }
+  }
+  const activeFolder = window._activeProjectFolder || '';
   const q = (document.getElementById('inpProjectFilter')?.value || '').trim().toLowerCase();
-  const filtered = q
-    ? projects.filter((p) => ([p.name,p.studioName,...(p.stickerNames || [])].join(' ')).toLowerCase().includes(q))
-    : projects;
+  const filtered = projects.filter((p) => {
+    const fOk = !activeFolder || foldersMap[p.id] === activeFolder;
+    const qOk =
+      !q ||
+      [p.name, p.studioName, foldersMap[p.id] || '', ...(p.stickerNames || [])]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    return fOk && qOk;
+  });
   if (!filtered.length) {
     listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No projects match "${escXml(q)}".</div>`;
     return;
@@ -232,6 +267,7 @@ async function renderProjectsModalList() {
           <div>
             <div class="flex items-center gap-1.5">
               <span class="font-semibold text-sumi truncate" title="${escXml(p.name)}">${escXml(p.name)}</span>
+              ${foldersMap[p.id] ? `<span class="project-folder-badge">${escXml(foldersMap[p.id])}</span>` : ''}
               ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
             </div>
             <div class="project-card-meta">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
@@ -239,6 +275,8 @@ async function renderProjectsModalList() {
           <div class="flex items-center flex-wrap gap-1">
             ${isAct ? '' : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
             <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
+            <button type="button" data-pact="tag" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Assign folder / collection tag">Folder</button>
+            <button type="button" data-pact="colourway" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px] text-oxblood" title="Duplicate release as a new colourway">Colourway</button>
             <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Duplicate entire collection">${escXml(pickLocaleLabel(['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา']))}</button>
             <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger px-1.5 py-0.5 text-[10px]" title="Delete">${escXml(pickLocaleLabel(['Delete', '削除', '刪除', '删除', '삭제', 'ลบ']))}</button>
           </div>
@@ -521,6 +559,34 @@ function init() {
           await renderProjectsModalList();
           toast(`Duplicated as ${copy.name}`);
         }
+      } else if (act === 'tag') {
+        const curTag = (typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap()[pid] : '') || '';
+        const nextTag = window.prompt('Folder / collection tag (leave blank to clear):', curTag);
+        if (nextTag !== null && typeof setProjectFolder === 'function') {
+          setProjectFolder(pid, nextTag);
+          await renderProjectsModalList();
+          toast(nextTag.trim() ? `Moved to folder "${nextTag.trim()}"` : 'Cleared folder tag');
+        }
+      } else if (act === 'colourway') {
+        const nextCw = window.prompt('New colourway name (e.g. GID, Clear Glitter, 2nd Painted):', '2ND COLOURWAY');
+        if (nextCw && nextCw.trim()) {
+          const copy = await duplicateSavedProject(pid);
+          if (copy) {
+            const cwClean = nextCw.trim();
+            await renameSavedProject(copy.id, `${copy.name.replace(/\s*\(Copy\)$/i, '')} — ${cwClean}`);
+            const ok = await loadSavedProjectById(copy.id);
+            if (ok) {
+              card.hcColorway = cwClean;
+              stickers.forEach((st) => { st.colourway = cwClean; });
+              await saveCurrentAsNamedProject(`${copy.name.replace(/\s*\(Copy\)$/i, '')} — ${cwClean}`, copy.id);
+              syncAllControls();
+              renderStage();
+              await renderProjectsModalList();
+              if (projModal) projModal.classList.add('hidden');
+              toast(`Cloned release as "${cwClean}"`);
+            }
+          }
+        }
       } else if (act === 'del') {
         if (!window.confirm('Delete this saved project from local browser storage?')) return;
         await deleteSavedProject(pid);
@@ -537,6 +603,9 @@ function init() {
     'batchImportModal',
     'artEditorModal',
     'projectsModal',
+    'startScreenModal',
+    'calibrateModal',
+    'diagnosticsModal',
   ];
   const isAnyModalOpen = () =>
     MODAL_IDS.some((id) => {
@@ -572,6 +641,11 @@ function init() {
 
   // Global keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('quickTourOverlay') && !document.getElementById('quickTourOverlay').classList.contains('hidden')) {
+      e.preventDefault();
+      window._closeQuickTour?.();
+      return;
+    }
     if (e.key === 'Escape' && isAnyModalOpen()) {
       e.preventDefault();
       closeAllModals();
@@ -774,6 +848,223 @@ function init() {
   document.getElementById('btnStickerCompare').addEventListener('click', () => setStickerViewMode('compare'));
   document.getElementById('btnStickerGrid').addEventListener('click', () => setStickerViewMode('grid'));
 
+  // Visual Start Screen launcher (v40.46)
+  const openStartScreen = () => {
+    const m = document.getElementById('startScreenModal');
+    if (m) m.classList.remove('hidden');
+  };
+  const closeStartScreen = () => {
+    const m = document.getElementById('startScreenModal');
+    if (m) m.classList.add('hidden');
+  };
+  document.getElementById('btnCloneColourwayCurrent')?.addEventListener('click', async () => {
+    const nextCw = window.prompt('New colourway name for this release (e.g. GID · 蓄光, Clear Glitter):', '2ND COLOURWAY');
+    if (!nextCw || !nextCw.trim()) return;
+    const cwClean = nextCw.trim();
+    card.hcColorway = cwClean;
+    stickers.forEach((st) => { st.colourway = cwClean; });
+    const baseName = (card.brandLeft || stickers[0]?.titleText || 'Release').trim();
+    const rec = await saveCurrentAsNamedProject(`${baseName} — ${cwClean}`);
+    if (rec && typeof setProjectFolder === 'function') {
+      setProjectFolder(rec.id, baseName.slice(0, 20));
+    }
+    syncAllControls();
+    renderStage();
+    await renderProjectsModalList();
+    toast(`Saved new colourway "${cwClean}"`);
+  });
+  // Compact style-only share link (#style=...) & Social Launch Kit wiring (v40.61)
+  const STYLE_LINK_KEYS = [
+    'col1', 'col2', 'accent', 'gold', 'shadow', 'borderStyle', 'borderW',
+    'titleFont', 'titleFillMode', 'backdrop', 'holoStyle', 'holoTexture',
+    'crestShape', 'titleHalftone', 'titleJitter', 'roughBorder',
+  ];
+  window.buildStyleShareUrl = () => {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const pack = {};
+    for (const k of STYLE_LINK_KEYS) if (s && s[k] !== undefined) pack[k] = s[k];
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
+    const base = window.location.href.split('#')[0];
+    return `${base}#style=${b64}`;
+  };
+  const applyStyleFromUrlHash = () => {
+    const h = window.location.hash || '';
+    if (!h.startsWith('#style=')) return false;
+    try {
+      const raw = decodeURIComponent(escape(atob(h.slice(7))));
+      const pack = JSON.parse(raw);
+      if (!pack || typeof pack !== 'object') return false;
+      const s = stickers[ui.activeIdx] || stickers[0];
+      if (!s) return false;
+      for (const k of STYLE_LINK_KEYS) if (pack[k] !== undefined) s[k] = pack[k];
+      syncAllControls();
+      renderStage();
+      toast('Loaded shared style from link');
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  applyStyleFromUrlHash();
+  document.getElementById('btnExportSocialKit')?.addEventListener('click', () => {
+    if (typeof exportSocialLaunchKitZip === 'function') exportSocialLaunchKitZip();
+  });
+  document.getElementById('btnCopyStyleLink')?.addEventListener('click', async () => {
+    const url = window.buildStyleShareUrl();
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+      toast('Copied style-only share link');
+    } catch {
+      window.prompt('Copy style share link:', url);
+    }
+  });
+  // Global lightweight error log & Diagnostics modal (v40.62)
+  const recordDiagErr = (msg) => {
+    const perf = (window._studioPerf = window._studioPerf || { renders: 0, skippedHidden: 0, lastRenderMs: 0, totalRenderMs: 0, errors: [] });
+    perf.errors.push(`${new Date().toLocaleTimeString()} · ${String(msg || 'Unknown error').slice(0, 180)}`);
+    if (perf.errors.length > 20) perf.errors.shift();
+  };
+  window.addEventListener('error', (e) => recordDiagErr(e.message || e.error));
+  window.addEventListener('unhandledrejection', (e) => recordDiagErr(e.reason));
+
+  const buildDiagnosticsText = () => {
+    const perf = window._studioPerf || { renders: 0, skippedHidden: 0, lastRenderMs: 0, totalRenderMs: 0, errors: [] };
+    const avgMs = perf.renders ? (perf.totalRenderMs / perf.renders).toFixed(2) : '0.00';
+    const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
+    const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
+    return [
+      `Haku Press Studio v40.62`,
+      `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
+      `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
+      `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
+      `Registered Art Assets: ${mem.count} (~${mem.mb} MB in memory)`,
+      `Online: ${navigator.onLine ? 'Yes' : 'Offline'} · SW: ${'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'Active' : 'Inactive / Standalone'}`,
+      `Runtime Errors (${perf.errors.length}):`,
+      ...(perf.errors.length ? perf.errors.map((x) => '  - ' + x) : ['  (none)']),
+    ].join('\n');
+  };
+  const renderDiagnosticsModal = () => {
+    const body = document.getElementById('diagnosticsBody');
+    if (!body) return;
+    body.innerHTML = `<pre class="diag-pre">${escXml(buildDiagnosticsText())}</pre>`;
+  };
+  document.getElementById('btnOpenDiagnostics')?.addEventListener('click', () => {
+    renderDiagnosticsModal();
+    document.getElementById('diagnosticsModal')?.classList.remove('hidden');
+  });
+  document.getElementById('btnCloseDiagnostics')?.addEventListener('click', () => {
+    document.getElementById('diagnosticsModal')?.classList.add('hidden');
+  });
+  document.getElementById('btnCopyDiagnostics')?.addEventListener('click', async () => {
+    const txt = buildDiagnosticsText();
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(txt);
+      toast('Copied diagnostics report');
+    } catch {
+      window.prompt('Diagnostics report:', txt);
+    }
+  });
+  document.getElementById('btnOpenStartScreen')?.addEventListener('click', openStartScreen);
+  document.getElementById('btnCloseStartScreen')?.addEventListener('click', closeStartScreen);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('#btnCreateStartScreen')) {
+      openStartScreen();
+      return;
+    }
+    const cardBtn = e.target.closest?.('#startScreenModal [data-start-target]');
+    if (!cardBtn) return;
+    const target = cardBtn.dataset.startTarget;
+    closeStartScreen();
+    if (target === 'sticker') {
+      document.getElementById('lblStickerModeBtn')?.click();
+    } else if (target === 'kit') {
+      document.getElementById('btnModeKit')?.click();
+    } else if (target === 'header') {
+      if (typeof openHeaderStudio === 'function') openHeaderStudio();
+      else document.getElementById('btnModeHeader')?.click();
+    } else if (target === 'projects') {
+      document.getElementById('btnProjects')?.click();
+    }
+  });
+
+  // 4-step skippable Quick Tour (v40.47)
+  const TOUR_STEPS = [
+    {
+      sel: '#workspaceTabs',
+      title: '1. Workspaces · 作業モード',
+      body: 'Switch between Create (guided), Studio (full prepress controls), Production (preflight & print runs), and Design Lab 工房 (collections, layers, builder, and hanko).',
+    },
+    {
+      sel: '#headerViewModes',
+      title: '2. Live Proof Views · 試刷ビュー',
+      body: 'Inspect Full Kit, 48×48 Sticker, Japanese Uragaki Sticker Back, Card Front/Back, or Bag Header with real millimeter rulers. Press F for Fit or 0 for 1:1 physical size.',
+    },
+    {
+      sel: '#studioSidebar',
+      title: '3. Series Plates & Inspector · 編集パネル',
+      body: 'Upload head art, switch between series plates, toggle Compare mode, and dial in borders, foils, and Japanese typography.',
+    },
+    {
+      sel: '#btnHeaderExport',
+      title: '4. Print-Ready Export · 書き出し',
+      body: 'Export 300–600 DPI PNGs, vector SVGs with embedded fonts, or a complete Release ZIP with bleed and white-ink masks.',
+    },
+  ];
+  let tourIdx = 0;
+  const clearTourSpot = () => {
+    document.querySelectorAll('.tour-spotlight').forEach((el) => el.classList.remove('tour-spotlight'));
+  };
+  const renderTourStep = () => {
+    const ov = document.getElementById('quickTourOverlay');
+    if (!ov) return;
+    clearTourSpot();
+    const step = TOUR_STEPS[tourIdx] || TOUR_STEPS[0];
+    const target = document.querySelector(step.sel);
+    if (target) {
+      target.classList.add('tour-spotlight');
+      target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+    const stepEl = document.getElementById('quickTourStep');
+    const titleEl = document.getElementById('quickTourTitle');
+    const bodyEl = document.getElementById('quickTourBody');
+    const prevBtn = document.getElementById('btnTourPrev');
+    const nextBtn = document.getElementById('btnTourNext');
+    if (stepEl) stepEl.textContent = `${tourIdx + 1} / ${TOUR_STEPS.length}`;
+    if (titleEl) titleEl.textContent = step.title;
+    if (bodyEl) bodyEl.textContent = step.body;
+    if (prevBtn) prevBtn.disabled = tourIdx === 0;
+    if (nextBtn) nextBtn.textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Done ✓' : 'Next →';
+  };
+  const closeQuickTour = () => {
+    clearTourSpot();
+    document.getElementById('quickTourOverlay')?.classList.add('hidden');
+  };
+  const startQuickTour = () => {
+    closeStartScreen();
+    if (document.getElementById('pressLab')?.open) document.getElementById('pressLab').close();
+    tourIdx = 0;
+    document.getElementById('quickTourOverlay')?.classList.remove('hidden');
+    renderTourStep();
+  };
+  window._closeQuickTour = closeQuickTour;
+  document.getElementById('btnOpenQuickTour')?.addEventListener('click', startQuickTour);
+  document.getElementById('btnStartScreenTour')?.addEventListener('click', startQuickTour);
+  document.getElementById('btnTourSkip')?.addEventListener('click', closeQuickTour);
+  document.getElementById('btnTourPrev')?.addEventListener('click', () => {
+    if (tourIdx > 0) {
+      tourIdx--;
+      renderTourStep();
+    }
+  });
+  document.getElementById('btnTourNext')?.addEventListener('click', () => {
+    if (tourIdx < TOUR_STEPS.length - 1) {
+      tourIdx++;
+      renderTourStep();
+    } else {
+      closeQuickTour();
+    }
+  });
+
   // Shortcuts modal buttons
   document.getElementById('btnShowShortcuts').addEventListener('click', () => {
     document.getElementById('shortcutsModal').classList.remove('hidden');
@@ -786,26 +1077,72 @@ function init() {
   document.getElementById('btnZoomOut').addEventListener('click', () => updateZoom(ui.zoom - 10, false));
   document.getElementById('btnZoomIn').addEventListener('click', () => updateZoom(ui.zoom + 10, false));
   document.getElementById('btnZoomFit').addEventListener('click', applyFitZoom);
+  // 1:1 Screen Calibration Wizard (v40.60)
+  const getCalibratedDpi = () => {
+    const v = Number(typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96);
+    return Number.isFinite(v) && v >= 64 && v <= 168 ? v : 96;
+  };
+  const syncCalPreview = (dpi) => {
+    const box = document.getElementById('calCardPreview');
+    const lbl = document.getElementById('vCalDpi');
+    if (lbl) lbl.textContent = `${Math.round(dpi)} DPI`;
+    if (box) {
+      const pxPerMm = dpi / 25.4;
+      box.style.width = `${(85.6 * pxPerMm).toFixed(1)}px`;
+      box.style.height = `${(53.98 * pxPerMm).toFixed(1)}px`;
+    }
+  };
+  window.openCalibrateModal = () => {
+    const m = document.getElementById('calibrateModal');
+    const rng = document.getElementById('rngCalDpi');
+    const cur = getCalibratedDpi();
+    if (rng) rng.value = String(cur);
+    syncCalPreview(cur);
+    if (m) m.classList.remove('hidden');
+  };
+  document.getElementById('btnCloseCalibrate')?.addEventListener('click', () => {
+    document.getElementById('calibrateModal')?.classList.add('hidden');
+  });
+  document.getElementById('rngCalDpi')?.addEventListener('input', (e) => {
+    syncCalPreview(Number(e.target.value) || 96);
+  });
+  document.getElementById('btnResetCalDpi')?.addEventListener('click', () => {
+    const rng = document.getElementById('rngCalDpi');
+    if (rng) rng.value = '96';
+    syncCalPreview(96);
+    if (typeof writeStudioPref === 'function') writeStudioPref('calibratedDpi', 96);
+    toast('Reset 1:1 calibration to 96 DPI');
+  });
+  document.getElementById('btnSaveCalDpi')?.addEventListener('click', () => {
+    const dpi = Number(document.getElementById('rngCalDpi')?.value) || 96;
+    if (typeof writeStudioPref === 'function') writeStudioPref('calibratedDpi', dpi);
+    document.getElementById('calibrateModal')?.classList.add('hidden');
+    ui.actualZoom = false;
+    document.getElementById('btnZoomActual')?.click();
+  });
+
   document.getElementById('btnZoomActual').addEventListener('click', () => {
     if (ui.actualZoom) {
       applyFitZoom();
       return;
     }
-    // 1 mm = 3.7795 CSS px at 96 DPI
-    const pxPerMm96 = 3.7795;
-    const stPx = getStickerMm() * pxPerMm96;
-    const hcPx = (!ui.headerFolded && ui.packBleed ? 106 : 100) * pxPerMm96;
-    const ofPx = (ui.packBleed ? 36 : 30) * pxPerMm96;
+    const dpi = getCalibratedDpi();
+    const pxPerMm = dpi / 25.4;
+    const stPx = getStickerMm() * pxPerMm;
+    const cardPx = 69 * pxPerMm;
+    const hcPx = (!ui.headerFolded && ui.packBleed ? 106 : 100) * pxPerMm;
+    const ofPx = (ui.packBleed ? 36 : 30) * pxPerMm;
     let pct = 68;
-    if (ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare) pct = Math.round((stPx / 440) * 100);
+    if ((ui.mode === 'sticker' || ui.mode === 'sticker-back') && !ui.stickerGrid && !ui.stickerCompare)
+      pct = Math.round((stPx / 440) * 100);
     else if (ui.mode === 'kit') pct = Math.round((stPx / 288) * 100);
-    else if (ui.mode === 'card-front' || ui.mode === 'card-back') pct = Math.round((261 / 350) * 100);
-    else if (ui.mode === 'spread') pct = Math.round((261 / 305) * 100);
+    else if (ui.mode === 'card-front' || ui.mode === 'card-back') pct = Math.round((cardPx / 350) * 100);
+    else if (ui.mode === 'spread') pct = Math.round((cardPx / 305) * 100);
     else if (ui.mode === 'header-card') pct = Math.round((hcPx / 460) * 100);
     else if (ui.mode === 'ofuda') pct = Math.round((ofPx / 165) * 100);
     ui.actualZoom = true;
     updateZoom(pct, false, null, true);
-    toast(`1:1 Physical Print Scale (${pct}% at 96 DPI)`);
+    toast(`1:1 Physical Print Scale (${pct}% at ${Math.round(dpi)} DPI)`);
   });
 
   // Ctrl / Cmd + Mouse Wheel zooms & Grab-and-Pull Panning on the main proofing desk

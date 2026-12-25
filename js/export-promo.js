@@ -619,3 +619,100 @@ async function exportFullSetMockup() {
   });
   downloadBlob(await exportLitCanvasPng(sheet),name+'_Full_Set_1800x1200.png');
 }
+
+
+// Instagram 1:1 / 4:5 drop announcement & Japanese toy exhibition poster SVG generator (v40.61)
+function renderSocialDropSvg(s = stickers[ui.activeIdx], c = card, format = 'ig-square') {
+  const isPortrait = format === 'ig-portrait';
+  const isPoster = format === 'exhibition';
+  const W = isPoster ? 1200 : 1080;
+  const H = isPoster ? 1680 : isPortrait ? 1350 : 1080;
+  const bg = isPoster ? '#f5eee0' : '#1b1815';
+  const fg = isPoster ? '#1d1b18' : '#faf6ee';
+  const muted = isPoster ? '#5c5347' : '#c9beac';
+  const accent = '#c83728';
+  const gold = (s && s.gold) || '#dfb064';
+  const brand = ((c && c.brandLeft) || 'HAKU PRESS').trim().toUpperCase();
+  const title = ((s && s.titleText) || 'MONSTER').trim();
+  const jp = ((s && s.jpName29) || (c && c.hcJP42) || '怪獣限定版').trim();
+  const cw = ((c && c.hcColorway) || (s && s.colourway) || '1ST EDITION').trim();
+  const ed = (c && c.editionTotal) ? `LIMITED ${c.editionTotal}` : 'LIMITED RELEASE';
+  const stickerInner = renderStickerSVG(s, `soc61-${format}-`, {
+    includeBackdrop: true,
+    includeGuides: false,
+    includeArt: true,
+    widthAttr: isPoster ? '720' : isPortrait ? '640' : '560',
+    heightAttr: isPoster ? '720' : isPortrait ? '640' : '560',
+  });
+  const stSize = isPoster ? 720 : isPortrait ? 640 : 560;
+  const stX = Math.round((W - stSize) / 2);
+  const stY = isPoster ? 390 : isPortrait ? 310 : 230;
+  const patDef =
+    typeof buildCutlerPatternDef === 'function'
+      ? buildCutlerPatternDef(`soc61-pat-${format}`, (s && s.borderStyle) || 'web20', fg, 'none', 28, 1.5)
+      : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <title>${escXml(title)} · ${escXml(format)}</title>
+    <defs>${patDef}</defs>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="${bg}"/>
+    ${patDef ? `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#soc61-pat-${format})" opacity="0.06"/>` : ''}
+    <rect x="36" y="36" width="${W - 72}" height="${H - 72}" fill="none" stroke="${gold}" stroke-width="3" opacity="0.7"/>
+    <rect x="48" y="48" width="${W - 96}" height="${H - 96}" fill="none" stroke="${fg}" stroke-width="1.5" opacity="0.35"/>
+
+    <!-- Top Release Header -->
+    <text x="${W / 2}" y="114" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" letter-spacing="5" fill="${accent}">${escXml(isPoster ? 'SOFUBI EXHIBITION · 特別展示販売' : 'NEW RELEASE · 新作発売')}</text>
+    <text x="${W / 2}" y="176" text-anchor="middle" font-family="'Cormorant Garamond', 'Anton', serif" font-size="${isPoster ? 76 : 62}" font-weight="700" letter-spacing="3" fill="${fg}">${escXml(title.slice(0, 20))}</text>
+    ${isPoster ? `<text x="${W / 2}" y="244" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="44" fill="${accent}">${escXml(jp.slice(0, 14))}</text>` : ''}
+
+    <!-- Framed Sticker Centerpiece -->
+    <rect x="${stX - 16}" y="${stY - 16}" width="${stSize + 32}" height="${stSize + 32}" fill="${isPoster ? '#ede3cf' : '#26211d'}" stroke="${gold}" stroke-width="2.5"/>
+    <svg x="${stX}" y="${stY}" width="${stSize}" height="${stSize}" viewBox="0 0 1000 1000">${stickerInner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>
+
+    <!-- Bottom Metadata Strip -->
+    <line x1="90" y1="${H - 220}" x2="${W - 90}" y2="${H - 220}" stroke="${gold}" stroke-width="2" opacity="0.65"/>
+    <text x="${W / 2}" y="${H - 154}" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" letter-spacing="3" fill="${gold}">${escXml(cw.toUpperCase())} · ${escXml(ed)}</text>
+    <text x="${W / 2}" y="${H - 96}" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="${muted}">${escXml(brand)} · HAKU PRESS</text>
+  </svg>`;
+}
+
+async function exportSocialLaunchKitZip() {
+  await ensureLib('JSZip', 'vendor/jszip.min.js');
+  if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
+  toast('Building Social Launch Kit (.ZIP)…');
+  await loadActiveFonts();
+  const s = stickers[ui.activeIdx];
+  const slug = pressName(s, ui.activeIdx);
+  const zip = new JSZip();
+
+  const specs = [
+    ['ig-square', 1080, 1080, `${slug}_IG_Drop_1080x1080.png`],
+    ['ig-portrait', 1080, 1350, `${slug}_IG_Portrait_1080x1350.png`],
+    ['exhibition', 1200, 1680, `${slug}_Exhibition_Poster_1200x1680.png`],
+  ];
+  for (const [fmt, w, h, fname] of specs) {
+    const rawSvg = renderSocialDropSvg(s, card, fmt);
+    const svg = await injectEmbeddedFontsIntoSvg(rawSvg, [...getStickerFontSpecs(s), ...getCardFontSpecs(s)]);
+    const pngBlob = await svgToPngBlob(svg, w, h);
+    if (pngBlob) zip.file(fname, pngBlob);
+  }
+  const shopPng = await makeStickerPng(ui.activeIdx, 1200, false, true);
+  if (shopPng) zip.file(`${slug}_Shop_Transparent_1200px.png`, shopPng);
+
+  const cw = (card && card.hcColorway) || (s && s.colourway) || '1st Edition';
+  const brand = (card && card.brandLeft) || 'Haku Press';
+  const caption = [
+    `${s.titleText || 'New Release'} — ${cw}`,
+    `By ${brand}`,
+    card && card.editionTotal ? `Limited Edition of ${card.editionTotal}` : '',
+    '',
+    '48mm Japanese prism seal + sofubi packaging.',
+    '#sofubi #kaiju #jisakuseal #stickerart #indietoys',
+  ]
+    .filter((l, i, arr) => l || (i > 0 && arr[i - 1]))
+    .join('\n');
+  zip.file('caption_template.txt', caption);
+
+  downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Social_Launch_Kit.zip`);
+  toast('Downloaded Social Launch Kit (.ZIP)');
+}

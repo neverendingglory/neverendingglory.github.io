@@ -1,5 +1,96 @@
 'use strict';
 // All dimensions are millimetres in the folded face, measured from the score.
+
+// Interchangeable sofubi colourway label presets (v40.57)
+const SOFUBI_COLOURWAY_PRESETS = [
+  '1ST PAINTED',
+  'GID · 蓄光',
+  'CLEAR GLITTER',
+  'MARBLED · マーブル',
+  'BLANK UNPAINTED',
+  'ONE-OFF · 一点物',
+];
+
+// Authentic Japanese A6 (148x105mm) Certificate of Authenticity (発行証明書) SVG generator (v40.57)
+function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card) {
+  const paper = '#f5eee0';
+  const paperWell = '#ede3cf';
+  const ink = '#211d1a';
+  const inkSoft = '#5e5347';
+  const stamp = '#c83728';
+  const rule = '#bfb29a';
+  const brand = ((c && c.brandLeft) || 'HAKU PRESS').trim().toUpperCase();
+  const title = ((s && s.titleText) || 'MONSTER').trim();
+  const jp = (s && s.jpName29 && s.jpName29 !== title ? s.jpName29 : (c && c.hcJP42) || '').trim();
+  const colorway = ((c && c.hcColorway) || (s && s.colourway) || '1ST EDITION').trim();
+  const edTotal = Math.max(1, parseInt(c && c.editionTotal, 10) || 25);
+  const series = ((c && c.hcSeries42) || (c && c.backTitle) || 'SOFUBI RELEASE').trim();
+  const rakGlyph = Array.from((c && c.rakkanText) || (s && s.kanjiText) || '箔')[0] || '箔';
+  const borderMotif = (s && s.borderStyle) || 'web20';
+  const patDef =
+    typeof buildCutlerPatternDef === 'function'
+      ? buildCutlerPatternDef('coa57-pat', borderMotif, ink, 'none', 18, 1.2)
+      : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1050" width="148mm" height="105mm">
+    <title>Certificate of Authenticity · ${escXml(title)}</title>
+    <defs>${patDef}</defs>
+    <rect x="0" y="0" width="1480" height="1050" fill="${paper}"/>
+    <rect x="44" y="44" width="1392" height="962" fill="none" stroke="${ink}" stroke-width="6"/>
+    <rect x="58" y="58" width="1364" height="934" fill="none" stroke="${ink}" stroke-width="2"/>
+    ${patDef ? '<rect x="59" y="59" width="1362" height="24" fill="url(#coa57-pat)" opacity="0.22"/><line x1="58" y1="83" x2="1422" y2="83" stroke="' + ink + '" stroke-width="2"/>' : ''}
+    ${patDef ? '<rect x="59" y="967" width="1362" height="24" fill="url(#coa57-pat)" opacity="0.22"/><line x1="58" y1="967" x2="1422" y2="967" stroke="' + ink + '" stroke-width="2"/>' : ''}
+
+    <!-- Header -->
+    <text x="740" y="142" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" letter-spacing="5" fill="${stamp}">CERTIFICATE OF AUTHENTICITY · 正規発行証明書</text>
+    <text x="740" y="198" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="42" font-weight="700" letter-spacing="4" fill="${ink}">${escXml(brand)}</text>
+    <line x1="160" y1="226" x2="1320" y2="226" stroke="${ink}" stroke-width="2.5"/>
+
+    <!-- Specimen Title -->
+    <text x="740" y="330" text-anchor="middle" font-family="'Anton', 'Dela Gothic One', serif" font-size="84" letter-spacing="3" fill="${ink}">${escXml(title.slice(0, 24))}</text>
+    ${jp ? `<text x="740" y="394" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="38" fill="${stamp}">${escXml(jp.slice(0, 18))}</text>` : ''}
+
+    <!-- Details Ledger -->
+    <rect x="140" y="444" width="1200" height="210" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
+    <line x1="540" y1="444" x2="540" y2="654" stroke="${rule}" stroke-width="2"/>
+    <line x1="940" y1="444" x2="940" y2="654" stroke="${rule}" stroke-width="2"/>
+    <g text-anchor="middle">
+      <text x="340" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">SERIES · シリーズ</text>
+      <text x="340" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="700" fill="${ink}">${escXml(series.slice(0, 18))}</text>
+
+      <text x="740" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">COLOURWAY · カラー</text>
+      <text x="740" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="700" fill="${stamp}">${escXml(colorway.slice(0, 18))}</text>
+
+      <text x="1140" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">EDITION · 限定番号</text>
+      <text x="1140" y="568" font-family="'IBM Plex Mono', monospace" font-size="36" font-weight="700" fill="${ink}">____ / ${edTotal}</text>
+    </g>
+
+    <!-- Attestation -->
+    <text x="740" y="718" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="24" fill="${inkSoft}">This certifies that the accompanying soft-vinyl figure is an authentic limited release produced by ${escXml(brand)}.</text>
+
+    <!-- Signature, Date & Hanko Seal -->
+    <line x1="140" y1="866" x2="540" y2="866" stroke="${ink}" stroke-width="2"/>
+    <text x="340" y="900" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" fill="${inkSoft}">ARTIST SIGNATURE · 作家署名</text>
+
+    <line x1="600" y1="866" x2="920" y2="866" stroke="${ink}" stroke-width="2"/>
+    <text x="760" y="900" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" fill="${inkSoft}">DATE · 発行日</text>
+
+    <g transform="translate(1080,842)">
+      <circle cx="0" cy="0" r="40" fill="none" stroke="${stamp}" stroke-width="3.5"/>
+      <line x1="-38" y1="-12" x2="38" y2="-12" stroke="${stamp}" stroke-width="2"/>
+      <line x1="-38" y1="14" x2="38" y2="14" stroke="${stamp}" stroke-width="2"/>
+      <text x="0" y="-24" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="${stamp}">CERT</text>
+      <text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', serif" font-size="26" fill="${stamp}">検</text>
+      <text x="0" y="25" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="700" fill="${stamp}">A6</text>
+    </g>
+    <g transform="translate(1235,842)">
+      <rect x="-54" y="-54" width="108" height="108" rx="3" fill="none" stroke="${stamp}" stroke-width="8"/>
+      <rect x="-42" y="-42" width="84" height="84" rx="1" fill="none" stroke="${stamp}" stroke-width="2"/>
+      <text x="0" y="5" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', serif" font-size="62" fill="${stamp}">${escXml(rakGlyph)}</text>
+    </g>
+  </svg>`;
+}
+
 function geometry42(c = card, d = getHeaderCardDims(), count = c.hcStapleCount ?? 2) {
   const w = d.w,
     h = d.h / 2,
@@ -100,7 +191,8 @@ function front42(c, g, ink, art, name, maker, variant, issues) {
     H = bottom - top,
     mark = c.hcDesign42 === 'mark',
     retro = c.hcDesign42 === 'retro',
-    scene = c.hcDesign42 === 'scene';
+    panoramic = c.hcDesign42 === 'panoramic',
+    scene = c.hcDesign42 === 'scene' || panoramic;
   const logo = getArtAsset(c.hcLogo42),
     right = c.hcAlign42 === 'right',
     gap = c.hcStampMode === 'front' ? 16 : 0;
@@ -133,8 +225,13 @@ function front42(c, g, ink, art, name, maker, variant, issues) {
       '"/>';
     svg += text42(variant, cx, bottom - H * 0.12, bw - 1, Math.min(3, H * 0.14), '#fff');
   }
-  if (scene)
+  if (panoramic) {
+    svg += `<rect x="0" y="0" width="${w}" height="${(top + 2).toFixed(2)}" fill="${ink.baseBg}" opacity=".92"/>`;
+    svg += `<rect x="0" y="${(top + H * 0.54).toFixed(2)}" width="${w}" height="${(h - (top + H * 0.54)).toFixed(2)}" fill="${ink.baseBg}" opacity=".94"/>`;
+    svg += `<line x1="3" y1="${(top + H * 0.54).toFixed(2)}" x2="${w - 3}" y2="${(top + H * 0.54).toFixed(2)}" stroke="${ink.gold}" stroke-width="0.9"/>`;
+  } else if (scene) {
     svg += `<rect x="4" y="${top + H * 0.47}" width="${w - 8}" height="${H * 0.53}" fill="${ink.baseBg}" opacity=".92"/>`;
+  }
   if (retro)
     svg += `<path d="M2 2H${w - 2}V${h - 2}H2Z" fill="none" stroke="${ink.accent}" stroke-width="1.2"/>`;
   if (a) {
@@ -634,6 +731,7 @@ function openHeader42() {
       rect:'Rectangle|長方形|矩形|矩形|직사각형|สี่เหลี่ยม',
       arched:'Arched shoulders|アーチ肩|拱肩|拱肩|아치형|ไหล่โค้ง',
       scalloped:'Scalloped edge|波型|波浪邊|波浪边|물결형|ขอบหยัก',
+      'kaiju-crest':'Kaiju crest|怪獣紋型|怪獸紋型|怪兽纹型|괴수 문장형|ทรงตราไคจู',
       notched:'Ticket notch|切り欠き|票券切口|票券切口|티켓형|ขอบตั๋ว'},
     hcHoleType:{
       none:'No hole|穴なし|無孔|无孔|구멍 없음|ไม่เจาะรู',
@@ -744,6 +842,46 @@ function openHeader42() {
         btn(area, '↳ ' + saved[0] + ' × ' + saved[1] + ' mm', () =>
           change({ hcSize: 'custom', hcCustomW: saved[0], hcCustomH: saved[1], hcBagWidth42: saved[2] })
         );
+      // Physical Toy Dimension Calculator (v40.55)
+      const calcBox = add('details', '');
+      calcBox.id = 'toySizeCalc42';
+      calcBox.className = 'toy-calc-box';
+      const calcSum = add('summary', t('Toy size calculator (mm)|ソフビ寸法から推奨サイズ計算|玩具尺寸計算器|玩具尺寸计算器|토이 크기 계산기|คำนวณขนาดถุงและหัวกระดาษ'), calcBox);
+      const calcRow = add('div', '', calcBox);
+      calcRow.className = 'toy-calc-grid';
+      const mkCalcInp = (id, lbl, val) => {
+        const wrap = add('label', lbl, calcRow);
+        const inp = add('input', '', wrap);
+        inp.id = id;
+        inp.type = 'number';
+        inp.min = 20;
+        inp.max = 240;
+        inp.value = val;
+        return inp;
+      };
+      const inpToyW = mkCalcInp('inpToyCalcW', t('Toy W|幅|寬|宽|너비|กว้าง'), 80);
+      const inpToyD = mkCalcInp('inpToyCalcD', t('Depth|奥行|深|深|깊이|ลึก'), 40);
+      const inpToyH = mkCalcInp('inpToyCalcH', t('Height|高さ|高|高|높이|สูง'), 160);
+      const calcOut = add('output', '', calcBox);
+      calcOut.id = 'outToyCalc42';
+      const computeToyRec = () => {
+        const tw = Math.max(20, Math.min(240, Number(inpToyW.value) || 80));
+        const td = Math.max(15, Math.min(200, Number(inpToyD.value) || 40));
+        const th = Math.max(30, Math.min(350, Number(inpToyH.value) || 160));
+        const bagW = Math.max(60, Math.min(240, Math.ceil((tw + td + 16) / 2) * 2));
+        const hdrW = Math.min(220, bagW + 2);
+        const foldH = Math.max(35, Math.min(60, Math.round(hdrW * 0.42)));
+        const bagH = Math.ceil((th + td + 55) / 5) * 5;
+        calcOut.textContent = `${t('Recommended|推奨|建議|建议|추천|แนะนำ')}: ${t('Bag|袋|袋|袋|봉투|ถุง')} ${bagW}×${bagH} mm · ${t('Header|ヘッダー|吊卡|吊卡|헤더|หัวกระดาษ')} ${hdrW}×${foldH * 2} mm (${foldH} mm ${t('folded|折|折|折|접힘|พับ')})`;
+        return { bagW, hdrW, foldH };
+      };
+      inpToyW.oninput = inpToyD.oninput = inpToyH.oninput = computeToyRec;
+      computeToyRec();
+      const applyCalcBtn = btn(calcBox, t('Apply recommended size|推奨サイズを適用|套用建議尺寸|应用建议尺寸|추천 크기 적용|ใช้ขนาดแนะนำ'), () => {
+        const rec = computeToyRec();
+        change({ hcSize: 'custom', hcCustomW: rec.hdrW, hcCustomH: rec.foldH * 2, hcBagWidth42: rec.bagW });
+      });
+      applyCalcBtn.id = 'btnApplyToyCalc42';
       select('hcShape', t('Shape|形状|形狀|形状|모양|รูปทรง'), original('hcShape'), 'rect');
       select('hcHoleType', t('Hang hole|吊り穴|吊孔|吊孔|걸이 구멍|รูแขวน'), original('hcHoleType'), 'none');
       if (g.punch) {
@@ -775,6 +913,7 @@ function openHeader42() {
         scene: 'Illustrated toy|イラスト|插圖|插图|일러스트|ภาพวาด',
         retro: 'Retro kaijū|昭和怪獣|復古怪獸|复古怪兽|복고 괴수|ไคจู',
         variant: 'Colour release|限定色|配色|配色|한정색|สีพิเศษ',
+        panoramic: 'Panoramic|パノラマ|全景|全景|파노라마|พาโนรามา',
       })) {
         const b = btn(gallery, t(title), () => change({ hcDesign42: design }));
         b.dataset.design = design;
@@ -812,6 +951,13 @@ function openHeader42() {
         tick('hcBlank42', t('Blank label area|ラベル余白|標籤留白|标签留白|라벨 여백|เว้นที่ฉลาก'));
       }
       input('hcColorway', t('Colourway|カラー名|配色名|配色名|색상명|ชื่อสี'));
+      const cwRow = add('div', '');
+      cwRow.id = 'colourwayChips42';
+      cwRow.className = 'cw-chips42';
+      for (const cw of SOFUBI_COLOURWAY_PRESETS) {
+        const b = btn(cwRow, cw, () => change({ hcColorway: cw }));
+        b.setAttribute('aria-pressed', String((card.hcColorway || '').toUpperCase() === cw.toUpperCase()));
+      }
       select(
         'hcSource42',
         t('Artwork|原画|圖稿|图稿|원화|ภาพ'),
@@ -988,6 +1134,61 @@ function openHeader42() {
         done();
         labEl('btnPreflightCheck2').click();
       });
+      // Release Packaging Kit extras (v40.57): COA, Numbered Edition ZIP, & Master Kit Sync
+      add('h3', t('Release kit extras|限定版・証明書ツール|限定版與證書|限定版与证书|한정판·인증서|ชุดรุ่นพิเศษและใบรับรอง'));
+      const coaBtn = btn(area, t('Authenticity certificate (A6 SVG)|発行証明書 (A6 SVG)|真品證書 (A6 SVG)|真品证书 (A6 SVG)|정품 인증서 (A6 SVG)|ใบรับรองความแท้ (A6 SVG)'), async () => {
+        await loadActiveFonts();
+        const raw = renderAuthenticityCertificateSVG(stickers[ui.activeIdx], card);
+        const svg = await injectEmbeddedFontsIntoSvg(raw, getCardFontSpecs(stickers[ui.activeIdx]));
+        downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(stickers[ui.activeIdx], ui.activeIdx)}_COA_A6.svg`);
+        toast('Exported Authenticity Certificate (A6 SVG)');
+      });
+      coaBtn.id = 'btnExportCoa42';
+
+      const edBtn = btn(area, t('Numbered edition headers (.ZIP)|連番入りヘッダー一括 (.ZIP)|編號限定吊卡 (.ZIP)|编号限定吊卡 (.ZIP)|번호 한정 헤더 (.ZIP)|หัวกระดาษรันเลข (.ZIP)'), async () => {
+        await ensureLib('JSZip', 'vendor/jszip.min.js');
+        await loadActiveFonts();
+        const total = Math.max(2, Math.min(50, parseInt(card.editionTotal, 10) || 10));
+        const zip = new JSZip();
+        const prevEd = card.editionTotal;
+        const prevCw = card.hcColorway;
+        const padW = String(total).length;
+        try {
+          for (let n = 1; n <= total; n++) {
+            const numTag = `${String(n).padStart(padW, '0')}/${total}`;
+            card.hcColorway = prevCw ? `${prevCw} · ${numTag}` : numTag;
+            const svg = renderHeaderCardSVG(`ed${n}-`, { includeBleed: !!ui.packBleed, includeGuides: false });
+            zip.file(`Header_${String(n).padStart(padW, '0')}_of_${total}.svg`, svg);
+          }
+          const blob = await zip.generateAsync({ type: 'blob' });
+          downloadBlob(blob, `${pressName(stickers[ui.activeIdx], ui.activeIdx)}_Edition_1-${total}.zip`);
+          toast(`Exported ${total} numbered edition headers (.ZIP)`);
+        } finally {
+          card.editionTotal = prevEd;
+          card.hcColorway = prevCw;
+          paint();
+        }
+      });
+      edBtn.id = 'btnExportEditionZip42';
+
+      const syncKitBtn = btn(area, t('Sync master style to whole kit|マスター配色を全キットへ統一|將主風格套用至整套包裝|将主风格应用至整套包装|마스터 스타일 전체 적용|ใช้สไตล์หลักกับทั้งชุด'), () => {
+        const s = stickers[ui.activeIdx];
+        if (!s) return;
+        Object.assign(card, {
+          accentCol: s.accent || card.accentCol,
+          goldCol: s.gold || card.goldCol,
+          patternStyle: s.borderStyle || card.patternStyle,
+          hcBorderStyle: s.borderStyle || card.hcBorderStyle,
+          hcCol1: s.col1 || card.hcCol1,
+          hcCol2: s.col2 || card.hcCol2,
+        });
+        syncAllControls();
+        renderStage();
+        paint();
+        commitHistoryNow();
+        toast('Applied master sticker style to card & header');
+      });
+      syncKitBtn.id = 'btnSyncMasterKit42';
     }
     paint();
   }

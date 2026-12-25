@@ -83,6 +83,30 @@ const TPL_MODALS = `
         </div>
         <button id="btnClosePreflight" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
       </div>
+      <div id="preflightScoreCard" class="preflight-score-card">
+        <div class="preflight-score-top">
+          <div class="preflight-score-badge"><span id="preflightScoreVal">100</span><small>/100</small></div>
+          <div class="preflight-score-meta">
+            <strong id="preflightScoreGrade">Print Ready</strong>
+            <div class="preflight-score-bar"><div id="preflightScoreFill"></div></div>
+          </div>
+          <details id="preflightBleedGuide" class="preflight-bleed-guide">
+            <summary>Bleed &amp; Safe Area</summary>
+            <div class="preflight-bleed-body">
+              <svg viewBox="0 0 180 76" width="180" height="76" aria-hidden="true">
+                <rect x="6" y="6" width="168" height="64" fill="none" stroke="#c83728" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <rect x="16" y="14" width="148" height="48" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="26" y="22" width="128" height="32" fill="none" stroke="#1e7b5f" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="90" y="36" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">SAFE TEXT ZONE</text>
+                <text x="90" y="47" text-anchor="middle" font-size="6.5" fill="currentColor">Keep titles ≥ 2.2mm tall</text>
+                <text x="12" y="74" font-size="6.5" fill="#c83728">Red: +2/3mm Bleed</text>
+                <text x="168" y="74" text-anchor="end" font-size="6.5" fill="currentColor">Solid: Trim Cut</text>
+              </svg>
+              <p><strong>Bleed</strong> extends background art past the trim line. <strong>Trim</strong> is the final cut edge (48mm seal / 63×88mm card). Keep important lettering inside the green <strong>Safe Zone</strong>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
       <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button></div>
       <div id="preflightBatchBar" hidden>
         <label><input type="checkbox" id="chkBatchMoveHeads"> <span></span></label>
@@ -149,6 +173,144 @@ const TPL_MODALS = `
   </div>
 
   <!-- MULTI-PROJECT WORKSPACE SWITCHER MODAL (IndexedDB) -->
+  <!-- INTERNAL DIAGNOSTICS & ERROR-REPORTING MODAL (v40.62) -->
+  <div id="diagnosticsModal" class="hidden folio-modal">
+    <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[84vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
+        <div>
+          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Studio Diagnostics · 診断パネル</h2>
+          <p class="font-mono text-[10px] text-sumi-muted">Offline performance, memory, and runtime health report.</p>
+        </div>
+        <button id="btnCloseDiagnostics" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
+      </div>
+      <div id="diagnosticsBody" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs font-mono"></div>
+      <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2">
+        <span class="font-mono text-[10px] text-sumi-muted">Zero telemetry — stays 100% on your device.</span>
+        <button id="btnCopyDiagnostics" type="button" class="ink-btn-oxblood px-3 py-1 text-xs font-semibold">Copy Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1:1 PHYSICAL SCREEN CALIBRATION MODAL (v40.60) -->
+  <div id="calibrateModal" class="hidden folio-modal">
+    <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-md flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
+        <div>
+          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">1:1 Screen Calibration · 実寸補正</h2>
+          <p class="font-mono text-[10px] text-sumi-muted">Hold a standard credit/ID card (85.6 mm) against the box below.</p>
+        </div>
+        <button id="btnCloseCalibrate" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
+      </div>
+      <div class="p-4 space-y-3 bg-washi-ground/70">
+        <div class="cal-card-stage">
+          <div id="calCardPreview" class="cal-card-box">
+            <strong>85.6 × 54.0 mm</strong>
+            <span>ISO/IEC 7810 ID-1 Card</span>
+          </div>
+        </div>
+        <div>
+          <div class="folio-range-row text-xs">
+            <span>Effective Screen DPI</span>
+            <span id="vCalDpi" class="folio-val font-mono">96 DPI</span>
+          </div>
+          <input id="rngCalDpi" type="range" min="64" max="168" step="1" value="96" class="w-full" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btnResetCalDpi" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Reset (96 DPI)</button>
+          <button id="btnSaveCalDpi" type="button" class="ink-btn-oxblood px-3 py-1 text-xs font-semibold">Save &amp; Apply 1:1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL START SCREEN LAUNCHER (v40.46) -->
+  <div id="startScreenModal" class="hidden folio-modal">
+    <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 double-rule-b flex items-center justify-between gap-2 bg-washi-sheet">
+        <div>
+          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">What are you making? · 制作メニュー</h2>
+          <p class="text-[11px] text-sumi-muted">Choose a print format to jump straight to the right workspace and tools.</p>
+        </div>
+        <div class="flex items-center gap-1.5"><button id="btnStartScreenTour" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold text-oxblood">Quick Tour…</button><button id="btnCloseStartScreen" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button></div>
+      </div>
+      <div class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 start-screen-grid">
+        <button type="button" data-start-target="sticker" class="start-card">
+          <span class="start-card-illu" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="8" y="8" width="48" height="48" rx="3"/>
+              <rect x="13" y="13" width="38" height="38" stroke-dasharray="3 2"/>
+              <circle cx="32" cy="34" r="11"/>
+              <path d="M22 20h20" stroke-width="2.5"/>
+            </svg>
+          </span>
+          <span class="start-card-body">
+            <strong>48×48 Prism Seal</strong>
+            <small>48 / 52 / 60 mm · Foil &amp; Uragaki Back</small>
+            <span>Single collectible sticker with holographic stock, Cutler border, and printed liner back.</span>
+          </span>
+        </button>
+        <button type="button" data-start-target="kit" class="start-card">
+          <span class="start-card-illu" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="14" y="6" width="36" height="52" rx="2"/>
+              <rect x="20" y="14" width="24" height="24"/>
+              <path d="M20 45h24M20 50h16"/>
+            </svg>
+          </span>
+          <span class="start-card-body">
+            <strong>Full Kit (Sticker + Card)</strong>
+            <small>63×88 mm Backing Card + 48 mm Seal</small>
+            <span>Matched trading-card mount with front/back layout, QR code, and print-ready bleed.</span>
+          </span>
+        </button>
+        <button type="button" data-start-target="header" class="start-card">
+          <span class="start-card-illu" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="8" y="10" width="48" height="20" rx="2"/>
+              <circle cx="32" cy="18" r="3"/>
+              <path d="M12 30v24h40V30" stroke-dasharray="3 2"/>
+              <path d="M20 26h6M38 26h6" stroke-width="2.5"/>
+            </svg>
+          </span>
+          <span class="start-card-body">
+            <strong>Sofubi Bag Header</strong>
+            <small>Folded Header Card · Staples &amp; Punch</small>
+            <span>Open Header Studio to size a folded bag topper with Euro-slot/round hole and bag preview.</span>
+          </span>
+        </button>
+        <button type="button" data-start-target="projects" class="start-card">
+          <span class="start-card-illu" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 18h18l5 6h25v28H8z"/>
+              <path d="M16 34h32M16 42h20"/>
+            </svg>
+          </span>
+          <span class="start-card-body">
+            <strong>Saved Projects &amp; Brands</strong>
+            <small>IndexedDB Library · Brand Profiles</small>
+            <span>Resume a saved toy line, switch brand profiles, or import a portable JSON kit.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-STEP SKIPPABLE QUICK TOUR (v40.47) -->
+  <div id="quickTourOverlay" class="hidden" role="dialog" aria-modal="false" aria-labelledby="quickTourTitle">
+    <div id="quickTourCard">
+      <div class="tour-head">
+        <span id="quickTourStep" class="tour-step-badge">1 / 4</span>
+        <strong id="quickTourTitle">Workspaces</strong>
+        <button id="btnTourSkip" type="button" class="tour-skip-btn" title="Skip walkthrough (Esc)">Skip</button>
+      </div>
+      <p id="quickTourBody"></p>
+      <div class="tour-foot">
+        <button id="btnTourPrev" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Back</button>
+        <button id="btnTourNext" type="button" class="ink-btn-oxblood px-3 py-1 text-xs font-semibold">Next →</button>
+      </div>
+    </div>
+  </div>
+
   <div id="projectsModal" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
@@ -165,6 +327,7 @@ const TPL_MODALS = `
         <button type="button" data-ptab="projects" aria-pressed="true">Projects</button>
         <button type="button" data-ptab="brands" aria-pressed="false">Branding Profiles</button>
         <button type="button" data-ptab="portable" aria-pressed="false">Portable Styles</button>
+        <button type="button" data-ptab="wall" aria-pressed="false">Collection Wall</button>
       </div>
       <div id="projectPaneList" class="flex-1 flex flex-col min-h-0">
         <div class="p-3 border-b border-brass-rule bg-washi-ground/70 space-y-2">
@@ -187,8 +350,10 @@ const TPL_MODALS = `
             <button type="button" data-ptpl="single" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Single Sticker + Card</button>
             <button type="button" data-ptpl="wave" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">5-Sticker Wave</button>
             <button type="button" data-ptpl="header" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Bag Header + Ofuda</button>
+            <button type="button" id="btnCloneColourwayCurrent" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood" title="Duplicate current release as a new sofubi colourway">+ New Colourway</button>
           </div>
         </div>
+        <div id="projectFolderBar" class="project-folder-bar" hidden></div>
         <div id="projectLibraryToolbar">
           <button type="button" id="btnProjectsGalleryView">Gallery</button>
           <button type="button" id="btnProjectsListView">List</button>
@@ -202,6 +367,7 @@ const TPL_MODALS = `
       </div>
       <div id="projectPaneBrands" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
       <div id="projectPanePortable" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
+      <div id="projectPaneWall" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
     </div>
   </div>
 `;

@@ -8196,3 +8196,1063 @@ body[data-theme] #stickerTabsNav .border-oxblood { border-bottom-color: var(--re
     border-right: 0;
   }
 }
+
+
+/* ==========================================================================
+   Batch 2: Visual Start Screen, Illustrated Mode Icons & Empty States (v40.46)
+   ========================================================================== */
+
+/* 1. Illustrated monochrome icons on top view-mode buttons (#4) */
+#headerViewModes button.mode-btn::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  background: currentColor;
+  mask: var(--mode-ico) center/contain no-repeat;
+  -webkit-mask: var(--mode-ico) center/contain no-repeat;
+  opacity: 0.78;
+  flex: none;
+}
+#headerViewModes button.mode-btn[aria-pressed='true']::before {
+  opacity: 1;
+}
+#btnModeKit {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%2216%22%20height%3D%2220%22%20rx%3D%222%22/%3E%3Crect%20x%3D%227%22%20y%3D%226%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3C/svg%3E');
+}
+#lblStickerModeBtn {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3C/svg%3E');
+}
+#btnModeStickerBack {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M12%203v18M7%209h3M7%2014h3%22/%3E%3C/svg%3E');
+}
+#btnModeCardFront,
+#btnModeCardBack {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M9%207h6M9%2012h6M9%2017h4%22/%3E%3C/svg%3E');
+}
+#btnModeSpread {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%229%22%20height%3D%2216%22%20rx%3D%221%22/%3E%3Crect%20x%3D%2213%22%20y%3D%224%22%20width%3D%229%22%20height%3D%2216%22%20rx%3D%221%22/%3E%3C/svg%3E');
+}
+#btnModeHeader {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%229%22%20rx%3D%221%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%221.3%22/%3E%3Cpath%20d%3D%22M5%2013v7h14v-7%22/%3E%3C/svg%3E');
+}
+#btnModeOfuda {
+  --mode-ico: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%228%22%20height%3D%2220%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M12%206v12%22/%3E%3C/svg%3E');
+}
+@media (max-width: 640px) {
+  #headerViewModes button.mode-btn::before {
+    display: none;
+  }
+}
+
+/* 2. Visual Start Screen modal (#11) */
+#startScreenModal > div {
+  border: 1px solid var(--line, #d4cab8) !important;
+  box-shadow: 0 20px 54px rgba(18, 14, 10, 0.28) !important;
+}
+#startScreenModal .double-rule-b {
+  border-bottom: 1px solid var(--line, #d4cab8) !important;
+}
+.start-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  text-align: left;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-md, 4px);
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+.start-card:hover {
+  border-color: var(--red, #b83224);
+  background: var(--wash, #f4e9d6);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(24, 18, 12, 0.1);
+}
+.start-card-illu {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  color: var(--red, #b83224);
+}
+.start-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.start-card-body strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink, #1d1b18);
+}
+.start-card-body small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--red, #b83224);
+  letter-spacing: 0.03em;
+}
+.start-card-body span {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted, #5c5347);
+}
+
+/* Create intro row with compact Start… button */
+.create-intro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.create-start-btn {
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  background: var(--paper, #f1eadc) !important;
+  border: 1px solid var(--line, #d4cab8) !important;
+  color: var(--ink, #1d1b18) !important;
+  flex: none;
+}
+.create-start-btn:hover {
+  border-color: var(--red, #b83224) !important;
+  color: var(--red, #b83224) !important;
+}
+
+
+/* ==========================================================================
+   Batch 3: Skippable Quick Tour, Shortcut Hints & Prepress Tips (v40.47)
+   ========================================================================== */
+
+.kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 17px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted, #5c5347);
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+
+#quickTourOverlay {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 65;
+  max-width: min(370px, calc(100vw - 24px));
+}
+#quickTourOverlay.hidden {
+  display: none !important;
+}
+#quickTourCard {
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--red, #b83224);
+  border-radius: var(--rad-md, 4px);
+  box-shadow: 0 18px 42px rgba(18, 14, 10, 0.26);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour-step-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  flex: none;
+}
+body[data-theme='aizome'] .tour-step-badge {
+  color: #0e1a2b;
+}
+.tour-head strong {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+}
+.tour-skip-btn {
+  background: transparent;
+  border: 0;
+  color: var(--muted, #5c5347);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.tour-skip-btn:hover {
+  color: var(--red, #b83224);
+}
+#quickTourBody {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted, #5c5347);
+}
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line, #d4cab8);
+}
+.tour-spotlight {
+  outline: 2px solid var(--red, #b83224) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(200, 55, 40, 0.16) !important;
+}
+
+/* Contextual prepress visual explainer */
+.prepress-tip {
+  margin-top: 4px;
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  background: var(--paper, #f1eadc);
+  padding: 5px 8px;
+  font-size: 10.5px;
+  color: var(--muted, #5c5347);
+}
+.prepress-tip summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink, #1d1b18);
+  list-style: none;
+}
+.prepress-tip summary::before {
+  content: '? ';
+  font-family: var(--font-mono);
+  color: var(--red, #b83224);
+  font-weight: 700;
+}
+.prepress-tip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line, #d4cab8);
+  line-height: 1.45;
+}
+.prepress-tip-body svg {
+  color: var(--ink, #1d1b18);
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+.prepress-tip-body p {
+  margin: 0;
+}
+
+
+/* ==========================================================================
+   Batch 4: Recently Used Tools & Design Lab Panel Polish (v40.48)
+   ========================================================================== */
+
+#labRecentTools {
+  padding: 2px 10px 8px;
+  border-bottom: 1px solid var(--line, #d4cab8);
+  margin-bottom: 4px;
+}
+#labRecentTools .lab-recent-head {
+  display: block;
+  padding: 2px 0 5px !important;
+  margin: 0 !important;
+}
+.lab-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lab-recent-chip {
+  padding: 3px 7px !important;
+  min-height: 24px !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  line-height: 1.2;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  cursor: pointer;
+}
+.lab-recent-chip:hover {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+.lab-recent-chip[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+  font-weight: 650;
+}
+body[data-theme='aizome'] .lab-recent-chip[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+/* Unified Design Lab panel typography & card spacing (#9) */
+#pressLab > section > h3:first-child {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 10px 0 6px;
+  color: var(--ink, #1d1b18);
+}
+#pressLab > section > p:first-of-type {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #5c5347);
+  margin-bottom: 12px;
+}
+#pressLab > section .lab-card,
+#pressLab > section fieldset {
+  border-radius: var(--rad-md, 4px);
+  border-color: var(--line, #d4cab8);
+}
+
+
+/* ==========================================================================
+   Batch 5: Click-to-Edit Focus Pulse & Magnetic Rule-of-Thirds Guides (v40.49)
+   ========================================================================== */
+
+@keyframes jumpFocusPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 55, 40, 0.55);
+  }
+  55% {
+    box-shadow: 0 0 0 5px rgba(200, 55, 40, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 55, 40, 0);
+  }
+}
+.jump-focus-pulse {
+  outline: 2px solid var(--red, #b83224) !important;
+  outline-offset: 2px;
+  animation: jumpFocusPulse 0.95s ease-out;
+}
+.stage-snap-v.is-third {
+  background: repeating-linear-gradient(
+    to bottom,
+    #ec008c 0 5px,
+    transparent 5px 9px
+  ) !important;
+}
+.stage-snap-h.is-third {
+  background: repeating-linear-gradient(
+    to right,
+    #ec008c 0 5px,
+    transparent 5px 9px
+  ) !important;
+}
+
+
+/* ==========================================================================
+   Batch 8: Smart Colourway Suggestions & Metallic Specular Polish (v40.52)
+   ========================================================================== */
+
+.create-art-palettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+}
+.art-pal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px !important;
+  min-height: 26px !important;
+  font-size: 10.5px !important;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.art-pal-chip[aria-pressed='true'] {
+  border-color: var(--red, #b83224);
+  box-shadow: inset 0 -2px 0 var(--red, #b83224);
+}
+.art-pal-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+.art-pal-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.art-pal-looks {
+  margin-left: auto;
+  padding: 3px 8px !important;
+  min-height: 26px !important;
+  font-size: 10.5px !important;
+  font-weight: 700;
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border: 1px solid var(--red, #b83224);
+  border-radius: 2px;
+  cursor: pointer;
+}
+body[data-theme='aizome'] .art-pal-looks {
+  color: #0e1a2b;
+}
+
+/* Upgraded anisotropic metallic specular sheen for Gold & Silver foil stocks */
+.holo-fx-under.stock-gold::before,
+.holo-fx-under.stock-silver::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+  background: linear-gradient(
+    118deg,
+    transparent 12%,
+    rgba(255, 252, 232, 0.72) 34%,
+    transparent 48%,
+    rgba(255, 248, 210, 0.42) 66%,
+    transparent 86%
+  );
+}
+
+
+/* ==========================================================================
+   Batch 10: Historical Era Filter & Motif Reference Card (v40.54)
+   ========================================================================== */
+
+.collection-era-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 8px;
+}
+.era-filter-pill {
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  font-size: 11.5px !important;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  cursor: pointer;
+}
+.era-filter-pill:hover {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+.era-filter-pill[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+}
+body[data-theme='aizome'] .era-filter-pill[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+.collection-motif-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-left: 3px solid var(--red, #b83224);
+  border-radius: var(--rad-sm, 2px);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted, #5c5347);
+}
+.collection-motif-note strong {
+  color: var(--ink, #1d1b18);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+}
+.motif-era-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--sheet, #faf6ee);
+  color: var(--red, #b83224);
+  border: 1px solid var(--line, #d4cab8);
+}
+
+
+/* ==========================================================================
+   Batch 11: Toy Dimension Calculator in Header Studio (v40.55)
+   ========================================================================== */
+
+.toy-calc-box {
+  margin: 8px 0;
+  padding: 7px 9px;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  font-size: 11.5px;
+}
+.toy-calc-box summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink, #1d1b18);
+}
+.toy-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+.toy-calc-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted, #5c5347);
+}
+.toy-calc-grid input {
+  width: 100%;
+  padding: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+#outToyCalc42 {
+  display: block;
+  margin: 4px 0 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--red, #b83224);
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Batch 12: Bag Studio 3D Front/Back Flip Mockup (v40.56)
+   ========================================================================== */
+
+.bag-flip-scene {
+  perspective: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.bag-flip-card {
+  position: relative;
+  width: min(100%, 480px);
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 0.72, 0.24, 1);
+  cursor: pointer;
+}
+.bag-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.bag-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bag-flip-face canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--rad-sm, 2px);
+}
+.bag-flip-back {
+  transform: rotateY(180deg);
+}
+.bag-flip-now-btn {
+  padding: 5px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 650;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  cursor: pointer;
+}
+.bag-flip-now-btn:hover {
+  border-color: var(--red, #b83224);
+  color: var(--red, #b83224);
+}
+#btnBagFlip3d[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+}
+body[data-theme='aizome'] #btnBagFlip3d[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+
+/* ==========================================================================
+   Batch 13: Sofubi Colourway Preset Chips in Header Studio (v40.57)
+   ========================================================================== */
+
+.cw-chips42 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.cw-chips42 button {
+  padding: 3px 7px !important;
+  min-height: 24px !important;
+  font-size: 10.5px !important;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.cw-chips42 button[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+}
+body[data-theme='aizome'] .cw-chips42 button[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+
+/* ==========================================================================
+   Batch 14: Project Folders & Collection Wall Overview (v40.58)
+   ========================================================================== */
+
+.project-folder-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 12px;
+  background: var(--paper, #f1eadc);
+  border-bottom: 1px solid var(--line, #d4cab8);
+}
+.folder-pill {
+  padding: 2px 8px;
+  min-height: 24px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.folder-pill[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+}
+body[data-theme='aizome'] .folder-pill[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+.project-folder-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--paper, #f1eadc);
+  color: var(--muted, #5c5347);
+  border: 1px solid var(--line, #d4cab8);
+  flex: none;
+}
+
+.collection-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+}
+.wall-plate-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-md, 4px);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+.wall-plate-card:hover {
+  border-color: var(--red, #b83224);
+  transform: translateY(-1px);
+}
+.wall-plate-card.is-active-wall {
+  border-color: var(--red, #b83224);
+  box-shadow: 0 0 0 1px var(--red, #b83224);
+}
+.wall-plate-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.wall-plate-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wall-plate-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+}
+.wall-plate-meta strong {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-plate-meta span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--muted, #5c5347);
+  flex: none;
+}
+
+
+/* ==========================================================================
+   Batch 15: Pre-Flight Print-Readiness Score & Bleed Guide (v40.59)
+   ========================================================================== */
+
+.preflight-score-card {
+  padding: 10px 14px;
+  background: var(--paper, #f1eadc);
+  border-bottom: 1px solid var(--line, #d4cab8);
+}
+.preflight-score-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.preflight-score-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 5px 10px;
+  border-radius: var(--rad-sm, 2px);
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  font-family: var(--font-mono);
+  flex: none;
+}
+.preflight-score-badge span {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink, #1d1b18);
+}
+.preflight-score-badge small {
+  font-size: 10px;
+  color: var(--muted, #5c5347);
+}
+.preflight-score-card[data-status='ready'] .preflight-score-badge span {
+  color: #1e7b5f;
+}
+.preflight-score-card[data-status='check'] .preflight-score-badge span {
+  color: #a66a12;
+}
+.preflight-score-card[data-status='fix'] .preflight-score-badge span {
+  color: var(--red, #b83224);
+}
+.preflight-score-meta {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.preflight-score-meta strong {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink, #1d1b18);
+}
+.preflight-score-bar {
+  width: 100%;
+  height: 7px;
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#preflightScoreFill {
+  height: 100%;
+  width: 100%;
+  background: #1e7b5f;
+  transition: width 0.25s ease;
+}
+.preflight-score-card[data-status='check'] #preflightScoreFill {
+  background: #c78520;
+}
+.preflight-score-card[data-status='fix'] #preflightScoreFill {
+  background: var(--red, #b83224);
+}
+.preflight-bleed-guide {
+  font-size: 10.5px;
+  color: var(--muted, #5c5347);
+}
+.preflight-bleed-guide summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink, #1d1b18);
+  padding: 3px 8px;
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  list-style: none;
+}
+.preflight-bleed-body {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.preflight-bleed-body p {
+  margin: 0;
+  flex: 1;
+  min-width: 180px;
+  line-height: 1.4;
+}
+.preflight-fix-btn {
+  padding: 2px 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  background: var(--red, #b83224) !important;
+  color: var(--sheet, #fffaf0) !important;
+  border: 1px solid var(--red, #b83224) !important;
+  border-radius: 2px;
+  cursor: pointer;
+  flex: none;
+}
+body[data-theme='aizome'] .preflight-fix-btn {
+  color: #0e1a2b !important;
+}
+
+
+/* ==========================================================================
+   Batch 16: 1:1 Screen Calibration, Layer Pills & Cost Estimator (v40.60)
+   ========================================================================== */
+
+.cal-card-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 12px;
+  background: var(--sheet, #faf6ee);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  overflow: auto;
+}
+.cal-card-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px solid var(--red, #b83224);
+  border-radius: 8px;
+  background: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+  box-shadow: 0 4px 12px rgba(24, 18, 12, 0.12);
+  flex: none;
+}
+.cal-card-box strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.cal-card-box span {
+  font-size: 10px;
+  color: var(--muted, #5c5347);
+}
+
+.prod-layer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.prod-layer-pill {
+  flex: 1;
+  min-width: 72px;
+  padding: 4px 6px !important;
+  font-size: 10.5px !important;
+  font-weight: 600;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.prod-layer-pill[aria-pressed='true'] {
+  background: var(--red, #b83224);
+  color: var(--sheet, #fffaf0);
+  border-color: var(--red, #b83224);
+}
+body[data-theme='aizome'] .prod-layer-pill[aria-pressed='true'] {
+  color: #0e1a2b;
+}
+
+.prod-cost-card {
+  padding: 7px 9px;
+  background: var(--paper, #f1eadc);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  font-size: 11px;
+}
+.prod-cost-card summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink, #1d1b18);
+}
+.prod-cost-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 7px 0 6px;
+}
+.prod-cost-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted, #5c5347);
+}
+.prod-cost-grid input {
+  width: 100%;
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--sheet, #faf6ee);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: 2px;
+}
+#outProdCost {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--red, #b83224);
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Batch 18: Accessibility, Mobile Touch Polish, Reduced Motion & Diagnostics (v40.62)
+   ========================================================================== */
+
+/* Crisp keyboard focus rings across all themes */
+:is(button, select, input, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--red, #b83224);
+  outline-offset: 2px;
+}
+
+/* Eliminate 300ms double-tap delay on iOS Safari & Android Chrome */
+:is(#pressHeader, #studioSidebar, #stageStatusRail, #pressLab, .folio-modal) :is(button, select, summary) {
+  touch-action: manipulation;
+}
+
+/* Diagnostics report block */
+.diag-pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--paper, #f1eadc);
+  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line, #d4cab8);
+  border-radius: var(--rad-sm, 2px);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Safe-area bottom padding on mobile iOS/Android modals & status rail */
+@media (max-width: 780px) {
+  #stageStatusRail {
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  .folio-modal > div {
+    max-height: 92dvh;
+  }
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .bag-flip-card,
+  .start-card,
+  .wall-plate-card,
+  .jump-focus-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -42,6 +42,9 @@ function bindInteractiveStageFeatures(mount) {
     }
   }
   const s = stickers[ui.activeIdx];
+  if (ui.autoAvoidOverlap && typeof applyLiveCollisionGuard === 'function' && !mount?.querySelector('.is-dragging-art')) {
+    applyLiveCollisionGuard(s);
+  }
 
   // 1. Interactive 3D Holo Foil Refraction, Spotlight & Shimmer on pointer move
   mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
@@ -155,6 +158,13 @@ function bindInteractiveStageFeatures(mount) {
       origY = s.artY || 0;
     });
 
+    const SNAP_STOPS = [
+      { val: 0, pct: '50%', label: 'CENTER', isThird: false },
+      { val: -167, pct: '33.333%', label: '1/3', isThird: true },
+      { val: 167, pct: '66.667%', label: '2/3', isThird: true },
+    ];
+    const findSnapStop = (v) => SNAP_STOPS.find((st) => Math.abs(v - st.val) <= 12) || null;
+
     const setSnapGuides = (snapX, snapY, curX, curY, showPill) => {
       let vLine = box.querySelector('.stage-snap-v');
       let hLine = box.querySelector('.stage-snap-h');
@@ -162,24 +172,26 @@ function bindInteractiveStageFeatures(mount) {
       if (snapX) {
         if (!vLine) {
           vLine = document.createElement('div');
-          vLine.className =
-            'stage-snap-v pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] z-30';
+          vLine.className = 'stage-snap-v pointer-events-none absolute top-0 bottom-0 -translate-x-1/2 w-[1.5px] z-30';
           vLine.style.background = '#EC008C';
           vLine.style.boxShadow = '0 0 4px rgba(255, 255, 255, 0.72)';
           box.appendChild(vLine);
         }
+        vLine.style.left = snapX.pct;
+        vLine.classList.toggle('is-third', !!snapX.isThird);
       } else if (vLine) {
         vLine.remove();
       }
       if (snapY) {
         if (!hLine) {
           hLine = document.createElement('div');
-          hLine.className =
-            'stage-snap-h pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1.5px] z-30';
+          hLine.className = 'stage-snap-h pointer-events-none absolute left-0 right-0 -translate-y-1/2 h-[1.5px] z-30';
           hLine.style.background = '#EC008C';
           hLine.style.boxShadow = '0 0 4px rgba(255, 255, 255, 0.72)';
           box.appendChild(hLine);
         }
+        hLine.style.top = snapY.pct;
+        hLine.classList.toggle('is-third', !!snapY.isThird);
       } else if (hLine) {
         hLine.remove();
       }
@@ -189,15 +201,9 @@ function bindInteractiveStageFeatures(mount) {
           pill.className = 'stage-snap-pill pointer-events-none';
           box.appendChild(pill);
         }
-        const tag =
-          snapX && snapY
-            ? tUi('CENTER X=0 · Y=0')
-            : snapX
-              ? `${tUi('CENTER X=0')} · Y=${curY}`
-              : snapY
-                ? `X=${curX} · ${tUi('CENTER Y=0')}`
-                : `X=${curX} · Y=${curY}`;
-        pill.textContent = tag;
+        const xPart = snapX ? `${snapX.label} X=${curX}` : `X=${curX}`;
+        const yPart = snapY ? `${snapY.label} Y=${curY}` : `Y=${curY}`;
+        pill.textContent = `${xPart} · ${yPart}`;
         pill.classList.toggle('is-snapped', !!(snapX || snapY));
       } else if (pill) {
         pill.remove();
@@ -210,17 +216,13 @@ function bindInteractiveStageFeatures(mount) {
       const factor = 1000 / Math.max(1, rect.width);
       let nx = Math.max(-300, Math.min(300, Math.round(origX + (e.clientX - startX) * factor)));
       let ny = Math.max(-300, Math.min(300, Math.round(origY + (e.clientY - startY) * factor)));
-      let snappedX = false;
-      let snappedY = false;
+      let snappedX = null;
+      let snappedY = null;
       if (!e.altKey) {
-        if (Math.abs(nx) <= 12) {
-          nx = 0;
-          snappedX = true;
-        }
-        if (Math.abs(ny) <= 12) {
-          ny = 0;
-          snappedY = true;
-        }
+        snappedX = findSnapStop(nx);
+        if (snappedX) nx = snappedX.val;
+        snappedY = findSnapStop(ny);
+        if (snappedY) ny = snappedY.val;
       }
       setSnapGuides(snappedX, snappedY, nx, ny, true);
       s.artX = nx;
@@ -351,11 +353,35 @@ function startAutoShimmerLoop() {
 }
 
 let _stageRenderRaf = null;
+let _stagePendingWhenHidden = false;
+window._studioPerf = window._studioPerf || {
+  renders: 0,
+  skippedHidden: 0,
+  lastRenderMs: 0,
+  totalRenderMs: 0,
+  errors: [],
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && _stagePendingWhenHidden) {
+    _stagePendingWhenHidden = false;
+    renderStage();
+  }
+});
 function renderStage() {
+  if (document.hidden) {
+    _stagePendingWhenHidden = true;
+    window._studioPerf.skippedHidden++;
+    return;
+  }
   if (_stageRenderRaf) return;
   _stageRenderRaf = requestAnimationFrame(() => {
     _stageRenderRaf = null;
+    const t0 = performance.now();
     renderStageNow();
+    const dt = performance.now() - t0;
+    window._studioPerf.renders++;
+    window._studioPerf.lastRenderMs = +dt.toFixed(2);
+    window._studioPerf.totalRenderMs += dt;
   });
 }
 

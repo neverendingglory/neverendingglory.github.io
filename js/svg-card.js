@@ -1157,6 +1157,12 @@ function buildHeaderHalfSilhouetteD(shape, W, halfH) {
     const n = 4.6;
     return `M ${n},0 L ${(W - n).toFixed(2)},0 A ${n},${n} 0 0,0 ${W.toFixed(2)},${n} L ${W.toFixed(2)},${(halfH - n).toFixed(2)} A ${n},${n} 0 0,0 ${(W - n).toFixed(2)},${halfH.toFixed(2)} L ${n},${halfH.toFixed(2)} A ${n},${n} 0 0,0 0,${(halfH - n).toFixed(2)} L 0,${n} A ${n},${n} 0 0,0 ${n},0 Z`;
   }
+  if (shape === 'kaiju-crest') {
+    const s1 = Math.min(14, W * 0.14);
+    const stepY = Math.min(6, halfH * 0.15);
+    const ch = 4.0;
+    return `M ${s1.toFixed(2)},0 L ${(W - s1).toFixed(2)},0 L ${(W - s1 * 0.45).toFixed(2)},${stepY.toFixed(2)} L ${W.toFixed(2)},${stepY.toFixed(2)} L ${W.toFixed(2)},${(halfH - ch).toFixed(2)} L ${(W - ch).toFixed(2)},${halfH.toFixed(2)} L ${ch.toFixed(2)},${halfH.toFixed(2)} L 0,${(halfH - ch).toFixed(2)} L 0,${stepY.toFixed(2)} L ${(s1 * 0.45).toFixed(2)},${stepY.toFixed(2)} Z`;
+  }
   return `M 0,0 H ${W} V ${halfH} H 0 Z`;
 }
 
@@ -1206,6 +1212,21 @@ function buildHeaderFlatSilhouetteD(shape, W, H) {
       `L 0,${(halfH + n).toFixed(2)} A ${n},${n} 0 0,0 ${n},${halfH}`,
       `A ${n},${n} 0 0,0 0,${(halfH - n).toFixed(2)}`,
       `L 0,${n} A ${n},${n} 0 0,0 ${n},0 Z`,
+    ].join(' ');
+  }
+  if (shape === 'kaiju-crest') {
+    const s1 = Math.min(14, W * 0.14);
+    const stepY = Math.min(6, halfH * 0.15);
+    const ch = 4.0;
+    return [
+      `M ${ch.toFixed(2)},0 L ${(W - ch).toFixed(2)},0 L ${W.toFixed(2)},${ch.toFixed(2)}`,
+      `L ${W.toFixed(2)},${(halfH - stepY).toFixed(2)} L ${(W - s1 * 0.45).toFixed(2)},${(halfH - stepY).toFixed(2)}`,
+      `L ${(W - s1).toFixed(2)},${halfH.toFixed(2)} L ${(W - s1 * 0.45).toFixed(2)},${(halfH + stepY).toFixed(2)}`,
+      `L ${W.toFixed(2)},${(halfH + stepY).toFixed(2)} L ${W.toFixed(2)},${(H - ch).toFixed(2)}`,
+      `L ${(W - ch).toFixed(2)},${H.toFixed(2)} L ${ch.toFixed(2)},${H.toFixed(2)} L 0,${(H - ch).toFixed(2)}`,
+      `L 0,${(halfH + stepY).toFixed(2)} L ${(s1 * 0.45).toFixed(2)},${(halfH + stepY).toFixed(2)}`,
+      `L ${s1.toFixed(2)},${halfH.toFixed(2)} L ${(s1 * 0.45).toFixed(2)},${(halfH - stepY).toFixed(2)}`,
+      `L 0,${(halfH - stepY).toFixed(2)} L 0,${ch.toFixed(2)} Z`,
     ].join(' ');
   }
   return `M 0,0 H ${W} V ${H} H 0 Z`;

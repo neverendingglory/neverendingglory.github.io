@@ -229,6 +229,49 @@ function applyBatchLayoutFix(original, draft) {
       if (draft[k] !== undefined) original[k] = draft[k];
 }
 
+// Live collision guard (v40.50): gently nudges head Y/scale clear of title & bottom frame when enabled
+function applyLiveCollisionGuard(s) {
+  if (!s || !ui.autoAvoidOverlap || s.artLocked || !getStickerArtUrl(s)) return false;
+  const svg = renderStickerSVG(s, 'guard50-', { includeArt: false, includeBackdrop: false });
+  const roomTop = Math.max(248, Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0));
+  const plateY = Number(svg.match(/id="guard50-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
+  const bottomLimit = Math.min(900, plateY - 12, 960 - 50 * (s.borderW || 1));
+  const rot = ((s.artRot || 0) * Math.PI) / 180;
+  const rotFactor = Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot));
+  const above = 7.6 * getHeadVerticalExtent(s, 'top') * rotFactor;
+  const below = 7.6 * getHeadVerticalExtent(s, 'bottom') * rotFactor;
+
+  let nextScale = s.artScale || DEFAULT_HEAD_SCALE;
+  let nextY = s.artY ?? 85;
+  const availH = Math.max(120, bottomLimit - roomTop);
+  const needH = (above + below) * nextScale;
+  if (needH > availH) {
+    nextScale = Math.max(35, Math.min(nextScale, Math.floor(availH / (above + below))));
+  }
+  const minCenterY = roomTop + above * nextScale;
+  const maxCenterY = bottomLimit - below * nextScale;
+  const curCenterY = 500 + nextY;
+  if (curCenterY < minCenterY) {
+    nextY = Math.min(300, Math.ceil(minCenterY - 500));
+  } else if (curCenterY > maxCenterY && maxCenterY >= minCenterY) {
+    nextY = Math.max(-300, Math.floor(maxCenterY - 500));
+  }
+  if (nextScale !== s.artScale || nextY !== s.artY) {
+    s.artScale = nextScale;
+    s.artY = nextY;
+    const scEl = document.getElementById('sArtScale');
+    const scV = document.getElementById('vArtScale');
+    const yEl = document.getElementById('sArtY');
+    const yV = document.getElementById('vArtY');
+    if (scEl) scEl.value = nextScale;
+    if (scV) scV.textContent = nextScale + '%';
+    if (yEl) yEl.value = nextY;
+    if (yV) yV.textContent = nextY;
+    return true;
+  }
+  return false;
+}
+
 async function renderLayoutCheckPanel(area, original) {
   const t = (en, ja) => (studioLang === 'ja' ? ja : en);
   area.innerHTML = `<div class="layerStudio"><div><div id="proof36" class="labThumb"></div>
@@ -237,6 +280,7 @@ async function renderLayoutCheckPanel(area, original) {
  <label class="lab-row">${t('Gap', '間隔')} ${makeLabRange('gap36', 0, 15, 4)} <output id="mm36"></output></label>
  <label><input type="checkbox" id="resize36" checked> ${t('Allow smaller ornaments', '装飾の縮小を許可')}</label>
  <label><input type="checkbox" id="art36"> ${t('Allow shrinking and centring the main artwork', '原画の縮小と中央揃えを許可')}</label>
+ <label><input type="checkbox" id="guard36" ${ui.autoAvoidOverlap ? 'checked' : ''}> ${t('Auto-avoid overlap (live collision guard)', '重なり自動回避（リアルタイム保護）')}</label>
  <p>${t('Checks rectangular bounds, including clear pixels. Red marks possible overlaps or frame risks. Intentional overlaps can stay.', '透明部分を含む矩形で判定します。赤は重なりや枠への接近です。意図した重なりはそのままにできます。')}</p>
  <div class="labTools"><button id="fix36">${t('Preview fixes', '修正をプレビュー')}</button><button id="reset36">${t('Reset', '元に戻す')}</button><button class="primary" disabled id="apply36">${t('Apply fixes', '修正を適用')}</button></div>
  <strong id="result36" aria-live="polite"></strong><div id="issues36"></div><p id="diff36"></p></div></div>`;
@@ -295,6 +339,17 @@ async function renderLayoutCheckPanel(area, original) {
   el('fix').onclick = () => refresh(true);
   el('reset').onclick = () => refresh();
   for (const k of ['resize', 'gap', 'art']) el(k).oninput = () => refresh();
+  const guardChk = el('guard');
+  if (guardChk) {
+    guardChk.onchange = () => {
+      ui.autoAvoidOverlap = guardChk.checked;
+      if (ui.autoAvoidOverlap) applyLiveCollisionGuard(original);
+      syncAllControls();
+      renderStage();
+      scheduleAutosave();
+      refresh();
+    };
+  }
   apply.onclick = () => {
     applyBatchLayoutFix(original, draft);
     labSave(t('Layout updated', '配置を更新しました'));

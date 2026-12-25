@@ -1,12 +1,13 @@
 'use strict';
 
 function mountCreateSidebar(box, open) {
-  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　シール工房</small><h3>Make a sticker</h3>
+  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　シール工房</small><div class="create-intro-row"><h3>Make a sticker</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Sticker, Full Kit, Bag Header, Projects)">Start…</button></div>
  <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
  <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
  <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button></div>
- <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample dominant colours from your artwork and apply to the seal">Auto-match colours</button></div>
+ <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
+ <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
   <div><label class="create-field-lbl" for="inpCreateBadgeNum">Sticker No. <em class="scope-badge">Plate</em></label><input aria-label="Sticker number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
@@ -193,7 +194,18 @@ function mountCreateSidebar(box, open) {
     toast(`Fitted artwork (${s.artScale}%)`);
   };
 
-  // Automatic colour matching from active head artwork
+  // Automatic colour matching from active head artwork (4 curated harmonies in v40.52)
+  const artPalBox = labEl('createArtPalettes');
+  const applySampledPalette = (pal) => {
+    const s = stickers[ui.activeIdx];
+    if (!s || !pal) return;
+    const patch = { col1: pal.col1, col2: pal.col2, accent: pal.accent };
+    if (pal.gold) patch.gold = pal.gold;
+    Object.assign(s, patch);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
   labEl('btnCreateAutoMatch').onclick = async (e) => {
     const s = stickers[ui.activeIdx];
     const artUrl = getStickerArtUrl(s);
@@ -201,15 +213,35 @@ function mountCreateSidebar(box, open) {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const pal = await samplePaletteFromHead(artUrl);
-      if (!pal) return toast('Could not sample colours from this image');
-      const patch = { col1: pal.col1, col2: pal.col2, accent: pal.accent };
-      if (pal.gold) patch.gold = pal.gold;
-      Object.assign(s, patch);
-      syncAllControls();
-      renderStage();
-      commitHistoryNow();
-      toast('Matched seal colours to artwork');
+      const suggestions = await samplePaletteSuggestionsFromHead(artUrl);
+      if (!suggestions.length) return toast('Could not sample colours from this image');
+      applySampledPalette(suggestions[0]);
+      if (artPalBox) {
+        artPalBox.replaceChildren();
+        artPalBox.hidden = false;
+        suggestions.forEach((pal, idx) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'art-pal-chip';
+          chip.dataset.palId = pal.id;
+          chip.setAttribute('aria-pressed', String(idx === 0));
+          chip.innerHTML = `<span class="art-pal-dots"><i style="background:${pal.col1}"></i><i style="background:${pal.col2}"></i><i style="background:${pal.gold}"></i></span><span>${escXml(pal.label)}</span>`;
+          chip.onclick = () => {
+            artPalBox.querySelectorAll('.art-pal-chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            chip.setAttribute('aria-pressed', 'true');
+            applySampledPalette(pal);
+          };
+          artPalBox.append(chip);
+        });
+        const looksBtn = document.createElement('button');
+        looksBtn.type = 'button';
+        looksBtn.id = 'btnCreateFourLooks';
+        looksBtn.className = 'art-pal-looks';
+        looksBtn.textContent = '4 Looks →';
+        looksBtn.onclick = () => open('Variations');
+        artPalBox.append(looksBtn);
+      }
+      toast('Sampled 4 colourways from artwork');
     } catch (err) {
       showLabError(err);
     } finally {

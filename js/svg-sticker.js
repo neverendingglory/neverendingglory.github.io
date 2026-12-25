@@ -374,10 +374,16 @@ function fitDefaultHead(s) {
   const top = Math.max(248,Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0));
   const plateY = Number(svg.match(/id="measureHead-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
   const bottom = Math.min(900,plateY-12,960-50*(s.borderW || 1));
-  const above=7.6*getHeadVerticalExtent(s,'top'), below=7.6*getHeadVerticalExtent(s,'bottom');
-  s.artScale=Math.max(20,Math.min(DEFAULT_HEAD_SCALE,Math.floor((bottom-top)/(above+below))));
-  const ideal=585+(above-below)*s.artScale/2;
-  s.artY=Math.min(300,Math.ceil(Math.max(top+above*s.artScale,Math.min(ideal,bottom-below*s.artScale)))-500);
+  const above = 7.6 * getHeadVerticalExtent(s, 'top');
+  const below = 7.6 * getHeadVerticalExtent(s, 'bottom');
+  s.artScale = Math.max(20, Math.min(DEFAULT_HEAD_SCALE, Math.floor((bottom - top) / (above + below))));
+  const ideal = 585 + ((above - below) * s.artScale) / 2;
+  s.artY = Math.min(300, Math.ceil(Math.max(top + above * s.artScale, Math.min(ideal, bottom - below * s.artScale))) - 500);
+  const cxOff = s.headBoundsCache && s.headBoundsCache.id === s.artCleanAssetId ? s.headBoundsCache.centerOffsetX : 0;
+  if (Number.isFinite(cxOff) && Math.abs(cxOff) > 0.015) {
+    const dir = s.artFlipX ? 1 : -1;
+    s.artX = Math.max(-120, Math.min(120, Math.round(dir * cxOff * 7.6 * s.artScale)));
+  }
 }
 
 function renderStickerSVG(c, idPrefix, opts) {
@@ -749,7 +755,7 @@ function renderStickerSVG(c, idPrefix, opts) {
         : dcShape === 'shield'
           ? 206
           : 0;
-  const hasReading29 = c.reading29 && c.titleText === c.jpName29 && c.letterMode29 === 'ja';
+  const hasReading29 = !!(c.reading29 && String(c.reading29).trim() && ((c.titleText === c.jpName29 && c.letterMode29 === 'ja') || /[ぁ-ヿ一-龯]/.test(c.titleText || '')));
   const ty = Math.max(minShapeTy, c.titleY || 188, hasReading29 ? inOff + 160 : 0);
   const arch = c.arch ?? 18;
   const hasCrest = c.crestMode !== 'none';
@@ -821,15 +827,32 @@ function renderStickerSVG(c, idPrefix, opts) {
     jitterRot = ` rotate="${rots.join(' ')}"`;
   }
 
+  // Independent outer dark stroke, angled drop shadow, and vintage offset plate shift (v40.51)
+  const outerExtra = Math.max(0, Math.min(24, c.outerStroke !== undefined ? Number(c.outerStroke) : 7));
+  const shadowOff = Math.max(0, Math.min(18, Number(c.shadowOffset || 0)));
+  const plateShift = Math.max(0, Math.min(8, Number(c.plateShift || 0)));
+
   // 3D drop extrusion stack + main dark outline (single wrapper filter for inkBleed)
   let darkStack = '';
+  if (shadowOff > 0) {
+    darkStack += `<text transform="translate(${shadowOff.toFixed(1)},${(shadowOff + ext * 0.65).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.shadow}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round" opacity="0.45"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  }
   for (let i = ext; i >= 1; i -= 2) {
     const dy = i * 1.15;
-    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.gold}" stroke-width="${(outW + 4).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.gold}" stroke-width="${(outW + Math.min(4, outerExtra)).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
-  darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.shadow}" stroke-width="${(outW + 7).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  if (outerExtra > 0) {
+    darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.shadow}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  }
 
   let titleLayers = c.inkBleed ? `<g filter="url(#${idPrefix}inkBleedF)">${darkStack}</g>` : darkStack;
+  // Subtle Shōwa offset-press CMYK plate misregistration pass
+  if (plateShift > 0) {
+    titleLayers += `<g class="vintage-plate-shift" opacity="0.28">
+      <text transform="translate(${(-plateShift).toFixed(1)},${(plateShift * 0.5).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="#00a6d6"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+      <text transform="translate(${plateShift.toFixed(1)},${(-plateShift * 0.5).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="#e63928"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+    </g>`;
+  }
   // Gold trim + foreground gradient fill (+ optional halftone ami-ten screen)
   titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.gold}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
@@ -846,19 +869,23 @@ function renderStickerSVG(c, idPrefix, opts) {
     ty,
     archHalfSpan,
     arch,
-    outW + 7,
-    ext * 1.15,
+    outW + outerExtra,
+    ext * 1.15 + shadowOff,
     c.titleJitter
   );
   if (hasReading29) {
+    const furiText = String(c.reading29).trim();
+    const furiLen = Array.from(furiText).length;
+    const furiSize = furiLen > 10 ? 22 : furiLen > 7 ? 25 : 27;
+    const furiTrack = furiLen > 8 ? 2.5 : 4.5;
     const y =
-      c.autoTitle31 === false ? ty - arch * 0.6 - effTitleSize * 0.93 - outW * 0.5 - 6 : box31.top - 11;
-    box31.top = Math.min(box31.top, y - 31);
+      c.autoTitle31 === false ? ty - arch * 0.6 - effTitleSize * 0.93 - outW * 0.5 - 8 : box31.top - 12;
+    box31.top = Math.min(box31.top, y - furiSize - 5);
     box31.half = Math.max(
       box31.half,
-      measureSvgTextWidth(c.reading29, 'Dela Gothic One', 400, 27, 3) / 2 + 8
+      measureSvgTextWidth(furiText, 'Dela Gothic One', 400, furiSize, furiTrack) / 2 + 10
     );
-    titleLayers += `<text x="${archCx}" y="${y}" text-anchor="middle" font-family="Dela Gothic One" font-size="27" letter-spacing="3" fill="#181519" stroke="#fff8df" stroke-width="6" paint-order="stroke fill">${escXml(c.reading29)}</text>`;
+    titleLayers += `<text class="furigana-ruby" x="${archCx}" y="${y}" text-anchor="middle" font-family="'Dela Gothic One', 'Yuji Boku', sans-serif" font-size="${furiSize}" letter-spacing="${furiTrack}" fill="#181519" stroke="#fff8df" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill">${escXml(furiText)}</text>`;
   }
   // Optional Secondary Arched Subtitle under the main title
   const rawSub = (c.subTitleText || '').trim();
@@ -916,12 +943,9 @@ function renderStickerSVG(c, idPrefix, opts) {
     let charsSvg = '';
     tatChars.forEach((ch, idx) => {
       const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
-      const turn = 'ー「」『』（）【】〜…'.includes(ch)
-        ? `rotate(90 ${cx} ${cy})`
-        : '、。'.includes(ch)
-          ? `translate(${fSize * 0.38} ${-fSize * 0.38})`
-          : '';
-      charsSvg += `<text transform="${turn}" x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+      const turn = tategakiGlyphTransform(ch, cx, cy, fSize);
+      const tfAttr = turn ? ` transform="${turn}"` : '';
+      charsSvg += `<text${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
     });
     tategakiLayer = `<g id="${idPrefix}tategaki-daisen">
       <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
@@ -1123,6 +1147,20 @@ function renderStickerSVG(c, idPrefix, opts) {
 }
 
 
+// Authentic vertical Japanese (tategaki) punctuation rotation & small-kana optical nudge (v40.53)
+function tategakiGlyphTransform(ch, cx, cy, fSize) {
+  if ('ー－—―〜～「」『』（）【】〈〉《》〔〕［］：；＝…→←'.includes(ch)) {
+    return `rotate(90 ${Number(cx).toFixed(1)} ${Number(cy).toFixed(1)})`;
+  }
+  if ('、。，．'.includes(ch)) {
+    return `translate(${(fSize * 0.36).toFixed(1)} ${(-fSize * 0.36).toFixed(1)})`;
+  }
+  if ('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ'.includes(ch)) {
+    return `translate(${(fSize * 0.11).toFixed(1)} ${(-fSize * 0.11).toFixed(1)})`;
+  }
+  return '';
+}
+
 // Authentic Japanese 48x48mm uragaki (裏書) peel-off paper liner stocks
 const URA_SEAL_STOCKS = {
   washi: {
@@ -1257,10 +1295,12 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   const tateStep = tateChars.length > 4 ? 36 : 42;
   const tateStartY = 262 - ((tateChars.length - 1) * tateStep) / 2;
   const tateMarkup = tateChars
-    .map(
-      (ch, idx) =>
-        `<text x="904" y="${(tateStartY + idx * tateStep).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="30" font-weight="400" fill="${ink}">${escXml(ch)}</text>`
-    )
+    .map((ch, idx) => {
+      const cy = tateStartY + idx * tateStep;
+      const turn = tategakiGlyphTransform(ch, 904, cy, 30);
+      const tfAttr = turn ? ` transform="${turn}"` : '';
+      return `<text${tfAttr} x="904" y="${cy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="30" font-weight="400" fill="${ink}">${escXml(ch)}</text>`;
+    })
     .join('');
 
   // Bilingual-safe word/character wrapper for 48mm lore box

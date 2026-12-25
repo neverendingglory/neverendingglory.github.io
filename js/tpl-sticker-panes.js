@@ -98,6 +98,12 @@ const TPL_STICKER_PANES = `
                 <div><div class="folio-range-row"><span>Vertical Y</span><span id="vTitleY" class="folio-val">188</span></div><input id="sTitleY" type="range" min="130" max="260" value="188" class="w-full" /></div>
                 <div><div class="folio-range-row"><span>3D Extrude</span><span id="vExtrude" class="folio-val">18</span></div><input id="sExtrude" type="range" min="0" max="36" value="18" class="w-full" /></div>
                 <div><div class="folio-range-row"><span>Gold Outline</span><span id="vOutline" class="folio-val">16</span></div><input id="sOutline" type="range" min="4" max="30" value="16" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Outer Stroke</span><span id="vOuterStroke" class="folio-val">7</span></div><input id="sOuterStroke" type="range" min="0" max="24" value="7" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Drop Shadow</span><span id="vShadowOffset" class="folio-val">0</span></div><input id="sShadowOffset" type="range" min="0" max="18" value="0" class="w-full" /></div>
+              </div>
+              <div class="pt-0.5">
+                <div class="folio-range-row"><span>Vintage Plate Shift</span><span id="vPlateShift" class="folio-val">0</span></div>
+                <input id="sPlateShift" type="range" min="0" max="8" step="0.5" value="0" class="w-full" title="Subtle Shōwa offset-press cyan/vermilion plate misregistration" />
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-brass-hair text-[11px] text-sumi">
                 <label class="flex items-center gap-1.5 cursor-pointer" title="Overlay 45° offset halftone dots on the title fill">
@@ -281,6 +287,10 @@ const TPL_STICKER_PANES = `
                     <div><div class="folio-range-row"><span>X</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
                     <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
                   </div>
+                  <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer pt-0.5" title="Automatically nudge head Y and scale clear of the title and bottom frame as you edit">
+                    <input id="chkAutoAvoidOverlap" type="checkbox" class="folio-chk" />
+                    <span>Auto-avoid overlap</span>
+                  </label>
                   <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
                 </div>
                 <!-- Smart Cleanup Filters -->
@@ -578,6 +588,20 @@ const TPL_STICKER_PANES = `
               <div>
                 <div class="folio-range-row"><span>Edge Choke (Shrink)</span><span id="vChokeMm" class="folio-val">0.20mm</span></div>
                 <input id="sChokeMm" type="range" min="0" max="0.5" step="0.05" value="0.2" class="w-full" />
+            <details class="prepress-tip">
+              <summary>What are Bleed &amp; White Choke?</summary>
+              <div class="prepress-tip-body">
+                <svg viewBox="0 0 120 44" width="120" height="44" aria-hidden="true">
+                  <rect x="4" y="4" width="48" height="36" fill="none" stroke="#c83728" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <rect x="10" y="10" width="36" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                  <text x="28" y="25" text-anchor="middle" font-size="7" fill="currentColor">TRIM</text>
+                  <rect x="68" y="6" width="44" height="32" rx="4" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="74" y="12" width="32" height="20" rx="2" fill="#c83728" opacity="0.3" stroke="#c83728" stroke-width="1.2" stroke-dasharray="2 2"/>
+                  <text x="90" y="25" text-anchor="middle" font-size="6.5" fill="currentColor">CHOKE</text>
+                </svg>
+                <p><strong>2mm Bleed</strong> extends background art past the trim line so slight blade shifts never leave white edges. <strong>Edge Choke (0.15–0.25mm)</strong> shrinks the white underbase inward so white ink never peeks out around foil or coloured borders.</p>
+              </div>
+            </details>
               </div>
               <div class="grid grid-cols-2 gap-1.5" title="Outputs a solid black-on-clear Spot White ink silhouette choked inward so white underbase never peeks out on prism foil">
                 <button id="btnExpWhiteMaskPng" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">White Mask PNG</button>

@@ -329,6 +329,19 @@ function initMediaEvents() {
     stickers[ui.activeIdx].artRemoveIslands = e.target.checked;
     reprocessActiveArt();
   });
+  const autoGuardEl = document.getElementById('chkAutoAvoidOverlap');
+  if (autoGuardEl) {
+    autoGuardEl.addEventListener('change', (e) => {
+      ui.autoAvoidOverlap = !!e.target.checked;
+      if (ui.autoAvoidOverlap && typeof applyLiveCollisionGuard === 'function') {
+        applyLiveCollisionGuard(stickers[ui.activeIdx]);
+      }
+      syncAllControls();
+      renderStage();
+      scheduleAutosave();
+      toast(ui.autoAvoidOverlap ? 'Live collision guard enabled' : 'Live collision guard off');
+    });
+  }
   document.getElementById('sArtAutoTrim').addEventListener('change', (e) => {
     stickers[ui.activeIdx].artAutoTrim = e.target.checked;
     reprocessActiveArt();

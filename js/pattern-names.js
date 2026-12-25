@@ -327,3 +327,40 @@ async function exportPatternGuidePng() {
   }
   downloadCanvasPng(canvas, 'Haku_Border_Guide');
 }
+
+
+// Cultural & historical reference notes for Japanese decorative motifs (v40.54)
+const MOTIF_CULTURAL_NOTES = {
+  raimon: { era: 'Edo', note: 'Spiral thunder-fret pattern symbolizing storm energy, protection, and auspicious continuity.' },
+  kikko: { era: 'Edo', note: 'Tortoiseshell hexagon lattice linked to longevity and the armor of Bishamonten.' },
+  sayagata: { era: 'Edo', note: 'Interlocking key-fret weave prized on Edo kimono silks for uninterrupted prosperity.' },
+  asanoha: { era: 'Edo', note: 'Geometric hemp-leaf star motif associated with vigorous growth and warding off misfortune.' },
+  shippo: { era: 'Edo', note: 'Overlapping Seven Treasures circles symbolizing harmony, connection, and good fortune.' },
+  tatewaku: { era: 'Edo', note: 'Rising steam curves used on court textiles to represent auspicious vapor ascending skyward.' },
+  hanabishi: { era: 'Meiji', note: 'Four-petal floral diamond crest common on Meiji lacquerware, brocades, and family mon.' },
+  kakutsunagi: { era: 'Heisei', note: 'Interlocking square fretwork adapted cleanly to modern geometric and cyberpunk seal frames.' },
+  meiji: { era: 'Meiji', note: 'Stylized Meiji-era cloud scroll drawn from nineteenth-century woodblock design albums.' },
+  seigaiha: { era: 'Edo', note: 'Concentric ocean wave arcs evoking calm seas, resilience, and ukiyo-e coastal prints.' },
+  uroko: { era: 'Shōwa', note: 'Triangular dragon/serpent scales worn as protective talismans and echoed on vintage kaiju toys.' },
+  ichimatsu: { era: 'Shōwa', note: 'Bold Edo kabuki checkerboard revived across Shōwa dagashiya candy shops and retro packaging.' },
+  yagasuri: { era: 'Meiji', note: 'Arrow-feather ikat weave symbolizing steadfast aim—an arrow that flies straight and never returns.' },
+  kagome: { era: 'Edo', note: 'Woven bamboo basket star lattice traditionally hung as a ward against evil spirits.' },
+  ajiro: { era: 'Edo', note: 'Diagonal woven bamboo-strip texture favored in Edo indigo workwear and tea-room craft.' },
+  karakusa: { era: 'Edo', note: 'Scrolling arabesque vines representing vitality, longevity, and unbroken family lineage.' },
+  koiji: { era: 'Edo', note: 'Crisp merchant-house lattice (kōshi) inspired by Kyoto machiya wooden window screens.' },
+  kumo: { era: 'Edo', note: 'Rolling auspicious clouds framing supernatural yōkai scrolls and temple ceiling paintings.' },
+  web20: { era: 'Shōwa', note: 'Classic Shōwa horror manga and haunted-house spiderweb border evoking eerie 1970s pulp ephemera.' },
+  fire20: { era: 'Edo', note: 'Stylized onibi ghost-flame border drawn from Edo Jigoku-e (hell scroll) woodblock prints.' },
+  bolt20: { era: 'Shōwa', note: 'High-voltage lightning border inspired by 1980s Bōsōzoku decals and tokusatsu title cards.' },
+  ooze20: { era: 'Heisei', note: 'Dripping bio-slime frame rooted in 1990s indie sofubi, horror VHS, and underground kaiju zines.' },
+  eye20: { era: 'Shōwa', note: 'Watching-eye horror motif echoing classic yōkai folklore and retro monster stickers.' },
+  skull20: { era: 'Shōwa', note: 'Ukiyo-e dokuro skull framing blended with punk indie vinyl toy aesthetics.' },
+};
+
+function getMotifCulturalNote(key) {
+  const k = String(key || '').trim();
+  const entry = MOTIF_CULTURAL_NOTES[k];
+  if (!entry) return null;
+  const label = typeof getPatternLabel === 'function' ? getPatternLabel(k) : k;
+  return { key: k, label, era: entry.era, note: entry.note };
+}

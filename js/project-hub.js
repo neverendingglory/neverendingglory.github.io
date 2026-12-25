@@ -48,6 +48,7 @@ function initProjectsDashboard() {
     projects: labEl('projectPaneList'),
     brands: labEl('projectPaneBrands'),
     portable: labEl('projectPanePortable'),
+    wall: labEl('projectPaneWall'),
   };
 
   function showTab(name) {
@@ -61,6 +62,7 @@ function initProjectsDashboard() {
     });
     if (name === 'brands') renderBrandProfiles();
     if (name === 'portable') renderPortableStyles();
+    if (name === 'wall') renderCollectionWall();
   }
 
   tabsWrap.addEventListener('click', (e) => {
@@ -505,4 +507,64 @@ async function renderProjectCover(host,step) {
   } catch {
     output.textContent = pickEnJa('Preview unavailable','プレビュー不可');
   }
+}
+
+
+// Project folders & Collection Wall overview (v40.58)
+function getProjectFoldersMap() {
+  const raw = readStudioPref('projectFolders', {});
+  return raw && typeof raw === 'object' ? raw : {};
+}
+
+function setProjectFolder(pid, folderName) {
+  const map = getProjectFoldersMap();
+  const clean = String(folderName || '').trim().slice(0, 24);
+  if (clean) map[pid] = clean;
+  else delete map[pid];
+  writeStudioPref('projectFolders', map);
+}
+
+function renderCollectionWall() {
+  const host = labEl('projectPaneWall');
+  if (!host) return;
+  const count = stickers.length;
+  const brand = (card && card.brandLeft) || 'HAKU PRESS';
+  const cw = (card && card.hcColorway) || '';
+  host.innerHTML = `<div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
+    <div>
+      <strong class="font-serif text-sm text-sumi">${escXml(brand)} · Collection Wall (${count})</strong>
+      ${cw ? `<span class="ml-2 font-mono text-[10px] px-1.5 py-0.5 rounded-[2px] bg-washi-well border border-brass-hair text-oxblood">${escXml(cw)}</span>` : ''}
+    </div>
+    <span class="font-mono text-[10px] text-sumi-muted">Click any plate to edit</span>
+  </div>
+  <div class="collection-wall-grid">${stickers
+    .map((st, idx) => {
+      const svg = renderStickerSVG(st, `wall58-${idx}-`, {
+        includeBackdrop: true,
+        includeGuides: false,
+        includeArt: true,
+      });
+      const isAct = idx === ui.activeIdx;
+      return `<button type="button" data-wall-idx="${idx}" class="wall-plate-card ${isAct ? 'is-active-wall' : ''}">
+        <div class="wall-plate-thumb">${svg}</div>
+        <div class="wall-plate-meta">
+          <strong>${escXml(st.titleText || 'Untitled')}</strong>
+          <span>${escXml((st.badgePrefix || 'No.') + (st.badgeNum || idx + 1))}</span>
+        </div>
+      </button>`;
+    })
+    .join('')}</div>`;
+  host.querySelectorAll('[data-wall-idx]').forEach((btn) => {
+    btn.onclick = () => {
+      const i = Number(btn.dataset.wallIdx);
+      if (Number.isInteger(i) && stickers[i]) {
+        ui.activeIdx = i;
+        syncActiveCardBinding();
+        renderSeriesStrip();
+        syncAllControls();
+        renderStage();
+        labEl('projectsModal')?.classList.add('hidden');
+      }
+    };
+  });
 }

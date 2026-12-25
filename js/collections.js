@@ -403,6 +403,33 @@ function btnSurpriseStyle() {
   writeStudioPref('lastTheme', i);
   applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
 }
+// Historical period & movement grouping for the 15 studio collections (v40.54)
+const COLLECTION_ERAS = [
+  'showa', // 0: Shōwa horror
+  'edo',   // 1: Yōkai scroll
+  'edo',   // 2: Jigoku · Hell
+  'edo',   // 3: Gokuraku · Paradise
+  'edo',   // 4: Edo indigo
+  'showa', // 5: Vintage kaiju
+  'showa', // 6: Candy shop
+  'showa', // 7: Bōsōzoku
+  'edo',   // 8: Matsuri
+  'edo',   // 9: Family crest
+  'meiji', // 10: Black lacquer
+  'edo',   // 11: Ukiyo-e
+  'heisei',// 12: Cyberpunk
+  'heisei',// 13: Toxic horror
+  'meiji', // 14: Secret edition
+];
+
+const ERA_FILTER_TABS = [
+  { id: 'all', en: 'All', ja: 'すべて' },
+  { id: 'edo', en: 'Edo 江戸', ja: '江戸' },
+  { id: 'meiji', en: 'Meiji 明治', ja: '明治' },
+  { id: 'showa', en: 'Shōwa 昭和', ja: '昭和' },
+  { id: 'heisei', en: 'Heisei Indie 平成', ja: '平成インディーズ' },
+];
+
 function renderCollectionsPanel(area, s, source) {
   const saved = source === 'Favourites',
     recent = source === 'Recent';
@@ -453,7 +480,7 @@ function renderCollectionsPanel(area, s, source) {
   const body = document.createElement('div');
   body.className = 'collections-layout';
   area.append(body);
-  body.innerHTML = `<div class="collection-list"></div><div class="collection-proof"><div class="labTools"><button id="btnProofBefore">${pickEnJa('Before', '変更前')}</button><button id="btnProofAfter">${pickEnJa('After', '変更後')}</button><b id="lblCollectionName"></b></div><div id="collectionProofArt"></div><div class="labTools"><button class="primary" id="btnApplyCollection">${pickEnJa('Apply to plate', 'この版に適用')}</button><button id="btnApplyCollectionAll">${pickEnJa('Apply to series', '全シリーズに適用')}</button><button id="btnFavouriteCollection"></button></div></div>`;
+  body.innerHTML = `<div class="collection-list"></div><div class="collection-proof"><div class="labTools"><button id="btnProofBefore">${pickEnJa('Before', '変更前')}</button><button id="btnProofAfter">${pickEnJa('After', '変更後')}</button><b id="lblCollectionName"></b></div><div id="collectionProofArt"></div><div id="collectionMotifNote" class="collection-motif-note" hidden></div><div class="labTools"><button class="primary" id="btnApplyCollection">${pickEnJa('Apply to plate', 'この版に適用')}</button><button id="btnApplyCollectionAll">${pickEnJa('Apply to series', '全シリーズに適用')}</button><button id="btnFavouriteCollection"></button></div></div>`;
   const choices = body.firstChild;
   const controls = document.createElement('div');
   controls.className = 'collection-search-nav';
@@ -465,6 +492,7 @@ function renderCollectionsPanel(area, s, source) {
   const counter = document.createElement('output');
   counter.setAttribute('aria-live','polite');
   let current = 0;
+  let activeEra = 'all';
   let matches = items.map((_,i)=>i);
   const previous = makeLabButton('‹',()=>step(-1));
   const next = makeLabButton('›',()=>step(1));
@@ -472,6 +500,28 @@ function renderCollectionsPanel(area, s, source) {
   next.setAttribute('aria-label',pickLocaleLabel(['Next look','次のスタイル','下一款','下一款','다음 스타일','ถัดไป']));
   controls.append(search,previous,counter,next);
   body.before(controls);
+  if (!saved && !recent) {
+    const eraBar = document.createElement('div');
+    eraBar.id = 'collectionEraBar';
+    eraBar.className = 'collection-era-bar';
+    for (const era of ERA_FILTER_TABS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'era-filter-pill';
+      btn.dataset.era = era.id;
+      btn.setAttribute('aria-pressed', String(era.id === 'all'));
+      btn.textContent = pickEnJa(era.en, era.ja);
+      btn.onclick = () => {
+        activeEra = era.id;
+        eraBar.querySelectorAll('.era-filter-pill').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.era === activeEra))
+        );
+        search.oninput();
+      };
+      eraBar.append(btn);
+    }
+    controls.before(eraBar);
+  }
   const empty = document.createElement('p');
   empty.textContent = pickLocaleLabel(['No matches. Clear the search to see all looks.','検索結果なし。検索をクリアしてください。','沒有結果，請清除搜尋。','没有结果，请清除搜索。','검색 결과가 없습니다. 검색어를 지워 주세요.','ไม่พบผลลัพธ์ ล้างคำค้นเพื่อดูทั้งหมด']);
   empty.hidden = true;
@@ -491,8 +541,18 @@ function renderCollectionsPanel(area, s, source) {
   search.oninput = () => {
     const query = fold(search.value);
     matches = [];
-    items.forEach((item,i)=>{
-      const show = fold(String(i+1).padStart(2,'0')+' '+item.name).includes(query);
+    items.forEach((item, i) => {
+      const eraOk = saved || recent || activeEra === 'all' || COLLECTION_ERAS[i] === activeEra;
+      const motifKey = item.style?.borderStyle || '';
+      const motifNote = typeof getMotifCulturalNote === 'function' ? getMotifCulturalNote(motifKey) : null;
+      const hay = fold(
+        String(i + 1).padStart(2, '0') +
+          ' ' +
+          item.name +
+          ' ' +
+          (motifNote ? `${motifNote.label} ${motifNote.era} ${motifNote.note}` : '')
+      );
+      const show = eraOk && hay.includes(query);
       choices.children[i].hidden = !show;
       if (show) matches.push(i);
     });
@@ -547,6 +607,17 @@ function renderCollectionsPanel(area, s, source) {
     } else proof.innerHTML = renderStylePairPreview(s, patch);
     for (const id of ['btnProofBefore','btnProofAfter']) labEl(id).hidden = !!face;
     labEl('lblCollectionName').textContent = choice.name;
+    const noteEl = labEl('collectionMotifNote');
+    if (noteEl) {
+      const mKey = choice.style?.borderStyle || '';
+      const info = typeof getMotifCulturalNote === 'function' ? getMotifCulturalNote(mKey) : null;
+      if (info) {
+        noteEl.hidden = false;
+        noteEl.innerHTML = `<span class="motif-era-badge">${escXml(info.era)}</span><strong>${escXml(info.label)}</strong><span>${escXml(info.note)}</span>`;
+      } else {
+        noteEl.hidden = true;
+      }
+    }
     counter.textContent = (matches.indexOf(current)+1)+' / '+matches.length;
     previous.disabled = next.disabled = matches.length < 2;
     separate.hidden = isActiveCardIndependent() || !Object.keys(extractStylePatch(choice.style,choice.card).card).length;

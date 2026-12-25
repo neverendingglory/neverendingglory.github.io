@@ -333,6 +333,42 @@ const CARD_PALETTES = {
 
 const DENTOSHOKU_SWATCHES = [
   {
+    id: 'kuchinashi',
+    name: 'Kuchinashi',
+    jp: '梔',
+    col1: '#E5A93B',
+    col2: '#9E6216',
+    accent: '#4F2D0A',
+    gold: '#F5D576',
+  },
+  {
+    id: 'benikaba',
+    name: 'Benikaba',
+    jp: '樺',
+    col1: '#B5442A',
+    col2: '#6B2214',
+    accent: '#2D110C',
+    gold: '#E3B664',
+  },
+  {
+    id: 'asagi',
+    name: 'Asagi',
+    jp: '浅',
+    col1: '#3B8EA5',
+    col2: '#1C5266',
+    accent: '#0E2934',
+    gold: '#E4C373',
+  },
+  {
+    id: 'wakakusa',
+    name: 'Wakakusa',
+    jp: '若',
+    col1: '#8CA843',
+    col2: '#4B611E',
+    accent: '#24300E',
+    gold: '#E7CB6E',
+  },
+  {
     id: 'shuiro',
     name: 'Shu-iro',
     jp: '朱',
