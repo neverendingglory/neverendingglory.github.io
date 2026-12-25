@@ -207,7 +207,14 @@ async function renderProjectsModalList() {
     }
   };
   const foldersMap = typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {};
-  const folderSet = [...new Set(projects.map((p) => foldersMap[p.id]).filter(Boolean))].sort();
+  const folderCounts = new Map();
+  let uncatCount = 0;
+  for (const p of projects) {
+    const fName = foldersMap[p.id];
+    if (fName) folderCounts.set(fName, (folderCounts.get(fName) || 0) + 1);
+    else uncatCount++;
+  }
+  const folderSet = [...folderCounts.keys()].sort();
   const folderBar = document.getElementById('projectFolderBar');
   if (folderBar) {
     if (!folderSet.length) {
@@ -216,17 +223,23 @@ async function renderProjectsModalList() {
     } else {
       folderBar.hidden = false;
       const curF = window._activeProjectFolder || '';
-      if (curF && !folderSet.includes(curF)) window._activeProjectFolder = '';
+      if (curF && curF !== '__uncat__' && !folderSet.includes(curF)) window._activeProjectFolder = '';
+      if (curF === '__uncat__' && !uncatCount) window._activeProjectFolder = '';
       folderBar.replaceChildren();
-      for (const f of ['', ...folderSet]) {
+      const pillList = [
+        { key: '', label: `All (${projects.length})` },
+        ...folderSet.map((f) => ({ key: f, label: `${f} (${folderCounts.get(f)})` })),
+        ...(uncatCount ? [{ key: '__uncat__', label: `Uncategorized (${uncatCount})` }] : []),
+      ];
+      for (const item of pillList) {
         const fb = document.createElement('button');
         fb.type = 'button';
         fb.className = 'folder-pill';
-        fb.dataset.folder = f;
-        fb.setAttribute('aria-pressed', String((window._activeProjectFolder || '') === f));
-        fb.textContent = f || 'All';
+        fb.dataset.folder = item.key;
+        fb.setAttribute('aria-pressed', String((window._activeProjectFolder || '') === item.key));
+        fb.textContent = item.label;
         fb.onclick = () => {
-          window._activeProjectFolder = f;
+          window._activeProjectFolder = item.key;
           renderProjectsModalList();
         };
         folderBar.append(fb);
@@ -236,7 +249,9 @@ async function renderProjectsModalList() {
   const activeFolder = window._activeProjectFolder || '';
   const q = (document.getElementById('inpProjectFilter')?.value || '').trim().toLowerCase();
   const filtered = projects.filter((p) => {
-    const fOk = !activeFolder || foldersMap[p.id] === activeFolder;
+    const fOk =
+      !activeFolder ||
+      (activeFolder === '__uncat__' ? !foldersMap[p.id] : foldersMap[p.id] === activeFolder);
     const qOk =
       !q ||
       [p.name, p.studioName, foldersMap[p.id] || '', ...(p.stickerNames || [])]
@@ -406,8 +421,8 @@ function init() {
   }
   const resetPlateBtn = document.getElementById('btnResetPlate');
   if (resetPlateBtn) {
-    resetPlateBtn.addEventListener('click', () => {
-      if (!window.confirm('Reset this sticker plate style to defaults? (Your head art stays intact)')) return;
+    resetPlateBtn.addEventListener('click', async () => {
+      if (!(await studioConfirm('Reset this sticker plate style to defaults? (Your head art stays intact)', 'Reset Plate'))) return;
       resetActiveSticker();
     });
   }
@@ -452,11 +467,12 @@ function init() {
   }
   const resetBtn = document.getElementById('btnResetStudio');
   if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
+    resetBtn.addEventListener('click', async () => {
       if (
-        !window.confirm(
-          'Start a fresh studio project? Unsaved heads and edits will be cleared. Named projects remain saved.'
-        )
+        !(await studioConfirm(
+          'Start a fresh studio project? Unsaved heads and edits will be cleared. Named projects remain saved.',
+          'Fresh Project'
+        ))
       )
         return;
       resetStudioProject();
@@ -522,9 +538,10 @@ function init() {
   if (newBlankProjBtn) {
     newBlankProjBtn.addEventListener('click', async () => {
       if (
-        !window.confirm(
-          'Start a new blank project? Save the current draft first if you want to keep it separately.'
-        )
+        !(await studioConfirm(
+          'Start a new blank project? Save the current draft first if you want to keep it separately.',
+          'New Blank Project'
+        ))
       )
         return;
       await resetStudioProject();
@@ -547,7 +564,7 @@ function init() {
           toast('Could not load saved project');
         }
       } else if (act === 'rename') {
-        const nextName = window.prompt('Rename project:');
+        const nextName = await studioPrompt('Rename project:', '', 'Rename Project');
         if (nextName && nextName.trim()) {
           await renameSavedProject(pid, nextName.trim());
           await renderProjectsModalList();
@@ -561,14 +578,18 @@ function init() {
         }
       } else if (act === 'tag') {
         const curTag = (typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap()[pid] : '') || '';
-        const nextTag = window.prompt('Folder / collection tag (leave blank to clear):', curTag);
+        const nextTag = await studioPrompt('Folder / collection tag (leave blank to clear):', curTag, 'Assign Folder');
         if (nextTag !== null && typeof setProjectFolder === 'function') {
           setProjectFolder(pid, nextTag);
           await renderProjectsModalList();
           toast(nextTag.trim() ? `Moved to folder "${nextTag.trim()}"` : 'Cleared folder tag');
         }
       } else if (act === 'colourway') {
-        const nextCw = window.prompt('New colourway name (e.g. GID, Clear Glitter, 2nd Painted):', '2ND COLOURWAY');
+        const nextCw = await studioPrompt(
+          'New colourway name (e.g. GID, Clear Glitter, 2nd Painted):',
+          '2ND COLOURWAY',
+          'Clone Colourway'
+        );
         if (nextCw && nextCw.trim()) {
           const copy = await duplicateSavedProject(pid);
           if (copy) {
@@ -588,7 +609,7 @@ function init() {
           }
         }
       } else if (act === 'del') {
-        if (!window.confirm('Delete this saved project from local browser storage?')) return;
+        if (!(await studioConfirm('Delete this saved project from local browser storage?', 'Delete Project'))) return;
         await deleteSavedProject(pid);
         await renderProjectsModalList();
         toast('Deleted saved project');
@@ -612,14 +633,33 @@ function init() {
       const el = document.getElementById(id);
       return el && !el.classList.contains('hidden');
     });
-  const closeAllModals = () => {
-    MODAL_IDS.forEach((id) => {
+  const closeTopmostModal = () => {
+    for (let i = MODAL_IDS.length - 1; i >= 0; i--) {
+      const id = MODAL_IDS[i];
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    });
-    const edCursor = document.getElementById('edBrushCursor');
-    if (edCursor) edCursor.style.display = 'none';
+      if (el && !el.classList.contains('hidden')) {
+        el.classList.add('hidden');
+        if (id === 'artEditorModal') {
+          const edCursor = document.getElementById('edBrushCursor');
+          if (edCursor) edCursor.style.display = 'none';
+        }
+        return true;
+      }
+    }
+    return false;
   };
+  // Keep aria-expanded synced on all <details> disclosure panels
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      const det = e.target;
+      if (det && det.tagName === 'DETAILS') {
+        const sum = det.querySelector(':scope > summary');
+        if (sum) sum.setAttribute('aria-expanded', String(!!det.open));
+      }
+    },
+    true
+  );
   MODAL_IDS.forEach((id) => {
     const modalEl = document.getElementById(id);
     if (!modalEl) return;
@@ -641,6 +681,7 @@ function init() {
 
   // Global keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('studioDialog')?.open) return;
     if (e.key === 'Escape' && document.getElementById('quickTourOverlay') && !document.getElementById('quickTourOverlay').classList.contains('hidden')) {
       e.preventDefault();
       window._closeQuickTour?.();
@@ -648,7 +689,7 @@ function init() {
     }
     if (e.key === 'Escape' && isAnyModalOpen()) {
       e.preventDefault();
-      closeAllModals();
+      closeTopmostModal();
       return;
     }
     if (e.key === 'Escape' && ui.mode === 'sticker' && ui.stickerCompare && !document.getElementById('pressLab')?.open) {
@@ -858,11 +899,17 @@ function init() {
     if (m) m.classList.add('hidden');
   };
   document.getElementById('btnCloneColourwayCurrent')?.addEventListener('click', async () => {
-    const nextCw = window.prompt('New colourway name for this release (e.g. GID · 蓄光, Clear Glitter):', '2ND COLOURWAY');
+    const nextCw = await studioPrompt(
+      'New colourway name for this release (e.g. GID · 蓄光, Clear Glitter):',
+      '2ND COLOURWAY',
+      'New Colourway'
+    );
     if (!nextCw || !nextCw.trim()) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     const cwClean = nextCw.trim();
     card.hcColorway = cwClean;
     stickers.forEach((st) => { st.colourway = cwClean; });
+    commitHistoryNow();
     const baseName = (card.brandLeft || stickers[0]?.titleText || 'Release').trim();
     const rec = await saveCurrentAsNamedProject(`${baseName} — ${cwClean}`);
     if (rec && typeof setProjectFolder === 'function') {
@@ -873,30 +920,47 @@ function init() {
     await renderProjectsModalList();
     toast(`Saved new colourway "${cwClean}"`);
   });
-  // Compact style-only share link (#style=...) & Social Launch Kit wiring (v40.61)
-  const STYLE_LINK_KEYS = [
-    'col1', 'col2', 'accent', 'gold', 'shadow', 'borderStyle', 'borderW',
-    'titleFont', 'titleFillMode', 'backdrop', 'holoStyle', 'holoTexture',
-    'crestShape', 'titleHalftone', 'titleJitter', 'roughBorder',
-  ];
+  // Compact style-only share link (#style=...) derived from STYLE_SHARE_SCHEMA_KEYS (v40.64)
+  const encodeStyleUtf8B64 = (obj) => {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  };
+  const decodeStyleUtf8B64 = (b64) => {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const getStyleLinkKeys = () =>
+    typeof STYLE_SHARE_SCHEMA_KEYS !== 'undefined' && Array.isArray(STYLE_SHARE_SCHEMA_KEYS)
+      ? STYLE_SHARE_SCHEMA_KEYS
+      : ['col1', 'col2', 'accent', 'gold', 'shadow', 'borderStyle', 'titleFont', 'titleFill', 'backdrop', 'holoStyle'];
   window.buildStyleShareUrl = () => {
     const s = stickers[ui.activeIdx] || stickers[0];
     const pack = {};
-    for (const k of STYLE_LINK_KEYS) if (s && s[k] !== undefined) pack[k] = s[k];
-    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
+    for (const k of getStyleLinkKeys()) {
+      if (s && s[k] !== undefined && k !== 'tategakiText' && k !== 'badgePrefix') pack[k] = s[k];
+    }
     const base = window.location.href.split('#')[0];
-    return `${base}#style=${b64}`;
+    try {
+      return `${base}#style=${encodeStyleUtf8B64(pack)}`;
+    } catch {
+      return base;
+    }
   };
   const applyStyleFromUrlHash = () => {
     const h = window.location.hash || '';
     if (!h.startsWith('#style=')) return false;
     try {
-      const raw = decodeURIComponent(escape(atob(h.slice(7))));
-      const pack = JSON.parse(raw);
+      const pack = decodeStyleUtf8B64(h.slice(7));
       if (!pack || typeof pack !== 'object') return false;
       const s = stickers[ui.activeIdx] || stickers[0];
       if (!s) return false;
-      for (const k of STYLE_LINK_KEYS) if (pack[k] !== undefined) s[k] = pack[k];
+      if (pack.titleFillMode !== undefined && pack.titleFill === undefined) pack.titleFill = pack.titleFillMode;
+      for (const k of getStyleLinkKeys()) if (pack[k] !== undefined) s[k] = pack[k];
+      commitHistoryNow();
       syncAllControls();
       renderStage();
       toast('Loaded shared style from link');
@@ -915,7 +979,7 @@ function init() {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
       toast('Copied style-only share link');
     } catch {
-      window.prompt('Copy style share link:', url);
+      await studioPrompt('Copy style share link:', url, 'Style Share Link', { readOnly: true });
     }
   });
   // Global lightweight error log & Diagnostics modal (v40.62)
@@ -927,41 +991,68 @@ function init() {
   window.addEventListener('error', (e) => recordDiagErr(e.message || e.error));
   window.addEventListener('unhandledrejection', (e) => recordDiagErr(e.reason));
 
+  let _diagQuotaText = 'checking…';
+  const refreshDiagQuota = async () => {
+    try {
+      if (navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+        const quotaMb = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+        _diagQuotaText = `${usedMb} MB used / ${quotaMb} MB quota`;
+      } else {
+        _diagQuotaText = 'unavailable';
+      }
+    } catch {
+      _diagQuotaText = 'unavailable';
+    }
+  };
   const buildDiagnosticsText = () => {
-    const perf = window._studioPerf || { renders: 0, skippedHidden: 0, lastRenderMs: 0, totalRenderMs: 0, errors: [] };
-    const avgMs = perf.renders ? (perf.totalRenderMs / perf.renders).toFixed(2) : '0.00';
+    const perf = window._studioPerf || { renders: 0, skippedHidden: 0, lastRenderMs: 0, totalRenderMs: 0, samples: [], errors: [] };
+    const sampleCount = Array.isArray(perf.samples) && perf.samples.length ? perf.samples.length : perf.renders;
+    const avgMs = sampleCount ? (perf.totalRenderMs / sampleCount).toFixed(2) : '0.00';
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.62`,
+      `Haku Press Studio v40.67`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
-      `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
+      `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
       `Registered Art Assets: ${mem.count} (~${mem.mb} MB in memory)`,
+      `IndexedDB / Browser Storage: ${_diagQuotaText}`,
       `Online: ${navigator.onLine ? 'Yes' : 'Offline'} · SW: ${'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'Active' : 'Inactive / Standalone'}`,
       `Runtime Errors (${perf.errors.length}):`,
       ...(perf.errors.length ? perf.errors.map((x) => '  - ' + x) : ['  (none)']),
     ].join('\n');
   };
-  const renderDiagnosticsModal = () => {
+  const renderDiagnosticsModal = async () => {
     const body = document.getElementById('diagnosticsBody');
     if (!body) return;
     body.innerHTML = `<pre class="diag-pre">${escXml(buildDiagnosticsText())}</pre>`;
+    await refreshDiagQuota();
+    if (body.isConnected) {
+      body.innerHTML = `<pre class="diag-pre">${escXml(buildDiagnosticsText())}</pre>`;
+    }
   };
   document.getElementById('btnOpenDiagnostics')?.addEventListener('click', () => {
     renderDiagnosticsModal();
     document.getElementById('diagnosticsModal')?.classList.remove('hidden');
   });
+  document.getElementById('btnResetDiagnosticsPerf')?.addEventListener('click', () => {
+    window.resetStudioPerf?.();
+    renderDiagnosticsModal();
+    toast('Reset diagnostics counters');
+  });
   document.getElementById('btnCloseDiagnostics')?.addEventListener('click', () => {
     document.getElementById('diagnosticsModal')?.classList.add('hidden');
   });
   document.getElementById('btnCopyDiagnostics')?.addEventListener('click', async () => {
+    await refreshDiagQuota();
     const txt = buildDiagnosticsText();
     try {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(txt);
       toast('Copied diagnostics report');
     } catch {
-      window.prompt('Diagnostics report:', txt);
+      await studioPrompt('Copy diagnostics report:', txt, 'Studio Diagnostics', { readOnly: true, multiline: true });
     }
   });
   document.getElementById('btnOpenStartScreen')?.addEventListener('click', openStartScreen);
@@ -1084,12 +1175,20 @@ function init() {
   };
   const syncCalPreview = (dpi) => {
     const box = document.getElementById('calCardPreview');
+    const sealBox = document.getElementById('calSealPreview');
+    const sealLbl = document.getElementById('lblCalSealMm');
     const lbl = document.getElementById('vCalDpi');
     if (lbl) lbl.textContent = `${Math.round(dpi)} DPI`;
+    const pxPerMm = dpi / 25.4;
     if (box) {
-      const pxPerMm = dpi / 25.4;
       box.style.width = `${(85.6 * pxPerMm).toFixed(1)}px`;
       box.style.height = `${(53.98 * pxPerMm).toFixed(1)}px`;
+    }
+    if (sealBox) {
+      const mm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+      sealBox.style.width = `${(mm * pxPerMm).toFixed(1)}px`;
+      sealBox.style.height = `${(mm * pxPerMm).toFixed(1)}px`;
+      if (sealLbl) sealLbl.textContent = `${mm} × ${mm} mm`;
     }
   };
   window.openCalibrateModal = () => {

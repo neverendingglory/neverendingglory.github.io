@@ -1243,6 +1243,7 @@ function installLabShell(open, dlg) {
         <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : 'Trim'} · ${choke}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
       `;
+      if (typeof window._refreshProdCostEstimator === 'function') window._refreshProdCostEstimator();
     };
     window._refreshProdSpecSummary = fillProdSpec;
     box.append(spec);
@@ -1275,19 +1276,28 @@ function installLabShell(open, dlg) {
     );
     box.append(layerBar);
 
-    // Quick Paper Usage & Print Cost Estimator (v40.60)
+    // Quick Paper Usage & Print Cost Estimator with live currency & plate reactivity (v40.65)
     const costDet = document.createElement('details');
     costDet.id = 'prodCostEstimator';
     costDet.className = 'prod-cost-card';
     costDet.innerHTML = `<summary>Sheet &amp; Cost Estimator</summary>
-      <div class="prod-cost-grid">
+      <div class="prod-cost-grid prod-cost-grid-3">
         <label>Qty / plate <input id="inpCostQty" type="number" min="1" max="5000" value="50"></label>
-        <label>Sheet cost ($) <input id="inpCostSheet" type="number" min="0.1" max="500" step="0.25" value="4.50"></label>
+        <label>Sheet cost <input id="inpCostSheet" type="number" min="0.1" max="50000" step="0.25" value="4.50"></label>
+        <label>Currency <select id="selCostCurrency"><option value="AUD">AUD $</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="EUR">EUR €</option></select></label>
       </div>
       <output id="outProdCost" aria-live="polite"></output>`;
+    const curSel = costDet.querySelector('#selCostCurrency');
+    const savedCur = typeof readStudioPref === 'function' ? readStudioPref('costCurrency', 'AUD') : 'AUD';
+    if (curSel && ['AUD', 'USD', 'JPY', 'EUR'].includes(savedCur)) curSel.value = savedCur;
+    const fmtMoney = (amt, cur) => {
+      const sym = cur === 'JPY' ? '¥' : cur === 'EUR' ? '€' : cur === 'AUD' ? 'A$' : '$';
+      return cur === 'JPY' ? `${sym}${Math.round(amt).toLocaleString()}` : `${sym}${amt.toFixed(2)}`;
+    };
     const updateCostEst = () => {
       const qty = Math.max(1, parseInt(costDet.querySelector('#inpCostQty').value, 10) || 50);
-      const sheetCost = Math.max(0, parseFloat(costDet.querySelector('#inpCostSheet').value) || 4.5);
+      const sheetCost = Math.max(0, parseFloat(costDet.querySelector('#inpCostSheet').value) || 0);
+      const cur = (curSel && curSel.value) || 'AUD';
       const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
       const perA4 = stMm >= 60 ? 12 : stMm >= 52 ? 15 : 20;
       const totalStickers = qty * stickers.length;
@@ -1295,10 +1305,17 @@ function installLabShell(open, dlg) {
       const totalCost = sheets * sheetCost;
       const perUnit = totalCost / Math.max(1, totalStickers);
       costDet.querySelector('#outProdCost').textContent =
-        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. $${totalCost.toFixed(2)} ($${perUnit.toFixed(2)}/ea)`;
+        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea)`;
     };
     costDet.querySelector('#inpCostQty').oninput = updateCostEst;
     costDet.querySelector('#inpCostSheet').oninput = updateCostEst;
+    if (curSel) {
+      curSel.onchange = () => {
+        if (typeof writeStudioPref === 'function') writeStudioPref('costCurrency', curSel.value);
+        updateCostEst();
+      };
+    }
+    window._refreshProdCostEstimator = updateCostEst;
     updateCostEst();
     box.append(costDet);
 

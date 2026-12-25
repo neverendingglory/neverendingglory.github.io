@@ -180,8 +180,8 @@ function initCardEvents() {
   }
   const rstCard = document.getElementById('btnResetBackingCard');
   if (rstCard) {
-    rstCard.addEventListener('click', () => {
-      if (!window.confirm('Reset Backing Card style and layout to defaults?')) return;
+    rstCard.addEventListener('click', async () => {
+      if (!(await studioConfirm('Reset Backing Card style and layout to defaults?', 'Reset Backing Card'))) return;
       resetBackingCard();
     });
   }
@@ -325,6 +325,13 @@ function initCardEvents() {
   bindCard('hcStampBottom', 'hcStampBottom');
   bindCard('hcStampCenter', 'hcStampCenter');
   bindCard('hcColorway', 'hcColorway');
+  document.getElementById('hcColorway')?.addEventListener('input', (e) => {
+    if (typeof activeBrandPlates === 'function') {
+      activeBrandPlates().forEach((plate) => {
+        plate.colourway = e.target.value;
+      });
+    }
+  });
   bindCard('hcMaterial', 'hcMaterial');
   bindCard('hcCopyright', 'hcCopyright');
   bindCard('hcAgeNote', 'hcAgeNote');

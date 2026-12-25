@@ -370,7 +370,14 @@ async function renderBagStudioPanel(area, s) {
     if (remBackBtn) remBackBtn.disabled = !sharedBack || busy || loading;
     el('photo').disabled = !ready || busy;
     if (el('photoBack')) el('photoBack').disabled = !ready || busy;
-    if (flipBtn) flipBtn.setAttribute('aria-pressed', String(flip3dMode));
+    if (plan.warning && flip3dMode) {
+      flip3dMode = false;
+      flip3dBack = false;
+    }
+    if (flipBtn) {
+      flipBtn.disabled = !ready || busy || loading || !!plan.warning;
+      flipBtn.setAttribute('aria-pressed', String(flip3dMode));
+    }
     for (const id of ['png', 'zip', 'save']) el(id).disabled = !ready || busy || loading || !!plan.warning;
     if (!ready || busy || loading) return;
     el('info').textContent =
@@ -402,12 +409,16 @@ async function renderBagStudioPanel(area, s) {
       scene.className = 'bag-flip-scene';
       const card3d = document.createElement('div');
       card3d.className = 'bag-flip-card' + (flip3dBack ? ' is-flipped' : '');
+      const frontCanvas = renderBagCanvas(m, art, 1, 900);
+      const backCanvas = renderBagCanvas(m, art, 2, 900);
+      const ratio = frontCanvas.width && frontCanvas.height ? frontCanvas.width / frontCanvas.height : 1;
+      card3d.style.aspectRatio = String(Math.max(0.55, Math.min(1.85, ratio)));
       const fFace = document.createElement('div');
       fFace.className = 'bag-flip-face bag-flip-front';
-      fFace.append(renderBagCanvas(m, art, 1, 900));
+      fFace.append(frontCanvas);
       const bFace = document.createElement('div');
       bFace.className = 'bag-flip-face bag-flip-back';
-      bFace.append(renderBagCanvas(m, art, 2, 900));
+      bFace.append(backCanvas);
       card3d.append(fFace, bFace);
       const toggleFlip = () => {
         flip3dBack = !flip3dBack;

@@ -194,13 +194,15 @@ function mountCreateSidebar(box, open) {
     toast(`Fitted artwork (${s.artScale}%)`);
   };
 
-  // Automatic colour matching from active head artwork (4 curated harmonies in v40.52)
+  // Automatic colour matching from active head artwork with pinned swatch lock (v40.66)
   const artPalBox = labEl('createArtPalettes');
+  const pinnedSwatches = { gold: false, accent: false };
   const applySampledPalette = (pal) => {
     const s = stickers[ui.activeIdx];
     if (!s || !pal) return;
-    const patch = { col1: pal.col1, col2: pal.col2, accent: pal.accent };
-    if (pal.gold) patch.gold = pal.gold;
+    const patch = { col1: pal.col1, col2: pal.col2 };
+    if (!pinnedSwatches.accent) patch.accent = pal.accent;
+    if (pal.gold && !pinnedSwatches.gold) patch.gold = pal.gold;
     Object.assign(s, patch);
     syncAllControls();
     renderStage();
@@ -233,13 +235,32 @@ function mountCreateSidebar(box, open) {
           };
           artPalBox.append(chip);
         });
+        const pinRow = document.createElement('div');
+        pinRow.className = 'art-pal-pins';
+        for (const [key, lbl] of [
+          ['gold', 'Keep Gold'],
+          ['accent', 'Keep Ink'],
+        ]) {
+          const pinBtn = document.createElement('button');
+          pinBtn.type = 'button';
+          pinBtn.className = 'art-pal-pin';
+          pinBtn.dataset.pinKey = key;
+          pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
+          pinBtn.textContent = `📌 ${lbl}`;
+          pinBtn.onclick = () => {
+            pinnedSwatches[key] = !pinnedSwatches[key];
+            pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
+          };
+          pinRow.append(pinBtn);
+        }
         const looksBtn = document.createElement('button');
         looksBtn.type = 'button';
         looksBtn.id = 'btnCreateFourLooks';
         looksBtn.className = 'art-pal-looks';
         looksBtn.textContent = '4 Looks →';
         looksBtn.onclick = () => open('Variations');
-        artPalBox.append(looksBtn);
+        pinRow.append(looksBtn);
+        artPalBox.append(pinRow);
       }
       toast('Sampled 4 colourways from artwork');
     } catch (err) {

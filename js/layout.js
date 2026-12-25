@@ -229,24 +229,72 @@ function applyBatchLayoutFix(original, draft) {
       if (draft[k] !== undefined) original[k] = draft[k];
 }
 
-// Live collision guard (v40.50): gently nudges head Y/scale clear of title & bottom frame when enabled
+// Live collision guard (v40.65): cached SVG clearance measurement + tategaki side-strip awareness
+const _guardRoomCache = new Map();
+function measureGuardClearance(s) {
+  const key = [
+    s.titleText,
+    s.subTitleText,
+    s.reading29,
+    s.titleFont,
+    s.titleSize,
+    s.titleTrack,
+    s.titleY,
+    s.arch,
+    s.extrude,
+    s.outline,
+    s.outerStroke,
+    s.shadowOffset,
+    s.plateShift,
+    s.borderW,
+    s.dieCutShape,
+    s.showPlate,
+    s.plateText,
+    s.autoTitle31,
+  ].join('|');
+  const hit = _guardRoomCache.get(key);
+  if (hit) return hit;
+  const svg = renderStickerSVG(s, 'guard50-', { includeArt: false, includeBackdrop: false });
+  const res = {
+    roomTop: Math.max(248, Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0)),
+    plateY: Number(svg.match(/id="guard50-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000),
+  };
+  if (_guardRoomCache.size > 40) _guardRoomCache.clear();
+  _guardRoomCache.set(key, res);
+  return res;
+}
+
 function applyLiveCollisionGuard(s) {
   if (!s || !ui.autoAvoidOverlap || s.artLocked || !getStickerArtUrl(s)) return false;
-  const svg = renderStickerSVG(s, 'guard50-', { includeArt: false, includeBackdrop: false });
-  const roomTop = Math.max(248, Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0));
-  const plateY = Number(svg.match(/id="guard50-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
-  const bottomLimit = Math.min(900, plateY - 12, 960 - 50 * (s.borderW || 1));
+  const { roomTop, plateY } = measureGuardClearance(s);
+  const frameInset = Math.round(50 * (s.borderW || 1) + 40);
+  const bottomLimit = Math.min(900, plateY - 12, 1000 - frameInset);
+  const hasTat = (s.tategakiSide === 'left' || s.tategakiSide === 'right') && Boolean((s.tategakiText || '').trim());
+  const leftLimit = hasTat && s.tategakiSide === 'left' ? 198 : Math.max(96, frameInset);
+  const rightLimit = hasTat && s.tategakiSide === 'right' ? 802 : Math.min(904, 1000 - frameInset);
+
   const rot = ((s.artRot || 0) * Math.PI) / 180;
   const rotFactor = Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot));
   const above = 7.6 * getHeadVerticalExtent(s, 'top') * rotFactor;
   const below = 7.6 * getHeadVerticalExtent(s, 'bottom') * rotFactor;
+  const hb = s.headBoundsCache && s.headBoundsCache.id === s.artCleanAssetId && !s.artRot ? s.headBoundsCache : null;
+  const rawLeft = hb && Number.isFinite(hb.left) ? hb.left : 0.5;
+  const rawRight = hb && Number.isFinite(hb.right) ? hb.right : 0.5;
+  const leftExt = 7.6 * (s.artFlipX ? rawRight : rawLeft) * rotFactor;
+  const rightExt = 7.6 * (s.artFlipX ? rawLeft : rawRight) * rotFactor;
 
   let nextScale = s.artScale || DEFAULT_HEAD_SCALE;
+  let nextX = s.artX ?? 0;
   let nextY = s.artY ?? 85;
   const availH = Math.max(120, bottomLimit - roomTop);
+  const availW = Math.max(160, rightLimit - leftLimit);
   const needH = (above + below) * nextScale;
+  const needW = (leftExt + rightExt) * nextScale;
   if (needH > availH) {
     nextScale = Math.max(35, Math.min(nextScale, Math.floor(availH / (above + below))));
+  }
+  if (needW > availW) {
+    nextScale = Math.max(35, Math.min(nextScale, Math.floor(availW / (leftExt + rightExt))));
   }
   const minCenterY = roomTop + above * nextScale;
   const maxCenterY = bottomLimit - below * nextScale;
@@ -256,15 +304,29 @@ function applyLiveCollisionGuard(s) {
   } else if (curCenterY > maxCenterY && maxCenterY >= minCenterY) {
     nextY = Math.max(-300, Math.floor(maxCenterY - 500));
   }
-  if (nextScale !== s.artScale || nextY !== s.artY) {
+  const minCenterX = leftLimit + leftExt * nextScale;
+  const maxCenterX = rightLimit - rightExt * nextScale;
+  const curCenterX = 500 + nextX;
+  if (curCenterX < minCenterX) {
+    nextX = Math.min(300, Math.ceil(minCenterX - 500));
+  } else if (curCenterX > maxCenterX && maxCenterX >= minCenterX) {
+    nextX = Math.max(-300, Math.floor(maxCenterX - 500));
+  }
+
+  if (nextScale !== s.artScale || nextY !== s.artY || nextX !== s.artX) {
     s.artScale = nextScale;
+    s.artX = nextX;
     s.artY = nextY;
     const scEl = document.getElementById('sArtScale');
     const scV = document.getElementById('vArtScale');
+    const xEl = document.getElementById('sArtX');
+    const xV = document.getElementById('vArtX');
     const yEl = document.getElementById('sArtY');
     const yV = document.getElementById('vArtY');
     if (scEl) scEl.value = nextScale;
     if (scV) scV.textContent = nextScale + '%';
+    if (xEl) xEl.value = nextX;
+    if (xV) xV.textContent = nextX;
     if (yEl) yEl.value = nextY;
     if (yV) yV.textContent = nextY;
     return true;

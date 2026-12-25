@@ -57,7 +57,26 @@ function initCanvasToolbar() {
   window._syncArtLockButton = syncLockBtn;
   syncLockBtn();
 
-  focusBtn.before(boxBtn, lockBtn);
+  const snapBtn = document.createElement('button');
+  snapBtn.type = 'button';
+  snapBtn.id = 'btnToggleSnapGuides';
+  snapBtn.className = 'desk-tool-btn';
+  snapBtn.title = 'Toggle magnetic center & rule-of-thirds snap guides (hold Alt while dragging to bypass)';
+  snapBtn.textContent = 'Snap';
+  const syncSnapBtn = () => {
+    const on = readStudioPref('snapToGuides', true) !== false;
+    ui.snapToGuides = on;
+    snapBtn.setAttribute('aria-pressed', String(on));
+  };
+  snapBtn.onclick = () => {
+    const next = !(readStudioPref('snapToGuides', true) !== false);
+    writeStudioPref('snapToGuides', next);
+    syncSnapBtn();
+    toast(next ? 'Magnetic snap guides on' : 'Magnetic snap guides off');
+  };
+  syncSnapBtn();
+
+  focusBtn.before(boxBtn, snapBtn, lockBtn);
 }
 
 function jumpToSidebarControl(side, tab, inputId) {

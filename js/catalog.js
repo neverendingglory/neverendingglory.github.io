@@ -271,7 +271,10 @@ async function ensureFontLoaded(fontObj, sampleText) {
       'font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-oxblood-wash text-oxblood border border-oxblood/40';
   }
   try {
-    if (navigator.onLine && fontObj.url && !loadedUrls.has(fontObj.url)) {
+    const hasLocalFace =
+      (typeof localFontFaces === 'object' && localFontFaces && Object.hasOwn(localFontFaces, fontObj.family)) ||
+      !!fontObj.dataUrl;
+    if (!hasLocalFace && navigator.onLine && fontObj.url && !loadedUrls.has(fontObj.url)) {
       loadedUrls.add(fontObj.url);
       await new Promise((resolve) => {
         const link = document.createElement('link');

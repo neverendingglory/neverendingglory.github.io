@@ -315,7 +315,7 @@ function writeStudioPref(key, val) {
 }
 const STYLE_FIELD_KEYS = {
   style:
-    'borderStyle cornerStyle borderFill layoutMode roughBorder titleFont kanjiFont titleFill titleHalftone crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
+    'borderStyle cornerStyle borderFill layoutMode roughBorder titleFont kanjiFont titleFill titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
   card: 'palettePreset baseBg accent gold patInk textCol frameStyle overlay pattern patOp groundStyle groundHalftone washiGrain headFont headEmblem backEmblem',
 };
 function extractStylePatch(s, c) {

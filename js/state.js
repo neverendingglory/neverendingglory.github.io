@@ -413,6 +413,7 @@ function buildSerializedStudioPayload() {
     stickers: structuredClone(stickers),
     card: cloneCardState(sharedCard || card),
     stylePresets,
+    projectFolders: typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {},
     activeIdx: ui.activeIdx,
     exportPrefs: {
       exportTransparent: !!ui.exportTransparent,
@@ -464,6 +465,11 @@ function applyLoadedStudioState(saved, opts) {
       stylePresets = saved.stylePresets;
       saveStylePresetsToLocal();
     }
+  }
+  if (saved.projectFolders && typeof saved.projectFolders === 'object' && typeof writeStudioPref === 'function') {
+    const existingFolders = typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {};
+    const mergedFolders = replaceAssets ? { ...saved.projectFolders } : { ...existingFolders, ...saved.projectFolders };
+    writeStudioPref('projectFolders', mergedFolders);
   }
   if (typeof saved.activeIdx === 'number') {
     ui.activeIdx = Math.max(0, Math.min(stickers.length - 1, saved.activeIdx));
@@ -542,6 +548,9 @@ const STYLE_PRESET_KEYS = [
   'titleY',
   'extrude',
   'outline',
+  'outerStroke',
+  'shadowOffset',
+  'plateShift',
   'titleHalftone',
   'titleJitter',
   'dieCutCorners',
@@ -566,6 +575,27 @@ const STYLE_PRESET_KEYS = [
   'centerFillFoilMode',
 ];
 const SYNC_CARD_EXTRA_KEYS = ['plateText', 'artScale', 'artX', 'artY', 'artRot', 'artFlipX', 'artShadow'];
+const STYLE_SHARE_SCHEMA_KEYS = Array.from(
+  new Set([
+    'col1',
+    'col2',
+    'accent',
+    'gold',
+    'shadow',
+    'backdrop',
+    'holoStyle',
+    'holoTexture',
+    ...STYLE_PRESET_KEYS,
+  ])
+);
+
+function clearStyleUrlHash() {
+  try {
+    if (typeof window !== 'undefined' && window.location && /^#style=/.test(window.location.hash || '')) {
+      window.history.replaceState(null, '', window.location.href.split('#')[0]);
+    }
+  } catch {}
+}
 let stylePresets = [];
 try {
   const _rawPresets = localStorage.getItem('prism_seal_style_presets_v1');
@@ -733,6 +763,8 @@ async function loadSavedProjectById(id) {
   applyLoadedStudioState(saved, { replaceAssets: true });
   await idbPutKey('autosave', buildSerializedStudioPayload());
   setActiveProjectId(id);
+  clearStyleUrlHash();
+  window._resetLabNavOnProjectSwitch?.();
   historyPast.length = 0;
   historyFuture.length = 0;
   lastHistorySnapshot = captureStudioSnapshot();
@@ -1066,12 +1098,9 @@ function createDefaultCard(idObj) {
     hcBackTheme: 'match',
     hcBagFinish: 'clear',
     hcStapleCount: 2,
-    hcCustomW: 120,
-    hcCustomH: 90,
-    hcCustomArtAssetId: null,
-    hcBackTheme: 'match',
-    hcBagFinish: 'clear',
-    hcStapleCount: 2,
+    bagPhoto25: null,
+    bagPhotoBack25: null,
+    bag25: null,
   };
 }
 
@@ -1092,6 +1121,8 @@ async function resetStudioProject() {
   ui.packBleed = false;
   ui.chokeMm = 0.2;
   ui.whiteMaskLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
+  clearStyleUrlHash();
+  window._resetLabNavOnProjectSwitch?.();
   historyPast.length = 0;
   historyFuture.length = 0;
   lastHistorySnapshot = captureStudioSnapshot();
@@ -1131,6 +1162,8 @@ async function startProjectFromTemplate(templateId) {
   }
 
   setActiveProjectId(null);
+  clearStyleUrlHash();
+  window._resetLabNavOnProjectSwitch?.();
   historyPast.length = 0;
   historyFuture.length = 0;
   lastHistorySnapshot = captureStudioSnapshot();
@@ -1221,6 +1254,10 @@ function makeSticker(o) {
     titleY: 188,
     extrude: 18,
     outline: 16,
+    outerStroke: 7,
+    shadowOffset: 0,
+    plateShift: 0,
+    colourway: '',
     titleHalftone: true,
     titleJitter: false,
     dieCutCorners: false,
@@ -1443,6 +1480,13 @@ let sharedCard = card;
 function syncActiveCardBinding() {
   const st = typeof stickers !== 'undefined' ? stickers[ui._activeIdx] : null;
   card = st && st.cardOverride ? st.cardOverride : sharedCard;
+  if (st && card) {
+    if (st.cardOverride && st.colourway && !card.hcColorway) {
+      card.hcColorway = st.colourway;
+    } else if (!st.colourway && card.hcColorway) {
+      st.colourway = card.hcColorway;
+    }
+  }
 }
 
 function activeBrandPlates() {

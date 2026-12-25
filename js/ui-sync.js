@@ -1,5 +1,105 @@
 'use strict';
 
+// Reusable top-layer themed in-app dialog replacing native browser popups (v40.66)
+let _studioDialogQueue = Promise.resolve();
+function openStudioDialog(opts = {}) {
+  const run = () =>
+    new Promise((resolve) => {
+      const mode = opts.mode || 'alert';
+      let dlg = document.getElementById('studioDialog');
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'studioDialog';
+        dlg.className = 'studio-dialog';
+        document.body.appendChild(dlg);
+      }
+      const titleText =
+        opts.title ||
+        (mode === 'prompt'
+          ? pickEnJa('Enter Value', '入力')
+          : mode === 'confirm'
+            ? pickEnJa('Confirm Action', '確認')
+            : pickEnJa('Notice', 'お知らせ'));
+      const okLabel = opts.okLabel || (mode === 'confirm' ? pickEnJa('Continue', '実行') : pickEnJa('OK', 'OK'));
+      const cancelLabel = opts.cancelLabel || pickEnJa('Cancel', 'キャンセル');
+      const isMultiline = !!opts.multiline;
+      const inputHtml =
+        mode === 'prompt'
+          ? isMultiline
+            ? `<textarea id="studioDialogInput" class="studio-dialog-input" rows="5"${opts.readOnly ? ' readonly' : ''}></textarea>`
+            : `<input id="studioDialogInput" class="studio-dialog-input" type="text"${opts.readOnly ? ' readonly' : ''} />`
+          : '';
+      dlg.innerHTML = `<form method="dialog" class="studio-dialog-box">
+        <div class="studio-dialog-head">
+          <h3>${escXml(titleText)}</h3>
+        </div>
+        <div class="studio-dialog-body">
+          <p class="studio-dialog-msg">${escXml(String(opts.message || ''))}</p>
+          ${inputHtml}
+        </div>
+        <div class="studio-dialog-foot">
+          ${mode === 'alert' ? '' : `<button type="button" id="studioDialogCancel" class="ink-btn px-3 py-1 text-xs font-semibold">${escXml(cancelLabel)}</button>`}
+          <button type="submit" id="studioDialogOk" class="ink-btn-oxblood px-3.5 py-1 text-xs font-semibold">${escXml(okLabel)}</button>
+        </div>
+      </form>`;
+
+      const inp = dlg.querySelector('#studioDialogInput');
+      if (inp) {
+        inp.value = opts.defaultValue != null ? String(opts.defaultValue) : '';
+      }
+      let settled = false;
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        if (dlg.open) dlg.close();
+        resolve(val);
+      };
+      const form = dlg.querySelector('form');
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (mode === 'prompt') finish(inp ? inp.value : '');
+        else if (mode === 'confirm') finish(true);
+        else finish(undefined);
+      };
+      const cancelBtn = dlg.querySelector('#studioDialogCancel');
+      if (cancelBtn) {
+        cancelBtn.onclick = () => finish(mode === 'prompt' ? null : false);
+      }
+      dlg.oncancel = (e) => {
+        e.preventDefault();
+        finish(mode === 'prompt' ? null : mode === 'confirm' ? false : undefined);
+      };
+      dlg.onclick = (e) => {
+        if (e.target === dlg) {
+          finish(mode === 'prompt' ? null : mode === 'confirm' ? false : undefined);
+        }
+      };
+      try {
+        dlg.showModal();
+      } catch {
+        dlg.setAttribute('open', '');
+      }
+      if (inp) {
+        inp.focus();
+        inp.select();
+      } else {
+        dlg.querySelector('#studioDialogOk')?.focus();
+      }
+    });
+  _studioDialogQueue = _studioDialogQueue.then(run, run);
+  return _studioDialogQueue;
+}
+function studioAlert(message, title) {
+  return openStudioDialog({ mode: 'alert', message, title });
+}
+function studioConfirm(message, title) {
+  return openStudioDialog({ mode: 'confirm', message, title });
+}
+function studioPrompt(message, defaultValue = '', title = '', extra = {}) {
+  return openStudioDialog({ mode: 'prompt', message, defaultValue, title, ...extra });
+}
+
+
 // keeps every slider, swatch, series plate, and head library slot synced with state
 function populateSelect(id, items, valKey, labelKey) {
   const el = document.getElementById(id);
@@ -236,12 +336,12 @@ function renderHeadLibraryGrid() {
   });
 
   el.querySelectorAll('button[data-hrename]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const idx = parseInt(btn.dataset.hrename, 10);
       const slot = headLibrary[idx];
       if (!slot) return;
-      const next = prompt('Rename head slot:', slot.label);
+      const next = await studioPrompt('Rename head slot:', slot.label, 'Rename Head Slot');
       if (next && next.trim()) {
         slot.label = next.trim().slice(0, 20);
         renderHeadLibraryGrid();

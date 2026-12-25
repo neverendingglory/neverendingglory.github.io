@@ -218,7 +218,8 @@ function bindInteractiveStageFeatures(mount) {
       let ny = Math.max(-300, Math.min(300, Math.round(origY + (e.clientY - startY) * factor)));
       let snappedX = null;
       let snappedY = null;
-      if (!e.altKey) {
+      const snapEnabled = ui.snapToGuides !== false && !e.altKey;
+      if (snapEnabled) {
         snappedX = findSnapStop(nx);
         if (snappedX) nx = snappedX.val;
         snappedY = findSnapStop(ny);
@@ -359,7 +360,17 @@ window._studioPerf = window._studioPerf || {
   skippedHidden: 0,
   lastRenderMs: 0,
   totalRenderMs: 0,
+  samples: [],
   errors: [],
+};
+window.resetStudioPerf = () => {
+  const p = window._studioPerf;
+  p.renders = 0;
+  p.skippedHidden = 0;
+  p.lastRenderMs = 0;
+  p.totalRenderMs = 0;
+  p.samples = [];
+  p.errors = [];
 };
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && _stagePendingWhenHidden) {
@@ -381,7 +392,9 @@ function renderStage() {
     const dt = performance.now() - t0;
     window._studioPerf.renders++;
     window._studioPerf.lastRenderMs = +dt.toFixed(2);
-    window._studioPerf.totalRenderMs += dt;
+    window._studioPerf.samples.push(dt);
+    if (window._studioPerf.samples.length > 60) window._studioPerf.samples.shift();
+    window._studioPerf.totalRenderMs = window._studioPerf.samples.reduce((a, b) => a + b, 0);
   });
 }
 

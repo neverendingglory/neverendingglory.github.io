@@ -162,8 +162,21 @@ async function runPreflightPrintCheck() {
     const artStart=issues.length;
     const artUrl = getStickerArtUrl(s);
     if (!artUrl) {
-      missingArt++;
-      issues.push({ level: 'warn', text: `Plate ${label} has no monster head art loaded.` });
+      const isVectorCrestRelease =
+        s.crestMode === 'kamon' ||
+        (s.crestMode === 'kanji' && Boolean((s.kanjiText || '').trim())) ||
+        (s.centerFillMode && s.centerFillMode !== 'none');
+      if (isVectorCrestRelease) {
+        issues.push({
+          level: 'info',
+          plate: i,
+          view: 'art',
+          text: `Plate ${label} is a pure vector/crest design (no raster head image loaded).`,
+        });
+      } else {
+        missingArt++;
+        issues.push({ level: 'warn', plate: i, view: 'art', text: `Plate ${label} has no monster head art loaded.` });
+      }
     } else {
       const dims = await new Promise((resolve) => {
         const im = new Image();
@@ -477,6 +490,21 @@ async function runPreflightPrintCheck() {
       }
       resEl.append(line);
     }
+  }
+  const fixAllBtn = labEl('btnPreflightFixAllSafe');
+  if (fixAllBtn) {
+    const safeFixes = issues.filter((r) => typeof r.fix === 'function');
+    fixAllBtn.hidden = safeFixes.length === 0;
+    fixAllBtn.textContent = pickEnJa(
+      `Fix all safe (${safeFixes.length})`,
+      `安全に一括修正 (${safeFixes.length})`
+    );
+    fixAllBtn.onclick = () => {
+      safeFixes.forEach((r) => r.fix());
+      commitHistoryNow();
+      toast(`Applied ${safeFixes.length} safe pre-flight fix${safeFixes.length === 1 ? '' : 'es'}`);
+      recheck();
+    };
   }
   filter.value=issues.length?'all':'ok';
   filter.onchange=show;

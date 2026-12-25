@@ -105,7 +105,7 @@ async function loadOpentypeFont(familyName, sampleText) {
     if (isLocal) {
       const resp = await fetch(fontObj.dataUrl);
       if (resp.ok) parsed = await parseOpentypeBuffer(await resp.arrayBuffer());
-    } else if (fontObj && fontObj.url) {
+    } else if (navigator.onLine && fontObj && fontObj.url) {
       // Request subsetted font for the exact characters on this plate (ensures CJK & Latin glyphs are in one file)
       let cssResp = await fetch(
         `https://fonts.googleapis.com/css2?family=${fontObj.url}&text=${encodeURIComponent(uniq)}&display=swap`

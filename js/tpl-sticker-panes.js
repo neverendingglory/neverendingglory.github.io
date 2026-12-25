@@ -105,6 +105,9 @@ const TPL_STICKER_PANES = `
                 <div class="folio-range-row"><span>Vintage Plate Shift</span><span id="vPlateShift" class="folio-val">0</span></div>
                 <input id="sPlateShift" type="range" min="0" max="8" step="0.5" value="0" class="w-full" title="Subtle Shōwa offset-press cyan/vermilion plate misregistration" />
               </div>
+              <div class="flex justify-end pt-0.5">
+                <button id="btnResetLetteringFx" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold" title="Reset 3D extrude, outlines, drop shadow, plate shift, halftone &amp; jitter to defaults">Reset Lettering FX</button>
+              </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-brass-hair text-[11px] text-sumi">
                 <label class="flex items-center gap-1.5 cursor-pointer" title="Overlay 45° offset halftone dots on the title fill">
                   <input id="sTitleHalftone" type="checkbox" class="folio-chk" />

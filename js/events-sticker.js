@@ -386,6 +386,26 @@ function initStickerEvents() {
   bindSticker('sTitleJitter', 'titleJitter');
   bindSticker('sInkBleed', 'inkBleed');
   bindSticker('sDieCutCorners', 'dieCutCorners');
+  document.getElementById('btnResetLetteringFx')?.addEventListener('click', () => {
+    const s = stickers[ui.activeIdx];
+    if (!s) return;
+    Object.assign(s, {
+      arch: 18,
+      titleTrack: 6,
+      extrude: 18,
+      outline: 16,
+      outerStroke: 7,
+      shadowOffset: 0,
+      plateShift: 0,
+      titleHalftone: false,
+      titleJitter: false,
+      inkBleed: false,
+    });
+    commitHistoryNow();
+    syncAllControls();
+    renderStage();
+    toast('Reset lettering FX to defaults');
+  });
 
   document.getElementById('sCrestMode').addEventListener('change', (e) => {
     stickers[ui.activeIdx].crestMode = e.target.value;

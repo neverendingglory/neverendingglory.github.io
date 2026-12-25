@@ -101,9 +101,10 @@ function initProjectsDashboard() {
       const btn = e.target.closest('button[data-ptpl]');
       if (!btn) return;
       if (
-        !window.confirm(
-          'Start a new project from this template? Save your current draft first if you want to keep it separately.'
-        )
+        !(await studioConfirm(
+          'Start a new project from this template? Save your current draft first if you want to keep it separately.',
+          'Starter Template'
+        ))
       )
         return;
       await startProjectFromTemplate(btn.dataset.ptpl);
@@ -524,37 +525,78 @@ function setProjectFolder(pid, folderName) {
   writeStudioPref('projectFolders', map);
 }
 
-function renderCollectionWall() {
+let _wallFaceMode = 'front';
+function renderCollectionWall(limit = 24) {
   const host = labEl('projectPaneWall');
   if (!host) return;
   const count = stickers.length;
   const brand = (card && card.brandLeft) || 'HAKU PRESS';
   const cw = (card && card.hcColorway) || '';
-  host.innerHTML = `<div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
+  const shown = Math.min(count, Math.max(24, limit));
+  const buildThumb = (st, idx) =>
+    _wallFaceMode === 'back' && typeof renderStickerBackSVG === 'function'
+      ? renderStickerBackSVG(st, `wall66b-${idx}-`, {
+          stock: ui.stickerBackStock || 'washi',
+          showSlit: ui.stickerBackSlit !== false,
+        })
+      : renderStickerSVG(st, `wall66f-${idx}-`, {
+          includeBackdrop: true,
+          includeGuides: false,
+          includeArt: true,
+        });
+
+  host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-brass-hair">
     <div>
       <strong class="font-serif text-sm text-sumi">${escXml(brand)} · Collection Wall (${count})</strong>
       ${cw ? `<span class="ml-2 font-mono text-[10px] px-1.5 py-0.5 rounded-[2px] bg-washi-well border border-brass-hair text-oxblood">${escXml(cw)}</span>` : ''}
     </div>
-    <span class="font-mono text-[10px] text-sumi-muted">Click any plate to edit</span>
+    <div class="flex items-center gap-1.5">
+      <div class="wall-face-toggle" role="group" aria-label="Wall face view">
+        <button type="button" id="btnWallViewFront" aria-pressed="${_wallFaceMode === 'front'}">Front</button>
+        <button type="button" id="btnWallViewBack" aria-pressed="${_wallFaceMode === 'back'}">Back</button>
+      </div>
+      <span class="font-mono text-[10px] text-sumi-muted">Arrows / Enter</span>
+    </div>
   </div>
   <div class="collection-wall-grid">${stickers
+    .slice(0, shown)
     .map((st, idx) => {
-      const svg = renderStickerSVG(st, `wall58-${idx}-`, {
-        includeBackdrop: true,
-        includeGuides: false,
-        includeArt: true,
-      });
       const isAct = idx === ui.activeIdx;
       return `<button type="button" data-wall-idx="${idx}" class="wall-plate-card ${isAct ? 'is-active-wall' : ''}">
-        <div class="wall-plate-thumb">${svg}</div>
+        <div class="wall-plate-thumb">${buildThumb(st, idx)}</div>
         <div class="wall-plate-meta">
           <strong>${escXml(st.titleText || 'Untitled')}</strong>
           <span>${escXml((st.badgePrefix || 'No.') + (st.badgeNum || idx + 1))}</span>
         </div>
       </button>`;
     })
-    .join('')}</div>`;
-  host.querySelectorAll('[data-wall-idx]').forEach((btn) => {
+    .join('')}</div>${
+    shown < count
+      ? `<div class="pt-2 text-center"><button type="button" id="btnWallLoadMore" class="ink-btn px-3 py-1 text-xs font-semibold">Show more (${shown} / ${count})</button></div>`
+      : ''
+  }`;
+
+  const frontBtn = host.querySelector('#btnWallViewFront');
+  const backBtn = host.querySelector('#btnWallViewBack');
+  if (frontBtn) {
+    frontBtn.onclick = () => {
+      _wallFaceMode = 'front';
+      renderCollectionWall(shown);
+    };
+  }
+  if (backBtn) {
+    backBtn.onclick = () => {
+      _wallFaceMode = 'back';
+      renderCollectionWall(shown);
+    };
+  }
+  const moreBtn = host.querySelector('#btnWallLoadMore');
+  if (moreBtn) {
+    moreBtn.onclick = () => renderCollectionWall(shown + 24);
+  }
+  const grid = host.querySelector('.collection-wall-grid');
+  const cards = [...host.querySelectorAll('[data-wall-idx]')];
+  cards.forEach((btn, pos) => {
     btn.onclick = () => {
       const i = Number(btn.dataset.wallIdx);
       if (Number.isInteger(i) && stickers[i]) {
@@ -565,6 +607,19 @@ function renderCollectionWall() {
         renderStage();
         labEl('projectsModal')?.classList.add('hidden');
       }
+    };
+    btn.onkeydown = (e) => {
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const cols = grid ? Math.max(1, Math.floor(grid.clientWidth / 146)) : 3;
+      let nextPos = pos;
+      if (e.key === 'ArrowRight') nextPos = Math.min(cards.length - 1, pos + 1);
+      else if (e.key === 'ArrowLeft') nextPos = Math.max(0, pos - 1);
+      else if (e.key === 'ArrowDown') nextPos = Math.min(cards.length - 1, pos + cols);
+      else if (e.key === 'ArrowUp') nextPos = Math.max(0, pos - cols);
+      else if (e.key === 'Home') nextPos = 0;
+      else if (e.key === 'End') nextPos = cards.length - 1;
+      cards[nextPos]?.focus();
     };
   });
 }

@@ -107,7 +107,7 @@ const TPL_MODALS = `
           </details>
         </div>
       </div>
-      <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button></div>
+      <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixAllSafe" hidden>Fix all safe</button><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button></div>
       <div id="preflightBatchBar" hidden>
         <label><input type="checkbox" id="chkBatchMoveHeads"> <span></span></label>
         <button type="button" id="btnBatchSelectAll"></button>
@@ -186,7 +186,10 @@ const TPL_MODALS = `
       <div id="diagnosticsBody" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs font-mono"></div>
       <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2">
         <span class="font-mono text-[10px] text-sumi-muted">Zero telemetry — stays 100% on your device.</span>
-        <button id="btnCopyDiagnostics" type="button" class="ink-btn-oxblood px-3 py-1 text-xs font-semibold">Copy Report</button>
+        <div class="flex items-center gap-1.5">
+          <button id="btnResetDiagnosticsPerf" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Reset Counters</button>
+          <button id="btnCopyDiagnostics" type="button" class="ink-btn-oxblood px-3 py-1 text-xs font-semibold">Copy Report</button>
+        </div>
       </div>
     </div>
   </div>
@@ -206,6 +209,10 @@ const TPL_MODALS = `
           <div id="calCardPreview" class="cal-card-box">
             <strong>85.6 × 54.0 mm</strong>
             <span>ISO/IEC 7810 ID-1 Card</span>
+          </div>
+          <div id="calSealPreview" class="cal-seal-box">
+            <strong id="lblCalSealMm">48 × 48 mm</strong>
+            <span>Prism Seal</span>
           </div>
         </div>
         <div>

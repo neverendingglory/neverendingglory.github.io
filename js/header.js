@@ -11,8 +11,8 @@ const SOFUBI_COLOURWAY_PRESETS = [
   'ONE-OFF · 一点物',
 ];
 
-// Authentic Japanese A6 (148x105mm) Certificate of Authenticity (発行証明書) SVG generator (v40.57)
-function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card) {
+// Authentic Japanese A6 (148x105mm) Certificate of Authenticity (発行証明書) SVG generator (v40.65)
+function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card, opts = {}) {
   const paper = '#f5eee0';
   const paperWell = '#ede3cf';
   const ink = '#211d1a';
@@ -25,8 +25,24 @@ function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card) 
   const colorway = ((c && c.hcColorway) || (s && s.colourway) || '1ST EDITION').trim();
   const edTotal = Math.max(1, parseInt(c && c.editionTotal, 10) || 25);
   const series = ((c && c.hcSeries42) || (c && c.backTitle) || 'SOFUBI RELEASE').trim();
+  const artistName = String(opts.artistName ?? (c && c.coaArtist42) ?? '').trim();
+  const issueDate = String(opts.issueDate ?? (c && c.coaDate42) ?? '').trim();
+  const edNumRaw = String(opts.editionNumber ?? (c && c.coaNumber42) ?? '').trim();
+  const edText = edNumRaw ? `${edNumRaw} / ${edTotal}` : `____ / ${edTotal}`;
   const rakGlyph = Array.from((c && c.rakkanText) || (s && s.kanjiText) || '箔')[0] || '箔';
   const borderMotif = (s && s.borderStyle) || 'web20';
+  const fitFont = (str, base, min, maxUnits) => {
+    const units = Array.from(str || '').reduce((acc, ch) => acc + (/[　-鿿＀-￯]/.test(ch) ? 1.55 : 1), 0);
+    if (!units || units <= maxUnits) return base;
+    return Math.max(min, Math.round((base * maxUnits) / units));
+  };
+  const brandFs = fitFont(brand, 42, 24, 24);
+  const titleFs = fitFont(title, 84, 42, 16);
+  const jpFs = fitFont(jp, 38, 24, 16);
+  const seriesFs = fitFont(series, 30, 18, 14);
+  const cwFs = fitFont(colorway, 30, 18, 14);
+  const edFs = fitFont(edText, 36, 22, 11);
+  const attestFs = fitFont(`This certifies that the accompanying soft-vinyl figure is an authentic limited release produced by ${brand}.`, 24, 17, 94);
   const patDef =
     typeof buildCutlerPatternDef === 'function'
       ? buildCutlerPatternDef('coa57-pat', borderMotif, ink, 'none', 18, 1.2)
@@ -43,12 +59,12 @@ function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card) 
 
     <!-- Header -->
     <text x="740" y="142" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" letter-spacing="5" fill="${stamp}">CERTIFICATE OF AUTHENTICITY · 正規発行証明書</text>
-    <text x="740" y="198" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="42" font-weight="700" letter-spacing="4" fill="${ink}">${escXml(brand)}</text>
+    <text x="740" y="198" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="${brandFs}" font-weight="700" letter-spacing="4" fill="${ink}">${escXml(brand)}</text>
     <line x1="160" y1="226" x2="1320" y2="226" stroke="${ink}" stroke-width="2.5"/>
 
     <!-- Specimen Title -->
-    <text x="740" y="330" text-anchor="middle" font-family="'Anton', 'Dela Gothic One', serif" font-size="84" letter-spacing="3" fill="${ink}">${escXml(title.slice(0, 24))}</text>
-    ${jp ? `<text x="740" y="394" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="38" fill="${stamp}">${escXml(jp.slice(0, 18))}</text>` : ''}
+    <text x="740" y="330" text-anchor="middle" font-family="'Anton', 'Dela Gothic One', serif" font-size="${titleFs}" letter-spacing="3" fill="${ink}">${escXml(title.slice(0, 32))}</text>
+    ${jp ? `<text x="740" y="394" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="${jpFs}" fill="${stamp}">${escXml(jp.slice(0, 22))}</text>` : ''}
 
     <!-- Details Ledger -->
     <rect x="140" y="444" width="1200" height="210" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
@@ -56,22 +72,24 @@ function renderAuthenticityCertificateSVG(s = stickers[ui.activeIdx], c = card) 
     <line x1="940" y1="444" x2="940" y2="654" stroke="${rule}" stroke-width="2"/>
     <g text-anchor="middle">
       <text x="340" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">SERIES · シリーズ</text>
-      <text x="340" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="700" fill="${ink}">${escXml(series.slice(0, 18))}</text>
+      <text x="340" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="${seriesFs}" font-weight="700" fill="${ink}">${escXml(series.slice(0, 26))}</text>
 
       <text x="740" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">COLOURWAY · カラー</text>
-      <text x="740" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="700" fill="${stamp}">${escXml(colorway.slice(0, 18))}</text>
+      <text x="740" y="568" font-family="'IBM Plex Sans', sans-serif" font-size="${cwFs}" font-weight="700" fill="${stamp}">${escXml(colorway.slice(0, 26))}</text>
 
       <text x="1140" y="498" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="700" fill="${inkSoft}">EDITION · 限定番号</text>
-      <text x="1140" y="568" font-family="'IBM Plex Mono', monospace" font-size="36" font-weight="700" fill="${ink}">____ / ${edTotal}</text>
+      <text x="1140" y="568" font-family="'IBM Plex Mono', monospace" font-size="${edFs}" font-weight="700" fill="${ink}">${escXml(edText)}</text>
     </g>
 
     <!-- Attestation -->
-    <text x="740" y="718" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="24" fill="${inkSoft}">This certifies that the accompanying soft-vinyl figure is an authentic limited release produced by ${escXml(brand)}.</text>
+    <text x="740" y="718" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="${attestFs}" fill="${inkSoft}">This certifies that the accompanying soft-vinyl figure is an authentic limited release produced by ${escXml(brand)}.</text>
 
     <!-- Signature, Date & Hanko Seal -->
+    ${artistName ? `<text x="340" y="848" text-anchor="middle" font-family="'Cormorant Garamond', 'Yuji Boku', serif" font-size="${fitFont(artistName, 34, 20, 18)}" font-weight="700" fill="${ink}">${escXml(artistName.slice(0, 32))}</text>` : ''}
     <line x1="140" y1="866" x2="540" y2="866" stroke="${ink}" stroke-width="2"/>
     <text x="340" y="900" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" fill="${inkSoft}">ARTIST SIGNATURE · 作家署名</text>
 
+    ${issueDate ? `<text x="760" y="848" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="600" fill="${ink}">${escXml(issueDate.slice(0, 20))}</text>` : ''}
     <line x1="600" y1="866" x2="920" y2="866" stroke="${ink}" stroke-width="2"/>
     <text x="760" y="900" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" fill="${inkSoft}">DATE · 発行日</text>
 
@@ -106,10 +124,13 @@ function geometry42(c = card, d = getHeaderCardDims(), count = c.hcStapleCount ?
   const type = c.hcHoleType || 'none',
     path = (y) => buildHeaderHolePathD(type, w / 2, y, diameter);
   const top = Math.max(
-    c.hcShape === 'arched' ? 6.6 : 5.4,
+    c.hcShape === 'kaiju-crest' ? 7.2 : c.hcShape === 'arched' ? 6.6 : 5.4,
     type === 'none' ? 0 : offset + (type === 'euro' ? 1.9 : diameter / 2) + 1.4
   );
-  const bottom = h - Math.max(c.hcShape === 'scalloped' ? 7.8 : 6.6, positions.length ? edge + 2 : 0);
+  const bottom = h - Math.max(
+    c.hcShape === 'scalloped' ? 7.8 : c.hcShape === 'kaiju-crest' ? 7.4 : 6.6,
+    positions.length ? edge + 2 : 0
+  );
   return {
     w,
     h,
@@ -346,13 +367,17 @@ function checkHeader42(s = stickers[ui.activeIdx]) {
   if (g.bottom - g.top < 10) issues.push('space');
   if (g.punch && (g.offset <= (c.hcHoleType === 'round' ? g.diameter / 2 : 3.9) || g.offset >= g.h - 4))
     issues.push('punch');
+  const minStapleX =
+    c.hcShape === 'kaiju-crest'
+      ? Math.max(9, Math.min(14, g.w * 0.14) * 0.55 + g.crown / 2)
+      : 9;
   if (
     g.positions.some(
       (x, i, a) =>
         Math.abs(x - g.w / 2) + g.crown / 2 + 1 > Math.min(g.bag, g.w) / 2 ||
-        x < 9 ||
-        x > g.w - 9 ||
-        g.edge < 1.5 ||
+        x < minStapleX ||
+        x > g.w - minStapleX ||
+        g.edge < (c.hcShape === 'kaiju-crest' ? 4.2 : 1.5) ||
         a.slice(0, i).some((z) => Math.abs(x - z) < g.crown + 2)
     )
   )
@@ -419,7 +444,12 @@ function dieline42(proof = false) {
   if (!proof)
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${H}mm" viewBox="0 0 ${w} ${H}">${ops}</svg>`;
   const a = renderHeaderCardSVG('proof42-', { includeGuides: false, widthAttr: w, heightAttr: H });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w + 12}mm" height="${H + 32}mm" viewBox="-6 -9 ${w + 12} ${H + 32}"><rect x="-6" y="-9" width="${w + 12}" height="${H + 32}" fill="white"/>${a}${ops}${hardware42(g)}
+  const panoBandY = (h + g.top + (g.bottom - g.top) * 0.54).toFixed(2);
+  const panoMarks =
+    card.hcDesign42 === 'panoramic'
+      ? `<g id="PANORAMIC" stroke="#d49b27" stroke-width=".18" stroke-dasharray="1.5 1" fill="none"><line x1="0" x2="${w}" y1="${(h + g.top + 2).toFixed(2)}" y2="${(h + g.top + 2).toFixed(2)}"/><line x1="0" x2="${w}" y1="${panoBandY}" y2="${panoBandY}"/></g>`
+      : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w + 12}mm" height="${H + 32}mm" viewBox="-6 -9 ${w + 12} ${H + 32}"><rect x="-6" y="-9" width="${w + 12}" height="${H + 32}" fill="white"/>${a}${ops}${panoMarks}${hardware42(g)}
  <g font-family="sans-serif" font-size="2.5" fill="#191919"><text y="-4">BACK · 180° / FOLD AT ${h} mm</text><text y="${H + 4}">FRONT · ${w} × ${h} mm · BAG ${g.bag} mm</text><text y="${H + 9}">PROOF ONLY · PRINT 100%</text><path d="M0 ${H + 14}h50" stroke="black" stroke-width=".3"/><text y="${H + 19}">50 mm</text></g></svg>`;
 }
 async function headerZip42(zip, all, bleed) {
@@ -635,6 +665,11 @@ function openHeader42() {
     if (patch.hcBackLayout) patch.hcOmit42 = false;
     if (!delayed && historyDebounceTimer !== null) commitHistoryNow();
     Object.assign(card, patch);
+    if (Object.hasOwn(patch, 'hcColorway') && typeof activeBrandPlates === 'function') {
+      activeBrandPlates().forEach((plate) => {
+        plate.colourway = patch.hcColorway || '';
+      });
+    }
     if (delayed) scheduleHistoryCommit();
     else commitHistoryNow();
     if(rebuild)build();
@@ -1134,8 +1169,11 @@ function openHeader42() {
         done();
         labEl('btnPreflightCheck2').click();
       });
-      // Release Packaging Kit extras (v40.57): COA, Numbered Edition ZIP, & Master Kit Sync
+      // Release Packaging Kit extras (v40.65): COA fields, yielding numbered edition ZIP (SVG/PNG/PDF), & Master Kit Sync
       add('h3', t('Release kit extras|限定版・証明書ツール|限定版與證書|限定版与证书|한정판·인증서|ชุดรุ่นพิเศษและใบรับรอง'));
+      input('coaArtist42', t('COA artist name (optional)|証明書 作家名（任意）|證書作家名（選填）|证书作家名（选填）|인증서 작가명(선택)|ชื่อศิลปินในใบรับรอง'));
+      input('coaDate42', t('COA issue date (optional)|証明書 発行日（任意）|證書日期（選填）|证书日期（选填）|발행일(선택)|วันที่ออกใบรับรอง'));
+      input('coaNumber42', t('COA edition # (blank = hand-number)|証明書 限定番号（空欄＝手書き）|證書編號（留空手寫）|证书编号（留空手写）|한정 번호(비우면 수기)|หมายเลขรุ่น (เว้นว่างเพื่อเขียน)'));
       const coaBtn = btn(area, t('Authenticity certificate (A6 SVG)|発行証明書 (A6 SVG)|真品證書 (A6 SVG)|真品证书 (A6 SVG)|정품 인증서 (A6 SVG)|ใบรับรองความแท้ (A6 SVG)'), async () => {
         await loadActiveFonts();
         const raw = renderAuthenticityCertificateSVG(stickers[ui.activeIdx], card);
@@ -1145,20 +1183,54 @@ function openHeader42() {
       });
       coaBtn.id = 'btnExportCoa42';
 
+      const edFmtSel = select(
+        'hcEditionFmt42',
+        t('Edition batch format|連番出力形式|編號輸出格式|编号输出格式|번호 일괄 형식|รูปแบบชุดรันเลข'),
+        {
+          svg: 'SVG',
+          png: 'SVG + 300 DPI PNG',
+          pdf: 'SVG + Print PDF',
+        },
+        'svg'
+      );
+      edFmtSel.id = 'selEditionFmt42';
+
       const edBtn = btn(area, t('Numbered edition headers (.ZIP)|連番入りヘッダー一括 (.ZIP)|編號限定吊卡 (.ZIP)|编号限定吊卡 (.ZIP)|번호 한정 헤더 (.ZIP)|หัวกระดาษรันเลข (.ZIP)'), async () => {
         await ensureLib('JSZip', 'vendor/jszip.min.js');
+        const fmt = card.hcEditionFmt42 || 'svg';
+        if (fmt === 'pdf') await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
         await loadActiveFonts();
         const total = Math.max(2, Math.min(50, parseInt(card.editionTotal, 10) || 10));
         const zip = new JSZip();
         const prevEd = card.editionTotal;
         const prevCw = card.hcColorway;
         const padW = String(total).length;
+        const gDim = geometry42();
+        const padMm = ui.packBleed ? 6 : 0;
+        const outWmm = gDim.w + padMm;
+        const outHmm = gDim.h * 2 + padMm;
+        const origLbl = edBtn.textContent;
+        edBtn.disabled = true;
         try {
           for (let n = 1; n <= total; n++) {
             const numTag = `${String(n).padStart(padW, '0')}/${total}`;
             card.hcColorway = prevCw ? `${prevCw} · ${numTag}` : numTag;
-            const svg = renderHeaderCardSVG(`ed${n}-`, { includeBleed: !!ui.packBleed, includeGuides: false });
-            zip.file(`Header_${String(n).padStart(padW, '0')}_of_${total}.svg`, svg);
+            const rawSvg = renderHeaderCardSVG(`ed${n}-`, { includeBleed: !!ui.packBleed, includeGuides: false });
+            const baseFile = `Header_${String(n).padStart(padW, '0')}_of_${total}`;
+            zip.file(`${baseFile}.svg`, rawSvg);
+            if (fmt === 'png' && typeof svgToPngBlob === 'function') {
+              const wPx = Math.round((outWmm / 25.4) * 300);
+              const hPx = Math.round((outHmm / 25.4) * 300);
+              const png = await svgToPngBlob(rawSvg, wPx, hPx);
+              if (png) zip.file(`${baseFile}_300dpi.png`, png);
+            } else if (fmt === 'pdf' && typeof makeSinglePagePdfFromSvg === 'function') {
+              const pdf = await makeSinglePagePdfFromSvg(rawSvg, outWmm, outHmm, 300, baseFile);
+              if (pdf) zip.file(`${baseFile}.pdf`, pdf);
+            }
+            if (n % 5 === 0 || n === total) {
+              edBtn.textContent = `${n} / ${total}…`;
+              await new Promise((r) => setTimeout(r, 0));
+            }
           }
           const blob = await zip.generateAsync({ type: 'blob' });
           downloadBlob(blob, `${pressName(stickers[ui.activeIdx], ui.activeIdx)}_Edition_1-${total}.zip`);
@@ -1166,6 +1238,8 @@ function openHeader42() {
         } finally {
           card.editionTotal = prevEd;
           card.hcColorway = prevCw;
+          edBtn.textContent = origLbl;
+          edBtn.disabled = false;
           paint();
         }
       });
@@ -1174,18 +1248,17 @@ function openHeader42() {
       const syncKitBtn = btn(area, t('Sync master style to whole kit|マスター配色を全キットへ統一|將主風格套用至整套包裝|将主风格应用至整套包装|마스터 스타일 전체 적용|ใช้สไตล์หลักกับทั้งชุด'), () => {
         const s = stickers[ui.activeIdx];
         if (!s) return;
-        Object.assign(card, {
-          accentCol: s.accent || card.accentCol,
-          goldCol: s.gold || card.goldCol,
-          patternStyle: s.borderStyle || card.patternStyle,
-          hcBorderStyle: s.borderStyle || card.hcBorderStyle,
-          hcCol1: s.col1 || card.hcCol1,
-          hcCol2: s.col2 || card.hcCol2,
-        });
+        const patch = {
+          accent: s.accent || card.accent,
+          gold: s.gold || card.gold,
+          patInk: s.col2 || card.patInk,
+        };
+        if (s.borderStyle && document.querySelector(`#cPattern option[value="${s.borderStyle}"]`)) {
+          patch.pattern = s.borderStyle;
+        }
+        change(patch, false, false);
         syncAllControls();
         renderStage();
-        paint();
-        commitHistoryNow();
         toast('Applied master sticker style to card & header');
       });
       syncKitBtn.id = 'btnSyncMasterKit42';
@@ -1217,7 +1290,7 @@ function openHeader42() {
         downloadBlob(await zip.generateAsync({ type: 'blob' }), 'Header_print.zip');
       }
     } catch (e) {
-      alert(e.message);
+      await studioAlert(e.message || 'Export error', 'Header Studio');
     } finally {
       working = false;
       trigger.textContent=title;
@@ -1242,14 +1315,15 @@ function openHeader42() {
     )
   );
   scope.value = isActiveCardIndependent() ? 'own' : 'shared';
-  scope.onchange = () => {
+  scope.onchange = async () => {
     if (
       scope.value === 'shared' &&
-      !confirm(
+      !(await studioConfirm(
         t(
           'Replace this card and header with the shared version?|台紙とヘッダーを共通設定に戻しますか？|改用共用版本？|改用共用版本？|공유 설정으로 변경할까요?|ใช้แบบร่วมไหม'
-        )
-      )
+        ),
+        headerName42()
+      ))
     ) {
       scope.value = 'own';
       return;

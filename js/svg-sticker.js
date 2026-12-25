@@ -376,14 +376,30 @@ function fitDefaultHead(s) {
   const bottom = Math.min(900,plateY-12,960-50*(s.borderW || 1));
   const above = 7.6 * getHeadVerticalExtent(s, 'top');
   const below = 7.6 * getHeadVerticalExtent(s, 'bottom');
-  s.artScale = Math.max(20, Math.min(DEFAULT_HEAD_SCALE, Math.floor((bottom - top) / (above + below))));
+  const hasTat = (s.tategakiSide === 'left' || s.tategakiSide === 'right') && Boolean((s.tategakiText || '').trim());
+  const frameInset = Math.round(50 * (s.borderW || 1) + 40);
+  const leftLimit = hasTat && s.tategakiSide === 'left' ? 198 : Math.max(96, frameInset);
+  const rightLimit = hasTat && s.tategakiSide === 'right' ? 802 : Math.min(904, 1000 - frameInset);
+  const hb = s.headBoundsCache && s.headBoundsCache.id === s.artCleanAssetId ? s.headBoundsCache : null;
+  const rawLeft = hb && Number.isFinite(hb.left) ? hb.left : 0.5;
+  const rawRight = hb && Number.isFinite(hb.right) ? hb.right : 0.5;
+  const leftExt = 7.6 * (s.artFlipX ? rawRight : rawLeft);
+  const rightExt = 7.6 * (s.artFlipX ? rawLeft : rawRight);
+  const maxScaleH = Math.floor((bottom - top) / (above + below));
+  const maxScaleW = Math.floor((rightLimit - leftLimit) / (leftExt + rightExt));
+  s.artScale = Math.max(20, Math.min(DEFAULT_HEAD_SCALE, maxScaleH, maxScaleW));
   const ideal = 585 + ((above - below) * s.artScale) / 2;
   s.artY = Math.min(300, Math.ceil(Math.max(top + above * s.artScale, Math.min(ideal, bottom - below * s.artScale))) - 500);
-  const cxOff = s.headBoundsCache && s.headBoundsCache.id === s.artCleanAssetId ? s.headBoundsCache.centerOffsetX : 0;
+  const cxOff = hb ? hb.centerOffsetX : 0;
+  const zoneCenter = (leftLimit + rightLimit) / 2 - 500;
+  let targetX = zoneCenter;
   if (Number.isFinite(cxOff) && Math.abs(cxOff) > 0.015) {
     const dir = s.artFlipX ? 1 : -1;
-    s.artX = Math.max(-120, Math.min(120, Math.round(dir * cxOff * 7.6 * s.artScale)));
+    targetX += Math.round(dir * cxOff * 7.6 * s.artScale);
   }
+  const minX = Math.ceil(leftLimit + leftExt * s.artScale - 500);
+  const maxX = Math.floor(rightLimit - rightExt * s.artScale - 500);
+  s.artX = Math.max(-140, Math.min(140, maxX >= minX ? Math.max(minX, Math.min(maxX, Math.round(targetX))) : Math.round(zoneCenter)));
 }
 
 function renderStickerSVG(c, idPrefix, opts) {
@@ -869,8 +885,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     ty,
     archHalfSpan,
     arch,
-    outW + outerExtra,
-    ext * 1.15 + shadowOff,
+    outW + outerExtra + plateShift * 2,
+    ext * 1.15 + shadowOff + plateShift,
     c.titleJitter
   );
   if (hasReading29) {

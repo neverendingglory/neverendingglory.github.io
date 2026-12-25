@@ -674,6 +674,11 @@ function installWorkshop() {
     filter.value = '';
     filter.oninput();
   });
+  window._resetLabNavOnProjectSwitch = () => {
+    labNavHistory.length = 0;
+    back.hidden = true;
+    renderRecentLabTools(menu.value);
+  };
   window.openBag42=()=>open('Bag Studio');
   function open(tab, returning = false) {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
@@ -898,7 +903,7 @@ function installWorkshop() {
               : items;
         await exportContactSheet(s, views, sheet, tab);
       } catch (e) {
-        alert('Could not create contact sheet. ' + e.message);
+        await studioAlert('Could not create contact sheet. ' + (e.message || ''), 'Contact Sheet');
       } finally {
         sheet.disabled = false;
         sheet.textContent = pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'));
