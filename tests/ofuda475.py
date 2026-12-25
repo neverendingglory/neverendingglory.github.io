@@ -1,4 +1,5 @@
 """Verify v40.75: Ofuda & Senjafuda sizes, 4 layout archetypes, weathered shuin stamps, fold guides & stage quick bar."""
+from browser_fixture import test_url
 from pathlib import Path
 import os
 import sys
@@ -20,7 +21,7 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        p.goto(test_url(root / entry))
         p.wait_for_selector('#previewMount svg')
 
         # 1. Verify all 4 sizes × 4 layouts × 4 stamp styles render valid SVG XML with fold guide
@@ -50,6 +51,7 @@ with sync_playwright() as w:
 
         # 2. Switch to Ofuda mode and verify #ofudaQuickBar & fold guide appear on stage
         p.click('#btnModeOfuda')
+        p.click('#ofudaDoneBtn')
         p.wait_for_selector('#ofudaQuickBar:not(.hidden)')
         p.click('#ofudaQuickBar button[data-ofuda-layout="senjafuda"]')
         assert p.evaluate("card.ofudaLayout === 'senjafuda'")

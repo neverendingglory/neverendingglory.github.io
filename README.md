@@ -1,10 +1,18 @@
-# Haku Press Studio 40.82
+# Haku Press Studio 40.84
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, and vertical *ofuda* / *senjafuda* strips locally in your browser. Start with your own artwork or assemble a character in **Design Lab → Builder** (Yōkai builder).
 
 ![Example Yōkai artwork rendered in Vintage kaiju and Ukiyo-e prism seal styles](docs/process.png)
+
+## Changes in 40.84
+
+Returning to Full kit after Header or Ofuda restores the previous workspace, sidebar tab and scroll position.
+
+## Changes in 40.83
+
+Select **Header** or **Ofuda** after **Both sides** in the view toolbar to open the matching studio. Close the studio to work on the selected format on the canvas.
 
 ## Changes in 40.82
 
@@ -521,7 +529,7 @@ Use **Before** and **After** to inspect a design. For a seal with an independent
 
 - **Local launch (Windows / macOS / Linux):** Extract the full ZIP first, then run `start-studio.bat` (Windows), `./start-studio.sh` (macOS/Linux), or `python3 serve.py`. The local server avoids browser `file://` font restrictions and sends `Cache-Control: no-store` headers so fresh builds load immediately.
 - **Portable standalone HTML:** Run `python3 bundle.py` (optionally `--out custom.html`) to build `prism_seal_studio_bundled.html` with local libraries, artwork, and bundled fonts embedded.
-- **GitHub Pages:** Run `python3 deploy.py`, then copy the **contents** of `dist/` into your Pages repository (via GitHub Desktop or `git push`). The script also builds `Haku_Press_Pages_v40.82.zip` with the same layout and cache-busted `sw.js`. If your domain changes, update both social image URLs in `index.html`.
+- **GitHub Pages:** Run `python3 deploy.py`, then copy the **contents** of `dist/` into your Pages repository (via GitHub Desktop or `git push`). The script also builds `Haku_Press_Pages_v40.84.zip` with the same layout and cache-busted `sw.js`. If your domain changes, update both social image URLs in `index.html`.
 - **Compact build:** Install esbuild locally and run `python3 deploy.py --esbuild node_modules/.bin/esbuild`. The static site needs no Node runtime.
 - **Formatting & tests:** Run `python3 check_studio.py` for static JS/HTML/CSS/i18n checks, and `npx prettier --check "js/*.js" styles.css` for formatting. The Playwright suite in `tests/` requires Playwright, Chromium, and Pillow (`CHROMIUM` env var if Chromium is outside default PATH).
 

@@ -1,4 +1,5 @@
 """Verify v40.79: Layered Ofuda PSD export, context-aware right-click menus for Ofuda/Seal Back/Header, and 5-column Batch CSV importer."""
+from browser_fixture import test_url
 from pathlib import Path
 import os
 import sys
@@ -20,7 +21,7 @@ with sync_playwright() as w:
         p.set_default_timeout(15000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        p.goto(test_url(root / entry))
         p.wait_for_selector('#previewMount svg')
 
         # 1. Verify Layered Ofuda PSD generates valid '8BPS' PSD header
@@ -34,6 +35,7 @@ with sync_playwright() as w:
 
         # 2. Verify right-click context menu in Ofuda mode shows Ofuda actions
         p.click('#btnModeOfuda')
+        p.click('#ofudaDoneBtn')
         p.wait_for_selector('#previewMount .specimen-mount')
         p.locator('#previewMount .specimen-mount').click(button='right')
         menu_txt = p.inner_text('#stageContextMenu')
@@ -41,6 +43,7 @@ with sync_playwright() as w:
         p.keyboard.press('Escape')
 
         # 3. Verify 5-column Batch Importer sample loads Japanese names & per-seal uraLore
+        p.click('#workspaceTabs [data-workspace="Studio"]')
         p.click('#btnSeriesMenu')
         p.click('#btnBatchImport')
         p.wait_for_selector('#batchImportModal:not(.hidden)')

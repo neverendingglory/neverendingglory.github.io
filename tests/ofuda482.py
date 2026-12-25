@@ -1,4 +1,5 @@
 """Verify v40.82: dedicated Ofuda & Senjafuda Studio modal, 8-template visual gallery, safe Shuffle look, and direct controls."""
+from browser_fixture import test_url
 from pathlib import Path
 import os
 import sys
@@ -20,7 +21,7 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto((root / entry).as_uri())
+        p.goto(test_url(root / entry))
         p.wait_for_selector('#previewMount svg')
 
         # 1. Open Ofuda Studio from Create mode -> verify 8 live SVG template cards

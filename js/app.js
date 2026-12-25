@@ -781,9 +781,26 @@ function init() {
   });
 
   // Mode switcher & sidebar target buttons
+  // Package editors are a temporary detour. Keep the original sidebar across
+  // Header ↔ Ofuda changes, including the scroll position in the Create steps.
+  let beforePackaging = null;
+  const packaging = mode => mode === 'header-card' || mode === 'ofuda';
+  const inspector = document.getElementById('cardPanes').parentElement;
   document.querySelectorAll('.mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (event) => {
       const nextMode = btn.dataset.mode;
+      const workspace = document.body.dataset.workspace;
+      if (packaging(nextMode) && !packaging(ui.mode)) {
+        beforePackaging = {
+          workspace, side: ui.sidebarPanel,
+          cardTab: document.querySelector('.ctab-btn.border-oxblood'),
+          sealTab: document.querySelector('.stab-btn.border-oxblood'),
+          top: inspector.scrollTop,
+          compactTop: document.getElementById('compactToolsBar')?.scrollTop || 0,
+        };
+      }
+      const restore = nextMode === 'kit' && packaging(ui.mode) && beforePackaging;
+      if (!packaging(nextMode)) beforePackaging = null;
       ui.mode = nextMode;
       if (nextMode === 'sticker') {
         ui.sidebarPanel = 'sticker';
@@ -803,11 +820,23 @@ function init() {
             }
           }
         }
-      } else if (nextMode !== 'kit') {
+      } else if (restore) {
+        ui.sidebarPanel = restore.side;
+        if (restore.workspace !== workspace) {
+          document.querySelector('#workspaceTabs button[data-workspace="' + restore.workspace + '"]')?.click();
+        }
+      } else if (nextMode !== 'kit' && (!packaging(nextMode) || workspace === 'Studio')) {
         ui.sidebarPanel = 'card';
       }
       syncModeUI();
-      if (ui.mode === 'header-card') {
+      if (restore) {
+        for (const tab of [restore.cardTab, restore.sealTab]) {
+          if (tab && !tab.classList.contains('border-oxblood')) tab.click();
+        }
+        inspector.scrollTop = restore.top;
+        const tools = document.getElementById('compactToolsBar');
+        if (tools) tools.scrollTop = restore.compactTop;
+      } else if (ui.mode === 'header-card' && workspace === 'Studio') {
         const hdrTab = document.querySelector('.ctab-btn[data-ctab="header"]');
         if (hdrTab) hdrTab.click();
       } else if (ui.mode === 'sticker-back') {
@@ -815,6 +844,9 @@ function init() {
         if (backTab) backTab.click();
       }
       applyFitZoom();
+      // Internal clicks switch the canvas without reopening an editor.
+      if (event.isTrusted && nextMode === 'header-card') openHeader42();
+      if (event.isTrusted && nextMode === 'ofuda') openOfudaStudio();
     });
   });
   document.getElementById('btnSideSticker').addEventListener('click', () => {

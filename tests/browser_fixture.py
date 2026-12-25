@@ -13,7 +13,7 @@ def test_url(path):
     Object.defineProperties(window,Object.getOwnPropertyDescriptors({
       get ui(){return ui}, get card(){return card}, get stickers(){return stickers},
       get LOCAL_FONTS(){return LOCAL_FONTS},
-      renderStageNow, setStudioTheme, setActiveCardIndependent, normalizeWhiteMaskLayers,
+      renderOfudaStripSVG, makeOfudaPsdBlob, renderStageNow, setStudioTheme, setActiveCardIndependent, normalizeWhiteMaskLayers,
       buildSerializedStudioPayload, makeCardPrintPdfBlob, makeStickerBackPng, makeStickerBackSvg, exportPromoGif
     }));
     """

@@ -2294,8 +2294,6 @@ body[data-workspace='Create']
     #stickerBackdropBar,
     #btnStageJumpFilters,
     #lblHeadExportsSummary,
-    #btnModeHeader,
-    #btnModeOfuda,
     #mastheadSubTitle
   ) {
   display: none !important;
@@ -6381,16 +6379,6 @@ body[data-theme='aizome'] #preflightModal > div {
 #headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader) {
   margin-left: 10px;
 }
-#headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader)::before {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 6px;
-  bottom: 6px;
-  width: 1px;
-  background: var(--line);
-  pointer-events: none;
-}
 
 /* 2. Copyable monospace hex swatch chips */
 .folio-swatch {
@@ -9581,10 +9569,6 @@ body[data-theme='aizome'] {
     font-size: 11px !important;
   }
 
-  /* Give the seal preview tighter vertical padding on compact phones (SE3 375x667) */
-  #stageScroll {
-    padding: 6px 8px !important;
-  }
 
   /* Prevent right-edge clipping on mode strip ("Both sides") with smooth scroll & end breathing room */
   #headerViewModes {
@@ -9823,4 +9807,35 @@ body[data-theme='aizome'] {
   .ofuda-showcase-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Packaging views share the same icon alignment as the other formats. */
+#headerViewModes {container-type:inline-size}
+#headerViewModes button.mode-btn {white-space:nowrap;flex:none}
+@container (max-width: 820px) {
+  #headerViewModes button.mode-btn {padding-inline:6px;margin-left:0;font-size:12px}
+}
+@container (max-width: 700px) {
+  #headerViewModes button.mode-btn::before {display:none}
+}
+@container (max-width: 580px) {
+  #headerViewModes button.mode-btn {margin-left:0!important;padding-inline:3px!important;letter-spacing:0;font-size:11px}
+}
+@media(max-width:1000px){
+  #headerModeStrip{flex-wrap:wrap;gap:0;padding:0}
+  #headerViewModes{flex:0 0 100%;order:3;padding:3px 4px;justify-content:space-evenly;border-top:1px solid var(--line)}
+  #headerLabGroup{flex:1}
+  #headerModeStrip #btnShuffleStyle{margin-right:6px}
+}
+@media(max-width:530px){
+  #headerViewModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #headerViewModes button.mode-btn{padding-inline:1px!important;white-space:normal;line-height:1.12;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #workspaceTabs{display:flex;gap:1px}
+  #workspaceTabs button[data-workspace]{min-width:0!important;flex:auto;padding-inline:2px!important;font-size:11px!important;letter-spacing:0}
+  #headerLabGroup{padding-inline:2px;gap:1px;justify-content:space-evenly}
+  #headerModeStrip #headerLabGroup button{padding-inline:3px!important;letter-spacing:0}
+  #headerModeStrip #headerLabGroup button::before{display:none}
+  #headerModeStrip #btnShuffleStyle{padding-inline:4px!important;letter-spacing:0}
 }
