@@ -524,6 +524,10 @@ const TPL_STICKER_PANES = `
                 <input id="chkStickerBleed" type="checkbox" class="folio-chk" />
                 2mm Print Bleed on Seal Exports
               </label>
+              <label class="folio-check" title="Encode layered PSDs as true 4-channel CMYK (80% GCR, 300% TAC cap, K-only black) with a dedicated Spot White channel">
+                <input id="chkPsdCmyk" type="checkbox" checked class="folio-chk" />
+                CMYK PSD + Spot White Channel
+              </label>
               <button id="btnExpStickerPng" class="ink-btn-sumi w-full py-2 text-xs font-semibold">Download Transparent PNG</button>
               <div class="grid grid-cols-2 gap-1.5">
                 <button id="btnExpStickerSvg" class="ink-btn py-2 text-xs font-semibold text-sumi">Layered SVG</button>

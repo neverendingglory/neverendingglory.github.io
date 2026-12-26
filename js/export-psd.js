@@ -170,8 +170,179 @@ function buildResolutionResourceBlock(dpi) {
   return buf;
 }
 
-function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
+
+// Realistic GCR + 300% TAC CMYK separation (inverted 8-bit Adobe PSD polarity: 0 = 100% ink, 255 = 0% ink)
+function rgbaToCmykBytes(rByte, gByte, bByte) {
+  // Keep neutral grays/blacks on K-only plate so fine kanji & lineart avoid registration fringes
+  if (rByte === gByte && gByte === bByte) {
+    return [255, 255, 255, rByte];
+  }
+  const r = rByte / 255;
+  const g = gByte / 255;
+  const b = bByte / 255;
+  const c0 = 1 - r;
+  const m0 = 1 - g;
+  const y0 = 1 - b;
+  const kRaw = Math.min(c0, m0, y0);
+  const k = kRaw * 0.8; // 80% GCR for coated sticker & card stock
+  const denom = 1 - k;
+  let c = denom > 1e-6 ? (c0 - k) / denom : 0;
+  let m = denom > 1e-6 ? (m0 - k) / denom : 0;
+  let y = denom > 1e-6 ? (y0 - k) / denom : 0;
+  const tac = c + m + y + k;
+  if (tac > 3.0 && c + m + y > 1e-6) {
+    const scale = Math.max(0, 3.0 - k) / (c + m + y);
+    c *= scale;
+    m *= scale;
+    y *= scale;
+  }
+  const toPsdByte = (v) => Math.max(0, Math.min(255, Math.round((1 - Math.max(0, Math.min(1, v))) * 255)));
+  return [toPsdByte(c), toPsdByte(m), toPsdByte(y), toPsdByte(k)];
+}
+
+function extractLayerChannelsCmykRle(rgba, fullW, bounds) {
+  const lw = bounds.right - bounds.left;
+  const lh = bounds.bottom - bounds.top;
+  if (lw <= 0 || lh <= 0) {
+    const empty = new Uint8Array([0, 0]);
+    return [
+      { id: -1, data: empty },
+      { id: 0, data: empty },
+      { id: 1, data: empty },
+      { id: 2, data: empty },
+      { id: 3, data: empty },
+    ];
+  }
+  const n = lw * lh;
+  const chA = new Uint8Array(n);
+  const chC = new Uint8Array(n);
+  const chM = new Uint8Array(n);
+  const chY = new Uint8Array(n);
+  const chK = new Uint8Array(n);
+  for (let y = 0; y < lh; y++) {
+    const srcRow = (bounds.top + y) * fullW + bounds.left;
+    const dstRow = y * lw;
+    for (let x = 0; x < lw; x++) {
+      const sp = (srcRow + x) * 4;
+      const dp = dstRow + x;
+      const a = rgba[sp + 3];
+      chA[dp] = a;
+      if (a === 0) {
+        chC[dp] = 255;
+        chM[dp] = 255;
+        chY[dp] = 255;
+        chK[dp] = 255;
+      } else {
+        const cmyk = rgbaToCmykBytes(rgba[sp], rgba[sp + 1], rgba[sp + 2]);
+        chC[dp] = cmyk[0];
+        chM[dp] = cmyk[1];
+        chY[dp] = cmyk[2];
+        chK[dp] = cmyk[3];
+      }
+    }
+  }
+  return [
+    { id: -1, data: encodePlaneRle(chA, lw, lh) },
+    { id: 0, data: encodePlaneRle(chC, lw, lh) },
+    { id: 1, data: encodePlaneRle(chM, lw, lh) },
+    { id: 2, data: encodePlaneRle(chY, lw, lh) },
+    { id: 3, data: encodePlaneRle(chK, lw, lh) },
+  ];
+}
+
+function encodeCompositePlanesRle(planes, w, h) {
+  const numCh = planes.length;
+  const allCounts = new Uint16Array(h * numCh);
+  const allRows = [];
+  let totalData = 0;
+  for (let c = 0; c < numCh; c++) {
+    const pl = planes[c];
+    for (let y = 0; y < h; y++) {
+      const enc = packBitsEncodeRow(pl, y * w, w);
+      allCounts[c * h + y] = enc.length;
+      allRows.push(enc);
+      totalData += enc.length;
+    }
+  }
+  const out = new Uint8Array(2 + h * numCh * 2 + totalData);
+  const dv = new DataView(out.buffer);
+  dv.setUint16(0, 1, false); // RLE PackBits
+  for (let i = 0; i < h * numCh; i++) dv.setUint16(2 + i * 2, allCounts[i], false);
+  let pos = 2 + h * numCh * 2;
+  for (let i = 0; i < allRows.length; i++) {
+    out.set(allRows[i], pos);
+    pos += allRows[i].length;
+  }
+  return out;
+}
+
+function buildImageResourceBlock(resId, payload) {
+  const pad = payload.length & 1;
+  const buf = new Uint8Array(12 + payload.length + pad);
+  const dv = new DataView(buf.buffer);
+  buf.set([0x38, 0x42, 0x49, 0x4d], 0); // '8BIM'
+  dv.setUint16(4, resId, false);
+  dv.setUint16(6, 0, false); // empty Pascal name (2 bytes)
+  dv.setUint32(8, payload.length, false);
+  buf.set(payload, 12);
+  return buf;
+}
+
+function buildAlphaNamesResourceBlock(names) {
+  // Image Resource 0x03EE (1006): Pascal strings for extra alpha / spot channels
+  const bytes = [];
+  for (const raw of names) {
+    const clean = String(raw || 'SpotWhite').replace(/[^\x20-\x7e]/g, '_').slice(0, 250);
+    bytes.push(clean.length);
+    for (let i = 0; i < clean.length; i++) bytes.push(clean.charCodeAt(i) & 0x7f);
+  }
+  return buildImageResourceBlock(0x03ee, new Uint8Array(bytes));
+}
+
+function buildUnicodeAlphaNamesResourceBlock(names) {
+  // Image Resource 0x0415 (1045): Unicode string list (4-byte char count + UTF-16BE chars)
+  const parts = [];
+  let total = 0;
+  for (const raw of names) {
+    const s = String(raw || 'SpotWhite');
+    const b = new Uint8Array(4 + (s.length + 1) * 2);
+    const dv = new DataView(b.buffer);
+    dv.setUint32(0, s.length + 1, false);
+    for (let i = 0; i < s.length; i++) dv.setUint16(4 + i * 2, s.charCodeAt(i), false);
+    dv.setUint16(4 + s.length * 2, 0, false); // NUL terminator
+    parts.push(b);
+    total += b.length;
+  }
+  const payload = new Uint8Array(total);
+  let p = 0;
+  for (const part of parts) {
+    payload.set(part, p);
+    p += part.length;
+  }
+  return buildImageResourceBlock(0x0415, payload);
+}
+
+function buildSpotDisplayInfoResourceBlock(opacity = 50) {
+  // Image Resource 0x03EF (1007): DisplayInfo (14 bytes per extra channel)
+  // colorSpace=0 (RGB), bright cyan preview tint so Spot White stands out on screen, kind=2 (Spot Color)
+  const payload = new Uint8Array(14);
+  const dv = new DataView(payload.buffer);
+  dv.setUint16(0, 0, false); // colorSpace: 0 = RGB
+  dv.setUint16(2, 0x0000, false); // R
+  dv.setUint16(4, 0xb800, false); // G
+  dv.setUint16(6, 0xffff, false); // B
+  dv.setUint16(8, 0x0000, false); // unused
+  dv.setUint16(10, Math.max(0, Math.min(100, opacity)), false); // solidity %
+  payload[12] = 2; // kind = 2 => Spot Color channel
+  payload[13] = 0; // padding
+  return buildImageResourceBlock(0x03ef, payload);
+}
+
+function encodeLayeredPsdBlob(width, height, dpi, layerSpecs, opts = {}) {
   // layerSpecs: [{ name, canvas, hidden }] ordered bottom-to-top
+  // opts: { cmyk: boolean, spotChannel: { name, canvas } | null }
+  const useCmyk = Boolean(opts && opts.cmyk);
+  const spotSpec = opts && opts.spotChannel && opts.spotChannel.canvas ? opts.spotChannel : null;
   const prepared = [];
   const compCanvas = document.createElement('canvas');
   compCanvas.width = width;
@@ -184,7 +355,9 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
     const rgba = lctx.getImageData(0, 0, width, height).data;
     if (!spec.hidden) compCtx.drawImage(spec.canvas, 0, 0, width, height);
     const bounds = getTightAlphaBounds(rgba, width, height);
-    const channels = extractLayerChannelsRle(rgba, width, bounds);
+    const channels = useCmyk
+      ? extractLayerChannelsCmykRle(rgba, width, bounds)
+      : extractLayerChannelsRle(rgba, width, bounds);
     const safeName = String(spec.name || 'Layer')
       .replace(/[^\x20-\x7e]/g, '_')
       .slice(0, 120);
@@ -251,20 +424,79 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
   // Layer & Mask Info section = 4 (layerInfoLen) + layerInfoLen + 4 (globalMaskLen=0)
   const layerMaskSecLen = 4 + layerInfoLen + 4;
 
-  const resBlock = buildResolutionResourceBlock(dpi);
+  // Image Resources (DPI + optional Spot Color channel metadata)
+  const resBlocks = [buildResolutionResourceBlock(dpi)];
+  if (spotSpec) {
+    const spotName = String(spotSpec.name || 'SpotWhite');
+    resBlocks.push(buildAlphaNamesResourceBlock([spotName]));
+    resBlocks.push(buildUnicodeAlphaNamesResourceBlock([spotName]));
+    resBlocks.push(buildSpotDisplayInfoResourceBlock(50));
+  }
+  const totalResLen = resBlocks.reduce((sum, b) => sum + b.length, 0);
+
+  // Build Composite Image planes
   const compRgba = compCtx.getImageData(0, 0, width, height).data;
-  const compEncoded = encodeCompositeRgbaRle(compRgba, width, height);
+  const n = width * height;
+  let compPlanes;
+  if (useCmyk) {
+    const cPl = new Uint8Array(n);
+    const mPl = new Uint8Array(n);
+    const yPl = new Uint8Array(n);
+    const kPl = new Uint8Array(n);
+    const aPl = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const a = compRgba[p + 3];
+      aPl[i] = a;
+      if (a === 0) {
+        cPl[i] = mPl[i] = yPl[i] = kPl[i] = 255;
+      } else {
+        const cmyk = rgbaToCmykBytes(compRgba[p], compRgba[p + 1], compRgba[p + 2]);
+        cPl[i] = cmyk[0];
+        mPl[i] = cmyk[1];
+        yPl[i] = cmyk[2];
+        kPl[i] = cmyk[3];
+      }
+    }
+    compPlanes = [cPl, mPl, yPl, kPl, aPl];
+  } else {
+    const rPl = new Uint8Array(n);
+    const gPl = new Uint8Array(n);
+    const bPl = new Uint8Array(n);
+    const aPl = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      rPl[i] = compRgba[p];
+      gPl[i] = compRgba[p + 1];
+      bPl[i] = compRgba[p + 2];
+      aPl[i] = compRgba[p + 3];
+    }
+    compPlanes = [rPl, gPl, bPl, aPl];
+  }
+
+  if (spotSpec) {
+    const sctx = spotSpec.canvas.getContext('2d', { willReadFrequently: true });
+    const sRgba = sctx.getImageData(0, 0, width, height).data;
+    const spotPl = new Uint8Array(n);
+    // Photoshop Spot Color channel polarity: 0 = 100% spot ink, 255 = 0% ink
+    for (let i = 0; i < n; i++) {
+      spotPl[i] = 255 - sRgba[i * 4 + 3];
+    }
+    compPlanes.push(spotPl);
+  }
+
+  const compEncoded = encodeCompositePlanesRle(compPlanes, width, height);
 
   // Assemble final binary PSD
   const header = new Uint8Array(26);
   const hdv = new DataView(header.buffer);
   header.set([0x38, 0x42, 0x50, 0x53], 0); // '8BPS'
   hdv.setUint16(4, 1, false); // version 1
-  hdv.setUint16(12, 4, false); // 4 channels (RGBA)
+  hdv.setUint16(12, compPlanes.length, false); // 4 (RGBA), 5 (CMYKA), or 6 (CMYKA + SpotWhite)
   hdv.setUint32(14, height, false);
   hdv.setUint32(18, width, false);
   hdv.setUint16(22, 8, false); // 8-bit depth
-  hdv.setUint16(24, 3, false); // RGB mode
+  hdv.setUint16(24, useCmyk ? 4 : 3, false); // 4 = CMYK mode, 3 = RGB mode
 
   const u32 = (v) => {
     const b = new Uint8Array(4);
@@ -280,8 +512,8 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
   const chunks = [
     header,
     u32(0), // Color Mode Data length = 0
-    u32(resBlock.length), // Image Resources length
-    resBlock,
+    u32(totalResLen), // Image Resources length
+    ...resBlocks,
     u32(layerMaskSecLen), // Layer & Mask Info length
     u32(layerInfoLen), // Layer Info length
     i16(-prepared.length), // Negative count => composite has transparency
@@ -290,7 +522,7 @@ function encodeLayeredPsdBlob(width, height, dpi, layerSpecs) {
   ];
   if (padLayerInfo) chunks.push(new Uint8Array(1));
   chunks.push(u32(0)); // Global layer mask info length = 0
-  chunks.push(compEncoded); // Merged composite RGBA image
+  chunks.push(compEncoded); // Merged composite image (+ optional Spot White channel)
 
   return new Blob(chunks, { type: 'image/vnd.adobe.photoshop' });
 }
@@ -445,7 +677,14 @@ async function makeStickerPsdBlob(idx, res) {
     hidden: false,
   });
 
-  return encodeLayeredPsdBlob(px, px, dpi, layerSpecs);
+  const useCmyk = ui.psdCmyk !== false;
+  return encodeLayeredPsdBlob(px, px, dpi, layerSpecs, {
+    cmyk: useCmyk,
+    spotChannel: {
+      name: isStickerApp ? 'HPI-White' : 'SpotWhite',
+      canvas: wmCanvas,
+    },
+  });
 }
 
 async function makeCardPsdBlob(side, dpi, includeBleed) {
@@ -473,10 +712,16 @@ async function makeCardPsdBlob(side, dpi, includeBleed) {
   </svg>`;
   const marksCanvas = await svgStringToCanvas(marksSvg, pxW, pxH);
 
-  return encodeLayeredPsdBlob(pxW, pxH, dpi || 300, [
-    { name: side === 'front' ? 'Card_Front_Art' : 'Card_Back_Art', canvas: artCanvas, hidden: false },
-    { name: 'CutContour_Guide', canvas: marksCanvas, hidden: false },
-  ]);
+  return encodeLayeredPsdBlob(
+    pxW,
+    pxH,
+    dpi || 300,
+    [
+      { name: side === 'front' ? 'Card_Front_Art' : 'Card_Back_Art', canvas: artCanvas, hidden: false },
+      { name: 'CutContour_Guide', canvas: marksCanvas, hidden: false },
+    ],
+    { cmyk: ui.psdCmyk !== false }
+  );
 }
 
 async function makeHeaderCardPsdBlob(dpi, includeBleed) {
@@ -510,11 +755,17 @@ async function makeHeaderCardPsdBlob(dpi, includeBleed) {
     layers: { back: false, front: false, guides: false },
   });
 
-  return encodeLayeredPsdBlob(pxW, pxH, dpi || 300, [
-    { name: 'Header_Back_Rotated180', canvas: await svgStringToCanvas(backSvg, pxW, pxH), hidden: false },
-    { name: 'Header_Front', canvas: await svgStringToCanvas(frontSvg, pxW, pxH), hidden: false },
-    { name: 'CutContour_Fold_Holes', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
-  ]);
+  return encodeLayeredPsdBlob(
+    pxW,
+    pxH,
+    dpi || 300,
+    [
+      { name: 'Header_Back_Rotated180', canvas: await svgStringToCanvas(backSvg, pxW, pxH), hidden: false },
+      { name: 'Header_Front', canvas: await svgStringToCanvas(frontSvg, pxW, pxH), hidden: false },
+      { name: 'CutContour_Fold_Holes', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
+    ],
+    { cmyk: ui.psdCmyk !== false }
+  );
 }
 
 
@@ -555,10 +806,16 @@ async function makeOfudaPsdBlob(dpi, includeBleed) {
     layers: { paper: false, ink: false, stamp: false },
   });
 
-  return encodeLayeredPsdBlob(pxW, pxH, resDpi, [
-    { name: 'Paper_Pattern', canvas: await svgStringToCanvas(paperSvg, pxW, pxH), hidden: false },
-    { name: 'Border_Inscription', canvas: await svgStringToCanvas(inkSvg, pxW, pxH), hidden: false },
-    { name: 'Vermilion_Shuin', canvas: await svgStringToCanvas(stampSvg, pxW, pxH), hidden: false },
-    { name: 'CutContour_Fold_Guide', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
-  ]);
+  return encodeLayeredPsdBlob(
+    pxW,
+    pxH,
+    resDpi,
+    [
+      { name: 'Paper_Pattern', canvas: await svgStringToCanvas(paperSvg, pxW, pxH), hidden: false },
+      { name: 'Border_Inscription', canvas: await svgStringToCanvas(inkSvg, pxW, pxH), hidden: false },
+      { name: 'Vermilion_Shuin', canvas: await svgStringToCanvas(stampSvg, pxW, pxH), hidden: false },
+      { name: 'CutContour_Fold_Guide', canvas: await svgStringToCanvas(guideSvg, pxW, pxH), hidden: false },
+    ],
+    { cmyk: ui.psdCmyk !== false }
+  );
 }

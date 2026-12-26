@@ -450,16 +450,29 @@ function initExportEvents() {
     toast(`Downloaded ${tag} SVG`);
   });
 
+  const psdCmykEl = document.getElementById('chkPsdCmyk');
+  if (psdCmykEl) {
+    psdCmykEl.addEventListener('change', (e) => {
+      ui.psdCmyk = e.target.checked;
+      scheduleAutosave();
+    });
+  }
+
   bindExportClick('btnExpStickerPsd', 'Building PSD…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     const s = stickers[ui.activeIdx];
     const mm = getStickerMm();
     const bleed = !!ui.stickerBleed;
     const tag = bleed ? `bleed_${mm + 4}mm` : `${mm}mm`;
-    toast('Building layered Photoshop (.PSD) with Spot White & CutContour…');
+    const modeTag = ui.psdCmyk !== false ? 'CMYK_SpotWhite' : 'RGB';
+    toast(
+      ui.psdCmyk !== false
+        ? 'Building 4-channel CMYK Photoshop (.PSD) with Spot White channel & CutContour…'
+        : 'Building layered RGB Photoshop (.PSD) with Spot White & CutContour…'
+    );
     const blob = await makeStickerPsdBlob(ui.activeIdx, res);
-    downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${tag}_Layered.psd`);
-    toast('Downloaded Layered Sticker PSD');
+    downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${tag}_${modeTag}_Layered.psd`);
+    toast(ui.psdCmyk !== false ? 'Downloaded CMYK + Spot White PSD' : 'Downloaded Layered RGB Sticker PSD');
   });
 
   bindExportClick('btnExpWhiteMaskPng', 'Generating…', async () => {

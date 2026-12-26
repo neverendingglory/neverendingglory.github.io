@@ -1,3 +1,8 @@
+## 41.54
+- Upgraded `js/export-psd.js` to write true 4-channel **CMYK PSDs (`colorMode = 4`)** with 80% GCR, 300% TAC cap, and K-only neutral black for crisp kanji/lineart, plus a dedicated **Spot White** channel (`0x03EE` / `0x0415` / `0x03EF` `kind = 2` Spot Color, named `HPI-White` for StickerApp or `SpotWhite` otherwise) on seal PSD exports.
+- Added persistent **CMYK PSD + Spot White Channel** toggle (`#chkPsdCmyk`, `ui.psdCmyk`, enabled by default) in `js/tpl-sticker-panes.js`, `js/events-export.js`, `js/ui-sync.js`, and `js/state.js`.
+- Added regression test `tests/psd4154.py`.
+
 ## 41.53
 - Fixed `Uncaught ReferenceError: $ is not defined` at `js/ui-sync.js:671` (`$('cOfudaMakerWarn')` → `document.getElementById('cOfudaMakerWarn')`), which was aborting `syncAllControls()` before the surface pills, desk surface selector, and millimeter ruler toggle could update.
 

@@ -1031,6 +1031,8 @@ function syncAllControls() {
   if (pbEl) pbEl.checked = !!ui.packBleed;
   const sbEl = document.getElementById('chkStickerBleed');
   if (sbEl) sbEl.checked = !!ui.stickerBleed;
+  const psdCmykEl = document.getElementById('chkPsdCmyk');
+  if (psdCmykEl) psdCmykEl.checked = ui.psdCmyk !== false;
   const gswEl = document.getElementById('chkGangStickerWhite');
   if (gswEl) gswEl.checked = ui.gangStickerWhitePage !== false;
   const gsbEl = document.getElementById('chkGangStickerBack');
