@@ -593,17 +593,48 @@ function renderCollectionWall(limit = 24) {
     });
 
   const shown = Math.min(filtered.length, Math.max(24, limit));
-  const buildThumb = (st, idx) =>
-    _wallFaceMode === 'back' && typeof renderStickerBackSVG === 'function'
-      ? renderStickerBackSVG(st, `wall66b-${idx}-`, {
-          stock: ui.stickerBackStock || 'washi',
-          showSlit: ui.stickerBackSlit !== false,
-        })
-      : renderStickerSVG(st, `wall66f-${idx}-`, {
-          includeBackdrop: true,
-          includeGuides: false,
-          includeArt: true,
-        });
+  const thumbCache = renderCollectionWall._cache || (renderCollectionWall._cache = new Map());
+  if (thumbCache.size > 160) thumbCache.clear();
+  const buildThumb = (st, idx) => {
+    const key =
+      _wallFaceMode +
+      '|' +
+      (ui.stickerBackStock || 'washi') +
+      '|' +
+      (ui.stickerBackSlit !== false ? '1' : '0') +
+      '|' +
+      idx +
+      '|' +
+      JSON.stringify([
+        st.titleText,
+        st.badgePrefix,
+        st.badgeNum,
+        st.foilStyle,
+        st.borderStyle,
+        st.bgPattern,
+        st.artCleanAssetId,
+        st.artScale,
+        st.artX,
+        st.artY,
+        st.artRot,
+        st.loreText,
+      ]);
+    const hit = thumbCache.get(key);
+    if (hit) return hit;
+    const svg =
+      _wallFaceMode === 'back' && typeof renderStickerBackSVG === 'function'
+        ? renderStickerBackSVG(st, `wall66b-${idx}-`, {
+            stock: ui.stickerBackStock || 'washi',
+            showSlit: ui.stickerBackSlit !== false,
+          })
+        : renderStickerSVG(st, `wall66f-${idx}-`, {
+            includeBackdrop: true,
+            includeGuides: false,
+            includeArt: true,
+          });
+    thumbCache.set(key, svg);
+    return svg;
+  };
 
   const selCount = _wallSelected.size;
   const bulkBar = _wallSelectMode

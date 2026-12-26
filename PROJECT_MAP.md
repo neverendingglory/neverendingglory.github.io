@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.36**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.37**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 ## Find the right file
 
@@ -62,6 +62,7 @@ python3 bundle.py
 python3 deploy.py
 ```
 
+- `pack_dev.py` builds a lightweight `Haku_Press_Dev_v<VERSION>.zip` for AI chats (excludes `fonts/`, `vendor/`, `docs/`, and giant data tables).
 - `bundle.py` writes `prism_seal_studio_bundled.html`.
 - `deploy.py` builds `dist/` and `Haku_Press_Pages_v<VERSION>.zip` using an explicit allowlist, so `PROJECT_MAP.md` and `tests/` are automatically excluded from the public Pages ZIP. Optional compression: `python3 deploy.py --esbuild PATH_TO_ESBUILD`.
 
