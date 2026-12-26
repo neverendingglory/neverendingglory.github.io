@@ -4122,7 +4122,7 @@ body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
   opacity: 0.34;
 }
 
-/* === v41.43 Prevent Header & Ofuda mode buttons from clipping in #headerViewModes === */
+/* === v41.44 Fit all mode buttons including Header & Ofuda without clipping === */
 #headerModeStrip #headerViewModes {
   gap: 2px;
   padding: 2px 4px;
@@ -4132,18 +4132,23 @@ body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
   display: none;
 }
 #headerModeStrip #headerViewModes button.mode-btn {
-  padding: 0 7px;
-  font-size: 11.5px;
+  padding: 0 6px;
+  font-size: 11px;
   flex: 0 0 auto;
 }
-@media (min-width: 1024px) {
+#headerModeStrip #headerViewModes button.mode-btn::before {
+  display: none;
+}
+#headerModeStrip #btnShuffleStyle {
+  padding: 0 8px;
+  font-size: 11px;
+}
+@media (max-width: 1460px) {
   #headerModeStrip #headerViewModes button.mode-btn {
-    padding: 0 6px;
-    font-size: 11px;
+    padding: 0 5px;
+    font-size: 10.5px;
   }
-  #headerModeStrip #headerViewModes button.mode-btn::before {
-    width: 11px;
-    height: 11px;
-    margin-right: 4px;
+  #headerModeStrip #btnShuffleStyle::before {
+    display: none;
   }
 }

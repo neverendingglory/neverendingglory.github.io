@@ -1,3 +1,6 @@
+## 41.44
+- Hid redundant `#headerViewModes .mode-btn::before` masks and tightened button/Shuffle spacing so **Header Card** and **Ofuda** fit cleanly on desktop viewports.
+
 ## 41.43
 - Fixed `#headerViewModes` mode-button horizontal padding and icon spacing so **Header** and **Ofuda** no longer clip on desktop widths.
 
