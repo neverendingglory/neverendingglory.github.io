@@ -7,7 +7,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex flex-wrap items-center justify-between gap-2 bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Artwork Touch-Up &amp; Masking Desk</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">修</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Artwork Touch-Up &amp; Masking Desk</h2></div>
           <p class="text-[11px] text-sumi-muted">Scroll to <strong class="text-sumi">Zoom</strong>, hold <strong class="text-sumi">Space + Drag</strong> to pan, use <strong class="text-oxblood">Lasso / Magic Wand</strong> to clear regions, or <strong class="text-brass-dark">Eyedropper / Brush</strong> to patch details.</p>
         </div>
         <button id="btnCloseArtEditor" class="ink-btn px-3 py-1 text-xs font-semibold">Cancel</button>
@@ -78,7 +78,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Pre-Flight Print Check</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">検</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Pre-Flight Print Check</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">Review seal spacing, backing cards, QR codes and print settings.</p>
         </div>
         <button id="btnClosePreflight" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
@@ -126,7 +126,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Batch Series Plate Importer</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">一</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Batch Series Plate Importer</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">One plate per line: <code class="text-oxblood">No, Title, #Hex, Kanji/JP, Ura-Seal Bio</code></p>
         </div>
         <button id="btnCloseBatchModal" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Cancel</button>
@@ -186,7 +186,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[84vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Studio Diagnostics · 診断パネル</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">診</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Studio Diagnostics · 診断パネル</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">Offline performance, memory, and runtime health report.</p>
         </div>
         <button id="btnCloseDiagnostics" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
@@ -207,7 +207,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-md flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">1:1 Screen Calibration · 実寸補正</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">寸</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">1:1 Screen Calibration · 実寸補正</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">Hold a standard credit/ID card (85.6 mm) against the box below.</p>
         </div>
         <button id="btnCloseCalibrate" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>
@@ -243,7 +243,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 double-rule-b flex items-center justify-between gap-2 bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">What are you making? · 制作メニュー</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">始</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">What are you making? · 制作メニュー</h2></div>
           <p class="text-[11px] text-sumi-muted">Choose a print format to jump straight to the right workspace and tools.</p>
         </div>
         <div class="flex items-center gap-1.5"><button id="btnStartScreenTour" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold text-oxblood">Quick Tour…</button><button id="btnCloseStartScreen" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button></div>
@@ -345,7 +345,7 @@ const TPL_MODALS = `
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <h2 class="font-serif text-base font-bold text-sumi tracking-wide">Projects, Branding &amp; Templates</h2>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">蔵</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Projects, Branding &amp; Templates</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">Stored locally in IndexedDB &amp; browser storage. Zero cloud uploads.</p>
         </div>
         <div class="flex items-center gap-1.5">
@@ -360,38 +360,60 @@ const TPL_MODALS = `
         <button type="button" data-ptab="wall" aria-pressed="false">Collection Wall</button>
       </div>
       <div id="projectPaneList" class="flex-1 flex flex-col min-h-0">
-        <div class="p-3 border-b border-brass-rule bg-washi-ground/70 space-y-2">
+        <div class="proj-lib-header72 p-3 border-b border-brass-rule bg-washi-ground/70 space-y-2">
           <div class="flex gap-1.5">
             <input id="inpNewProjectName" type="text" maxlength="40" placeholder="Project name (e.g. Kaiju Wave 1)" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-xs text-sumi focus:outline-none focus:border-oxblood" />
-            <button id="btnSaveProjectAs" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold shrink-0">Save As</button>
+            <button id="btnSaveProjectAs" type="button" class="ink-btn-oxblood px-3 py-1.5 text-[11px] font-semibold shrink-0">Save to Browser</button>
+            <button id="btnCreateBlankProject" type="button" class="ink-btn px-2.5 py-1.5 text-[11px] font-semibold text-sumi shrink-0">+ New Blank</button>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-            <div class="min-w-0 flex items-center gap-2">
-              <span id="lblActiveProjectStatus" class="font-mono text-sumi-muted truncate">Session: Unsaved Draft (autosaved)</span>
-              <span id="lblStorageQuota" class="font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-muted shrink-0" title="Estimated local browser storage used by saved projects and artwork"></span>
+          <div id="projectStorageSplit72" class="proj-storage-split72">
+            <div class="proj-storage-card72 proj-storage-browser72">
+              <div class="proj-storage-head72">
+                <span class="proj-storage-badge72 is-browser" id="lblBrowserStoreBadge72">Browser Archive</span>
+                <span id="lblStorageQuota" class="font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border border-brass-hair bg-washi-sheet text-sumi-muted shrink-0" title="Estimated local browser storage used by saved projects and artwork"></span>
+              </div>
+              <span id="lblActiveProjectStatus" class="font-mono text-[10.5px] text-sumi-muted truncate">Session: Unsaved Draft (autosaved)</span>
+              <small id="lblBrowserStoreNote72" class="proj-storage-note72">Saved locally in this browser (IndexedDB). Instant switching, stays on this device.</small>
             </div>
-            <div class="flex items-center gap-1.5">
-              <input id="inpProjectFilter" type="search" placeholder="Filter projects…" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-2 py-0.5 text-[10.5px] text-sumi w-36" />
-              <button id="btnCreateBlankProject" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi shrink-0">+ New Blank</button>
+            <div class="proj-storage-card72 proj-storage-json72">
+              <div class="proj-storage-head72">
+                <span class="proj-storage-badge72 is-json" id="lblJsonStoreBadge72">JSON File Backup</span>
+                <div class="proj-json-actions72">
+                  <button type="button" id="btnProjDownloadJson72" class="ink-btn px-2 py-0.5 text-[10.5px] font-semibold" title="Download current project as a portable .json file">Download .JSON</button>
+                  <button type="button" id="btnProjImportJson72" class="ink-btn px-2 py-0.5 text-[10.5px] font-semibold" title="Open a .json project file from your device">Open .JSON…</button>
+                </div>
+              </div>
+              <small id="lblJsonStoreNote72" class="proj-storage-note72">Standalone .json files saved to your disk for archival backups or moving between computers.</small>
             </div>
           </div>
           <div id="projectTemplatesBar" class="proj-tpl-bar">
-            <span class="proj-tpl-lbl">Starter templates</span>
+            <span class="proj-tpl-lbl" id="lblStarterTemplates72">Starter templates</span>
             <button type="button" data-ptpl="single" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Single Seal + Card</button>
             <button type="button" data-ptpl="wave" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">5-Seal Wave</button>
             <button type="button" data-ptpl="header" class="ink-btn px-2 py-0.5 text-[10px] font-semibold">Bag Header + Ofuda</button>
             <button type="button" id="btnCloneColourwayCurrent" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-oxblood" title="Duplicate current release as a new sofubi colourway">+ New Colourway</button>
           </div>
         </div>
-        <div id="projectFolderBar" class="project-folder-bar" hidden></div>
+        <div id="projectFolderBar" class="project-folder-bar"></div>
         <div id="projectLibraryToolbar">
-          <button type="button" id="btnProjectsGalleryView">Gallery</button>
-          <button type="button" id="btnProjectsListView">List</button>
-          <select id="selProjectSort" aria-label="Sort projects">
-            <option value="date">Recently edited</option>
-            <option value="name">Name A–Z</option>
-            <option value="count">Most seals</option>
-          </select>
+          <div class="proj-scope-group72" role="group" aria-label="Filter projects">
+            <button type="button" id="btnProjScopeAll72" data-pscope="all" aria-pressed="true">All</button>
+            <button type="button" id="btnProjScopeFav72" data-pscope="fav" aria-pressed="false">★ Favourites</button>
+            <button type="button" id="btnProjScopeRecent72" data-pscope="recent" aria-pressed="false">Recent</button>
+          </div>
+          <input id="inpProjectFilter" type="search" placeholder="Search catalogue…" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-2 py-0.5 text-[11px] text-sumi" />
+          <span id="lblProjResultCount72" class="proj-result-count72"></span>
+          <div class="proj-view-sort72">
+            <button type="button" id="btnProjectsGalleryView" aria-pressed="true">Gallery</button>
+            <button type="button" id="btnProjectsListView" aria-pressed="false">List</button>
+            <select id="selProjectSort" aria-label="Sort projects">
+              <option value="date">Recently edited</option>
+              <option value="name">Name A–Z</option>
+              <option value="count">Most seals</option>
+              <option value="name-desc">Name Z–A</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
         </div>
         <div id="projectsList" class="flex-1 overflow-y-auto p-3 text-xs"></div>
       </div>

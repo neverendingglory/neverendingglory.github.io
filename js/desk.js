@@ -51,21 +51,99 @@ function installDeskChrome() {
   };
 
   const focus = labEl('btnFocusStage');
+  const mainDesk = document.querySelector('main.workbench-desk');
+  let presentBar = labEl('stagePresentBar71');
+  if (!presentBar && mainDesk) {
+    presentBar = document.createElement('div');
+    presentBar.id = 'stagePresentBar71';
+    presentBar.className = 'stage-present-bar71';
+    presentBar.setAttribute('role', 'toolbar');
+    presentBar.setAttribute('aria-label', 'Presentation controls');
+    presentBar.hidden = true;
+    presentBar.innerHTML =
+      '<span id="presentPlateNum71" class="plate-num71" lang="ja">第壱版</span>' +
+      '<strong id="presentPlateTitle71" class="present-title71"></strong>' +
+      '<span class="present-sep71" aria-hidden="true">｜</span>' +
+      '<button type="button" id="btnPresentPrev71" title="Previous plate (←)">◀</button>' +
+      '<button type="button" id="btnPresentNext71" title="Next plate (→)">▶</button>' +
+      '<button type="button" id="btnPresentFit71" title="Fit to screen">Fit</button>' +
+      '<button type="button" id="btnPresentActual71" title="Actual print size (1:1)">1:1</button>' +
+      '<button type="button" id="btnPresentShowcase79" title="Open full Product Presentation Mode">Showcase</button>' +
+      '<button type="button" id="btnPresentExit71" class="primary" title="Exit presentation mode (Esc)">Exit</button>';
+    mainDesk.append(presentBar);
+  }
+  const syncPresentationBar71 = () => {
+    if (!presentBar) return;
+    const on = page.classList.contains('is-stage-focused');
+    presentBar.hidden = !on;
+    const s = stickers[ui.activeIdx];
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+    const numEl = labEl('presentPlateNum71');
+    const titleEl = labEl('presentPlateTitle71');
+    if (numEl) numEl.textContent = typeof formatPlateNumJa71 === 'function' ? formatPlateNumJa71(ui.activeIdx + 1) : '第壱版';
+    if (titleEl && s) titleEl.textContent = `${s.badgeNum || ui.activeIdx + 1} · ${s.titleText || ''}`;
+    const multi = stickers.length > 1;
+    const prevBtn = labEl('btnPresentPrev71');
+    const nextBtn = labEl('btnPresentNext71');
+    if (prevBtn) prevBtn.hidden = !multi;
+    if (nextBtn) nextBtn.hidden = !multi;
+    const exitBtn = labEl('btnPresentExit71');
+    if (exitBtn) exitBtn.textContent = ja ? '終了 (Esc)' : 'Exit (Esc)';
+    const fitBtn = labEl('btnPresentFit71');
+    if (fitBtn) fitBtn.textContent = ja ? '全体' : 'Fit';
+  };
+  window.syncPresentationBar71 = syncPresentationBar71;
+
+  function stepPresentPlate71(delta) {
+    if (stickers.length < 2) return;
+    ui.activeIdx = (ui.activeIdx + delta + stickers.length) % stickers.length;
+    if (typeof syncActiveCardBinding === 'function') syncActiveCardBinding();
+    syncAllControls();
+    renderStage();
+    syncPresentationBar71();
+  }
+  if (presentBar) {
+    labEl('btnPresentPrev71').onclick = () => stepPresentPlate71(-1);
+    labEl('btnPresentNext71').onclick = () => stepPresentPlate71(1);
+    labEl('btnPresentFit71').onclick = () => applyFitZoom();
+    labEl('btnPresentActual71').onclick = () => labEl('btnZoomActual')?.click();
+    const scBtn = labEl('btnPresentShowcase79');
+    if (scBtn) scBtn.onclick = () => { setFocus(false); if (typeof openPresentationMode79 === 'function') openPresentationMode79(); };
+    labEl('btnPresentExit71').onclick = () => setFocus(false);
+  }
+  const openPresBtn79 = labEl('btnOpenPresent79');
+  if (openPresBtn79) {
+    openPresBtn79.onclick = () => { if (typeof openPresentationMode79 === 'function') openPresentationMode79(); };
+  }
+
   function setFocus(on) {
     page.classList.toggle('is-stage-focused', on);
     focus.setAttribute('aria-pressed', String(on));
-    requestAnimationFrame(applyFitZoom);
+    syncPresentationBar71();
+    requestAnimationFrame(() => {
+      applyFitZoom();
+      requestAnimationFrame(() => {
+        if (typeof centerDesk === 'function') centerDesk();
+      });
+    });
   }
   focus.onclick = () => setFocus(!page.classList.contains('is-stage-focused'));
   document.addEventListener(
     'keydown',
     (e) => {
-      if (
-        e.key === 'Escape' &&
-        page.classList.contains('is-stage-focused') &&
-        !document.querySelector('dialog[open],:popover-open')
-      )
+      if (!page.classList.contains('is-stage-focused')) return;
+      if (document.querySelector('dialog[open],:popover-open')) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
         setFocus(false);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepPresentPlate71(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepPresentPlate71(1);
+      }
     },
     true
   );
@@ -181,11 +259,19 @@ function initCollapsibleCards() {
   const collapsedMap = readStudioPref('collapsedCards', {});
   const old = readStudioPref('collapsedCards92', {});
   let seq = 0;
+  const daiji69 = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+  const paneChapterCounts69 = new Map();
   const cards = document.querySelectorAll('#stickerPanes .folio-card, #cardPanes .folio-card');
   cards.forEach((cardEl, idx) => {
     const legacy = cardEl.querySelector(':scope > .folio-head, :scope > .folio-head-sumi, :scope > div:first-child > .folio-head, :scope > div:first-child > .folio-head-sumi');
     const head = legacy || cardEl.querySelector(':scope > .flex:first-child > :is(span,label).font-serif:first-child');
-    if (head) head.classList.add('folio-head');
+    if (head) {
+      head.classList.add('folio-head');
+      const ownerPane = cardEl.closest('.stab-pane, .ctab-pane')?.id || 'pane';
+      const n = paneChapterCounts69.get(ownerPane) || 0;
+      paneChapterCounts69.set(ownerPane, n + 1);
+      if (!head.dataset.chapter) head.dataset.chapter = daiji69[n] || String(n + 1);
+    }
     if (!head || cardEl.dataset.collapsibleReady) return;
     cardEl.dataset.collapsibleReady = '1';
 
@@ -350,7 +436,7 @@ function initPinnedTools() {
 
 function initDestructiveAndFeedback() {
   // Mark destructive buttons with a consistent visual danger class
-  for (const id of ['btnDelCard', 'btnResetStudio', 'btnResetPlate', 'btnResetBackingCard', 'btnClearHead', 'btnClearAllHeads']) {
+  for (const id of ['btnDelCard', 'btnResetStudio', 'btnResetPlate', 'btnResetBackingCard', 'btnClearHead', 'btnClearAllHeads', 'btnDelStylePreset', 'btnResetShortcuts41', 'btnResetUraBack']) {
     const el = labEl(id);
     if (el) el.classList.add('btn-danger');
   }
@@ -406,10 +492,10 @@ function installAppearancePanel() {
   box.innerHTML =
     '<div class="appearance-title">Interface Theme</div>' +
     '<div class="theme-picker-grid">' +
-    '<button type="button" class="theme-picker-chip" data-theme-pick="washi"><i style="background:#f5efe3;border-color:#9e3023"></i><span>Washi 和紙</span></button>' +
-    '<button type="button" class="theme-picker-chip" data-theme-pick="sumi"><i style="background:#1b1a18;border-color:#d6a842"></i><span>Sumi 墨</span></button>' +
-    '<button type="button" class="theme-picker-chip" data-theme-pick="shiro"><i style="background:#ffffff;border-color:#b52820"></i><span>Shiro 白</span></button>' +
-    '<button type="button" class="theme-picker-chip" data-theme-pick="aizome"><i style="background:#132238;border-color:#8eb2db"></i><span>Aizome 藍染</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="washi" title="Warm traditional handmade paper"><i style="background:linear-gradient(135deg,#fffdf7 55%,#a63224 55%);border-color:#a4864b"></i><span>Washi 和紙</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="shiro" title="Clean contemporary Japanese stationery"><i style="background:linear-gradient(135deg,#ffffff 55%,#b52820 55%);border-color:#9ca5b4"></i><span>Shiro 白</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="sumi" title="Charcoal ink, ivory lettering and antique gold"><i style="background:linear-gradient(135deg,#181715 55%,#d6b46c 55%);border-color:#d6b46c"></i><span>Sumi 墨</span></button>' +
+    '<button type="button" class="theme-picker-chip" data-theme-pick="aizome" title="Deep Japanese indigo with muted brass"><i style="background:linear-gradient(135deg,#0d1829 55%,#c9a864 55%);border-color:#c9a864"></i><span>Aizome 藍染</span></button>' +
     '</div>' +
     '<div class="appearance-row"><span>Density</span><div class="appearance-seg">' +
     '<button type="button" class="density-opt-btn" data-density="compact">Compact</button>' +
@@ -596,36 +682,249 @@ function initTouchColourBar() {
 
 
 
-function attachGalleryFilter(grid, source) {
+function getPresetFavs73(browserKey) {
+  const all = readStudioPref('presetFavs73', {});
+  const arr = all && Array.isArray(all[browserKey]) ? all[browserKey] : [];
+  return new Set(arr.map(String));
+}
+
+function togglePresetFav73(browserKey, val) {
+  const all = readStudioPref('presetFavs73', {});
+  const next = all && typeof all === 'object' ? { ...all } : {};
+  const set = new Set(Array.isArray(next[browserKey]) ? next[browserKey].map(String) : []);
+  const key = String(val || '');
+  if (!key) return false;
+  let added = false;
+  if (set.has(key)) set.delete(key);
+  else {
+    set.add(key);
+    added = true;
+  }
+  next[browserKey] = [...set];
+  writeStudioPref('presetFavs73', next);
+  return added;
+}
+
+function getPresetRecents73(browserKey) {
+  const all = readStudioPref('presetRecents73', {});
+  return all && Array.isArray(all[browserKey]) ? all[browserKey].map(String) : [];
+}
+
+function recordPresetRecent73(browserKey, val) {
+  const key = String(val || '');
+  if (!browserKey || !key) return;
+  const all = readStudioPref('presetRecents73', {});
+  const next = all && typeof all === 'object' ? { ...all } : {};
+  const cur = Array.isArray(next[browserKey]) ? next[browserKey].map(String) : [];
+  next[browserKey] = [key, ...cur.filter((v) => v !== key)].slice(0, 12);
+  writeStudioPref('presetRecents73', next);
+}
+
+function inferPresetCategory73(browserKey, val, label) {
+  const v = String(val || '').toLowerCase();
+  const l = String(label || '').toLowerCase();
+  const text = v + ' ' + l;
+  if (browserKey === 'sTitleFont' || browserKey === 'sKanjiFont' || browserKey === 'sBadgeFont' || browserKey === 'cHeadFont') {
+    if (/(boku|mincho|shippori|zen|dela|yusei|rampart|reggae|kaise|rocknroll|hachi|potta|stick|train|dotgothic|jp|kanji|brush|callig|和|明朝|筆)/.test(text)) return 'Japanese';
+    if (/(mono|plex mono|space|courier|code|tech)/.test(text)) return 'Mono & Tech';
+    if (/(garamond|serif|playfair|cinzel|baskerville|georgia|classic)/.test(text)) return 'Serif & Classic';
+    return 'Display & Impact';
+  }
+  if (browserKey === 'sBorderStyle' || browserKey === 'cPattern') {
+    if (/(seigaiha|asanoha|sayagata|uroko|shippo|kanoko|yagasuri|ichimatsu|kikko|tatewaku|kumiko|raimon|shimenawa|koshi|mokko|wagara|kumo)/.test(text)) return 'Wagara';
+    if (/(web|bolt|slime|kaiju|showa|flame|lightning|hazard|burst|speed|manga|retro)/.test(text)) return 'Shōwa & Kaiju';
+    if (/(sakura|leaf|bamboo|pine|chrys|kiku|wave|floral|maple|cloud|vine|peony|lotus)/.test(text)) return 'Nature & Flora';
+    return 'Geometric & Classic';
+  }
+  if (browserKey === 'sHoloStyle') {
+    if (/(gold|silver|brushed|metal|brass|copper)/.test(text)) return 'Metallic';
+    if (/(glitter|cosmos|sparkle|star|galaxy|sand|confetti)/.test(text)) return 'Glitter & Sparkle';
+    return 'Prism & Holo';
+  }
+  if (browserKey === 'sCornerStyle') {
+    if (/(cloud|kumo|wave|floral|sakura|fan|scroll|ornate)/.test(text)) return 'Ornate';
+    if (/(raimon|fret|shrine|edo|bamboo|kamon|seigaiha)/.test(text)) return 'Traditional';
+    return 'Geometric';
+  }
+  if (browserKey === 'cFrameStyle') {
+    if (/(showa|kaiju|bolt|web|slime)/.test(text)) return 'Shōwa & Kaiju';
+    if (/(raimon|shimenawa|edo|mokko|koshi|brass)/.test(text)) return 'Edo & Shrine';
+    return 'Classic';
+  }
+  if (browserKey === 'sKamonType' || browserKey === 'cHeadEmblem') {
+    if (v.startsWith('cutler33_')) return 'Cutler 1880';
+    if (/(kiku|sakura|pine|bamboo|plum|ume|maple|wave|crane|butterfly|lotus|floral)/.test(text)) return 'Nature & Flora';
+    return 'Clan & Classic';
+  }
+  if (browserKey === 'sKitThemeSelect') {
+    if (/(showa|bikkuri|candy|retro|pop|arcade)/.test(text)) return 'Shōwa & Retro';
+    if (/(gold|foil|makie|lacquer|brass|royal)/.test(text)) return 'Gold & Foil';
+    if (/(kaiju|dark|sumi|yokai|night|oni|horror|toxic)/.test(text)) return 'Kaiju & Dark';
+    return 'Shrine & Edo';
+  }
+  return 'Standard';
+}
+
+function attachGalleryFilter(grid, source, opts = {}) {
+  const browserKey = opts.browserKey || (source && source.id) || 'preset_' + (++_gallerySeq);
   const box = document.createElement('div');
   box.className = 'gallery-filter-box';
+  box.dataset.browserKey = browserKey;
   grid.before(box);
+
   const bar = document.createElement('section');
   bar.className = 'gallery-filter-bar';
   const search = document.createElement('input');
   search.type = 'search';
-  search.id = source.id + 'GallerySearch';
+  search.id = (source && source.id ? source.id : browserKey) + 'GallerySearch';
   const count = document.createElement('output');
-  count.setAttribute('aria-live','polite');
-  bar.append(search,count);
+  count.setAttribute('aria-live', 'polite');
+  bar.append(search, count);
+
+  const catBar = document.createElement('div');
+  catBar.className = 'gallery-cat-bar73';
+  catBar.setAttribute('role', 'group');
+  catBar.setAttribute('aria-label', 'Filter by category');
+
   grid.classList.add('gallery-filter-results');
-  box.append(bar,grid);
-  const fold = v => v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  box.append(bar, catBar, grid);
+
+  let activeCat = 'all';
+  const fold = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  function ensureTileBadges() {
+    const favs = getPresetFavs73(browserKey);
+    for (const b of grid.children) {
+      if (b.tagName !== 'BUTTON') continue;
+      const val = String(b.dataset.value || '');
+      if (!b.dataset.cat) {
+        const lbl = b.dataset.label || b.textContent || '';
+        b.dataset.cat = inferPresetCategory73(browserKey, val, lbl);
+      }
+      let star = b.querySelector('.preset-fav-star73');
+      if (!star && val) {
+        star = document.createElement('span');
+        star.className = 'preset-fav-star73';
+        star.setAttribute('role', 'button');
+        star.tabIndex = 0;
+        star.dataset.favVal = val;
+        const doToggle = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const on = togglePresetFav73(browserKey, val);
+          star.textContent = on ? '★' : '☆';
+          star.classList.toggle('is-fav', on);
+          star.setAttribute('aria-pressed', String(on));
+          filter();
+        };
+        star.addEventListener('click', doToggle);
+        star.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') doToggle(ev);
+        });
+        b.append(star);
+      }
+      if (star) {
+        const isFav = favs.has(val);
+        star.textContent = isFav ? '★' : '☆';
+        star.classList.toggle('is-fav', isFav);
+        star.setAttribute('aria-pressed', String(isFav));
+        star.title = isFav
+          ? pickEnJa('Remove from favourites', 'お気に入り解除')
+          : pickEnJa('Add to favourites', 'お気に入りに追加');
+      }
+    }
+  }
+
+  function renderCats() {
+    const favs = getPresetFavs73(browserKey);
+    const recents = getPresetRecents73(browserKey);
+    const cats = [];
+    const seen = new Set();
+    for (const b of grid.children) {
+      const c = b.dataset.cat;
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        cats.push(c);
+      }
+    }
+    const items = [
+      { key: 'all', label: pickEnJa('All', 'すべて') },
+      { key: '__fav__', label: `★ ${favs.size}` },
+      { key: '__recent__', label: `${pickEnJa('Recent', '履歴')}${recents.length ? ' ' + recents.length : ''}` },
+      ...(cats.length > 1 ? cats.map((c) => ({ key: c, label: c })) : []),
+    ];
+    if (activeCat !== 'all' && activeCat !== '__fav__' && activeCat !== '__recent__' && !seen.has(activeCat)) {
+      activeCat = 'all';
+    }
+    catBar.replaceChildren();
+    for (const it of items) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'gallery-cat-pill73';
+      pill.dataset.gcat = it.key;
+      pill.setAttribute('aria-pressed', String(activeCat === it.key));
+      pill.textContent = it.label;
+      pill.onclick = () => {
+        activeCat = it.key;
+        filter();
+      };
+      catBar.append(pill);
+    }
+  }
+
+  grid.addEventListener('click', (e) => {
+    if (e.target.closest('.preset-fav-star73')) return;
+    const btn = e.target.closest('button[data-value]');
+    if (!btn) return;
+    recordPresetRecent73(browserKey, btn.dataset.value);
+    renderCats();
+  });
+
   function filter() {
-    search.placeholder = pickLocaleLabel(['Filter previews','プレビューを検索','篩選預覽','筛选预览','미리보기 검색','ค้นหาตัวอย่าง']);
-    search.setAttribute('aria-label',search.placeholder);
+    ensureTileBadges();
+    renderCats();
+    search.placeholder = pickLocaleLabel(['Search presets…', 'プリセットを検索…', '搜尋預設…', '搜索预设…', '프리셋 검색…', 'ค้นหาพรีเซ็ต…']);
+    search.setAttribute('aria-label', search.placeholder);
     const query = fold(search.value);
+    const favs = getPresetFavs73(browserKey);
+    const recents = getPresetRecents73(browserKey);
+    const recentSet = new Set(recents);
     let visible = 0;
     for (const b of grid.children) {
-      const label = b.lastChild?.textContent || '';
-      b.hidden = !fold(label+' '+b.dataset.value).includes(query);
+      if (b.tagName !== 'BUTTON') continue;
+      const val = String(b.dataset.value || '');
+      const textBlob = fold((b.dataset.label || b.textContent || '') + ' ' + val + ' ' + (b.dataset.cat || ''));
+      const qOk = !query || textBlob.includes(query);
+      let cOk = true;
+      if (activeCat === '__fav__') cOk = favs.has(val);
+      else if (activeCat === '__recent__') cOk = recentSet.has(val);
+      else if (activeCat !== 'all') cOk = b.dataset.cat === activeCat;
+      b.hidden = !(qOk && cOk);
       if (!b.hidden) visible++;
     }
-    count.textContent = visible+' / '+grid.childElementCount;
+    let emptyEl = box.querySelector('.gallery-empty73');
+    if (visible === 0 && grid.childElementCount > 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('p');
+        emptyEl.className = 'gallery-empty73';
+        grid.after(emptyEl);
+      }
+      emptyEl.textContent =
+        activeCat === '__fav__'
+          ? pickEnJa('No favourites yet. Click ☆ on any preset.', 'お気に入りはまだありません。☆を押して登録できます。')
+          : activeCat === '__recent__'
+            ? pickEnJa('No recently used presets yet.', '最近使ったプリセットはまだありません。')
+            : pickEnJa('No matching presets.', '一致するプリセットがありません。');
+      emptyEl.hidden = false;
+    } else if (emptyEl) {
+      emptyEl.hidden = true;
+    }
+    count.textContent = visible + ' / ' + grid.childElementCount;
     grid.scrollTop = 0;
   }
+
   search.oninput = filter;
-  search.onkeydown = e => {
+  search.onkeydown = (e) => {
     if (e.isComposing) return;
     if (e.key === 'Escape' && search.value) {
       e.preventDefault();

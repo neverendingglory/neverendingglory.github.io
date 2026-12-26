@@ -42,6 +42,9 @@ function renderLetteringPanel(area, s) {
     area,
     tr('Japanese lettering', '和文レタリング'),
     `
+ <div class="typo75-launch-bar">
+  <button type="button" id="btnOpenTypoStudio75" class="primary">${tr('Open Typography Studio →', '書体・タイトルスタジオを開く →')}</button>
+ </div>
  <label>${tr('Print title in', '印刷する表記')}<select id="mode29"><option value="ja">日本語</option><option value="latin">${tr('Latin alphabet', 'ローマ字')}</option></select></label>
  ${field('jp', tr('Japanese name', '日本語名'), 24)}
  ${field('reading', tr('Reading (optional)', 'ふりがな（任意）'), 12)}
@@ -204,6 +207,10 @@ function renderLetteringPanel(area, s) {
     Object.assign(s, build());
     labSave(tr('Lettering saved', '文字を保存しました'));
   };
+  const openTypoBtn = labEl('btnOpenTypoStudio75');
+  if (openTypoBtn) {
+    openTypoBtn.onclick = () => renderTypographyStudio75(area, s, () => renderLetteringPanel(area, s));
+  }
   redraw();
   document.fonts.ready.then(() => {
     if (pic.isConnected) redraw();
@@ -392,4 +399,585 @@ async function renderSeriesNameProof(plates, page, pages) {
     );
   }
   return canvas;
+}
+
+
+// === v41.75 — Typography Studio ===
+const TYPO_AESTHETIC_CATEGORIES75 = [
+  { id: 'showa-horror', en: 'Shōwa Horror', ja: '昭和ホラー' },
+  { id: 'retro-kaiju', en: 'Retro Kaiju', ja: 'レトロ怪獣' },
+  { id: 'edo-woodblock', en: 'Edo Woodblock', ja: '江戸木版' },
+  { id: 'festival', en: 'Festival', ja: '祭・縁日' },
+  { id: 'manga', en: 'Manga', ja: '漫画インパクト' },
+  { id: 'traditional-mincho', en: 'Traditional Mincho', ja: '伝統明朝' },
+  { id: 'brush-calligraphy', en: 'Brush Calligraphy', ja: '毛筆書道' },
+  { id: 'vintage-candy', en: 'Vintage Candy', ja: '昭和菓子' },
+  { id: 'tokusatsu', en: 'Tokusatsu', ja: '特撮ヒーロー' },
+  { id: 'japanese-arcade', en: 'Japanese Arcade', ja: 'アーケード' },
+];
+
+const TYPO_FONT_CATALOG75 = [
+  // Japanese typefaces
+  { family: 'Dela Gothic One', weight: 400, script: 'ja', categories: ['retro-kaiju', 'manga', 'festival', 'japanese-arcade'], noteEn: 'Ultra-heavy Shōwa display gothic', noteJa: '極太昭和ゴシック' },
+  { family: 'Yuji Boku', weight: 400, script: 'ja', categories: ['brush-calligraphy', 'edo-woodblock', 'showa-horror'], noteEn: 'Expressive sumi brush kanji', noteJa: '力強い墨筆書体' },
+  { family: 'Yuji Syuku', weight: 400, script: 'ja', categories: ['brush-calligraphy', 'edo-woodblock'], noteEn: 'Classic woodblock calligrapher hand', noteJa: '江戸木版風筆文字' },
+  { family: 'Yuji Mai', weight: 400, script: 'ja', categories: ['brush-calligraphy', 'festival'], noteEn: 'Flowing ceremonial shrine brush', noteJa: '伸びやかな祭礼筆' },
+  { family: 'Reggae One', weight: 400, script: 'ja', categories: ['showa-horror', 'manga', 'festival'], noteEn: 'Jagged yōkai & anime title cut', noteJa: '妖怪・昭和アニメ調' },
+  { family: 'Rampart One', weight: 400, script: 'ja', categories: ['manga', 'vintage-candy', 'japanese-arcade'], noteEn: '3D shadow outline manga lettering', noteJa: '立体影付き漫画書体' },
+  { family: 'RocknRoll One', weight: 400, script: 'ja', categories: ['vintage-candy', 'tokusatsu', 'festival'], noteEn: 'Pop retro toy-box gothic', noteJa: 'ポップ昭和玩具書体' },
+  { family: 'Shippori Mincho', weight: 800, script: 'ja', categories: ['traditional-mincho', 'edo-woodblock', 'showa-horror'], noteEn: 'High-contrast literary Mincho', noteJa: '格調高い伝統明朝' },
+  { family: 'Kaisei Decol', weight: 700, script: 'ja', categories: ['traditional-mincho', 'vintage-candy'], noteEn: 'Ornamental retro storybook Mincho', noteJa: '装飾レトロ明朝' },
+  { family: 'Kaisei Tokumin', weight: 800, script: 'ja', categories: ['traditional-mincho', 'edo-woodblock'], noteEn: 'Heavy carved woodblock Mincho', noteJa: '特太木版明朝' },
+  { family: 'Kaisei Opti', weight: 700, script: 'ja', categories: ['traditional-mincho', 'festival'], noteEn: 'Modern printshop display Mincho', noteJa: '印刷工房向け明朝' },
+  { family: 'Noto Serif JP', weight: 900, script: 'ja', categories: ['traditional-mincho', 'edo-woodblock'], noteEn: 'Ultra-black formal Japanese serif', noteJa: '極太フォーマル明朝' },
+  // Latin typefaces
+  { family: 'Alfa Slab One', weight: 400, script: 'latin', categories: ['retro-kaiju', 'vintage-candy', 'festival'], noteEn: 'Heavy slab-serif Bikkuriman punch', noteJa: '重厚スラブセリフ' },
+  { family: 'Anton', weight: 400, script: 'latin', categories: ['tokusatsu', 'retro-kaiju', 'manga'], noteEn: 'Tall condensed poster impact', noteJa: '縦長ポスター極太' },
+  { family: 'Bungee', weight: 400, script: 'latin', categories: ['japanese-arcade', 'tokusatsu', 'festival'], noteEn: 'Signboard & arcade marquee block', noteJa: 'アーケード看板風' },
+  { family: 'Black Ops One', weight: 400, script: 'latin', categories: ['tokusatsu', 'retro-kaiju', 'japanese-arcade'], noteEn: 'Mecha stencil tokusatsu badge', noteJa: '特撮・メカステンシル' },
+  { family: 'Bangers', weight: 400, script: 'latin', categories: ['manga', 'vintage-candy', 'showa-horror'], noteEn: 'Comic SFX & pulp horror shout', noteJa: 'コミック擬音書体' },
+  { family: 'Rubik Mono One', weight: 400, script: 'latin', categories: ['japanese-arcade', 'vintage-candy'], noteEn: 'Wide retro video-game display', noteJa: 'ワイドゲームロゴ風' },
+  { family: 'Ultra', weight: 400, script: 'latin', categories: ['vintage-candy', 'retro-kaiju'], noteEn: 'Chunky vintage sweet-wrapper serif', noteJa: '昭和レトロ菓子風' },
+  { family: 'Shrikhand', weight: 400, script: 'latin', categories: ['vintage-candy', 'festival'], noteEn: 'Bold italic festival script', noteJa: '大胆イタリック装飾' },
+  { family: 'Righteous', weight: 400, script: 'latin', categories: ['tokusatsu', 'japanese-arcade'], noteEn: '70s sci-fi geometric display', noteJa: '70年代特撮ジオメトリック' },
+  { family: 'Archivo Black', weight: 400, script: 'latin', categories: ['tokusatsu', 'retro-kaiju'], noteEn: 'Clean bold industrial gothic', noteJa: '端正な極太サンセリフ' },
+  { family: 'Oswald', weight: 700, script: 'latin', categories: ['showa-horror', 'tokusatsu'], noteEn: 'Tight dramatic poster gothic', noteJa: '引き締まったポスター書体' },
+  { family: 'Montserrat', weight: 900, script: 'latin', categories: ['japanese-arcade', 'festival'], noteEn: 'Crisp modern geometric black', noteJa: 'モダン極太ジオメトリック' },
+];
+
+const TITLE_TREATMENT_PRESETS75 = [
+  {
+    id: 'showa-prism',
+    en: 'Shōwa Prism Extrude',
+    ja: '昭和プリズム立体',
+    cat: 'retro-kaiju',
+    patch: { titleFill: 'gradient', arch: 18, outline: 16, outerStroke: 8, extrude: 20, shadowOffset: 4, plateShift: 0, titleHalftone: false, titleJitter: false, titleEffect46: 'none', titleMetalRings46: 1 },
+  },
+  {
+    id: 'tokusatsu-chrome',
+    en: 'Tokusatsu Chrome Arch',
+    ja: '特撮クロムアーチ',
+    cat: 'tokusatsu',
+    patch: { titleFill: 'chrome', arch: 28, outline: 18, outerStroke: 9, extrude: 24, shadowOffset: 5, plateShift: 0, titleHalftone: true, titleJitter: false, titleEffect46: 'metal-rings', titleMetalRings46: 2 },
+  },
+  {
+    id: 'edo-brush-gold',
+    en: 'Edo Woodblock Gold',
+    ja: '江戸木版・金箔',
+    cat: 'edo-woodblock',
+    patch: { titleFill: 'gold', arch: 0, outline: 12, outerStroke: 6, extrude: 8, shadowOffset: 3, plateShift: 0, titleHalftone: false, titleJitter: true, titleEffect46: 'none', titleMetalRings46: 0 },
+  },
+  {
+    id: 'manga-impact',
+    en: 'Manga Impact Burst',
+    ja: '漫画インパクト',
+    cat: 'manga',
+    patch: { titleFill: 'solid', arch: 10, outline: 14, outerStroke: 12, extrude: 16, shadowOffset: 7, plateShift: 0, titleHalftone: true, titleJitter: true, titleEffect46: 'manga-impact', titleMetalRings46: 0 },
+  },
+  {
+    id: 'horror-shift',
+    en: 'Shōwa Horror Shift',
+    ja: '昭和ホラー版ズレ',
+    cat: 'showa-horror',
+    patch: { titleFill: 'solid', arch: 6, outline: 10, outerStroke: 14, extrude: 12, shadowOffset: 9, plateShift: 4, titleHalftone: true, titleJitter: true, titleEffect46: 'none', titleMetalRings46: 0 },
+  },
+  {
+    id: 'candy-inflated',
+    en: 'Vintage Candy Gloss',
+    ja: '昭和おまけ光沢',
+    cat: 'vintage-candy',
+    patch: { titleFill: 'sunset', arch: 22, outline: 18, outerStroke: 7, extrude: 16, shadowOffset: 3, plateShift: 0, titleHalftone: false, titleJitter: false, titleEffect46: 'inflated', titleMetalRings46: 1 },
+  },
+  {
+    id: 'arcade-rainbow',
+    en: 'Arcade Prism Rings',
+    ja: 'アーケード多重縁',
+    cat: 'japanese-arcade',
+    patch: { titleFill: 'rainbow', arch: 14, outline: 16, outerStroke: 8, extrude: 22, shadowOffset: 6, plateShift: 0, titleHalftone: false, titleJitter: false, titleEffect46: 'metal-rings', titleMetalRings46: 3 },
+  },
+  {
+    id: 'shop-plaque',
+    en: 'Festival Shop Plaque',
+    ja: '縁日看板プレート',
+    cat: 'festival',
+    patch: { titleFill: 'solid', arch: 0, outline: 12, outerStroke: 6, extrude: 6, shadowOffset: 4, plateShift: 0, titleHalftone: false, titleJitter: false, titleEffect46: 'shop-sign', titleMetalRings46: 0 },
+  },
+];
+
+function getFavFonts75() {
+  const from73 = typeof getPresetFavs73 === 'function' ? [...getPresetFavs73('sTitleFont')] : [];
+  const raw = typeof readStudioPref === 'function' ? readStudioPref('favFonts75', []) : [];
+  return new Set([...(Array.isArray(raw) ? raw : []), ...from73].map(String));
+}
+
+function toggleFavFont75(family) {
+  const fam = String(family || '').trim();
+  if (!fam) return false;
+  const set = getFavFonts75();
+  let added = false;
+  if (set.has(fam)) set.delete(fam);
+  else {
+    set.add(fam);
+    added = true;
+  }
+  if (typeof writeStudioPref === 'function') writeStudioPref('favFonts75', [...set]);
+  if (typeof togglePresetFav73 === 'function') {
+    const cur73 = getPresetFavs73('sTitleFont');
+    if (cur73.has(fam) !== added) togglePresetFav73('sTitleFont', fam);
+  }
+  return added;
+}
+
+function analyzeTitleCollision75(draft) {
+  if (!draft || typeof renderStickerSVG !== 'function') {
+    return { status: 'clear', label: pickEnJa('Clear', '重なりなし'), detail: '' };
+  }
+  const svg = renderStickerSVG(draft, 'tc75-', { includeArt: false, includeBackdrop: false, includeGuides: false });
+  const conflict = svg.includes('data-conflict31="1"');
+  const adjusted = svg.includes('data-adjust31="1"');
+  const fitPx = Number(svg.match(/data-fit31="(\d+)"/)?.[1] || draft.titleSize || 136);
+  const plan = typeof computeProtectTitlePlan === 'function' ? computeProtectTitlePlan(draft) : { ok: true, needsFix: false, conflict: '' };
+  const hasArt = typeof hasStickerArt === 'function' ? hasStickerArt(draft) : false;
+
+  if (conflict || !plan.ok) {
+    return {
+      status: 'collision',
+      label: pickEnJa('Collision risk', '重なり警告'),
+      detail: plan.conflict || pickEnJa('Title crowds corner seals or border — use Auto-Fit Title.', '文字が角印または枠に干渉しています。「自動調整」をお試しください。'),
+      fitPx,
+      plan,
+    };
+  }
+  if ((hasArt && plan.needsFix) || adjusted) {
+    return {
+      status: 'tight',
+      label: hasArt && plan.needsFix ? pickEnJa('Overlaps artwork', '原画と接触') : pickEnJa('Auto-fitted', '自動収縮中'),
+      detail: hasArt && plan.needsFix
+        ? pickEnJa('Title touches the top of the head artwork — click Auto-Fit Title to clear room.', 'タイトルが原画上部に触れています。「自動調整」で余白を確保できます。')
+        : pickEnJa(`Auto-scaled title to ${fitPx}u for clean margin clearance.`, `余白確保のため ${fitPx}u に自動調整されています。`),
+      fitPx,
+      plan,
+    };
+  }
+  return {
+    status: 'clear',
+    label: pickEnJa('Clear fit', '重なりなし'),
+    detail: pickEnJa(`Clean clearance (${fitPx}u) from frame, seals & artwork.`, `枠・印・原画と十分な余白があります（${fitPx}u）。`),
+    fitPx,
+    plan,
+  };
+}
+
+function autoFitStickerTitle75(draft) {
+  if (!draft) return draft;
+  draft.autoTitle31 = true;
+  const len = Array.from(String(draft.titleText || '').trim()).length;
+  if (len >= 12) {
+    draft.titleSize = Math.min(Number(draft.titleSize) || 136, 108);
+    draft.titleTrack = Math.min(Number(draft.titleTrack) || 6, 3);
+  } else if (len >= 8) {
+    draft.titleSize = Math.min(Number(draft.titleSize) || 136, 124);
+    draft.titleTrack = Math.min(Number(draft.titleTrack) || 6, 5);
+  }
+  if (typeof applyProtectTitleFix === 'function') {
+    applyProtectTitleFix(draft);
+  }
+  return draft;
+}
+
+function buildMiniTreatmentSvg75(sampleText, fontFamily, draft, patch) {
+  const txt = escXml((sampleText || 'KUBI').slice(0, 12));
+  const f = escXml(fontFamily || 'Dela Gothic One');
+  const col1 = escXml(draft.col1 || '#EB6101');
+  const col2 = escXml(draft.col2 || '#CB1B45');
+  const gold = escXml(draft.gold || '#E6B422');
+  const accent = escXml(draft.accent || '#1C1C1C');
+  const outW = Math.max(2, Math.round((Number(patch.outline ?? draft.outline ?? 14) / 16) * 5));
+  const outerW = Math.max(1, Math.round((Number(patch.outerStroke ?? draft.outerStroke ?? 7) / 10) * 3));
+  const extY = Math.max(0, Math.round((Number(patch.extrude ?? draft.extrude ?? 16) / 24) * 5));
+  const shY = Math.max(0, Math.round((Number(patch.shadowOffset ?? draft.shadowOffset ?? 4) / 12) * 5));
+  const shift = Number(patch.plateShift ?? draft.plateShift ?? 0);
+  const fillMode = patch.titleFill || draft.titleFill || 'gradient';
+  const gid = 'tm75_' + (++_gallerySeq);
+  const fillVal =
+    fillMode === 'gold'
+      ? gold
+      : fillMode === 'chrome'
+        ? `url(#${gid}_chr)`
+        : fillMode === 'rainbow'
+          ? `url(#${gid}_rbw)`
+          : fillMode === 'solid'
+            ? col1
+            : `url(#${gid}_grd)`;
+
+  return `<svg viewBox="0 0 220 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="${gid}_grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col1}"/><stop offset="100%" stop-color="${col2}"/></linearGradient>
+      <linearGradient id="${gid}_chr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#a7b7c8"/><stop offset="52%" stop-color="#1e293b"/><stop offset="100%" stop-color="#f8e3a1"/></linearGradient>
+      <linearGradient id="${gid}_rbw" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ff3b5c"/><stop offset="33%" stop-color="#ffd23f"/><stop offset="66%" stop-color="#38d9a9"/><stop offset="100%" stop-color="#4dabf7"/></linearGradient>
+    </defs>
+    <rect width="220" height="72" rx="4" fill="#1b1917"/>
+    ${shY > 0 ? `<text x="110" y="${44 + extY + shY}" text-anchor="middle" font-family="'${f}', sans-serif" font-size="28" font-weight="900" fill="rgba(0,0,0,0.65)">${txt}</text>` : ''}
+    ${shift > 0 ? `<text x="${110 - shift}" y="${43}" text-anchor="middle" font-family="'${f}', sans-serif" font-size="28" font-weight="900" fill="#00a6d6" opacity="0.72">${txt}</text>` : ''}
+    ${extY > 0 ? `<text x="110" y="${43 + extY}" text-anchor="middle" font-family="'${f}', sans-serif" font-size="28" font-weight="900" fill="${accent}" stroke="${accent}" stroke-width="${outW + outerW}" paint-order="stroke">${txt}</text>` : ''}
+    <text x="110" y="42" text-anchor="middle" font-family="'${f}', sans-serif" font-size="28" font-weight="900" fill="${fillVal}" stroke="${gold}" stroke-width="${outW}" paint-order="stroke" stroke-linejoin="round">${txt}</text>
+  </svg>`;
+}
+
+function renderTypographyStudio75(area, s, onBack) {
+  const t = pickEnJa;
+  const draft = structuredClone(s);
+  if (typeof draft.autoTitle31 === 'undefined') draft.autoTitle31 = true;
+
+  let scriptFilter = 'all';
+  let catFilter = 'all';
+
+  area.innerHTML = `
+    <div class="typo75-wrap">
+      <div class="typo75-head">
+        <h3 class="pressHeading64" data-seal="字">${escXml(t('Typography Studio', '書体・タイトルスタジオ'))}</h3>
+        <div class="typo75-head-actions">
+          ${onBack ? `<button type="button" id="btnTypoBack75">← ${escXml(t('Japanese Lettering', '和文レタリング'))}</button>` : ''}
+          <button type="button" id="btnTypoAutoFit75">${escXml(t('Auto-Fit Title', 'タイトル自動調整'))}</button>
+          <button type="button" id="btnTypoReset75">${escXml(t('Reset', 'リセット'))}</button>
+          <button type="button" id="btnTypoApply75" class="primary">${escXml(t('Apply Typography', '書体を適用'))}</button>
+        </div>
+      </div>
+
+      <div class="typo75-layout">
+        <aside class="typo75-preview-col">
+          <div id="typoLiveSeal75" class="typo75-live-seal"></div>
+          <div id="typoCollisionBadge75" class="typo75-collision-box" role="status" aria-live="polite"></div>
+
+          <div class="typo75-text-inputs">
+            <label>${escXml(t('Character Name', 'キャラクター名'))}
+              <input id="inpTypoTitle75" type="text" maxlength="20" value="${escXml(draft.titleText || '')}">
+            </label>
+            <label>${escXml(t('Subtitle (optional)', 'サブタイトル（任意）'))}
+              <input id="inpTypoSub75" type="text" maxlength="26" value="${escXml(draft.subTitleText || '')}">
+            </label>
+            <label class="typo75-check">
+              <input id="chkTypoAutoFit75" type="checkbox" ${draft.autoTitle31 !== false ? 'checked' : ''}>
+              ${escXml(t('Automatic text fitting & collision guard', '自動テキスト調整・重なり防止'))}
+            </label>
+          </div>
+
+          <div class="typo75-fx-box">
+            <strong class="typo75-subhead">${escXml(t('Outlines, Extrusion & Shadow', '縁取り・立体・影'))}</strong>
+            <div class="typo75-fx-grid">
+              <label><span>${escXml(t('Font Size', 'サイズ'))} <output id="vTypoSize75">${draft.titleSize || 136}</output></span><input id="rngTypoSize75" type="range" min="60" max="190" value="${draft.titleSize || 136}"></label>
+              <label><span>${escXml(t('Arch Curve', 'アーチ'))} <output id="vTypoArch75">${draft.arch ?? 18}</output></span><input id="rngTypoArch75" type="range" min="-30" max="55" value="${draft.arch ?? 18}"></label>
+              <label><span>${escXml(t('Gold Outline', '金縁'))} <output id="vTypoOutline75">${draft.outline ?? 16}</output></span><input id="rngTypoOutline75" type="range" min="4" max="30" value="${draft.outline ?? 16}"></label>
+              <label><span>${escXml(t('Outer Stroke', '外枠線'))} <output id="vTypoOuter75">${draft.outerStroke ?? 7}</output></span><input id="rngTypoOuter75" type="range" min="0" max="24" value="${draft.outerStroke ?? 7}"></label>
+              <label><span>${escXml(t('3D Extrude', '3D立体'))} <output id="vTypoExtrude75">${draft.extrude ?? 18}</output></span><input id="rngTypoExtrude75" type="range" min="0" max="36" value="${draft.extrude ?? 18}"></label>
+              <label><span>${escXml(t('Drop Shadow', 'ドロップ影'))} <output id="vTypoShadow75">${draft.shadowOffset ?? 0}</output></span><input id="rngTypoShadow75" type="range" min="0" max="18" value="${draft.shadowOffset ?? 0}"></label>
+            </div>
+          </div>
+        </aside>
+
+        <section class="typo75-browser-col">
+          <div class="typo75-card">
+            <div class="typo75-card-head">
+              <strong class="typo75-subhead">${escXml(t('Title Treatment Presets', 'タイトル装飾プリセット'))}</strong>
+              <small>${escXml(t('Visual previews of outlines, extrusion & shadows', '縁取り・立体・影のワンクリック適用'))}</small>
+            </div>
+            <div id="typoTreatmentsGrid75" class="typo75-treatments-grid"></div>
+          </div>
+
+          <div class="typo75-card">
+            <div class="typo75-card-head">
+              <strong class="typo75-subhead">${escXml(t('Typeface Specimen Browser', '書体見本ブラウザ'))}</strong>
+              <div class="typo75-script-tabs" id="typoScriptTabs75" role="tablist">
+                <button type="button" data-tscript="all" aria-pressed="true">${escXml(t('All Fonts', '全書体'))}</button>
+                <button type="button" data-tscript="ja" aria-pressed="false">${escXml(t('Japanese (和文)', '和文書体'))}</button>
+                <button type="button" data-tscript="latin" aria-pressed="false">${escXml(t('Latin (欧文)', '欧文書体'))}</button>
+                <button type="button" data-tscript="favs" aria-pressed="false">${escXml(t('★ Favourites', '★ お気に入り'))}</button>
+              </div>
+            </div>
+            <div class="typo75-search-row">
+              <input id="inpTypoSearch75" type="search" placeholder="${escXml(t('Search font or aesthetic…', '書体名・雰囲気で検索…'))}">
+              <output id="outTypoCount75" aria-live="polite"></output>
+            </div>
+            <div id="typoCatPills75" class="typo75-cat-pills" role="group" aria-label="${escXml(t('Aesthetic categories', 'テイスト分類'))}"></div>
+            <div id="typoFontGrid75" class="typo75-font-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
+  const syncSlidersFromDraft = () => {
+    const map = [
+      ['Size', 'titleSize', 136],
+      ['Arch', 'arch', 18],
+      ['Outline', 'outline', 16],
+      ['Outer', 'outerStroke', 7],
+      ['Extrude', 'extrude', 18],
+      ['Shadow', 'shadowOffset', 0],
+    ];
+    for (const [k, prop, defVal] of map) {
+      const v = draft[prop] ?? defVal;
+      const r = labEl('rngTypo' + k + '75');
+      const o = labEl('vTypo' + k + '75');
+      if (r) r.value = String(v);
+      if (o) o.textContent = String(v);
+    }
+    const chk = labEl('chkTypoAutoFit75');
+    if (chk) chk.checked = draft.autoTitle31 !== false;
+  };
+
+  const syncPreviewAndStatus = () => {
+    const prevHost = labEl('typoLiveSeal75');
+    if (prevHost) {
+      prevHost.innerHTML = renderStickerSVG(draft, 'typo75prev-', {
+        includeBackdrop: true,
+        includeGuides: false,
+        includeArt: true,
+      });
+    }
+    const colBox = labEl('typoCollisionBadge75');
+    if (colBox) {
+      const info = analyzeTitleCollision75(draft);
+      colBox.dataset.status = info.status;
+      colBox.innerHTML =
+        `<div class="typo75-col-row">` +
+          `<span class="typo75-col-pill">${escXml(info.label)}</span>` +
+          `<span class="typo75-col-detail">${escXml(info.detail)}</span>` +
+          (info.status !== 'clear' ? `<button type="button" id="btnTypoFixCol75">${escXml(t('Fix Fit', '自動修正'))}</button>` : '') +
+        `</div>`;
+      const fixBtn = labEl('btnTypoFixCol75');
+      if (fixBtn) {
+        fixBtn.onclick = () => {
+          autoFitStickerTitle75(draft);
+          syncSlidersFromDraft();
+          syncPreviewAndStatus();
+          toast(t('Adjusted title size and artwork clearance', 'タイトルサイズと原画余白を自動調整しました'));
+        };
+      }
+    }
+  };
+
+  const renderTreatments = () => {
+    const host = labEl('typoTreatmentsGrid75');
+    if (!host) return;
+    const sample = (draft.titleText || 'KUBI').trim() || 'KUBI';
+    host.replaceChildren();
+    for (const pr of TITLE_TREATMENT_PRESETS75) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'typo75-treat-card';
+      btn.dataset.treatment = pr.id;
+      const isActive =
+        draft.titleFill === pr.patch.titleFill &&
+        (draft.titleEffect46 || 'none') === pr.patch.titleEffect46 &&
+        Number(draft.extrude ?? 18) === pr.patch.extrude;
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.innerHTML =
+        `<div class="typo75-treat-svg">${buildMiniTreatmentSvg75(sample, draft.titleFont, draft, pr.patch)}</div>` +
+        `<strong>${escXml(t(pr.en, pr.ja))}</strong>`;
+      btn.onclick = () => {
+        Object.assign(draft, pr.patch);
+        syncSlidersFromDraft();
+        renderTreatments();
+        syncPreviewAndStatus();
+      };
+      host.append(btn);
+    }
+  };
+
+  const renderCategoryPills = () => {
+    const host = labEl('typoCatPills75');
+    if (!host) return;
+    host.replaceChildren();
+    const allPill = document.createElement('button');
+    allPill.type = 'button';
+    allPill.className = 'typo75-cat-pill';
+    allPill.dataset.tcat = 'all';
+    allPill.setAttribute('aria-pressed', String(catFilter === 'all'));
+    allPill.textContent = t('All Aesthetics', 'すべて');
+    allPill.onclick = () => {
+      catFilter = 'all';
+      renderCategoryPills();
+      renderFonts();
+    };
+    host.append(allPill);
+    for (const cat of TYPO_AESTHETIC_CATEGORIES75) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'typo75-cat-pill';
+      b.dataset.tcat = cat.id;
+      b.setAttribute('aria-pressed', String(catFilter === cat.id));
+      b.textContent = t(cat.en, cat.ja);
+      b.onclick = () => {
+        catFilter = cat.id;
+        renderCategoryPills();
+        renderFonts();
+      };
+      host.append(b);
+    }
+  };
+
+  const renderFonts = () => {
+    const grid = labEl('typoFontGrid75');
+    const out = labEl('outTypoCount75');
+    if (!grid) return;
+    const favs = getFavFonts75();
+    const q = String(labEl('inpTypoSearch75')?.value || '').trim().toLowerCase();
+    const sampleName = (draft.titleText || 'KUBI').trim() || 'KUBI';
+
+    const visible = TYPO_FONT_CATALOG75.filter((f) => {
+      if (scriptFilter === 'ja' && f.script !== 'ja') return false;
+      if (scriptFilter === 'latin' && f.script !== 'latin') return false;
+      if (scriptFilter === 'favs' && !favs.has(f.family)) return false;
+      if (catFilter !== 'all' && !f.categories.includes(catFilter)) return false;
+      if (q) {
+        const catLabels = f.categories
+          .map((cid) => {
+            const c = TYPO_AESTHETIC_CATEGORIES75.find((x) => x.id === cid);
+            return c ? `${c.en} ${c.ja}` : cid;
+          })
+          .join(' ');
+        const hay = `${f.family} ${f.script} ${f.noteEn} ${f.noteJa} ${catLabels}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (out) out.textContent = `${visible.length} / ${TYPO_FONT_CATALOG75.length}`;
+    grid.replaceChildren();
+    if (!visible.length) {
+      grid.innerHTML = `<p class="typo75-empty">${escXml(
+        scriptFilter === 'favs'
+          ? t('No favourite fonts yet. Click ☆ on any font specimen to save it.', 'お気に入り書体はまだありません。各カードの☆を押して登録できます。')
+          : t('No fonts match this filter.', '条件に一致する書体がありません。')
+      )}</p>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const f of visible) {
+      const isSelected = draft.titleFont === f.family;
+      const isFav = favs.has(f.family);
+      const isBundled = typeof localFontFaces !== 'undefined' && Object.hasOwn(localFontFaces, f.family);
+      const catTag = TYPO_AESTHETIC_CATEGORIES75.find((c) => c.id === f.categories[0]);
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.className = 'typo75-font-card';
+      cardBtn.dataset.family = f.family;
+      cardBtn.dataset.script = f.script;
+      cardBtn.setAttribute('aria-pressed', String(isSelected));
+      const previewStyle = `font-family:${JSON.stringify(f.family)},sans-serif;font-weight:${f.weight};`;
+      const fxShadow = `text-shadow: 0 2px 0 ${escXml(draft.accent || '#1C1C1C')}, 0 0 1px ${escXml(draft.gold || '#E6B422')};`;
+      cardBtn.innerHTML =
+        `<div class="typo75-font-top">` +
+          `<span class="typo75-script-pill">${f.script === 'ja' ? '和文 JP' : 'Latin'}</span>` +
+          (isBundled ? `<span class="typo75-offline-pill">${escXml(t('Offline', '内蔵'))}</span>` : '') +
+          `<span class="typo75-fav-btn${isFav ? ' is-fav' : ''}" role="button" tabindex="0" aria-pressed="${isFav}" title="${escXml(t('Favourite font', 'お気に入り書体'))}">${isFav ? '★' : '☆'}</span>` +
+        `</div>` +
+        `<div class="typo75-specimen" style="${previewStyle}${fxShadow}">${escXml(sampleName)}</div>` +
+        `<div class="typo75-font-meta">` +
+          `<strong>${escXml(f.family)}</strong>` +
+          `<small>${escXml(catTag ? t(catTag.en, catTag.ja) : '')} · ${escXml(t(f.noteEn, f.noteJa))}</small>` +
+        `</div>`;
+
+      const star = cardBtn.querySelector('.typo75-fav-btn');
+      const doStar = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleFavFont75(f.family);
+        renderFonts();
+      };
+      star.addEventListener('click', doStar);
+      star.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') doStar(ev);
+      });
+
+      cardBtn.onclick = () => {
+        draft.titleFont = f.family;
+        if (f.script === 'ja') draft.jpFont29 = f.family;
+        renderFonts();
+        renderTreatments();
+        syncPreviewAndStatus();
+        if (typeof loadGoogleFont === 'function') {
+          const obj = findFont(f.family, [...TITLE_FONTS, ...KANJI_FONTS]);
+          if (obj) loadGoogleFont(obj).then(syncPreviewAndStatus).catch(() => {});
+        }
+      };
+      frag.append(cardBtn);
+    }
+    grid.append(frag);
+  };
+
+  if (onBack && labEl('btnTypoBack75')) labEl('btnTypoBack75').onclick = onBack;
+  labEl('btnTypoAutoFit75').onclick = () => {
+    autoFitStickerTitle75(draft);
+    syncSlidersFromDraft();
+    syncPreviewAndStatus();
+    toast(t('Auto-fitted title and cleared collisions', 'タイトルを自動調整しました'));
+  };
+  labEl('btnTypoReset75').onclick = () => {
+    Object.assign(draft, structuredClone(s));
+    labEl('inpTypoTitle75').value = draft.titleText || '';
+    labEl('inpTypoSub75').value = draft.subTitleText || '';
+    syncSlidersFromDraft();
+    renderFonts();
+    renderTreatments();
+    syncPreviewAndStatus();
+  };
+  labEl('btnTypoApply75').onclick = () => {
+    Object.assign(s, draft);
+    if (typeof commitHistoryNow === 'function') commitHistoryNow();
+    if (typeof syncAllControls === 'function') syncAllControls();
+    if (typeof loadActiveFonts === 'function') loadActiveFonts().then(renderStage);
+    else if (typeof renderStage === 'function') renderStage();
+    if (typeof persistStudioState === 'function') persistStudioState();
+    labSave(t('Typography updated', '書体・タイトルを更新しました'));
+  };
+
+  labEl('inpTypoTitle75').oninput = (e) => {
+    draft.titleText = normalizeHalfwidthKana98(e.target.value);
+    renderFonts();
+    renderTreatments();
+    syncPreviewAndStatus();
+  };
+  labEl('inpTypoSub75').oninput = (e) => {
+    draft.subTitleText = normalizeHalfwidthKana98(e.target.value);
+    syncPreviewAndStatus();
+  };
+  labEl('chkTypoAutoFit75').onchange = (e) => {
+    draft.autoTitle31 = e.target.checked;
+    syncPreviewAndStatus();
+  };
+
+  for (const [k, prop] of [
+    ['Size', 'titleSize'],
+    ['Arch', 'arch'],
+    ['Outline', 'outline'],
+    ['Outer', 'outerStroke'],
+    ['Extrude', 'extrude'],
+    ['Shadow', 'shadowOffset'],
+  ]) {
+    const r = labEl('rngTypo' + k + '75');
+    const o = labEl('vTypo' + k + '75');
+    if (r) {
+      r.oninput = () => {
+        draft[prop] = Number(r.value);
+        if (o) o.textContent = r.value;
+        syncPreviewAndStatus();
+      };
+    }
+  }
+
+  area.querySelectorAll('#typoScriptTabs75 button').forEach((b) => {
+    b.onclick = () => {
+      scriptFilter = b.dataset.tscript;
+      area.querySelectorAll('#typoScriptTabs75 button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderFonts();
+    };
+  });
+  labEl('inpTypoSearch75').oninput = renderFonts;
+
+  renderCategoryPills();
+  renderTreatments();
+  renderFonts();
+  syncPreviewAndStatus();
 }

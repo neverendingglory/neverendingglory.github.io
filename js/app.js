@@ -52,16 +52,26 @@ function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
   cancelAnimationFrame(pendingView130);
   pendingView130=requestAnimationFrame(()=>{
     pendingView130=0;
-    if (anchor) placeAnchor130(anchor,x,y);
-    else centerDesk();
+    if (anchor) {
+      placeAnchor130(anchor,x,y);
+    } else {
+      centerDesk();
+      // Second frame settle catches late font/padding changes when switching views
+      if (keepAutoFit || keepActualZoom) {
+        requestAnimationFrame(() => {
+          if (!pendingView130 && (ui.autoFit || ui.actualZoom)) centerDesk();
+        });
+      }
+    }
   });
 }
 
 function centerDesk() {
   const sc = document.getElementById('stageScroll');
   const canvas = document.getElementById('stageCanvas');
-  sc.scrollLeft = (canvas.offsetWidth - sc.clientWidth) / 2;
-  sc.scrollTop = (canvas.offsetHeight - sc.clientHeight) / 2;
+  if (!sc || !canvas) return;
+  sc.scrollLeft = Math.max(0, Math.round((canvas.offsetWidth - sc.clientWidth) / 2));
+  sc.scrollTop = Math.max(0, Math.round((canvas.offsetHeight - sc.clientHeight) / 2));
 }
 
 // auto-fit math. uses real clientHeight on mobile so tall cards & ofuda strips fit without clipping
@@ -77,7 +87,7 @@ function applyFitZoom() {
   let fit = 1;
   if (ui.mode === 'kit') {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
-    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 122)) / 760, (availH - 28) / 322);
+    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 148)) / 760, (availH - 34) / 326);
   } else if (ui.mode === 'sticker') {
     if (ui.stickerCompare) {
       fit = Math.min((availW-40) / 660, (availH-36) / (ui.selCompareFace ? 450 : 330));
@@ -88,7 +98,7 @@ function applyFitZoom() {
       fit = Math.min(availW / 460, availH / 460);
     }
   } else if (ui.mode === 'spread') {
-    fit = Math.min((sc.clientWidth - 64) / 610, (availH - 28) / 416);
+    fit = Math.min((sc.clientWidth - (isMobile ? 56 : 112)) / 610, (availH - 34) / 420);
   } else if (ui.mode === 'header-card') {
     const d=getHeaderCardDims();
     const view=ui.headerView || (ui.headerFolded ? 'folded-front' : 'flat');
@@ -110,10 +120,10 @@ function applyFitZoom() {
 }
 
 const STUDIO_THEMES = [
-  { id: 'washi', label: 'Washi 和紙', meta: '#F5EFE3', dark: false },
-  { id: 'sumi', label: 'Sumi 墨', meta: '#1B1A18', dark: true },
+  { id: 'washi', label: 'Washi 和紙', meta: '#F6F0E4', dark: false },
+  { id: 'sumi', label: 'Sumi 墨', meta: '#181715', dark: true },
   { id: 'shiro', label: 'Shiro 白', meta: '#FFFFFF', dark: false },
-  { id: 'aizome', label: 'Aizome 藍染', meta: '#132238', dark: true },
+  { id: 'aizome', label: 'Aizome 藍染', meta: '#0D1829', dark: true },
 ];
 
 function setStudioTheme(themeId) {
@@ -139,6 +149,7 @@ function applyStudioTheme() {
   document.body.dataset.theme = themeId;
   document.documentElement.classList.toggle('theme-sumi-night', isDark);
   document.body.classList.toggle('theme-sumi-night', isDark);
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', info.meta);
@@ -191,87 +202,159 @@ async function updateStorageQuotaLabel() {
   el.textContent = stats ? `${tUi('Storage')}: ${stats.sizeLabel}` : '';
 }
 
+function formatProjectDate72(ts) {
+  if (!ts) return '';
+  try {
+    const d = new Date(ts);
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+    return d.toLocaleString(ja ? 'ja-JP' : undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
+function formatProjectRelative72(ts) {
+  if (!ts) return '';
+  const diffMin = Math.max(0, Math.round((Date.now() - Number(ts)) / 60000));
+  if (diffMin < 2) return pickEnJa('Just now', 'たった今');
+  if (diffMin < 60) return pickEnJa(`${diffMin}m ago`, `${diffMin}分前`);
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return pickEnJa(`${diffHr}h ago`, `${diffHr}時間前`);
+  const diffDay = Math.round(diffHr / 24);
+  if (diffDay < 14) return pickEnJa(`${diffDay}d ago`, `${diffDay}日前`);
+  return pickEnJa(`${Math.round(diffDay / 7)}w ago`, `${Math.round(diffDay / 7)}週間前`);
+}
+
+function formatCatalogueIndex72(idx) {
+  const daiji = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+  const n = idx + 1;
+  return '第' + (daiji[idx] || String(n).padStart(2, '0')) + '番';
+}
+
 async function renderProjectsModalList() {
   updateStorageQuotaLabel();
   const revision = ++projectLibraryRev;
   projectCoverIndices?.disconnect();
   const listEl = document.getElementById('projectsList');
   const statusEl = document.getElementById('lblActiveProjectStatus');
+  const countEl = document.getElementById('lblProjResultCount72');
   if (!listEl) return;
   const projects = await listSavedProjects();
   if (revision !== projectLibraryRev) return;
-  const order = labEl('selProjectSort').value;
+  const order = labEl('selProjectSort')?.value || 'date';
   const pins = projectPins89();
-  projects.sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)) || (order === 'name' ? a.name.localeCompare(b.name,undefined,{numeric:true}) :
-    order === 'count' ? b.plateCount-a.plateCount : b.updatedAt-a.updatedAt));
+  const cmpSort = (a, b) => {
+    if (order === 'name') return a.name.localeCompare(b.name, undefined, { numeric: true });
+    if (order === 'name-desc') return b.name.localeCompare(a.name, undefined, { numeric: true });
+    if (order === 'count') return (b.plateCount || 0) - (a.plateCount || 0);
+    if (order === 'oldest') return (a.updatedAt || 0) - (b.updatedAt || 0);
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
+  };
+  projects.sort((a, b) => Number(pins.has(b.id)) - Number(pins.has(a.id)) || cmpSort(a, b));
+
+  const favCount = projects.filter((p) => pins.has(p.id)).length;
+  const recentCutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+  const recentOrdered = [...projects].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const recentIds = new Set(recentOrdered.filter((p, i) => i < 6 || (p.updatedAt || 0) >= recentCutoff).map((p) => p.id));
+
+  const bAll = labEl('btnProjScopeAll72'), bFav = labEl('btnProjScopeFav72'), bRec = labEl('btnProjScopeRecent72');
+  if (bAll) bAll.textContent = `${pickEnJa('All', 'すべて')} (${projects.length})`;
+  if (bFav) bFav.textContent = `${pickEnJa('★ Favourites', '★ お気に入り')} (${favCount})`;
+  if (bRec) bRec.textContent = `${pickEnJa('Recent', '最近の編集')} (${recentIds.size})`;
+
   const activeMeta = activeProjectId ? projects.find((p) => p.id === activeProjectId) : null;
   if (statusEl) {
     statusEl.textContent = activeMeta
-      ? `Active: ${activeMeta.name} (${activeMeta.plateCount} plates)`
-      : tUi('Active: Unsaved Draft (autosaved locally)');
+      ? `${pickEnJa('Active', '作業中')}: ${activeMeta.name} (${activeMeta.plateCount} ${pickEnJa('plates', '枚')})`
+      : pickEnJa('Active: Unsaved Draft (autosaved locally)', '作業中: 未登録の下書き（自動保存済）');
   }
-  if (!projects.length) {
-    const msg = tUi(
-      'No named projects saved yet. Type a name above and click Save As to keep multiple toy lines in IndexedDB.'
-    );
-    listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">${escXml(msg)}</div>`;
-    return;
-  }
-  const fmtDate = (ts) => {
-    try {
-      return new Date(ts).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch (e) {
-      return '';
-    }
-  };
+
   const foldersMap = typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {};
+  const customFolders = typeof getCustomProjectFolders72 === 'function' ? getCustomProjectFolders72() : [];
   const folderCounts = new Map();
+  for (const cf of customFolders) folderCounts.set(cf, 0);
   let uncatCount = 0;
   for (const p of projects) {
     const fName = foldersMap[p.id];
     if (fName) folderCounts.set(fName, (folderCounts.get(fName) || 0) + 1);
     else uncatCount++;
   }
-  const folderSet = [...folderCounts.keys()].sort();
+  const folderSet = [...folderCounts.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const folderBar = document.getElementById('projectFolderBar');
   if (folderBar) {
-    if (!folderSet.length) {
-      folderBar.hidden = true;
-      window._activeProjectFolder = '';
-    } else {
-      folderBar.hidden = false;
-      const curF = window._activeProjectFolder || '';
-      if (curF && curF !== '__uncat__' && !folderSet.includes(curF)) window._activeProjectFolder = '';
-      if (curF === '__uncat__' && !uncatCount) window._activeProjectFolder = '';
-      folderBar.replaceChildren();
-      const pillList = [
-        { key: '', label: `All (${projects.length})` },
-        ...folderSet.map((f) => ({ key: f, label: `${f} (${folderCounts.get(f)})` })),
-        ...(uncatCount ? [{ key: '__uncat__', label: `Uncategorized (${uncatCount})` }] : []),
-      ];
-      for (const item of pillList) {
-        const fb = document.createElement('button');
-        fb.type = 'button';
-        fb.className = 'folder-pill';
-        fb.dataset.folder = item.key;
-        fb.setAttribute('aria-pressed', String((window._activeProjectFolder || '') === item.key));
-        fb.textContent = item.label;
-        fb.onclick = () => {
-          window._activeProjectFolder = item.key;
-          renderProjectsModalList();
-        };
-        folderBar.append(fb);
-      }
+    folderBar.hidden = false;
+    const curF = window._activeProjectFolder || '';
+    if (curF && curF !== '__uncat__' && !folderSet.includes(curF)) window._activeProjectFolder = '';
+    if (curF === '__uncat__' && !uncatCount) window._activeProjectFolder = '';
+    folderBar.replaceChildren();
+
+    const lbl = document.createElement('span');
+    lbl.className = 'folder-bar-lbl72';
+    lbl.textContent = pickEnJa('Collections:', '分類:');
+    folderBar.append(lbl);
+
+    const pillList = [
+      { key: '', label: `${pickEnJa('All', 'すべて')} (${projects.length})` },
+      ...folderSet.map((f) => ({ key: f, label: `${f} (${folderCounts.get(f)})`, removable: folderCounts.get(f) === 0 })),
+      ...(uncatCount && folderSet.length ? [{ key: '__uncat__', label: `${pickEnJa('Uncategorised', '未分類')} (${uncatCount})` }] : []),
+    ];
+    for (const item of pillList) {
+      const fb = document.createElement('button');
+      fb.type = 'button';
+      fb.className = 'folder-pill';
+      fb.dataset.folder = item.key;
+      fb.setAttribute('aria-pressed', String((window._activeProjectFolder || '') === item.key));
+      fb.textContent = item.label;
+      fb.onclick = () => {
+        window._activeProjectFolder = item.key;
+        renderProjectsModalList();
+      };
+      folderBar.append(fb);
     }
+
+    const addFolderBtn = document.createElement('button');
+    addFolderBtn.type = 'button';
+    addFolderBtn.id = 'btnAddProjectFolder72';
+    addFolderBtn.className = 'folder-pill folder-pill-add72';
+    addFolderBtn.textContent = pickEnJa('+ New Folder', '+ フォルダ作成');
+    addFolderBtn.onclick = async () => {
+      const next = await studioPrompt(
+        pickEnJa('New collection folder name (e.g. Wave 1, Sofubi 2027):', '新しいコレクションフォルダ名:'),
+        '',
+        pickEnJa('Create Collection Folder', 'フォルダ作成')
+      );
+      if (next && next.trim() && typeof addCustomProjectFolder72 === 'function') {
+        const added = addCustomProjectFolder72(next.trim());
+        window._activeProjectFolder = added;
+        await renderProjectsModalList();
+        toast(pickEnJa(`Created folder "${added}"`, `フォルダ「${added}」を作成しました`));
+      }
+    };
+    folderBar.append(addFolderBtn);
   }
+
+  if (!projects.length) {
+    if (countEl) countEl.textContent = '';
+    const msg = pickEnJa(
+      'No browser-saved projects yet. Enter a name above and click Save to Browser to build your collector catalogue, or open a downloaded .JSON file.',
+      'まだブラウザ保存プロジェクトがありません。上に名前を入れて「ブラウザに保存」するか、.JSONファイルを開いてください。'
+    );
+    listEl.innerHTML = `<div class="proj-empty72">${escXml(msg)}</div>`;
+    return;
+  }
+
+  const activeScope = window._activeProjectScope72 || 'all';
   const activeFolder = window._activeProjectFolder || '';
   const q = (document.getElementById('inpProjectFilter')?.value || '').trim().toLowerCase();
-  const filtered = projects.filter((p) => {
+  const sourceList = activeScope === 'recent' ? recentOrdered : projects;
+  const filtered = sourceList.filter((p) => {
+    const sOk = activeScope === 'all' || (activeScope === 'fav' ? pins.has(p.id) : recentIds.has(p.id));
     const fOk =
       !activeFolder ||
       (activeFolder === '__uncat__' ? !foldersMap[p.id] : foldersMap[p.id] === activeFolder);
@@ -281,43 +364,93 @@ async function renderProjectsModalList() {
         .join(' ')
         .toLowerCase()
         .includes(q);
-    return fOk && qOk;
+    return sOk && fOk && qOk;
   });
+
+  if (countEl) {
+    countEl.textContent =
+      filtered.length === projects.length
+        ? `${projects.length} ${pickEnJa('projects', '件')}`
+        : `${filtered.length} / ${projects.length}`;
+  }
+
   if (!filtered.length) {
-    listEl.innerHTML = `<div class="p-4 text-center text-sumi-muted border border-dashed border-brass-rule rounded-[2px]">No projects match "${escXml(q)}".</div>`;
+    const emptyMsg = q
+      ? pickEnJa(`No projects match "${q}".`, `「${q}」に一致するプロジェクトはありません。`)
+      : activeScope === 'fav'
+        ? pickEnJa('No favourite projects yet. Click ☆ on any catalogue card to favourite it.', 'お気に入りはまだありません。カードの☆を押して登録できます。')
+        : pickEnJa('No projects in this folder yet. Use the Folder button on a project card to assign one.', 'このフォルダにはまだプロジェクトがありません。各カードの「フォルダ」から分類できます。');
+    listEl.innerHTML = `<div class="proj-empty72">${escXml(emptyMsg)}</div>`;
     return;
   }
+
+  // Recently edited quick-jump ribbon (shown in All view without active search)
+  let recentShelfHtml = '';
+  if (activeScope === 'all' && !activeFolder && !q && recentOrdered.length >= 2) {
+    const topRecent = recentOrdered.slice(0, 3);
+    recentShelfHtml =
+      `<div id="projRecentShelf72" class="proj-recent-shelf72">` +
+      `<span class="proj-recent-lbl72">${escXml(pickEnJa('Recently edited', '最近の編集'))}</span>` +
+      `<div class="proj-recent-chips72">` +
+      topRecent
+        .map((rp) => {
+          const isAct = rp.id === activeProjectId;
+          return `<button type="button" class="proj-recent-chip72${isAct ? ' is-current' : ''}" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(rp.id)}" title="${escXml(rp.name)} · ${escXml(formatProjectDate72(rp.updatedAt))}">` +
+            `<strong>${escXml(rp.name)}</strong>` +
+            `<small>${escXml(formatProjectRelative72(rp.updatedAt))} · ${rp.plateCount || 0}${pickEnJa('p', '枚')}</small>` +
+          `</button>`;
+        })
+        .join('') +
+      `</div></div>`;
+  }
+
   listEl.innerHTML =
+    recentShelfHtml +
     '<div class="project-card-grid">' +
     filtered
-      .map((p) => {
+      .map((p, idx) => {
         const isAct = p.id === activeProjectId;
+        const isFav = pins.has(p.id);
+        const catNo = formatCatalogueIndex72(idx);
+        const editedStr = formatProjectDate72(p.updatedAt);
+        const relStr = formatProjectRelative72(p.updatedAt);
         const thumb = `<div class="project-proof-wrap" data-slot="${escXml(p.id)}">
-          <div class="project-thumb project-thumb-empty">箔</div>
+          <span class="proj-cat-no72" lang="ja">${catNo}</span>
+          <span class="proj-store-pill72" title="${escXml(pickEnJa('Stored in this browser (IndexedDB)', 'このブラウザ内に保存'))}">${escXml(pickEnJa('Browser', 'ブラウザ'))}</span>
+          <button type="button" class="proj-fav-btn72" data-pact="pin" data-pid="${escXml(p.id)}" aria-pressed="${isFav}" aria-label="${pickEnJa('Favourite project','お気に入り')} · ${escXml(p.name)}" title="${isFav ? pickEnJa('Remove from favourites','お気に入り解除') : pickEnJa('Add to favourites','お気に入り登録')}">${isFav ? '★' : '☆'}</button>
+          <div class="project-thumb project-thumb-empty" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(p.id)}" title="${escXml(isAct ? pickEnJa('Active project','作業中のプロジェクト') : pickEnJa('Click to open project','クリックして開く'))}">箔</div>
           <div class="project-proof-nav">
             <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled>‹</button>
             <output aria-live="polite">…</output>
             <button type="button" data-step="1" aria-label="${pickEnJa('Next sticker','次のシール')}" disabled>›</button>
           </div></div>`;
-        return `<div class="project-card ${isAct ? 'is-active-project' : ''}">
+        return `<div class="project-card ${isAct ? 'is-active-project' : ''}${isFav ? ' is-fav-project72' : ''}" data-pid="${escXml(p.id)}">
         ${thumb}
-        <div class="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-pact="pin" data-pid="${escXml(p.id)}" aria-pressed="${pins.has(p.id)}" aria-label="${pickEnJa('Pin project','固定')} · ${escXml(p.name)}" title="${pins.has(p.id)?pickEnJa('Unpin','固定解除'):pickEnJa('Pin to top','上部に固定')}">${pins.has(p.id)?'★':'☆'}</button>
-              <span class="font-semibold text-sumi truncate" title="${escXml(p.name)}">${escXml(p.name)}</span>
-              ${foldersMap[p.id] ? `<span class="project-folder-badge">${escXml(foldersMap[p.id])}</span>` : ''}
-              ${isAct ? `<span class="font-mono text-[9px] font-bold uppercase px-1 py-0.5 rounded-[1px] bg-oxblood text-washi-sheet shrink-0">${escXml(tUi('Active'))}</span>` : ''}
+        <div class="proj-card-body72 min-w-0 flex-1 flex flex-col justify-between gap-2">
+          <div class="proj-card-top72">
+            <div class="proj-title-row72">
+              <span class="proj-title-text72 font-semibold text-sumi truncate" data-inline-rename="${escXml(p.id)}" title="${escXml(p.name)} (${escXml(pickEnJa('Double-click to rename','ダブルクリックで名前変更'))})">${escXml(p.name)}</span>
+              <button type="button" class="proj-edit-icon72" data-pact="inline-rename" data-pid="${escXml(p.id)}" aria-label="${pickEnJa('Edit name','名前を編集')}" title="${pickEnJa('Edit project name inline','名前を直接編集')}">✎</button>
+              ${isAct ? `<span class="proj-active-pill72 shrink-0">${escXml(pickEnJa('Active', '作業中'))}</span>` : ''}
             </div>
-            <div class="project-card-meta">${escXml(p.studioName || '')} · ${p.plateCount || 0} ${pickLocaleLabel(['stickers','枚','張','张','장','ชิ้น'])} · ${escXml(fmtDate(p.updatedAt))}</div>
+            <div class="proj-meta-row72">
+              <span class="proj-studio-lbl72">${escXml(p.studioName || '')}</span>
+              <span class="proj-count-lbl72">${p.plateCount || 0} ${pickLocaleLabel(['seals','枚','張','张','장','ชิ้น'])}</span>
+              ${foldersMap[p.id] ? `<span class="project-folder-badge">${escXml(foldersMap[p.id])}</span>` : ''}
+            </div>
+            <div class="proj-date-row72" title="${escXml(editedStr)}">
+              <span class="proj-date-lbl72">${escXml(pickEnJa('Edited', '更新'))} ${escXml(editedStr)}</span>
+              ${relStr ? `<span class="proj-date-rel72">${escXml(relStr)}</span>` : ''}
+            </div>
           </div>
-          <div class="flex items-center flex-wrap gap-1">
-            ${isAct ? `<button type="button" data-pact="history" data-pid="${escXml(p.id)}" class="ink-btn-sumi">${pickEnJa('History','履歴')}</button>` : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="ink-btn-sumi px-2 py-0.5 text-[10px] font-semibold">${escXml(tUi('Load'))}</button>`}
-            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Rename">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
-            <button type="button" data-pact="tag" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Assign folder / collection tag">Folder</button>
-            <button type="button" data-pact="colourway" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px] text-oxblood" title="Duplicate release as a new colourway">Colourway</button>
-            <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn px-1.5 py-0.5 text-[10px]" title="Duplicate entire collection">${escXml(pickLocaleLabel(['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา']))}</button>
-            <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger px-1.5 py-0.5 text-[10px]" title="Delete">${escXml(pickLocaleLabel(['Delete', '削除', '刪除', '删除', '삭제', 'ลบ']))}</button>
+          <div class="proj-card-actions72 flex items-center flex-wrap gap-1">
+            ${isAct ? `<button type="button" data-pact="history" data-pid="${escXml(p.id)}" class="primary">${pickEnJa('History','履歴')}</button>` : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="primary">${escXml(pickEnJa('Open', '開く'))}</button>`}
+            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Rename','名前変更')}">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
+            <button type="button" data-pact="tag" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Assign collection folder','フォルダ分類')}">${escXml(pickEnJa('Folder', 'フォルダ'))}</button>
+            <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Duplicate entire project','プロジェクトを複製')}">${escXml(pickLocaleLabel(['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา']))}</button>
+            <button type="button" data-pact="colourway" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Clone as new sofubi colourway','別カラー版を複製')}">${escXml(pickEnJa('Colourway', '別色版'))}</button>
+            <button type="button" data-pact="export-json" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Download this project as a portable .JSON file','このプロジェクトを .JSON で書き出し')}">.JSON</button>
+            <button type="button" data-pact="del" data-pid="${escXml(p.id)}" class="ink-btn btn-danger" title="${pickEnJa('Delete from browser','ブラウザから削除')}">${escXml(pickLocaleLabel(['Delete', '削除', '刪除', '删除', '삭제', 'ลบ']))}</button>
           </div>
         </div>
       </div>`;
@@ -631,6 +764,7 @@ function init() {
         if (inp) inp.value = '';
         await renderProjectsModalList();
         toast(`Saved project: ${meta.name}`);
+        if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', pickEnJa('Project Saved', '保存完了'));
       } catch (err) {
         toast('Could not save project to IndexedDB');
       }
@@ -650,8 +784,45 @@ function init() {
     });
   }
   if (projListEl) {
+    const startInlineRename72 = (pid, cardEl) => {
+      const titleEl = cardEl && cardEl.querySelector('.proj-title-text72');
+      if (!titleEl || cardEl.querySelector('.proj-inline-input72')) return;
+      const orig = titleEl.textContent.trim();
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.maxLength = 40;
+      inp.value = orig;
+      inp.className = 'proj-inline-input72';
+      inp.setAttribute('aria-label', pickEnJa('Project name', 'プロジェクト名'));
+      titleEl.replaceWith(inp);
+      inp.focus();
+      inp.select();
+      let done = false;
+      const commit = async (save) => {
+        if (done) return;
+        done = true;
+        const clean = inp.value.trim();
+        if (save && clean && clean !== orig) {
+          await renameSavedProject(pid, clean);
+          toast(pickEnJa(`Renamed to "${clean}"`, `「${clean}」に名前を変更しました`));
+        }
+        await renderProjectsModalList();
+      };
+      inp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); commit(true); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); commit(false); }
+      });
+      inp.addEventListener('blur', () => commit(true));
+    };
+
+    projListEl.addEventListener('dblclick', (e) => {
+      const titleEl = e.target.closest('.proj-title-text72[data-inline-rename]');
+      if (!titleEl) return;
+      startInlineRename72(titleEl.dataset.inlineRename, titleEl.closest('.project-card'));
+    });
+
     projListEl.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-pact]');
+      const btn = e.target.closest('[data-pact]');
       if (!btn) return;
       const act = btn.dataset.pact;
       const pid = btn.dataset.pid;
@@ -663,6 +834,8 @@ function init() {
         const target=[...projListEl.querySelectorAll('[data-pact=pin]')].find(b=>b.dataset.pid===pid);
         target?.focus({preventScroll:true});
         target?.scrollIntoView({block:'nearest'});
+      } else if (act === 'inline-rename') {
+        startInlineRename72(pid, btn.closest('.project-card'));
       } else if (act === 'history' && pid === activeProjectId) {
         closeProjBtn.click();
         document.querySelector('#pressLab nav [data-panel="History"]').click();
@@ -671,30 +844,56 @@ function init() {
         if (ok) {
           await renderProjectsModalList();
           if (projModal) projModal.classList.add('hidden');
-          toast('Loaded saved project');
+          toast(pickEnJa('Loaded saved project', 'プロジェクトを読み込みました'));
         } else {
-          toast('Could not load saved project');
+          toast(pickEnJa('Could not load saved project', 'プロジェクトを読み込めませんでした'));
         }
       } else if (act === 'rename') {
-        const nextName = await studioPrompt('Rename project:', '', 'Rename Project');
+        const curCard = btn.closest('.project-card');
+        const curName = curCard?.querySelector('.proj-title-text72')?.textContent?.trim() || '';
+        const nextName = await studioPrompt(pickEnJa('Rename project:', 'プロジェクト名を変更:'), curName, pickEnJa('Rename Project', '名前変更'));
         if (nextName && nextName.trim()) {
           await renameSavedProject(pid, nextName.trim());
           await renderProjectsModalList();
-          toast('Renamed project');
+          toast(pickEnJa('Renamed project', 'プロジェクト名を変更しました'));
         }
       } else if (act === 'dup') {
         const copy = await duplicateSavedProject(pid);
         if (copy) {
+          const srcFolder = typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap()[pid] : '';
+          if (srcFolder && typeof setProjectFolder === 'function') setProjectFolder(copy.id, srcFolder);
           await renderProjectsModalList();
-          toast(`Duplicated as ${copy.name}`);
+          toast(pickEnJa(`Duplicated as ${copy.name}`, `「${copy.name}」として複製しました`));
         }
+      } else if (act === 'export-json') {
+        const data = await idbGetKey(pid);
+        const list = await listSavedProjects();
+        const meta = list.find((p) => p.id === pid);
+        if (!data) {
+          toast(pickEnJa('Project data not found', 'プロジェクトデータが見つかりません'));
+          return;
+        }
+        const slug = typeof sanitizeFilenameSlug === 'function'
+          ? sanitizeFilenameSlug((meta && meta.name) || 'project', 'project', { lower: true })
+          : 'project';
+        downloadBlob(
+          new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }),
+          `${slug}_studio_project.json`
+        );
+        toast(pickEnJa(`Exported ${meta ? meta.name : 'project'} as .JSON`, `「${meta ? meta.name : 'プロジェクト'}」を .JSON で保存しました`));
       } else if (act === 'tag') {
         const curTag = (typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap()[pid] : '') || '';
-        const nextTag = await studioPrompt('Folder / collection tag (leave blank to clear):', curTag, 'Assign Folder');
+        const existing = typeof getCustomProjectFolders72 === 'function' ? getCustomProjectFolders72() : [];
+        const hint = existing.length ? ` (${pickEnJa('Existing', '既存')}: ${existing.join(', ')})` : '';
+        const nextTag = await studioPrompt(
+          pickEnJa(`Collection folder name${hint} — leave blank to clear:`, `コレクションフォルダ名${hint}（空欄で解除）:`),
+          curTag,
+          pickEnJa('Assign Folder', 'フォルダ分類')
+        );
         if (nextTag !== null && typeof setProjectFolder === 'function') {
           setProjectFolder(pid, nextTag);
           await renderProjectsModalList();
-          toast(nextTag.trim() ? `Moved to folder "${nextTag.trim()}"` : 'Cleared folder tag');
+          toast(nextTag.trim() ? pickEnJa(`Moved to folder "${nextTag.trim()}"`, `「${nextTag.trim()}」へ分類しました`) : pickEnJa('Cleared folder tag', 'フォルダ分類を解除しました'));
         }
       } else if (act === 'colourway') {
         const nextCw = await studioPrompt(
@@ -1052,6 +1251,7 @@ function init() {
       const restore = nextMode === 'kit' && packaging(ui.mode) && beforePackaging;
       if (!packaging(nextMode)) beforePackaging = null;
       ui.mode = nextMode;
+      ui.selectedProduct71 = '';
       if (nextMode === 'sticker') {
         ui.sidebarPanel = 'sticker';
         if (ui.stickerCompare || ui.stickerGrid) {
@@ -1105,11 +1305,15 @@ function init() {
   });
   document.getElementById('btnSideSticker').addEventListener('click', () => {
     ui.sidebarPanel = 'sticker';
+    ui.selectedProduct71 = 'sticker';
     syncModeUI();
+    if (typeof syncSelectedProductHighlight71 === 'function') syncSelectedProductHighlight71(document.getElementById('previewMount'));
   });
   document.getElementById('btnSideCard').addEventListener('click', () => {
     ui.sidebarPanel = 'card';
+    ui.selectedProduct71 = 'card-front';
     syncModeUI();
+    if (typeof syncSelectedProductHighlight71 === 'function') syncSelectedProductHighlight71(document.getElementById('previewMount'));
   });
 
   // Sidebar tab switchers (Card & Sticker)
@@ -1308,7 +1512,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.68`,
+      `Haku Press Studio v41.79`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

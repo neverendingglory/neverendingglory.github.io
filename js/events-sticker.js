@@ -9,6 +9,17 @@ function initStickerEvents() {
     populateSelect('sKitThemeSelect', FULL_KIT_PRESETS, 'id', 'name');
   }
   const btnKitTheme = document.getElementById('btnApplyKitTheme');
+  const btnStudioTypo75 = document.getElementById('btnStudioOpenTypo75');
+  if (btnStudioTypo75) {
+    btnStudioTypo75.addEventListener('click', () => {
+      document.querySelector('[data-workspace="Lab"]')?.click();
+      setTimeout(() => {
+        document.querySelector('#pressLab nav button[data-panel="Lettering"]')?.click();
+        setTimeout(() => labEl('btnOpenTypoStudio75')?.click(), 40);
+      }, 30);
+    });
+  }
+
   if (btnKitTheme) {
     btnKitTheme.addEventListener('click', () => {
       const id = document.getElementById('sKitThemeSelect').value;
@@ -20,6 +31,7 @@ function initStickerEvents() {
       syncAllControls();
       loadActiveFonts().then(renderStage);
       toast(`Applied Full-Kit Theme: ${theme.name}`);
+      if (typeof playHankoStamp77 === 'function') playHankoStamp77('済', pickEnJa('Theme Applied', 'テーマ適用'));
     });
   }
 
@@ -40,7 +52,22 @@ function initStickerEvents() {
 
   // Dentōshoku Traditional Japanese Pigment Swatches
   const dentoWrap = document.getElementById('dentoshokuSwatches');
-  if (dentoWrap) dentoWrap.before(inkLibraryButton("studioInkLibrary"));
+  if (dentoWrap) {
+    dentoWrap.before(inkLibraryButton("studioInkLibrary"));
+    const colStudioBtn = document.createElement('button');
+    colStudioBtn.type = 'button';
+    colStudioBtn.id = 'btnOpenJpColourStudio74';
+    colStudioBtn.className = 'ink-btn w-full py-1.5 text-[11px] font-semibold';
+    colStudioBtn.textContent = pickEnJa('Japanese Colour Studio & Extractor', '伝統色スタジオ・原画抽出');
+    colStudioBtn.onclick = () => {
+      document.querySelector('[data-workspace="Lab"]')?.click();
+      setTimeout(() => {
+        document.querySelector('#pressLab nav button[data-panel="Colourways"]')?.click();
+        setTimeout(() => labEl('btnJpColourStudio74')?.click(), 40);
+      }, 30);
+    };
+    dentoWrap.before(colStudioBtn);
+  }
   if (dentoWrap && typeof DENTOSHOKU_SWATCHES !== 'undefined') {
     dentoWrap.innerHTML = DENTOSHOKU_SWATCHES.map(
       (sw, idx) =>

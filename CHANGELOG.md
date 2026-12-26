@@ -1,3 +1,91 @@
+## 41.79
+- **Product Presentation Mode** (`openPresentationMode79`, `exportPresentationImage79` in `js/export-promo.js`, launch buttons `#btnOpenPresent79` & `#btnPresentShowcase79` in `index.html` / `js/desk.js`, styled in `css/printshop.css`):
+  - Full-screen showcase dialog (`#presentMode79`) hiding all editing controls with optional browser Fullscreen toggle and 4 gallery backdrops (`Sumi Gallery`, `Washi Paper`, `Aizome Indigo`, `Shiro Studio`).
+  - Smooth switching across 4 views: **Large Seal** (hero sticker preview with Front ↔ Ura-Seal flip), **Card Flip** (interactive 3D Front-to-Back backing card flip via click, button, or `Space`/`F`), **Coordinated Suite** (5-piece exhibition of Seal, Card Front, Card Back, Header Card, and Ofuda Strip), and **Header & Ofuda**.
+  - Interactive pointer-driven holographic foil tilt + rainbow glare with an **Auto Foil Tilt** toggle for hands-free showcases.
+  - Optional **Studio Branding** plaque toggle (hanko seal, studio name, series subtitle, plate number), Previous/Next character navigation (`←`/`→`), and direct **Export PNG** in 4 social formats (`1:1 IG Square`, `4:5 IG Portrait`, `16:9 Showcase`, `9:16 IG Story`) with hanko stamp confirmation.
+- Added regression test `tests/present4179.py`.
+
+## 41.78
+- **Premium dark themes & independent 4-theme identity polish** in `css/printshop.css`, `js/app.js`, `js/inks.js`, and `js/desk.js`:
+  - Sharpened independent visual directions for all four themes: **Washi 和紙** (warm handmade paper), **Shiro 白** (clean contemporary Japanese stationery), **Sumi 墨** (charcoal ink `#181715`/`#23211e`, ivory lettering `#f6efe0`, antique gold `#e0ba6c`), and **Aizome 藍染** (deep Japanese indigo `#0d1829`/`#15253d`, ivory ink, muted brass `#dfc07b`).
+  - Set explicit `color-scheme` (`light`/`dark`) and `<select>`/`<option>`/`<optgroup>` surface styling so native dropdown menus match Sumi and Aizome without white flashes.
+  - Audited and fixed dark-theme contrast across every modal, dialog, and popover (`#ink86` + Coloris `themeMode: 'dark'`, `#catalogue87`, `#quick88`, `#drawer90`, `#starterGalleryDialog`, `#studioDialog`, `#exportWizard94`, `#studio42`, `#ofudaStudioModal`, `#boxStudioModal99`, `.folio-modal`, `.header-popover`, `#toast`), tooltips (`.jp-tooltip91`), inputs/placeholders, and disabled states (`--hp-disabled-bg`, `--hp-disabled-ink`, `--hp-disabled-border`).
+  - Upgraded the theme picker swatches in `js/desk.js` with dual-tone previews reflecting each theme's palette.
+- Added regression test `tests/themes4178.py`.
+
+## 41.77
+- **Subtle interface animation** in `css/printshop.css`, `js/export-print.js`, `js/workshop.js`, `js/project-hub.js`, `js/app.js`, `js/events-media.js`, `js/events-sticker.js`, and `js/inks.js`:
+  - Standardised restrained motion duration tokens across the UI: button hover (`120ms`), tab changes (`160ms`), panel expansion (`180ms`), modal opening (`200ms`), thumbnail selection (`120ms`), successful save pulse (`250ms`), and hanko stamp confirmation (`220ms`).
+  - Added a non-blocking vermilion hanko stamping confirmation (`playHankoStamp77`, `#hankoStampOverlay77`) when saving a project, exporting a JSON backup, or confirming an applied Design Lab design, kit theme, or Japanese colour palette.
+  - Added a brief `250ms` save confirmation highlight on `#btnAutosaveStatus` after autosave completes.
+  - Fully respects `prefers-reduced-motion: reduce` and keeps all animations off `#previewMount` artwork canvases.
+- Added regression test `tests/motion4177.py`.
+
+## 41.76
+- **Improved Design Lab** in `js/lab-home.js`, `js/workshop.js`, `js/atelier.js`, and `css/printshop.css`:
+  - Upgraded the 8 specialist studio cards on Design Lab Home with chapter badges (`壱`–`捌`), clearer category separation, studio summaries, larger 20px custom line icons (`getLabToolIconSvg76`), and bilingual short descriptions (`LAB_TOOL_DESCRIPTIONS76`) for all 34 tools.
+  - Added persistent **Favourite Studios** (`getFavLabTools76` / `toggleFavLabTool76`, `#btnLabFavTool76` in the header, `#labFavRail76` in the rail, and `#labFavShelf76` on Home) alongside a **Recently Used Studios** shelf (`#labRecentShelf76`) on Home.
+  - Upgraded `#lblLabPath` to clickable breadcrumb navigation (`Design Lab › Category › Tool`), added a quiet tool description context bar (`#labToolContext76`) with a **Cancel** exit at the top of opened studios, and standardised **Apply / Cancel / Reset** (`#labReset76`, `#labCancel76`) in gallery panels.
+  - Added exact return-to-editing-position restoration in `js/atelier.js` (`_syncWorkspaceForLabOpen` / `_syncWorkspaceAfterLabClose`), restoring previous workspace, sidebar scroll position, stage scroll offset, and focus on close.
+- Added regression test `tests/lab4176.py`.
+
+## 41.75
+- **Typography Studio** (`renderTypographyStudio75` in `js/japanese.js`, wired into Design Lab → Lettering and Studio → Text & Fonts, styled in `css/printshop.css`):
+  - Displays the active character name live inside every font specimen card with separate **All / Japanese (和文) / Latin (欧文) / ★ Favourites** tabs and offline-bundled badges.
+  - Groups 24 Japanese and Latin typefaces (`TYPO_FONT_CATALOG75`) across all 10 aesthetic categories (`Shōwa Horror`, `Retro Kaiju`, `Edo Woodblock`, `Festival`, `Manga`, `Traditional Mincho`, `Brush Calligraphy`, `Vintage Candy`, `Tokusatsu`, and `Japanese Arcade`) with live search.
+  - Added 8 visual **Title Treatment Presets** (`TITLE_TREATMENT_PRESETS75`) rendered as live mini SVGs (`buildMiniTreatmentSvg75`) showing outlines, 3D extrusion, metallic rings, plate shift, and shadows alongside interactive outline/extrude/shadow sliders.
+  - Added persistent favourite fonts (`getFavFonts75` / `toggleFavFont75`, synced with sidebar font favourites), one-click **Auto-Fit Title** (`autoFitStickerTitle75`), and a live **Collision Status** indicator (`analyzeTitleCollision75`) with one-click **Fix Fit**.
+- Added regression test `tests/typography4175.py`.
+
+## 41.74
+- **Japanese colour selection experience** in `js/inks.js`, `js/workshop.js`, `js/events-sticker.js`, and `css/printshop.css`:
+  - Added `CLASSIC_JAPAN_COLOURS74` featuring named traditional Japanese swatches including 朱色 Vermilion (`#EB6101`), 藍色 Indigo (`#165E83`), 墨色 Sumi ink (`#1C1C1C`), 桜色 Cherry blossom (`#FEF4F4`), 金色 Gold (`#E6B422`), 抹茶色 Matcha (`#C5C56A`), 藤色 Wisteria (`#BBC8E6`), 紅色 Crimson (`#CB1B45`), 紫紺 Deep violet (`#460E44`), and 若竹色 Young bamboo (`#68BE8D`), alongside the full 250-colour `JAPAN_INKS` archive.
+  - Added a dedicated **Japanese Colour Studio** (`renderJapaneseColourStudio74`, accessible from Design Lab → Colourways and Studio → Colors) with live seal + backing card previews, channel selection, synced favourite (`inkStars86`) and recently used (`inkRecent86`) swatches, persistent **Saved Custom Palettes** (`customPalettes74`), 8 **Coordinated Japanese Colour Combinations** (`JAPAN_COMBINATIONS74`), and **Extract Palette from Artwork** (`extractJapanesePaletteFromArt74` + `findClosestJapaneseInk74`) from active seal art or any uploaded image.
+  - Added `applyJapanesePaletteToKit74` to apply any palette across the complete product kit (seal, backing card, header card, and matched Ofuda stock) in one click, and expanded `#ink86` with **Classics** and **Combinations** tabs.
+- Added regression test `tests/colours4174.py`.
+
+## 41.73
+- **Visual preset browsers** in `js/desk.js`, `js/galleries.js`, and `css/printshop.css`:
+  - Upgraded `attachGalleryFilter` in `js/desk.js` so every sidebar preset browser supports live search, category filtering (`All`, `★ Favourites`, `Recent`, plus preset-specific categories), persistent per-browser favourites (`presetFavs73`), persistent recently used tracking (`presetRecents73`), selected-state highlighting, and `S / M / L` thumbnail sizing.
+  - Added 5 new real-renderer visual preset browsers in `js/galleries.js` alongside the upgraded border, foil, pattern, corner, card-frame, and typography browsers: **Card & Kit Templates** (`initKitThemeBrowser73`), **Japanese Crests / Kamon** (`initCrestPresetBrowser73`), **Hanko & Crest Frames + Ofuda Shuin Stamps** (`initHankoPresetBrowser73`), **Ofuda Templates** (`initOfudaTemplateBrowser73`), and **Header Card Templates** (`initHeaderTemplateBrowser73`), all rendered live via existing SVG engines.
+  - Styled category pills, per-tile favourite stars, responsive thumbnail sizing, and empty states in `css/printshop.css` across Washi, Shiro, Sumi, and Aizome.
+- Added regression test `tests/presets4173.py`.
+
+## 41.72
+- **Visual project library** styled as a Japanese collector's catalogue in `js/tpl-modals.js`, `js/project-hub.js`, `js/app.js`, and `css/printshop.css`:
+  - Upgraded catalogue cards with large illustrated 520px thumbnails, click-to-open artwork, Japanese catalogue numbering (`第壱番・第弐番…`), visible last-edited timestamps with relative time pills, and both Gallery (Grid) and List views.
+  - Added **All / ★ Favourites / Recent** scope filter tabs, a **Recently edited** quick-resume shelf, live search count, and expanded sorting (`Recently edited`, `Name A–Z`, `Name Z–A`, `Most seals`, `Oldest first`).
+  - Added direct inline project renaming (click `✎` or double-click any project title), pre-filled Rename prompt, and folder preservation when duplicating projects.
+  - Added always-accessible custom collection folders (`+ New Folder`, persisted via `getCustomProjectFolders72` / `addCustomProjectFolder72`).
+  - Added a clear two-panel **Browser Archive vs. JSON File Backup** strip (`#projectStorageSplit72`) with direct **Download .JSON**, **Open .JSON…**, and per-project **.JSON** export buttons, plus bilingual EN/JA labels.
+- Added regression test `tests/library4172.py`.
+
+## 41.71
+- **Premium artwork workspace** in `css/printshop.css`, `js/stage.js`, `js/app.js`, and `js/desk.js`:
+  - Upgraded paper and card desk shadows on `#previewMount .specimen-mount` with multi-tier contact + ambient drop-shadows across all 4 themes and all 4 desk surfaces.
+  - Refined `.desk-tonbo` corner registration marks, `#deskProofSlug`, and `#stageRulerTop` / `#stageRulerLeft` millimetre rulers with tabular monospace numbers and clean theme/surface contrast.
+  - Increased product spacing in Full Kit and Spread views, polished `#stageZoomGroup` and `#stageStatusRail`, and improved automatic centring when switching views via a second-frame settle in `updateZoom()` / `centerDesk()`.
+  - Added Japanese-numbered plate captions (`.plate-caption71` with `第壱版・第弐版・第参版` badges via `buildPlateCaptionHtml71`) and subtle selected-product highlighting (`.is-selected-product71` via `syncSelectedProductHighlight71`).
+  - Added a distraction-free presentation floating bar (`#stagePresentBar71`) inside Focus mode with plate navigation (`←`/`→`), `Fit` / `1:1`, and bilingual `Exit (Esc)` / `終了 (Esc)` controls.
+- Added regression test `tests/workspace4171.py`.
+
+## 41.70
+- **Unified button and control system** in `css/printshop.css`, `js/desk.js`, and `js/shelf.js` across Washi, Shiro, Sumi, and Aizome:
+  - Standardised Primary actions (vermilion with ivory text), Secondary actions (ivory/sheet with brass border), Selected controls (vermilion outline with tinted background), Destructive actions (deep crimson, also tagging `#btnDelStylePreset`, `#btnResetShortcuts41`, and `#btnResetUraBack`), and Disabled states (muted ink, non-interactive).
+  - Styled checkboxes across Studio, Design Lab, Export Wizard, and packaging modals as traditional Japanese *shoji*-latch sliding switches while preserving native checkbox accessibility.
+  - Unified sliders with a fine brass track and vermilion handle, dropdowns with consistent paper surfaces and theme-matched chevrons, inputs with recessed washi wells (`--hp-well`), and keyboard `:focus-visible` rings.
+  - Standardised Sumi-background / ivory-lettering tooltips (`.jp-tooltip91`), expanded tooltip selector coverage to `#stageStatusRail`, `#exportWizard94`, `#boxStudioModal99`, and `.folio-modal`, and added a pure-DOM fallback positioner in `js/shelf.js`.
+- Added regression test `tests/controls4170.py`.
+
+## 41.69
+- **Japanese visual identity refinement** in `css/printshop.css`, `js/atelier.js`, `js/create.js`, `js/workshop.js`, `js/desk.js`, and `js/tpl-modals.js`:
+  - Added pure-CSS traditional Japanese pattern tokens (`--hp-pat-seigaiha`, `--hp-pat-asanoha`, `--hp-pat-shippo`) for selective section dividers across the masthead, Production chapters, Design Lab headings/nav groups, and collector panels, while keeping artwork previews and dense controls clear of decorative patterns.
+  - Standardised vermilion hanko stamp headings across all Design Lab tool panels (`makeLabBlock` + `resolveLabSeal69`), Coordinated Packaging Generator, and all modal dialogs in `js/tpl-modals.js`.
+  - Unified Japanese chapter numbering to formal *daiji* numerals (`壱・弐・参・肆…`) across Create steps, Production groups, Studio inspector cards, and Design Lab rail sections.
+  - Standardised brass borders/rules (`--hp-brass-hair`, `--hp-brass-rule`, `--hp-brass-double`) and subtle theme-matched paper grain (`--hp-fibre`) across Washi, Shiro, Sumi, and Aizome, replacing generic heavy modal framing.
+- Added regression test `tests/identity4169.py`.
+
 ## 41.68
 - Fixed a missing font reference that prevented the tuck-box dieline from rendering.
 - Guided export appears first in Production. The five destinations now show relevant settings and a live summary.

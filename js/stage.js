@@ -600,6 +600,61 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   return `<div ${dragAttr} ${holoAttr} ${styleAttr} class="relative aspect-square overflow-hidden ${borderCls} ${touchCls} ${bgCls} ${holoCardCls}">${underHtml}<div class="holo-svg-layer ${cmykCls}">${svg}</div>${overHtml}${bleedHtml}${overlayHtml}</div>`;
 }
 
+
+// v41.71 — Polished Japanese plate captions & subtle selected-product highlighting
+const PLATE_DAIJI71 = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+
+function formatPlateNumJa71(num) {
+  const n = Math.max(1, Number(num) || 1);
+  return '第' + (PLATE_DAIJI71[n - 1] || String(n)) + '版';
+}
+
+function buildPlateCaptionHtml71(plateIndex, titleText, extraHtml = '') {
+  const numJa = formatPlateNumJa71(plateIndex);
+  return `<span class="plate-caption71 font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi"><span class="plate-num71" lang="ja">${numJa}</span><span class="plate-title71">${escXml(titleText)}</span>${extraHtml}</span>`;
+}
+
+function syncSelectedProductHighlight71(mount) {
+  if (!mount) return;
+  const mounts = Array.from(mount.querySelectorAll('.specimen-mount[data-product-kind]'));
+  if (!mounts.length) return;
+  const singleProduct = mounts.length === 1;
+  let activeKind = ui.selectedProduct71 || '';
+  if (!activeKind || !mounts.some((m) => m.dataset.productKind === activeKind)) {
+    if (ui.mode === 'kit') {
+      activeKind = ui.sidebarPanel === 'card' ? 'card-front' : 'sticker';
+    } else if (ui.mode === 'spread') {
+      const backActive = document.querySelector('.ctab-btn[data-ctab="back"].border-oxblood');
+      activeKind = backActive ? 'card-back' : 'card-front';
+    } else {
+      activeKind = mounts[0].dataset.productKind || '';
+    }
+  }
+  mounts.forEach((m) => {
+    const isSel = !singleProduct && m.dataset.productKind === activeKind;
+    m.classList.toggle('is-selected-product71', isSel);
+    const col = m.closest('.specimen-col71');
+    if (col) col.classList.toggle('is-selected-col71', isSel);
+  });
+}
+
+function bindProductSelect71(mount) {
+  if (!mount) return;
+  const mounts = mount.querySelectorAll('.specimen-mount[data-product-kind]');
+  if (mounts.length > 1) {
+    mounts.forEach((m) => {
+      m.addEventListener('pointerdown', () => {
+        const kind = m.dataset.productKind;
+        if (!kind) return;
+        ui.selectedProduct71 = kind;
+        syncSelectedProductHighlight71(mount);
+      });
+    });
+  }
+  syncSelectedProductHighlight71(mount);
+  window.syncPresentationBar71?.();
+}
+
 function renderStageNow() {
   const stageSc = document.getElementById('stageScroll');
   const prevScrollLeft = stageSc ? stageSc.scrollLeft : 0;
@@ -764,23 +819,24 @@ function renderStageNowBody() {
       includeCropMarks: showMarks && ui.cropMarks,
     });
     mount.innerHTML = `
-      <div class="flex flex-col items-center gap-1.5 shrink-0">
-        <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[0] : _ts('plate1', { mm: stMm }, `Plate I · ${stMm}×${stMm}mm Sticker`))} <span class="font-mono text-oxblood">(${escXml(s.badgeNum)})</span></span>
-        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="sticker" title="Double-click to enlarge seal">${stickerBox}</div>
+      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+        ${buildPlateCaptionHtml71(1, compactLabels ? shortLabel[0] : _ts('plate1', { mm: stMm }, `${stMm}×${stMm}mm Sticker`), ` <span class="plate-badge71 font-mono text-oxblood">No.${escXml(s.badgeNum)}</span>`)}
+        <div class="specimen-mount holo-3d-scene" data-product-kind="sticker" data-enlarge-mode="sticker" title="Double-click to enlarge seal">${stickerBox}</div>
       </div>
-      <div class="flex flex-col items-center gap-1.5 shrink-0">
-        <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[1] : _ts('plate2', {}, 'Plate II · 63×88mm Card Front'))}</span>
-        <div class="specimen-mount holo-3d-scene" data-enlarge-mode="card-front" title="Double-click to enlarge card front"><div ${sleeveHoloAttr} style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
+      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+        ${buildPlateCaptionHtml71(2, compactLabels ? shortLabel[1] : _ts('plate2', {}, '63×88mm Card Front'))}
+        <div class="specimen-mount holo-3d-scene" data-product-kind="card-front" data-enlarge-mode="card-front" title="Double-click to enlarge card front"><div ${sleeveHoloAttr} style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
       </div>
-      <div class="flex flex-col items-center gap-1.5 shrink-0">
-        <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[2] : _ts('plate3', {}, 'Plate III · 63×88mm Card Back'))}</span>
-        <div class="specimen-mount" data-enlarge-mode="card-back" title="Double-click to enlarge card back"><div style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
+      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+        ${buildPlateCaptionHtml71(3, compactLabels ? shortLabel[2] : _ts('plate3', {}, '63×88mm Card Back'))}
+        <div class="specimen-mount" data-product-kind="card-back" data-enlarge-mode="card-back" title="Double-click to enlarge card back"><div style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
       </div>`;
     mount.querySelectorAll('.btn-drop-head-prompt').forEach((btn) => {
       btn.addEventListener('click', () => document.getElementById('inpArtFile').click());
     });
     bindInteractiveStageFeatures(mount);
     applyWhiteMaskPreviewOverlay(mount);
+    bindProductSelect71(mount);
     return;
   }
 
@@ -895,12 +951,13 @@ function renderStageNowBody() {
         overlayHtml: emptyArtOverlay,
         cmykCls,
       });
-      mount.innerHTML = `<div class="specimen-mount holo-3d-scene shrink-0">${stickerBox}</div>`;
+      mount.innerHTML = `<div class="specimen-mount holo-3d-scene shrink-0" data-product-kind="sticker">${stickerBox}</div>`;
       mount.querySelectorAll('.btn-drop-head-prompt').forEach((btn) => {
         btn.addEventListener('click', () => document.getElementById('inpArtFile').click());
       });
       bindInteractiveStageFeatures(mount);
       applyWhiteMaskPreviewOverlay(mount);
+      bindProductSelect71(mount);
     }
     return;
   }
@@ -915,7 +972,8 @@ function renderStageNowBody() {
       showPeelSlit: ui.stickerBackSlit !== false,
       stockKey: ui.stickerBackStock || 'washi',
     });
-    mount.innerHTML = `<div class="specimen-mount${cmykCls}" style="${px(440)}">${svg}</div>`;
+    mount.innerHTML = `<div class="specimen-mount${cmykCls}" data-product-kind="sticker-back" style="${px(440)}">${svg}</div>`;
+    bindProductSelect71(mount);
     return;
   }
 
@@ -928,8 +986,9 @@ function renderStageNowBody() {
       showSleeve: card.previewSleeve,
       deskPreview: true,
     });
-    mount.innerHTML = `<div class="specimen-mount holo-3d-scene shrink-0"><div ${sleeveHoloAttr} style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(svg)}${cardOverHtml}${pocketNoteHtml}</div></div>`;
+    mount.innerHTML = `<div class="specimen-mount holo-3d-scene shrink-0" data-product-kind="card-front"><div ${sleeveHoloAttr} style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(svg)}${cardOverHtml}${pocketNoteHtml}</div></div>`;
     bindInteractiveStageFeatures(mount);
+    bindProductSelect71(mount);
     return;
   }
 
@@ -940,8 +999,9 @@ function renderStageNowBody() {
       includeGuides: showMarks && card.showGuides,
       includeCropMarks: showMarks && ui.cropMarks,
     });
-    mount.innerHTML = `<div class="specimen-mount shrink-0"><div style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(svg)}</div></div>`;
+    mount.innerHTML = `<div class="specimen-mount shrink-0" data-product-kind="card-back"><div style="${px(350)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(svg)}</div></div>`;
     bindInteractiveStageFeatures(mount);
+    bindProductSelect71(mount);
     return;
   }
 
@@ -1039,11 +1099,12 @@ function renderStageNowBody() {
           ? _ts('hcBack', { w: d.w, halfH }, `Sofubi Header Card · ${d.w}×${halfH}mm Folded Back (Upright)`)
           : _ts('hcFlat', { outW, outH, bleed: useBleed }, `Sofubi Header Card · ${outW}×${outH}mm`);
     const borderCls = (card.hcShape || 'rect') === 'rect' || useBleed ? 'border border-brass-hair' : '';
-    mount.innerHTML = `<div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${labelTxt}</span>
-      <div class="specimen-mount"><div style="${px(460)}aspect-ratio:${outW}/${outH};" class="relative overflow-hidden ${borderCls} ${matteCls}">${wrapProofSplit(hcSvg)}</div></div>
+    mount.innerHTML = `<div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+      ${buildPlateCaptionHtml71(ui.activeIdx + 1, labelTxt)}
+      <div class="specimen-mount" data-product-kind="header-card"><div style="${px(460)}aspect-ratio:${outW}/${outH};" class="relative overflow-hidden ${borderCls} ${matteCls}">${wrapProofSplit(hcSvg)}</div></div>
     </div>`;
     bindInteractiveStageFeatures(mount);
+    bindProductSelect71(mount);
     return;
   }
 
@@ -1070,10 +1131,11 @@ function renderStageNowBody() {
       { bleed: useBleed, w: od.w, h: od.h, outW, outH },
       useBleed ? `Ofuda Sealing Strip · ${outW}×${outH}mm (3mm Bleed)` : `Ofuda Sealing Strip · ${od.w}×${od.h}mm`
     );
-    mount.innerHTML = `<div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${labelTxt}</span>
-      <div class="specimen-mount"><div style="${px(ofBasePx)}aspect-ratio:${outW}/${outH};" class="overflow-hidden border border-brass-hair ${matteCls}">${ofSvg}</div></div>
+    mount.innerHTML = `<div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+      ${buildPlateCaptionHtml71(ui.activeIdx + 1, labelTxt)}
+      <div class="specimen-mount" data-product-kind="ofuda"><div style="${px(ofBasePx)}aspect-ratio:${outW}/${outH};" class="overflow-hidden border border-brass-hair ${matteCls}">${ofSvg}</div></div>
     </div>`;
+    bindProductSelect71(mount);
     return;
   }
 
@@ -1092,13 +1154,14 @@ function renderStageNowBody() {
     includeCropMarks: showMarks && ui.cropMarks,
   });
   mount.innerHTML = `
-    <div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[1] : _ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50', getCardPocketMetrics().width + '×' + getCardPocketMetrics().width))}</span>
-      <div class="specimen-mount holo-3d-scene"><div ${sleeveHoloAttr} style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
+    <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+      ${buildPlateCaptionHtml71(1, compactLabels ? shortLabel[1] : _ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50', getCardPocketMetrics().width + '×' + getCardPocketMetrics().width))}
+      <div class="specimen-mount holo-3d-scene" data-product-kind="card-front"><div ${sleeveHoloAttr} style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
     </div>
-    <div class="flex flex-col items-center gap-1.5 shrink-0">
-      <span class="font-serif text-[11px] font-bold uppercase tracking-[0.12em] text-sumi">${escXml(compactLabels ? shortLabel[2] : _ts('verso', {}, 'Verso · Back (Credits + Vector QR)'))}</span>
-      <div class="specimen-mount"><div style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
+    <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
+      ${buildPlateCaptionHtml71(2, compactLabels ? shortLabel[2] : _ts('verso', {}, 'Verso · Back (Credits + Vector QR)'))}
+      <div class="specimen-mount" data-product-kind="card-back"><div style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
     </div>`;
   bindInteractiveStageFeatures(mount);
+  bindProductSelect71(mount);
 }

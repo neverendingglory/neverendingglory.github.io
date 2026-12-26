@@ -10,6 +10,43 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 2800);
 }
 
+// v41.77 — Restrained hanko stamp confirmation (non-blocking, respects prefers-reduced-motion)
+let hankoStampTimer77 = null;
+function playHankoStamp77(sealChar = '済', label = '') {
+  try {
+    let el = document.getElementById('hankoStampOverlay77');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'hankoStampOverlay77';
+      el.className = 'hanko-stamp-confirm77';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      el.hidden = true;
+      el.innerHTML = '<span class="hanko-stamp-seal77" lang="ja" aria-hidden="true"></span><span class="hanko-stamp-lbl77"></span>';
+      document.body.append(el);
+    }
+    const sealEl = el.querySelector('.hanko-stamp-seal77');
+    const lblEl = el.querySelector('.hanko-stamp-lbl77');
+    if (sealEl) sealEl.textContent = String(sealChar || '済').slice(0, 2);
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+    const text = label || (sealChar === '保' ? (ja ? '保存完了' : 'Saved') : (ja ? '適用完了' : 'Applied'));
+    if (lblEl) lblEl.textContent = text;
+    clearTimeout(hankoStampTimer77);
+    el.hidden = false;
+    el.classList.remove('is-stamping77', 'is-fading77');
+    void el.offsetWidth;
+    el.classList.add('is-stamping77');
+    hankoStampTimer77 = setTimeout(() => {
+      el.classList.add('is-fading77');
+      hankoStampTimer77 = setTimeout(() => {
+        el.hidden = true;
+        el.classList.remove('is-stamping77', 'is-fading77');
+      }, 220);
+    }, 1050);
+  } catch {}
+}
+
 const WINDOWS_RESERVED_NAMES55 = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
 function sanitizeFilenameSlug(input, fallback = 'haku_press', opts = {}) {

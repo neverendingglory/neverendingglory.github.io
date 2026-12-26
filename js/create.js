@@ -661,7 +661,7 @@ function mountCreateSidebar(box, open) {
   previewBack.type = 'button';
   previewBack.id = 'previewBack62';
   headings[3].before(previewBack);
-  const kanjiSteps = ['壱', '弐', '参', '四'];
+  const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   // Keep existing inputs and listeners mounted. Direct-child selectors also
   // drive translations, theme styling and the collection picker.

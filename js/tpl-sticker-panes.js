@@ -94,6 +94,7 @@ const TPL_STICKER_PANES = `
               <div class="text-xs"><button type="button" class="ink-btn" id="check36">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden>Make room</button></div>
               <input id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
               <input id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional 2nd arched subtitle (e.g. 怪獣シリーズ)" />
+              <button id="btnStudioOpenTypo75" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold" title="Open visual Typography Studio with Japanese &amp; Latin aesthetic groups, title treatments, and collision detection">Typography Studio · 書体スタジオ</button>
               <select id="sTitleFont" class="folio-field"></select>
               <div class="grid grid-cols-2 gap-2 pt-0.5">
                 <div><div class="folio-range-row"><span>Arch Curve</span><span id="vArch" class="folio-val">18</span></div><input id="sArch" type="range" min="-30" max="55" value="18" class="w-full" /></div>

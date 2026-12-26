@@ -20,35 +20,110 @@ function syncProductFamily() {
   }
 }
 
+// v41.76 — Bilingual short descriptions & favourite tool helpers for Design Lab studios
+const LAB_TOOL_DESCRIPTIONS76 = {
+  Variations: ['Roll 24 instant style studies & mix parts', '24案のバリエーション生成と要素合成'],
+  Collections: ['15 curated Japanese printshop themes', '日本の印刷工房テーマ15選'],
+  Favourites: ['Starred style looks saved for reuse', 'お気に入り保存済みのスタイル一覧'],
+  Templates: ['Save, share & import reusable kit templates', 'テンプレートの保存・共有・読込'],
+  Recent: ['Recently applied style looks', '最近適用したスタイル履歴'],
+  Search: ['Jump to any studio, style or setting', 'ツール・機能・設定を高速検索'],
+  Layers: ['Arrange extra motifs, zones & opacity', '装飾レイヤーの追加・配置・透過調整'],
+  'Layout check': ['Inspect title clearance, margins & bleed', 'タイトル余白と干渉をチェック'],
+  Lettering: ['Japanese titles, furigana & Typography Studio', '和文表記・ふりがな・書体スタジオ'],
+  'Series names': ['Batch edit English & Japanese plate names', 'シリーズ全版の和欧名称を一括編集'],
+  Surfaces: ['Paper stocks, gloss & laminate previews', '紙質・マット・クリア素材の質感確認'],
+  'Vintage print': ['Halftones, plate shift & aged ink grain', '網点・版ズレ・昭和レトロ印刷効果'],
+  'Card fit': ['Verify 48mm seal pocket alignment on cards', '台紙ポケットとシールの寸法合わせ'],
+  Borders: ['Browse traditional & retro seal frames', '和柄・昭和枠デザインを一覧比較'],
+  Crests: ['Traditional Kamon & Cutler 1880 emblems', '家紋・紋章ライブラリから選択'],
+  Hanko: ['Carve custom vermilion studio stamps', 'オリジナルの朱肉落款・印章を作成'],
+  'Kit themes': ['One-click seal + backing card sets', 'シールと台紙の統一デザインセット'],
+  Colourways: ['Japanese Colour Studio & Vinyl Simulator', '伝統色スタジオとソフビ配色試作'],
+  Foil: ['Holographic foil stocks & Foil Editor', 'ホログラム箔選択と箔エディタ'],
+  'Compare foils': ['Side-by-side foil finish comparison', '箔の輝きを並べて比較'],
+  'Light table': ['Inspect translucency, gloss & white mask', '透過光・光沢・白版の検品ライトボックス'],
+  Rarity: ['Chase tiers, foil upgrades & wave sets', 'レア度展開とシークレット構成'],
+  Artwork: ['Import, clean, trace & foreground breakout', '原画の取込・切り抜き・枠飛び出し'],
+  Builder: ['Mix-and-match yōkai & kaiju character creator', 'パーツ組合せ妖怪・怪獣キャラ作成'],
+  Vectors: ['Edit individual SVG fills, strokes & scale', 'ベクター図形の色・線幅・配置を編集'],
+  Cuts: ['Custom contour die-cut paths & margins', '輪郭ダイカット線と余白の設定'],
+  'Bag Studio': ['Poly bag, folded header & staple preview', 'ヘッダー付き袋入り見本とホチキス'],
+  Mockups: ['Sofubi Product Photography Studio & drops', 'ソフビ撮影スタジオと4カット一括出力'],
+  Releases: ['Coordinated packaging, certificates & boxes', '連動パッケージ・証明書・箱一括制作'],
+  'Sticker album': ['Printable Japanese collector binder & zukan', '印刷用シール図鑑・バインダー台紙生成'],
+  'Print run': ['Set per-plate quantities & gang-run counts', '版ごとの印刷枚数と面付け設定'],
+  'Print check': ['Check white underbase choke & registration', '白版チョークと見当合わせを最終確認'],
+  'ICC proof': ['Preview printer CMYK profile gamut shifts', '印刷用ICCプロファイルで色域確認'],
+  History: ['Browse & restore autosaved project snapshots', '自動保存スナップショットの履歴と復元'],
+};
+
+function getLabToolDesc76(key) {
+  const pair = LAB_TOOL_DESCRIPTIONS76[key];
+  if (!pair) return '';
+  return typeof studioLang !== 'undefined' && studioLang === 'ja' ? pair[1] : pair[0];
+}
+
+function getLabToolIconSvg76(key, size = 20) {
+  const path = typeof TOOL_ICON_PATHS !== 'undefined' ? TOOL_ICON_PATHS[key] : '';
+  const fallback = 'M4 4h16v16H4zM9 9h6v6H9z';
+  return `<svg class="lab-tool-svg76" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path || fallback}"/></svg>`;
+}
+
+function getFavLabTools76() {
+  const raw = typeof readStudioPref === 'function' ? readStudioPref('labFavTools76', []) : [];
+  return Array.isArray(raw) ? raw.map(String).filter(Boolean) : [];
+}
+
+function toggleFavLabTool76(key) {
+  const k = String(key || '').trim();
+  if (!k || k === 'Home') return false;
+  const cur = getFavLabTools76();
+  let added = false;
+  const next = cur.includes(k) ? cur.filter((x) => x !== k) : ((added = true), [k, ...cur].slice(0, 12));
+  if (typeof writeStudioPref === 'function') writeStudioPref('labFavTools76', next);
+  window.refreshLabRailShelves76?.();
+  return added;
+}
+
 // The index references the same tool IDs as the navigation rail.
 // Each little two-ink print is self-contained and uses no external assets.
 function renderLabHome63(area, nav, open) {
   const groups = [
     ['原画','Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Builder|Artwork|Vectors|Layers|Cuts','#943724','#f7c274',
-      '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>'],
+      '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
+      'Build creatures, clean art, edit vectors & custom die-cuts', '妖怪キャラ作成・原画切り抜き・ベクター・型抜き'],
     ['装飾','Borders & seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
       'Borders|Crests|Hanko|Kit themes','#203f52','#eacb84',
-      '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>'],
+      '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>',
+      'Frame motifs, Kamon crests, carved Hanko stamps & full kits', '伝統枠・家紋・朱肉落款・フルセットテーマ'],
     ['文字','Lettering','文字組み','文字設計','文字设计','글자 디자인','ตัวอักษร',
       'Lettering|Series names|Layout check|Card fit','#415c43','#f5d595',
-      '<g transform="rotate(-9 90 44)"><rect x="65" y="13" width="49" height="62"/><rect x="69" y="17" width="41" height="54"/><path d="M90 24v5m-14 7v-7h28v7M81 38h18l-9 8v15h-6m-8-13h28"/></g><path d="m121 52 18-34 5 3-18 34zM121 52q-8 4-7 14 11-4 12-11"/>'],
+      '<g transform="rotate(-9 90 44)"><rect x="65" y="13" width="49" height="62"/><rect x="69" y="17" width="41" height="54"/><path d="M90 24v5m-14 7v-7h28v7M81 38h18l-9 8v15h-6m-8-13h28"/></g><path d="m121 52 18-34 5 3-18 34zM121 52q-8 4-7 14 11-4 12-11"/>',
+      'Japanese & Latin Typography Studio, batch names & fit checks', '書体スタジオ・和文レタリング・余白と台紙合わせ'],
     ['色箔','Colour & foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์',
       'Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table','#583952','#f0bb95',
-      Array.from({length:7},(_,i)=>'<g transform="rotate('+(i-3)*21+' 90 69)"><rect x="81" y="13" width="18" height="60" rx="2" fill="'+['#ce5944','#d48c4d','#d5b86d','#598479','#426783','#766083','#be6a76'][i]+'"/><path d="M82 27h16M82 32h16"/></g>').join('')+'<circle cx="90" cy="68" r="3"/>'],
+      Array.from({length:7},(_,i)=>'<g transform="rotate('+(i-3)*21+' 90 69)"><rect x="81" y="13" width="18" height="60" rx="2" fill="'+['#ce5944','#d48c4d','#d5b86d','#598479','#426783','#766083','#be6a76'][i]+'"/><path d="M82 27h16M82 32h16"/></g>').join('')+'<circle cx="90" cy="68" r="3"/>',
+      'Traditional Japanese inks, holographic foils & vintage press effects', '伝統色・ホロ箔・レトロ印刷・透過ライトテーブル'],
     ['包装','Packaging','包装と台紙','包裝','包装','포장','บรรจุภัณฑ์',
       'Bag Studio|Releases','#87512a','#ffe1a1',
-      '<path d="m55 24 35-15 35 15v37L90 78 55 61ZM55 24l35 16 35-16M90 40v38M71 17l36 16v18l-7-1-6 7V38L60 22M62 51l16 7m-16 0 10 4"/>'],
+      '<path d="m55 24 35-15 35 15v37L90 78 55 61ZM55 24l35 16 35-16M90 40v38M71 17l36 16v18l-7-1-6 7V38L60 22M62 51l16 7m-16 0 10 4"/>',
+      'Sofubi header bags, Ofuda strips, tuck boxes & release suites', '袋入りヘッダー・御札・化粧箱・連動パッケージ'],
     ['図鑑','Collections','コレクション','收藏','收藏','컬렉션','คอลเลกชัน',
       'Collections|Templates|Variations|Sticker album|Rarity|Favourites','#295959','#efda9f',
-      '<path d="M90 26Q70 14 49 19V64Q70 59 90 72Q110 59 131 64V19Q110 14 90 26V72M56 27q14-2 26 4v24q-12-6-26-4ZM99 33l23-6M99 41l23-6M99 49l23-6M99 57l13-4"/><circle cx="69" cy="40" r="6"/>'],
+      '<path d="M90 26Q70 14 49 19V64Q70 59 90 72Q110 59 131 64V19Q110 14 90 26V72M56 27q14-2 26 4v24q-12-6-26-4ZM99 33l23-6M99 41l23-6M99 49l23-6M99 57l13-4"/><circle cx="69" cy="40" r="6"/>',
+      'Curated collections, shareable templates, sticker albums & waves', 'コレクション・共有テンプレート・シール図鑑・レア度'],
     ['撮影','Photo studio','撮影スタジオ','攝影棚','摄影棚','촬영실','สตูดิโอถ่ายภาพ',
       'Mockups','#413d56','#f0c697',
-      '<path d="M53 29h19l6-10h24l6 10h19v39H53zM58 23h9m45 13h7"/><circle cx="90" cy="48" r="17"/><circle cx="90" cy="48" r="12"/><path d="M83 47q1-6 7-6M133 12v14m-7-7h14"/>'],
+      '<path d="M53 29h19l6-10h24l6 10h19v39H53zM58 23h9m45 13h7"/><circle cx="90" cy="48" r="17"/><circle cx="90" cy="48" r="12"/><path d="M83 47q1-6 7-6M133 12v14m-7-7h14"/>',
+      'Realistic studio lighting, tabletops & 4-shot social drop packs', '照明・背景・反射を調整するソフビ撮影スタジオ'],
     ['印刷','Print workshop','印刷工房','印刷工房','印刷工房','인쇄 공방','งานพิมพ์',
       'Print check|Print run|ICC proof','#753537','#f7d396',
-      '<path d="M65 30V10h50v20M64 61H52V30h76v31h-12M61 48h58M67 48v29h46V48M75 57h30M75 64h21M60 38h7"/><circle cx="117" cy="38" r="2"/>']
+      '<path d="M65 30V10h50v20M64 61H52V30h76v31h-12M61 48h58M67 48v29h46V48M75 57h30M75 64h21M60 38h7"/><circle cx="117" cy="38" r="2"/>',
+      'White underbase registration, print counts & CMYK ICC proofing', '白版見当確認・印刷部数・ICC色域チェック']
   ];
+  const chapters = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌'];
   const root = document.createElement('div');
   root.className = 'rooms63';
   const heading = document.createElement('h2');
@@ -56,33 +131,99 @@ function renderLabHome63(area, nav, open) {
   const bar = document.createElement('div');
   bar.className = 'roomBar63';
   bar.append(heading);
-  function link(key) {
+
+  const friendlyNames = {
+    Builder:['Character creator','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
+    Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
+    'ICC proof':['Print colour preview','印刷色の確認'], Surfaces:['Sticker material','シール素材'],
+    Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
+    'Sticker album':['Sticker album','シール図鑑']
+  };
+  const labelForTool = (key) => {
     const source = nav.querySelector('[data-panel="'+key+'"]');
-    const friendly = {
-      Builder:['Character creator','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
-      Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
-      'ICC proof':['Print colour preview','印刷色の確認'], Surfaces:['Sticker material','シール素材'],
-      Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
-      'Sticker album':['Sticker album','シール図鑑']
-    };
-    const label = friendly[key]?.[STUDIO_LANGS.indexOf(studioLang)] || source.textContent;
-    const button = makeLabButton(label, () => open(key));
+    return friendlyNames[key]?.[STUDIO_LANGS.indexOf(studioLang)] || (source ? source.textContent : key);
+  };
+
+  function link(key, rich = false) {
+    const label = labelForTool(key);
+    const desc = getLabToolDesc76(key);
+    const button = makeLabButton('', () => open(key));
     button.type = 'button';
     button.dataset.tool = key;
+    if (desc) button.title = label + ' — ' + desc;
+    if (rich) {
+      button.className = 'lab-tool-card-btn76';
+      button.innerHTML =
+        getLabToolIconSvg76(key, 20) +
+        '<span class="lab-tool-btn-text76"><strong>' + escXml(label) + '</strong>' +
+        (desc ? '<small>' + escXml(desc) + '</small>' : '') +
+        '</span>';
+    } else {
+      button.className = 'lab-bar-tool76';
+      button.innerHTML = getLabToolIconSvg76(key, 17) + '<span>' + escXml(label) + '</span>';
+    }
     return button;
   }
-  for(const key of ['Search','Recent','History']) bar.append(link(key));
+  for (const key of ['Search','Recent','History']) bar.append(link(key, false));
   root.append(bar);
-  for (const [jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths] of groups) {
+
+  // Favourite & Recently used studio shelves (uses <section> + data-quick-tool76 so .rooms63 article & [data-tool] contracts stay exact)
+  const favTools = getFavLabTools76().filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
+  const recTools = (typeof window.getRecentLabTools76 === 'function' ? window.getRecentLabTools76() : []).filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
+  if (favTools.length || recTools.length) {
+    const shelves = document.createElement('section');
+    shelves.id = 'labQuickShelves76';
+    shelves.className = 'lab-quick-shelves76';
+    const buildQuickGroup = (id, titleTxt, list, isFavList) => {
+      if (!list.length) return;
+      const box = document.createElement('div');
+      box.id = id;
+      box.className = 'lab-quick-box76';
+      const head = document.createElement('strong');
+      head.className = 'lab-quick-head76';
+      head.textContent = titleTxt;
+      const row = document.createElement('div');
+      row.className = 'lab-quick-row76';
+      for (const k of list) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'lab-quick-chip76';
+        chip.dataset.quickTool76 = k;
+        const lbl = labelForTool(k);
+        const desc = getLabToolDesc76(k);
+        chip.title = desc ? lbl + ' — ' + desc : lbl;
+        chip.innerHTML =
+          getLabToolIconSvg76(k, 18) +
+          '<span><strong>' + escXml(lbl) + '</strong>' +
+          (desc ? '<small>' + escXml(desc) + '</small>' : '') +
+          '</span>' +
+          (isFavList ? '<i class="lab-quick-star76" aria-hidden="true">★</i>' : '');
+        chip.onclick = () => open(k);
+        row.append(chip);
+      }
+      box.append(head, row);
+      shelves.append(box);
+    };
+    buildQuickGroup('labFavShelf76', pickEnJa('★ Favourite studios', '★ お気に入り工房'), favTools, true);
+    buildQuickGroup('labRecentShelf76', pickEnJa('Recently used studios', '最近使った工房'), recTools, false);
+    root.append(shelves);
+  }
+
+  groups.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
     const tile = document.createElement('article');
     tile.dataset.room = keys;
-    tile.style.setProperty('--room-ink',ink);
+    tile.style.setProperty('--room-ink', ink);
     const names = keys.split('|');
-    const hero = link(names[0]);
+    const hero = makeLabButton('', () => open(names[0]));
+    hero.type = 'button';
+    hero.dataset.tool = names[0];
     hero.className = 'roomArt63';
     const label = pickLocaleLabel([en,ja,tw,zh,ko,th]);
-    hero.setAttribute('aria-label',label+' · '+hero.textContent);
-    hero.innerHTML = '<svg aria-hidden="true" viewBox="0 0 180 88" fill="none" stroke="'+gold+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="90" cy="44" r="39" fill="'+gold+'" fill-opacity=".08" stroke="none"/><path opacity=".45" stroke-width="1" d="M4 43h35m-22 5h26m98-5h35m-39 5h26"/>'+paths+'</svg><span lang="ja">'+jp+'</span>';
+    hero.setAttribute('aria-label', label + ' · ' + labelForTool(names[0]));
+    hero.innerHTML =
+      '<span class="room-chapter76" lang="ja" aria-hidden="true">' + (chapters[idx] || '印') + '</span>' +
+      '<svg aria-hidden="true" viewBox="0 0 180 88" fill="none" stroke="' + gold + '" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><circle cx="90" cy="44" r="39" fill="' + gold + '" fill-opacity=".1" stroke="none"/><path opacity=".45" stroke-width="1" d="M4 43h35m-22 5h26m98-5h35m-39 5h26"/>' + paths + '</svg>' +
+      '<span class="room-jp-tag76" lang="ja">' + jp + '</span>';
     const title = document.createElement('h3');
     title.textContent = label;
     if (studioLang !== 'ja') {
@@ -91,10 +232,14 @@ function renderLabHome63(area, nav, open) {
       caption.textContent = ja;
       title.append(caption);
     }
+    const summary = document.createElement('p');
+    summary.className = 'room-desc76';
+    summary.textContent = studioLang === 'ja' ? descJa : descEn;
     const links = document.createElement('div');
-    for (const name of names) links.append(link(name));
-    tile.append(hero,title,links);
+    links.className = 'room-tools-list76';
+    for (const name of names) links.append(link(name, true));
+    tile.append(hero, title, summary, links);
     root.append(tile);
-  }
+  });
   area.replaceChildren(root);
 }

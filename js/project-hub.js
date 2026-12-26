@@ -23,9 +23,13 @@ function initAutosaveBadge() {
   };
   statusWrap.append(badge);
 
+  let lastAutosaveState77 = '';
+  let saveFlashTimer77 = null;
   window._setAutosaveBadge = (state) => {
     if (!badge) return;
-    badge.classList.remove('is-autosaving', 'is-autosave-error');
+    const wasSaving = lastAutosaveState77 === 'saving';
+    lastAutosaveState77 = state;
+    badge.classList.remove('is-autosaving', 'is-autosave-error', 'is-save-flash77');
     if (state === 'saving') {
       badge.classList.add('is-autosaving');
       badge.textContent = '◌ Saving…';
@@ -35,6 +39,12 @@ function initAutosaveBadge() {
     } else {
       const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       badge.textContent = '● Saved ' + t;
+      if (wasSaving) {
+        void badge.offsetWidth;
+        badge.classList.add('is-save-flash77');
+        clearTimeout(saveFlashTimer77);
+        saveFlashTimer77 = setTimeout(() => badge.classList.remove('is-save-flash77'), 320);
+      }
     }
   };
 }
@@ -87,12 +97,77 @@ function initProjectsDashboard() {
     writeStudioPref('projectLibraryOrder',order.value);
     renderProjectsModalList();
   };
+
+  window._activeProjectScope72 = readStudioPref('projectLibraryScope72', 'all');
+  const scopeBtns = [labEl('btnProjScopeAll72'), labEl('btnProjScopeFav72'), labEl('btnProjScopeRecent72')].filter(Boolean);
+  const syncScopeBtns72 = () => {
+    const cur = window._activeProjectScope72 || 'all';
+    for (const b of scopeBtns) b.setAttribute('aria-pressed', String(b.dataset.pscope === cur));
+  };
+  syncScopeBtns72();
+  for (const b of scopeBtns) {
+    b.onclick = () => {
+      window._activeProjectScope72 = b.dataset.pscope || 'all';
+      writeStudioPref('projectLibraryScope72', window._activeProjectScope72);
+      syncScopeBtns72();
+      renderProjectsModalList();
+    };
+  }
+
+  const dlJsonBtn = labEl('btnProjDownloadJson72');
+  if (dlJsonBtn) {
+    dlJsonBtn.onclick = () => {
+      const mainSave = labEl('btnSaveJson');
+      if (mainSave) mainSave.click();
+    };
+  }
+  const impJsonBtn = labEl('btnProjImportJson72');
+  if (impJsonBtn) {
+    impJsonBtn.onclick = () => {
+      const inp = labEl('inpLoadJson');
+      if (inp) {
+        labEl('projectsModal')?.classList.add('hidden');
+        inp.click();
+      }
+    };
+  }
+
   window.localizeProjectLibrary = () => {
-    gallery.textContent = pickLocaleLabel(['Gallery','ギャラリー','圖庫','图库','갤러리','แกลเลอรี']);
-    rows.textContent = pickLocaleLabel(['List','一覧','清單','列表','목록','รายการ']);
-    order.options[0].textContent = pickLocaleLabel(['Recently edited','更新順','最近編輯','最近编辑','최근 편집','แก้ไขล่าสุด']);
-    order.options[1].textContent = pickLocaleLabel(['Name A–Z','名前順','名稱','名称','이름순','ชื่อ']);
-    order.options[2].textContent = pickLocaleLabel(['Most stickers','枚数順','貼紙數量','贴纸数量','스티커 수','จำนวนสติกเกอร์']);
+    gallery.textContent = pickLocaleLabel(['Gallery','図鑑表示','圖庫','图库','갤러리','แกลเลอรี']);
+    rows.textContent = pickLocaleLabel(['List','一覧表示','清單','列表','목록','รายการ']);
+    if (order.options[0]) order.options[0].textContent = pickLocaleLabel(['Recently edited','更新順','最近編輯','最近编辑','최근 편집','แก้ไขล่าสุด']);
+    if (order.options[1]) order.options[1].textContent = pickLocaleLabel(['Name A–Z','名前順 (A–Z)','名稱 A–Z','名称 A–Z','이름순 A–Z','ชื่อ A–Z']);
+    if (order.options[2]) order.options[2].textContent = pickLocaleLabel(['Most seals','枚数順','貼紙數量','贴纸数量','스티커 수','จำนวนสติกเกอร์']);
+    if (order.options[3]) order.options[3].textContent = pickLocaleLabel(['Name Z–A','名前逆順 (Z–A)','名稱 Z–A','名称 Z–A','이름순 Z–A','ชื่อ Z–A']);
+    if (order.options[4]) order.options[4].textContent = pickLocaleLabel(['Oldest first','古い順','最舊優先','最早优先','오래된 순','เก่าสุดก่อน']);
+    const bAll = labEl('btnProjScopeAll72'), bFav = labEl('btnProjScopeFav72'), bRec = labEl('btnProjScopeRecent72');
+    if (bAll) bAll.textContent = pickEnJa('All', 'すべて');
+    if (bFav) bFav.textContent = pickEnJa('★ Favourites', '★ お気に入り');
+    if (bRec) bRec.textContent = pickEnJa('Recent', '最近の編集');
+    const bSave = labEl('btnSaveProjectAs');
+    if (bSave) bSave.textContent = pickEnJa('Save to Browser', 'ブラウザに保存');
+    const bBlank = labEl('btnCreateBlankProject');
+    if (bBlank) bBlank.textContent = pickEnJa('+ New Blank', '+ 新規作成');
+    const brBadge = labEl('lblBrowserStoreBadge72');
+    if (brBadge) brBadge.textContent = pickEnJa('Browser Archive', 'ブラウザ保存');
+    const brNote = labEl('lblBrowserStoreNote72');
+    if (brNote) brNote.textContent = pickEnJa(
+      'Saved locally in this browser (IndexedDB). Instant switching, stays on this device.',
+      'このブラウザ内（IndexedDB）に保存。瞬時に切替可能（この端末のみ）。'
+    );
+    const jsBadge = labEl('lblJsonStoreBadge72');
+    if (jsBadge) jsBadge.textContent = pickEnJa('JSON File Backup', 'JSONファイル');
+    const jsNote = labEl('lblJsonStoreNote72');
+    if (jsNote) jsNote.textContent = pickEnJa(
+      'Standalone .json files on your disk for permanent backups or moving between computers.',
+      '端末へ書き出す独立 .json ファイル。長期バックアップや別PCへの移行に最適。'
+    );
+    if (dlJsonBtn) dlJsonBtn.textContent = pickEnJa('Download .JSON', '.JSON 保存');
+    if (impJsonBtn) impJsonBtn.textContent = pickEnJa('Open .JSON…', '.JSON を開く…');
+    const fInp = labEl('inpProjectFilter');
+    if (fInp) fInp.placeholder = pickEnJa('Search catalogue…', '目録を検索…');
+    const stLbl = labEl('lblStarterTemplates72');
+    if (stLbl) stLbl.textContent = pickEnJa('Starter templates', 'ひな形から開始');
   };
   window.localizeProjectLibrary();
   const tplBar = labEl('projectTemplatesBar');
@@ -489,7 +564,7 @@ async function renderProjectCover(host,step) {
     try {
       artAssets = data.artAssets || {};
       svg = renderStickerSVG(st,'projcover-',{
-        includeArt:true,includeBackdrop:true,widthAttr:360,heightAttr:360
+        includeArt:true,includeBackdrop:true,widthAttr:520,heightAttr:520
       });
     } finally { artAssets=previous; }
     const img = new Image();
@@ -517,11 +592,48 @@ function getProjectFoldersMap() {
   return raw && typeof raw === 'object' ? raw : {};
 }
 
+function getCustomProjectFolders72() {
+  const raw = readStudioPref('projectCustomFolders72', []);
+  return Array.isArray(raw) ? raw.map((x) => String(x || '').trim().slice(0, 24)).filter(Boolean) : [];
+}
+
+function addCustomProjectFolder72(folderName) {
+  const clean = String(folderName || '').trim().slice(0, 24);
+  if (!clean) return '';
+  const list = getCustomProjectFolders72();
+  if (!list.includes(clean)) {
+    list.push(clean);
+    list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    writeStudioPref('projectCustomFolders72', list);
+  }
+  return clean;
+}
+
+function removeCustomProjectFolder72(folderName) {
+  const clean = String(folderName || '').trim();
+  if (!clean) return;
+  const next = getCustomProjectFolders72().filter((f) => f !== clean);
+  writeStudioPref('projectCustomFolders72', next);
+  const map = getProjectFoldersMap();
+  let changed = false;
+  for (const [pid, f] of Object.entries(map)) {
+    if (f === clean) {
+      delete map[pid];
+      changed = true;
+    }
+  }
+  if (changed) writeStudioPref('projectFolders', map);
+}
+
 function setProjectFolder(pid, folderName) {
   const map = getProjectFoldersMap();
   const clean = String(folderName || '').trim().slice(0, 24);
-  if (clean) map[pid] = clean;
-  else delete map[pid];
+  if (clean) {
+    map[pid] = clean;
+    addCustomProjectFolder72(clean);
+  } else {
+    delete map[pid];
+  }
   writeStudioPref('projectFolders', map);
 }
 

@@ -201,8 +201,30 @@ function showLabError(e) {
   if (a) a.textContent = e.message || String(e);
   else toast(String(e));
 }
-function makeLabBlock(area, title, html) {
-  area.innerHTML = `<div class="labArt"><div id="labPreviewBox" class="labThumb"></div><div class="lab-tools-col"><h3>${title}</h3>${html}<p role="status" id="message20"></p></div></div>`;
+const LAB_HEADING_SEALS69 = [
+  [/letter|和文|文字/i, '字'],
+  [/foil|holograph|箔/i, '箔'],
+  [/vintage|レトロ|印刷|print|icc|proof|校正/i, '刷'],
+  [/vinyl|colour|color|色/i, '色'],
+  [/cut|型抜/i, '型'],
+  [/vector|ベクター/i, '線'],
+  [/bag|袋/i, '袋'],
+  [/light|透過|光/i, '光'],
+  [/release|発行|制作/i, '発'],
+  [/photo|mockup|撮影|見本/i, '撮'],
+  [/character|builder|キャラ|妖怪/i, '妖'],
+];
+function resolveLabSeal69(title, explicitSeal) {
+  if (explicitSeal) return String(explicitSeal).slice(0, 2);
+  const raw = String(title || '');
+  for (const [re, ch] of LAB_HEADING_SEALS69) {
+    if (re.test(raw)) return ch;
+  }
+  return '印';
+}
+function makeLabBlock(area, title, html, seal) {
+  const ch = resolveLabSeal69(title, seal);
+  area.innerHTML = `<div class="labArt"><div id="labPreviewBox" class="labThumb"></div><div class="lab-tools-col"><h3 class="pressHeading64" data-seal="${escXml(ch)}">${title}</h3>${html}<p role="status" id="message20"></p></div></div>`;
   return labEl('labPreviewBox');
 }
 // Keep the working preview and its actions together as controls scroll.
@@ -2533,7 +2555,7 @@ function renderCoordinatedSuitePanel50(area, s) {
     <div class="coord-suite-wrap50">
       <div class="coord-suite-head50">
         <div>
-          <strong>Coordinated Packaging Generator</strong>
+          <h3 class="pressHeading64" data-seal="包">${pickLocaleLabel(['Coordinated Packaging Generator', '一括パッケージ作成', '成套包裝產生器', '成套包装生成器', '일괄 패키지 생성', 'สร้างชุดบรรจุภัณฑ์'])}</h3>
           <p>Generate a complete matching release from one character: sticker &amp; reverse, backing card, header card, Ofuda, certificate of authenticity, collector checklist, edition label, and promotional artwork.</p>
         </div>
         <button type="button" id="btnBackRelease50">← Release Desk</button>
@@ -2729,18 +2751,51 @@ function installLabShell(open, dlg) {
   const studioPane = labEl('cardPanes').parentElement;
   const scrollHost = name => name === 'Studio' ? studioPane : box;
   let mountedDesk = null;
+  let labReturnPos76 = null;
   window._syncWorkspaceForLabOpen = () => {
     if (['Create', 'Studio', 'Production'].includes(mode.value)) {
       lastDeskWorkspace = mode.value;
     }
+    const sc = labEl('stageScroll');
+    const sidebarScroll = scrollHost(mode.value);
+    const activeEl = document.activeElement;
+    labReturnPos76 = {
+      workspace: mode.value,
+      sidebarTop: sidebarScroll ? sidebarScroll.scrollTop : 0,
+      stageLeft: sc ? sc.scrollLeft : 0,
+      stageTop: sc ? sc.scrollTop : 0,
+      autoFit: Boolean(ui.autoFit),
+      focusEl: activeEl && activeEl !== document.body && !dlg.contains(activeEl) ? activeEl : null,
+    };
+    window._lastLabReturnPos76 = labReturnPos76;
     for (const button of tabs)
       button.setAttribute('aria-pressed', String(button.dataset.workspace === 'Lab'));
   };
   window._syncWorkspaceAfterLabClose = () => {
     for (const button of tabs)
       button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
+    const snap = labReturnPos76;
     requestAnimationFrame(() => {
-      if (ui.autoFit) applyFitZoom();
+      if (snap && snap.workspace === mode.value) {
+        const sidebarScroll = scrollHost(mode.value);
+        if (sidebarScroll && typeof snap.sidebarTop === 'number') {
+          sidebarScroll.scrollTop = snap.sidebarTop;
+        }
+        const sc = labEl('stageScroll');
+        if (sc && !ui.autoFit) {
+          sc.scrollLeft = snap.stageLeft || 0;
+          sc.scrollTop = snap.stageTop || 0;
+        } else if (ui.autoFit) {
+          applyFitZoom();
+        }
+        if (snap.focusEl && snap.focusEl.isConnected && snap.focusEl.offsetParent !== null) {
+          try {
+            snap.focusEl.focus({ preventScroll: true });
+          } catch {}
+        }
+      } else if (ui.autoFit) {
+        applyFitZoom();
+      }
     });
   };
   for (const button of tabs)
@@ -2905,7 +2960,7 @@ function installLabShell(open, dlg) {
       grp.className = 'prod-group';
       const lbl = document.createElement('span');
       lbl.className = 'prod-group-lbl';
-      lbl.dataset.chapter = ['壱', '弐', '参', '四'][chapter++] || '印';
+      lbl.dataset.chapter = ['壱', '弐', '参', '肆'][chapter++] || '印';
       lbl.textContent = title;
       const grid = document.createElement('div');
       grid.className = 'prod-group-grid';

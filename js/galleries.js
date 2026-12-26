@@ -20,6 +20,11 @@ function installVisualGalleries() {
   initAnimatedFoilGallery();
   initCardFrameGallery();
   initCardPaletteGallery();
+  initKitThemeBrowser73();
+  initCrestPresetBrowser73();
+  initHankoPresetBrowser73();
+  initOfudaTemplateBrowser73();
+  initHeaderTemplateBrowser73();
   initRecentSwatches();
 }
 
@@ -210,7 +215,8 @@ function initCornerGallery() {
   const source = labEl('sCornerStyle');
   if (!source || source.dataset.cornerGalleryReady) return;
   source.dataset.cornerGalleryReady = '1';
-  const { panel, grid } = createCollapsibleGallery(source, 'Browse corners', 'corner-gallery');
+  const { panel, grid } = createCollapsibleGallery(source, pickEnJa('Browse corner ornaments', '角飾りを一覧表示'), 'corner-gallery');
+  const filter = attachGalleryFilter(grid, source, { browserKey: 'sCornerStyle' });
   function sync() {
     for (const b of grid.children) {
       b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
@@ -242,6 +248,7 @@ function initCornerGallery() {
       grid.append(btn);
     }
     sync();
+    filter();
   }
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
@@ -295,8 +302,9 @@ function initAnimatedFoilGallery() {
   const holoSel = labEl('sHoloStyle');
   const anchor = labEl('sCenterFillMode');
   if (!holoSel || !anchor || labEl('foilVisualGallery')) return;
-  const { panel, grid } = createCollapsibleGallery(anchor, 'Browse holographic foils', 'foil-gallery');
+  const { panel, grid } = createCollapsibleGallery(anchor, pickEnJa('Browse foil finishes', '箔仕上げを一覧表示'), 'foil-gallery');
   panel.id = 'foilVisualGallery';
+  const filter = attachGalleryFilter(grid, holoSel, { browserKey: 'sHoloStyle' });
 
   function sync() {
     const s = stickers[ui.activeIdx];
@@ -333,6 +341,7 @@ function initAnimatedFoilGallery() {
       grid.append(btn);
     }
     sync();
+    filter();
   }
   panel.ontoggle = paint;
   holoSel.addEventListener('change', sync);
@@ -342,7 +351,8 @@ function initCardFrameGallery() {
   const source = labEl('cFrameStyle');
   if (!source || source.dataset.frameGalleryReady) return;
   source.dataset.frameGalleryReady = '1';
-  const { panel, grid } = createCollapsibleGallery(source, 'Browse card frames', 'frame-gallery');
+  const { panel, grid } = createCollapsibleGallery(source, pickEnJa('Browse card frames', '台紙フレームを一覧表示'), 'frame-gallery');
+  const filter = attachGalleryFilter(grid, source, { browserKey: 'cFrameStyle' });
   const frameIcons = {
     double: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="11" y="11" width="41" height="66" fill="none" stroke="currentColor" stroke-width="1.2"/>',
     plateB: '<rect x="6" y="6" width="51" height="76" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6,18 H18 V6 M45,6 V18 H57 M6,70 H18 V82 M45,82 V70 H57" fill="none" stroke="#8e1616" stroke-width="2.5"/>',
@@ -390,6 +400,7 @@ function initCardFrameGallery() {
       grid.append(btn);
     }
     sync();
+    filter();
   }
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
@@ -739,4 +750,394 @@ function mountAlbumGallery65(select, formats) {
   return () => {
     for (const button of host.children) button.setAttribute('aria-pressed',String(button.dataset.format===select.value));
   };
+}
+
+
+// === v41.73 — Visual Preset Browsers (Kit/Card Templates, Japanese Crests, Hanko Stamps, Ofuda & Header Card Templates) ===
+
+function initKitThemeBrowser73() {
+  const source = labEl('sKitThemeSelect');
+  const row = source && source.parentElement;
+  if (!source || !row || labEl('kitThemeVisualBrowser73')) return;
+  const { panel, grid } = createCollapsibleGallery(
+    row,
+    pickEnJa('Browse card & kit templates', 'セット・台紙テンプレートを一覧表示'),
+    'kit-template-gallery73'
+  );
+  panel.id = 'kitThemeVisualBrowser73';
+  const filter = attachGalleryFilter(grid, source, { browserKey: 'sKitThemeSelect' });
+
+  function sync() {
+    for (const b of grid.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    const base = stickers[ui.activeIdx] || stickers[0];
+    for (const preset of FULL_KIT_PRESETS) {
+      const btn = makeLabButton(preset.name, () => {
+        source.value = preset.id;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        const applyBtn = labEl('btnApplyKitTheme');
+        if (applyBtn) applyBtn.click();
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = preset.id;
+      btn.dataset.label = preset.name;
+      const draft = { ...base, ...preset.sticker, artRawAssetId: null, artCleanAssetId: null, builder20: null };
+      const pid = 'kittpl73-' + (++_gallerySeq) + '-';
+      const svg = renderStickerSVG(draft, pid, {
+        includeBackdrop: true,
+        includeGuides: false,
+        includeArt: false,
+        widthAttr: 120,
+        heightAttr: 120,
+      });
+      btn.prepend(createSvgNode(svg));
+      grid.append(btn);
+    }
+    sync();
+    filter();
+  }
+
+  panel.ontoggle = paint;
+  source.addEventListener('change', sync);
+}
+
+function initCrestPresetBrowser73() {
+  const source = labEl('sKamonType');
+  if (!source || labEl('crestVisualBrowser73')) return;
+  const { panel, grid } = createCollapsibleGallery(
+    source,
+    pickEnJa('Browse Japanese crests (Kamon)', '家紋・紋章を一覧表示'),
+    'crest-gallery73'
+  );
+  panel.id = 'crestVisualBrowser73';
+  const filter = attachGalleryFilter(grid, source, { browserKey: 'sKamonType' });
+
+  function sync() {
+    for (const b of grid.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
+    }
+  }
+
+  async function paint() {
+    if (!panel.open) return;
+    if (typeof ensureCutlerVectorsLoaded === 'function' && typeof cutlerCrestMap !== 'undefined' && !cutlerCrestMap.size) {
+      try {
+        await ensureCutlerVectorsLoaded('crests');
+      } catch {}
+    }
+    grid.replaceChildren();
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const gold = (s && s.gold) || '#c89b3c';
+    const accent = (s && s.accent) || '#a63224';
+    for (const opt of source.options) {
+      const val = opt.value;
+      if (!val || val === 'none' || val === 'kanji' || val === 'custom-egg') continue;
+      const btn = makeLabButton(opt.textContent, () => {
+        source.value = val;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = val;
+      btn.dataset.label = opt.textContent;
+      const inner = typeof buildCutlerEmblemSVG === 'function'
+        ? buildCutlerEmblemSVG(val, 60, 60, 44, gold, accent, '#1d1b18', (s && s.kanjiText) || '鬼', (s && s.kanjiFont) || 'Yuji Boku')
+        : '';
+      btn.prepend(
+        createSvgNode(
+          '<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="6" fill="#faf5e8"/>' +
+            '<circle cx="60" cy="60" r="50" fill="#1d1b18" stroke="' + escXml(gold) + '" stroke-width="3"/>' +
+            inner +
+            '</svg>'
+        )
+      );
+      grid.append(btn);
+    }
+    sync();
+    filter();
+  }
+
+  panel.ontoggle = () => { paint(); };
+  source.addEventListener('change', sync);
+}
+
+function initHankoPresetBrowser73() {
+  // 1) Seal Crest / Hanko Stamp shape browser (#sCrestShape)
+  const crestShapeSel = labEl('sCrestShape');
+  if (crestShapeSel && !labEl('hankoVisualBrowser73')) {
+    const { panel, grid } = createCollapsibleGallery(
+      crestShapeSel,
+      pickEnJa('Browse Hanko & crest frames', '落款・紋章枠を一覧表示'),
+      'hanko-gallery73'
+    );
+    panel.id = 'hankoVisualBrowser73';
+    const filter = attachGalleryFilter(grid, crestShapeSel, { browserKey: 'sCrestShape' });
+
+    const hankoShapeMeta = {
+      'double-circle': { cat: 'Crest Ring', frame: '<circle cx="60" cy="60" r="46" fill="#1d1b18" stroke="#c89b3c" stroke-width="5"/><circle cx="60" cy="60" r="38" fill="none" stroke="#c89b3c" stroke-width="2"/>', ink: '#faf5e8' },
+      'single-circle': { cat: 'Crest Ring', frame: '<circle cx="60" cy="60" r="44" fill="#1d1b18" stroke="#c89b3c" stroke-width="4"/>', ink: '#faf5e8' },
+      octagon: { cat: 'Crest Ring', frame: '<polygon points="38,14 82,14 106,38 106,82 82,106 38,106 14,82 14,38" fill="#1d1b18" stroke="#c89b3c" stroke-width="4"/>', ink: '#faf5e8' },
+      square: { cat: 'Crest Ring', frame: '<rect x="16" y="16" width="88" height="88" rx="10" fill="#1d1b18" stroke="#c89b3c" stroke-width="4"/>', ink: '#faf5e8' },
+      diamond: { cat: 'Crest Ring', frame: '<polygon points="60,10 110,60 60,110 10,60" fill="#1d1b18" stroke="#c89b3c" stroke-width="4"/>', ink: '#faf5e8' },
+      hanko: { cat: 'Vermilion Hanko', frame: '<rect x="18" y="18" width="84" height="84" rx="5" fill="#b52820" stroke="#8a1914" stroke-width="3"/><rect x="25" y="25" width="70" height="70" rx="2" fill="none" stroke="#faf5e8" stroke-opacity="0.7" stroke-width="2"/>', ink: '#fff9ec' },
+      'hanko-gourd': { cat: 'Vermilion Hanko', frame: '<path d="M60,12 C42,12 34,26 42,44 C26,56 26,96 60,106 C94,96 94,56 78,44 C86,26 78,12 60,12 Z" fill="#b52820" stroke="#8a1914" stroke-width="3"/>', ink: '#fff9ec' },
+      none: { cat: 'Minimal', frame: '<rect x="20" y="20" width="80" height="80" rx="4" fill="none" stroke="#9e7f40" stroke-width="2" stroke-dasharray="5 4"/>', ink: '#1d1b18' },
+    };
+
+    function sync() {
+      for (const b of grid.children) b.setAttribute('aria-pressed', String(b.dataset.value === crestShapeSel.value));
+    }
+
+    function paint() {
+      if (!panel.open) return;
+      grid.replaceChildren();
+      const ch = escXml(((stickers[ui.activeIdx]?.kanjiText || '箔').trim()).slice(0, 1) || '箔');
+      for (const opt of crestShapeSel.options) {
+        const val = opt.value;
+        const meta = hankoShapeMeta[val] || hankoShapeMeta.hanko;
+        const btn = makeLabButton(opt.textContent, () => {
+          crestShapeSel.value = val;
+          crestShapeSel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+        });
+        btn.type = 'button';
+        btn.dataset.value = val;
+        btn.dataset.label = opt.textContent;
+        btn.dataset.cat = meta.cat;
+        btn.prepend(
+          createSvgNode(
+            '<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="6" fill="#faf5e8"/>' +
+              meta.frame +
+              '<text x="60" y="65" text-anchor="middle" dominant-baseline="central" font-family="\'Yuji Boku\',\'Shippori Mincho\',serif" font-size="42" font-weight="700" fill="' + meta.ink + '">' + ch + '</text></svg>'
+          )
+        );
+        grid.append(btn);
+      }
+      sync();
+      filter();
+    }
+
+    panel.ontoggle = paint;
+    crestShapeSel.addEventListener('change', sync);
+  }
+
+  // 2) Ofuda Vermilion Shuin / Hanko Stamp browser (#cOfudaStampStyle)
+  const ofStampSel = labEl('cOfudaStampStyle');
+  const ofStampWrap = ofStampSel && ofStampSel.closest('.grid');
+  if (ofStampSel && ofStampWrap && !labEl('ofudaStampVisualBrowser73')) {
+    const { panel, grid } = createCollapsibleGallery(
+      ofStampWrap,
+      pickEnJa('Browse Ofuda hanko stamps', '御札の朱印・落款を一覧表示'),
+      'ofuda-stamp-gallery73'
+    );
+    panel.id = 'ofudaStampVisualBrowser73';
+    const filter = attachGalleryFilter(grid, ofStampSel, { browserKey: 'cOfudaStampStyle' });
+
+    function sync() {
+      for (const b of grid.children) b.setAttribute('aria-pressed', String(b.dataset.value === ofStampSel.value));
+    }
+
+    function paint() {
+      if (!panel.open) return;
+      grid.replaceChildren();
+      const origStamp = card.ofudaStampStyle;
+      for (const opt of ofStampSel.options) {
+        const val = opt.value;
+        const btn = makeLabButton(opt.textContent, () => {
+          ofStampSel.value = val;
+          ofStampSel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+        });
+        btn.type = 'button';
+        btn.dataset.value = val;
+        btn.dataset.label = opt.textContent;
+        btn.dataset.cat = val.startsWith('shuin') ? 'Shrine Shuin' : val === 'none' ? 'Minimal' : 'Hanko Box';
+        let svg = '';
+        try {
+          card.ofudaStampStyle = val;
+          svg = renderOfudaStripSVG('ofst73-' + (++_gallerySeq) + '-', { includeGuides: false, includeBleed: false });
+        } finally {
+          card.ofudaStampStyle = origStamp;
+        }
+        btn.prepend(createSvgNode(svg));
+        grid.append(btn);
+      }
+      sync();
+      filter();
+    }
+
+    panel.ontoggle = paint;
+    ofStampSel.addEventListener('change', sync);
+  }
+}
+
+function initOfudaTemplateBrowser73() {
+  const layoutSel = labEl('cOfudaLayout');
+  const stockSel = labEl('cOfudaStock');
+  const borderSel = labEl('cOfudaBorder');
+  const anchor = layoutSel && layoutSel.closest('.grid');
+  if (!layoutSel || !anchor || labEl('ofudaTemplateVisualBrowser73')) return;
+  const { panel, grid } = createCollapsibleGallery(
+    anchor,
+    pickEnJa('Browse Ofuda templates', '御札テンプレートを一覧表示'),
+    'ofuda-template-gallery73'
+  );
+  panel.id = 'ofudaTemplateVisualBrowser73';
+  const filter = attachGalleryFilter(grid, layoutSel, { browserKey: 'ofudaTemplates73' });
+
+  const presets = [
+    { id: 'fuin-washi', label: 'Fūin-Fuda · Aged Washi', cat: 'Layout', patch: { ofudaLayout: 'fuin', ofudaStock: 'washi', ofudaBorder: 'double', ofudaStampStyle: 'shuin-center' } },
+    { id: 'fuin-yellow', label: 'Yōkai Fūin · Yellow Paper', cat: 'Layout', patch: { ofudaLayout: 'fuin', ofudaStock: 'ki-washi', ofudaBorder: 'shimenawa', ofudaStampStyle: 'shuin-dual' } },
+    { id: 'talisman-unryu', label: '3-Col Talisman · Unryū', cat: 'Layout', patch: { ofudaLayout: 'talisman', ofudaStock: 'unryu', ofudaBorder: 'raimon', ofudaStampStyle: 'shuin-center' } },
+    { id: 'senjafuda-edo', label: 'Edo Senjafuda Cartouche', cat: 'Layout', patch: { ofudaLayout: 'senjafuda', ofudaStock: 'washi', ofudaBorder: 'senja-waku', ofudaStampStyle: 'hanko-bottom' } },
+    { id: 'classic-vermilion', label: 'Shrine Vermilion Strip', cat: 'Paper Stock', patch: { ofudaLayout: 'classic', ofudaStock: 'vermilion', ofudaBorder: 'double', ofudaStampStyle: 'hanko-bottom' } },
+    { id: 'sumi-gold', label: 'Sumi Black & Gold Crest', cat: 'Paper Stock', patch: { ofudaLayout: 'fuin', ofudaStock: 'sumi', ofudaBorder: 'carved', ofudaStampStyle: 'shuin-center' } },
+    { id: 'gold-leaf', label: 'Gold Leaf Collector Seal', cat: 'Paper Stock', patch: { ofudaLayout: 'senjafuda', ofudaStock: 'gold', ofudaBorder: 'cloud-corner', ofudaStampStyle: 'shuin-dual' } },
+    { id: 'aizome-indigo', label: 'Aizome Indigo Strip', cat: 'Paper Stock', patch: { ofudaLayout: 'talisman', ofudaStock: 'aizome', ofudaBorder: 'raimon', ofudaStampStyle: 'hanko-bottom' } },
+  ];
+
+  function matchesPreset(pr) {
+    return (
+      (card.ofudaLayout || 'fuin') === pr.patch.ofudaLayout &&
+      (card.ofudaStock || 'washi') === pr.patch.ofudaStock &&
+      (card.ofudaBorder || 'double') === pr.patch.ofudaBorder
+    );
+  }
+
+  function sync() {
+    for (const b of grid.children) {
+      const pr = presets.find((p) => p.id === b.dataset.value);
+      b.setAttribute('aria-pressed', String(Boolean(pr && matchesPreset(pr))));
+    }
+  }
+
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    const snapshot = {
+      ofudaLayout: card.ofudaLayout,
+      ofudaStock: card.ofudaStock,
+      ofudaBorder: card.ofudaBorder,
+      ofudaStampStyle: card.ofudaStampStyle,
+    };
+    for (const pr of presets) {
+      const btn = makeLabButton(pr.label, () => {
+        Object.assign(card, pr.patch);
+        if (layoutSel) layoutSel.value = pr.patch.ofudaLayout;
+        if (stockSel) stockSel.value = pr.patch.ofudaStock;
+        if (borderSel) borderSel.value = pr.patch.ofudaBorder;
+        if (typeof commitHistoryNow === 'function') commitHistoryNow();
+        if (typeof syncAllControls === 'function') syncAllControls();
+        if (typeof renderStage === 'function') renderStage();
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = pr.id;
+      btn.dataset.label = pr.label;
+      btn.dataset.cat = pr.cat;
+      let svg = '';
+      try {
+        Object.assign(card, pr.patch);
+        svg = renderOfudaStripSVG('oftpl73-' + (++_gallerySeq) + '-', { includeGuides: false, includeBleed: false });
+      } finally {
+        Object.assign(card, snapshot);
+      }
+      btn.prepend(createSvgNode(svg));
+      grid.append(btn);
+    }
+    sync();
+    filter();
+  }
+
+  panel.ontoggle = paint;
+  [layoutSel, stockSel, borderSel].filter(Boolean).forEach((el) => el.addEventListener('change', sync));
+}
+
+function initHeaderTemplateBrowser73() {
+  const layoutSel = labEl('hcFrontLayout');
+  const shapeSel = labEl('hcShape');
+  const warpSel = labEl('hcTitleWarp');
+  const anchor = layoutSel && layoutSel.closest('.grid');
+  if (!layoutSel || !anchor || labEl('headerTemplateVisualBrowser73')) return;
+  const { panel, grid } = createCollapsibleGallery(
+    anchor,
+    pickEnJa('Browse header card templates', 'ヘッダーカードテンプレートを一覧表示'),
+    'header-template-gallery73'
+  );
+  panel.id = 'headerTemplateVisualBrowser73';
+  const filter = attachGalleryFilter(grid, layoutSel, { browserKey: 'headerTemplates73' });
+
+  const presets = [
+    { id: 'left-rect', label: 'Left Art · Classic Rect', cat: 'Front Layout', patch: { hcFrontLayout: 'left-art', hcShape: 'rect', hcTitleWarp: 'none' } },
+    { id: 'centered-arch', label: 'Vintage Centered · Arch', cat: 'Front Layout', patch: { hcFrontLayout: 'centered', hcShape: 'arched', hcTitleWarp: 'arch' } },
+    { id: 'split-wave', label: 'Split Banner · Kaiju Wave', cat: 'Front Layout', patch: { hcFrontLayout: 'split-banner', hcShape: 'rect', hcTitleWarp: 'wave' } },
+    { id: 'scalloped-cloud', label: 'Scalloped Cloud Lip', cat: 'Die-Cut Shape', patch: { hcFrontLayout: 'centered', hcShape: 'scalloped', hcTitleWarp: 'arch' } },
+    { id: 'ticket-notch', label: 'Vintage Ticket-Notch', cat: 'Die-Cut Shape', patch: { hcFrontLayout: 'left-art', hcShape: 'notched', hcTitleWarp: 'none' } },
+    { id: 'kaiju-crest-die', label: 'Kaiju Crest Die-Cut', cat: 'Die-Cut Shape', patch: { hcFrontLayout: 'centered', hcShape: 'kaiju-crest', hcTitleWarp: 'bulge' } },
+  ];
+
+  function matchesPreset(pr) {
+    return (
+      (card.hcFrontLayout || 'left-art') === pr.patch.hcFrontLayout &&
+      (card.hcShape || 'rect') === pr.patch.hcShape
+    );
+  }
+
+  function sync() {
+    for (const b of grid.children) {
+      const pr = presets.find((p) => p.id === b.dataset.value);
+      b.setAttribute('aria-pressed', String(Boolean(pr && matchesPreset(pr))));
+    }
+  }
+
+  function paint() {
+    if (!panel.open) return;
+    grid.replaceChildren();
+    const snapshot = {
+      hcFrontLayout: card.hcFrontLayout,
+      hcShape: card.hcShape,
+      hcTitleWarp: card.hcTitleWarp,
+    };
+    for (const pr of presets) {
+      const btn = makeLabButton(pr.label, () => {
+        Object.assign(card, pr.patch);
+        if (layoutSel) layoutSel.value = pr.patch.hcFrontLayout;
+        if (shapeSel) shapeSel.value = pr.patch.hcShape;
+        if (warpSel) warpSel.value = pr.patch.hcTitleWarp;
+        if (typeof commitHistoryNow === 'function') commitHistoryNow();
+        if (typeof syncAllControls === 'function') syncAllControls();
+        if (typeof renderStage === 'function') renderStage();
+        sync();
+      });
+      btn.type = 'button';
+      btn.dataset.value = pr.id;
+      btn.dataset.label = pr.label;
+      btn.dataset.cat = pr.cat;
+      let svg = '';
+      try {
+        Object.assign(card, pr.patch);
+        svg = renderHeaderCardSVG('hctpl73-' + (++_gallerySeq) + '-', {
+          viewMode: 'folded-front',
+          includeGuides: false,
+          includeBleed: false,
+        });
+      } finally {
+        Object.assign(card, snapshot);
+      }
+      btn.prepend(createSvgNode(svg));
+      grid.append(btn);
+    }
+    sync();
+    filter();
+  }
+
+  panel.ontoggle = paint;
+  [layoutSel, shapeSel, warpSel].filter(Boolean).forEach((el) => el.addEventListener('change', sync));
 }

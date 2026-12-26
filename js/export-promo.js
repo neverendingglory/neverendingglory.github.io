@@ -733,3 +733,624 @@ async function exportSocialLaunchKitZip() {
   downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Social_Launch_Kit.zip`);
   toast('Downloaded Social Launch Kit (.ZIP)');
 }
+
+
+// === v41.79 — Product Presentation Mode (Full-screen showcase & social export) ===
+const PRESENT_BACKDROPS79 = {
+  sumi: { en: 'Sumi Gallery', ja: '墨ギャラリー', bg1: '#1c1a17', bg2: '#0f0e0c', ink: '#f6efe0', muted: '#c6bca8', accent: '#e0ba6c', dark: true },
+  washi: { en: 'Washi Paper', ja: '和紙台紙', bg1: '#faf4e7', bg2: '#e7dac2', ink: '#231f1a', muted: '#64594a', accent: '#a63224', dark: false },
+  aizome: { en: 'Aizome Indigo', ja: '藍染ギャラリー', bg1: '#15253d', bg2: '#0a1322', ink: '#f4eee0', muted: '#adc3df', accent: '#dfc07b', dark: true },
+  shiro: { en: 'Shiro Studio', ja: '白スタジオ', bg1: '#ffffff', bg2: '#eaedf3', ink: '#171b22', muted: '#525d6d', accent: '#b52820', dark: false },
+};
+
+const PRESENT_EXPORT_FORMATS79 = {
+  square: { label: '1:1 IG Square (1440×1440)', w: 1440, h: 1440 },
+  portrait: { label: '4:5 IG Portrait (1440×1800)', w: 1440, h: 1800 },
+  landscape: { label: '16:9 Showcase (1920×1080)', w: 1920, h: 1080 },
+  story: { label: '9:16 IG Story (1080×1920)', w: 1080, h: 1920 },
+};
+
+const PRESENT_VIEWS79 = [
+  { id: 'seal', en: 'Large Seal', ja: 'シール拡大' },
+  { id: 'card', en: 'Card Flip', ja: '台紙フリップ' },
+  { id: 'suite', en: 'Coordinated Suite', ja: 'パッケージ一式' },
+  { id: 'packaging', en: 'Header & Ofuda', ja: 'ヘッダー・御札' },
+];
+
+async function exportPresentationImage79(opts = {}) {
+  const idx = typeof opts.plateIdx === 'number' ? opts.plateIdx : ui.activeIdx;
+  const st = stickers[idx] || stickers[0];
+  if (!st) return null;
+  const view = opts.view || 'seal';
+  const flipped = Boolean(opts.flipped);
+  const showBranding = opts.branding !== false;
+  const bdKey = PRESENT_BACKDROPS79[opts.backdrop] ? opts.backdrop : 'sumi';
+  const bd = PRESENT_BACKDROPS79[bdKey];
+  const fmt = PRESENT_EXPORT_FORMATS79[opts.format] || PRESENT_EXPORT_FORMATS79.square;
+  const W = fmt.w;
+  const H = fmt.h;
+
+  if (typeof loadActiveFonts === 'function') await loadActiveFonts();
+
+  const common = { includeBleed: false, includeGuides: false, includeCropMarks: false, plate26: st };
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+
+  // Studio backdrop gradient + subtle radial gallery spotlight
+  const grad = ctx.createLinearGradient(0, 0, W * 0.65, H);
+  grad.addColorStop(0, bd.bg1);
+  grad.addColorStop(1, bd.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const spot = ctx.createRadialGradient(W * 0.5, H * 0.44, Math.min(W, H) * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  spot.addColorStop(0, bd.dark ? 'rgba(255,244,218,0.11)' : 'rgba(255,255,255,0.45)');
+  spot.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle brass exhibition border frame
+  const pad = Math.round(Math.min(W, H) * 0.036);
+  ctx.strokeStyle = bd.dark ? 'rgba(224,186,108,0.35)' : 'rgba(164,134,75,0.42)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+  // Optional Studio Branding header & footer
+  const topBand = showBranding ? Math.round(H * 0.12) : pad + 20;
+  const botBand = showBranding ? Math.round(H * 0.11) : pad + 20;
+  const titleStr = (st.titleText || st.jpName29 || 'SOFUBI').trim();
+  const jpStr = (st.jpName29 && st.jpName29 !== titleStr ? st.jpName29 : '').trim();
+  const brandStr = ((card && card.brandLeft) || 'HAKU PRESS').trim();
+  const seriesStr = ((card && card.seriesTitle) || '').trim();
+  const numStr = [st.badgePrefix || 'No.', st.badgeNum || String(idx + 1).padStart(2, '0')].join('');
+
+  if (showBranding) {
+    // Vermilion hanko seal mark top-left
+    const sealSz = Math.round(Math.min(W, H) * 0.052);
+    const sx = pad + 28;
+    const sy = pad + 24;
+    ctx.fillStyle = '#b83a2b';
+    ctx.fillRect(sx, sy, sealSz, sealSz);
+    ctx.strokeStyle = 'rgba(255,245,220,0.72)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx + 4, sy + 4, sealSz - 8, sealSz - 8);
+    ctx.fillStyle = '#fff9ef';
+    ctx.font = `700 ${Math.round(sealSz * 0.54)}px "Yuji Boku", "Shippori Mincho", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('箔', sx + sealSz / 2, sy + sealSz / 2 + 2);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = bd.ink;
+    ctx.font = `700 ${Math.round(Math.min(W, H) * 0.032)}px "Cormorant Garamond", "Shippori Mincho", Georgia, serif`;
+    ctx.fillText(brandStr, sx + sealSz + 18, sy + sealSz * 0.36);
+
+    ctx.fillStyle = bd.accent;
+    ctx.font = `600 ${Math.round(Math.min(W, H) * 0.016)}px "IBM Plex Mono", monospace`;
+    ctx.fillText(seriesStr || `${getStickerMm()}×${getStickerMm()}mm PRISM SEAL`, sx + sealSz + 18, sy + sealSz * 0.8);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = bd.muted;
+    ctx.font = `600 ${Math.round(Math.min(W, H) * 0.017)}px "IBM Plex Mono", monospace`;
+    ctx.fillText(`${numStr} · ${titleStr}${jpStr ? ' · ' + jpStr : ''}`, W - pad - 28, sy + sealSz * 0.52);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = bd.muted;
+    ctx.font = `600 ${Math.round(Math.min(W, H) * 0.015)}px "IBM Plex Mono", monospace`;
+    const cw = (st.colourway || (card && card.hcColorway) || '').trim();
+    const footTxt = [brandStr, titleStr, cw, `${getStickerMm()}mm`].filter(Boolean).join('  ·  ');
+    ctx.fillText(footTxt, W / 2, H - pad - 28);
+  }
+
+  const stageX = pad + 32;
+  const stageY = topBand + 16;
+  const stageW = W - (pad + 32) * 2;
+  const stageH = H - topBand - botBand - 32;
+
+  const drawShadowed = (img, cx, cy, dw, dh, rotRad = 0, foilGloss = false) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rotRad) ctx.rotate(rotRad);
+    ctx.shadowColor = bd.dark ? 'rgba(0,0,0,0.58)' : 'rgba(24,16,8,0.28)';
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetX = 6;
+    ctx.shadowOffsetY = 18;
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    if (foilGloss) {
+      ctx.shadowColor = 'transparent';
+      const sh = ctx.createLinearGradient(-dw / 2, -dh / 2, dw / 2, dh / 2);
+      sh.addColorStop(0, 'rgba(255,255,255,0)');
+      sh.addColorStop(0.42, 'rgba(255,250,230,0.04)');
+      sh.addColorStop(0.5, 'rgba(255,255,255,0.24)');
+      sh.addColorStop(0.58, 'rgba(255,250,230,0.04)');
+      sh.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+    }
+    ctx.restore();
+  };
+
+  const renderSealImg = async (isBack = false, px = 960) => {
+    const svg = isBack
+      ? renderStickerBackSVG(st, 'pres79sb-', {
+          includeBleed: false,
+          includeGuides: false,
+          showPeelSlit: ui.stickerBackSlit !== false,
+          stockKey: ui.stickerBackStock || 'washi',
+          widthAttr: px,
+          heightAttr: px,
+        })
+      : await makeStickerSvg(idx, 'pres79s-', { ...common, includeBackdrop: true, includeArt: true, widthAttr: px, heightAttr: px });
+    return await svgStringToCanvas(svg, px, px);
+  };
+
+  const renderCardImg = async (side = 'front', pxW = 756, pxH = 1056) => {
+    const svg = await makeCardSvg(side, 'pres79c' + side + '-', {
+      ...common,
+      showSleeve: side === 'front' && Boolean(card && card.previewSleeve),
+      widthAttr: pxW,
+      heightAttr: pxH,
+    });
+    return await svgStringToCanvas(svg, pxW, pxH);
+  };
+
+  const renderHdrImg = async () => {
+    const d = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+    const w = 900;
+    const h = Math.round((w * (d.h / 2)) / d.w);
+    const svg = await makeHeaderCardSvg('pres79h-', { viewMode: 'folded-front', includeGuides: false, includeBleed: false, widthAttr: w, heightAttr: h });
+    return { img: await svgStringToCanvas(svg, w, h), ratio: w / h };
+  };
+
+  const renderOfImg = async () => {
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const w = 300;
+    const h = Math.round((w * od.h) / od.w);
+    const svg = await makeOfudaStripSvg('pres79o-', { includeGuides: false, includeBleed: false, widthAttr: w, heightAttr: h });
+    return { img: await svgStringToCanvas(svg, w, h), ratio: w / h };
+  };
+
+  if (view === 'seal') {
+    const img = await renderSealImg(flipped, 1024);
+    const sz = Math.min(stageW * 0.78, stageH * 0.86);
+    drawShadowed(img, W / 2, stageY + stageH / 2, sz, sz, 0, !flipped);
+  } else if (view === 'card') {
+    const img = await renderCardImg(flipped ? 'back' : 'front', 819, 1144);
+    const ch = Math.min(stageH * 0.9, stageW * 0.85 * (88 / 63));
+    const cw = ch * (63 / 88);
+    drawShadowed(img, W / 2, stageY + stageH / 2, cw, ch, 0, !flipped);
+  } else if (view === 'packaging') {
+    const [hdr, ofu, seal] = await Promise.all([renderHdrImg(), renderOfImg(), renderSealImg(false, 720)]);
+    const hdrW = Math.min(stageW * 0.56, stageH * 0.42 * hdr.ratio);
+    const hdrH = hdrW / hdr.ratio;
+    const ofH = Math.min(stageH * 0.78, stageW * 0.24 / ofu.ratio);
+    const ofW = ofH * ofu.ratio;
+    const sealSz = Math.min(stageW * 0.34, stageH * 0.44);
+    drawShadowed(hdr.img, stageX + stageW * 0.36, stageY + stageH * 0.3, hdrW, hdrH, -0.025, false);
+    drawShadowed(seal, stageX + stageW * 0.38, stageY + stageH * 0.7, sealSz, sealSz, 0.03, true);
+    drawShadowed(ofu.img, stageX + stageW * 0.78, stageY + stageH * 0.52, ofW, ofH, 0.035, false);
+  } else {
+    // Coordinated suite: Backing Card Front + Back, Hero Seal, Header Card & Ofuda Strip
+    const [seal, cf, cb, hdr, ofu] = await Promise.all([
+      renderSealImg(false, 760),
+      renderCardImg('front', 630, 880),
+      renderCardImg('back', 630, 880),
+      renderHdrImg(),
+      renderOfImg(),
+    ]);
+    const cardH = Math.min(stageH * 0.68, stageW * 0.28 * (88 / 63));
+    const cardW = cardH * (63 / 88);
+    const sealSz = Math.min(stageH * 0.46, stageW * 0.3);
+    const hdrW = Math.min(stageW * 0.4, stageH * 0.26 * hdr.ratio);
+    const hdrH = hdrW / hdr.ratio;
+    const ofH = Math.min(stageH * 0.66, stageW * 0.16 / ofu.ratio);
+    const ofW = ofH * ofu.ratio;
+
+    drawShadowed(cf, stageX + stageW * 0.2, stageY + stageH * 0.52, cardW, cardH, -0.04, true);
+    drawShadowed(cb, stageX + stageW * 0.33, stageY + stageH * 0.56, cardW * 0.9, cardH * 0.9, 0.03, false);
+    drawShadowed(hdr.img, stageX + stageW * 0.63, stageY + stageH * 0.24, hdrW, hdrH, 0.02, false);
+    drawShadowed(seal, stageX + stageW * 0.58, stageY + stageH * 0.66, sealSz, sealSz, -0.02, true);
+    drawShadowed(ofu.img, stageX + stageW * 0.87, stageY + stageH * 0.54, ofW, ofH, 0.04, false);
+  }
+
+  const blob = await canvasToPngBlobSafe(canvas);
+  const base = typeof pressName === 'function' ? pressName(st, idx) : 'presentation';
+  downloadBlob(blob, `${base}_present_${view}_${opts.format || 'square'}.png`);
+  if (typeof playHankoStamp77 === 'function') playHankoStamp77('撮', pickEnJa('Exported', '書き出し完了'));
+  return blob;
+}
+
+function openPresentationMode79(initialView = 'seal') {
+  const existing = document.getElementById('presentMode79');
+  if (existing && existing.open) return;
+  if (existing) existing.remove();
+
+  const t = pickEnJa;
+  let activeView = PRESENT_VIEWS79.some((v) => v.id === initialView) ? initialView : 'seal';
+  let activeBackdrop = (ui.theme === 'washi' || ui.theme === 'shiro' || ui.theme === 'aizome') ? ui.theme : 'sumi';
+  let isFlipped = false;
+  let showBranding = readStudioPref('presentBranding79', true) !== false;
+  let autoTilt = false;
+  let tiltRaf = 0;
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'presentMode79';
+  dlg.className = 'present-mode79';
+  dlg.dataset.backdrop = activeBackdrop;
+  dlg.setAttribute('aria-label', t('Product Presentation Mode', '作品プレゼンテーションモード'));
+  dlg.innerHTML = `
+    <div class="pres79-shell">
+      <header class="pres79-topbar">
+        <div class="pres79-brand-bar" id="presBrandBar79">
+          <span class="pres79-hanko" lang="ja" aria-hidden="true">箔</span>
+          <div class="pres79-brand-meta">
+            <strong id="presBrandName79"></strong>
+            <small id="presSeriesSub79"></small>
+          </div>
+        </div>
+        <nav class="pres79-view-tabs" id="presViewTabs79" role="tablist" aria-label="${escXml(t('Product view', '表示製品'))}">
+          ${PRESENT_VIEWS79.map(
+            (v) => `<button type="button" data-pview="${v.id}" aria-pressed="${v.id === activeView}">${escXml(t(v.en, v.ja))}</button>`
+          ).join('')}
+        </nav>
+        <div class="pres79-top-actions">
+          <button type="button" id="btnPresFullscreen79" title="${escXml(t('Toggle browser fullscreen', '全画面表示を切替'))}">${escXml(t('Fullscreen', '全画面'))}</button>
+          <button type="button" id="btnPresClose79" class="primary" title="${escXml(t('Close presentation (Esc)', 'プレゼンを終了 (Esc)'))}">${escXml(t('Exit', '終了'))} ×</button>
+        </div>
+      </header>
+
+      <div class="pres79-stage-wrap">
+        <button type="button" id="btnPresPrev79" class="pres79-char-nav pres79-prev" aria-label="${escXml(t('Previous character', '前のキャラクター'))}" title="${escXml(t('Previous character (←)', '前のキャラクター (←)'))}">‹</button>
+        <div id="presStage79" class="pres79-stage" data-view="${activeView}"></div>
+        <button type="button" id="btnPresNext79" class="pres79-char-nav pres79-next" aria-label="${escXml(t('Next character', '次のキャラクター'))}" title="${escXml(t('Next character (→)', '次のキャラクター (→)'))}">›</button>
+      </div>
+
+      <footer class="pres79-dock">
+        <div class="pres79-char-caption">
+          <span id="presPlateDaiji79" class="plate-num71" lang="ja">第壱版</span>
+          <strong id="presCharTitle79"></strong>
+          <small id="presCharCounter79"></small>
+        </div>
+
+        <div class="pres79-controls">
+          <button type="button" id="btnPresFlip79" title="${escXml(t('Flip front & back (Space / F)', '表裏を反転 (Space / F)'))}">${escXml(t('Flip Front ↔ Back', '表裏フリップ'))}</button>
+          <button type="button" id="btnPresAutoTilt79" aria-pressed="false" title="${escXml(t('Animate foil tilt automatically', '箔の傾きを自動再生'))}">${escXml(t('Auto Foil Tilt', '自動箔チルト'))}</button>
+          <select id="selPresBackdrop79" aria-label="${escXml(t('Showcase backdrop', '背景'))}">
+            ${Object.entries(PRESENT_BACKDROPS79).map(([k, v]) => `<option value="${k}"${k === activeBackdrop ? ' selected' : ''}>${escXml(t(v.en, v.ja))}</option>`).join('')}
+          </select>
+          <label class="pres79-brand-toggle">
+            <input type="checkbox" id="chkPresBrand79" ${showBranding ? 'checked' : ''}>
+            <span>${escXml(t('Studio branding', 'ブランド表記'))}</span>
+          </label>
+          <div class="pres79-export-group">
+            <select id="selPresExportFmt79" aria-label="${escXml(t('Export format', '書き出し比率'))}">
+              ${Object.entries(PRESENT_EXPORT_FORMATS79).map(([k, v]) => `<option value="${k}">${escXml(v.label)}</option>`).join('')}
+            </select>
+            <button type="button" id="btnPresExport79" class="primary">${escXml(t('Export PNG', 'PNG書き出し'))}</button>
+          </div>
+        </div>
+      </footer>
+    </div>`;
+
+  document.body.append(dlg);
+  const q = (id) => dlg.querySelector('#' + id);
+  const stageEl = q('presStage79');
+
+  const stopAutoTilt = () => {
+    if (tiltRaf) {
+      cancelAnimationFrame(tiltRaf);
+      tiltRaf = 0;
+    }
+  };
+
+  const applyTiltToNodes = (rx, ry, px, py) => {
+    stageEl.querySelectorAll('.pres79-tilt-target').forEach((node) => {
+      node.style.setProperty('--pres-rx', rx.toFixed(2) + 'deg');
+      node.style.setProperty('--pres-ry', ry.toFixed(2) + 'deg');
+      node.style.setProperty('--pres-gx', px.toFixed(1) + '%');
+      node.style.setProperty('--pres-gy', py.toFixed(1) + '%');
+      node.classList.add('is-tilting79');
+    });
+  };
+
+  const resetTiltNodes = () => {
+    stageEl.querySelectorAll('.pres79-tilt-target').forEach((node) => {
+      node.style.setProperty('--pres-rx', '0deg');
+      node.style.setProperty('--pres-ry', '0deg');
+      node.style.setProperty('--pres-gx', '50%');
+      node.style.setProperty('--pres-gy', '50%');
+      node.classList.remove('is-tilting79');
+    });
+  };
+
+  const startAutoTiltLoop = () => {
+    stopAutoTilt();
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!dlg.open || !autoTilt) return;
+      const a = (now - t0) / 1000;
+      const ry = Math.sin(a * 1.45) * 14;
+      const rx = Math.cos(a * 1.1) * 8;
+      const gx = 50 + Math.sin(a * 1.45) * 34;
+      const gy = 50 + Math.cos(a * 1.1) * 28;
+      applyTiltToNodes(rx, ry, gx, gy);
+      tiltRaf = requestAnimationFrame(step);
+    };
+    tiltRaf = requestAnimationFrame(step);
+  };
+
+  const syncBrandingAndMeta = () => {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const brandBar = q('presBrandBar79');
+    if (brandBar) brandBar.hidden = !showBranding;
+    const bName = q('presBrandName79');
+    const bSub = q('presSeriesSub79');
+    if (bName) bName.textContent = (card && card.brandLeft) || 'HAKU PRESS';
+    if (bSub) bSub.textContent = (card && card.seriesTitle) || `${getStickerMm()}×${getStickerMm()}mm Collectible Release`;
+    const daijiEl = q('presPlateDaiji79');
+    if (daijiEl) daijiEl.textContent = typeof formatPlateNumJa71 === 'function' ? formatPlateNumJa71(ui.activeIdx + 1) : '第壱版';
+    const titleEl = q('presCharTitle79');
+    if (titleEl && s) {
+      const jp = s.jpName29 && s.jpName29 !== s.titleText ? ` · ${s.jpName29}` : '';
+      titleEl.textContent = `${s.badgeNum || String(ui.activeIdx + 1).padStart(2, '0')} · ${s.titleText || 'UNTITLED'}${jp}`;
+    }
+    const cntEl = q('presCharCounter79');
+    if (cntEl) cntEl.textContent = `${ui.activeIdx + 1} / ${stickers.length}`;
+    const multi = stickers.length > 1;
+    q('btnPresPrev79').hidden = !multi;
+    q('btnPresNext79').hidden = !multi;
+
+    const flipBtn = q('btnPresFlip79');
+    const canFlip = activeView === 'card' || activeView === 'seal';
+    flipBtn.hidden = !canFlip;
+    flipBtn.setAttribute('aria-pressed', String(isFlipped));
+    if (activeView === 'seal') {
+      flipBtn.textContent = isFlipped ? t('Show Seal Front', '表面を表示') : t('Flip to Ura-Seal', '裏面へフリップ');
+    } else {
+      flipBtn.textContent = isFlipped ? t('Show Card Front', '台紙・表を表示') : t('Flip Card Front ↔ Back', '台紙を表裏フリップ');
+    }
+  };
+
+  const renderShowcase = () => {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    if (!s) return;
+    dlg.dataset.backdrop = activeBackdrop;
+    stageEl.dataset.view = activeView;
+    syncBrandingAndMeta();
+
+    const sealFront = renderStickerSVG(s, 'pres79sf-', { includeBackdrop: true, includeGuides: false, includeArt: true });
+    const sealBack = renderStickerBackSVG(s, 'pres79sb-', {
+      includeBleed: false,
+      includeGuides: false,
+      showPeelSlit: ui.stickerBackSlit !== false,
+      stockKey: ui.stickerBackStock || 'washi',
+    });
+    const cardFront = renderCardFrontSVG('pres79cf-', {
+      plate26: s,
+      includeBleed: false,
+      includeGuides: false,
+      includeCropMarks: false,
+      showSleeve: Boolean(card && card.previewSleeve),
+      deskPreview: true,
+    });
+    const cardBack = renderCardBackSVG('pres79cb-', {
+      plate26: s,
+      includeBleed: false,
+      includeGuides: false,
+      includeCropMarks: false,
+    });
+
+    if (activeView === 'seal') {
+      stageEl.innerHTML = `
+        <div class="pres79-hero-scene">
+          <div class="pres79-flip-card pres79-seal-hero pres79-tilt-target${isFlipped ? ' is-flipped79' : ''}" data-click-flip="1" title="${escXml(t('Move pointer for foil tilt · Click to flip', 'ポインターで箔チルト・クリックで表裏反転'))}">
+            <div class="pres79-flip-inner">
+              <div class="pres79-face pres79-front">
+                ${sealFront}
+                <div class="pres79-foil-glare" aria-hidden="true"></div>
+              </div>
+              <div class="pres79-face pres79-back">
+                ${sealBack}
+              </div>
+            </div>
+          </div>
+          <p class="pres79-hint">${escXml(t('Move cursor across the seal for holographic foil tilt · Click to flip front ↔ ura-seal back', 'シール上でカーソルを動かすと箔が輝きます・クリックで表裏を反転'))}</p>
+        </div>`;
+    } else if (activeView === 'card') {
+      stageEl.innerHTML = `
+        <div class="pres79-hero-scene">
+          <div class="pres79-flip-card pres79-card-hero pres79-tilt-target${isFlipped ? ' is-flipped79' : ''}" data-click-flip="1" title="${escXml(t('Click card to flip Front ↔ Back', 'クリックで台紙の表裏を反転'))}">
+            <div class="pres79-flip-inner">
+              <div class="pres79-face pres79-front">
+                ${cardFront}
+                <div class="pres79-foil-glare" aria-hidden="true"></div>
+              </div>
+              <div class="pres79-face pres79-back">
+                ${cardBack}
+              </div>
+            </div>
+          </div>
+          <p class="pres79-hint">${escXml(t('Click card or press Space to flip Front ↔ Back · Move cursor for sleeve gloss', 'クリックまたは Space で表裏反転・カーソルでスリーブ光沢'))}</p>
+        </div>`;
+    } else if (activeView === 'packaging') {
+      const hdrSvg = renderHeaderCardSVG('pres79h-', { viewMode: 'folded-front', includeGuides: false, includeBleed: false });
+      const ofSvg = renderOfudaStripSVG('pres79o-', { includeGuides: false, includeBleed: false });
+      stageEl.innerHTML = `
+        <div class="pres79-pack-grid">
+          <figure class="pres79-pack-item pres79-pack-header">
+            <div class="pres79-specimen pres79-tilt-target">${hdrSvg}<div class="pres79-foil-glare" aria-hidden="true"></div></div>
+            <figcaption>${escXml(t('Folded Bag Header Card', '袋入りヘッダーカード'))}</figcaption>
+          </figure>
+          <figure class="pres79-pack-item pres79-pack-seal">
+            <div class="pres79-specimen pres79-tilt-target">${sealFront}<div class="pres79-foil-glare" aria-hidden="true"></div></div>
+            <figcaption>${escXml(t('Companion Prism Seal', '付属プリズムシール'))}</figcaption>
+          </figure>
+          <figure class="pres79-pack-item pres79-pack-ofuda">
+            <div class="pres79-specimen pres79-tilt-target">${ofSvg}</div>
+            <figcaption>${escXml(t('Ofuda Sealing Strip', '御札・封印帯'))}</figcaption>
+          </figure>
+        </div>`;
+    } else {
+      const hdrSvg = renderHeaderCardSVG('pres79sh-', { viewMode: 'folded-front', includeGuides: false, includeBleed: false });
+      const ofSvg = renderOfudaStripSVG('pres79so-', { includeGuides: false, includeBleed: false });
+      stageEl.innerHTML = `
+        <div class="pres79-suite-grid">
+          <figure class="pres79-suite-item pres79-suite-seal">
+            <div class="pres79-specimen pres79-tilt-target">${sealFront}<div class="pres79-foil-glare" aria-hidden="true"></div></div>
+            <figcaption><span class="plate-num71" lang="ja">第壱版</span> ${escXml(t('Seal Front', 'シール表'))}</figcaption>
+          </figure>
+          <figure class="pres79-suite-item pres79-suite-card">
+            <div class="pres79-specimen pres79-tilt-target">${cardFront}<div class="pres79-foil-glare" aria-hidden="true"></div></div>
+            <figcaption><span class="plate-num71" lang="ja">第弐版</span> ${escXml(t('Card Front', '台紙表'))}</figcaption>
+          </figure>
+          <figure class="pres79-suite-item pres79-suite-cardback">
+            <div class="pres79-specimen pres79-tilt-target">${cardBack}</div>
+            <figcaption><span class="plate-num71" lang="ja">第参版</span> ${escXml(t('Card Back', '台紙裏'))}</figcaption>
+          </figure>
+          <figure class="pres79-suite-item pres79-suite-header">
+            <div class="pres79-specimen pres79-tilt-target">${hdrSvg}</div>
+            <figcaption><span class="plate-num71" lang="ja">第肆版</span> ${escXml(t('Header Card', 'ヘッダー'))}</figcaption>
+          </figure>
+          <figure class="pres79-suite-item pres79-suite-ofuda">
+            <div class="pres79-specimen pres79-tilt-target">${ofSvg}</div>
+            <figcaption><span class="plate-num71" lang="ja">第伍版</span> ${escXml(t('Ofuda Strip', '御札帯'))}</figcaption>
+          </figure>
+        </div>`;
+    }
+
+    const clickFlip = stageEl.querySelector('[data-click-flip="1"]');
+    if (clickFlip) {
+      clickFlip.onclick = () => {
+        isFlipped = !isFlipped;
+        clickFlip.classList.toggle('is-flipped79', isFlipped);
+        syncBrandingAndMeta();
+      };
+    }
+
+    if (autoTilt) startAutoTiltLoop();
+  };
+
+  const stepCharacter = (delta) => {
+    if (stickers.length < 2) return;
+    ui.activeIdx = (ui.activeIdx + delta + stickers.length) % stickers.length;
+    if (typeof syncActiveCardBinding === 'function') syncActiveCardBinding();
+    isFlipped = false;
+    renderShowcase();
+  };
+
+  // Interactive foil tilt on pointer move over showcase stage
+  stageEl.addEventListener('pointermove', (e) => {
+    if (autoTilt) return;
+    const rect = stageEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    const ry = (nx - 0.5) * 24;
+    const rx = (0.5 - ny) * 18;
+    applyTiltToNodes(rx, ry, nx * 100, ny * 100);
+  });
+  stageEl.addEventListener('pointerleave', () => {
+    if (!autoTilt) resetTiltNodes();
+  });
+
+  q('presViewTabs79').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-pview]');
+    if (!btn) return;
+    activeView = btn.dataset.pview;
+    isFlipped = false;
+    q('presViewTabs79').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    renderShowcase();
+  });
+
+  q('btnPresPrev79').onclick = () => stepCharacter(-1);
+  q('btnPresNext79').onclick = () => stepCharacter(1);
+
+  q('btnPresFlip79').onclick = () => {
+    if (activeView !== 'card' && activeView !== 'seal') return;
+    isFlipped = !isFlipped;
+    const cardNode = stageEl.querySelector('.pres79-flip-card');
+    if (cardNode) cardNode.classList.toggle('is-flipped79', isFlipped);
+    syncBrandingAndMeta();
+  };
+
+  q('btnPresAutoTilt79').onclick = () => {
+    autoTilt = !autoTilt;
+    q('btnPresAutoTilt79').setAttribute('aria-pressed', String(autoTilt));
+    if (autoTilt) startAutoTiltLoop();
+    else {
+      stopAutoTilt();
+      resetTiltNodes();
+    }
+  };
+
+  q('selPresBackdrop79').onchange = (e) => {
+    activeBackdrop = e.target.value;
+    dlg.dataset.backdrop = activeBackdrop;
+  };
+
+  q('chkPresBrand79').onchange = (e) => {
+    showBranding = e.target.checked;
+    writeStudioPref('presentBranding79', showBranding);
+    syncBrandingAndMeta();
+  };
+
+  q('btnPresExport79').onclick = async () => {
+    const btn = q('btnPresExport79');
+    btn.disabled = true;
+    try {
+      await exportPresentationImage79({
+        plateIdx: ui.activeIdx,
+        view: activeView,
+        flipped: isFlipped,
+        branding: showBranding,
+        backdrop: activeBackdrop,
+        format: q('selPresExportFmt79').value,
+      });
+      toast(t('Exported presentation PNG', 'プレゼン画像をPNGで書き出しました'));
+    } catch (err) {
+      toast(t('Presentation export failed', '書き出しに失敗しました') + ': ' + ((err && err.message) || 'error'));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  q('btnPresFullscreen79').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (dlg.requestFullscreen) await dlg.requestFullscreen();
+    } catch {}
+  };
+
+  q('btnPresClose79').onclick = () => dlg.close();
+
+  dlg.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepCharacter(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepCharacter(1);
+    } else if ((e.key === ' ' || e.key === 'f' || e.key === 'F') && (activeView === 'card' || activeView === 'seal')) {
+      e.preventDefault();
+      q('btnPresFlip79').click();
+    }
+  });
+
+  dlg.onclose = () => {
+    stopAutoTilt();
+    if (document.fullscreenElement === dlg) {
+      try { document.exitFullscreen(); } catch {}
+    }
+    dlg.remove();
+    if (typeof syncAllControls === 'function') syncAllControls();
+    if (typeof renderStage === 'function') renderStage();
+  };
+
+  dlg.showModal();
+  renderShowcase();
+}

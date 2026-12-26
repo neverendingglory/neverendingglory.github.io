@@ -356,3 +356,3709 @@ body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
   #exportWizard94 :is(.wiz-check-split94,.wiz-export-actions94,.wiz-dest-grid94) {grid-template-columns:minmax(0,1fr)}
   #exportWizard94 #diagram68 svg {max-height:166px}
 }
+
+/* === v41.69 — Japanese visual identity refinement ===
+   Seigaiha (青海波), Asanoha (麻の葉), and Shippo (七宝) section dividers,
+   unified vermilion stamp headings, consistent daiji chapter numbering,
+   standardised brass rules, and subtle paper textures across all 4 themes.
+   Strictly isolated to interface chrome — never applied to artwork previews or dense controls. */
+body[data-theme] {
+  --hp-brass-hair: color-mix(in srgb, var(--hp-gilt) 34%, var(--line));
+  --hp-brass-rule: color-mix(in srgb, var(--hp-gilt) 56%, var(--line));
+  --hp-brass-strong: color-mix(in srgb, var(--hp-gilt) 80%, var(--ink));
+  --hp-brass-double: inset 0 -1px 0 var(--hp-brass-hair), 0 1px 0 var(--hp-brass-rule);
+  --hp-pat-seigaiha: radial-gradient(circle at 50% 100%, transparent 3.1px, currentColor 3.4px 4px, transparent 4.3px 7.1px, currentColor 7.4px 8px, transparent 8.3px) 0 0 / 18px 9px repeat-x;
+  --hp-pat-asanoha: linear-gradient(30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x,
+    linear-gradient(-30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x;
+  --hp-pat-shippo: radial-gradient(circle at 0 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x,
+    radial-gradient(circle at 100% 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x;
+  --hp-waves: var(--hp-pat-seigaiha);
+}
+
+/* Subtle, consistent handmade paper grain per theme (chrome sheets only) */
+body[data-theme='washi'] {
+  --hp-fibre:
+    repeating-linear-gradient(6deg, transparent 0 5px, rgba(149, 100, 48, 0.024) 5px 6px),
+    repeating-linear-gradient(-84deg, transparent 0 9px, rgba(149, 100, 48, 0.014) 9px 10px);
+}
+body[data-theme='shiro'] {
+  --hp-fibre: repeating-linear-gradient(0deg, transparent 0 6px, rgba(30, 41, 59, 0.012) 6px 7px);
+}
+body[data-theme='sumi'] {
+  --hp-fibre: repeating-linear-gradient(8deg, transparent 0 6px, rgba(224, 198, 146, 0.022) 6px 7px);
+}
+body[data-theme='aizome'] {
+  --hp-fibre:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(162, 196, 236, 0.022) 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(224, 184, 104, 0.014) 7px 8px);
+}
+
+/* Apply subtle paper texture consistently to chrome containers, never to preview canvases */
+body[data-theme] :is(#pressHeader, #studioSidebar, #compactToolsBar, #pressLab > header, #exportWizard94 > header),
+body[data-theme] .folio-modal > div > div:first-child {
+  background-image: var(--hp-fibre);
+}
+body[data-theme] :is(#previewMount, #labPreviewBox, .labThumb, .album59-preview) {
+  background-image: none;
+}
+
+/* Selective traditional Japanese pattern section dividers:
+   1) Asanoha (麻の葉) on masthead trim & Production chapter rules
+   2) Seigaiha (青海波) on Design Lab headings & room headers
+   3) Shippo (七宝) on collector cards, packaging suite headers & modal dividers */
+body[data-theme] #pressHeader::after {
+  height: 6px;
+  opacity: 0.42;
+  color: var(--hp-brass-rule);
+  background: var(--hp-pat-asanoha);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl::after {
+  content: '';
+  flex: 1;
+  min-width: 16px;
+  height: 8px;
+  color: var(--hp-brass-rule);
+  background: var(--hp-pat-asanoha);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #pressLab .pressHeading64::after,
+body[data-theme] #pressLab .roomBar63 h2::after {
+  content: '';
+  flex: 1;
+  min-width: 18px;
+  height: 9px;
+  color: var(--hp-brass-rule);
+  background: var(--hp-pat-seigaiha);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #pressLab #labNavRail .lab-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #pressLab #labNavRail .lab-nav-group::after {
+  content: '';
+  flex: 1;
+  min-width: 12px;
+  height: 7px;
+  color: var(--hp-brass-hair);
+  background: var(--hp-pat-shippo);
+}
+body[data-theme] #pressLab :is(.album59-controls, .tpl58-create-box, .coord-suite-head50)::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 2px;
+  color: var(--hp-brass-hair);
+  background: var(--hp-pat-shippo);
+  opacity: 0.78;
+}
+body[data-theme] .folio-modal > div > div:first-child {
+  position: relative;
+  border-bottom: 1px solid var(--hp-brass-rule) !important;
+  box-shadow: var(--hp-brass-double);
+}
+
+/* Unified vermilion hanko stamp headings across modals, studios & Design Lab */
+.modal-title-row69 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+body[data-theme] .folio-modal h2 {
+  font-family: var(--hp-title);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+body[data-theme] .folio-modal > div > div:first-child p {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+body[data-theme] #pressLab .lab-tools-col > h3.pressHeading64 {
+  border-bottom: 0;
+  padding-bottom: 6px;
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+body[data-theme] #pressLab .coord-suite-head50 .pressHeading64 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+/* Consistent Japanese daiji chapter numbering badges across Create, Studio, Production & Design Lab */
+body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::before,
+body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl::before,
+body[data-theme] #pressLab #labNavRail .lab-nav-group::before,
+body[data-theme] #studioSidebar .folio-card .folio-head[data-chapter]::before {
+  content: attr(data-chapter);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--red);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--red) 6%, var(--sheet));
+  color: var(--red);
+  font: 700 11px/1 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  letter-spacing: 0;
+}
+body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::before {
+  content: attr(data-step-kanji);
+}
+body[data-theme] #studioSidebar .folio-card .folio-head[data-chapter] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 15.5px/1.25 var(--hp-title);
+  letter-spacing: 0.008em;
+  color: var(--ink);
+}
+body[data-theme] #studioSidebar .folio-collapse-btn[aria-expanded='true'] .folio-head[data-chapter] {
+  padding-left: 0;
+  border-left: 0;
+}
+body[data-theme] #studioSidebar .folio-collapse-btn[aria-expanded='true'] .folio-head[data-chapter]::before {
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  border-color: var(--hp-stamp);
+}
+body[data-theme] #pressLab #labNavRail .lab-nav-group::before {
+  width: 17px;
+  height: 17px;
+  font-size: 10px;
+}
+
+/* Standardised brass borders, decorative rules & removal of generic heavy chrome */
+body[data-theme] .folio-modal > div {
+  border: 1px solid var(--hp-brass-rule) !important;
+  border-radius: var(--hp-radius) !important;
+  background-color: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--sheet),
+    inset 0 0 0 3px var(--hp-brass-hair),
+    0 18px 42px rgba(18, 14, 10, 0.28) !important;
+}
+body[data-theme] #studioSidebar {
+  border-right: 1px solid var(--hp-brass-rule);
+}
+body[data-theme] #studioSidebar .folio-card {
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar .folio-card:focus-within {
+  border-color: var(--hp-brass-rule);
+}
+body[data-theme] #studioSidebar .folio-bar {
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #pressHeader {
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+body[data-theme] #stageStatusRail {
+  border-top: 1px solid var(--hp-brass-rule);
+}
+body[data-theme] #pressLab .rooms63 article {
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] #pressLab .rooms63 h3 {
+  font: 700 19px/1.2 var(--hp-title);
+  letter-spacing: 0.01em;
+}
+body[data-theme] #studioSidebar .folio-card label:not(.folio-head) {
+  font-family: var(--hp-ui);
+}
+
+@media (max-width: 760px) {
+  body[data-theme] .folio-modal h2 {
+    font-size: 16px;
+  }
+  body[data-theme] #pressLab .lab-tools-col > h3.pressHeading64 {
+    font-size: 18px;
+  }
+  body[data-theme] #pressLab .pressHeading64::after {
+    min-width: 10px;
+  }
+}
+
+/* === v41.70 — Beautiful button and control system ===
+   Unified component tokens and states across Washi, Shiro, Sumi, and Aizome:
+   Primary, Secondary, Selected, Destructive, Disabled, Japanese Switch Toggle,
+   Fine Brass + Vermilion Slider, Paper Dropdown with Chevron, Recessed Washi Input,
+   and Sumi-Ivory Tooltip. */
+body[data-theme] {
+  --hp-ctrl-h: 34px;
+  --hp-ctrl-h-sm: 28px;
+  --hp-ctrl-pad: 6px 12px;
+  --hp-ctrl-pad-sm: 4px 9px;
+  --hp-primary-bg: var(--hp-stamp);
+  --hp-primary-hover: color-mix(in srgb, var(--hp-stamp) 84%, #1a0c0a);
+  --hp-primary-text: var(--hp-stamp-text);
+  --hp-danger: #7f1720;
+  --hp-danger-hover: #641017;
+  --hp-danger-text: #fff9f2;
+  --hp-well: #efe8d8;
+  --hp-well-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.09);
+  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 62%, var(--line));
+  --hp-slider-fill: var(--hp-stamp);
+  --hp-slider-thumb: var(--hp-stamp);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%235a4b38' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hp-focus-ring: 0 0 0 2px var(--sheet), 0 0 0 4px var(--red);
+}
+body[data-theme='shiro'] {
+  --hp-well: #f1f4f8;
+  --hp-well-shadow: inset 0 1px 2px rgba(25, 28, 32, 0.06);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body[data-theme='sumi'] {
+  --hp-primary-bg: #b83b2c;
+  --hp-primary-hover: #cc4636;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #9e1f2b;
+  --hp-danger-hover: #b62836;
+  --hp-danger-text: #fff9f2;
+  --hp-well: #191816;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.42);
+  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 55%, var(--line));
+  --hp-slider-fill: var(--red);
+  --hp-slider-thumb: var(--red);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e4d7be' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body[data-theme='aizome'] {
+  --hp-primary-bg: #b63b2d;
+  --hp-primary-hover: #ca4637;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #9e1f2b;
+  --hp-danger-hover: #b62836;
+  --hp-danger-text: #fff9f2;
+  --hp-well: #0e1a2c;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 58%, var(--line));
+  --hp-slider-fill: var(--red);
+  --hp-slider-thumb: var(--red);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e8d8b5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 1. Secondary action (Ivory with brass border) */
+body[data-theme] :is(.ink-btn, .hp-btn-secondary, .tpl58-file-btn),
+body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99)
+  button:not(.primary):not(.wiz-primary94):not(.labThumb):not(.roomArt63):not(.btn-danger):not(.tpl58-del):not(.cc56-del-btn):not(.starters67):not([aria-pressed='true']) {
+  background-color: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  font-family: var(--hp-ui);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+body[data-theme] :is(.ink-btn, .hp-btn-secondary, .tpl58-file-btn):hover:not(:disabled),
+body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99)
+  button:not(.primary):not(.wiz-primary94):not(.labThumb):not(.roomArt63):not(.btn-danger):not(.tpl58-del):not(.cc56-del-btn):not(.starters67):not([aria-pressed='true']):hover:not(:disabled) {
+  background-color: var(--wash);
+  border-color: var(--hp-brass-strong);
+  color: var(--ink);
+}
+
+/* 2. Primary action (Vermilion with ivory text) */
+body[data-theme] :is(
+  .ink-btn-oxblood,
+  .hp-btn-primary,
+  .wiz-primary94,
+  #btnCreateUpload,
+  #btnDownloadSticker,
+  .prod-primary-btn,
+  #createPager62 button:last-child
+),
+body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  button.primary:not(:disabled) {
+  background-color: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border: 1px solid var(--hp-primary-bg) !important;
+  border-radius: var(--hp-radius);
+  font-family: var(--hp-ui);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(26, 12, 8, 0.18);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+body[data-theme] :is(
+  .ink-btn-oxblood,
+  .hp-btn-primary,
+  .wiz-primary94,
+  #btnCreateUpload,
+  #btnDownloadSticker,
+  .prod-primary-btn,
+  #createPager62 button:last-child
+):hover:not(:disabled),
+body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  button.primary:hover:not(:disabled) {
+  background-color: var(--hp-primary-hover) !important;
+  border-color: var(--hp-primary-hover) !important;
+  filter: none;
+}
+
+/* 3. Selected control (Vermilion outline with tinted background) */
+body[data-theme] :is(
+  #headerViewModes button.mode-btn[aria-pressed='true'],
+  #stageSurfaceBar button.bg-pill.bg-sumi,
+  #stageSurfaceBar button[aria-pressed='true'],
+  #stageStatusRail button[aria-pressed='true'],
+  #studioSidebar .ink-btn[aria-pressed='true'],
+  #studioSidebar #seriesStrip button.bg-sumi,
+  #studioSidebar #seriesStrip button[aria-pressed='true'],
+  #pressLab button[aria-pressed='true']:not(.roomArt63):not(#labHome63),
+  #studio42 button[aria-pressed='true'],
+  #ofudaStudioModal button[aria-pressed='true'],
+  #boxStudioModal99 button[aria-pressed='true'],
+  .folio-modal button[aria-pressed='true']
+) {
+  background-color: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--red) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+  border-radius: var(--hp-radius);
+}
+body[data-theme] #studioSidebar #compactToolsBar #createStepNav button[aria-current='step'] {
+  background-color: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border: 1px solid var(--hp-primary-bg) !important;
+}
+
+/* 4. Destructive action (Deep crimson) */
+body[data-theme] :is(.btn-danger, .hp-btn-danger, .tpl58-del, .cc56-del-btn) {
+  background-color: var(--hp-danger) !important;
+  color: var(--hp-danger-text) !important;
+  border: 1px solid var(--hp-danger) !important;
+  border-radius: var(--hp-radius);
+  font-family: var(--hp-ui);
+  font-weight: 600;
+}
+body[data-theme] :is(.btn-danger, .hp-btn-danger, .tpl58-del, .cc56-del-btn):hover:not(:disabled) {
+  background-color: var(--hp-danger-hover) !important;
+  border-color: var(--hp-danger-hover) !important;
+  color: var(--hp-danger-text) !important;
+}
+
+/* 5. Disabled control (Muted ink, non-interactive) */
+body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  :is(button, input, select, textarea):is(:disabled, [aria-disabled='true']) {
+  opacity: 0.52 !important;
+  color: var(--muted) !important;
+  border-color: var(--line) !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* 6. Toggle (Traditional Japanese shoji-latch switch styling) */
+body[data-theme] :is(
+  #studioSidebar input[type='checkbox'].folio-chk,
+  #pressLab .lab-tools-col input[type='checkbox'],
+  #pressLab .album59-controls input[type='checkbox'],
+  #pressLab .coord-suite-controls50 input[type='checkbox'],
+  #exportWizard94 .wiz-toggles94 input[type='checkbox'],
+  #studio42 input[type='checkbox'],
+  #ofudaStudioModal input[type='checkbox'],
+  #boxStudioModal99 input[type='checkbox'],
+  .folio-modal input[type='checkbox']
+) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 16px !important;
+  margin: 0;
+  padding: 0;
+  border-radius: 3px !important;
+  border: 1px solid var(--hp-brass-rule) !important;
+  background-color: var(--hp-well) !important;
+  background-image: none !important;
+  box-shadow: var(--hp-well-shadow);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+body[data-theme] :is(
+  #studioSidebar input[type='checkbox'].folio-chk,
+  #pressLab .lab-tools-col input[type='checkbox'],
+  #pressLab .album59-controls input[type='checkbox'],
+  #pressLab .coord-suite-controls50 input[type='checkbox'],
+  #exportWizard94 .wiz-toggles94 input[type='checkbox'],
+  #studio42 input[type='checkbox'],
+  #ofudaStudioModal input[type='checkbox'],
+  #boxStudioModal99 input[type='checkbox'],
+  .folio-modal input[type='checkbox']
+)::before {
+  content: '';
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background-color: var(--sheet);
+  border: 1px solid var(--hp-brass-strong);
+  box-shadow: 0 1px 2px rgba(20, 14, 10, 0.24);
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+body[data-theme] :is(
+  #studioSidebar input[type='checkbox'].folio-chk,
+  #pressLab .lab-tools-col input[type='checkbox'],
+  #pressLab .album59-controls input[type='checkbox'],
+  #pressLab .coord-suite-controls50 input[type='checkbox'],
+  #exportWizard94 .wiz-toggles94 input[type='checkbox'],
+  #studio42 input[type='checkbox'],
+  #ofudaStudioModal input[type='checkbox'],
+  #boxStudioModal99 input[type='checkbox'],
+  .folio-modal input[type='checkbox']
+):checked {
+  background-color: var(--hp-primary-bg) !important;
+  border-color: var(--hp-primary-bg) !important;
+  box-shadow: inset 0 1px 2px rgba(26, 10, 6, 0.25);
+}
+body[data-theme] :is(
+  #studioSidebar input[type='checkbox'].folio-chk,
+  #pressLab .lab-tools-col input[type='checkbox'],
+  #pressLab .album59-controls input[type='checkbox'],
+  #pressLab .coord-suite-controls50 input[type='checkbox'],
+  #exportWizard94 .wiz-toggles94 input[type='checkbox'],
+  #studio42 input[type='checkbox'],
+  #ofudaStudioModal input[type='checkbox'],
+  #boxStudioModal99 input[type='checkbox'],
+  .folio-modal input[type='checkbox']
+):checked::before {
+  transform: translateX(14px);
+  background-color: var(--hp-primary-text);
+  border-color: var(--hp-primary-text);
+}
+
+/* 7. Slider (Fine brass track and vermilion handle) */
+body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--hp-slider-fill) 0%,
+    var(--hp-slider-fill) var(--range-pct, 50%),
+    var(--hp-slider-track) var(--range-pct, 50%),
+    var(--hp-slider-track) 100%
+  );
+  cursor: pointer;
+}
+body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--hp-slider-thumb);
+  border: 1.5px solid var(--hp-primary-text);
+  box-shadow: 0 0 0 1px var(--hp-brass-strong), 0 1px 3px rgba(20, 12, 8, 0.3);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  input[type='range']::-webkit-slider-thumb:hover {
+  background: var(--hp-primary-hover);
+  transform: scale(1.12);
+}
+body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--hp-slider-thumb);
+  border: 1.5px solid var(--hp-primary-text);
+  box-shadow: 0 0 0 1px var(--hp-brass-strong), 0 1px 3px rgba(20, 12, 8, 0.3);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  input[type='range']::-moz-range-thumb:hover {
+  background: var(--hp-primary-hover);
+  transform: scale(1.12);
+}
+
+/* 8. Dropdown (Consistent paper surface and unified chevron) */
+body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  font-family: var(--hp-ui);
+  background-image: var(--hp-select-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 11px 11px !important;
+  padding-right: 26px !important;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  select:hover:not(:disabled) {
+  border-color: var(--hp-brass-strong);
+  background-color: var(--sheet);
+}
+
+/* 9. Input field (Recessed washi surface) */
+body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  :is(
+    input:not([type]),
+    input[type='text'],
+    input[type='number'],
+    input[type='url'],
+    input[type='search'],
+    textarea
+  ) {
+  background-color: var(--hp-well);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  box-shadow: var(--hp-well-shadow);
+  font-family: var(--hp-ui);
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  :is(
+    input:not([type]),
+    input[type='text'],
+    input[type='number'],
+    input[type='url'],
+    input[type='search'],
+    textarea
+  ):focus {
+  background-color: var(--sheet);
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 18%, transparent);
+  outline: none;
+}
+
+/* 10. Tooltip (Sumi background with ivory lettering) */
+body[data-theme] .jp-tooltip91 {
+  background-color: #1c1916 !important;
+  color: #faf4e6 !important;
+  border: 1px solid #b59656 !important;
+  border-left: 3px solid var(--hp-stamp) !important;
+  border-radius: var(--hp-radius) !important;
+  padding: 6px 10px !important;
+  font: 500 12px/1.4 var(--hp-ui) !important;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 22px rgba(14, 10, 6, 0.38) !important;
+}
+
+/* 11. Unified keyboard focus indicators across all interactive controls */
+body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
+  :is(button, a, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--red) !important;
+  outline-offset: 2px;
+  box-shadow: var(--hp-focus-ring);
+}
+
+@media (max-width: 760px) {
+  body[data-theme] :is(#studioSidebar, #pressLab, .folio-modal) input[type='range']::-webkit-slider-thumb {
+    width: 16px;
+    height: 20px;
+  }
+  body[data-theme] :is(#studioSidebar, #pressLab, .folio-modal) input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] :is(button, input, select, textarea),
+  body[data-theme] input[type='checkbox']::before {
+    transition: none !important;
+  }
+}
+
+/* === v41.71 — Premium artwork workspace (Japanese printmaker's desk) ===
+   Realistic layered paper & card shadows, subtle tonbo corner registration marks,
+   cleaner millimetre rulers, improved product spacing, refined zoom/pan toolbar,
+   subtle selected-product highlighting, Japanese-numbered plate captions,
+   and distraction-free presentation bar. Never alters generated SVGs. */
+
+/* 1. Realistic multi-tier paper & card shadows (shape-accurate via drop-shadow) */
+body[data-theme] #previewMount .specimen-mount {
+  position: relative;
+  filter:
+    drop-shadow(0 1px 1.5px rgba(24, 17, 11, 0.24))
+    drop-shadow(0 7px 14px rgba(24, 17, 11, 0.16))
+    drop-shadow(0 20px 38px rgba(24, 17, 11, 0.14));
+  transition: filter 180ms ease, transform 180ms ease, outline-color 140ms ease;
+}
+body[data-theme='shiro'] #previewMount .specimen-mount {
+  filter:
+    drop-shadow(0 1px 2px rgba(20, 26, 36, 0.18))
+    drop-shadow(0 8px 18px rgba(20, 26, 36, 0.13))
+    drop-shadow(0 20px 40px rgba(20, 26, 36, 0.1));
+}
+body[data-theme='sumi'] #previewMount .specimen-mount,
+body[data-theme='aizome'] #previewMount .specimen-mount,
+main.workbench-desk.desk-yakisugi #previewMount .specimen-mount,
+main.workbench-desk.desk-cutting-mat #previewMount .specimen-mount {
+  filter:
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.62))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.46))
+    drop-shadow(0 24px 48px rgba(0, 0, 0, 0.36));
+}
+body[data-theme] #previewMount .specimen-mount:hover {
+  filter:
+    drop-shadow(0 2px 3px rgba(24, 17, 11, 0.26))
+    drop-shadow(0 10px 20px rgba(24, 17, 11, 0.18))
+    drop-shadow(0 24px 44px rgba(24, 17, 11, 0.16));
+}
+
+/* 2. Improved spacing between products on the proofing desk */
+body[data-theme] #previewMount[data-view='kit'],
+body[data-theme] #previewMount[data-view='spread'] {
+  gap: 24px 34px;
+  align-items: flex-end;
+  justify-content: center;
+}
+body[data-theme] #previewMount[data-view='kit'] .specimen-col71,
+body[data-theme] #previewMount[data-view='spread'] .specimen-col71 {
+  gap: 9px;
+}
+@media (max-width: 1023px) {
+  body[data-theme] #previewMount[data-view='kit'],
+  body[data-theme] #previewMount[data-view='spread'] {
+    gap: 14px 18px;
+  }
+}
+
+/* 3. Polished plate captions with Japanese daiji numbering */
+body[data-theme] #previewMount .plate-caption71 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--hp-brass-rule) 55%, transparent);
+  background: color-mix(in srgb, var(--sheet) 74%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: var(--hp-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.92;
+  transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+body[data-theme] .plate-num71 {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 5px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--red) 62%, transparent);
+  background: color-mix(in srgb, var(--red) 10%, var(--sheet));
+  color: var(--red);
+  font: 700 10px/1 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+body[data-theme] #previewMount .plate-badge71 {
+  font-family: var(--hp-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--red);
+}
+main.workbench-desk.desk-yakisugi #previewMount .plate-caption71,
+main.workbench-desk.desk-cutting-mat #previewMount .plate-caption71 {
+  background: rgba(20, 18, 16, 0.76);
+  border-color: rgba(224, 198, 146, 0.34);
+  color: #f4ecdc;
+}
+main.workbench-desk.desk-yakisugi #previewMount .plate-num71,
+main.workbench-desk.desk-cutting-mat #previewMount .plate-num71 {
+  background: rgba(182, 59, 45, 0.24);
+  border-color: rgba(236, 152, 134, 0.55);
+  color: #ffd3c4;
+}
+
+/* 4. Subtle selected-product highlighting (multi-product views only) */
+body[data-theme] #previewMount .specimen-mount.is-selected-product71 {
+  outline: 1.5px solid color-mix(in srgb, var(--red) 65%, var(--hp-gilt));
+  outline-offset: 7px;
+  border-radius: 3px !important;
+}
+body[data-theme] #previewMount .specimen-col71.is-selected-col71 .plate-caption71 {
+  border-color: var(--red);
+  opacity: 1;
+}
+body[data-theme] #previewMount .specimen-col71.is-selected-col71 .plate-num71 {
+  background: var(--hp-primary-bg);
+  color: var(--hp-primary-text);
+  border-color: var(--hp-primary-bg);
+}
+
+/* 5. Subtle corner tonbo registration marks on the printmaker's desk */
+@media (min-width: 1024px) {
+  body[data-theme] .desk-tonbo {
+    width: 22px;
+    height: 22px;
+    opacity: 0.3;
+    color: color-mix(in srgb, var(--hp-gilt) 62%, var(--ink));
+  }
+  body[data-theme='shiro'] .desk-tonbo {
+    color: #7c8594;
+    opacity: 0.28;
+  }
+  body[data-theme='sumi'] .desk-tonbo,
+  body[data-theme='aizome'] .desk-tonbo,
+  main.workbench-desk.desk-yakisugi .desk-tonbo,
+  main.workbench-desk.desk-cutting-mat .desk-tonbo {
+    color: #e6d5b3;
+    opacity: 0.34;
+  }
+  body[data-theme] #deskProofSlug {
+    font-family: var(--hp-title);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    opacity: 0.32;
+  }
+}
+
+/* 6. Cleaner millimetre rulers */
+body[data-theme] #stageRulerTop,
+body[data-theme] #stageRulerLeft {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] .ruler-origin {
+  font-family: var(--hp-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--red);
+  border-right-color: var(--hp-brass-hair);
+}
+body[data-theme] .ruler-lbl-top,
+body[data-theme] .ruler-lbl-left {
+  font-family: var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 8.5px;
+  letter-spacing: 0;
+  opacity: 0.82;
+}
+
+/* 7. Refined zoom and pan toolbar inside #stageStatusRail */
+body[data-theme] #stageStatusRail {
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-top: 1px solid var(--hp-brass-rule);
+  gap: 8px;
+}
+body[data-theme] #stageStatusRail #stageZoomGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--paper);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+}
+body[data-theme] #stageStatusRail #stageZoomGroup button {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font: 600 11px/1 var(--hp-ui);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body[data-theme] #stageStatusRail #stageZoomGroup button:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] #stageStatusRail #stageZoomGroup #zoomLabel {
+  min-width: 46px;
+  font-family: var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--red);
+  border-inline: 1px solid var(--hp-brass-hair);
+  border-radius: 0;
+}
+body[data-theme] #stageStatusRail #stageZoomGroup #panDesk[aria-pressed='true'] {
+  background: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border-color: var(--hp-primary-bg) !important;
+}
+body[data-theme] #stageStatusRail #stageZoomGroup :is(#btnZoomFit, #btnZoomActual) {
+  font-family: var(--hp-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  border-color: var(--hp-brass-hair);
+  background: var(--sheet);
+}
+body[data-theme] #stageStatusRail #stageZoomGroup :is(#btnZoomFit, #btnZoomActual)[aria-pressed='true'] {
+  background: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  border-color: var(--red) !important;
+}
+body[data-theme] #stageStatusRail #stageSubInfo {
+  font-family: var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--red);
+}
+body[data-theme] #stageStatusRail #stageInfo {
+  font-family: var(--hp-title);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 8. Distraction-free presentation floating bar (Focus mode) */
+body[data-theme] .stage-present-bar71 {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 10px;
+  border-radius: var(--hp-radius);
+  background: rgba(24, 21, 18, 0.9);
+  color: #faf4e6;
+  border: 1px solid var(--hp-gilt);
+  box-shadow: 0 12px 32px rgba(10, 8, 6, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+body[data-theme] .stage-present-bar71[hidden] {
+  display: none !important;
+}
+body[data-theme] .stage-present-bar71 .present-title71 {
+  font: 600 12px/1.2 var(--hp-ui);
+  color: #faf4e6;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] .stage-present-bar71 .present-sep71 {
+  color: rgba(224, 198, 146, 0.45);
+}
+body[data-theme] .stage-present-bar71 button {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font: 600 11.5px/1 var(--hp-ui);
+  background: rgba(255, 250, 240, 0.1);
+  color: #faf4e6;
+  border: 1px solid rgba(224, 198, 146, 0.45);
+  cursor: pointer;
+}
+body[data-theme] .stage-present-bar71 button:hover {
+  background: rgba(255, 250, 240, 0.2);
+  border-color: #e6c785;
+}
+body[data-theme] .stage-present-bar71 button.primary {
+  background: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border-color: var(--hp-primary-bg) !important;
+}
+@media (max-width: 640px) {
+  body[data-theme] .stage-present-bar71 {
+    bottom: 10px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  body[data-theme] .stage-present-bar71 .present-title71 {
+    max-width: 110px;
+  }
+}
+
+/* === v41.72 — Visual project library (Japanese collector's catalogue) ===
+   Large illustrated thumbnails, recently edited shelf, favourites filter,
+   custom collection folders, inline project renaming, clear Browser vs. JSON
+   storage differentiation, and responsive catalogue cards across all 4 themes. */
+body[data-theme] #projectsModal > div {
+  max-width: 1020px;
+  width: min(1020px, calc(100vw - 24px));
+  max-height: min(88dvh, 840px);
+}
+body[data-theme] #projectsModal .proj-lib-header72 {
+  background-color: var(--paper);
+  background-image: var(--hp-fibre);
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+
+/* Browser Archive vs. Portable JSON Backup split strip */
+.proj-storage-split72 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.proj-storage-card72 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  min-width: 0;
+}
+.proj-storage-card72.proj-storage-browser72 {
+  border-left: 3px solid var(--hp-stamp);
+}
+.proj-storage-card72.proj-storage-json72 {
+  border-left: 3px solid var(--hp-gilt);
+}
+.proj-storage-head72 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.proj-storage-badge72 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font: 700 10px/1.2 var(--hp-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.proj-storage-badge72.is-browser {
+  background: var(--hp-accent);
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
+}
+.proj-storage-badge72.is-json {
+  background: color-mix(in srgb, var(--hp-gilt) 16%, var(--sheet));
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+}
+.proj-storage-note72 {
+  font: 400 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.proj-json-actions72 {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Custom collection folders bar */
+body[data-theme] #projectsModal #projectFolderBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.folder-bar-lbl72 {
+  font: 700 11px/1 var(--hp-title);
+  color: var(--muted);
+  margin-right: 2px;
+}
+body[data-theme] #projectsModal #projectFolderBar .folder-pill {
+  padding: 3px 9px;
+  min-height: 26px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 600 11px/1.2 var(--hp-ui);
+  cursor: pointer;
+}
+body[data-theme] #projectsModal #projectFolderBar .folder-pill[aria-pressed='true'] {
+  background: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  border-color: var(--red) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+body[data-theme] #projectsModal #projectFolderBar .folder-pill-add72 {
+  border-style: dashed;
+  color: var(--red);
+  margin-left: auto;
+}
+
+/* Catalogue toolbar: scope tabs, search, count, view toggle, sort */
+body[data-theme] #projectsModal #projectLibraryToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.proj-scope-group72,
+.proj-view-sort72 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.proj-view-sort72 {
+  margin-left: auto;
+}
+body[data-theme] #projectsModal #projectLibraryToolbar #inpProjectFilter {
+  flex: 1 1 150px;
+  min-width: 110px;
+  max-width: 240px;
+  min-height: 30px;
+  padding: 4px 9px;
+}
+.proj-result-count72 {
+  font: 600 11px/1 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+body[data-theme] #projectsModal #projectLibraryToolbar button,
+body[data-theme] #projectsModal #projectLibraryToolbar select {
+  min-height: 30px;
+  padding: 4px 9px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+
+/* Recently edited quick-jump strip */
+.proj-recent-shelf72 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+}
+.proj-recent-lbl72 {
+  font: 700 12px/1.2 var(--hp-title);
+  color: var(--red);
+  white-space: nowrap;
+}
+.proj-recent-chips72 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+body[data-theme] #projectsModal .proj-recent-chip72 {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 9px;
+  min-height: 28px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 11.5px/1.2 var(--hp-ui);
+  max-width: 100%;
+  cursor: pointer;
+}
+body[data-theme] #projectsModal .proj-recent-chip72 strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+body[data-theme] #projectsModal .proj-recent-chip72 small {
+  font: 500 10px/1 var(--hp-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+body[data-theme] #projectsModal .proj-recent-chip72.is-current {
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+
+/* Japanese collector's catalogue card grid (Gallery view) */
+body[data-theme] #projectsList {
+  background: var(--paper);
+}
+body[data-theme] #projectsList .project-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(252px, 100%), 1fr));
+  gap: 14px;
+}
+body[data-theme] #projectsList .project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  background: var(--sheet);
+  box-shadow: 0 2px 6px rgba(26, 18, 10, 0.08);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+body[data-theme] #projectsList .project-card:hover {
+  border-color: var(--red);
+  box-shadow: 0 8px 20px rgba(24, 16, 10, 0.14);
+}
+body[data-theme] #projectsList .project-card.is-active-project {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red), 0 6px 18px rgba(166, 50, 36, 0.14);
+}
+
+/* Large illustrated specimen thumbnail frame */
+body[data-theme] #projectsList .project-proof-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body[data-theme] #projectsList:not(.btnProjectsListView) .project-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 172px;
+  padding: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+body[data-theme] #projectsList .project-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(20, 14, 8, 0.22));
+}
+.proj-cat-no72 {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--sheet);
+  border: 1px solid var(--hp-brass-rule);
+  color: var(--red);
+  font: 700 10px/1.1 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  pointer-events: none;
+}
+.proj-store-pill72 {
+  position: absolute;
+  bottom: 35px;
+  left: 7px;
+  z-index: 2;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--sheet) 88%, transparent);
+  border: 1px solid var(--hp-brass-hair);
+  color: var(--muted);
+  font: 600 9px/1.2 var(--hp-mono);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+body[data-theme] #projectsList .proj-fav-btn72 {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  min-height: 28px !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-rule);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+}
+body[data-theme] #projectsList .proj-fav-btn72[aria-pressed='true'] {
+  background: var(--hp-accent) !important;
+  color: var(--red) !important;
+  border-color: var(--red) !important;
+}
+
+/* Card title, inline rename, metadata, dates & actions */
+.proj-title-row72 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.proj-title-text72 {
+  font: 700 14.5px/1.25 var(--hp-title);
+  color: var(--ink);
+  cursor: text;
+  min-width: 0;
+}
+.proj-inline-input72 {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 6px !important;
+  font: 700 13.5px/1.2 var(--hp-ui) !important;
+  min-height: 26px !important;
+}
+body[data-theme] #projectsList .proj-edit-icon72 {
+  width: 22px;
+  height: 22px;
+  min-height: 22px !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: 11px;
+  flex: none;
+}
+body[data-theme] #projectsList .proj-edit-icon72:hover {
+  color: var(--red) !important;
+  border-color: var(--hp-brass-hair) !important;
+  background: var(--paper) !important;
+}
+.proj-active-pill72 {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--hp-primary-bg);
+  color: var(--hp-primary-text);
+  font: 700 9.5px/1.3 var(--hp-mono);
+  text-transform: uppercase;
+  margin-left: auto;
+}
+.proj-meta-row72 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  font: 500 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.proj-count-lbl72 {
+  font-family: var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+}
+.proj-date-row72 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--hp-brass-hair);
+  font: 500 10.5px/1.3 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.proj-date-rel72 {
+  color: var(--red);
+  font-weight: 600;
+  white-space: nowrap;
+}
+body[data-theme] #projectsList .proj-card-actions72 {
+  padding-top: 4px;
+}
+body[data-theme] #projectsList .proj-card-actions72 button {
+  min-height: 28px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+}
+.proj-empty72 {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  font: 500 12.5px/1.5 var(--hp-ui);
+}
+
+/* List view overrides */
+body[data-theme] #projectsList.btnProjectsListView .project-card-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+body[data-theme] #projectsList.btnProjectsListView .project-card {
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 10px;
+}
+body[data-theme] #projectsList.btnProjectsListView .project-proof-wrap {
+  width: 92px;
+  flex: none;
+}
+body[data-theme] #projectsList.btnProjectsListView .project-thumb {
+  width: 92px;
+  height: 92px;
+  min-height: 92px;
+  padding: 6px;
+}
+body[data-theme] #projectsList.btnProjectsListView .proj-store-pill72 {
+  display: none;
+}
+body[data-theme] #projectsList.btnProjectsListView .proj-cat-no72 {
+  top: 4px;
+  left: 4px;
+  font-size: 9px;
+  padding: 1px 4px;
+}
+body[data-theme] #projectsList.btnProjectsListView .proj-fav-btn72 {
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px !important;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .proj-storage-split72 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proj-view-sort72 {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  body[data-theme] #projectsModal #projectLibraryToolbar #inpProjectFilter {
+    max-width: none;
+    width: 100%;
+  }
+  body[data-theme] #projectsList.btnProjectsListView .project-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body[data-theme] #projectsList.btnProjectsListView .project-proof-wrap,
+  body[data-theme] #projectsList.btnProjectsListView .project-thumb {
+    width: 100%;
+    height: 120px;
+    min-height: 120px;
+  }
+}
+
+/* === v41.73 — Visual preset browsers ===
+   Unified styling for all 10 visual preset browsers (borders, foils, patterns,
+   corners, Japanese crests, hanko stamps, typography, card/kit templates,
+   Ofuda templates, and Header card templates) across all 4 themes. */
+body[data-theme] .visual-gallery {
+  margin-top: 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+body[data-theme] .visual-gallery > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font: 600 11.5px/1.25 var(--hp-ui);
+  color: var(--ink);
+  background: var(--sheet);
+  border-radius: var(--hp-radius);
+  cursor: pointer;
+}
+body[data-theme] .visual-gallery[open] > summary {
+  border-bottom: 1px solid var(--hp-brass-hair);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+body[data-theme] .visual-gallery > .gallery-filter-box {
+  padding: 6px 7px 8px;
+}
+
+/* Category filter pills (All, ★ Favourites, Recent, + preset categories) */
+.gallery-cat-bar73 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 7px;
+}
+body[data-theme] .gallery-cat-bar73 .gallery-cat-pill73 {
+  min-height: 24px !important;
+  padding: 2px 7px !important;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  color: var(--muted);
+  font: 600 10.5px/1.2 var(--hp-ui);
+  cursor: pointer;
+}
+body[data-theme] .gallery-cat-bar73 .gallery-cat-pill73:hover {
+  border-color: var(--hp-brass-strong);
+  color: var(--ink);
+}
+body[data-theme] .gallery-cat-bar73 .gallery-cat-pill73[aria-pressed='true'] {
+  background: var(--hp-accent) !important;
+  color: var(--red) !important;
+  border-color: var(--red) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+/* Thumbnail cards & favourite star badge */
+body[data-theme] .gallery-filter-results button[data-value] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 6px 5px 7px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 600 10.5px/1.22 var(--hp-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+body[data-theme] .gallery-filter-results button[data-value]:hover {
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+body[data-theme] .gallery-filter-results button[data-value][aria-pressed='true'] {
+  border-color: var(--red) !important;
+  background: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+body[data-theme] .gallery-filter-results button[data-value] > svg {
+  width: 100%;
+  height: auto;
+  max-height: 82px;
+  display: block;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+}
+body[data-theme] .ofuda-template-gallery73 .gallery-filter-results button[data-value] > svg,
+body[data-theme] .ofuda-stamp-gallery73 .gallery-filter-results button[data-value] > svg {
+  max-height: 112px;
+  width: auto;
+  max-width: 100%;
+}
+body[data-theme] .header-template-gallery73 .gallery-filter-results button[data-value] > svg {
+  max-height: 68px;
+}
+
+/* Per-tile favourite star button */
+.preset-fav-star73 {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 3;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--sheet) 88%, transparent);
+  border: 1px solid var(--hp-brass-hair);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.gallery-filter-results button[data-value]:hover .preset-fav-star73,
+.preset-fav-star73.is-fav {
+  opacity: 1;
+}
+.preset-fav-star73.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+
+/* Adjustable thumbnail sizes (S / M / L) */
+body[data-gal-size='s'] .gallery-filter-results button[data-value] > svg {
+  max-height: 54px;
+}
+body[data-gal-size='l'] .gallery-filter-results button[data-value] > svg {
+  max-height: 118px;
+}
+body[data-gal-size='s'] .gallery-filter-results button[data-value] {
+  font-size: 9.5px;
+  padding: 4px 3px 5px;
+}
+body[data-gal-size='l'] .gallery-filter-results button[data-value] {
+  font-size: 11.5px;
+  padding: 8px 6px 9px;
+}
+
+.gallery-empty73 {
+  margin: 6px 0 2px;
+  padding: 12px 8px;
+  text-align: center;
+  font: 500 11px/1.4 var(--hp-ui);
+  color: var(--muted);
+  border: 1px dashed var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+
+/* === v41.74 — Japanese colour selection experience ===
+   Dedicated Japanese Colour Studio inside Design Lab + enhanced #ink86 dialog
+   across Washi, Shiro, Sumi, and Aizome. */
+#ink86 #tabs86 {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#ink86 .ink86-combo-card74 i {
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+
+.jpcol74-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.jpcol74-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.jpcol74-head .pressHeading64 {
+  flex: 1 1 240px;
+  margin: 0 !important;
+}
+.jpcol74-head-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.jpcol74-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.jpcol74-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  position: sticky;
+  top: 8px;
+  min-width: 0;
+}
+.jpcol74-preview-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  background: var(--wash);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+.jpcol74-seal-prev svg,
+.jpcol74-card-prev svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 8px rgba(20, 14, 8, 0.22));
+}
+.jpcol74-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+body[data-theme] #pressLab .jpcol74-slot-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px;
+  text-align: left;
+  min-width: 0;
+}
+.jpcol74-slot-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  border: 1px solid rgba(28, 25, 22, 0.35);
+  flex: none;
+}
+.jpcol74-slot-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.jpcol74-slot-info strong {
+  font-size: 11px;
+  color: var(--ink);
+}
+.jpcol74-slot-info small {
+  font: 500 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jpcol74-apply-box,
+.jpcol74-save-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.jpcol74-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px/1.3 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.jpcol74-apply-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.jpcol74-subhead {
+  font: 700 14.5px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.jpcol74-save-row {
+  display: flex;
+  gap: 6px;
+}
+.jpcol74-save-row input {
+  flex: 1;
+  min-width: 0;
+}
+.jpcol74-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.jpcol74-saved-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+.jpcol74-mini-dots {
+  display: inline-flex;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--hp-brass-hair);
+  flex: none;
+}
+.jpcol74-mini-dots i {
+  display: block;
+  width: 9px;
+  height: 16px;
+}
+.jpcol74-saved-name {
+  flex: 1;
+  min-width: 0;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] #pressLab .jpcol74-saved-row button {
+  min-height: 24px !important;
+  padding: 2px 6px !important;
+  font-size: 10.5px !important;
+}
+
+.jpcol74-browser-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.jpcol74-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  min-width: 0;
+}
+.jpcol74-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.jpcol74-card-head small {
+  font: 500 11px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.jpcol74-tabs,
+.jpcol74-extract-btns,
+.jpcol74-extract-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.jpcol74-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.jpcol74-filter-row input {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.jpcol74-filter-row output {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--muted);
+}
+.jpcol74-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding: 2px;
+}
+body[data-theme] #pressLab .jpcol74-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 0 6px;
+  text-align: left;
+  overflow: hidden;
+  min-height: 108px;
+}
+.jpcol74-chip {
+  position: relative;
+  display: block;
+  height: 46px;
+  width: 100%;
+  margin-bottom: 3px;
+  border-bottom: 1px solid rgba(28, 25, 22, 0.16);
+}
+.jpcol74-fav-toggle {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.jpcol74-swatch strong {
+  padding: 0 7px;
+  font: 700 14px/1.2 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+}
+.jpcol74-swatch > span:not(.jpcol74-chip) {
+  padding: 0 7px;
+  font: 500 11px/1.2 var(--hp-ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.jpcol74-swatch small {
+  padding: 0 7px;
+  font: 500 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+
+.jpcol74-combos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.jpcol74-combo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+.jpcol74-combo-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 28px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(28, 25, 22, 0.22);
+}
+.jpcol74-combo-meta strong {
+  display: block;
+  font: 700 13px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.jpcol74-combo-meta small {
+  display: block;
+  margin-top: 2px;
+  font: 400 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.jpcol74-combo-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: auto;
+}
+body[data-theme] #pressLab .jpcol74-combo-actions button {
+  flex: 1;
+  min-height: 28px !important;
+  padding: 3px 7px !important;
+  font-size: 11px !important;
+}
+
+.jpcol74-extract-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jpcol74-extract-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.jpcol74-extract-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+.jpcol74-extract-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 26px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(28, 25, 22, 0.2);
+}
+.jpcol74-extract-item strong {
+  font: 700 13px/1.2 var(--hp-title);
+}
+.jpcol74-extract-item small {
+  font: 500 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.jpcol74-empty,
+.jpcol74-empty-inline {
+  font: 500 11.5px/1.45 var(--hp-ui);
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .jpcol74-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jpcol74-stage-col {
+    position: static;
+  }
+  .jpcol74-extract-swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* === v41.75 — Typography Studio ===
+   Visually engaging font & title treatment browser with separated Japanese/Latin
+   scripts, 10 aesthetic categories, live character-name specimens, outline/extrude/shadow
+   previews, favourites, automatic fitting, and collision indicators across all 4 themes. */
+.typo75-launch-bar {
+  display: flex;
+  margin-bottom: 6px;
+}
+.typo75-launch-bar button {
+  width: 100%;
+}
+.typo75-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.typo75-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.typo75-head .pressHeading64 {
+  flex: 1 1 240px;
+  margin: 0 !important;
+}
+.typo75-head-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.typo75-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.typo75-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  position: sticky;
+  top: 8px;
+  min-width: 0;
+}
+.typo75-live-seal {
+  background: var(--wash);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  padding: 10px;
+  display: grid;
+  place-items: center;
+}
+.typo75-live-seal svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(20, 14, 8, 0.24));
+}
+
+/* Collision status indicator */
+.typo75-collision-box {
+  padding: 8px 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+}
+.typo75-col-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.typo75-col-pill {
+  padding: 2px 7px;
+  border-radius: 2px;
+  font: 700 10.5px/1.2 var(--hp-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.typo75-collision-box[data-status='clear'] {
+  border-left: 3px solid var(--hp-success);
+}
+.typo75-collision-box[data-status='clear'] .typo75-col-pill {
+  background: color-mix(in srgb, var(--hp-success) 16%, var(--sheet));
+  color: var(--hp-success);
+}
+.typo75-collision-box[data-status='tight'] {
+  border-left: 3px solid var(--hp-gilt);
+}
+.typo75-collision-box[data-status='tight'] .typo75-col-pill {
+  background: color-mix(in srgb, var(--hp-gilt) 24%, var(--sheet));
+  color: var(--ink);
+}
+.typo75-collision-box[data-status='collision'] {
+  border-left: 3px solid var(--hp-danger);
+  background: color-mix(in srgb, var(--hp-danger) 10%, var(--sheet));
+}
+.typo75-collision-box[data-status='collision'] .typo75-col-pill {
+  background: var(--hp-danger);
+  color: var(--hp-danger-text);
+}
+.typo75-col-detail {
+  flex: 1 1 140px;
+  font: 500 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+
+.typo75-text-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.typo75-text-inputs label:not(.typo75-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.typo75-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.typo75-fx-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.typo75-subhead {
+  font: 700 14.5px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.typo75-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.typo75-fx-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 600 11px/1.2 var(--hp-ui);
+  color: var(--muted);
+}
+.typo75-fx-grid label > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.typo75-fx-grid output {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--red);
+}
+
+/* Browser column */
+.typo75-browser-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.typo75-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  min-width: 0;
+}
+.typo75-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.typo75-card-head small {
+  font: 500 11px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.typo75-script-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.typo75-treatments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+}
+body[data-theme] #pressLab .typo75-treat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  text-align: center;
+}
+.typo75-treat-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.typo75-treat-card strong {
+  font: 600 11.5px/1.25 var(--hp-ui);
+  color: var(--ink);
+}
+
+.typo75-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.typo75-search-row input {
+  flex: 1;
+  min-width: 0;
+}
+.typo75-search-row output {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.typo75-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+body[data-theme] #pressLab .typo75-cat-pill {
+  min-height: 26px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+}
+.typo75-font-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+body[data-theme] #pressLab .typo75-font-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 9px;
+  text-align: left;
+  min-height: 118px;
+}
+.typo75-font-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.typo75-script-pill,
+.typo75-offline-pill {
+  padding: 1px 5px;
+  border-radius: 2px;
+  font: 700 9.5px/1.2 var(--hp-mono);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+}
+.typo75-offline-pill {
+  color: var(--hp-success);
+  border-color: color-mix(in srgb, var(--hp-success) 45%, transparent);
+}
+.typo75-fav-btn {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.typo75-fav-btn.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+.typo75-specimen {
+  padding: 8px 6px;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--hp-brass-hair);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.typo75-font-meta strong {
+  display: block;
+  font: 700 12.5px/1.2 var(--hp-ui);
+  color: var(--ink);
+}
+.typo75-font-meta small {
+  display: block;
+  margin-top: 2px;
+  font: 400 10.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.typo75-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--hp-ui);
+  border: 1px dashed var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+
+@media (max-width: 860px) {
+  .typo75-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .typo75-preview-col {
+    position: static;
+  }
+}
+
+/* === v41.76 — Improved Design Lab (Collection of specialist creative studios) ===
+   Illustrated studio cards, larger custom line icons, recently-used & favourite
+   tool shelves, clearer category separation, tool descriptions, clickable
+   breadcrumbs, consistent preview/settings framing, and Apply/Cancel/Reset bar. */
+
+/* Larger custom line icons in the Design Lab nav rail */
+body[data-theme] #pressLab #labNavRail nav button.has-tool-icon::before {
+  width: 17px !important;
+  height: 17px !important;
+}
+.lab-tool-svg76 {
+  flex: none;
+  color: var(--red);
+  display: block;
+}
+
+/* Clickable breadcrumb bar & Favourite tool toggle in Design Lab header */
+body[data-theme] #pressLab .lab-breadcrumb76 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 600 12px/1.2 var(--hp-ui);
+  color: var(--muted);
+  overflow: hidden;
+}
+body[data-theme] #pressLab .lab-breadcrumb76:empty {
+  display: none;
+}
+body[data-theme] #pressLab .lab-crumb-link76 {
+  padding: 2px 6px !important;
+  min-height: 24px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--red) !important;
+  font: 700 12px/1.2 var(--hp-ui) !important;
+  cursor: pointer;
+}
+body[data-theme] #pressLab .lab-crumb-link76:hover {
+  background: var(--hp-accent) !important;
+  border-color: var(--hp-brass-hair) !important;
+}
+.lab-crumb-sep76 {
+  color: var(--hp-gilt);
+  font-weight: 700;
+}
+.lab-crumb-cat76 {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lab-crumb-cur76 {
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-theme] #pressLab .lab-fav-header-btn76 {
+  min-height: 28px !important;
+  width: 30px;
+  padding: 0 !important;
+  display: inline-grid;
+  place-items: center;
+  font-size: 15px !important;
+  line-height: 1;
+}
+body[data-theme] #pressLab .lab-fav-header-btn76[aria-pressed='true'] {
+  color: var(--red) !important;
+}
+
+/* Quiet tool description context banner at the top of each open studio */
+.lab-tool-context76 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-left: 3px solid var(--hp-stamp);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+}
+.lab-tool-context-text76 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.lab-tool-context-text76 strong {
+  font: 700 14px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.lab-tool-context-text76 span {
+  font: 400 12px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+body[data-theme] #pressLab .lab-ctx-cancel76 {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  flex: none;
+}
+
+/* Home page: quick-launch bar tools with icons */
+body[data-theme] #pressLab .rooms63 .lab-bar-tool76 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+
+/* Home page: Favourite & Recently Used studios shelves */
+.lab-quick-shelves76 {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 10px;
+}
+.lab-quick-box76 {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  min-width: 0;
+}
+.lab-quick-head76 {
+  font: 700 13px/1.2 var(--hp-title);
+  color: var(--red);
+  letter-spacing: 0.02em;
+}
+.lab-quick-row76 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-theme] #pressLab .lab-quick-chip76 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  min-height: 36px;
+  text-align: left;
+  max-width: 100%;
+}
+.lab-quick-chip76 > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.lab-quick-chip76 strong {
+  font: 600 12px/1.2 var(--hp-ui);
+  color: var(--ink);
+}
+.lab-quick-chip76 small {
+  font: 400 10.5px/1.25 var(--hp-ui);
+  color: var(--muted);
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-quick-star76 {
+  font-style: normal;
+  color: var(--red);
+  font-size: 12px;
+}
+
+/* Home page: Enhanced specialist studio category cards */
+body[data-theme] #pressLab .rooms63 article {
+  border: 1px solid var(--hp-brass-rule);
+  border-top: 3px solid var(--room-ink, var(--hp-gilt));
+  box-shadow: 0 3px 10px rgba(24, 16, 10, 0.08);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+body[data-theme] #pressLab .rooms63 article:hover {
+  box-shadow: 0 8px 22px rgba(24, 16, 10, 0.14);
+  border-color: var(--hp-brass-strong);
+}
+#pressLab .rooms63 .roomArt63 .room-chapter76 {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  writing-mode: horizontal-tb;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 239, 188, 0.72);
+  background: rgba(18, 14, 10, 0.36);
+  color: #ffefbc;
+  font: 700 12px/1 'Shippori Mincho', 'Yu Mincho', serif;
+  letter-spacing: 0;
+}
+.room-desc76 {
+  margin: 0 14px 10px !important;
+  font: 400 12px/1.4 var(--hp-ui);
+  color: var(--muted);
+}
+#pressLab .rooms63 .room-tools-list76 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 12px 14px;
+}
+body[data-theme] #pressLab .rooms63 button.lab-tool-card-btn76 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body[data-theme] #pressLab .rooms63 button.lab-tool-card-btn76:hover {
+  background: var(--hp-accent);
+  border-color: var(--red);
+  color: var(--ink);
+}
+.lab-tool-btn-text76 {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.lab-tool-btn-text76 strong {
+  font: 600 12.5px/1.25 var(--hp-ui);
+  color: var(--ink);
+}
+.lab-tool-btn-text76 small {
+  font: 400 10.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Consistent preview + settings layouts & unified action bar */
+body[data-theme] #pressLab .labArt:not(.bench67) {
+  gap: 18px;
+  align-items: start;
+}
+body[data-theme] #pressLab .labArt:not(.bench67) .lab-tools-col {
+  padding: 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+}
+body[data-theme] #pressLab .labActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+}
+body[data-theme] #pressLab .labActions #labChoice {
+  margin-right: auto;
+  font: 600 12.5px/1.3 var(--hp-ui);
+  color: var(--ink);
+}
+
+/* Favourite tools rail box */
+#labFavRail76 {
+  margin-bottom: 4px;
+}
+#labFavRail76 .lab-fav-head76 {
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  body[data-theme] #pressLab .lab-breadcrumb76 {
+    display: none;
+  }
+  .lab-tool-context76 {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .lab-quick-chip76 small {
+    max-width: 140px;
+  }
+  .room-desc76 {
+    margin: 0 10px 8px !important;
+  }
+  #pressLab .rooms63 .room-tools-list76 {
+    padding: 0 9px 10px;
+  }
+}
+
+/* === v41.77 — Subtle interface animation ===
+   Restrained motion tokens & micro-interactions:
+   Button hover (120ms), Tab changes (160ms), Panel expansion (180ms),
+   Modal opening (200ms), Thumbnail selection (120ms), Successful save (250ms),
+   Hanko stamp confirmation (220ms). Strictly kept away from artwork editing
+   and fully disabled under prefers-reduced-motion: reduce. */
+body[data-theme] {
+  --hp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hp-dur-hover: 120ms;
+  --hp-dur-tab: 160ms;
+  --hp-dur-panel: 180ms;
+  --hp-dur-modal: 200ms;
+  --hp-dur-thumb: 120ms;
+  --hp-dur-save: 250ms;
+  --hp-dur-stamp: 220ms;
+}
+
+/* Non-blocking vermilion hanko stamp confirmation badge */
+.hanko-stamp-confirm77 {
+  position: fixed;
+  right: 18px;
+  bottom: 58px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px 6px 7px;
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-left: 3px solid var(--hp-stamp);
+  box-shadow: 0 10px 26px rgba(18, 12, 8, 0.28);
+  pointer-events: none;
+  user-select: none;
+}
+.hanko-stamp-confirm77[hidden] {
+  display: none !important;
+}
+.hanko-stamp-seal77 {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  border: 1px solid var(--hp-stamp);
+  outline: 1px solid rgba(255, 245, 218, 0.72);
+  outline-offset: -3px;
+  font: 700 15px/1 'Shippori Mincho', 'Yu Mincho', serif;
+  transform: rotate(-3deg);
+}
+.hanko-stamp-lbl77 {
+  font: 600 12px/1.2 var(--hp-ui);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hpTabReveal77 {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hpPanelExpand77 {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hpModalOpen77 {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hpThumbPick77 {
+    0% {
+      transform: scale(0.975);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes hpSaveConfirm77 {
+    0% {
+      background-color: color-mix(in srgb, var(--hp-success) 26%, var(--sheet));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--hp-success) 38%, transparent);
+    }
+    100% {
+      background-color: transparent;
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes hpHankoStamp77 {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px) scale(1.16) rotate(-7deg);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(1px) scale(0.97) rotate(-2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(-3deg);
+    }
+  }
+  @keyframes hpStampBarIn77 {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 1. Button hover (120ms) */
+  body[data-theme] :is(
+    #pressHeader,
+    #studioSidebar,
+    #stageSurfaceBar,
+    #stageStatusRail,
+    #pressLab,
+    #exportWizard94,
+    #studio42,
+    #ofudaStudioModal,
+    #boxStudioModal99,
+    .folio-modal
+  ) button {
+    transition:
+      background-color var(--hp-dur-hover) var(--hp-ease),
+      border-color var(--hp-dur-hover) var(--hp-ease),
+      color var(--hp-dur-hover) var(--hp-ease),
+      box-shadow var(--hp-dur-hover) var(--hp-ease);
+  }
+
+  /* 2. Tab changes (160ms) */
+  body[data-theme] #stickerPanes .stab-pane:not(.hidden),
+  body[data-theme] #cardPanes .ctab-pane:not(.hidden),
+  body[data-theme] #projectsModal :is(#projectPaneList, #projectPaneBrands, #projectPanePortable, #projectPaneWall):not(.hidden),
+  body[data-theme] #compactToolsBar > [data-create-panel]:not(.step-away62) {
+    animation: hpTabReveal77 var(--hp-dur-tab) var(--hp-ease);
+  }
+
+  /* 3. Panel expansion (180ms) */
+  body[data-theme] #studioSidebar .folio-card:not(.is-collapsed) > .folio-body,
+  body[data-theme] .visual-gallery[open] > .gallery-filter-box,
+  body[data-theme] #moreFinish62[open] > *:not(summary) {
+    animation: hpPanelExpand77 var(--hp-dur-panel) var(--hp-ease);
+  }
+  body[data-theme] #studioSidebar .folio-chev {
+    transition: transform var(--hp-dur-panel) var(--hp-ease);
+  }
+
+  /* 4. Modal opening (200ms) */
+  body[data-theme] .folio-modal:not(.hidden) > div,
+  body[data-theme] :is(#pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, #exportWizard94, #drawer90, #ink86, #catalogue87, #studioDialog)[open] {
+    animation: hpModalOpen77 var(--hp-dur-modal) var(--hp-ease);
+  }
+
+  /* 5. Thumbnail selection (120ms) */
+  body[data-theme] :is(
+    .gallery-filter-results button[data-value],
+    .effectTiles65 button,
+    .albumTiles65 button,
+    .labGrid article > button,
+    .typo75-font-card,
+    .typo75-treat-card,
+    .jpcol74-swatch,
+    .yokai-archetype-chip,
+    .cc95-thumb-btn,
+    .featured-looks-picker button
+  ) {
+    transition:
+      border-color var(--hp-dur-thumb) var(--hp-ease),
+      background-color var(--hp-dur-thumb) var(--hp-ease),
+      box-shadow var(--hp-dur-thumb) var(--hp-ease),
+      transform var(--hp-dur-thumb) var(--hp-ease);
+  }
+  body[data-theme] :is(
+    .gallery-filter-results button[data-value][aria-pressed='true'],
+    .effectTiles65 button[aria-pressed='true'],
+    .albumTiles65 button[aria-pressed='true'],
+    .typo75-font-card[aria-pressed='true'],
+    .typo75-treat-card[aria-pressed='true'],
+    .jpcol74-swatch[aria-pressed='true'],
+    .cc95-thumb-btn[aria-pressed='true']
+  ) {
+    animation: hpThumbPick77 var(--hp-dur-thumb) var(--hp-ease);
+  }
+
+  /* 6. Successful save (250ms) */
+  body[data-theme] #btnAutosaveStatus.is-save-flash77 {
+    animation: hpSaveConfirm77 var(--hp-dur-save) var(--hp-ease);
+  }
+
+  /* 7. Stamp confirmation (220ms) */
+  .hanko-stamp-confirm77.is-stamping77 {
+    animation: hpStampBarIn77 var(--hp-dur-stamp) var(--hp-ease);
+  }
+  .hanko-stamp-confirm77.is-stamping77 .hanko-stamp-seal77 {
+    animation: hpHankoStamp77 var(--hp-dur-stamp) var(--hp-ease);
+  }
+  .hanko-stamp-confirm77.is-fading77 {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity var(--hp-dur-stamp) var(--hp-ease), transform var(--hp-dur-stamp) var(--hp-ease);
+  }
+}
+
+/* Guarantee zero motion interference under prefers-reduced-motion: reduce */
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] {
+    --hp-dur-hover: 0ms;
+    --hp-dur-tab: 0ms;
+    --hp-dur-panel: 0ms;
+    --hp-dur-modal: 0ms;
+    --hp-dur-thumb: 0ms;
+    --hp-dur-save: 0ms;
+    --hp-dur-stamp: 0ms;
+  }
+  body[data-theme] *,
+  body[data-theme] *::before,
+  body[data-theme] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .hanko-stamp-confirm77.is-fading77 {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hanko-stamp-confirm77 {
+    right: 10px;
+    bottom: 52px;
+    padding: 5px 9px 5px 6px;
+  }
+}
+
+/* === v41.78 — Premium dark themes & independent 4-theme identities ===
+   Washi 和紙 : Warm traditional handmade paper
+   Shiro 白   : Clean contemporary Japanese stationery
+   Sumi 墨    : Charcoal ink, ivory lettering and antique gold
+   Aizome 藍染: Deep Japanese indigo with muted brass
+   Comprehensive dark-theme contrast coverage across every modal, dialog,
+   popover, dropdown, tooltip, input field, and disabled state. */
+
+/* 1. Independent theme token architecture */
+html[data-theme='washi'],
+body[data-theme='washi'] {
+  color-scheme: light;
+  --paper: #f6f0e4;
+  --sheet: #fffdf7;
+  --wash: #ece3d0;
+  --line: #d8ccb5;
+  --ink: #231f1a;
+  --muted: #625748;
+  --red: #a63224;
+  --on-red: #fff9ef;
+  --hp-gilt: #a4864b;
+  --hp-stamp: #a63224;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #a63224;
+  --hp-primary-hover: #8b281c;
+  --hp-primary-text: #fff9ef;
+  --hp-well: #eee6d4;
+  --hp-well-shadow: inset 0 1px 2px rgba(35, 31, 26, 0.09);
+  --hp-disabled-bg: #efe8da;
+  --hp-disabled-ink: #6e6253;
+  --hp-disabled-border: #d5c9b3;
+  --hp-backdrop: rgba(30, 22, 14, 0.48);
+  --hp-tooltip-bg: #1c1916;
+  --hp-tooltip-ink: #faf4e6;
+  --hp-tooltip-border: #a4864b;
+}
+
+html[data-theme='shiro'],
+body[data-theme='shiro'] {
+  color-scheme: light;
+  --paper: #f6f7f9;
+  --sheet: #ffffff;
+  --wash: #ebeff5;
+  --line: #d4dce6;
+  --ink: #171b22;
+  --muted: #525d6d;
+  --red: #b52820;
+  --on-red: #ffffff;
+  --hp-gilt: #8b816e;
+  --hp-stamp: #b52820;
+  --hp-stamp-text: #ffffff;
+  --hp-primary-bg: #b52820;
+  --hp-primary-hover: #962019;
+  --hp-primary-text: #ffffff;
+  --hp-well: #eef1f6;
+  --hp-well-shadow: inset 0 1px 2px rgba(23, 27, 34, 0.06);
+  --hp-disabled-bg: #f0f2f5;
+  --hp-disabled-ink: #5c6675;
+  --hp-disabled-border: #d4dce6;
+  --hp-backdrop: rgba(15, 22, 34, 0.44);
+  --hp-tooltip-bg: #1a202a;
+  --hp-tooltip-ink: #f8fafc;
+  --hp-tooltip-border: #637083;
+}
+
+html[data-theme='sumi'],
+body[data-theme='sumi'] {
+  color-scheme: dark;
+  --paper: #181715;
+  --sheet: #23211e;
+  --wash: #312d28;
+  --line: #433e36;
+  --ink: #f6efe0;
+  --muted: #c9bfa9;
+  --red: #e0ba6c;
+  --on-red: #171512;
+  --hp-gilt: #d6b46c;
+  --hp-success: #a9d18e;
+  --hp-stamp: #b83a2b;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #b83a2b;
+  --hp-primary-hover: #ce4535;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #a82330;
+  --hp-danger-hover: #c02b3a;
+  --hp-danger-text: #fff9f2;
+  --hp-accent: color-mix(in srgb, #e0ba6c 15%, #23211e);
+  --hp-edge: color-mix(in srgb, #433e36 72%, #d6b46c);
+  --hp-rule: color-mix(in srgb, #d6b46c 44%, #433e36);
+  --hp-brass-hair: color-mix(in srgb, #d6b46c 28%, #433e36);
+  --hp-brass-rule: color-mix(in srgb, #d6b46c 52%, #433e36);
+  --hp-brass-strong: #e4c580;
+  --hp-well: #121110;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --hp-disabled-bg: #1c1a18;
+  --hp-disabled-ink: #a39a88;
+  --hp-disabled-border: #38332c;
+  --hp-backdrop: rgba(8, 7, 6, 0.74);
+  --hp-tooltip-bg: #11100e;
+  --hp-tooltip-ink: #f7f0e2;
+  --hp-tooltip-border: #d6b46c;
+  --hp-slider-track: #524a3c;
+  --hp-slider-fill: #e0ba6c;
+  --hp-slider-thumb: #b83a2b;
+  background-color: #141311;
+  color: #f6efe0;
+}
+
+html[data-theme='aizome'],
+body[data-theme='aizome'] {
+  color-scheme: dark;
+  --paper: #0d1829;
+  --sheet: #15253d;
+  --wash: #1f3454;
+  --line: #2d476c;
+  --ink: #f4eee0;
+  --muted: #b3c7e0;
+  --red: #dfc07b;
+  --on-red: #0d1829;
+  --hp-gilt: #c9a864;
+  --hp-success: #9bd6b0;
+  --hp-stamp: #b83b2e;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #b83b2e;
+  --hp-primary-hover: #ce4637;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #a82330;
+  --hp-danger-hover: #c02b3a;
+  --hp-danger-text: #fff9f2;
+  --hp-accent: color-mix(in srgb, #dfc07b 15%, #15253d);
+  --hp-edge: color-mix(in srgb, #2d476c 70%, #c9a864);
+  --hp-rule: color-mix(in srgb, #c9a864 44%, #2d476c);
+  --hp-brass-hair: color-mix(in srgb, #c9a864 26%, #2d476c);
+  --hp-brass-rule: color-mix(in srgb, #c9a864 52%, #2d476c);
+  --hp-brass-strong: #e4c887;
+  --hp-well: #091220;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.58);
+  --hp-disabled-bg: #101d30;
+  --hp-disabled-ink: #8ea6c4;
+  --hp-disabled-border: #253b5a;
+  --hp-backdrop: rgba(5, 11, 21, 0.78);
+  --hp-tooltip-bg: #08111e;
+  --hp-tooltip-ink: #f4eee0;
+  --hp-tooltip-border: #c9a864;
+  --hp-slider-track: #344d70;
+  --hp-slider-fill: #dfc07b;
+  --hp-slider-thumb: #b83b2e;
+  background-color: #0a1422;
+  color: #f4eee0;
+}
+
+/* 2. Native & styled dropdowns (<select>, <option>, <optgroup>) across dark & light themes */
+body[data-theme] select option,
+body[data-theme] select optgroup {
+  background-color: var(--sheet);
+  color: var(--ink);
+}
+body[data-theme='sumi'] select option:checked,
+body[data-theme='aizome'] select option:checked {
+  background-color: var(--wash);
+  color: var(--red);
+}
+
+/* 3. Theme-distinct Tooltips with guaranteed high contrast */
+body[data-theme] .jp-tooltip91 {
+  background-color: var(--hp-tooltip-bg) !important;
+  color: var(--hp-tooltip-ink) !important;
+  border: 1px solid var(--hp-tooltip-border) !important;
+  border-left: 3px solid var(--hp-stamp) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 4. Readable, clearly differentiated disabled states (never invisible in dark mode) */
+body[data-theme] :is(
+  #pressHeader,
+  #studioSidebar,
+  #stageSurfaceBar,
+  #stageStatusRail,
+  #pressLab,
+  #exportWizard94,
+  #studio42,
+  #ofudaStudioModal,
+  #boxStudioModal99,
+  #ink86,
+  #catalogue87,
+  #quick88,
+  #drawer90,
+  #starterGalleryDialog,
+  #studioDialog,
+  .folio-modal,
+  .header-popover
+) :is(button, input, select, textarea):is(:disabled, [aria-disabled='true']) {
+  opacity: 0.78 !important;
+  background-color: var(--hp-disabled-bg) !important;
+  color: var(--hp-disabled-ink) !important;
+  border-color: var(--hp-disabled-border) !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* 5. Comprehensive dark-theme polish for EVERY modal, dialog & popover (Sumi & Aizome) */
+body[data-theme='sumi'] :is(
+  #pressLab,
+  #studio42,
+  #ofudaStudioModal,
+  #boxStudioModal99,
+  #exportWizard94,
+  #ink86,
+  #catalogue87,
+  #quick88,
+  #drawer90,
+  #starterGalleryDialog,
+  #studioDialog
+)::backdrop,
+body[data-theme='aizome'] :is(
+  #pressLab,
+  #studio42,
+  #ofudaStudioModal,
+  #boxStudioModal99,
+  #exportWizard94,
+  #ink86,
+  #catalogue87,
+  #quick88,
+  #drawer90,
+  #starterGalleryDialog,
+  #studioDialog
+)::backdrop {
+  background: var(--hp-backdrop) !important;
+  backdrop-filter: blur(4px);
+}
+
+body[data-theme='sumi'] .folio-modal,
+body[data-theme='aizome'] .folio-modal {
+  background: var(--hp-backdrop);
+}
+
+body[data-theme='sumi'] :is(
+  #ink86,
+  #catalogue87,
+  #quick88,
+  #drawer90,
+  #starterGalleryDialog,
+  #studioDialog,
+  #exportWizard94,
+  #studio42,
+  #ofudaStudioModal,
+  #boxStudioModal99,
+  .header-popover,
+  #quickTourOverlay
+),
+body[data-theme='aizome'] :is(
+  #ink86,
+  #catalogue87,
+  #quick88,
+  #drawer90,
+  #starterGalleryDialog,
+  #studioDialog,
+  #exportWizard94,
+  #studio42,
+  #ofudaStudioModal,
+  #boxStudioModal99,
+  .header-popover,
+  #quickTourOverlay
+) {
+  background-color: var(--paper);
+  color: var(--ink);
+  border-color: var(--hp-brass-rule);
+}
+
+/* Modal headers, footers & inner surfaces in Sumi and Aizome */
+body[data-theme='sumi'] :is(#ink86, #catalogue87, #quick88, #drawer90, #starterGalleryDialog, #studioDialog, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99) :is(header, footer),
+body[data-theme='aizome'] :is(#ink86, #catalogue87, #quick88, #drawer90, #starterGalleryDialog, #studioDialog, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99) :is(header, footer) {
+  background-color: var(--sheet);
+  color: var(--ink);
+  border-color: var(--hp-brass-rule);
+}
+
+/* Fix primary & active buttons in #ink86, #catalogue87, #quick88, #drawer90, #starterGalleryDialog, #studioDialog */
+body[data-theme='sumi'] :is(
+  #ink86 #apply86,
+  #catalogue87 #catApply87,
+  #quick88 footer button:last-child,
+  #starterGalleryDialog #btnStarterApply,
+  #studioDialog #studioDialogOk
+),
+body[data-theme='aizome'] :is(
+  #ink86 #apply86,
+  #catalogue87 #catApply87,
+  #quick88 footer button:last-child,
+  #starterGalleryDialog #btnStarterApply,
+  #studioDialog #studioDialogOk
+) {
+  background-color: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border-color: var(--hp-primary-bg) !important;
+}
+
+body[data-theme='sumi'] :is(
+  #catalogue87 button[aria-pressed='true'],
+  #catalogue87 button[aria-current='page'],
+  #quick88 button[aria-pressed='true'],
+  #drawer90 nav button[aria-pressed='true'],
+  #starterGalleryDialog .starter-options-col button[aria-pressed='true']
+),
+body[data-theme='aizome'] :is(
+  #catalogue87 button[aria-pressed='true'],
+  #catalogue87 button[aria-current='page'],
+  #quick88 button[aria-pressed='true'],
+  #drawer90 nav button[aria-pressed='true'],
+  #starterGalleryDialog .starter-options-col button[aria-pressed='true']
+) {
+  background-color: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  border-color: var(--red) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+/* Coloris inline picker inside #ink86 in dark themes */
+body[data-theme='sumi'] #ink86 #mixer86 .clr-picker,
+body[data-theme='aizome'] #ink86 #mixer86 .clr-picker {
+  background-color: var(--sheet) !important;
+  border-color: var(--hp-brass-rule) !important;
+  color: var(--ink) !important;
+}
+body[data-theme='sumi'] #ink86 #mixer86 .clr-color,
+body[data-theme='aizome'] #ink86 #mixer86 .clr-color {
+  background-color: var(--hp-well) !important;
+  color: var(--ink) !important;
+  border-color: var(--hp-brass-rule) !important;
+}
+
+/* Inputs, textareas & selects inside #quick88, #drawer90, #ink86, #studioDialog, #finderResults */
+body[data-theme='sumi'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog, .folio-modal) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), textarea),
+body[data-theme='aizome'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog, .folio-modal) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), textarea) {
+  background-color: var(--hp-well);
+  color: var(--ink);
+  border-color: var(--hp-brass-rule);
+}
+body[data-theme='sumi'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog, .folio-modal) :is(input, textarea)::placeholder,
+body[data-theme='aizome'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog, .folio-modal) :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+body[data-theme='sumi'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog) select,
+body[data-theme='aizome'] :is(#ink86, #quick88, #drawer90, #studioDialog, #catalogue87, #starterGalleryDialog) select {
+  background-color: var(--sheet);
+  color: var(--ink);
+  border-color: var(--hp-brass-rule);
+}
+
+/* Close buttons, kbd, code, popovers & finder results in dark themes */
+body[data-theme='sumi'] :is(#starterGalleryDialog #btnStarterClose, #ink86 #cancel86, #catalogue87 #catClose87, #quick88 header button, #drawer90 header button),
+body[data-theme='aizome'] :is(#starterGalleryDialog #btnStarterClose, #ink86 #cancel86, #catalogue87 #catClose87, #quick88 header button, #drawer90 header button) {
+  color: var(--ink) !important;
+  border-color: var(--hp-brass-rule) !important;
+  background-color: var(--paper) !important;
+}
+body[data-theme='sumi'] :is(kbd, code),
+body[data-theme='aizome'] :is(kbd, code) {
+  background-color: var(--hp-well);
+  color: var(--red);
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme='sumi'] .header-popover button,
+body[data-theme='aizome'] .header-popover button,
+body[data-theme='sumi'] .header-popover label,
+body[data-theme='aizome'] .header-popover label {
+  color: var(--ink);
+}
+body[data-theme='sumi'] .header-popover button:hover:not(:disabled),
+body[data-theme='aizome'] .header-popover button:hover:not(:disabled) {
+  background-color: var(--wash);
+  border-color: var(--hp-brass-strong);
+}
+
+/* Distinct masthead accents per theme */
+body[data-theme='sumi'] #headerTopBar {
+  background-color: #141311;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme='aizome'] #headerTopBar {
+  background-color: #091322;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme='shiro'] #headerTopBar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+body[data-theme='washi'] #headerTopBar {
+  background-color: #fdf9f0;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+
+/* Distinct Sumi & Aizome toast & hanko confirmation contrast */
+body[data-theme='sumi'] #toast,
+body[data-theme='aizome'] #toast {
+  background-color: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-left: 3px solid var(--hp-stamp);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* Theme picker active state in Menu popover */
+body[data-theme] .theme-picker-chip {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+body[data-theme] .theme-picker-chip[aria-pressed='true'] {
+  background: var(--hp-accent) !important;
+  color: var(--ink) !important;
+  border-color: var(--red) !important;
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+/* === v41.79 — Product Presentation Mode ===
+   Full-screen artwork display hiding all editing controls, smooth product
+   switching, large hero sticker, 3D front-to-back card & seal flipping,
+   interactive holographic foil tilt, coordinated packaging exhibition,
+   optional studio branding, and social export dock. */
+#presentMode79 {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #141311;
+  color: #f6efe0;
+  font-family: var(--hp-ui);
+}
+#presentMode79::backdrop {
+  background: rgba(8, 7, 6, 0.92);
+}
+#presentMode79[data-backdrop='sumi'] {
+  --p79-bg: radial-gradient(circle at 50% 42%, #292520 0%, #151412 58%, #0c0b0a 100%);
+  --p79-chrome: rgba(24, 22, 19, 0.86);
+  --p79-ink: #f6efe0;
+  --p79-muted: #c6bca8;
+  --p79-rule: rgba(224, 186, 108, 0.36);
+  --p79-accent: #e0ba6c;
+}
+#presentMode79[data-backdrop='washi'] {
+  --p79-bg: radial-gradient(circle at 50% 42%, #fffdf8 0%, #f3ead8 60%, #e4d6bc 100%);
+  --p79-chrome: rgba(255, 252, 245, 0.88);
+  --p79-ink: #231f1a;
+  --p79-muted: #625748;
+  --p79-rule: rgba(164, 134, 75, 0.44);
+  --p79-accent: #a63224;
+}
+#presentMode79[data-backdrop='aizome'] {
+  --p79-bg: radial-gradient(circle at 50% 42%, #1d3354 0%, #101e33 58%, #08101c 100%);
+  --p79-chrome: rgba(13, 24, 41, 0.88);
+  --p79-ink: #f4eee0;
+  --p79-muted: #adc3df;
+  --p79-rule: rgba(223, 192, 123, 0.36);
+  --p79-accent: #dfc07b;
+}
+#presentMode79[data-backdrop='shiro'] {
+  --p79-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #f4f6f9 62%, #e6eaf1 100%);
+  --p79-chrome: rgba(255, 255, 255, 0.9);
+  --p79-ink: #171b22;
+  --p79-muted: #525d6d;
+  --p79-rule: rgba(140, 152, 168, 0.42);
+  --p79-accent: #b52820;
+}
+
+.pres79-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--p79-bg);
+  color: var(--p79-ink);
+}
+
+/* Top bar */
+.pres79-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--p79-chrome);
+  border-bottom: 1px solid var(--p79-rule);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex: none;
+  flex-wrap: wrap;
+}
+.pres79-brand-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.pres79-brand-bar[hidden] {
+  display: none !important;
+}
+.pres79-hanko {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  outline: 1px solid rgba(255, 245, 218, 0.72);
+  outline-offset: -3px;
+  font: 700 16px/1 'Shippori Mincho', 'Yu Mincho', serif;
+  transform: rotate(-3deg);
+  flex: none;
+}
+.pres79-brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.pres79-brand-meta strong {
+  font: 700 15px/1.15 var(--hp-title);
+  color: var(--p79-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pres79-brand-meta small {
+  font: 500 10.5px/1.2 var(--hp-mono);
+  color: var(--p79-muted);
+}
+
+.pres79-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--p79-rule);
+  background: rgba(128, 128, 128, 0.08);
+  flex-wrap: wrap;
+}
+#presentMode79 button {
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--p79-rule);
+  background: transparent;
+  color: var(--p79-ink);
+  font: 600 12px/1.2 var(--hp-ui);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+#presentMode79 button:hover:not(:disabled) {
+  border-color: var(--p79-accent);
+  background: rgba(224, 186, 108, 0.14);
+}
+#presentMode79 button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--p79-accent) 20%, transparent);
+  border-color: var(--p79-accent);
+  color: var(--p79-ink);
+  box-shadow: inset 0 0 0 1px var(--p79-accent);
+}
+#presentMode79 button.primary {
+  background: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border-color: var(--hp-primary-bg) !important;
+}
+#presentMode79 button.primary:hover:not(:disabled) {
+  background: var(--hp-primary-hover) !important;
+}
+#presentMode79 select {
+  min-height: 32px;
+  padding: 4px 26px 4px 9px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--p79-rule);
+  background-color: var(--p79-chrome);
+  color: var(--p79-ink);
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+.pres79-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Central showcase stage */
+.pres79-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 20px 64px;
+}
+.pres79-char-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 44px;
+  height: 54px;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  font: 600 28px/1 var(--hp-title) !important;
+  background: var(--p79-chrome) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+.pres79-char-nav[hidden] {
+  display: none !important;
+}
+.pres79-prev {
+  left: 16px;
+}
+.pres79-next {
+  right: 16px;
+}
+.pres79-stage {
+  width: 100%;
+  max-width: 1240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hero Seal & Flippable 3D Backing Card */
+.pres79-hero-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  perspective: 1300px;
+}
+.pres79-flip-card {
+  position: relative;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--pres-rx, 0deg)) rotateY(var(--pres-ry, 0deg));
+  transition: transform 140ms ease-out;
+  filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.42));
+}
+.pres79-seal-hero {
+  width: min(56dvh, 490px, 84vw);
+  aspect-ratio: 1 / 1;
+}
+.pres79-card-hero {
+  height: min(60dvh, 560px);
+  width: min(43dvh, 400px, 80vw);
+  aspect-ratio: 63 / 88;
+}
+.pres79-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pres79-flip-card.is-flipped79 .pres79-flip-inner {
+  transform: rotateY(180deg);
+}
+.pres79-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pres79-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pres79-back {
+  transform: rotateY(180deg);
+}
+
+/* Interactive Holographic Foil Tilt Glare */
+.pres79-foil-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at var(--pres-gx, 50%) var(--pres-gy, 50%), rgba(255, 255, 255, 0.42) 0%, rgba(255, 245, 210, 0.14) 28%, transparent 62%),
+    linear-gradient(125deg, rgba(255, 80, 140, 0.16), rgba(255, 224, 102, 0.18), rgba(76, 224, 210, 0.18), rgba(145, 118, 255, 0.16));
+  transition: opacity 160ms ease;
+}
+.pres79-tilt-target.is-tilting79 .pres79-foil-glare {
+  opacity: 0.92;
+}
+.pres79-hint {
+  margin: 0;
+  font: 500 11.5px/1.3 var(--hp-ui);
+  color: var(--p79-muted);
+  text-align: center;
+}
+
+/* Coordinated Suite & Header/Ofuda Exhibition Grids */
+.pres79-suite-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+  width: 100%;
+}
+.pres79-pack-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.55fr);
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  max-width: 1040px;
+}
+.pres79-suite-item,
+.pres79-pack-item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  perspective: 900px;
+}
+.pres79-specimen {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  transform: rotateX(var(--pres-rx, 0deg)) rotateY(var(--pres-ry, 0deg));
+  transition: transform 140ms ease-out;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.34));
+}
+.pres79-specimen svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46dvh;
+}
+.pres79-suite-ofuda .pres79-specimen svg,
+.pres79-pack-ofuda .pres79-specimen svg {
+  max-height: 50dvh;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.pres79-suite-item figcaption,
+.pres79-pack-item figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  color: var(--p79-muted);
+}
+
+/* Bottom control dock */
+.pres79-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--p79-chrome);
+  border-top: 1px solid var(--p79-rule);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex: none;
+  flex-wrap: wrap;
+}
+.pres79-char-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pres79-char-caption strong {
+  font: 700 13.5px/1.2 var(--hp-title);
+  color: var(--p79-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.pres79-char-caption small {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--p79-muted);
+}
+.pres79-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.pres79-brand-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  color: var(--p79-ink);
+  cursor: pointer;
+}
+.pres79-export-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 960px) {
+  .pres79-suite-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pres79-pack-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .pres79-topbar,
+  .pres79-dock {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .pres79-stage-wrap {
+    padding: 14px 44px;
+  }
+  .pres79-char-nav {
+    width: 34px;
+    height: 44px;
+    font-size: 22px !important;
+  }
+  .pres79-prev {
+    left: 6px;
+  }
+  .pres79-next {
+    right: 6px;
+  }
+  .pres79-export-group {
+    width: 100%;
+  }
+  .pres79-export-group select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pres79-flip-card,
+  .pres79-flip-inner,
+  .pres79-specimen,
+  .pres79-foil-glare {
+    transition: none !important;
+  }
+}

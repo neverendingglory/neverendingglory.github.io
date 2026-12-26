@@ -878,6 +878,7 @@ function labSave(msg) {
   loadActiveFonts().then(renderStage);
   persistStudioState();
   toast(msg);
+  if (typeof playHankoStamp77 === 'function') playHankoStamp77('済', pickEnJa('Applied', '適用済'));
 }
 let pressSequence = 0;
 function labPreview(s) {
@@ -1009,9 +1010,34 @@ function installWorkshop() {
     open(prior.tab, true, prior.query);
     if (back.hidden) labEl('labClose').focus();
   };
-  const crumb = document.createElement('span');
+  const crumb = document.createElement('nav');
   crumb.id = 'lblLabPath';
-  crumb.setAttribute('aria-live','polite');
+  crumb.className = 'lab-breadcrumb76';
+  crumb.setAttribute('aria-label', 'Design Lab breadcrumb');
+  crumb.setAttribute('aria-live', 'polite');
+  const favToolBtn = document.createElement('button');
+  favToolBtn.type = 'button';
+  favToolBtn.id = 'btnLabFavTool76';
+  favToolBtn.className = 'lab-fav-header-btn76';
+  favToolBtn.hidden = true;
+  favToolBtn.onclick = () => {
+    const cur = menu.value;
+    if (!cur || cur === 'Home') return;
+    const on = typeof toggleFavLabTool76 === 'function' ? toggleFavLabTool76(cur) : false;
+    syncFavToolBtn76(cur);
+    toast(on ? pickEnJa('Added studio to favourites', 'お気に入り工房に追加しました') : pickEnJa('Removed studio from favourites', 'お気に入り工房から外しました'));
+  };
+  const syncFavToolBtn76 = (tab) => {
+    const show = Boolean(tab && tab !== 'Home');
+    favToolBtn.hidden = !show;
+    if (!show) return;
+    const isFav = typeof getFavLabTools76 === 'function' && getFavLabTools76().includes(tab);
+    favToolBtn.textContent = isFav ? '★' : '☆';
+    favToolBtn.setAttribute('aria-pressed', String(isFav));
+    favToolBtn.title = isFav
+      ? pickEnJa('Remove from favourite studios', 'お気に入り工房から外す')
+      : pickEnJa('Save to favourite studios', 'お気に入り工房に登録');
+  };
   const plateSel = document.createElement('select');
   plateSel.id = 'selLabPlate';
   plateSel.setAttribute('aria-label', 'Active sticker plate');
@@ -1032,7 +1058,7 @@ function installWorkshop() {
       if (dlg.open && menu.value) open(menu.value, true);
     });
   };
-  labEl('labClose').before(back, crumb, plateSel);
+  labEl('labClose').before(back, crumb, favToolBtn, plateSel);
   window._refreshOpenLabPanel = () => {
     syncLabPlateSelect();
     if (dlg.open && menu.value) open(menu.value, true);
@@ -1043,6 +1069,7 @@ function installWorkshop() {
     if (labels) {
       const head = document.createElement('strong');
       head.className = 'lab-nav-group';
+      head.dataset.chapter = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌'][sections.length] || '印';
       b.before(head);
       const group = document.createElement('optgroup');
       menu.append(group);
@@ -1082,6 +1109,7 @@ function installWorkshop() {
     }
     noResults.hidden = !!nav.querySelector('button:not([hidden])');
     noResults.textContent = pickLocaleLabel(['No matching tools','該当するツールなし','找不到工具','找不到工具','검색 결과 없음','ไม่พบเครื่องมือ']);
+    renderFavLabRail76(menu.value);
     renderRecentLabTools(menu.value);
     nav.scrollTop = 0;
   };
@@ -1148,10 +1176,44 @@ function installWorkshop() {
     if (typeof writeStudioPref === 'function') writeStudioPref('recentLabTools', recentLabTools);
   };
 
+  const favRailBox = document.createElement('div');
+  favRailBox.id = 'labFavRail76';
+  favRailBox.hidden = true;
+  const renderFavLabRail76 = (activeTab) => {
+    const favs = (typeof getFavLabTools76 === 'function' ? getFavLabTools76() : []).filter((t) => tabs.includes(t));
+    const show = favs.length > 0 && !filter.value.trim();
+    favRailBox.hidden = !show;
+    if (!show) return;
+    favRailBox.replaceChildren();
+    const lbl = document.createElement('strong');
+    lbl.className = 'lab-nav-group lab-fav-head76';
+    lbl.textContent = pickLocaleLabel(['★ Favourites', '★ お気に入り', '★ 收藏', '★ 收藏', '★ 즐겨찾기', '★ รายการโปรด']);
+    const list = document.createElement('div');
+    list.className = 'lab-recent-list';
+    for (const t of favs) {
+      const srcBtn = nav.querySelector('button[data-panel="' + t + '"]');
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'lab-recent-chip lab-fav-chip76';
+      chip.dataset.favPanel76 = t;
+      chip.textContent = srcBtn ? srcBtn.textContent : t;
+      chip.setAttribute('aria-pressed', String(t === activeTab));
+      chip.onclick = () => open(t);
+      list.append(chip);
+    }
+    favRailBox.append(lbl, list);
+  };
+  window.getRecentLabTools76 = () => recentLabTools.slice();
+  window.refreshLabRailShelves76 = () => {
+    renderFavLabRail76(menu.value);
+    renderRecentLabTools(menu.value);
+    if (dlg.open && menu.value === 'Home') renderLabHome63(area, nav, open);
+  };
+
   const noResults = document.createElement('small');
   noResults.hidden = true;
   noResults.className = 'lab-nav-group';
-  tools.append(filter, recentBox, noResults, nav);
+  tools.append(filter, favRailBox, recentBox, noResults, nav);
   dlg.addEventListener('close', () => {
     filter.value = '';
     filter.oninput();
@@ -1183,7 +1245,9 @@ function installWorkshop() {
     }
     menu.value = tab;
     recordRecentLabTool(tab);
+    renderFavLabRail76(tab);
     renderRecentLabTools(tab);
+    syncFavToolBtn76(tab);
     syncLabPlateSelect();
     back.hidden = !labNavHistory.length;
     const prior = nav.querySelector('[data-panel="' + labNavHistory.at(-1)?.tab + '"]');
@@ -1193,9 +1257,31 @@ function installWorkshop() {
     back.setAttribute('aria-label',back.title);
     for (const b of nav.querySelectorAll("button")) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
     const activeTool = nav.querySelector('[aria-pressed=true]');
+    let activeGroupName = '';
     if (activeTool) {
       const group = sections.find(section => section.buttons.includes(activeTool));
-      crumb.textContent = group.head.textContent + '  /  ' + activeTool.textContent;
+      activeGroupName = group ? group.head.textContent : '';
+      crumb.replaceChildren();
+      const homeCrumb = document.createElement('button');
+      homeCrumb.type = 'button';
+      homeCrumb.className = 'lab-crumb-link76';
+      homeCrumb.textContent = pickEnJa('Design Lab', 'デザイン工房');
+      homeCrumb.onclick = () => open('Home');
+      const sep1 = document.createElement('span');
+      sep1.className = 'lab-crumb-sep76';
+      sep1.setAttribute('aria-hidden', 'true');
+      sep1.textContent = '›';
+      const catCrumb = document.createElement('span');
+      catCrumb.className = 'lab-crumb-cat76';
+      catCrumb.textContent = activeGroupName;
+      const sep2 = document.createElement('span');
+      sep2.className = 'lab-crumb-sep76';
+      sep2.setAttribute('aria-hidden', 'true');
+      sep2.textContent = '›';
+      const curCrumb = document.createElement('strong');
+      curCrumb.className = 'lab-crumb-cur76';
+      curCrumb.textContent = activeTool.textContent;
+      crumb.append(homeCrumb, sep1, catCrumb, sep2, curCrumb);
       if (activeTool.hidden) {
         filter.value = '';
         filter.oninput();
@@ -1207,12 +1293,29 @@ function installWorkshop() {
     home.setAttribute('aria-pressed', String(tab === 'Home'));
     area.classList.toggle('is-home63', tab === 'Home');
     if (tab === 'Home') {
-      crumb.textContent = '';
+      crumb.replaceChildren();
       filter.value = '';
       filter.oninput();
       renderLabHome63(area, nav, open);
       return;
     }
+    // Mount quiet tool context strip after panel renders (deferred microtask so panel replaceChildren finishes)
+    queueMicrotask(() => {
+      if (!dlg.open || menu.value !== tab || area.classList.contains('is-home63')) return;
+      const desc = typeof getLabToolDesc76 === 'function' ? getLabToolDesc76(tab) : '';
+      if (!desc || area.querySelector('#labToolContext76')) return;
+      const ctxBar = document.createElement('div');
+      ctxBar.id = 'labToolContext76';
+      ctxBar.className = 'lab-tool-context76';
+      const iconHtml = typeof getLabToolIconSvg76 === 'function' ? getLabToolIconSvg76(tab, 20) : '';
+      const toolLabel = activeTool ? activeTool.textContent : tab;
+      ctxBar.innerHTML =
+        iconHtml +
+        '<div class="lab-tool-context-text76"><strong>' + escXml(toolLabel) + '</strong><span>' + escXml(desc) + '</span></div>' +
+        '<button type="button" class="lab-ctx-cancel76" title="' + escXml(pickEnJa('Discard & return to previous editing position', '破棄して元の編集位置へ戻る')) + '">' + escXml(pickEnJa('Cancel', 'キャンセル')) + '</button>';
+      ctxBar.querySelector('.lab-ctx-cancel76').onclick = () => dlg.close();
+      area.prepend(ctxBar);
+    });
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Templates') return renderTemplatesPanel58(area, s);
@@ -1296,7 +1399,11 @@ function installWorkshop() {
     area.innerHTML =
       '<p>' +
       desc +
-      '</p><div class="labTools"></div><div class="labActions"><span id="labChoice">Choose a design</span><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
+      '</p><div class="labTools"></div><div class="labActions"><span id="labChoice">Choose a design</span><button type="button" id="labReset76" disabled>' +
+      escXml(pickEnJa('Reset', 'リセット')) +
+      '</button><button type="button" id="labCancel76">' +
+      escXml(pickEnJa('Cancel', 'キャンセル')) +
+      '</button><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
     const tools = area.querySelector('.labTools'),
       grid = area.querySelector('.labGrid');
     if (tab === 'Borders') labEl('labChoice').textContent = formatPatternLabel(s.borderStyle);
@@ -1310,12 +1417,18 @@ function installWorkshop() {
           grid.children[i].querySelector('.labThumb').innerHTML = labPreview({ ...s, ...item.style });
         });
     
+      const jpBtn = makeLabButton(pickEnJa('Japanese Colour Studio', '日本の伝統色スタジオ'), () => {
+        area.replaceChildren();
+        renderJapaneseColourStudio74(area, s, () => open('Colourways', true));
+      });
+      jpBtn.id = 'btnJpColourStudio74';
+      jpBtn.className = 'primary';
       const vBtn = makeLabButton('Vinyl Simulator', () => {
         area.replaceChildren();
         renderVinylSimulatorPanel(area, s);
       });
       vBtn.id = 'btnVinylSim47';
-      tools.append(vBtn);
+      tools.append(jpBtn, vBtn);
     }
     if (tab === 'Variations') {
       for (const k of ['Border', 'Layout', 'Type', 'Palette', 'Foil', 'Background', 'Backing card']) {
@@ -1473,6 +1586,7 @@ function installWorkshop() {
       if (hasMix) {
         labEl('labChoice').textContent = 'Mixed study (' + Object.keys(mixSources).length + ' parts)';
         labEl('labApply').disabled = labEl('labAll').disabled = false;
+        if (labEl('labReset76')) labEl('labReset76').disabled = false;
       }
     };
     if (tab === 'Variations') {
@@ -1532,6 +1646,20 @@ function installWorkshop() {
     };
     labEl('labApply').onclick = () => apply(false);
     labEl('labAll').onclick = () => apply(true);
+    const labCancelBtn = labEl('labCancel76');
+    if (labCancelBtn) labCancelBtn.onclick = () => dlg.close();
+    const labResetBtn = labEl('labReset76');
+    if (labResetBtn) {
+      labResetBtn.onclick = () => {
+        selected = null;
+        grid.querySelector('.selected')?.classList.remove('selected');
+        for (const k of Object.keys(mixRecipe)) delete mixRecipe[k];
+        for (const k of Object.keys(mixSources)) delete mixSources[k];
+        labEl('labChoice').textContent = pickEnJa('Choose a design', 'デザインを選択');
+        labEl('labApply').disabled = labEl('labAll').disabled = labResetBtn.disabled = true;
+        updateVariationCompare();
+      };
+    }
     items.forEach((item) => {
       const tile = document.createElement('article'),
         btn = document.createElement('button');

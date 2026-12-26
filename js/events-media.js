@@ -570,6 +570,7 @@ function initMediaEvents() {
     const slug = sanitizeFilenameSlug(card.brandLeft, 'sofubi', { lower: true });
     downloadBlob(new Blob([payload], { type: 'application/json' }), `${slug}_studio_project.json`);
     toast('Saved complete project JSON (with heads)');
+    if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', pickEnJa('JSON Saved', 'JSON保存'));
   });
   document.getElementById('inpLoadJson').addEventListener('change', (e) => {
     loadProjectJsonFile(e.target.files[0]);

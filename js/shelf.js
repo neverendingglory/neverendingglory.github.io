@@ -268,7 +268,7 @@ labEl('shelf90').onclick = openShelf90;
 // Consistent Japanese-Themed Floating UI Tooltips (v40.91)
 // ==========================================================================
 function initJapaneseTooltips91() {
-  if (window._jpTooltips91Ready || typeof FloatingUIDOM === 'undefined') return;
+  if (window._jpTooltips91Ready) return;
   window._jpTooltips91Ready = true;
   const tip = document.createElement('div');
   tip.id = 'jpTooltip91';
@@ -313,21 +313,31 @@ function initJapaneseTooltips91() {
     activeTarget = el;
     tip.textContent = text;
     tip.hidden = false;
-    const { computePosition, offset, flip, shift } = FloatingUIDOM;
-    computePosition(el, tip, {
-      strategy: 'fixed',
-      placement: 'top',
-      middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      if (activeTarget !== el) return;
-      tip.style.left = Math.round(x) + 'px';
-      tip.style.top = Math.round(y) + 'px';
-    });
+    if (typeof FloatingUIDOM !== 'undefined' && FloatingUIDOM.computePosition) {
+      const { computePosition, offset, flip, shift } = FloatingUIDOM;
+      computePosition(el, tip, {
+        strategy: 'fixed',
+        placement: 'top',
+        middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
+      }).then(({ x, y }) => {
+        if (activeTarget !== el) return;
+        tip.style.left = Math.round(x) + 'px';
+        tip.style.top = Math.round(y) + 'px';
+      });
+    } else {
+      const r = el.getBoundingClientRect();
+      const tw = tip.offsetWidth || 160;
+      const th = tip.offsetHeight || 30;
+      const left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + (r.width - tw) / 2));
+      const top = r.top - th - 8 >= 8 ? r.top - th - 8 : Math.min(window.innerHeight - th - 8, r.bottom + 8);
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+    }
   };
 
   const findTipTarget = (node) =>
     node?.closest?.(
-      '#pressHeader [title], #studioSidebar [title], #stageSurfaceBar [title], #studio42 [title], #ofudaStudioModal [title], #drawer90 [title], #pressLab [title], [data-tip91]'
+      '#pressHeader [title], #studioSidebar [title], #stageSurfaceBar [title], #stageStatusRail [title], #studio42 [title], #ofudaStudioModal [title], #boxStudioModal99 [title], #exportWizard94 [title], #drawer90 [title], #pressLab [title], .folio-modal [title], [data-tip91]'
     );
 
   document.addEventListener('pointerenter', (e) => {

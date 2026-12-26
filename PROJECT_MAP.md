@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.68**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.79**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `direct-edit.js` for sidebar navigation and `create.js` for step visibility. Keep selection separate from project history. Run `tests/context4166.py`, `tests/quick488.py` and `tests/direct449.py` after routing changes.
 
@@ -10,18 +10,19 @@ Guided export starts in `js/atelier.js` (Production) or `js/events-export.js` (E
 
 ## Editor design system
 
-Use `css/printshop.css` for shared interface styling. Keep the theme variables for Washi, Shiro, Sumi and Aizome. Use `--hp-title` for headings, `--hp-ui` for controls and `--hp-mono` for measurements. The `.pressHeading64` class takes a single character in `data-seal`. Keep patterns and interface styles outside generated SVGs. Run `python tests/design4164.py` for contrast and responsive checks and `python tests/identity4132.py` to compare artwork.
+Use `css/printshop.css` for shared interface styling. Keep the theme variables for Washi, Shiro, Sumi and Aizome. Use `--hp-title` for headings, `--hp-ui` for controls and `--hp-mono` for measurements. The `.pressHeading64` class takes a single character in `data-seal` (applied automatically by `makeLabBlock` via `resolveLabSeal69` in `js/atelier.js`), and section dividers reuse `--hp-pat-seigaiha`, `--hp-pat-asanoha`, and `--hp-pat-shippo` alongside `--hp-brass-rule` and formal daiji chapter marks (`壱・弐・参・肆…`). Keep patterns and interface styles outside generated SVGs and previews. Unified component tokens (`--hp-primary-bg`, `--hp-danger`, `--hp-well`, `--hp-slider-track`, `--hp-select-arrow`) standardize primary, secondary, selected, destructive, disabled, Japanese switch toggles, brass/vermilion sliders, dropdowns, inputs, and Sumi-ivory tooltips across all four themes. Motion tokens (`--hp-dur-hover` 120ms, `--hp-dur-tab` 160ms, `--hp-dur-panel` 180ms, `--hp-dur-modal` 200ms, `--hp-dur-thumb` 120ms, `--hp-dur-save` 250ms, `--hp-dur-stamp` 220ms) and the non-blocking hanko confirmation (`playHankoStamp77` in `js/export-print.js`) respect `prefers-reduced-motion` and stay off artwork canvases. All four themes (Washi, Shiro, Sumi, Aizome) maintain independent token identities, native `color-scheme` dropdown styling, readable disabled states (`--hp-disabled-*`), and WCAG AA contrast across every modal, dialog, popover, tooltip, and input (`themes4178.py`). Run `python tests/design4164.py`, `python tests/identity4169.py`, `python tests/controls4170.py`, `python tests/motion4177.py`, `python tests/themes4178.py`, and `python tests/identity4132.py`.
 
 ## Visual preset galleries
 
 - In `js/galleries.js`, `mountEffectGallery65` renders the current plate with each preset. The three editors in `js/workshop.js` supply state and keep drafts local until Apply. Use `labPreview` for unique SVG IDs.
 - `mountAlbumGallery65` uses `STICKER_ALBUM_FORMATS59` in `js/collection.js`. The diagrams use the existing selector and redraw handler. Run `python tests/galleries4165.py` after editing either gallery.
+- `attachGalleryFilter` in `js/desk.js` adds unified search, category pills, persistent per-browser favourites (`presetFavs73`), and recently used filters (`presetRecents73`) to all sidebar visual preset browsers, while `js/galleries.js` mounts real-renderer browsers (`initKitThemeBrowser73`, `initCrestPresetBrowser73`, `initHankoPresetBrowser73`, `initOfudaTemplateBrowser73`, `initHeaderTemplateBrowser73`, plus borders, foils, patterns, corners, card frames, and fonts) with `S / M / L` thumbnail sizing. Run `python tests/presets4173.py`.
 
 ## Current navigation
 
 - In Create, `selectStep` in `js/create.js` shows one panel at a time. Controls stay mounted. Use `#createStepNav button:nth-child(2)` for Design, 3 for Details and 4 for Finish. Expand `#moreFinish62` before accessing mockups or the series check.
 - `syncProductFamily` in `js/lab-home.js` updates the product bar. Select Seal before Seal back or Card before Back and Both sides. The editor keeps its original mode IDs. Create uses the View popover for the desk controls.
-- `renderLabHome63` in `js/lab-home.js` links to the existing tool IDs in `js/workshop.js`. Add each new tool to both the rail and the dashboard. Keep Home separate from recent tools. Test with `python tests/workspace4163.py`.
+- `renderLabHome63` in `js/lab-home.js` links to the existing tool IDs in `js/workshop.js` with `LAB_TOOL_DESCRIPTIONS76`, larger inline SVG icons (`getLabToolIconSvg76`), and Favourite/Recent shelves (`getFavLabTools76`, `toggleFavLabTool76`, `getRecentLabTools76`). Design Lab keeps interactive breadcrumbs (`#lblLabPath`), tool context banners (`#labToolContext76`), consistent Apply/Cancel/Reset controls, and editing-position return (`_syncWorkspaceAfterLabClose` in `js/atelier.js`). Test with `python tests/workspace4163.py` and `python tests/lab4176.py`.
 
 ## Find the right file
 
@@ -30,19 +31,19 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 | Create form, store name, starter looks | `create.js` → `mountCreateSidebar` | `starter-gallery.js`, `collections.js` |
 | Workspace, chrome, and product navigation | `app.js` → `init`, `syncModeUI` | `create.js` → `restoreSidebarTabs`, `shelf.js`, `catalogue.js` |
 | Inspector fields, exact values, sidebar width | `desk.js` → `installSidebarUx`, `installInspector129` | `tpl-sticker-panes.js`, `tpl-card-panes.js`, `tpl-modals.js` |
-| Zoom, Fit, pinch, pan | `app.js` → `updateZoom`, `applyFitZoom`, `centerDesk` | `stage.js` for stage layout and rulers |
+| Zoom, Fit, pinch, pan | `app.js` → `updateZoom`, `applyFitZoom`, `centerDesk` | `stage.js` → `buildPlateCaptionHtml71`, `syncSelectedProductHighlight71`, `desk.js` → `#stagePresentBar71` |
 | Drag, snap, selection, inline edits | `stage.js` → `bindInteractiveStageFeatures` | `direct-edit.js`, `quick-edit.js`, `composer.js` for layers |
 | Seal face, title, head, liner back | `svg-sticker.js` → `renderStickerSVG`, `renderStickerBackSVG` | `computeArchedTitleLayout`, `fitDefaultHead`, `computeProtectTitlePlan`, `applyProtectTitleFix`, `layout.js` |
 | Backing card, embedded seal, QR | `svg-card.js` → `renderCardFrontSVG`, `renderCardBackSVG` | `computeCardBackLayout`, `catalog.js` → `getQrMatrix` |
 | Header, Ofuda, Senjafuda, tuck box | `header.js` → `openHeader42`, `checkFoldCollisions42`, `renderFoldCheckOverlay42` | `svg-card.js` → `renderHeaderCardSVG`, `renderOfudaStripSVG` (`ofudaBrandShort`), `renderTuckBoxDielineSVG` |
 | Bag mockup and staples | `bag.js` → `computeBagLayout`, `getStaplePositions` | `header.js` → `geometry42`, `hardware42` |
-| Japanese type, lettering, vertical text | `japanese.js`, `svg-sticker.js` → `tategakiGlyphTransform` | `typefaces.js`, `fonts/`, `export-outlines.js` |
-| Foils, inks, patterns, crests | `foils.js`, `inks.js`, `svg-patterns.js` | `pattern-names.js`, `textiles.js`, `crests.js`, `light.js` |
+| Japanese type, lettering, vertical text | `japanese.js` → `renderLetteringPanel`, `renderTypographyStudio75`, `analyzeTitleCollision75`, `autoFitStickerTitle75`, `svg-sticker.js` → `tategakiGlyphTransform` | `typefaces.js`, `fonts/`, `export-outlines.js` |
+| Foils, inks, patterns, crests | `foils.js`, `inks.js` → `openInkLibrary`, `renderJapaneseColourStudio74`, `applyJapanesePaletteToKit74`, `extractJapanesePaletteFromArt74`, `svg-patterns.js` | `pattern-names.js`, `textiles.js`, `crests.js`, `light.js` |
 | Character builder, uploads, cleanup | `atelier.js` → `buildMonsterSvg`, `events-media.js` | `art-engine.js` → `processHeadArt`, `photos.js`, `atelier.js` → `renderMockupPanel` (Sofubi Photo Studio) |
 | Style collections and variations | **`collections.js`** → `buildCollectionTheme`, `renderTemplatesPanel58`, `encodeTemplateShareCode58` | `workshop.js` → `pressContextShuffle`, `pressVariation`, `pressCardVariation`, `renderVinylSimulatorPanel`, `renderFoilEditorPanel`, `renderVintagePrintPanel`, `galleries.js` |
 | Series, rarity, wall, CSV checklist | **`collection.js`** → `exportContactSheet`, `buildWaveSet`, `generateStickerAlbumPages59`, `renderStickerAlbumPanel59` | `ui-sync.js` → `renderSeriesStrip`, `project-hub.js` → `renderCollectionWall`, `buildCollectionChecklistCsv` |
-| Project JSON, autosave, undo, versions | `state.js` → `buildSerializedStudioPayload`, `applyLoadedStudioState` | `project-hub.js`, `versions.js`, `events-media.js` |
-| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50`, `export-psd.js`, `export-promo.js` |
+| Project JSON, autosave, undo, versions | `state.js` → `buildSerializedStudioPayload`, `applyLoadedStudioState` | `project-hub.js` → `getCustomProjectFolders72`, `addCustomProjectFolder72`, `app.js` → `renderProjectsModalList`, `versions.js`, `events-media.js` |
+| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50`, `export-psd.js`, `export-promo.js` → `openPresentationMode79`, `exportPresentationImage79` |
 
 ## Trace one edit
 
@@ -66,11 +67,11 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 | Change | Candidate tests under `tests/` |
 |---|---|
-| Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `identity4132.py`, `japanese4141.py` |
-| Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `canvas4130.py` |
-| Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `collision450.py`, `fit.py`, `protect4134.py` |
+| Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `presets4173.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `japanese4141.py` |
+| Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
+| Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |
-| Series, wall, and storage | `collection.py`, `collection4135.py`, `projects458.py`, `recovery.py` |
+| Series, wall, and storage | `collection.py`, `collection4135.py`, `projects458.py`, `library4172.py`, `recovery.py` |
 | Print, preflight, and exports | `preflight459.py`, `prepress4136.py`, `outputs443.py`, `production494.py`, `packaging4150.py` |
 
 ## Release only
