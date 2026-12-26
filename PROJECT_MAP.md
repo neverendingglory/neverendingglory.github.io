@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.38**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.42**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 ## Find the right file
 
@@ -45,7 +45,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 | Change | Candidate tests under `tests/` |
 |---|---|
-| Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `identity4132.py` |
+| Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `identity4132.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `canvas4130.py` |
 | Title, lettering, and head placement | `lettering451.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |

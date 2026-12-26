@@ -3414,9 +3414,6 @@ body[data-theme="aizome"] #stageSurfaceBar select {
   line-height:1.15;padding:6px 3px;min-height:36px;
 }
 #brandHint128 {font:500 11px/1.35 var(--font-ui);color:var(--muted)}
-#studioSidebar #compactToolsBar #createStepNav button[aria-current="step"] {
-  background:var(--red);color:var(--on-red);border-color:var(--red);
-}
 #compactToolsBar #featuredLooksGrid {gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] {
   padding:0!important;display:flex;flex-direction:column;gap:0;
@@ -3879,4 +3876,248 @@ body[data-workspace='Create'] #studioSidebar {
 .wall-plate-card.is-selected-wall .wall-sel-badge {
   background: var(--red);
   color: var(--sheet);
+}
+
+/* === v41.39 Japanese printmaker workbench polish === */
+
+/* 1. Kentō (見当) woodblock registration marks around the stage proof mount (preview-only, never exported) */
+#previewMount .specimen-mount {
+  position: relative;
+}
+#previewMount .specimen-mount::before {
+  content: '';
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  width: 14px;
+  height: 14px;
+  border-right: 1.5px solid var(--brass-accent, #9e7f40);
+  border-bottom: 1.5px solid var(--brass-accent, #9e7f40);
+  opacity: 0.65;
+  pointer-events: none;
+}
+#previewMount .specimen-mount::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  bottom: 18px;
+  width: 1.5px;
+  height: 16px;
+  background: var(--brass-accent, #9e7f40);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* 2. Sharper ehon (絵本) specimen-book framing for Design Lab, modals, and popovers */
+#pressLab,
+#pressHeader .header-popover,
+.stage-context-menu,
+#stageStatusRail #stageBenchGroup:popover-open {
+  border-radius: 3px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  box-shadow:
+    inset 0 0 0 2px var(--sheet),
+    inset 0 0 0 3px var(--line),
+    0 12px 32px rgba(20, 16, 12, 0.24);
+}
+#pressLab header {
+  position: relative;
+  border-bottom: 2px solid var(--brass-accent, #9e7f40);
+}
+
+/* 3. Subtle wagara (asanoha) 4px hairline trim under the top header */
+#pressHeader::after {
+  content: '';
+  display: block;
+  height: 4px;
+  width: 100%;
+  opacity: 0.28;
+  pointer-events: none;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4L6 0L12 4L18 0L24 4M0 4L6 8L12 4L18 8L24 4' fill='none' stroke='%239e7f40' stroke-width='0.9'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 24px 8px;
+}
+
+/* 4. Vermilion hanko stamp (済) inside toast notifications */
+#toast {
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#toast::before {
+  content: '済';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 2px;
+  border: 1.5px solid var(--red);
+  color: var(--red);
+  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+
+/* 5. Colophon-style (okuzuke) stage status rail dividers & crisp focus rings */
+#stageStatusRail #stageZoomGroup {
+  border-radius: 3px;
+  border-color: var(--brass-accent, #9e7f40);
+}
+#stageStatusRail .stage-status-group > * + * {
+  position: relative;
+}
+#stageStatusRail .stage-status-group > #btnAutosaveStatus {
+  border-radius: 2px;
+}
+#studioSidebar input[type='checkbox'].folio-chk {
+  border-radius: 1px;
+  accent-color: var(--red);
+}
+#studioSidebar :is(button, input, select, textarea):focus-visible,
+#pressLab :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brass-accent, #c69446);
+  outline-offset: 1px;
+}
+
+/* === v41.40 Pre-Flight hanko stamp & okuzuke metadata framing === */
+#preflightScoreCard {
+  position: relative;
+}
+#preflightScoreCard[data-hanko-stamp]::after {
+  content: '可';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1.5px solid var(--red);
+  color: var(--red);
+  background: var(--sheet);
+  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-6deg);
+  box-shadow: inset 0 0 0 1px var(--sheet);
+  pointer-events: none;
+}
+#preflightScoreCard[data-hanko-stamp='review']::after {
+  content: '要';
+  border-color: var(--brass-accent, #9e7f40);
+  color: var(--brass-accent, #9e7f40);
+}
+
+/* Okuzuke (奥付) vertical ink dividers on stage status rail */
+#stageStatusRail > #stageBenchGroup::before,
+#stageStatusRail > #stageZoomGroup::before {
+  content: '｜';
+  color: var(--line);
+  font-size: 11px;
+  margin-right: 2px;
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  #stageStatusRail > #stageBenchGroup::before,
+  #stageStatusRail > #stageZoomGroup::before {
+    display: none;
+  }
+}
+
+/* Quiet woodblock plate marker (版) on active series plate */
+#studioSidebar #seriesStrip button.bg-sumi::before {
+  content: '版';
+  display: inline-block;
+  margin-right: 4px;
+  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--red);
+  opacity: 0.85;
+}
+
+/* === v41.41 Ensō busy indicator & Start/Modal wagara polish === */
+@keyframes hakuEnsoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.autosave-status-pill.is-autosaving {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.autosave-status-pill.is-autosaving::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 1-7.8 4.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 1-7.8 4.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation: hakuEnsoSpin 1.1s linear infinite;
+}
+
+/* Subtle seigaiha (青海波) wave trim inside modal headers */
+#startScreenModal > div > div:first-child,
+#preflightModal > div > div:first-child {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 16a16 16 0 0 1 32 0M4 16a12 12 0 0 1 24 0M8 16a8 8 0 0 1 16 0' fill='none' stroke='%239e7f40' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: bottom left;
+  background-size: 32px 16px;
+}
+
+/* Crisp hanko-square checkbox styling in modals & Design Lab */
+#pressLab input[type='checkbox'],
+.folio-modal input[type='checkbox'] {
+  accent-color: var(--red);
+  border-radius: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .autosave-status-pill.is-autosaving::before {
+    animation: none !important;
+  }
+}
+
+/* === v41.42 Kanji chapter seals & theme-matched wagara trims === */
+#studioSidebar #compactToolsBar > label[data-step-kanji]::before {
+  content: attr(data-step-kanji);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  border-radius: 2px;
+  border: 1.25px solid var(--red);
+  background: transparent;
+  color: var(--red);
+  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Theme-matched wagara trims for Aizome & Sumi Night */
+body[data-theme='aizome'] #pressHeader::after {
+  opacity: 0.36;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4L6 0L12 4L18 0L24 4M0 4L6 8L12 4L18 8L24 4' fill='none' stroke='%238eb2db' stroke-width='0.9'/%3E%3C/svg%3E");
+}
+body[data-theme='aizome'] #startScreenModal > div > div:first-child,
+body[data-theme='aizome'] #preflightModal > div > div:first-child {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 16a16 16 0 0 1 32 0M4 16a12 12 0 0 1 24 0M8 16a8 8 0 0 1 16 0' fill='none' stroke='%238eb2db' stroke-opacity='0.18' stroke-width='1'/%3E%3C/svg%3E");
+}
+body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
+  opacity: 0.34;
 }

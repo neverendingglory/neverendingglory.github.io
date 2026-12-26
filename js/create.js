@@ -649,6 +649,8 @@ function mountCreateSidebar(box, open) {
     ['btnDownloadSticker',['Save','保存','儲存','保存','저장','บันทึก']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
+  const kanjiSteps = ['壱', '弐', '参', '四'];
+  headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   const stage = document.querySelector('main.workbench-desk');
   const controller = new AbortController();
   const opts = {passive:true,signal:controller.signal};

@@ -1,3 +1,22 @@
+## 41.42
+- Added traditional kanji chapter seals (`壱・弐・参・四`) to the four Create sidebar section headings via `data-step-kanji` in `js/create.js`.
+- Matched the *asanoha* header trim and *seigaiha* modal header wave trim to Aizome indigo and Sumi Night themes, and removed a redundant `#createStepNav` CSS override in `css/modals-themes.css`.
+- Extended `tests/japanese4141.py` to assert the four kanji step seals.
+
+## 41.41
+- Added an animated *ensō* (円相) brush-stroke ring for `.autosave-status-pill.is-autosaving` (with reduced-motion fallback).
+- Added subtle *seigaiha* (青海波) wave hairline trim to `#startScreenModal` and `#preflightModal` headers and unified checkbox accent styling in modals and Design Lab.
+- Added regression test `tests/japanese4141.py`.
+
+## 41.40
+- Added a vermilion `可` (print-ready) or brass `要` (review) *hanko* stamp to `#preflightScoreCard` in the Pre-Flight Print Check modal.
+- Added *okuzuke* vertical ink dividers (`｜`) on `#stageStatusRail` and a `版` woodblock plate marker on the active `#seriesStrip` plate.
+
+## 41.39
+- Added subtle *kentō* (見当) woodblock registration marks around the stage proof mount (preview-only, never exported).
+- Tightened Design Lab, popover, and context-menu framing to sharp *ehon* double-hairline borders and added a subtle 4px *asanoha* trim under `#pressHeader`.
+- Added a vermilion `済` *hanko* stamp to `#toast` notifications and unified brass/vermilion focus rings across the sidebar and Design Lab.
+
 ## 41.38
 - Replaced generic Create step, Design Lab, and chrome icons with Japanese printmaker motifs: hanging scroll (`Artwork`), calligraphy brush (`Colourways`), carved seal grid (`QR`), washi press (`Save`), folding fan (`Variations` / `#btnShuffleStyle`), kamon crest (`Crests` / `#explore`), asanoha diamond (`Foil`), and magatama (`Rarity`).
 - Updated product mode silhouettes for Header Card (`#btnModeHeader`) and Ofuda (`#btnModeOfuda`).

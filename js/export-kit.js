@@ -559,6 +559,7 @@ async function runPreflightPrintCheck() {
   if (scoreVal) scoreVal.textContent = String(readiness.score);
   if (scoreGrade) scoreGrade.textContent = readiness.grade;
   if (scoreFill) scoreFill.style.width = readiness.score + '%';
+  if (scoreCard) scoreCard.dataset.hankoStamp = (readiness.score >= 85 && !issues.some((r) => r.level === 'error')) ? 'ok' : 'review';
   const errors = readiness.errN;
   summary.textContent =
     `Score ${readiness.score}/100 · ` +
