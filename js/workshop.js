@@ -318,14 +318,419 @@ const pressPalettes = [
     borderFill: 'solid',
   },
 }));
-const pressLocks = new Set();
-const labOptions = (id) => Array.from(labEl(id).options, (o) => ({ name: o.text, value: o.value }));
-function pressVariation(s) {
-  const sw = pickRand(DENTOSHOKU_SWATCHES),
-    style = {};
-  const groups = {
+const PRESS_LOCKS_STORAGE_KEY = 'haku_press_locks_v1';
+function loadPressLocks() {
+  try {
+    const raw = localStorage.getItem(PRESS_LOCKS_STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return new Set(Array.isArray(arr) ? arr.filter((k) => typeof k === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+function savePressLocks() {
+  try {
+    localStorage.setItem(PRESS_LOCKS_STORAGE_KEY, JSON.stringify([...pressLocks]));
+  } catch {}
+}
+const pressLocks = loadPressLocks();
+const labOptions = (id) => {
+  const el = labEl(id);
+  return el && el.options ? Array.from(el.options, (o) => ({ name: o.text, value: o.value })) : [];
+};
+
+const VINYL_SIM_PRESETS47 = {
+  'Marble GLO Flesh': { enabled: true, translucency: 18, glitter: 0, glitterCol: '#fff4b8', marbleMix: 55, marbleCol: '#dd7568', gidGlow: 42, gidCol: '#dbff9d', gidDarkroom: false, sprayMode: 'top', sprayCol: '#6d2b46', sprayAmt: 24, finish: 'gloss', partsActive: true, bodyCol: '#ffc2ae', eyeCol: '#fff04d', teethCol: '#fffdf5' },
+  'GID Green': { enabled: true, translucency: 14, glitter: 0, glitterCol: '#e9ffbf', marbleMix: 12, marbleCol: '#9be858', gidGlow: 85, gidCol: '#c6ff6b', gidDarkroom: true, sprayMode: 'none', sprayCol: '#1b4332', sprayAmt: 0, finish: 'gloss', partsActive: true, bodyCol: '#d9ff9c', eyeCol: '#ff2a54', teethCol: '#f4ffe0' },
+  'Clear Glitter': { enabled: true, translucency: 58, glitter: 72, glitterCol: '#ffe680', marbleMix: 0, marbleCol: '#60a5fa', gidGlow: 0, gidCol: '#c6ff6b', gidDarkroom: false, sprayMode: 'bottom', sprayCol: '#ff2e63', sprayAmt: 28, finish: 'gloss', partsActive: false, bodyCol: '#e0f2fe', eyeCol: '#ffffff', teethCol: '#ffffff' },
+  'Matte Kuro Spray': { enabled: true, translucency: 0, glitter: 10, glitterCol: '#cbd5e1', marbleMix: 0, marbleCol: '#1e1b24', gidGlow: 0, gidCol: '#c6ff6b', gidDarkroom: false, sprayMode: 'top', sprayCol: '#e11d48', sprayAmt: 52, finish: 'matte', partsActive: true, bodyCol: '#242028', eyeCol: '#facc15', teethCol: '#f5efe3' },
+};
+
+const FOIL_EDITOR_PRESETS48 = {
+  'Bikkuri Prism': { enabled: true, cellSize: 28, angle: 0, direction: 'linear', rainbowIntensity: 72, coverageMode: 'full', lightX: 32, lightY: 26 },
+  'Diagonal Rainbow': { enabled: true, cellSize: 44, angle: 45, direction: 'linear', rainbowIntensity: 88, coverageMode: 'diagonal-band', lightX: 65, lightY: 30 },
+  'Border-Only Foil': { enabled: true, cellSize: 24, angle: 15, direction: 'linear', rainbowIntensity: 68, coverageMode: 'border-only', lightX: 50, lightY: 20 },
+  'Spotlight Holo': { enabled: true, cellSize: 36, angle: 30, direction: 'radial', rainbowIntensity: 80, coverageMode: 'center-only', lightX: 48, lightY: 42 },
+};
+
+const VINTAGE_PRINT_PRESETS49 = {
+  'Shōwa Dagashiya': { enabled: true, misreg: 28, halftone: 34, paperAge: 42, inkSpread: 22, fade: 26, wornEdges: 32, photocopy: 0 },
+  '1980s Risograph': { enabled: true, misreg: 52, halftone: 48, paperAge: 24, inkSpread: 38, fade: 18, wornEdges: 16, photocopy: 0 },
+  'Sun-Faded Vending': { enabled: true, misreg: 16, halftone: 22, paperAge: 68, inkSpread: 14, fade: 66, wornEdges: 58, photocopy: 0 },
+  'Zine Photocopy': { enabled: true, misreg: 0, halftone: 56, paperAge: 28, inkSpread: 30, fade: 20, wornEdges: 40, photocopy: 82 },
+};
+function renderVintagePrintPanel(area, s) {
+  const cur = {
+    enabled: true,
+    misreg: 0,
+    halftone: 0,
+    paperAge: 0,
+    inkSpread: 0,
+    fade: 0,
+    wornEdges: 0,
+    photocopy: 0,
+    ...(s.vintagePrint49 || {}),
+  };
+  const pic = makeLabBlock(
+    area,
+    'Vintage Japanese Printing Effects',
+    `
+    <div class="labTools" id="vpPresets49"></div>
+    <label><input id="vpOn49" type="checkbox"> Enable vintage print effects</label>
+    <div class="lab-row"><label>Ink misregistration</label><input id="vpMisreg49" type="range" min="0" max="100" value="${cur.misreg}"><output id="vpMisregVal49">${cur.misreg}%</output></div>
+    <div class="lab-row"><label>Halftone density</label><input id="vpHalftone49" type="range" min="0" max="100" value="${cur.halftone}"><output id="vpHalftoneVal49">${cur.halftone}%</output></div>
+    <div class="lab-row"><label>Paper ageing</label><input id="vpAge49" type="range" min="0" max="100" value="${cur.paperAge}"><output id="vpAgeVal49">${cur.paperAge}%</output></div>
+    <div class="lab-row"><label>Ink spread</label><input id="vpSpread49" type="range" min="0" max="100" value="${cur.inkSpread}"><output id="vpSpreadVal49">${cur.inkSpread}%</output></div>
+    <div class="lab-row"><label>Faded colours</label><input id="vpFade49" type="range" min="0" max="100" value="${cur.fade}"><output id="vpFadeVal49">${cur.fade}%</output></div>
+    <div class="lab-row"><label>Worn edges</label><input id="vpWorn49" type="range" min="0" max="100" value="${cur.wornEdges}"><output id="vpWornVal49">${cur.wornEdges}%</output></div>
+    <div class="lab-row"><label>Photocopy degradation</label><input id="vpCopy49" type="range" min="0" max="100" value="${cur.photocopy}"><output id="vpCopyVal49">${cur.photocopy}%</output></div>
+    <div class="labTools">
+      <button type="button" id="vpApply49" class="primary">Apply to plate</button>
+      <button type="button" id="vpApplyAll49">Apply to series</button>
+      <button type="button" id="vpClear49">Reset effects</button>
+    </div>`
+  );
+  const el = (id) => labEl(id);
+  const syncInputs = (st) => {
+    el('vpOn49').checked = Boolean(st.enabled);
+    el('vpMisreg49').value = st.misreg;
+    el('vpHalftone49').value = st.halftone;
+    el('vpAge49').value = st.paperAge;
+    el('vpSpread49').value = st.inkSpread;
+    el('vpFade49').value = st.fade;
+    el('vpWorn49').value = st.wornEdges;
+    el('vpCopy49').value = st.photocopy;
+  };
+  const readState = () => ({
+    enabled: Boolean(el('vpOn49').checked),
+    misreg: Number(el('vpMisreg49').value) || 0,
+    halftone: Number(el('vpHalftone49').value) || 0,
+    paperAge: Number(el('vpAge49').value) || 0,
+    inkSpread: Number(el('vpSpread49').value) || 0,
+    fade: Number(el('vpFade49').value) || 0,
+    wornEdges: Number(el('vpWorn49').value) || 0,
+    photocopy: Number(el('vpCopy49').value) || 0,
+  });
+  const redraw = () => {
+    const st = readState();
+    el('vpMisregVal49').textContent = st.misreg + '%';
+    el('vpHalftoneVal49').textContent = st.halftone + '%';
+    el('vpAgeVal49').textContent = st.paperAge + '%';
+    el('vpSpreadVal49').textContent = st.inkSpread + '%';
+    el('vpFadeVal49').textContent = st.fade + '%';
+    el('vpWornVal49').textContent = st.wornEdges + '%';
+    el('vpCopyVal49').textContent = st.photocopy + '%';
+    pic.innerHTML = labPreview({ ...s, vintagePrint49: st });
+  };
+  const presetHost = el('vpPresets49');
+  for (const [name, p] of Object.entries(VINTAGE_PRINT_PRESETS49)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.onclick = () => {
+      syncInputs(p);
+      redraw();
+    };
+    presetHost.append(b);
+  }
+  syncInputs(cur);
+  area.querySelector('.lab-tools-col').oninput = redraw;
+  el('vpApply49').onclick = () => {
+    s.vintagePrint49 = readState();
+    labSave('Applied vintage print effects');
+  };
+  el('vpApplyAll49').onclick = () => {
+    const st = readState();
+    for (const plate of stickers) plate.vintagePrint49 = { ...st };
+    labSave('Applied vintage print effects to series');
+  };
+  el('vpClear49').onclick = () => {
+    delete s.vintagePrint49;
+    labSave('Cleared vintage print effects');
+  };
+  redraw();
+}
+
+function renderFoilEditorPanel(area, s) {
+  const cur = {
+    enabled: true,
+    cellSize: 32,
+    angle: 0,
+    direction: 'linear',
+    rainbowIntensity: 70,
+    coverageMode: 'full',
+    customMaskAssetId: null,
+    lightX: 34,
+    lightY: 28,
+    ...(s.foilEditor48 || {}),
+  };
+  const pic = makeLabBlock(
+    area,
+    'Holographic Foil Editor',
+    `
+    <div class="labTools" id="foilPresets48"></div>
+    <label><input id="feOn48" type="checkbox"> Enable holographic foil editor</label>
+    <div class="lab-row"><label>Prism cell</label><input id="feCell48" type="range" min="12" max="120" value="${cur.cellSize}"><output id="feCellVal48">${cur.cellSize}px</output></div>
+    <div class="lab-row"><label>Rotation</label><input id="feAngle48" type="range" min="0" max="360" value="${cur.angle}"><output id="feAngleVal48">${cur.angle}°</output></div>
+    <div class="lab-row"><label>Direction</label><select id="feDir48"><option value="linear">Linear sweep</option><option value="radial">Radial burst</option></select></div>
+    <div class="lab-row"><label>Rainbow</label><input id="feRain48" type="range" min="0" max="100" value="${cur.rainbowIntensity}"><output id="feRainVal48">${cur.rainbowIntensity}%</output></div>
+    <div class="lab-row"><label>Coverage</label><select id="feCov48">
+      <option value="full">Full surface</option>
+      <option value="border-only">Border only</option>
+      <option value="center-only">Center halo</option>
+      <option value="vignette">Edge vignette</option>
+      <option value="diagonal-band">Diagonal band</option>
+      <option value="custom-mask">Custom reflective mask</option>
+    </select></div>
+    <label>Custom reflective mask (white = foil)<input id="feMaskFile48" type="file" accept="image/*"></label>
+    <div class="foil-light-wrap48">
+      <div class="lab-row"><span>Interactive light position</span><output id="feLightVal48">${cur.lightX}%, ${cur.lightY}%</output></div>
+      <div id="feLightPad48" class="foil-light-pad48" role="slider" tabindex="0" aria-label="Interactive light position">
+        <span id="feLightDot48" class="foil-light-dot48"></span>
+      </div>
+    </div>
+    <div class="labTools">
+      <button type="button" id="feApply48" class="primary">Apply to plate</button>
+      <button type="button" id="feApplyAll48">Apply to series</button>
+      <button type="button" id="feClear48">Reset foil editor</button>
+    </div>`
+  );
+  const el = (id) => labEl(id);
+  let customMaskAssetId = cur.customMaskAssetId || null;
+  let lightX = cur.lightX;
+  let lightY = cur.lightY;
+
+  const syncInputs = (st) => {
+    el('feOn48').checked = Boolean(st.enabled);
+    el('feCell48').value = st.cellSize;
+    el('feAngle48').value = st.angle;
+    el('feDir48').value = st.direction || 'linear';
+    el('feRain48').value = st.rainbowIntensity;
+    el('feCov48').value = st.coverageMode || 'full';
+    lightX = st.lightX != null ? st.lightX : 34;
+    lightY = st.lightY != null ? st.lightY : 28;
+    updateLightDot();
+  };
+  const updateLightDot = () => {
+    const dot = el('feLightDot48');
+    if (dot) {
+      dot.style.left = lightX + '%';
+      dot.style.top = lightY + '%';
+    }
+    const out = el('feLightVal48');
+    if (out) out.textContent = Math.round(lightX) + '%, ' + Math.round(lightY) + '%';
+  };
+  const readState = () => ({
+    enabled: Boolean(el('feOn48').checked),
+    cellSize: Number(el('feCell48').value) || 32,
+    angle: Number(el('feAngle48').value) || 0,
+    direction: el('feDir48').value || 'linear',
+    rainbowIntensity: Number(el('feRain48').value) || 0,
+    coverageMode: el('feCov48').value || 'full',
+    customMaskAssetId,
+    lightX: Math.round(lightX),
+    lightY: Math.round(lightY),
+  });
+  const redraw = () => {
+    const st = readState();
+    el('feCellVal48').textContent = st.cellSize + 'px';
+    el('feAngleVal48').textContent = st.angle + '°';
+    el('feRainVal48').textContent = st.rainbowIntensity + '%';
+    pic.innerHTML = labPreview({ ...s, backdrop: 'holo', foilEditor48: st });
+  };
+
+  const presetHost = el('foilPresets48');
+  for (const [name, p] of Object.entries(FOIL_EDITOR_PRESETS48)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.onclick = () => {
+      syncInputs(p);
+      redraw();
+    };
+    presetHost.append(b);
+  }
+
+  const pad = el('feLightPad48');
+  let dragging = false;
+  const moveLight = (clientX, clientY) => {
+    const r = pad.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    lightX = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+    lightY = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
+    updateLightDot();
+    redraw();
+  };
+  pad.onpointerdown = (e) => {
+    dragging = true;
+    pad.setPointerCapture?.(e.pointerId);
+    moveLight(e.clientX, e.clientY);
+  };
+  pad.onpointermove = (e) => {
+    if (dragging) moveLight(e.clientX, e.clientY);
+  };
+  pad.onpointerup = () => { dragging = false; };
+
+  el('feMaskFile48').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof registerArtAsset === 'function') {
+        customMaskAssetId = registerArtAsset(String(reader.result || ''));
+        el('feCov48').value = 'custom-mask';
+        redraw();
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  syncInputs(cur);
+  area.querySelector('.lab-tools-col').oninput = redraw;
+  el('feApply48').onclick = () => {
+    s.backdrop = 'holo';
+    s.foilEditor48 = readState();
+    labSave('Applied holographic foil settings');
+  };
+  el('feApplyAll48').onclick = () => {
+    const st = readState();
+    for (const plate of stickers) {
+      plate.backdrop = 'holo';
+      plate.foilEditor48 = { ...st };
+    }
+    labSave('Applied holographic foil settings to series');
+  };
+  el('feClear48').onclick = () => {
+    delete s.foilEditor48;
+    labSave('Reset holographic foil editor');
+  };
+  redraw();
+}
+
+function renderVinylSimulatorPanel(area, s) {
+  const cur = {
+    enabled: true,
+    translucency: 0,
+    glitter: 0,
+    glitterCol: '#fff4b8',
+    marbleMix: 0,
+    marbleCol: '#dd7568',
+    gidGlow: 0,
+    gidCol: '#c6ff6b',
+    gidDarkroom: false,
+    sprayMode: 'none',
+    sprayCol: '#ff2e63',
+    sprayAmt: 35,
+    finish: 'gloss',
+    partsActive: false,
+    bodyCol: '#ffc2ae',
+    eyeCol: '#ffef3d',
+    teethCol: '#fffdf5',
+    ...(s.vinylSim47 || {}),
+  };
+  const pic = makeLabBlock(
+    area,
+    'Physical Vinyl Colourway Simulator',
+    `
+    <div class="labTools" id="vinylPresets47"></div>
+    <label><input id="vSimOn47" type="checkbox"> Enable physical vinyl simulation</label>
+    <div class="lab-row"><label>Translucent</label><input id="vTrans47" type="range" min="0" max="85" value="${cur.translucency}"><output id="vTransVal47">${cur.translucency}%</output></div>
+    <div class="lab-row"><label>Glitter</label><input id="vGlit47" type="range" min="0" max="100" value="${cur.glitter}"><input id="vGlitCol47" type="color" value="${cur.glitterCol}"></div>
+    <div class="lab-row"><label>Marble mix</label><input id="vMarb47" type="range" min="0" max="100" value="${cur.marbleMix}"><input id="vMarbCol47" type="color" value="${cur.marbleCol}"></div>
+    <div class="lab-row"><label>GID glow</label><input id="vGid47" type="range" min="0" max="100" value="${cur.gidGlow}"><input id="vGidCol47" type="color" value="${cur.gidCol}"></div>
+    <label><input id="vGidDark47" type="checkbox"> Darkroom GID preview</label>
+    <div class="lab-row"><label>Spray</label><select id="vSprayMode47"><option value="none">None</option><option value="top">Top fade</option><option value="bottom">Bottom fade</option><option value="split">Side split</option></select><input id="vSprayCol47" type="color" value="${cur.sprayCol}"></div>
+    <div class="lab-row"><label>Spray amt</label><input id="vSprayAmt47" type="range" min="0" max="100" value="${cur.sprayAmt}"><output id="vSprayAmtVal47">${cur.sprayAmt}%</output></div>
+    <div class="lab-row"><label>Finish</label><select id="vFinish47"><option value="gloss">Gloss vinyl</option><option value="satin">Satin vinyl</option><option value="matte">Matte vinyl</option></select></div>
+    <label><input id="vPartsOn47" type="checkbox"> Separate body / eye / teeth colours</label>
+    <div class="lab-row"><label>Body</label><input id="vBodyCol47" type="color" value="${cur.bodyCol}"><label>Eyes</label><input id="vEyeCol47" type="color" value="${cur.eyeCol}"><label>Teeth</label><input id="vTeethCol47" type="color" value="${cur.teethCol}"></div>
+    <div class="labTools">
+      <button type="button" id="vApply47" class="primary">Apply to plate</button>
+      <button type="button" id="vClear47">Clear vinyl sim</button>
+    </div>`
+  );
+  const el = (id) => labEl(id);
+  const syncInputs = (st) => {
+    el('vSimOn47').checked = Boolean(st.enabled);
+    el('vTrans47').value = st.translucency;
+    el('vTransVal47').textContent = st.translucency + '%';
+    el('vGlit47').value = st.glitter;
+    el('vGlitCol47').value = st.glitterCol;
+    el('vMarb47').value = st.marbleMix;
+    el('vMarbCol47').value = st.marbleCol;
+    el('vGid47').value = st.gidGlow;
+    el('vGidCol47').value = st.gidCol;
+    el('vGidDark47').checked = Boolean(st.gidDarkroom);
+    el('vSprayMode47').value = st.sprayMode;
+    el('vSprayCol47').value = st.sprayCol;
+    el('vSprayAmt47').value = st.sprayAmt;
+    el('vSprayAmtVal47').textContent = st.sprayAmt + '%';
+    el('vFinish47').value = st.finish;
+    el('vPartsOn47').checked = Boolean(st.partsActive);
+    el('vBodyCol47').value = st.bodyCol;
+    el('vEyeCol47').value = st.eyeCol;
+    el('vTeethCol47').value = st.teethCol;
+  };
+  const readState = () => ({
+    enabled: Boolean(el('vSimOn47').checked),
+    translucency: Number(el('vTrans47').value) || 0,
+    glitter: Number(el('vGlit47').value) || 0,
+    glitterCol: el('vGlitCol47').value,
+    marbleMix: Number(el('vMarb47').value) || 0,
+    marbleCol: el('vMarbCol47').value,
+    gidGlow: Number(el('vGid47').value) || 0,
+    gidCol: el('vGidCol47').value,
+    gidDarkroom: Boolean(el('vGidDark47').checked),
+    sprayMode: el('vSprayMode47').value,
+    sprayCol: el('vSprayCol47').value,
+    sprayAmt: Number(el('vSprayAmt47').value) || 0,
+    finish: el('vFinish47').value,
+    partsActive: Boolean(el('vPartsOn47').checked),
+    bodyCol: el('vBodyCol47').value,
+    eyeCol: el('vEyeCol47').value,
+    teethCol: el('vTeethCol47').value,
+  });
+  const redraw = () => {
+    const st = readState();
+    el('vTransVal47').textContent = st.translucency + '%';
+    el('vSprayAmtVal47').textContent = st.sprayAmt + '%';
+    pic.innerHTML = labPreview({ ...s, vinylSim47: st });
+  };
+  const presetHost = el('vinylPresets47');
+  for (const [name, p] of Object.entries(VINYL_SIM_PRESETS47)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.onclick = () => {
+      syncInputs(p);
+      redraw();
+    };
+    presetHost.append(b);
+  }
+  syncInputs(cur);
+  area.querySelector('.lab-tools-col').oninput = redraw;
+  el('vApply47').onclick = () => {
+    s.vinylSim47 = readState();
+    labSave('Applied physical vinyl colourway');
+  };
+  el('vClear47').onclick = () => {
+    delete s.vinylSim47;
+    labSave('Cleared vinyl simulation');
+  };
+  redraw();
+}
+
+function pressVariationGroups(s) {
+  const sw = pickRand(DENTOSHOKU_SWATCHES);
+  const borderOpts = labOptions('sBorderStyle');
+  const holoOpts = labOptions('sHoloStyle').filter((o) => !['reverse', 'cosmos', 'oil', 'custom21'].includes(o.value));
+  const texOpts = labOptions('sHoloTexture');
+  const bd = pickRand(['holo', 'holo', 'transparent', 'white']);
+  const usePat = bd === 'holo' && Math.random() < 0.45;
+  return {
     Border: {
-      borderStyle: pickRand(labOptions('sBorderStyle')).value,
+      borderStyle: borderOpts.length ? pickRand(borderOpts).value : s.borderStyle,
       cornerStyle: 'match',
       borderFill: pickRand(['solid', 'gold-grad', 'silver-grad', 'copper-grad', 'rainbow-grad']),
     },
@@ -344,30 +749,112 @@ function pressVariation(s) {
     },
     Palette: { col1: sw.col1, col2: sw.col2, accent: sw.accent, gold: sw.gold, colourway: sw.name },
     Foil: {
-      holoStyle: pickRand(
-        labOptions('sHoloStyle').filter((o) => !['reverse', 'cosmos', 'oil', 'custom21'].includes(o.value))
-      ).value,
-      holoTexture: pickRand(labOptions('sHoloTexture')).value,
+      holoStyle: holoOpts.length ? pickRand(holoOpts).value : s.holoStyle,
+      holoTexture: texOpts.length ? pickRand(texOpts).value : s.holoTexture,
     },
-    Background: (() => {
-      const bd = pickRand(['holo', 'holo', 'transparent', 'white']);
-      const usePat = bd === 'holo' && Math.random() < 0.45;
-      return {
-        backdrop: bd,
-        starburstMode: 'none',
-        centerFillMode: usePat ? 'pattern' : 'none',
-        centerFillPattern: pickRand(['rays', 'speedlines', 'halftone', 'rings', 'stripes', 'seigaiha']),
-        centerFillFoilMode: pickRand(['block', 'tint']),
-        centerFillInvert: Math.random() < 0.35,
-        centerFillCol: sw.accent,
-        centerFillOp: usePat ? 85 : 35,
-      };
-    })(),
+    Background: {
+      backdrop: bd,
+      starburstMode: 'none',
+      centerFillMode: usePat ? 'pattern' : 'none',
+      centerFillPattern: pickRand(['rays', 'speedlines', 'halftone', 'rings', 'stripes', 'seigaiha']),
+      centerFillFoilMode: pickRand(['block', 'tint']),
+      centerFillInvert: Math.random() < 0.35,
+      centerFillCol: sw.accent,
+      centerFillOp: usePat ? 85 : 35,
+    },
   };
+}
+function pressVariation(s) {
+  const style = {};
+  const groups = pressVariationGroups(s);
   for (const [key, patch] of Object.entries(groups))
     if (!pressLocks.has(key) && !(s.lockStock23 && ['Foil', 'Background'].includes(key)))
       Object.assign(style, patch);
   return style;
+}
+function pressHeaderVariation() {
+  // Visual-only header shuffle: preserves hcSize, hcCustomW/H, hcHoleType, hcStapleCount, hcShape, hcBagFinish & text.
+  const different = (values, current) => {
+    const alts = values.filter((v) => v !== current);
+    return alts.length ? pickRand(alts) : current;
+  };
+  const roll = (id, current) => {
+    const vals = labOptions(id).map((o) => o.value).filter(Boolean);
+    return vals.length ? different(vals, current) : current;
+  };
+  const style = pressCardVariation();
+  if (!pressLocks.has('Layout')) {
+    style.hcFrontLayout = roll('hcFrontLayout', card.hcFrontLayout);
+    style.hcBackLayout = roll('hcBackLayout', card.hcBackLayout);
+  }
+  if (!pressLocks.has('Palette')) {
+    style.hcBackTheme = roll('hcBackTheme', card.hcBackTheme);
+  }
+  if (!pressLocks.has('Type')) {
+    style.hcTitleWarp = roll('hcTitleWarp', card.hcTitleWarp);
+    style.hcStampMode = roll('hcStampMode', card.hcStampMode);
+  }
+  if (!pressLocks.has('Background')) {
+    style.hcRisoMode = Math.random() < 0.3;
+    style.hcAgedCard = Math.random() < 0.4;
+  }
+  return style;
+}
+function pressOfudaVariation() {
+  // Visual-only Ofuda shuffle: preserves ofudaSize, ofudaFoldPos, and all maker/talisman wording.
+  const different = (values, current) => {
+    const alts = values.filter((v) => v !== current);
+    return alts.length ? pickRand(alts) : current;
+  };
+  const style = {};
+  if (!pressLocks.has('Layout')) {
+    style.ofudaLayout = different(['fuin', 'talisman', 'senjafuda', 'classic'], card.ofudaLayout);
+  }
+  if (!pressLocks.has('Background')) {
+    style.ofudaStock = different(['washi', 'unryu', 'ki-washi', 'vermilion', 'sumi', 'gold', 'aizome'], card.ofudaStock);
+    style.ofudaWeathered = Math.random() < 0.65;
+  }
+  if (!pressLocks.has('Border')) {
+    style.ofudaBorder = different(['double', 'shimenawa', 'raimon', 'carved', 'senja-waku', 'cloud-corner', 'none'], card.ofudaBorder);
+  }
+  if (!pressLocks.has('Type')) {
+    style.ofudaStampStyle = different(['shuin-center', 'shuin-dual', 'hanko-bottom', 'none'], card.ofudaStampStyle);
+  }
+  return style;
+}
+function pressStickerBackVariation(s) {
+  // Visual-only Ura-seal back shuffle: preserves ui.stickerBackSlit, size, bleed, and wording.
+  const stocks = typeof URA_SEAL_STOCKS !== 'undefined' ? Object.keys(URA_SEAL_STOCKS) : ['washi', 'cream', 'kraft', 'sumi', 'gold'];
+  const cur = ui.stickerBackStock || 'washi';
+  const alts = stocks.filter((k) => k !== cur);
+  const uiStyle = {};
+  if (!pressLocks.has('Background') && !s.lockStock23 && alts.length) {
+    uiStyle.stickerBackStock = pickRand(alts);
+  }
+  const plateStyle = {};
+  if (!pressLocks.has('Type')) {
+    const g = pressVariationGroups(s);
+    plateStyle.titleFont = g.Type.titleFont;
+  }
+  return { plateStyle, uiStyle };
+}
+function pressContextShuffle(mode = ui.mode, s = stickers[ui.activeIdx]) {
+  const m = mode || 'kit';
+  if (m === 'sticker') return { mode: m, label: 'Seal', plateStyle: pressVariation(s), cardStyle: {}, uiStyle: {} };
+  if (m === 'sticker-back') {
+    const r = pressStickerBackVariation(s);
+    return { mode: m, label: 'Seal Back', plateStyle: r.plateStyle, cardStyle: {}, uiStyle: r.uiStyle };
+  }
+  if (m === 'card-front' || m === 'card-back' || m === 'spread') {
+    return { mode: m, label: 'Backing Card', plateStyle: {}, cardStyle: pressCardVariation(), uiStyle: {} };
+  }
+  if (m === 'header-card') {
+    return { mode: m, label: 'Header Card', plateStyle: {}, cardStyle: pressHeaderVariation(), uiStyle: {} };
+  }
+  if (m === 'ofuda') {
+    return { mode: m, label: 'Ofuda', plateStyle: {}, cardStyle: pressOfudaVariation(), uiStyle: {} };
+  }
+  return { mode: 'kit', label: 'Full Kit', plateStyle: pressVariation(s), cardStyle: pressCardVariation(), uiStyle: {} };
 }
 function pressCardVariation() {
   if (pressLocks.has('Backing card')) return {};
@@ -461,6 +948,7 @@ function installWorkshop() {
     'Lettering',
     'Series names',
     'Surfaces',
+    'Vintage print',
     'Card fit',
     'Borders',
     'Crests',
@@ -730,6 +1218,7 @@ function installWorkshop() {
     if (tab === 'Compare foils') return renderFoilComparePanel(area, s).catch(showLabError);
     if (tab === 'Light table') return renderLightTablePanel(area, s).catch(showLabError);
     if (tab === 'Surfaces') return renderSurfacesPanel(area, s);
+    if (tab === 'Vintage print') return renderVintagePrintPanel(area, s);
     if (tab === 'Card fit') return renderCardFitPanel(area);
     if (tab === 'Layout check') return renderLayoutCheckPanel(area, s).catch(showLabError);
     if (tab === 'Layers')
@@ -778,11 +1267,21 @@ function installWorkshop() {
     }
     if (tab === 'Rarity') return renderRarityPanel(area, s);
     if (tab === 'Variations') {
-      items = Array.from({ length: 24 }, (_, i) => ({
-        name: 'Study ' + String(i + 1).padStart(2, '0'),
-        style: pressVariation(s),
-      }));
-      desc = 'Lock settings for the next roll and toolbar shuffle. Head artwork and wording stay fixed.';
+      items = Array.from({ length: 24 }, (_, i) => {
+        const groups = pressVariationGroups(s);
+        const style = {};
+        for (const [k, patch] of Object.entries(groups)) {
+          if (!pressLocks.has(k) && !(s.lockStock23 && ['Foil', 'Background'].includes(k))) {
+            Object.assign(style, patch);
+          }
+        }
+        return {
+          name: 'Study ' + String(i + 1).padStart(2, '0'),
+          style,
+          groups,
+        };
+      });
+      desc = 'Locks persist across sessions. Select any study to compare Before/After or mix individual elements across studies.';
     }
     area.innerHTML =
       '<p>' +
@@ -800,6 +1299,13 @@ function installWorkshop() {
           item.style.tint21 = box.checked;
           grid.children[i].querySelector('.labThumb').innerHTML = labPreview({ ...s, ...item.style });
         });
+    
+      const vBtn = makeLabButton('Vinyl Simulator', () => {
+        area.replaceChildren();
+        renderVinylSimulatorPanel(area, s);
+      });
+      vBtn.id = 'btnVinylSim47';
+      tools.append(vBtn);
     }
     if (tab === 'Variations') {
       for (const k of ['Border', 'Layout', 'Type', 'Palette', 'Foil', 'Background', 'Backing card']) {
@@ -807,7 +1313,7 @@ function installWorkshop() {
           cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = pressLocks.has(k);
-        cb.onchange = () => (cb.checked ? pressLocks.add(k) : pressLocks.delete(k));
+        cb.onchange = () => { cb.checked ? pressLocks.add(k) : pressLocks.delete(k); savePressLocks(); };
         label.append(cb, ' ' + k);
         tools.append(label);
       }
@@ -858,6 +1364,12 @@ function installWorkshop() {
       });
       own.id = 'custom21';
       tools.append(own);
+      const feBtn = makeLabButton('Foil Editor', () => {
+        area.replaceChildren();
+        renderFoilEditorPanel(area, s);
+      });
+      feBtn.id = 'btnFoilEditor48';
+      tools.append(feBtn);
       const bar = document.createElement('div');
       bar.className = 'labTools';
       bar.textContent = 'Reflective layers · changes spot white for all plates';
@@ -912,15 +1424,100 @@ function installWorkshop() {
     };
     tools.append(sheet);
     let selected = null;
+    const mixRecipe = {};
+    const mixSources = {};
+    let compareBar = null;
+    const updateVariationCompare = () => {
+      if (tab !== 'Variations' || !compareBar) return;
+      const beforeThumb = compareBar.querySelector('[data-cmp="before"]');
+      const afterThumb = compareBar.querySelector('[data-cmp="after"]');
+      const afterLabel = compareBar.querySelector('[data-cmp="after-label"]');
+      const mixInfo = compareBar.querySelector('[data-cmp="mix-info"]');
+      const hasMix = Object.keys(mixRecipe).length > 0;
+      const activePatch = hasMix ? mixRecipe : (selected ? selected.style : null);
+      if (beforeThumb && !beforeThumb.dataset.rendered) {
+        beforeThumb.innerHTML = labPreview({ ...s });
+        beforeThumb.dataset.rendered = '1';
+      }
+      if (afterThumb) {
+        afterThumb.innerHTML = activePatch ? labPreview({ ...s, ...activePatch }) : labPreview({ ...s });
+      }
+      if (afterLabel) {
+        afterLabel.textContent = hasMix
+          ? 'After · Mixed (' + Object.keys(mixSources).join(', ') + ')'
+          : selected
+            ? 'After · ' + selected.name
+            : 'After · Select a study';
+      }
+      if (mixInfo) {
+        mixInfo.textContent = hasMix
+          ? 'Mixed from: ' + Object.entries(mixSources).map(([k, n]) => k + ' (' + n + ')').join(' · ')
+          : 'Pick a study below, then click any element pill to mix parts from different studies.';
+      }
+      compareBar.querySelectorAll('[data-mix-group]').forEach((b) => {
+        b.disabled = !selected || !selected.groups;
+        b.setAttribute('aria-pressed', String(Boolean(mixSources[b.dataset.mixGroup])));
+      });
+      const clrBtn = compareBar.querySelector('[data-mix-clear]');
+      if (clrBtn) clrBtn.disabled = !hasMix;
+      if (hasMix) {
+        labEl('labChoice').textContent = 'Mixed study (' + Object.keys(mixSources).length + ' parts)';
+        labEl('labApply').disabled = labEl('labAll').disabled = false;
+      }
+    };
+    if (tab === 'Variations') {
+      compareBar = document.createElement('div');
+      compareBar.id = 'variationCompareBar';
+      compareBar.className = 'variation-compare-bar';
+      compareBar.innerHTML =
+        '<div class="variation-compare-pair">' +
+          '<figure><figcaption>Before (Current)</figcaption><div class="labThumb" data-cmp="before"></div></figure>' +
+          '<figure><figcaption data-cmp="after-label">After · Select a study</figcaption><div class="labThumb" data-cmp="after"></div></figure>' +
+        '</div>' +
+        '<div class="variation-mixer-col">' +
+          '<strong>Mix elements from studies</strong>' +
+          '<p data-cmp="mix-info">Pick a study below, then click any element pill to mix parts from different studies.</p>' +
+          '<div class="variation-mixer-pills">' +
+            ['Border', 'Layout', 'Type', 'Palette', 'Foil', 'Background']
+              .map((g) => '<button type="button" data-mix-group="' + g + '" disabled>+ ' + g + '</button>')
+              .join('') +
+            '<button type="button" data-mix-clear="1" disabled>Clear mix</button>' +
+          '</div>' +
+        '</div>';
+      grid.before(compareBar);
+      compareBar.querySelectorAll('[data-mix-group]').forEach((b) => {
+        b.onclick = () => {
+          if (!selected || !selected.groups) return;
+          const g = b.dataset.mixGroup;
+          Object.assign(mixRecipe, selected.groups[g] || {});
+          mixSources[g] = selected.name;
+          updateVariationCompare();
+        };
+      });
+      compareBar.querySelector('[data-mix-clear]').onclick = () => {
+        for (const k of Object.keys(mixRecipe)) delete mixRecipe[k];
+        for (const k of Object.keys(mixSources)) delete mixSources[k];
+        if (selected) labEl('labChoice').textContent = selected.name;
+        else {
+          labEl('labChoice').textContent = 'Choose a design';
+          labEl('labApply').disabled = labEl('labAll').disabled = true;
+        }
+        updateVariationCompare();
+      };
+      updateVariationCompare();
+    }
     const apply = (all) => {
-      if (!selected) return;
-      for (const target of all ? stickers : [s]) Object.assign(target, selected.style);
-      if (selected.card) Object.assign(card, selected.card);
-      storeStyleEntry('recent', { name: selected.name, ...extractStylePatch(selected.style, selected.card || {}) });
+      const hasMix = tab === 'Variations' && Object.keys(mixRecipe).length > 0;
+      const patchStyle = hasMix ? { ...mixRecipe } : (selected ? selected.style : null);
+      const patchName = hasMix ? 'Mixed study' : (selected ? selected.name : '');
+      if (!patchStyle) return;
+      for (const target of all ? stickers : [s]) Object.assign(target, patchStyle);
+      if (!hasMix && selected && selected.card) Object.assign(card, selected.card);
+      storeStyleEntry('recent', { name: patchName, ...extractStylePatch(patchStyle, (!hasMix && selected && selected.card) || {}) });
       labSave(
         studioLang === 'ja'
-          ? selected.name + (all ? ' をシリーズに適用しました' : ' をシールに適用しました')
-          : selected.name + ' applied to ' + (all ? 'series' : 'plate')
+          ? patchName + (all ? ' をシリーズに適用しました' : ' をシールに適用しました')
+          : patchName + ' applied to ' + (all ? 'series' : 'plate')
       );
     };
     labEl('labApply').onclick = () => apply(false);
@@ -939,8 +1536,11 @@ function installWorkshop() {
         grid.querySelector('.selected')?.classList.remove('selected');
         tile.classList.add('selected');
         selected = item;
-        labEl('labChoice').textContent = item.name;
+        if (tab !== 'Variations' || !Object.keys(mixRecipe).length) {
+          labEl('labChoice').textContent = item.name;
+        }
         labEl('labApply').disabled = labEl('labAll').disabled = false;
+        updateVariationCompare();
       };
       tile.append(btn);
       grid.append(tile);
@@ -1528,6 +2128,7 @@ const TOOL_ICON_PATHS = {
   'Layout check':'M21 10V3H3v18h8M3 9h17M9 9v12m4-5 3 3 6-6',
   Lettering:'M4 8V4h16v4M12 4v16m-4 0h8',
   'Series names':'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h9',
+  'Vintage print':'M4 4h16v16H4zM8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2zM11 11h2v2h-2z',
   Surfaces:'M2 8q5-6 10 0t10 0M2 13q5-6 10 0t10 0M2 18q5-6 10 0t10 0',
   'Card fit':'M6 2h12v20H6zM9 12h6v6H9zM9 6h6',
   Borders:'M3 3h18v18H3zM7 11V7h4m2 0h4v4m0 2v4h-4m-2 0H7v-4',

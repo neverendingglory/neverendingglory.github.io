@@ -5,7 +5,96 @@
 function isClearSurface(sticker) {
   return !sticker.backdrop || ['transparent', 'checker'].includes(sticker.backdrop);
 }
+
+// Holographic Foil Editor overlay & selective reflective mask (v41.48)
+function applyFoilEditor48(idPrefix, baseSvg, stickerObj) {
+  const fe = stickerObj && stickerObj.foilEditor48;
+  if (!baseSvg || !fe || !fe.enabled) return baseSvg;
+  const fid = idPrefix + 'fe48';
+  const cell = Math.max(12, Math.min(120, Number(fe.cellSize) || 36));
+  const half = +(cell / 2).toFixed(1);
+  const angle = Math.max(0, Math.min(360, Number(fe.angle) || 0));
+  const dir = fe.direction || 'linear';
+  const rainbow = Math.max(0, Math.min(100, fe.rainbowIntensity != null ? Number(fe.rainbowIntensity) : 65));
+  const cov = fe.coverageMode || 'full';
+  const lx = Math.max(0, Math.min(100, fe.lightX != null ? Number(fe.lightX) : 34));
+  const ly = Math.max(0, Math.min(100, fe.lightY != null ? Number(fe.lightY) : 28));
+  const customMaskHref = fe.customMaskAssetId && typeof getArtAsset === 'function' ? getArtAsset(fe.customMaskAssetId) : '';
+
+  const rad = (angle * Math.PI) / 180;
+  const gx1 = +(50 - Math.cos(rad) * 50).toFixed(1);
+  const gy1 = +(50 - Math.sin(rad) * 50).toFixed(1);
+  const gx2 = +(50 + Math.cos(rad) * 50).toFixed(1);
+  const gy2 = +(50 + Math.sin(rad) * 50).toFixed(1);
+  const rainOp = +(rainbow / 100 * 0.78).toFixed(2);
+
+  const gradDef =
+    dir === 'radial'
+      ? `<radialGradient id="${fid}RainG" cx="${lx}%" cy="${ly}%" r="72%">
+          <stop offset="0%" stop-color="#fff8d6" stop-opacity="${rainOp}"/>
+          <stop offset="28%" stop-color="#ff4fd8" stop-opacity="${rainOp}"/>
+          <stop offset="56%" stop-color="#38bdf8" stop-opacity="${rainOp}"/>
+          <stop offset="82%" stop-color="#a3e635" stop-opacity="${rainOp}"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="${rainOp}"/>
+        </radialGradient>`
+      : `<linearGradient id="${fid}RainG" x1="${gx1}%" y1="${gy1}%" x2="${gx2}%" y2="${gy2}%">
+          <stop offset="0%" stop-color="#ff3d7f" stop-opacity="${rainOp}"/>
+          <stop offset="22%" stop-color="#ffbe0b" stop-opacity="${rainOp}"/>
+          <stop offset="46%" stop-color="#22d3ee" stop-opacity="${rainOp}"/>
+          <stop offset="72%" stop-color="#a855f7" stop-opacity="${rainOp}"/>
+          <stop offset="100%" stop-color="#ff3d7f" stop-opacity="${rainOp}"/>
+        </linearGradient>`;
+
+  let maskDef = '';
+  let maskAttr = '';
+  if (cov !== 'full') {
+    let maskBody = '<rect width="1000" height="1000" fill="#ffffff"/>';
+    if (cov === 'border-only') {
+      maskBody = '<rect width="1000" height="1000" fill="#ffffff"/><rect x="135" y="135" width="730" height="730" rx="28" fill="#000000"/>';
+    } else if (cov === 'center-only') {
+      maskBody = '<rect width="1000" height="1000" fill="#000000"/><circle cx="500" cy="500" r="365" fill="#ffffff"/>';
+    } else if (cov === 'vignette') {
+      maskBody = `<radialGradient id="${fid}VigG" cx="50%" cy="50%" r="55%"><stop offset="35%" stop-color="#000000"/><stop offset="100%" stop-color="#ffffff"/></radialGradient><rect width="1000" height="1000" fill="url(#${fid}VigG)"/>`;
+    } else if (cov === 'diagonal-band') {
+      maskBody = `<rect width="1000" height="1000" fill="#000000"/><g transform="rotate(${angle} 500 500)"><rect x="-100" y="320" width="1200" height="360" fill="#ffffff"/></g>`;
+    } else if (cov === 'custom-mask' && customMaskHref) {
+      maskBody = `<rect width="1000" height="1000" fill="#000000"/><image href="${customMaskHref}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/>`;
+    }
+    maskDef = `<mask id="${fid}CovMask" maskUnits="userSpaceOnUse">${maskBody}</mask>`;
+    maskAttr = ` mask="url(#${fid}CovMask)"`;
+  }
+
+  return `<g class="foil-editor-layer48" data-foil-cell="${cell}" data-foil-angle="${angle}" data-foil-dir="${dir}" data-foil-rainbow="${rainbow}" data-foil-coverage="${cov}" data-foil-light="${lx},${ly}">
+    <defs>
+      <pattern id="${fid}PrismPat" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" patternTransform="rotate(${angle})">
+        <polygon points="${half},0 ${cell},${half} ${half},${cell} 0,${half}" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+        <path d="M0,0 L${cell},${cell} M${cell},0 L0,${cell}" stroke="#000000" stroke-opacity="0.12" stroke-width="0.9"/>
+      </pattern>
+      ${gradDef}
+      <radialGradient id="${fid}LightG" cx="${lx}%" cy="${ly}%" r="48%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/>
+        <stop offset="45%" stop-color="#fff4c4" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      ${maskDef}
+    </defs>
+    ${baseSvg}
+    <g${maskAttr}>
+      <rect width="1000" height="1000" fill="url(#${fid}PrismPat)"/>
+      <rect width="1000" height="1000" fill="url(#${fid}RainG)" style="mix-blend-mode:color-dodge"/>
+      <rect width="1000" height="1000" fill="url(#${fid}LightG)" style="mix-blend-mode:screen"/>
+    </g>
+  </g>`;
+}
+
 function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj) {
+  const rawBackdrop = buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, stickerObj);
+  if (backdrop === 'holo' && stickerObj && stickerObj.foilEditor48 && stickerObj.foilEditor48.enabled) {
+    return applyFoilEditor48(idPrefix, rawBackdrop, stickerObj);
+  }
+  return rawBackdrop;
+}
+function buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, stickerObj) {
   if (!backdrop || backdrop === 'checker' || backdrop === 'transparent') return '';
   if (backdrop === 'white')
     return `<rect id="${idPrefix}backdrop" width="1000" height="1000" fill="#ffffff"/>`;
@@ -548,6 +637,211 @@ function applyProtectTitleFix(s = stickers[ui.activeIdx], opts = {}) {
   return plan;
 }
 
+
+// Physical Sofubi Vinyl Colourway Simulator (v41.47)
+
+// Vintage Japanese Printing Effects engine (v41.49)
+function buildVintagePrintEffects49(c, idPrefix) {
+  const vp = c && c.vintagePrint49;
+  if (!vp || !vp.enabled) return { defs: '', filterAttr: '', overlay: '' };
+  const fid = idPrefix + 'vp49';
+  const misreg = Math.max(0, Math.min(100, Number(vp.misreg) || 0));
+  const halftone = Math.max(0, Math.min(100, Number(vp.halftone) || 0));
+  const paperAge = Math.max(0, Math.min(100, Number(vp.paperAge) || 0));
+  const inkSpread = Math.max(0, Math.min(100, Number(vp.inkSpread) || 0));
+  const fade = Math.max(0, Math.min(100, Number(vp.fade) || 0));
+  const wornEdges = Math.max(0, Math.min(100, Number(vp.wornEdges) || 0));
+  const photocopy = Math.max(0, Math.min(100, Number(vp.photocopy) || 0));
+
+  let prims = '';
+  let last = 'SourceGraphic';
+
+  if (inkSpread > 0) {
+    const blur = +(0.25 + (inkSpread / 100) * 1.65).toFixed(2);
+    prims += `<feGaussianBlur in="${last}" stdDeviation="${blur}" result="vpSpread"/>`;
+    last = 'vpSpread';
+  }
+  if (misreg > 0) {
+    const dx = +(1 + (misreg / 100) * 7.5).toFixed(1);
+    const dy = +(0.6 + (misreg / 100) * 4.5).toFixed(1);
+    prims += `<feOffset in="${last}" dx="${dx}" dy="${(-dy).toFixed(1)}" result="vpRShift"/>`;
+    prims += `<feColorMatrix in="vpRShift" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.85 0" result="vpRed"/>`;
+    prims += `<feOffset in="${last}" dx="${(-dx).toFixed(1)}" dy="${dy}" result="vpCShift"/>`;
+    prims += `<feColorMatrix in="vpCShift" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.85 0" result="vpCyan"/>`;
+    prims += `<feBlend in="vpRed" in2="vpCyan" mode="screen" result="vpMisreg"/>`;
+    prims += `<feBlend in="${last}" in2="vpMisreg" mode="multiply" result="vpMisOut"/>`;
+    last = 'vpMisOut';
+  }
+  if (fade > 0) {
+    const sat = +(1 - (fade / 100) * 0.65).toFixed(2);
+    const slope = +(1 - (fade / 100) * 0.22).toFixed(2);
+    const lift = +((fade / 100) * 0.14).toFixed(2);
+    prims += `<feColorMatrix in="${last}" type="saturate" values="${sat}" result="vpFadeSat"/>`;
+    prims += `<feComponentTransfer in="vpFadeSat" result="vpFadeOut"><feFuncR type="linear" slope="${slope}" intercept="${lift}"/><feFuncG type="linear" slope="${slope}" intercept="${lift}"/><feFuncB type="linear" slope="${slope}" intercept="${lift}"/></feComponentTransfer>`;
+    last = 'vpFadeOut';
+  }
+  if (photocopy > 0) {
+    const sat = +(1 - (photocopy / 100) * 0.96).toFixed(2);
+    const slope = +(1 + (photocopy / 100) * 2.4).toFixed(2);
+    const intercept = +(-(photocopy / 100) * 0.85).toFixed(2);
+    prims += `<feColorMatrix in="${last}" type="saturate" values="${sat}" result="vpCopyGray"/>`;
+    prims += `<feComponentTransfer in="vpCopyGray" result="vpCopyOut"><feFuncR type="linear" slope="${slope}" intercept="${intercept}"/><feFuncG type="linear" slope="${slope}" intercept="${intercept}"/><feFuncB type="linear" slope="${slope}" intercept="${intercept}"/></feComponentTransfer>`;
+    last = 'vpCopyOut';
+  }
+
+  let defs = '';
+  if (prims) {
+    defs += `<filter id="${fid}F" x="-4%" y="-4%" width="108%" height="108%">${prims}</filter>`;
+  }
+
+  let overlay = '';
+  if (halftone > 0) {
+    const cell = Math.max(7, Math.round(18 - (halftone / 100) * 10));
+    const r = +(cell * (0.18 + (halftone / 100) * 0.2)).toFixed(2);
+    const op = +(0.12 + (halftone / 100) * 0.42).toFixed(2);
+    defs += `<pattern id="${fid}HtPat" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="${(cell / 2).toFixed(1)}" cy="${(cell / 2).toFixed(1)}" r="${r}" fill="#141214"/></pattern>`;
+    overlay += `<rect class="vp49-halftone" width="1000" height="1000" fill="url(#${fid}HtPat)" opacity="${op}" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  }
+  if (paperAge > 0) {
+    const op = +(0.12 + (paperAge / 100) * 0.48).toFixed(2);
+    defs += `<radialGradient id="${fid}AgeG" cx="50%" cy="50%" r="68%"><stop offset="40%" stop-color="#e8d2a6" stop-opacity="${+(op * 0.55).toFixed(2)}"/><stop offset="100%" stop-color="#9e7438" stop-opacity="${op}"/></radialGradient>`;
+    overlay += `<rect class="vp49-paper-age" width="1000" height="1000" fill="url(#${fid}AgeG)" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  }
+  if (wornEdges > 0) {
+    const op = +(0.18 + (wornEdges / 100) * 0.68).toFixed(2);
+    const sw = Math.round(14 + (wornEdges / 100) * 44);
+    defs += `<filter id="${fid}WornF" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="49" result="wn"/><feDisplacementMap in="SourceGraphic" in2="wn" scale="${Math.round(10 + wornEdges * 0.35)}"/></filter>`;
+    overlay += `<rect class="vp49-worn-edges" x="0" y="0" width="1000" height="1000" fill="none" stroke="#f4ead5" stroke-width="${sw}" opacity="${op}" filter="url(#${fid}WornF)" pointer-events="none"/>`;
+  }
+  if (photocopy > 0) {
+    const op = +(0.08 + (photocopy / 100) * 0.34).toFixed(2);
+    defs += `<filter id="${fid}TonerF"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="19"/><feColorMatrix type="saturate" values="0"/></filter>`;
+    overlay += `<rect class="vp49-photocopy-grain" width="1000" height="1000" filter="url(#${fid}TonerF)" opacity="${op}" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  }
+
+  const wrappedOverlay = overlay
+    ? `<g class="vintage-print-layer49" data-vp-misreg="${misreg}" data-vp-halftone="${halftone}" data-vp-age="${paperAge}" data-vp-spread="${inkSpread}" data-vp-fade="${fade}" data-vp-worn="${wornEdges}" data-vp-copy="${photocopy}">${overlay}</g>`
+    : '';
+  return {
+    defs,
+    filterAttr: prims ? ` filter="url(#${fid}F)"` : '',
+    overlay: wrappedOverlay,
+  };
+}
+
+function applyVinylSimulator47(c, idPrefix, artSvg) {
+  const v = c && c.vinylSim47;
+  if (!artSvg || !v || !v.enabled) return artSvg;
+  const fid = idPrefix + 'vsim47';
+  const translucency = Math.max(0, Math.min(85, Number(v.translucency) || 0));
+  const glitter = Math.max(0, Math.min(100, Number(v.glitter) || 0));
+  const glitterCol = v.glitterCol || '#fff4b8';
+  const marbleMix = Math.max(0, Math.min(100, Number(v.marbleMix) || 0));
+  const marbleCol = v.marbleCol || '#ff5e8e';
+  const gidGlow = Math.max(0, Math.min(100, Number(v.gidGlow) || 0));
+  const gidCol = v.gidCol || '#c6ff6b';
+  const sprayMode = v.sprayMode || 'none';
+  const sprayCol = v.sprayCol || '#ff2e63';
+  const sprayAmt = Math.max(0, Math.min(100, Number(v.sprayAmt) || 0));
+  const finish = v.finish || 'satin';
+  const partsActive = Boolean(v.partsActive);
+  const bodyCol = v.bodyCol || '#f5c2a8';
+  const eyeCol = v.eyeCol || '#ffef3d';
+  const teethCol = v.teethCol || '#fffdf5';
+
+  let svgOut = artSvg;
+  // Separate body, eye, and teeth colour overrides for vector/character art
+  if (partsActive) {
+    svgOut = svgOut
+      .replace(/(data-part="body"[^>]*fill=")[^"]+(")/g, `$1${bodyCol}$2`)
+      .replace(/(data-part="eyes?"[^>]*fill=")[^"]+(")/g, `$1${eyeCol}$2`)
+      .replace(/(data-part="teeth"[^>]*fill=")[^"]+(")/g, `$1${teethCol}$2`);
+  }
+
+  let filterPrimitives = '';
+  let lastIn = 'SourceGraphic';
+
+  if (partsActive && bodyCol) {
+    // Subtle body colour wash clipped to SourceAlpha for raster heads as well
+    filterPrimitives += `<feFlood flood-color="${bodyCol}" flood-opacity="0.32" result="vBodyFlood"/>`;
+    filterPrimitives += `<feComposite in="vBodyFlood" in2="SourceAlpha" operator="in" result="vBodyClip"/>`;
+    filterPrimitives += `<feBlend in="${lastIn}" in2="vBodyClip" mode="color" result="vBodyOut"/>`;
+    lastIn = 'vBodyOut';
+  }
+
+  if (marbleMix > 0) {
+    const mOp = +(marbleMix / 100 * 0.72).toFixed(2);
+    filterPrimitives += `<feTurbulence type="fractalNoise" baseFrequency="0.018 0.042" numOctaves="3" seed="17" result="vMarbNoise"/>`;
+    filterPrimitives += `<feColorMatrix type="matrix" in="vMarbNoise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 -0.8 0 0 -0.5" result="vMarbMask"/>`;
+    filterPrimitives += `<feFlood flood-color="${marbleCol}" flood-opacity="${mOp}" result="vMarbCol"/>`;
+    filterPrimitives += `<feComposite in="vMarbCol" in2="vMarbMask" operator="in" result="vMarbSwirl"/>`;
+    filterPrimitives += `<feComposite in="vMarbSwirl" in2="SourceAlpha" operator="in" result="vMarbClip"/>`;
+    filterPrimitives += `<feBlend in="${lastIn}" in2="vMarbClip" mode="multiply" result="vMarbOut"/>`;
+    lastIn = 'vMarbOut';
+  }
+
+  if (glitter > 0) {
+    const gOp = +(glitter / 100 * 0.92).toFixed(2);
+    filterPrimitives += `<feTurbulence type="turbulence" baseFrequency="0.22" numOctaves="1" seed="47" result="vGlitNoise"/>`;
+    filterPrimitives += `<feComponentTransfer in="vGlitNoise" result="vGlitSparks"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer>`;
+    filterPrimitives += `<feFlood flood-color="${glitterCol}" flood-opacity="${gOp}" result="vGlitCol"/>`;
+    filterPrimitives += `<feComposite in="vGlitCol" in2="vGlitSparks" operator="in" result="vGlitDots"/>`;
+    filterPrimitives += `<feComposite in="vGlitDots" in2="SourceAlpha" operator="in" result="vGlitClip"/>`;
+    filterPrimitives += `<feBlend in="${lastIn}" in2="vGlitClip" mode="screen" result="vGlitOut"/>`;
+    lastIn = 'vGlitOut';
+  }
+
+  if (finish === 'gloss') {
+    filterPrimitives += `<feGaussianBlur in="SourceAlpha" stdDeviation="4" result="vGlossBlur"/>`;
+    filterPrimitives += `<feSpecularLighting in="vGlossBlur" surfaceScale="5" specularConstant="0.85" specularExponent="22" lighting-color="#ffffff" result="vGlossSpec"><fePointLight x="320" y="240" z="260"/></feSpecularLighting>`;
+    filterPrimitives += `<feComposite in="vGlossSpec" in2="SourceAlpha" operator="in" result="vGlossClip"/>`;
+    filterPrimitives += `<feBlend in="${lastIn}" in2="vGlossClip" mode="screen" result="vGlossOut"/>`;
+    lastIn = 'vGlossOut';
+  } else if (finish === 'matte') {
+    filterPrimitives += `<feComponentTransfer in="${lastIn}" result="vMatteOut"><feFuncR type="linear" slope="0.92" intercept="0.04"/><feFuncG type="linear" slope="0.92" intercept="0.04"/><feFuncB type="linear" slope="0.92" intercept="0.04"/></feComponentTransfer>`;
+    lastIn = 'vMatteOut';
+  }
+
+  if (gidGlow > 0) {
+    const gBlur = +(4 + (gidGlow / 100) * 16).toFixed(1);
+    const gOp = +(0.35 + (gidGlow / 100) * 0.6).toFixed(2);
+    filterPrimitives += `<feGaussianBlur in="SourceAlpha" stdDeviation="${gBlur}" result="vGidBlur"/>`;
+    filterPrimitives += `<feFlood flood-color="${gidCol}" flood-opacity="${gOp}" result="vGidFlood"/>`;
+    filterPrimitives += `<feComposite in="vGidFlood" in2="vGidBlur" operator="in" result="vGidAura"/>`;
+    filterPrimitives += `<feMerge result="vGidOut"><feMergeNode in="vGidAura"/><feMergeNode in="${lastIn}"/></feMerge>`;
+    lastIn = 'vGidOut';
+  }
+
+  const alphaOpacity = translucency > 0 ? +(1 - (translucency / 100) * 0.65).toFixed(2) : 1;
+  let sprayOverlay = '';
+  let sprayDef = '';
+  if (sprayMode !== 'none' && sprayAmt > 0) {
+    const sOp = +(sprayAmt / 100 * 0.68).toFixed(2);
+    const coords =
+      sprayMode === 'bottom'
+        ? 'x1="0%" y1="100%" x2="0%" y2="25%"'
+        : sprayMode === 'split'
+          ? 'x1="0%" y1="50%" x2="100%" y2="50%"'
+          : 'x1="0%" y1="0%" x2="0%" y2="75%"';
+    sprayDef = `<linearGradient id="${fid}SprayG" ${coords}><stop offset="0%" stop-color="${sprayCol}" stop-opacity="${sOp}"/><stop offset="100%" stop-color="${sprayCol}" stop-opacity="0"/></linearGradient>`;
+    sprayOverlay = `<rect x="0" y="0" width="1000" height="1000" fill="url(#${fid}SprayG)" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  }
+
+  const darkroomBg = v.gidDarkroom && gidGlow > 0
+    ? `<rect class="vinyl-gid-darkroom" x="0" y="0" width="1000" height="1000" fill="#090d0a" opacity="0.72" pointer-events="none"/>`
+    : '';
+
+  return `<g class="vinyl-sim-layer" data-vinyl-finish="${finish}" data-vinyl-translucency="${translucency}" data-vinyl-glitter="${glitter}" data-vinyl-marble="${marbleMix}" data-vinyl-gid="${gidGlow}" data-vinyl-spray="${sprayMode}">
+    <defs>
+      <filter id="${fid}F" x="-20%" y="-20%" width="140%" height="140%">${filterPrimitives}</filter>
+      ${sprayDef}
+    </defs>
+    ${darkroomBg}
+    <g filter="url(#${fid}F)" opacity="${alphaOpacity}">${svgOut}</g>
+    ${sprayOverlay}
+  </g>`;
+}
+
 function renderStickerSVG(c, idPrefix, opts) {
   const {
     includeBackdrop = true,
@@ -785,6 +1079,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   const splitArt = pressSplit(artLayer, c, idPrefix, layers);
   if (c.tint21)
     for (const k of ['back', 'frame', 'front']) splitArt[k] = tint21(c, idPrefix + k, splitArt[k]);
+  if (c.vinylSim47 && c.vinylSim47.enabled)
+    for (const k of ['back', 'frame', 'front']) splitArt[k] = applyVinylSimulator47(c, idPrefix + k, splitArt[k]);
   // Top-left seal crest
   const cornerEdge31 = dcShape === 'square' && c.autoTitle31 !== false ? outer + b + kl + 6 : 0;
   const badgeFont31 = findFont(c.badgeFont, BADGE_FONTS);
@@ -985,23 +1281,40 @@ function renderStickerSVG(c, idPrefix, opts) {
   const track = +(rawTrack * Math.min(1, titleScale)).toFixed(1);
   const outW = +Math.max(4, rawOutW * Math.max(0.68, titleScale)).toFixed(1);
 
-  // Optional per-character Showa hand-set baseline jitter & micro-tilt
+  // Optional per-character Showa jitter + explicit per-character positioning & rotation (v41.46)
+  let jitterDx = '';
   let jitterDy = '';
   let jitterRot = '';
-  if (c.titleJitter && rawTitle.length > 0) {
+  const charList46 = Array.from(rawTitle);
+  const customChars46 = Array.isArray(c.charTransforms46) ? c.charTransforms46 : [];
+  const hasCustomChars46 = customChars46.some((t) => t && (Number(t.dx) || Number(t.dy) || Number(t.rot)));
+  if ((c.titleJitter || hasCustomChars46) && charList46.length > 0) {
+    const dxs = [];
     const dys = [];
     const rots = [];
-    let prev = 0;
-    for (let k = 0; k < rawTitle.length; k++) {
-      const code = rawTitle.charCodeAt(k);
-      const target = (((code * 31 + k * 17) % 9) - 4) * 1.4; // -5.6 to +5.6 units
-      dys.push((target - prev).toFixed(1));
-      prev = target;
-      rots.push(((((code * 13 + k * 23) % 7) - 3) * 0.85).toFixed(1)); // -2.5 to +2.5 deg
+    let prevX = 0;
+    let prevY = 0;
+    for (let k = 0; k < charList46.length; k++) {
+      const code = charList46[k].codePointAt(0) || 65;
+      const jitY = c.titleJitter ? (((code * 31 + k * 17) % 9) - 4) * 1.4 : 0;
+      const jitR = c.titleJitter ? (((code * 13 + k * 23) % 7) - 3) * 0.85 : 0;
+      const ct = customChars46[k] || {};
+      const targetX = Number(ct.dx) || 0;
+      const targetY = jitY + (Number(ct.dy) || 0);
+      const targetR = jitR + (Number(ct.rot) || 0);
+      dxs.push((targetX - prevX).toFixed(1));
+      dys.push((targetY - prevY).toFixed(1));
+      prevX = targetX;
+      prevY = targetY;
+      rots.push(targetR.toFixed(1));
     }
-    jitterDy = ` dy="${dys.join(' ')}"`;
-    jitterRot = ` rotate="${rots.join(' ')}"`;
+    if (dxs.some((v) => v !== '0.0')) jitterDx = ` dx="${dxs.join(' ')}"`;
+    if (dys.some((v) => v !== '0.0')) jitterDy = ` dy="${dys.join(' ')}"`;
+    if (rots.some((v) => v !== '0.0')) jitterRot = ` rotate="${rots.join(' ')}"`;
   }
+  const jitterAttrs = `${jitterDx}${jitterDy}${jitterRot}`;
+  const titleEffect46 = c.titleEffect46 || 'none';
+  const metalRings46 = Math.max(0, Math.min(3, Number(c.titleMetalRings46) || (titleEffect46 === 'metal-rings' ? 3 : 0)));
 
   // Auto-contrast lettering outline when solid/gradient title ink and outline are both very dark (v40.98)
   const hexLum98 = (hex) => {
@@ -1025,32 +1338,62 @@ function renderStickerSVG(c, idPrefix, opts) {
   const shadowOff = Math.max(0, Math.min(18, Number(c.shadowOffset || 0)));
   const plateShift = Math.max(0, Math.min(8, Number(c.plateShift || 0)));
 
-  // 3D drop extrusion stack + main dark outline (single wrapper filter for inkBleed)
+  // 3D drop extrusion stack + main dark outline + advanced Japanese typography effects (v41.46)
   let darkStack = '';
+  if (titleEffect46 === 'shop-sign') {
+    const signW = Math.min(820, Math.max(360, measuredW * titleScale + 120));
+    const signH = Math.max(96, effTitleSize * 1.38);
+    const signX = archCx - signW / 2;
+    const signY = ty - effTitleSize * 0.92;
+    darkStack += `<g class="shop-sign-plaque">
+      <rect x="${signX.toFixed(1)}" y="${signY.toFixed(1)}" width="${signW.toFixed(1)}" height="${signH.toFixed(1)}" rx="6" fill="#f7eed7" stroke="#1d1b18" stroke-width="6"/>
+      <rect x="${(signX + 8).toFixed(1)}" y="${(signY + 8).toFixed(1)}" width="${(signW - 16).toFixed(1)}" height="${(signH - 16).toFixed(1)}" rx="2" fill="none" stroke="#9e7f40" stroke-width="2.5"/>
+      <rect x="${(signX + signW - 38).toFixed(1)}" y="${(signY + 14).toFixed(1)}" width="22" height="22" rx="2" fill="#b52820" opacity="0.9"/>
+    </g>`;
+  }
+  if (titleEffect46 === 'manga-impact') {
+    darkStack += `<g class="manga-impact-burst" opacity="0.88">
+      <text transform="translate(-7,5) skewX(-9)"${jitterAttrs} letter-spacing="${track}" fill="#141214" stroke="#141214" stroke-width="${(outW + outerExtra + 10).toFixed(1)}" stroke-linejoin="miter"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+      <text transform="translate(5,-4) skewX(-9)"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="#fffdf5" stroke-width="${(outW + outerExtra + 4).toFixed(1)}" stroke-linejoin="miter"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+    </g>`;
+  }
+  if (metalRings46 > 0) {
+    const ringCols = ['#181519', '#e5ecf2', '#d4af37', '#fff8dc'];
+    for (let r = metalRings46; r >= 1; r--) {
+      const rw = outW + outerExtra + r * 7.5;
+      const rc = ringCols[r % ringCols.length];
+      darkStack += `<text class="title-metal-ring"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="${rc}" stroke-width="${rw.toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    }
+  }
   if (shadowOff > 0) {
-    darkStack += `<text transform="translate(${shadowOff.toFixed(1)},${(shadowOff + ext * 0.65).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.shadow}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round" opacity="0.45"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text transform="translate(${shadowOff.toFixed(1)},${(shadowOff + ext * 0.65).toFixed(1)})"${jitterAttrs} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.shadow}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round" opacity="0.45"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
   for (let i = ext; i >= 1; i -= 2) {
     const dy = i * 1.15;
-    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${titleTrimCol}" stroke-width="${(outW + Math.min(4, outerExtra)).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterAttrs} letter-spacing="${track}" fill="${c.shadow}" stroke="${titleTrimCol}" stroke-width="${(outW + Math.min(4, outerExtra)).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
   if (outerExtra > 0) {
-    darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${titleOuterCol}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text${jitterAttrs} letter-spacing="${track}" fill="none" stroke="${titleOuterCol}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
 
   let titleLayers = c.inkBleed ? `<g filter="url(#${idPrefix}inkBleedF)">${darkStack}</g>` : darkStack;
   // Subtle Shōwa offset-press CMYK plate misregistration pass
   if (plateShift > 0) {
     titleLayers += `<g class="vintage-plate-shift" opacity="0.28">
-      <text transform="translate(${(-plateShift).toFixed(1)},${(plateShift * 0.5).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="#00a6d6"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
-      <text transform="translate(${plateShift.toFixed(1)},${(-plateShift * 0.5).toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="#e63928"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+      <text transform="translate(${(-plateShift).toFixed(1)},${(plateShift * 0.5).toFixed(1)})"${jitterAttrs} letter-spacing="${track}" fill="#00a6d6"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
+      <text transform="translate(${plateShift.toFixed(1)},${(-plateShift * 0.5).toFixed(1)})"${jitterAttrs} letter-spacing="${track}" fill="#e63928"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>
     </g>`;
   }
   // Gold trim + foreground gradient fill (+ optional halftone ami-ten screen)
-  titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${titleTrimCol}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
-  titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  const mangaSkew = titleEffect46 === 'manga-impact' ? ' transform="skewX(-9)"' : '';
+  titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="none" stroke="${titleTrimCol}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  if (titleEffect46 === 'inflated') {
+    titleLayers += `<text class="title-inflated-gloss" transform="translate(0,-3.2)"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="#ffffff" stroke-width="${Math.max(2.5, outW * 0.34).toFixed(1)}" stroke-linejoin="round" opacity="0.62"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    titleLayers += `<text class="title-inflated-rim" transform="translate(0,2.5)"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="#000000" stroke-width="${Math.max(2, outW * 0.24).toFixed(1)}" stroke-linejoin="round" opacity="0.24"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  }
   if (c.titleHalftone) {
-    titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}amiTenPat)" opacity="0.34"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="url(#${idPrefix}amiTenPat)" opacity="0.34"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
 
   const box31 = measureArchedTitleBounds(
@@ -1078,7 +1421,12 @@ function renderStickerSVG(c, idPrefix, opts) {
       box31.half,
       measureSvgTextWidth(furiText, 'Dela Gothic One', 400, furiSize, furiTrack) / 2 + 10
     );
-    titleLayers += `<text class="furigana-ruby" x="${archCx}" y="${y}" text-anchor="middle" font-family="'Dela Gothic One', 'Yuji Boku', sans-serif" font-size="${furiSize}" letter-spacing="${furiTrack}" fill="#181519" stroke="#fff8df" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill">${escXml(furiText)}</text>`;
+    if (c.furiganaArch46 && Math.abs(arch) > 4) {
+      const furiArchD = `M ${(archCx - archHalfSpan * 0.78).toFixed(1)},${(y + arch * 0.55).toFixed(1)} Q ${archCx},${(y - arch * 1.15).toFixed(1)} ${(archCx + archHalfSpan * 0.78).toFixed(1)},${(y + arch * 0.55).toFixed(1)}`;
+      titleLayers += `<defs><path id="${idPrefix}furiArchPath" d="${furiArchD}"/></defs><text class="furigana-ruby" font-family="'Dela Gothic One', 'Yuji Boku', sans-serif" font-size="${furiSize}" letter-spacing="${furiTrack}" fill="#181519" stroke="#fff8df" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}furiArchPath" startOffset="50%" text-anchor="middle">${escXml(furiText)}</textPath></text>`;
+    } else {
+      titleLayers += `<text class="furigana-ruby" x="${archCx}" y="${y}" text-anchor="middle" font-family="'Dela Gothic One', 'Yuji Boku', sans-serif" font-size="${furiSize}" letter-spacing="${furiTrack}" fill="#181519" stroke="#fff8df" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill">${escXml(furiText)}</text>`;
+    }
   }
   // Optional Secondary Arched Subtitle under the main title
   const rawSub = (c.subTitleText || '').trim();
@@ -1141,9 +1489,30 @@ function renderStickerSVG(c, idPrefix, opts) {
       const tfAttr = turn ? ` transform="${turn}"` : '';
       charsSvg += `<text${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
     });
-    tategakiLayer = `<g id="${idPrefix}tategaki-daisen">
-      <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
-      <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" fill="none" stroke="${c.gold}" stroke-width="2.6"/>
+    const tatStyle46 = c.tategakiStyle46 || 'daisen';
+    let tatFrameSvg = '';
+    if (tatStyle46 === 'nobori') {
+      const notchY = boxY + boxH - 18;
+      tatFrameSvg = `
+        <path d="M ${boxX},${boxY} H ${boxX + boxW} V ${boxY + boxH} L ${cx},${notchY} L ${boxX},${boxY + boxH} Z" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="${boxX + 4}" y="${boxY + 4}" width="${boxW - 8}" height="22" fill="#B52820"/>
+        <line x1="${boxX + 8}" y1="${boxY + 30}" x2="${boxX + boxW - 8}" y2="${boxY + 30}" stroke="${c.gold}" stroke-width="2.5"/>`;
+    } else if (tatStyle46 === 'kanban') {
+      tatFrameSvg = `
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="5" fill="#E6CFA3" stroke="#2B1E14" stroke-width="6"/>
+        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" rx="2" fill="none" stroke="#6B4C2A" stroke-width="2"/>
+        <circle cx="${cx}" cy="${boxY + 14}" r="4.5" fill="#2B1E14"/>`;
+    } else if (tatStyle46 === 'manga-callout') {
+      tatFrameSvg = `
+        <polygon points="${boxX - 4},${boxY + 6} ${boxX + boxW + 4},${boxY - 4} ${boxX + boxW + 2},${boxY + boxH + 4} ${boxX - 2},${boxY + boxH - 4}" fill="#FFFFFF" stroke="#111114" stroke-width="6" stroke-linejoin="miter"/>
+        <rect x="${boxX + 6}" y="${boxY + 6}" width="${boxW - 12}" height="${boxH - 12}" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="8 4"/>`;
+    } else {
+      tatFrameSvg = `
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
+        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" fill="none" stroke="${c.gold}" stroke-width="2.6"/>`;
+    }
+    tategakiLayer = `<g id="${idPrefix}tategaki-daisen" data-tategaki-style="${tatStyle46}">
+      ${tatFrameSvg}
       ${charsSvg}
     </g>`;
   }
@@ -1223,6 +1592,7 @@ function renderStickerSVG(c, idPrefix, opts) {
             ? `url(#${idPrefix}rainbowGrad)`
             : c.gold;
 
+  const vintage49 = buildVintagePrintEffects49(c, idPrefix);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>
       <linearGradient id="${idPrefix}titleGrad" x1="0%" y1="0%" x2="${c.titleFill === 'rainbow' ? '100%' : '0%'}" y2="${c.titleFill === 'rainbow' ? '0%' : '100%'}">${gradStops}</linearGradient>
@@ -1250,8 +1620,9 @@ function renderStickerSVG(c, idPrefix, opts) {
       <path id="${idPrefix}archPath" d="${archPathD}" fill="none"/>
       <path id="${idPrefix}subArchPath" d="${subArchPathD}" fill="none"/>
       <g id="${idPrefix}cornerMotif">${buildStickerCornerSVG(c, outer, b, bw, kl)}</g>
+      ${vintage49.defs}
     </defs>
-    <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}>
+    <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}${vintage49.filterAttr}>
     ${opts?.showChecker && isClearSurface(c) ? `<defs><pattern id="${idPrefix}preview-checker" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#efe8dc"/><path d="M0 0H32V32H0Z M32 32H64V64H32Z" fill="#dfd5c4"/></pattern></defs><rect width="1000" height="1000" fill="url(#${idPrefix}preview-checker)"/>` : ''}
     ${backdropMarkup}
     ${showBorderLayer ? centerFillLayer : ''}
@@ -1337,6 +1708,7 @@ function renderStickerSVG(c, idPrefix, opts) {
     }`
         : ''
     }
+    ${vintage49.overlay}
     </g>
     ${includeCutContour ? `<g id="CutContour" fill="none" stroke="#EC008C" stroke-width="1.5">${getDieCutGeom(0.5)}</g>` : ''}
     ${bleedCropMarks}

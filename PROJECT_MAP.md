@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.44**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.50**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 ## Find the right file
 
@@ -18,10 +18,10 @@ Verified against **v41.44**. Start at the row matching the requested change. Pat
 | Japanese type, lettering, vertical text | `japanese.js`, `svg-sticker.js` → `tategakiGlyphTransform` | `typefaces.js`, `fonts/`, `export-outlines.js` |
 | Foils, inks, patterns, crests | `foils.js`, `inks.js`, `svg-patterns.js` | `pattern-names.js`, `textiles.js`, `crests.js`, `light.js` |
 | Character builder, uploads, cleanup | `atelier.js` → `buildMonsterSvg`, `events-media.js` | `art-engine.js` → `processHeadArt`, `photos.js` |
-| Style collections and variations | **`collections.js`** → `buildCollectionTheme` | `workshop.js` → `pressVariation`, `pressCardVariation`, `galleries.js` |
+| Style collections and variations | **`collections.js`** → `buildCollectionTheme` | `workshop.js` → `pressContextShuffle`, `pressVariation`, `pressCardVariation`, `renderVinylSimulatorPanel`, `renderFoilEditorPanel`, `renderVintagePrintPanel`, `galleries.js` |
 | Series, rarity, wall, CSV checklist | **`collection.js`** → `exportContactSheet`, `buildWaveSet` | `ui-sync.js` → `renderSeriesStrip`, `project-hub.js` → `renderCollectionWall`, `buildCollectionChecklistCsv` |
 | Project JSON, autosave, undo, versions | `state.js` → `buildSerializedStudioPayload`, `applyLoadedStudioState` | `project-hub.js`, `versions.js`, `events-media.js` |
-| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `export-psd.js`, `export-promo.js` |
+| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50`, `export-psd.js`, `export-promo.js` |
 
 ## Trace one edit
 
@@ -47,10 +47,10 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 |---|---|
 | Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `identity4132.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `canvas4130.py` |
-| Title, lettering, and head placement | `lettering451.py`, `collision450.py`, `fit.py`, `protect4134.py` |
+| Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |
 | Series, wall, and storage | `collection.py`, `collection4135.py`, `projects458.py`, `recovery.py` |
-| Print, preflight, and exports | `preflight459.py`, `prepress4136.py`, `outputs443.py`, `production494.py` |
+| Print, preflight, and exports | `preflight459.py`, `prepress4136.py`, `outputs443.py`, `production494.py`, `packaging4150.py` |
 
 ## Release only
 

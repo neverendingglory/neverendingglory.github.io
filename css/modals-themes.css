@@ -4152,3 +4152,208 @@ body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
     display: none;
   }
 }
+
+/* === v41.45 Context-sensitive Shuffle Before/After & Variation Mixer === */
+.variation-compare-bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+.variation-compare-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.variation-compare-pair figure {
+  margin: 0;
+  text-align: center;
+}
+.variation-compare-pair figcaption {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.variation-mixer-col strong {
+  display: block;
+  font-size: 14px !important;
+  margin-bottom: 4px;
+}
+.variation-mixer-col p {
+  margin: 0 0 8px !important;
+  font-size: 12px;
+}
+.variation-mixer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.variation-mixer-pills button {
+  padding: 4px 8px !important;
+  font-size: 11.5px !important;
+}
+@media (max-width: 720px) {
+  .variation-compare-bar {
+    grid-template-columns: 1fr;
+  }
+}
+.shuffle-compare-pill {
+  position: absolute;
+  top: 26px;
+  right: 14px;
+  z-index: 36;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(20, 16, 12, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.shuffle-compare-pill button {
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shuffle-compare-pill button[aria-pressed='true'] {
+  background: var(--red);
+  color: var(--on-red, var(--sheet));
+  border-color: var(--red);
+}
+.shuffle-compare-pill button:hover:not([aria-pressed='true']) {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* === v41.46 Advanced Japanese Typography per-character controls === */
+.char-pos-box {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.char-pos-box strong {
+  font-size: 12px !important;
+}
+.char-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#pressLab .char-pills-row button {
+  min-width: 28px;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+
+/* === v41.48 Holographic Foil Editor interactive light pad === */
+.foil-light-wrap48 {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.foil-light-pad48 {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  border-radius: 3px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  background:
+    linear-gradient(to right, transparent 49.5%, rgba(158, 127, 64, 0.25) 50%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(158, 127, 64, 0.25) 50%, transparent 50.5%),
+    radial-gradient(circle at 34% 28%, rgba(255, 245, 200, 0.35), rgba(20, 18, 22, 0.85));
+  cursor: crosshair;
+  touch-action: none;
+}
+.foil-light-dot48 {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: var(--red, #b52820);
+  box-shadow: 0 0 10px rgba(255, 244, 180, 0.9);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* === v41.50 Coordinated Packaging Generator suite grid === */
+.coord-suite-wrap50 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.coord-suite-head50 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.coord-suite-head50 p {
+  margin: 4px 0 0 !important;
+  font-size: 12px;
+}
+.coord-suite-grid50 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+.coord-suite-card50 {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--sheet);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.coord-suite-thumb50 {
+  aspect-ratio: 1 / 1;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+}
+.coord-suite-thumb50 svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+}
+.coord-suite-meta50 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.coord-suite-meta50 button {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+}

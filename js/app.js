@@ -463,12 +463,64 @@ function init() {
   document.getElementById('btnRollNames').addEventListener('click', () => {
     applySofubiIdentity(generateSofubiIdentity(), false);
   });
+  let _shuffleCompareState = null;
+  function showShuffleComparePill(label, beforeSnap, afterSnap) {
+    _shuffleCompareState = { showingBefore: false, beforeSnap, afterSnap };
+    let pill = document.getElementById('shuffleComparePill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'shuffleComparePill';
+      pill.className = 'shuffle-compare-pill';
+      pill.setAttribute('role', 'status');
+      const stageWrap = document.querySelector('main.workbench-desk');
+      (stageWrap || document.body).appendChild(pill);
+    }
+    const applySnap = (snap) => {
+      const st = stickers[ui.activeIdx];
+      if (st && snap.plate) Object.assign(st, snap.plate);
+      if (snap.card) Object.assign(card, snap.card);
+      if (snap.ui && typeof snap.ui.stickerBackStock === 'string') ui.stickerBackStock = snap.ui.stickerBackStock;
+      syncAllControls();
+      renderStage();
+    };
+    pill.innerHTML =
+      '<span class="shuffle-cmp-lbl">' + escXml(label) + '</span>' +
+      '<button type="button" id="btnShuffleToggleBA" aria-pressed="false">Before / After</button>' +
+      '<button type="button" id="btnShuffleRevert">Revert</button>' +
+      '<button type="button" id="btnShuffleCloseCmp" aria-label="Close">×</button>';
+    pill.classList.remove('hidden');
+    pill.querySelector('#btnShuffleToggleBA').onclick = (e) => {
+      if (!_shuffleCompareState) return;
+      _shuffleCompareState.showingBefore = !_shuffleCompareState.showingBefore;
+      e.target.setAttribute('aria-pressed', String(_shuffleCompareState.showingBefore));
+      e.target.textContent = _shuffleCompareState.showingBefore ? 'Viewing: Before' : 'Before / After';
+      applySnap(_shuffleCompareState.showingBefore ? _shuffleCompareState.beforeSnap : _shuffleCompareState.afterSnap);
+    };
+    pill.querySelector('#btnShuffleRevert').onclick = () => {
+      if (!_shuffleCompareState) return;
+      applySnap(_shuffleCompareState.beforeSnap);
+      commitHistoryNow();
+      persistStudioState();
+      pill.classList.add('hidden');
+      toast('Reverted shuffle');
+    };
+    pill.querySelector('#btnShuffleCloseCmp').onclick = () => {
+      if (_shuffleCompareState && _shuffleCompareState.showingBefore) {
+        applySnap(_shuffleCompareState.afterSnap);
+      }
+      pill.classList.add('hidden');
+    };
+  }
   document.getElementById('btnShuffleStyle').addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
-    const plateStyle = ui.mode === 'sticker' || ui.mode === 'kit' ? pressVariation(s) : {};
-    // Both faces use the same backing card, shared by the whole series.
-    const cardStyle = pressCardVariation();
-    if (!Object.keys(plateStyle).length && !Object.keys(cardStyle).length) {
+    const res =
+      typeof pressContextShuffle === 'function'
+        ? pressContextShuffle(ui.mode, s)
+        : { mode: ui.mode, label: 'Style', plateStyle: pressVariation(s), cardStyle: pressCardVariation(), uiStyle: {} };
+    const hasPlate = Object.keys(res.plateStyle || {}).length > 0;
+    const hasCard = Object.keys(res.cardStyle || {}).length > 0;
+    const hasUi = Object.keys(res.uiStyle || {}).length > 0;
+    if (!hasPlate && !hasCard && !hasUi) {
       toast(
         pickLocaleLabel([
           'Unlock styles in Design Lab → Variations',
@@ -481,8 +533,19 @@ function init() {
       );
       return;
     }
-    Object.assign(s, plateStyle);
-    Object.assign(card, cardStyle);
+    const beforeSnap = {
+      plate: hasPlate ? Object.fromEntries(Object.keys(res.plateStyle).map((k) => [k, s[k]])) : null,
+      card: hasCard ? Object.fromEntries(Object.keys(res.cardStyle).map((k) => [k, card[k]])) : null,
+      ui: hasUi ? { stickerBackStock: ui.stickerBackStock } : null,
+    };
+    if (hasPlate) Object.assign(s, res.plateStyle);
+    if (hasCard) Object.assign(card, res.cardStyle);
+    if (hasUi && res.uiStyle.stickerBackStock) ui.stickerBackStock = res.uiStyle.stickerBackStock;
+    const afterSnap = {
+      plate: hasPlate ? { ...res.plateStyle } : null,
+      card: hasCard ? { ...res.cardStyle } : null,
+      ui: hasUi ? { ...res.uiStyle } : null,
+    };
     commitHistoryNow();
     syncAllControls();
     renderStage();
@@ -490,8 +553,9 @@ function init() {
       renderStage();
       if (ui.autoFit && typeof centerDesk === 'function') requestAnimationFrame(centerDesk);
     });
-    storeStyleEntry('recent', { name: 'Shuffle · ' + s.titleText, ...extractStylePatch(s, card) });
-    toast('Shuffled unlocked styles');
+    storeStyleEntry('recent', { name: 'Shuffle (' + res.label + ') · ' + s.titleText, ...extractStylePatch(s, card) });
+    showShuffleComparePill('Shuffled ' + res.label, beforeSnap, afterSnap);
+    toast('Shuffled ' + res.label + ' (dimensions & print specs preserved)');
   });
   document.getElementById('btnMainUndo').addEventListener('click', performUndo);
   document.getElementById('btnMainRedo').addEventListener('click', performRedo);
@@ -1242,7 +1306,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.44`,
+      `Haku Press Studio v41.50`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

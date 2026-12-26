@@ -50,11 +50,37 @@ function renderLetteringPanel(area, s) {
  <option value="">${tr('Keep current styling','現在の設定')}</option>
  <option value="poster">${tr('Poster · heavy gothic','ポスター・極太ゴシック')}</option>
  <option value="brush">${tr('Brush · gold ink','筆文字・金色')}</option>
- <option value="arc">${tr('Retro · chrome arch','レトロ・クロムのアーチ')}</option></select></label>
+ <option value="arc">${tr('Retro · chrome arch','レトロ・クロムのアーチ')}</option>
+ <option value="inflated">${tr('Inflated retro sticker','ぷっくり昭和シール文字')}</option>
+ <option value="metal-rings">${tr('Multiple metallic outlines','多重メタリック縁取り')}</option>
+ <option value="manga-impact">${tr('Manga impact lettering','漫画インパクト擬音文字')}</option>
+ <option value="shop-sign">${tr('Toy shop brush signage','玩具店・看板筆文字')}</option></select></label>
+ <label>${tr('Title treatment', '文字エフェクト')}<select id="effect29">
+ <option value="none">${tr('Standard', '標準')}</option>
+ <option value="inflated">${tr('Inflated retro gloss', 'ぷっくり光沢')}</option>
+ <option value="metal-rings">${tr('Multiple metallic outlines', '多重メタリック縁')}</option>
+ <option value="manga-impact">${tr('Manga impact burst', '漫画インパクト')}</option>
+ <option value="shop-sign">${tr('Toy shop brush plaque', '玩具店看板プレート')}</option></select></label>
+ <label>${tr('Metallic outline rings', 'メタリック縁の数')}<select id="rings29">
+ <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+ <label><input id="furiArch29" type="checkbox"> ${tr('Curve furigana along title arch', 'ふりがなをアーチに沿わせる')}</label>
  <label>${tr('Japanese typeface', '和文書体')}${makeLabSelect('font29', ['Dela Gothic One', 'Yuji Boku'])}</label>
  ${field('crest', tr('Stamp', '印字'), 4)}
- <label>${tr('Vertical strip', '縦書きの位置')}<select id="side29"><option value="none">${tr('Hidden', '非表示')}</option><option value="left">${tr('Left', '左')}</option><option value="right">${tr('Right', '右')}</option></select></label>
+ <label>${tr('Vertical banner', '縦書きバナー位置')}<select id="side29"><option value="none">${tr('Hidden', '非表示')}</option><option value="left">${tr('Left', '左')}</option><option value="right">${tr('Right', '右')}</option></select></label>
+ <label>${tr('Banner style', '縦書きスタイル')}<select id="tatStyle29">
+ <option value="daisen">${tr('Daisen cartouche', '題箋（標準）')}</option>
+ <option value="nobori">${tr('Festival nobori banner', '幟（のぼり）')}</option>
+ <option value="kanban">${tr('Wood shop kanban', '木製看板')}</option>
+ <option value="manga-callout">${tr('Manga vertical callout', '漫画縦吹き出し')}</option></select></label>
  ${field('strip', tr('Vertical text', '縦書きの文字'), 12)}
+ <div id="charPosBox29" class="char-pos-box">
+  <strong>${tr('Per-character position & rotation', '1文字ごとの位置・回転')}</strong>
+  <div id="charPills29" class="char-pills-row"></div>
+  <div class="lab-row"><label>X</label><input id="charDx29" type="range" min="-24" max="24" step="1" value="0"><output id="charDxVal29">0</output></div>
+  <div class="lab-row"><label>Y</label><input id="charDy29" type="range" min="-24" max="24" step="1" value="0"><output id="charDyVal29">0</output></div>
+  <div class="lab-row"><label>${tr('Rot', '回転')}</label><input id="charRot29" type="range" min="-35" max="35" step="1" value="0"><output id="charRotVal29">0°</output></div>
+  <button type="button" id="charReset29">${tr('Reset character offsets', '文字位置をリセット')}</button>
+ </div>
  <p>${tr('Applies to this plate only. Check the reading and preview before printing.', 'このシールだけに反映します。印刷前に読み方と仕上がりをご確認ください。')}</p>
  <button id="use29" class="primary">${tr('Apply lettering', '文字を適用')}</button>`
   );
@@ -69,13 +95,27 @@ function renderLetteringPanel(area, s) {
     crest: s.kanjiText,
     side: s.tategakiSide,
     strip: s.tategakiText,
+    effect: s.titleEffect46 || 'none',
+    rings: String(s.titleMetalRings46 || 0),
+    tatStyle: s.tategakiStyle46 || 'daisen',
   };
   for (const [key, val] of Object.entries(initial)) el(key).value = val || '';
+  el('furiArch').checked = Boolean(s.furiganaArch46);
   if (!value('font')) el('font').selectedIndex = 0;
+
+  let charTransforms = Array.isArray(s.charTransforms46)
+    ? s.charTransforms46.map((t) => ({ dx: Number(t?.dx) || 0, dy: Number(t?.dy) || 0, rot: Number(t?.rot) || 0 }))
+    : [];
+  let activeCharIdx = 0;
+
   const pairs = {
-    poster:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:6,titleTrack:3,titleFill:'solid',titleHalftone:false},
-    brush:{font:'Yuji Boku',kanjiFont:'Yuji Boku',kanjiThick:1,arch:0,titleTrack:8,titleFill:'gold',titleHalftone:false},
-    arc:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:26,titleTrack:4,titleFill:'chrome',titleHalftone:true},
+    poster:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:6,titleTrack:3,titleFill:'solid',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
+    brush:{font:'Yuji Boku',kanjiFont:'Yuji Boku',kanjiThick:1,arch:0,titleTrack:8,titleFill:'gold',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
+    arc:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:26,titleTrack:4,titleFill:'chrome',titleHalftone:true,titleEffect46:'none',titleMetalRings46:1},
+    inflated:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:18,titleTrack:4,titleFill:'sunset',titleHalftone:false,titleEffect46:'inflated',titleMetalRings46:1},
+    'metal-rings':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:14,titleTrack:5,titleFill:'chrome',titleHalftone:false,titleEffect46:'metal-rings',titleMetalRings46:3},
+    'manga-impact':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:8,titleTrack:2,titleFill:'solid',titleHalftone:true,titleEffect46:'manga-impact',titleMetalRings46:0},
+    'shop-sign':{font:'Yuji Boku',kanjiFont:'Yuji Boku',arch:0,titleTrack:6,titleFill:'solid',titleHalftone:false,titleEffect46:'shop-sign',titleMetalRings46:0},
   };
   const build = () => {
     const jp = value('mode') === 'ja',
@@ -95,10 +135,39 @@ function renderLetteringPanel(area, s) {
       kanjiText: value('crest'),
       tategakiText: value('strip'),
       tategakiSide: value('side'),
+      tategakiStyle46: value('tatStyle') || 'daisen',
+      titleEffect46: value('effect') || 'none',
+      titleMetalRings46: Number(value('rings')) || 0,
+      furiganaArch46: Boolean(el('furiArch').checked),
+      charTransforms46: charTransforms.map((t) => ({ dx: t.dx || 0, dy: t.dy || 0, rot: t.rot || 0 })),
     };
   };
+  function syncCharEditor(titleStr) {
+    const chars = Array.from(titleStr || '');
+    const pillsHost = el('charPills');
+    if (!pillsHost) return;
+    while (charTransforms.length < chars.length) charTransforms.push({ dx: 0, dy: 0, rot: 0 });
+    if (activeCharIdx >= chars.length) activeCharIdx = Math.max(0, chars.length - 1);
+    pillsHost.innerHTML = chars
+      .map((ch, idx) => `<button type="button" data-cidx="${idx}" aria-pressed="${idx === activeCharIdx}">${escXml(ch === ' ' ? '␣' : ch)}</button>`)
+      .join('');
+    pillsHost.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        activeCharIdx = Number(b.dataset.cidx) || 0;
+        syncCharEditor(titleStr);
+      };
+    });
+    const cur = charTransforms[activeCharIdx] || { dx: 0, dy: 0, rot: 0 };
+    el('charDx').value = cur.dx;
+    el('charDy').value = cur.dy;
+    el('charRot').value = cur.rot;
+    el('charDxVal').textContent = String(cur.dx);
+    el('charDyVal').textContent = String(cur.dy);
+    el('charRotVal').textContent = cur.rot + '°';
+  }
   function redraw() {
     const draft = build();
+    syncCharEditor(draft.titleText);
     el('use').disabled = !draft.titleText;
     pic.innerHTML = draft.titleText ? labPreview(draft) : '';
     labEl('message20').textContent = draft.titleText
@@ -107,11 +176,28 @@ function renderLetteringPanel(area, s) {
   }
   area.querySelector('.lab-tools-col').oninput = (e) => {
     if (e.target === el('pair')) {
-      el('font').value=pairs[value('pair')]?.font || initial.font;
-      if (value('pair') && value('jp')) el('mode').value='ja';
+      const p = pairs[value('pair')];
+      el('font').value = p?.font || initial.font;
+      if (p) {
+        el('effect').value = p.titleEffect46 || 'none';
+        el('rings').value = String(p.titleMetalRings46 || 0);
+        if (value('jp')) el('mode').value = 'ja';
+      }
     }
     if (e.target === el('jp'))
       el('reading').value = DEMO_YOKAI_NAMES.find((r) => r[1] === value('jp'))?.[2] || '';
+    if (e.target === el('charDx') || e.target === el('charDy') || e.target === el('charRot')) {
+      charTransforms[activeCharIdx] = {
+        dx: Number(el('charDx').value) || 0,
+        dy: Number(el('charDy').value) || 0,
+        rot: Number(el('charRot').value) || 0,
+      };
+    }
+    redraw();
+  };
+  el('charReset').onclick = () => {
+    charTransforms = [];
+    activeCharIdx = 0;
     redraw();
   };
   el('use').onclick = () => {

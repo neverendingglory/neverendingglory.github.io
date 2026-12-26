@@ -2078,6 +2078,70 @@ async function renderReleasePaper(kind, s, opts) {
   }
   return { c, dims };
 }
+
+function renderCoordinatedSuitePanel50(area, s) {
+  area.innerHTML = `
+    <div class="coord-suite-wrap50">
+      <div class="coord-suite-head50">
+        <div>
+          <strong>Coordinated Packaging Generator</strong>
+          <p>Generate a complete matching release from one character: sticker &amp; reverse, backing card, header card, Ofuda, certificate of authenticity, collector checklist, edition label, and promotional artwork.</p>
+        </div>
+        <button type="button" id="btnBackRelease50">← Release Desk</button>
+      </div>
+      <div class="labTools coord-suite-controls50">
+        <label>Colourway <input id="csCol50" class="folio-field" value="${escXml(s.colourway || card.hcColorway || '1ST EDITION')}"></label>
+        <label>Serial <input id="csSerial50" type="number" min="1" value="1" style="width:68px"></label>
+        <label>Edition <input id="csTotal50" type="number" min="1" value="${Number(s.printQty) || 50}" style="width:74px"></label>
+        <label>Prefix <input id="csPrefix50" maxlength="10" placeholder="AP" style="width:70px"></label>
+        <label><input id="csSync50" type="checkbox" checked> Sync card, header &amp; Ofuda palette</label>
+        <label><input id="csSecrets50" type="checkbox" checked> Hide secret plates on checklist</label>
+      </div>
+      <div class="labTools">
+        <button type="button" id="btnGenSuite50" class="primary">Generate Matching Suite</button>
+        <button type="button" id="btnCommitSuite50">Sync Packaging to Studio</button>
+        <button type="button" id="btnZipSuite50" class="primary">Export Full Suite ZIP</button>
+      </div>
+      <div id="coordSuiteGrid50" class="coord-suite-grid50"></div>
+    </div>`;
+  const readOpts = (commitSync = false) => ({
+    colourway: labEl('csCol50').value.trim(),
+    serial: Math.max(1, Number(labEl('csSerial50').value) || 1),
+    editionTotal: Math.max(1, Number(labEl('csTotal50').value) || 50),
+    prefix: labEl('csPrefix50').value.trim(),
+    syncPackaging: Boolean(labEl('csSync50').checked),
+    hideSecrets: Boolean(labEl('csSecrets50').checked),
+    commitSync,
+  });
+  const renderGrid = () => {
+    const suite = generateCoordinatedReleaseSuite50(s, readOpts(false));
+    const grid = labEl('coordSuiteGrid50');
+    grid.replaceChildren();
+    for (const item of suite.items) {
+      const cardEl = document.createElement('article');
+      cardEl.className = 'coord-suite-card50';
+      cardEl.innerHTML =
+        '<div class="coord-suite-thumb50">' + item.svg + '</div>' +
+        '<div class="coord-suite-meta50"><span>' + escXml(item.label) + '</span><button type="button">SVG</button></div>';
+      cardEl.querySelector('button').onclick = () => {
+        downloadBlob(new Blob([item.svg], { type: 'image/svg+xml;charset=utf-8' }), item.filename);
+      };
+      grid.append(cardEl);
+    }
+  };
+  labEl('btnBackRelease50').onclick = () => {
+    area.replaceChildren();
+    renderReleasePanel(area, s);
+  };
+  labEl('btnGenSuite50').onclick = renderGrid;
+  labEl('btnCommitSuite50').onclick = () => {
+    syncCoordinatedPackaging50(s, readOpts(true));
+    labSave('Synced backing card, header card & Ofuda to ' + (s.titleText || 'character'));
+  };
+  labEl('btnZipSuite50').onclick = () => exportCoordinatedReleaseZip50(s, readOpts(false));
+  renderGrid();
+}
+
 function renderReleasePanel(area, s) {
   const pic = makeLabBlock(
     area,
@@ -2087,7 +2151,7 @@ function renderReleasePanel(area, s) {
  <label>QR link <input type="url" id="url20" placeholder="https://example.org/{n}"></label>
  <div id="box20" hidden>Inside dimensions in mm<div class="lab-row">${['Width', 'Height', 'Depth'].map((k, i) => `<label>${k} <input type="number" id="box${i}" min="45" max="240" value="${[90, 110, 90][i]}"></label>`).join('')}</div>Pink cut lines · blue folds. Prototype at 100% before production.</div>
  <label id="secrets20"><input type="checkbox" checked id="secret20"> Hide secrets</label><p id="paperSize20"></p>
- <button id="refresh20">Preview</button><button id="pagePNG20">PNG</button><button id="pdf20" class="primary">PDF</button><button id="zip20">Serial ZIP</button>`
+ <button id="refresh20">Preview</button><button id="pagePNG20">PNG</button><button id="pdf20" class="primary">PDF</button><button id="zip20">Serial ZIP</button><button type="button" id="btnOpenCoordSuite50" class="primary">Coordinated Suite (All 8)</button>`
   );
   pic.classList.add('renderReleasePaper');
   const kind = labEl('product20'),
@@ -2188,6 +2252,7 @@ function renderReleasePanel(area, s) {
     zip20: 'zip',
   }))
     labEl(id).onclick = () => go(mode);
+  labEl('btnOpenCoordSuite50').onclick = () => { area.replaceChildren(); renderCoordinatedSuitePanel50(area, s); };
   sync();
   go('view');
 }

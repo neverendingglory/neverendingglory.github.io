@@ -1536,3 +1536,273 @@ function openExportWizard94() {
   dlg.showModal();
   renderStep();
 }
+
+
+// === v41.50 Coordinated Packaging Generator (8 matching release assets from one character) ===
+function syncCoordinatedPackaging50(s = stickers[ui.activeIdx], opts = {}) {
+  if (!s || typeof card === 'undefined') return null;
+  const editionTotal = Math.max(1, Number(opts.editionTotal) || Number(s.printQty) || 50);
+  const colourway = (opts.colourway || s.colourway || card.hcColorway || '1ST EDITION').trim();
+  const brand = (card.brandLeft || s.plateText || 'HAKU PRESS').trim();
+  const title = (s.titleText || 'MONSTER').trim();
+  const jpTitle = (s.jpName29 || s.tategakiText || '').trim();
+
+  // Preserve physical dimensions & manufacturing specs (hcSize, hcHoleType, hcStapleCount, ofudaSize, ofudaFoldPos)
+  card.palettePreset = 'sync';
+  card.bg1 = s.col1 || card.bg1;
+  card.bg2 = s.col2 || card.bg2;
+  card.accent = s.accent || card.accent;
+  card.gold = s.gold || card.gold;
+  card.hcColorway = colourway;
+  if (!card.ofudaBrandShort) card.ofudaBrandShort = brand;
+  if (!card.ofudaText && jpTitle) card.ofudaText = jpTitle;
+  card.editionTag50 = (opts.prefix ? opts.prefix + '-' : '') + String(opts.serial || 1).padStart(2, '0') + '/' + editionTotal;
+  return {
+    title,
+    jpTitle,
+    brand,
+    colourway,
+    editionTotal,
+    serial: Math.max(1, Number(opts.serial) || 1),
+    editionTag: card.editionTag50,
+  };
+}
+
+function renderCoordinatedCertSVG50(s, opts = {}) {
+  const title = escXml((s && s.titleText) || 'MONSTER');
+  const jpName = escXml((s && (s.jpName29 || s.tategakiText)) || '怪獣標本');
+  const brand = escXml((card && card.brandLeft) || (s && s.plateText) || 'HAKU PRESS');
+  const colourway = escXml((opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION').trim());
+  const serial = Math.max(1, Number(opts.serial) || 1);
+  const total = Math.max(serial, Number(opts.editionTotal) || Number(s && s.printQty) || 50);
+  const prefix = (opts.prefix || '').trim();
+  const serialStr = escXml((prefix ? prefix + ' ' : '') + String(serial).padStart(2, '0') + ' / ' + total);
+  const note = escXml((opts.note || 'Hand-numbered collector edition. Authentic studio release.').trim());
+  const col1 = (s && s.col1) || '#1d1b18';
+  const gold = (s && s.gold) || '#c89b3c';
+  const accent = (s && s.accent) || '#b52820';
+  const sealSvg = typeof renderStickerSVG === 'function'
+    ? renderStickerSVG(s, 'coa50-', { includeBackdrop: true, includeGuides: false, includeArt: true })
+    : '';
+  const sealData = sealSvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sealSvg) : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1050" width="148mm" height="105mm" class="coord-coa50">
+    <rect width="1480" height="1050" fill="#faf5e8"/>
+    <rect x="34" y="34" width="1412" height="982" fill="none" stroke="${col1}" stroke-width="6"/>
+    <rect x="52" y="52" width="1376" height="946" fill="none" stroke="${gold}" stroke-width="3"/>
+    <rect x="52" y="52" width="1376" height="132" fill="${col1}"/>
+    <text x="740" y="108" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="38" font-weight="700" letter-spacing="8" fill="#faf5e8">CERTIFICATE OF AUTHENTICITY</text>
+    <text x="740" y="152" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="24" letter-spacing="6" fill="${gold}">真贋証明書 · ${brand}</text>
+    ${sealData ? `<image href="${sealData}" x="110" y="250" width="420" height="420"/>` : ''}
+    <rect x="110" y="250" width="420" height="420" fill="none" stroke="${gold}" stroke-width="4"/>
+    <text x="590" y="320" font-family="'Cormorant Garamond', Georgia, serif" font-size="24" letter-spacing="4" fill="#6b5e4d">CHARACTER / RELEASE</text>
+    <text x="590" y="390" font-family="'Anton', 'Dela Gothic One', sans-serif" font-size="68" fill="${col1}">${title}</text>
+    <text x="590" y="442" font-family="'Yuji Boku', serif" font-size="34" fill="${accent}">${jpName}</text>
+    <line x1="590" y1="478" x2="1360" y2="478" stroke="${gold}" stroke-width="2.5"/>
+    <text x="590" y="534" font-family="'IBM Plex Mono', monospace" font-size="26" fill="#52483c">COLOURWAY: ${colourway}</text>
+    <text x="590" y="584" font-family="'IBM Plex Mono', monospace" font-size="28" font-weight="700" fill="${accent}">EDITION NO: ${serialStr}</text>
+    <text x="590" y="646" font-family="'IBM Plex Sans', sans-serif" font-size="22" fill="#3a332b">${note}</text>
+    <line x1="590" y1="840" x2="960" y2="840" stroke="${col1}" stroke-width="2"/>
+    <text x="590" y="878" font-family="'IBM Plex Mono', monospace" font-size="20" fill="#6b5e4d">MAKER SIGNATURE · ${brand}</text>
+    <g transform="translate(1190,740) rotate(-6)">
+      <rect x="0" y="0" width="132" height="132" rx="6" fill="none" stroke="${accent}" stroke-width="7"/>
+      <rect x="10" y="10" width="112" height="112" rx="3" fill="none" stroke="${accent}" stroke-width="2.5"/>
+      <text x="66" y="76" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="56" font-weight="700" fill="${accent}">認証</text>
+    </g>
+  </svg>`;
+}
+
+function renderCoordinatedChecklistSVG50(list = stickers, opts = {}) {
+  const plates = (Array.isArray(list) && list.length ? list : [stickers[ui.activeIdx]]).slice(0, 16);
+  const s0 = plates[0] || stickers[ui.activeIdx];
+  const brand = escXml((card && card.brandLeft) || (s0 && s0.plateText) || 'HAKU PRESS');
+  const seriesName = escXml((card && card.seriesTitle) || (s0 && s0.titleText) || 'SERIES 01');
+  const col1 = (s0 && s0.col1) || '#1d1b18';
+  const gold = (s0 && s0.gold) || '#c89b3c';
+  const accent = (s0 && s0.accent) || '#b52820';
+  const hideSecrets = Boolean(opts.hideSecrets);
+  const cols = 4;
+  const cellW = 228;
+  const cellH = 264;
+  let cells = '';
+  plates.forEach((st, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const x = 64 + col * (cellW + 18);
+    const y = 210 + row * (cellH + 18);
+    const isSecret = hideSecrets && String(st.rarity || '').toLowerCase().includes('secret');
+    const num = escXml(((st.badgePrefix || 'No.') + (st.badgeNum || String(idx + 1).padStart(2, '0'))).trim());
+    const nm = isSecret ? '??? SECRET ???' : escXml((st.titleText || 'PLATE').slice(0, 16));
+    const sub = isSecret ? 'HIDDEN CHASE' : escXml((st.colourway || st.rarity || 'STANDARD').slice(0, 18));
+    const thumbSvg = !isSecret && typeof renderStickerSVG === 'function'
+      ? renderStickerSVG(st, `chk50-${idx}-`, { includeBackdrop: true, includeGuides: false, includeArt: true })
+      : '';
+    const thumbHref = thumbSvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(thumbSvg) : '';
+    cells += `<g transform="translate(${x},${y})">
+      <rect width="${cellW}" height="${cellH}" rx="4" fill="#fffdf7" stroke="${col1}" stroke-width="2.5"/>
+      <rect x="14" y="14" width="24" height="24" rx="2" fill="#faf5e8" stroke="${accent}" stroke-width="2.5"/>
+      <text x="48" y="33" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="700" fill="${col1}">${num}</text>
+      ${thumbHref
+        ? `<image href="${thumbHref}" x="38" y="48" width="152" height="152"/>`
+        : `<rect x="38" y="48" width="152" height="152" rx="4" fill="${col1}" opacity="0.12"/><text x="114" y="136" text-anchor="middle" font-family="'Anton', sans-serif" font-size="48" fill="${accent}">?</text>`}
+      <text x="114" y="226" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="17" font-weight="700" fill="${col1}">${nm}</text>
+      <text x="114" y="249" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#6b5e4d">${sub}</text>
+    </g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1485" width="210mm" height="297mm" class="coord-checklist50">
+    <rect width="1050" height="1485" fill="#faf5e8"/>
+    <rect x="28" y="28" width="994" height="1429" fill="none" stroke="${col1}" stroke-width="5"/>
+    <rect x="40" y="40" width="970" height="1405" fill="none" stroke="${gold}" stroke-width="2.5"/>
+    <rect x="40" y="40" width="970" height="132" fill="${col1}"/>
+    <text x="525" y="96" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="38" font-weight="700" letter-spacing="6" fill="#faf5e8">COLLECTOR CHECKLIST</text>
+    <text x="525" y="142" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="20" letter-spacing="3" fill="${gold}">${brand} · ${seriesName} · ${plates.length} PLATES</text>
+    ${cells}
+    <text x="525" y="1416" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" fill="#6b5e4d">□ COMPLETE SET · ${brand}</text>
+  </svg>`;
+}
+
+function renderEditionLabelSVG50(s, opts = {}) {
+  const title = escXml((s && s.titleText) || 'MONSTER');
+  const brand = escXml((card && card.brandLeft) || (s && s.plateText) || 'HAKU PRESS');
+  const colourway = escXml((opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION').trim());
+  const serial = Math.max(1, Number(opts.serial) || 1);
+  const total = Math.max(serial, Number(opts.editionTotal) || Number(s && s.printQty) || 50);
+  const prefix = (opts.prefix || '').trim();
+  const serialStr = escXml((prefix ? prefix + '-' : '') + String(serial).padStart(2, '0') + '/' + total);
+  const col1 = (s && s.col1) || '#1d1b18';
+  const gold = (s && s.gold) || '#c89b3c';
+  const accent = (s && s.accent) || '#b52820';
+  const sealSvg = typeof renderStickerSVG === 'function'
+    ? renderStickerSVG(s, 'lbl50-', { includeBackdrop: true, includeGuides: false, includeArt: true })
+    : '';
+  const sealHref = sealSvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sealSvg) : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" width="70mm" height="35mm" class="coord-edition-label50">
+    <rect width="700" height="350" rx="14" fill="#faf5e8" stroke="${col1}" stroke-width="8"/>
+    <rect x="14" y="14" width="672" height="322" rx="8" fill="none" stroke="${gold}" stroke-width="3"/>
+    <rect x="14" y="14" width="672" height="68" rx="6" fill="${col1}"/>
+    <text x="36" y="58" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" letter-spacing="3" fill="${gold}">${brand}</text>
+    <text x="662" y="58" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="24" font-weight="700" fill="#faf5e8">ED. ${serialStr}</text>
+    ${sealHref ? `<image href="${sealHref}" x="34" y="104" width="206" height="206"/>` : ''}
+    <text x="266" y="156" font-family="'Anton', 'Dela Gothic One', sans-serif" font-size="48" fill="${col1}">${title}</text>
+    <text x="266" y="204" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" fill="${accent}">${colourway}</text>
+    <line x1="266" y1="228" x2="656" y2="228" stroke="${gold}" stroke-width="2"/>
+    <text x="266" y="268" font-family="'IBM Plex Mono', monospace" font-size="18" fill="#52483c">NUMBERED COLLECTOR RELEASE</text>
+    <text x="266" y="302" font-family="'IBM Plex Mono', monospace" font-size="18" fill="#52483c">NO. ${serialStr}</text>
+    <g transform="translate(596,246)">
+      <rect width="58" height="58" rx="3" fill="none" stroke="${accent}" stroke-width="4"/>
+      <text x="29" y="39" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="26" font-weight="700" fill="${accent}">限</text>
+    </g>
+  </svg>`;
+}
+
+function renderCoordinatedPromoSVG50(s, opts = {}) {
+  const title = escXml((s && s.titleText) || 'MONSTER');
+  const jpName = escXml((s && (s.jpName29 || s.tategakiText)) || '怪獣標本');
+  const brand = escXml((card && card.brandLeft) || (s && s.plateText) || 'HAKU PRESS');
+  const colourway = escXml((opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION').trim());
+  const total = Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50);
+  const col1 = (s && s.col1) || '#1d1b18';
+  const col2 = (s && s.col2) || '#2d2638';
+  const gold = (s && s.gold) || '#c89b3c';
+  const accent = (s && s.accent) || '#b52820';
+  const sealSvg = typeof renderStickerSVG === 'function'
+    ? renderStickerSVG(s, 'prm50s-', { includeBackdrop: true, includeGuides: false, includeArt: true })
+    : '';
+  const cardSvg = typeof renderCardFrontSVG === 'function'
+    ? renderCardFrontSVG('prm50c-', { includeGuides: false })
+    : '';
+  const sealHref = sealSvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sealSvg) : '';
+  const cardHref = cardSvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg) : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" class="coord-promo50">
+    <defs>
+      <linearGradient id="prmBg50" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${col1}"/>
+        <stop offset="100%" stop-color="${col2}"/>
+      </linearGradient>
+      <radialGradient id="prmGlow50" cx="50%" cy="46%" r="52%">
+        <stop offset="0%" stop-color="${gold}" stop-opacity="0.34"/>
+        <stop offset="100%" stop-color="${col1}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1080" height="1080" fill="url(#prmBg50)"/>
+    <rect width="1080" height="1080" fill="url(#prmGlow50)"/>
+    <rect x="34" y="34" width="1012" height="1012" fill="none" stroke="${gold}" stroke-width="4"/>
+    <rect x="48" y="48" width="984" height="984" fill="none" stroke="#faf5e8" stroke-opacity="0.32" stroke-width="1.5"/>
+    <text x="540" y="114" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="26" letter-spacing="8" fill="${gold}">${brand} · NEW RELEASE</text>
+    ${cardHref ? `<g transform="translate(560,210) rotate(7)"><image href="${cardHref}" width="370" height="516"/></g>` : ''}
+    ${sealHref ? `<g transform="translate(148,248) rotate(-5)"><image href="${sealHref}" width="470" height="470"/></g>` : ''}
+    <rect x="86" y="796" width="908" height="186" rx="6" fill="#faf5e8" stroke="${gold}" stroke-width="4"/>
+    <text x="540" y="872" text-anchor="middle" font-family="'Anton', 'Dela Gothic One', sans-serif" font-size="74" fill="${col1}">${title}</text>
+    <text x="540" y="922" text-anchor="middle" font-family="'Yuji Boku', serif" font-size="30" fill="${accent}">${jpName} · ${colourway}</text>
+    <text x="540" y="962" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="21" letter-spacing="3" fill="#52483c">LIMITED EDITION OF ${total} · FULL COORDINATED PACKAGING</text>
+  </svg>`;
+}
+
+function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}) {
+  const prevCard = opts.syncPackaging ? { ...card } : null;
+  if (opts.syncPackaging) syncCoordinatedPackaging50(s, opts);
+  const slug = ((s && s.titleText) || 'release').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'release';
+  const stickerFrontSvg = typeof renderStickerSVG === 'function'
+    ? renderStickerSVG(s, 'suite50sf-', { includeBackdrop: true, includeGuides: false, includeArt: true })
+    : '';
+  const stickerBackSvg = typeof renderStickerBackSVG === 'function'
+    ? renderStickerBackSVG(s, 'suite50sb-', { stockKey: ui.stickerBackStock || 'washi', showPeelSlit: ui.stickerBackSlit !== false })
+    : '';
+  const cardFrontSvg = typeof renderCardFrontSVG === 'function'
+    ? renderCardFrontSVG('suite50cf-', { includeGuides: false })
+    : '';
+  const cardBackSvg = typeof renderCardBackSVG === 'function'
+    ? renderCardBackSVG('suite50cb-', { includeGuides: false })
+    : '';
+  const headerCardSvg = typeof renderHeaderCardSVG === 'function'
+    ? renderHeaderCardSVG('suite50hc-', { includeGuides: false })
+    : '';
+  const ofudaSvg = typeof renderOfudaStripSVG === 'function'
+    ? renderOfudaStripSVG('suite50of-', { includeGuides: false })
+    : '';
+  const certificateSvg = renderCoordinatedCertSVG50(s, opts);
+  const checklistSvg = renderCoordinatedChecklistSVG50(stickers, opts);
+  const checklistCsv = typeof buildCollectionChecklistCsv === 'function' ? buildCollectionChecklistCsv(stickers) : '';
+  const editionLabelSvg = renderEditionLabelSVG50(s, opts);
+  const promoSvg = renderCoordinatedPromoSVG50(s, opts);
+
+  if (prevCard && !opts.commitSync) Object.assign(card, prevCard);
+
+  const items = [
+    { key: 'sticker-front', label: 'Sticker Front', filename: `${slug}_01_sticker_front.svg`, svg: stickerFrontSvg },
+    { key: 'sticker-back', label: 'Sticker Reverse', filename: `${slug}_02_sticker_reverse.svg`, svg: stickerBackSvg },
+    { key: 'card-front', label: 'Backing Card Front', filename: `${slug}_03_backing_card_front.svg`, svg: cardFrontSvg },
+    { key: 'card-back', label: 'Backing Card Back', filename: `${slug}_04_backing_card_back.svg`, svg: cardBackSvg },
+    { key: 'header-card', label: 'Header Card', filename: `${slug}_05_header_card.svg`, svg: headerCardSvg },
+    { key: 'ofuda', label: 'Ofuda Strip', filename: `${slug}_06_ofuda_strip.svg`, svg: ofudaSvg },
+    { key: 'certificate', label: 'Certificate of Authenticity', filename: `${slug}_07_certificate_of_authenticity.svg`, svg: certificateSvg },
+    { key: 'checklist', label: 'Collector Checklist', filename: `${slug}_08_collector_checklist.svg`, svg: checklistSvg },
+    { key: 'edition-label', label: 'Edition Label', filename: `${slug}_09_edition_label.svg`, svg: editionLabelSvg },
+    { key: 'promo', label: 'Promotional Artwork', filename: `${slug}_10_promotional_artwork.svg`, svg: promoSvg },
+  ];
+  const manifest = {
+    generator: 'Haku Press Studio Coordinated Packaging Generator',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '41.50',
+    character: (s && s.titleText) || 'MONSTER',
+    colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
+    editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),
+    serial: Math.max(1, Number(opts.serial) || 1),
+    files: items.map((it) => it.filename).concat(checklistCsv ? [`${slug}_collector_checklist.csv`] : []),
+  };
+  return { slug, items, checklistCsv, manifest };
+}
+
+async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = {}) {
+  await ensureLib('JSZip', 'vendor/jszip.min.js');
+  if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
+  const suite = generateCoordinatedReleaseSuite50(s, opts);
+  const zip = new JSZip();
+  for (const item of suite.items) {
+    if (item.svg) zip.file(item.filename, item.svg);
+  }
+  if (suite.checklistCsv) zip.file(`${suite.slug}_collector_checklist.csv`, suite.checklistCsv);
+  zip.file(`${suite.slug}_release_manifest.json`, JSON.stringify(suite.manifest, null, 2));
+  const blob = await zip.generateAsync({ type: 'blob' });
+  downloadBlob(blob, `${suite.slug}_coordinated_release_suite.zip`);
+  toast(`Exported Coordinated Release Suite (${suite.items.length} assets)`);
+  return suite;
+}

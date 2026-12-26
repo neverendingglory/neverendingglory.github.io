@@ -1,3 +1,37 @@
+## 41.50
+- Added **Coordinated Packaging Generator** (`generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50` in `js/export-kit.js`, `renderCoordinatedSuitePanel50` in `js/atelier.js` under Design Lab → Releases).
+- Generates an entire matching release suite from one character: sticker & reverse, backing card front & back, header card, Ofuda strip, certificate of authenticity, collector checklist (SVG + CSV), edition label, promotional artwork, and JSON release manifest — with one-click studio palette sync and single-ZIP export.
+- Added regression test `tests/packaging4150.py`.
+
+## 41.49
+- Added dedicated **Vintage print** panel (`renderVintagePrintPanel` in `js/workshop.js`, `buildVintagePrintEffects49` in `js/svg-sticker.js`) in Design Lab.
+- Includes adjustable sliders for ink misregistration, halftone density, paper ageing, ink spread, faded colours, worn edges, and photocopy degradation, plus four presets (`Shōwa Dagashiya`, `1980s Risograph`, `Sun-Faded Vending`, `Zine Photocopy`).
+- Added regression test `tests/vintage4149.py`.
+
+## 41.48
+- Added Holographic Foil Editor (`applyFoilEditor48` in `js/svg-sticker.js`, `renderFoilEditorPanel` in `js/workshop.js` under Design Lab → Foil).
+- Supports adjustable prism cell size (12–120px), foil rotation (0–360°) and direction (`linear` / `radial`), rainbow intensity, selective foil coverage (`full`, `border-only`, `center-only`, `vignette`, `diagonal-band`, `custom-mask`), custom reflective mask upload, and an interactive 2D light-position pad.
+- Added regression test `tests/foil4148.py`.
+
+## 41.47
+- Added Physical Vinyl Colourway Simulator (`applyVinylSimulator47` in `js/svg-sticker.js`, `renderVinylSimulatorPanel` in `js/workshop.js` under Design Lab → Colourways).
+- Supports translucent vinyl, embedded glitter flecks, marbled colour swirls, glow-in-the-dark aura with darkroom toggle, directional spray-painted gradients, gloss/satin/matte finishes, and separate body/eye/teeth colour controls, plus one-click sofubi presets (`Marble GLO Flesh`, `GID Green`, `Clear Glitter`, `Matte Kuro Spray`).
+- Added regression test `tests/vinyl4147.py`.
+
+## 41.46
+- Upgraded `js/svg-sticker.js` and `js/japanese.js` (Design Lab → Lettering) with advanced Japanese typography:
+  - Arched furigana (`furiganaArch46`) following the curved title path above kanji.
+  - Per-character position (`dx`, `dy`) and rotation (`rot`) editor (`charTransforms46`).
+  - Inflated retro collectible sticker gloss (`inflated`), multiple metallic outline rings (`titleMetalRings46`), manga impact burst lettering (`manga-impact`), and brush-painted toy shop signage plaque (`shop-sign`).
+  - Vertical Japanese name banner styles (`tategakiStyle46`): Daisen cartouche, festival Nobori pennant, wood Kanban sign, and manga vertical callout.
+- Added regression test `tests/typography4146.py`.
+
+## 41.45
+- Added context-sensitive shuffle (`pressContextShuffle`, `pressHeaderVariation`, `pressOfudaVariation`, `pressStickerBackVariation`) in `js/workshop.js` and `js/app.js` so **Shuffle Style** targets only the currently visible product while preserving physical dimensions and manufacturing settings.
+- Persisted individual Shuffle/Variation locks (`pressLocks`) across sessions via `localStorage`.
+- Added a live Before/After preview and element mixer (`+ Border`, `+ Layout`, `+ Type`, `+ Palette`, `+ Foil`, `+ Background`) to Design Lab → Variations, plus a floating Before/After toggle & Revert pill on the stage after toolbar shuffles.
+- Added regression test `tests/shuffle4145.py`.
+
 ## 41.44
 - Hid redundant `#headerViewModes .mode-btn::before` masks and tightened button/Shuffle spacing so **Header Card** and **Ofuda** fit cleanly on desktop viewports.
 
