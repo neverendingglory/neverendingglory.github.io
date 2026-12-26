@@ -292,15 +292,18 @@ function initStickerEvents() {
     if (ui.autoShimmer) startAutoShimmerLoop();
   });
 
-  // Sticker Preview Backdrop bar
-  document.querySelectorAll('.bg-pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
+  // Sticker Preview Backdrop bar (delegated so Clear / White / Black / Foil / Mat always respond)
+  const backdropBar = document.getElementById('stickerBackdropBar');
+  if (backdropBar) {
+    backdropBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bg-pill[data-bg]');
+      if (!btn || !stickers[ui.activeIdx]) return;
       stickers[ui.activeIdx].backdrop = btn.dataset.bg;
       syncAllControls();
       renderStage();
       commitHistoryNow();
     });
-  });
+  }
 
   // Named Style Presets
   document.getElementById('btnSaveStylePreset').addEventListener('click', () => {

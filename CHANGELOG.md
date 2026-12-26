@@ -1,3 +1,7 @@
+## 41.51
+- Turned off the backing-card Hand-Numbering Box (`showEditionBox: false`) and cleared the default Footer Edition Line (`footerText: ''`) in `js/state.js`.
+- Fixed the Clear / White / Black / Foil / Mat surface bar (`#stageSurfaceBar` / `#stickerBackdropBar`) in Studio and Production by anchoring `main.workbench-desk` as `position: relative`, raising `#stageSurfaceBar` above the stage/ruler layer (`z-index: 32`), and switching `.bg-pill` handling in `js/events-sticker.js` to delegated clicks.
+
 ## 41.50
 - Added **Coordinated Packaging Generator** (`generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50` in `js/export-kit.js`, `renderCoordinatedSuitePanel50` in `js/atelier.js` under Design Lab → Releases).
 - Generates an entire matching release suite from one character: sticker & reverse, backing card front & back, header card, Ofuda strip, certificate of authenticity, collector checklist (SVG + CSV), edition label, promotional artwork, and JSON release manifest — with one-click studio palette sync and single-ZIP export.

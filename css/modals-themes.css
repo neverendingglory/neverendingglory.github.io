@@ -4357,3 +4357,14 @@ body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
   padding: 2px 7px !important;
   font-size: 11px !important;
 }
+
+/* === v41.51 Ensure #stageSurfaceBar / #stickerBackdropBar stays clickable above stage rulers === */
+#stageSurfaceBar {
+  z-index: 32 !important;
+  pointer-events: auto !important;
+}
+#stickerBackdropBar,
+#stickerBackdropBar .bg-pill {
+  pointer-events: auto;
+  cursor: pointer;
+}

@@ -352,7 +352,7 @@ body {
     border-right: 1px solid var(--line, #ded6c7);
   }
   main.workbench-desk {
-    position: static !important;
+    position: relative !important;
     height: auto !important;
     max-height: none !important;
     border-bottom: 0 !important;

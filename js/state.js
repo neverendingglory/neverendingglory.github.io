@@ -1075,7 +1075,7 @@ function createDefaultCard(idObj) {
     qrWhiteBox: true,
 
     backLore: '',
-    showEditionBox: true,
+    showEditionBox: false,
     editionTotal: '',
     showRakkan: false,
     rakkanText: '箔',
@@ -1085,7 +1085,7 @@ function createDefaultCard(idObj) {
     barcodeFormat: 'CODE128',
     barcodeVal: '',
     barcodePrice: '',
-    footerText: id.footerText,
+    footerText: '',
     hcSize: '100x80',
     hcFrontLayout: 'left-art',
     hcBackLayout: 'caution',
@@ -1311,7 +1311,7 @@ function resetBackingCard() {
     eggCaption: card.eggCaption || INITIAL_IDENTITY.eggCaption,
     qrUrl: card.qrUrl || INITIAL_IDENTITY.qrUrl,
     qrCaption: card.qrCaption || INITIAL_IDENTITY.qrCaption,
-    footerText: card.footerText || INITIAL_IDENTITY.footerText,
+    footerText: card.footerText || '',
   };
   const fresh = createDefaultCard(keepId);
   const activeSt = stickers[ui.activeIdx];
@@ -1704,7 +1704,7 @@ function applySofubiIdentity(idObj, silent, respectUserEdits) {
   if (canEdit('backTitle')) card.backTitle = idObj.studioName;
   if (idObj.titleFont && canEdit('headFont')) card.headFont = idObj.titleFont;
   if (canEdit('eggCaption')) card.eggCaption = idObj.eggCaption;
-  if (canEdit('footerText')) card.footerText = idObj.footerText;
+  if (canEdit('footerText')) card.footerText = '';
   if (idObj.hcColorway && canEdit('hcColorway')) card.hcColorway = idObj.hcColorway;
   if (idObj.hcAgeNote && canEdit('hcAgeNote')) card.hcAgeNote = idObj.hcAgeNote;
   if (idObj.hcCautionBody && canEdit('hcCautionBody')) card.hcCautionBody = idObj.hcCautionBody;
