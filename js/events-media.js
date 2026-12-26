@@ -567,7 +567,7 @@ function initMediaEvents() {
   // Save / Load Complete JSON (deduplicated artAssets + headLibrary + stickers + card + stylePresets)
   document.getElementById('btnSaveJson').addEventListener('click', () => {
     const payload = JSON.stringify(buildSerializedStudioPayload(), null, 2);
-    const slug = (card.brandLeft || 'sofubi').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'sofubi', { lower: true });
     downloadBlob(new Blob([payload], { type: 'application/json' }), `${slug}_studio_project.json`);
     toast('Saved complete project JSON (with heads)');
   });

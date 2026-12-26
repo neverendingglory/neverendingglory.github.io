@@ -357,7 +357,7 @@ function initExportEvents() {
         label: 'Seal PNG',
       };
     } else if (ui.mode === 'header-card') {
-      const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
       const bleed = !!ui.packBleed;
       const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
       toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
@@ -367,7 +367,7 @@ function initExportEvents() {
         label: 'Header Card PNG',
       };
     } else if (ui.mode === 'ofuda') {
-      const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
       const bleed = !!ui.packBleed;
       const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
       const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
@@ -381,7 +381,7 @@ function initExportEvents() {
       const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
       const bleed = document.getElementById('chkCardBleed').checked;
       const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
-      const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
       toast('Embedding fonts & rendering Card PNG…');
       return {
         blob: await makeCardPng(side, dpi, bleed),
@@ -565,7 +565,7 @@ function initExportEvents() {
         );
       }
     }
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Seals_${res}px.zip`);
     toast('Downloaded Seals ZIP');
   });
@@ -574,7 +574,7 @@ function initExportEvents() {
   bindExportClick('btnExpFrontPng', 'Rendering…', async () => {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
     const bleed = document.getElementById('chkCardBleed').checked;
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast('Embedding fonts & rendering Front PNG…');
     downloadBlob(await makeCardPng('front', dpi, bleed), `${slug}_Card_Front_${dpi}dpi.png`);
     toast('Downloaded Card Front PNG');
@@ -583,7 +583,7 @@ function initExportEvents() {
   bindExportClick('btnExpBackPng', 'Rendering…', async () => {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
     const bleed = document.getElementById('chkCardBleed').checked;
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast('Embedding fonts & rendering Back PNG…');
     downloadBlob(await makeCardPng('back', dpi, bleed), `${slug}_Card_Back_${dpi}dpi.png`);
     toast('Downloaded Card Back PNG');
@@ -594,7 +594,7 @@ function initExportEvents() {
     const mmW = bleed ? '69mm' : '63mm';
     const mmH = bleed ? '94mm' : '88mm';
     const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const svg = await makeCardSvg('front', 'expcfsvg-', {
       includeBleed: bleed,
       includeGuides: false,
@@ -613,7 +613,7 @@ function initExportEvents() {
     const mmW = bleed ? '69mm' : '63mm';
     const mmH = bleed ? '94mm' : '88mm';
     const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const svg = await makeCardSvg('back', 'expcbsvg-', {
       includeBleed: bleed,
       includeGuides: false,
@@ -630,7 +630,7 @@ function initExportEvents() {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
     const bleed = document.getElementById('chkCardBleed').checked;
     const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building Card Front PSD (${dpi} DPI)…`);
     const blob = await makeCardPsdBlob('front', dpi, bleed);
     downloadBlob(blob, `${slug}_Card_Front_${dpi}dpi_${tag}.psd`);
@@ -641,7 +641,7 @@ function initExportEvents() {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
     const bleed = document.getElementById('chkCardBleed').checked;
     const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building Card Back PSD (${dpi} DPI)…`);
     const blob = await makeCardPsdBlob('back', dpi, bleed);
     downloadBlob(blob, `${slug}_Card_Back_${dpi}dpi_${tag}.psd`);
@@ -652,7 +652,7 @@ function initExportEvents() {
   const handleProofSheetExport = async () => {
     const paperKey =
       (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building 1:1 ${paperKey.toUpperCase()} Proof Sheet…`);
     const pages = await buildHomeProofSheetPages(paperKey);
     if (pages.length === 1) {
@@ -685,7 +685,7 @@ function initExportEvents() {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
     const bleed = document.getElementById('chkCardBleed').checked;
     const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building 2-Page ${dpi} DPI Print PDF…`);
     const blob = await makeCardPrintPdfBlob(dpi, bleed);
     if (blob) {
@@ -697,7 +697,7 @@ function initExportEvents() {
   const handleProofPdfExport = async () => {
     const paperKey =
       (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building exact 1:1 ${paperKey.toUpperCase()} Proof PDF…`);
     const blob = await makeHomeProofPdfBlob(paperKey);
     if (blob) {
@@ -710,7 +710,7 @@ function initExportEvents() {
 
   bindExportClick('btnExpGangCardsPdf', 'Building PDF…', async () => {
     const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const paper = getGangPaperSpec();
     const cols = Math.max(1, Math.floor((paper.w - 12) / 63));
     const rows = Math.max(1, Math.floor((paper.h - 12) / 88));
@@ -728,7 +728,7 @@ function initExportEvents() {
     const mm = getStickerMm();
     const withWhite = ui.gangStickerWhitePage !== false;
     const withBack = !!ui.gangStickerBackPage;
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Building ${getGangPaperSpec().label} Gang-Run PDF (${mm}mm Seals)…`);
     const blob = await makeGangRunStickersPdfBlob(res, withWhite, undefined, withBack);
     if (blob) {
@@ -744,7 +744,7 @@ function initExportEvents() {
   bindExportClick('btnExpGangStickerBacksPdf', 'Building PDF…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 1024;
     const mm = getStickerMm();
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const paper = getGangPaperSpec();
     toast(`Building mirrored ${paper.label} Ura-Seal Backs PDF (${mm}mm)…`);
     const blob = await makeGangRunStickerBacksPdfBlob(res);
@@ -783,7 +783,7 @@ function initExportEvents() {
   bindExportClick('btnExpSeriesLineup', 'Rendering…', async () => {
     const aspect = document.getElementById('selLineupAspect').value || '4:5';
     const incCard = document.getElementById('chkLineupCard').checked;
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     toast(`Rendering ${aspect} Full Series Lineup PNG…`);
     const blob = await exportSeriesLineupPng(aspect, incCard);
     downloadBlob(blob, `${slug}_Series_Lineup_${aspect.replace(':', 'x')}.png`);
@@ -803,7 +803,7 @@ function initExportEvents() {
 
   // Header Card & Ofuda Strip exports (dynamic preset sizing + Gang-Run A4 + Layered PSD)
   const doExportHeaderPng = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w,
@@ -814,7 +814,7 @@ function initExportEvents() {
     toast('Downloaded Header Card PNG');
   };
   const doExportHeaderSvg = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w,
@@ -833,7 +833,7 @@ function initExportEvents() {
     toast('Downloaded Header Card SVG');
   };
   const doExportHeaderPdf = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w,
@@ -856,7 +856,7 @@ function initExportEvents() {
     }
   };
   const doExportHeaderPsd = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w,
@@ -868,7 +868,7 @@ function initExportEvents() {
     toast('Downloaded Layered Header Card PSD');
   };
   const doExportGangHeaderPdf = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     toast(`Building A4 Gang-Run PDF (${d.w}×${d.h}mm Header Cards)…`);
@@ -898,7 +898,7 @@ function initExportEvents() {
       .map((t) => t.trim())
       .filter(Boolean);
     if (!tags.length) return toast('Enter at least one colorway tag');
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const d = getHeaderCardDims();
     const bleed = !!ui.packBleed;
     const w = bleed ? d.w + 6 : d.w,
@@ -912,7 +912,7 @@ function initExportEvents() {
       toast(`Building ${tags.length} colorway header cards (${sizeTag})…`);
       for (let i = 0; i < tags.length; i++) {
         card.hcColorway = tags[i];
-        const safeTag = tags[i].replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || `run_${i + 1}`;
+        const safeTag = sanitizeFilenameSlug(tags[i], `run_${i + 1}`);
         const svg = await makeHeaderCardSvg(`bhc${i}-`, {
           includeGuides: false,
           includeBleed: bleed,
@@ -935,7 +935,7 @@ function initExportEvents() {
   });
 
   bindExportClick('btnExpOfudaPng', 'Rendering…', async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const bleed = !!ui.packBleed;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
@@ -944,7 +944,7 @@ function initExportEvents() {
     toast('Downloaded Ofuda Strip PNG');
   });
   bindExportClick('btnExpOfudaPdf', 'Building…', async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const bleed = !!ui.packBleed;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const w = bleed ? od.w + 6 : od.w,
@@ -967,7 +967,7 @@ function initExportEvents() {
     }
   });
   const doExportGangOfudaPdf = async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const bleed = !!ui.packBleed;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const paper = getGangPaperSpec();
@@ -983,7 +983,7 @@ function initExportEvents() {
   bindExportClick('btnExpGangOfudaPdf2', 'Building PDF…', doExportGangOfudaPdf);
 
   bindExportClick('btnExpOfudaPsd', 'Building PSD…', async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const bleed = !!ui.packBleed;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
@@ -1001,7 +1001,7 @@ function initExportEvents() {
   });
 
   bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     const bleed = !!ui.packBleed;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const w = bleed ? od.w + 6 : od.w,

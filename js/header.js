@@ -2277,7 +2277,7 @@ function openBoxStudio99() {
 
   q('#boxExpSvg99').onclick = async () => {
     const { svg, m, useBleed } = await buildExportSvg();
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm${useBleed ? '_bleed' : ''}.svg`);
     toast('Downloaded Tuck-Box Dieline SVG (mm)');
   };
@@ -2287,7 +2287,7 @@ function openBoxStudio99() {
     const pxW = Math.round((outW / 25.4) * 300);
     const pxH = Math.round((outH / 25.4) * 300);
     const pngBlob = await svgToPngBlob(svg, pxW, pxH);
-    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
     downloadBlob(pngBlob, `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm_300dpi${useBleed ? '_bleed' : ''}.png`);
     toast('Downloaded 300 DPI Tuck-Box PNG');
   };
@@ -2296,7 +2296,7 @@ function openBoxStudio99() {
     const { svg, m, outW, outH, useBleed } = await buildExportSvg();
     const pdfBlob = await makeSinglePagePdfFromSvg(svg, outW, outH, 300, `${card.brandLeft || 'Haku Press'} — Box Dieline ${m.w}×${m.d}×${m.h}mm`, useBleed ? 3 : 0);
     if (pdfBlob) {
-      const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
       downloadBlob(pdfBlob, `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm_1to1${useBleed ? '_bleed' : ''}.pdf`);
       toast('Downloaded 1:1 Tuck-Box Press PDF');
     }

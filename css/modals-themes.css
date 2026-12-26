@@ -4368,3 +4368,216 @@ body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
   pointer-events: auto;
   cursor: pointer;
 }
+
+/* === v41.56 Expanded Mix-and-Match Character Creator saved presets & tools === */
+.cc56-saved-box {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cc56-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cc56-saved-head strong {
+  font-size: 12px !important;
+}
+.cc56-saved-tools {
+  display: inline-flex;
+  gap: 4px;
+}
+.cc56-saved-tools button {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+}
+.cc56-save-row {
+  display: flex;
+  gap: 6px;
+}
+.cc56-save-row input {
+  flex: 1;
+  min-width: 0;
+}
+.cc56-saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cc56-saved-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.cc56-saved-chip button {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+}
+.cc56-saved-chip .cc56-del-btn {
+  border-left: 1px solid var(--line) !important;
+  color: var(--red);
+  padding: 2px 6px !important;
+}
+.cc56-empty {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* === v41.58 User-Created Templates & Template Sharing === */
+.tpl58-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tpl58-create-box {
+  padding: 10px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  border-radius: 3px;
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tpl58-create-box strong {
+  font-size: 13px !important;
+}
+.tpl58-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tpl58-form-row input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.tpl58-file-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--sheet);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tpl58-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.tpl58-card {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--sheet);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tpl58-thumb {
+  aspect-ratio: 1 / 1;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+}
+.tpl58-thumb svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+.tpl58-meta strong {
+  display: block;
+  font-size: 13px !important;
+}
+.tpl58-meta small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.tpl58-meta p {
+  margin: 4px 0 0 !important;
+  font-size: 11.5px;
+}
+.tpl58-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+.tpl58-actions button {
+  padding: 3px 7px !important;
+  font-size: 11px !important;
+}
+.tpl58-del {
+  color: var(--red) !important;
+  margin-left: auto;
+}
+.tpl58-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* === v41.59 Japanese Collectible Sticker Album Generator === */
+.album59-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.album59-controls {
+  padding: 10px;
+  border: 1px solid var(--brass-accent, #9e7f40);
+  border-radius: 3px;
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.album59-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.album59-row label {
+  flex: 1 1 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.album59-page-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+.album59-preview {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 360px;
+}
+.album59-preview svg {
+  max-width: 100%;
+  max-height: 62vh;
+  width: auto;
+  height: auto;
+  box-shadow: 0 10px 28px rgba(16, 12, 8, 0.22);
+}

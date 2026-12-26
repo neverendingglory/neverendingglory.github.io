@@ -10,21 +10,108 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 2800);
 }
 
+const WINDOWS_RESERVED_NAMES55 = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
+function sanitizeFilenameSlug(input, fallback = 'haku_press', opts = {}) {
+  const sep = opts.sep === '-' ? '-' : '_';
+  const maxLen = Math.max(12, Math.min(140, Number(opts.maxLen) || 88));
+  let s = String(input == null ? '' : input);
+  try {
+    s = s.normalize('NFC');
+  } catch {}
+  // Preserve Unicode letters & numbers (kanji, kana, Latin, digits); strip illegal path/control chars
+  s = s
+    .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]+/g, sep)
+    .replace(/[^\p{L}\p{N}_-]+/gu, sep)
+    .replace(new RegExp(`[_-]{2,}`, 'g'), sep)
+    .replace(/^[._\s-]+|[._\s-]+$/g, '');
+  if (opts.lower) s = s.toLowerCase();
+  s = Array.from(s).slice(0, maxLen).join('').replace(/^[._\s-]+|[._\s-]+$/g, '');
+  if (!s) s = String(fallback || 'haku_press');
+  if (WINDOWS_RESERVED_NAMES55.test(s)) s = `${s}${sep}file`;
+  return s;
+}
+
+function sanitizeDownloadFilename(filename, fallback = 'haku_press_export') {
+  let raw = String(filename == null ? '' : filename).trim();
+  try {
+    raw = raw.normalize('NFC');
+  } catch {}
+  const m = raw.match(/^(.*?)(\.[a-zA-Z0-9]{1,8})$/);
+  const stem = m ? m[1] : raw;
+  const ext = m ? m[2].toLowerCase() : '';
+  const safeStem = sanitizeFilenameSlug(stem, fallback, { maxLen: 120 });
+  return safeStem + ext;
+}
+
+function makeUniqueZipPath(usedSet, rawPath) {
+  const parts = String(rawPath || 'file.bin')
+    .split('/')
+    .filter(Boolean);
+  const filePart = parts.pop() || 'file.bin';
+  const dirParts = parts.map((seg) => sanitizeFilenameSlug(seg, 'folder', { maxLen: 48 }));
+  const safeFile = sanitizeDownloadFilename(filePart, 'export');
+  const m = safeFile.match(/^(.*?)(\.[a-zA-Z0-9]{1,8})$/);
+  const base = m ? m[1] : safeFile;
+  const ext = m ? m[2] : '';
+  const prefix = dirParts.length ? dirParts.join('/') + '/' : '';
+  let candidate = prefix + base + ext;
+  let n = 2;
+  while (usedSet && usedSet.has(candidate.toLowerCase())) {
+    candidate = `${prefix}${base}_${n}${ext}`;
+    n++;
+  }
+  if (usedSet) usedSet.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function canvasToPngBlobSafe(canvas) {
+  return new Promise((resolve, reject) => {
+    if (!canvas || !canvas.width || !canvas.height) {
+      return reject(new Error('Cannot export empty canvas'));
+    }
+    try {
+      canvas.toBlob((blob) => {
+        if (blob && blob.size > 0) return resolve(blob);
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const bin = atob(dataUrl.split(',')[1] || '');
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve(new Blob([bytes], { type: 'image/png' }));
+        } catch (e) {
+          reject(new Error('Canvas PNG export failed: ' + ((e && e.message) || 'unknown')));
+        }
+      }, 'image/png');
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
 function downloadBlob(blob, filename) {
+  if (!blob || (typeof blob.size === 'number' && blob.size === 0)) {
+    throw new Error('Generated export file was empty');
+  }
+  const safeName = sanitizeDownloadFilename(filename, 'haku_press_export');
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = safeName;
+  a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  // Keep object URL alive for 15s so large 3000px PNGs, CMYK PSDs & ZIPs finish writing cleanly
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
 }
 
 function canNativeShareFile(filename, mime) {
   try {
     if (!navigator.share || !navigator.canShare) return false;
-    const probe = new File([new Uint8Array([0])], filename || 'preview.png', { type: mime || 'image/png' });
+    const probe = new File([new Uint8Array([0])], sanitizeDownloadFilename(filename || 'preview.png'), {
+      type: mime || 'image/png',
+    });
     return navigator.canShare({ files: [probe] });
   } catch (e) {
     return false;
@@ -32,48 +119,77 @@ function canNativeShareFile(filename, mime) {
 }
 
 async function shareOrDownloadBlob(blob, filename) {
+  if (!blob || (typeof blob.size === 'number' && blob.size === 0)) {
+    throw new Error('Generated export file was empty');
+  }
+  const safeName = sanitizeDownloadFilename(filename, 'haku_press_export');
   try {
-    const file = new File([blob], filename, { type: blob.type || 'image/png' });
+    const file = new File([blob], safeName, { type: blob.type || 'image/png' });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: filename });
+      await navigator.share({ files: [file], title: safeName });
       return true;
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return false;
     console.warn('[js/export-print.js]', e);
   }
-  downloadBlob(blob, filename);
+  downloadBlob(blob, safeName);
   return false;
 }
 
 function svgToPngBlob(svgStr, width, height) {
+  const w = Math.max(1, Math.round(Number(width) || 0));
+  const h = Math.max(1, Math.round(Number(height) || 0));
+  if (!svgStr || typeof svgStr !== 'string') {
+    return Promise.reject(new Error('SVG markup was empty'));
+  }
   return new Promise((resolve, reject) => {
     const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
+    const blobUrl = URL.createObjectURL(blob);
+    let settled = false;
+    let triedDataFallback = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(blobUrl);
+      reject(new Error('SVG rasterization timed out'));
+    }, 25000);
+    const finish = (err, res) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      URL.revokeObjectURL(blobUrl);
+      if (err) reject(err);
+      else resolve(res);
+    };
     const img = new Image();
+    img.decoding = 'async';
     img.onload = () => {
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = w;
+        canvas.height = h;
         const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        URL.revokeObjectURL(url);
-        canvas.toBlob((pngBlob) => {
-          if (pngBlob) resolve(pngBlob);
-          else reject(new Error('Canvas toBlob failed'));
-        }, 'image/png');
+        if (!ctx) return finish(new Error('2D canvas context unavailable'));
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        canvasToPngBlobSafe(canvas).then(
+          (pngBlob) => finish(null, pngBlob),
+          (err) => finish(err)
+        );
       } catch (err) {
-        URL.revokeObjectURL(url);
-        reject(err);
+        finish(err);
       }
     };
-    img.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
+    img.onerror = () => {
+      if (!triedDataFallback) {
+        triedDataFallback = true;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        return;
+      }
+      finish(new Error('Could not decode SVG for PNG export'));
     };
-    img.src = url;
+    img.src = blobUrl;
   });
 }
 

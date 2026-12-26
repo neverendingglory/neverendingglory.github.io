@@ -794,7 +794,7 @@ async function exportCompleteReleaseKit() {
   const packBleed = !!ui.packBleed;
   const paperKey =
     (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
-  const studioSlug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+  const studioSlug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
 
   const stBleed = !!ui.stickerBleed;
   const stOutMm = stBleed ? stMm + 4 : stMm;
@@ -1017,7 +1017,7 @@ async function exportCleanedHeadsZip() {
     const blob = await (await fetch(it.url)).blob();
     zip.file(isPressSvg(it.url) ? it.name.replace(/png$/, 'svg') : it.name, blob);
   }
-  const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+  const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
   downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Cleaned_Artwork.zip`);
   toast(`Downloaded ${items.length} cleaned artwork file(s) (.ZIP)`);
 }
@@ -1065,7 +1065,7 @@ function downloadStandaloneHtmlWithHeads() {
 
     const isMultiFile = !!document.querySelector('script[src^="js/"]');
     const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
-    const slug = (card.brandLeft || 'sofubi').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'sofubi', { lower: true });
     downloadBlob(
       new Blob([finalHtml], { type: 'text/html;charset=utf-8' }),
       `${slug}_press_studio_with_heads.html`
@@ -1740,7 +1740,7 @@ function renderCoordinatedPromoSVG50(s, opts = {}) {
 function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}) {
   const prevCard = opts.syncPackaging ? { ...card } : null;
   if (opts.syncPackaging) syncCoordinatedPackaging50(s, opts);
-  const slug = ((s && s.titleText) || 'release').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'release';
+  const slug = sanitizeFilenameSlug(s && s.titleText, 'release', { sep: '-', lower: true });
   const stickerFrontSvg = typeof renderStickerSVG === 'function'
     ? renderStickerSVG(s, 'suite50sf-', { includeBackdrop: true, includeGuides: false, includeArt: true })
     : '';
@@ -1796,11 +1796,12 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
   const suite = generateCoordinatedReleaseSuite50(s, opts);
   const zip = new JSZip();
+  const usedPaths = new Set();
   for (const item of suite.items) {
-    if (item.svg) zip.file(item.filename, item.svg);
+    if (item.svg) zip.file(makeUniqueZipPath(usedPaths, item.filename), item.svg);
   }
-  if (suite.checklistCsv) zip.file(`${suite.slug}_collector_checklist.csv`, suite.checklistCsv);
-  zip.file(`${suite.slug}_release_manifest.json`, JSON.stringify(suite.manifest, null, 2));
+  if (suite.checklistCsv) zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_collector_checklist.csv`), suite.checklistCsv);
+  zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_release_manifest.json`), JSON.stringify(suite.manifest, null, 2));
   const blob = await zip.generateAsync({ type: 'blob' });
   downloadBlob(blob, `${suite.slug}_coordinated_release_suite.zip`);
   toast(`Exported Coordinated Release Suite (${suite.items.length} assets)`);

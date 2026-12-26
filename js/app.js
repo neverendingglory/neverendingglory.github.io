@@ -1307,7 +1307,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.54`,
+      `Haku Press Studio v41.59`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1729,6 +1729,7 @@ function init() {
   installInspector129();
   installHeader42();
   restoreSidebarTabs();
+  if (typeof importSharedTemplateFromHash58 === 'function') importSharedTemplateFromHash58();
   try {
     const curUrl = new URL(window.location.href);
     if (curUrl.searchParams.has('_v')) {

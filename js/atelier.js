@@ -179,7 +179,16 @@ function createCanvas(w, h = w) {
   return c;
 }
 function downloadCanvasPng(c, name) {
-  c.toBlob((blob) => downloadBlob(blob, name + '.png'));
+  if (typeof canvasToPngBlobSafe === 'function') {
+    canvasToPngBlobSafe(c).then(
+      (blob) => downloadBlob(blob, name + '.png'),
+      (err) => toast('PNG export failed: ' + ((err && err.message) || 'unknown'))
+    );
+    return;
+  }
+  c.toBlob((blob) => {
+    if (blob) downloadBlob(blob, name + '.png');
+  });
 }
 function makeLabButton(name, fn) {
   const b = document.createElement('button');
@@ -224,24 +233,25 @@ function applyCustomArt(s, xml, builder = null) {
   labSave('Vector head applied');
 }
 const MONSTER_PARTS = {
-  Head: ['Oni Mask', 'Daruma Round', 'Tengu Mask', 'Kitsune Fox', 'Kappa Dome', 'Hannya Demon'],
-  Body: ['Head Only', 'Happi Festival Coat', 'Samurai Armor', 'Monk Kesā Robe', 'Oni Tiger Vest', 'Yōkai Cloud Tail'],
-  Horns: ['Hannya Horns', 'Tokin Cap', 'Kabuto Crest', 'Kappa Dish', 'Single Oni Horn', 'None'],
-  Eyes: ['Kabuki Glare', 'Daruma Staring', 'Kitsune Slit', 'Hitotsume (One-Eye)', 'Three-Eye Yōkai', 'Fierce Crescent'],
-  Nose: ['Oni Snout', 'Tengu Long Nose', 'Karasu Beak', 'Kitsune Snout', 'None'],
-  Mouth: ['Hannya Fangs', 'Daruma Scowl', 'Kabuki Grin', 'Kitsune Smirk', 'Fierce Roar'],
-  Skin: ['Kumadori Lines', 'Forehead Ofuda', 'Gold Scales', 'Yōkai Markings', 'Plain'],
-  Hair: ['Kaen Flame Mane', 'Daruma Brows & Beard', 'Kabuki Lion Mane', 'Chōnmage Topknot', 'Bare'],
-  PropLeft: ['None', 'Kanabō Iron Club', 'Uchiwa Fan', 'Chōchin Lantern', 'Ofuda Staff', 'Sake Gourd'],
-  PropRight: ['None', 'Katana Blade', 'Paper Talisman', 'Gold Koban Coin', 'Daruma Bell', 'Fireball Wisp'],
-  Extras: ['Raijin Drum Halo', 'Juzu Prayer Beads', 'Kitsune Ears', 'Hitodama Wisps', 'Pointed Oni Ears', 'None'],
-  Aura: ['None', 'Shimenawa Rope', 'Happi Collar', 'Sakura Petals', 'Lightning Bolts', 'Sunburst Rays', 'Torii Gate'],
-  Callout: ['None', '参上! (Arrived)', '妖怪 (Yōkai)', 'ゴゴゴ (Rumble)', 'ドーン! (Boom)', '限定 (Limited)', '封印 (Sealed)'],
+  Head: ['Oni Mask', 'Daruma Round', 'Tengu Mask', 'Kitsune Fox', 'Kappa Dome', 'Hannya Demon', 'Karasu Crow', 'Mecha Kaiju', 'Noppera Ghost', 'Kokeshi Doll'],
+  Body: ['Head Only', 'Happi Festival Coat', 'Samurai Armor', 'Monk Kesā Robe', 'Oni Tiger Vest', 'Yōkai Cloud Tail', 'Mecha Chassis', 'Shrine Miko Robe', 'Festival Yukata'],
+  Horns: ['Hannya Horns', 'Tokin Cap', 'Kabuto Crest', 'Kappa Dish', 'Single Oni Horn', 'None', 'Mecha Antenna', 'Fox Mask Side', 'Kasa Straw Hat'],
+  Eyes: ['Kabuki Glare', 'Daruma Staring', 'Kitsune Slit', 'Hitotsume (One-Eye)', 'Three-Eye Yōkai', 'Fierce Crescent', 'Mecha Visor', 'Spiral Hypno', 'X-Scarred Eyes'],
+  Nose: ['Oni Snout', 'Tengu Long Nose', 'Karasu Beak', 'Kitsune Snout', 'None', 'Skull Nasal', 'Mecha Vent'],
+  Mouth: ['Hannya Fangs', 'Daruma Scowl', 'Kabuki Grin', 'Kitsune Smirk', 'Fierce Roar', 'Mecha Grill', 'Stitched Grin', 'Tusked Underbite'],
+  Skin: ['Kumadori Lines', 'Forehead Ofuda', 'Gold Scales', 'Yōkai Markings', 'Plain', 'Cracked Porcelain', 'Circuit Lines', 'Lightning Scars'],
+  Hair: ['Kaen Flame Mane', 'Daruma Brows & Beard', 'Kabuki Lion Mane', 'Chōnmage Topknot', 'Bare', 'Spiky Kaiju Crest', 'Twin Buns', 'Hime Cut'],
+  Accessories: ['None', 'Round Glasses', 'Eyepatch', 'Bandage Cross', 'Kitsune Cheek Bells', 'Ninja Mask', 'Gold Monocle'],
+  PropLeft: ['None', 'Kanabō Iron Club', 'Uchiwa Fan', 'Chōchin Lantern', 'Ofuda Staff', 'Sake Gourd', 'Shuriken Star', 'Naginata Glaive', 'Sofubi Spray Can'],
+  PropRight: ['None', 'Katana Blade', 'Paper Talisman', 'Gold Koban Coin', 'Daruma Bell', 'Fireball Wisp', 'Kusarigama Chain', 'Kokeshi Mini', 'Bikkuri Seal'],
+  Extras: ['Raijin Drum Halo', 'Juzu Prayer Beads', 'Kitsune Ears', 'Hitodama Wisps', 'Pointed Oni Ears', 'None', 'Bat Wings', 'Mecha Thrusters', 'Kitsune Nine-Tails'],
+  Aura: ['None', 'Shimenawa Rope', 'Happi Collar', 'Sakura Petals', 'Lightning Bolts', 'Sunburst Rays', 'Torii Gate', 'Kamon Crest Halo', 'Seigaiha Wave'],
+  Callout: ['None', '参上! (Arrived)', '妖怪 (Yōkai)', 'ゴゴゴ (Rumble)', 'ドーン! (Boom)', '限定 (Limited)', '封印 (Sealed)', '秘 (Secret)', '極 (Ultimate)'],
 };
 
 const MONSTER_PART_GROUPS95 = [
   { id: 'chr', label: 'Character|キャラ|角色|角色|캐릭터|ตัวละคร', cats: ['Head', 'Body', 'Eyes', 'Nose', 'Mouth', 'Skin'] },
-  { id: 'gear', label: 'Gear & FX|装備・演出|裝備與特效|装备与特效|장비·효과|อุปกรณ์และเอฟเฟกต์', cats: ['Horns', 'Hair', 'PropLeft', 'PropRight', 'Extras', 'Aura', 'Callout'] },
+  { id: 'gear', label: 'Gear & FX|装備・演出|裝備與特效|装备与特效|장비·효과|อุปกรณ์และเอฟเฟกต์', cats: ['Horns', 'Hair', 'Accessories', 'PropLeft', 'PropRight', 'Extras', 'Aura', 'Callout'] },
 ];
 
 const MONSTER_NONE_INDEX95 = {
@@ -250,12 +260,29 @@ const MONSTER_NONE_INDEX95 = {
   Nose: 4,
   Skin: 4,
   Hair: 4,
+  Accessories: 0,
   PropLeft: 0,
   PropRight: 0,
   Extras: 5,
   Aura: 0,
   Callout: 0,
 };
+
+const CUSTOM_CHARS_STORAGE_KEY56 = 'haku_custom_characters_v1';
+function loadCustomCharacters56() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_CHARS_STORAGE_KEY56);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((x) => x && x.name && x.model) : [];
+  } catch {
+    return [];
+  }
+}
+function saveCustomCharacters56(list) {
+  try {
+    localStorage.setItem(CUSTOM_CHARS_STORAGE_KEY56, JSON.stringify((list || []).slice(0, 32)));
+  } catch {}
+}
 
 function shadeHex20(hex, delta) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
@@ -365,6 +392,14 @@ function buildMonsterSvg(d, opts = {}) {
     'M500 164C290 164 186 254 168 432C112 560 124 748 258 830C342 894 426 912 500 912C574 912 658 894 742 830C876 748 888 560 832 432C814 254 710 164 500 164Z',
     // 5: Hannya Demon — angular sculpted Noh demon mask
     'M500 132C334 132 222 216 192 386L152 518L226 606L218 726C282 848 390 928 500 928C610 928 718 848 782 726L774 606L848 518L808 386C778 216 666 132 500 132Z',
+    // 6: Karasu Crow — sharp feathered tengu-crow skull
+    'M500 128C326 128 206 232 178 408L142 544L228 666L318 812L500 916L682 812L772 666L858 544L822 408C794 232 674 128 500 128Z',
+    // 7: Mecha Kaiju — armored octagonal super-robot kaiju helmet
+    'M300 144H700L844 294V632L718 874L500 918L282 874L156 632V294Z',
+    // 8: Noppera Ghost — smooth elongated Edo phantom silhouette
+    'M500 126C314 126 202 252 198 468C194 696 296 908 500 926C704 908 806 696 802 468C798 252 686 126 500 126Z',
+    // 9: Kokeshi Doll — classic lathe-turned wooden folk-doll head
+    'M500 138C284 138 160 274 164 494C168 712 288 878 500 886C712 878 832 712 836 494C840 274 716 138 500 138Z',
   ];
 
   const headIdx = pick('Head');
@@ -444,6 +479,23 @@ function buildMonsterSvg(d, opts = {}) {
         `<rect x="730" y="254" width="64" height="670" rx="8" fill="${hot}" stroke="${ink}" stroke-width="14"/>` +
         `<rect x="466" y="256" width="68" height="72" rx="4" fill="${ink}" stroke="${ink}" stroke-width="10"/>` +
         `</g>`,
+      // 7: Kamon Crest Halo (double brass ring with cardinal diamond studs)
+      `<g>` +
+        `<circle cx="500" cy="500" r="434" fill="none" stroke="${hot}" stroke-width="24"/>` +
+        `<circle cx="500" cy="500" r="392" fill="none" stroke="${light}" stroke-width="10" stroke-dasharray="28 18"/>` +
+        path('M500 32L534 74L500 116L466 74Z', light, ` stroke-width="10"`) +
+        path('M500 884L534 926L500 968L466 926Z', light, ` stroke-width="10"`) +
+        path('M32 500L74 466L116 500L74 534Z', light, ` stroke-width="10"`) +
+        path('M884 500L926 466L968 500L926 534Z', light, ` stroke-width="10"`) +
+        `</g>`,
+      // 8: Seigaiha Wave (layered Edo ocean crest backdrop)
+      `<g>` +
+        oval(240, 820, 190, 150, hot, ` stroke-width="12"`) +
+        oval(760, 820, 190, 150, hot, ` stroke-width="12"`) +
+        oval(500, 840, 220, 168, light, ` stroke-width="12"`) +
+        oval(500, 856, 156, 118, hot, ` stroke-width="10"`) +
+        oval(500, 876, 92, 68, light, ` stroke-width="10"`) +
+        `</g>`,
     ][pick('Aura')],
 
     Extras: [
@@ -492,6 +544,23 @@ function buildMonsterSvg(d, opts = {}) {
       ),
       // 5: None
       '',
+      // 6: Bat Wings
+      pair(
+        path('M216 424L44 268L92 438L38 524L138 564L108 666L238 584Z', ink) +
+          path('M204 452L86 334L124 462L88 518L178 546Z', hot, ` stroke="none" opacity="0.72"`)
+      ),
+      // 7: Mecha Thrusters
+      pair(
+        path('M186 364L74 316L58 534L168 568Z', hot, ` stroke-width="13"`) +
+          `<rect x="86" y="366" width="56" height="28" rx="4" fill="${light}" stroke="${ink}" stroke-width="8"/>` +
+          path('M82 544L46 668L116 616L148 672L144 562Z', light, ` stroke-width="10"`)
+      ),
+      // 8: Kitsune Nine-Tails Fan
+      pair(
+        path('M230 620C96 588 32 456 76 322C136 376 176 444 224 518Z', light, ` stroke-width="13"`) +
+          path('M76 322C116 346 144 378 162 414C118 418 86 394 76 322Z', hot, ` stroke="none"`) +
+          path('M244 712C114 736 44 648 62 528C128 560 182 608 238 664Z', light, ` stroke-width="13"`)
+      ),
     ][pick('Extras')],
 
     Head: path(facePaths[headIdx], skin) + headCelShadow + path(facePaths[headIdx], 'none', ` stroke-width="18"`),
@@ -528,6 +597,17 @@ function buildMonsterSvg(d, opts = {}) {
         oval(500, 234, 8, 12, light, ` stroke="none"`),
       // 4: Plain
       '',
+      // 5: Cracked Porcelain
+      strokePath('M320 210L366 304L332 378M686 244L632 326L672 412L634 476M248 620L314 662L284 734', 9, ink),
+      // 6: Circuit Lines
+      pair(
+        strokePath('M236 330H312L346 364M224 590H298L334 626', 8, light) +
+          oval(346, 364, 12, 12, hot, ` stroke-width="7"`) +
+          oval(334, 626, 12, 12, hot, ` stroke-width="7"`)
+      ),
+      // 7: Lightning Scars
+      path('M356 206L306 320L358 334L296 474', 'none', ` stroke="${hot}" stroke-width="14"`) +
+        path('M668 524L626 618L668 632L616 742', 'none', ` stroke="${hot}" stroke-width="12"`),
     ][pick('Skin')],
 
     Hair: [
@@ -563,6 +643,18 @@ function buildMonsterSvg(d, opts = {}) {
         pair(strokePath('M276 226Q372 182 464 214', 8, light)),
       // 4: Bare
       '',
+      // 5: Spiky Kaiju Crest
+      path('M216 286L262 114L356 208L438 56L500 182L562 56L644 208L738 114L784 286Q500 202 216 286Z', hot, ` stroke-width="14"`) +
+        path('M328 214L438 96L500 198L562 96L672 214Q500 182 328 214Z', light, ` stroke="none" opacity="0.5"`),
+      // 6: Twin Buns
+      pair(
+        oval(248, 174, 88, 84, ink, ` stroke-width="14"`) +
+          path('M182 222Q248 258 314 222', 'none', ` stroke="${hot}" stroke-width="18"`) +
+          oval(224, 148, 22, 14, light, ` stroke="none" opacity="0.45"`)
+      ) + path('M224 276Q500 176 776 276Q646 218 500 226Q354 218 224 276Z', ink),
+      // 7: Hime Cut
+      path('M176 312C184 152 316 116 500 116C684 116 816 152 824 312L856 644H758L746 312Q624 242 500 246Q376 242 254 312L242 644H144Z', ink) +
+        strokePath('M286 244H714', 10, hot),
     ][pick('Hair')],
 
     Horns: [
@@ -594,6 +686,20 @@ function buildMonsterSvg(d, opts = {}) {
         strokePath('M454 172Q500 156 546 172M468 124Q500 112 532 124M482 82Q500 74 518 82', 9, ink),
       // 5: None
       '',
+      // 6: Mecha Antenna V-Fin
+      path('M500 218L226 68L264 158L456 234H544L736 158L774 68Z', hot, ` stroke-width="13"`) +
+        path('M500 144L542 204L500 262L458 204Z', light, ` stroke-width="11"`),
+      // 7: Fox Mask Side
+      `<g transform="translate(706 164) rotate(22)">` +
+        path('M0 -110L-68 -18L-56 76L0 114L56 76L68 -18Z', light, ` stroke-width="12"`) +
+        path('M-56 -28L-76 -118L-14 -72Z', light, ` stroke-width="11"`) +
+        path('M56 -28L76 -118L14 -72Z', light, ` stroke-width="11"`) +
+        strokePath('M-34 8Q-18 -8 -4 10M34 8Q18 -8 4 10', 8, hot) +
+        `</g>`,
+      // 8: Kasa Straw Hat
+      path('M64 268Q500 44 936 268Q500 326 64 268Z', hot, ` stroke-width="15"`) +
+        strokePath('M162 246Q500 132 838 246M268 206Q500 124 732 206', 8, ink) +
+        oval(500, 152, 54, 24, light, ` stroke-width="10"`),
     ][pick('Horns')],
 
     Eyes: [
@@ -621,6 +727,22 @@ function buildMonsterSvg(d, opts = {}) {
         path('M226 418Q346 332 454 434Q346 392 226 418Z', hot, ` stroke-width="12"`) +
           path('M248 416Q346 368 432 426Q346 404 248 416Z', ink, ` stroke="none"`)
       ),
+      // 6: Mecha Visor
+      path('M196 362H804L766 476H234Z', ink, ` stroke-width="14"`) +
+        path('M232 384H768L742 454H258Z', hot, ` stroke="none"`) +
+        path('M268 394H462L420 444H256Z', light, ` stroke="none" opacity="0.62"`),
+      // 7: Spiral Hypno
+      pair(
+        oval(346, 422, 86, 86, light, ` stroke-width="13"`) +
+          `<circle cx="346" cy="422" r="56" fill="none" stroke="${ink}" stroke-width="11"/>` +
+          `<circle cx="346" cy="422" r="28" fill="none" stroke="${hot}" stroke-width="11"/>` +
+          oval(346, 422, 10, 10, ink, ` stroke="none"`)
+      ),
+      // 8: X-Scarred Eyes
+      pair(
+        oval(346, 422, 76, 76, light, ` stroke-width="13"`) +
+          strokePath('M302 378L390 466M390 378L302 466', 18, ink)
+      ),
     ][pick('Eyes')],
 
     Nose: [
@@ -642,6 +764,11 @@ function buildMonsterSvg(d, opts = {}) {
         oval(490, 544, 9, 6, light, ` stroke="none" opacity="0.75"`),
       // 4: None
       '',
+      // 5: Skull Nasal
+      path('M500 478L452 574Q476 594 500 564Q524 594 548 574Z', ink),
+      // 6: Mecha Vent
+      `<rect x="444" y="492" width="112" height="74" rx="10" fill="${light}" stroke="${ink}" stroke-width="11"/>` +
+        strokePath('M464 514H536M464 532H536M464 550H536', 8, ink),
     ][pick('Nose')],
 
     Mouth: [
@@ -675,7 +802,45 @@ function buildMonsterSvg(d, opts = {}) {
             path('M286 814L318 726L358 824Z', light, ` stroke-width="10"`) +
             path('M378 828L410 758L446 832Z', light, ` stroke-width="10"`)
         ),
+      // 5: Mecha Grill
+      `<rect x="286" y="644" width="428" height="148" rx="22" fill="${ink}" stroke="${ink}" stroke-width="12"/>` +
+        `<rect x="312" y="666" width="376" height="104" rx="12" fill="${light}" stroke="${ink}" stroke-width="8"/>` +
+        strokePath('M384 666V770M462 666V770M538 666V770M616 666V770M312 718H688', 10, ink),
+      // 6: Stitched Grin
+      strokePath('M258 686Q500 792 742 686', 16, ink) +
+        strokePath('M324 686V756M412 708V778M500 716V786M588 708V778M676 686V756', 12, ink),
+      // 7: Tusked Underbite
+      path('M248 674Q500 746 752 674Q742 824 500 828Q258 824 248 674Z', ink) +
+        pair(path('M286 792L318 614L386 782Z', light, ` stroke-width="12"`)),
     ][pick('Mouth')],
+
+    Accessories: [
+      // 0: None
+      '',
+      // 1: Round Glasses
+      pair(`<circle cx="346" cy="422" r="102" fill="none" stroke="${ink}" stroke-width="16"/>`) +
+        strokePath('M448 422H552', 14, ink),
+      // 2: Eyepatch
+      strokePath('M192 292L808 518', 16, ink) +
+        path('M244 348H446V458Q345 532 244 458Z', ink, ` stroke-width="12"`) +
+        strokePath('M286 382L404 452', 8, hot),
+      // 3: Bandage Cross
+      `<g transform="translate(658 312) rotate(18)">` +
+        `<rect x="-64" y="-22" width="128" height="44" rx="14" fill="${light}" stroke="${ink}" stroke-width="10"/>` +
+        `<rect x="-22" y="-64" width="44" height="128" rx="14" fill="${light}" stroke="${ink}" stroke-width="10"/>` +
+        `</g>`,
+      // 4: Kitsune Cheek Bells
+      pair(
+        oval(246, 566, 32, 32, hot, ` stroke-width="10"`) +
+          strokePath('M220 572Q246 588 272 572', 7, ink)
+      ),
+      // 5: Ninja Mask
+      path('M178 548Q500 624 822 548L768 814Q500 924 232 814Z', ink, ` stroke-width="14"`) +
+        strokePath('M256 648Q500 714 744 648M278 726Q500 788 722 726', 9, hot),
+      // 6: Gold Monocle
+      `<circle cx="654" cy="422" r="102" fill="${light}" fill-opacity="0.22" stroke="${hot}" stroke-width="16"/>` +
+        strokePath('M754 444Q814 556 766 726', 9, hot),
+    ][pick('Accessories')],
   };
 
   // Chibi Bikkuriman-style bodies (bound back + front collar layers) & left/right held props (v40.95)
@@ -727,6 +892,24 @@ function buildMonsterSvg(d, opts = {}) {
       oval(286, 858, 36, 22, light, ` stroke-width="10"`) +
       oval(718, 818, 30, 18, light, ` stroke-width="10"`) +
       `</g>`,
+    // 6: Mecha Chassis
+    `<g>` +
+      path('M312 574L198 648L244 776L334 742L318 938H468L482 848H518L532 938H682L666 742L756 776L802 648L688 574Z', hot, ` stroke-width="14"`) +
+      `<rect x="378" y="662" width="244" height="122" rx="14" fill="${ink}" stroke="${ink}" stroke-width="10"/>` +
+      oval(500, 722, 42, 42, light, ` stroke-width="10"`) +
+      `</g>`,
+    // 7: Shrine Miko Robe
+    `<g>` +
+      path('M328 574L214 662L252 778L334 744L306 942H694L666 744L748 778L786 662L672 574Z', light, ` stroke-width="14"`) +
+      path('M334 736H666L694 942H306Z', hot, ` stroke-width="13"`) +
+      strokePath('M418 736V942M500 736V942M582 736V942', 8, ink) +
+      `</g>`,
+    // 8: Festival Yukata
+    `<g>` +
+      path('M326 574L214 656L248 766L336 736L318 942H682L664 736L752 766L786 656L674 574Z', skin, ` stroke-width="14"`) +
+      `<rect x="334" y="742" width="332" height="62" rx="8" fill="${hot}" stroke="${ink}" stroke-width="12"/>` +
+      strokePath('M334 773H666', 10, light) +
+      `</g>`,
   ];
   const bodyFrontParts = [
     '',
@@ -738,6 +921,9 @@ function buildMonsterSvg(d, opts = {}) {
       path('M364 584Q500 668 636 584', 'none', ` stroke="${ink}" stroke-width="6"`) +
       path('M474 624L500 692L526 624Z', light, ` stroke-width="10"`),
     path('M362 572L500 692L638 572L668 602L500 732L332 602Z', hot, ` stroke-width="11"`),
+    path('M352 572H648L624 636H376Z', light, ` stroke-width="12"`),
+    path('M356 568L500 704L644 568L678 600L500 746L322 600Z', hot, ` stroke-width="11"`),
+    path('M358 568L500 698L642 568L674 600L500 742L326 600Z', light, ` stroke-width="11"`),
   ];
 
   const propLeftParts = [
@@ -778,6 +964,24 @@ function buildMonsterSvg(d, opts = {}) {
       strokePath('M-44 -4Q0 18 44 -4', 14, light) +
       oval(-22, 48, 16, 26, light, ` stroke="none" opacity="0.55"`) +
       `</g>`,
+    // 6: Shuriken Star
+    `<g transform="translate(174 662) rotate(-18)">` +
+      path('M0 -116L32 -32L116 0L32 32L0 116L-32 32L-116 0L-32 -32Z', light, ` stroke-width="13"`) +
+      oval(0, 0, 26, 26, ink, ` stroke-width="8"`) +
+      `</g>`,
+    // 7: Naginata Glaive
+    `<g transform="translate(172 642) rotate(-20)">` +
+      `<rect x="-12" y="-76" width="24" height="296" rx="6" fill="${ink}"/>` +
+      path('M-16 -76Q-42 -184 22 -254Q52 -176 18 -76Z', light, ` stroke-width="13"`) +
+      `<rect x="-24" y="-82" width="48" height="20" rx="5" fill="${hot}" stroke="${ink}" stroke-width="9"/>` +
+      `</g>`,
+    // 8: Sofubi Spray Can
+    `<g transform="translate(178 684) rotate(-14)">` +
+      `<rect x="-54" y="-74" width="108" height="174" rx="14" fill="${hot}" stroke="${ink}" stroke-width="13"/>` +
+      `<rect x="-54" y="-12" width="108" height="62" fill="${light}" stroke="${ink}" stroke-width="10"/>` +
+      path('M-44 -74Q0 -122 44 -74Z', light, ` stroke-width="11"`) +
+      `<rect x="-18" y="-134" width="36" height="32" rx="6" fill="${light}" stroke="${ink}" stroke-width="9"/>` +
+      `</g>`,
   ];
 
   const propRightParts = [
@@ -811,6 +1015,25 @@ function buildMonsterSvg(d, opts = {}) {
       path('M0 -146C72 -76 112 24 68 96C26 144 -36 142 -74 92C-112 30 -64 -62 -18 -114C-10 -66 24 -76 0 -146Z', hot, ` stroke-width="13"`) +
       oval(0, 38, 42, 54, light, ` stroke="none"`) +
       `</g>`,
+    // 6: Kusarigama Chain
+    `<g transform="translate(824 662) rotate(14)">` +
+      `<rect x="-14" y="-44" width="28" height="196" rx="8" fill="${ink}"/>` +
+      path('M10 -44Q96 -112 128 -18Q64 -44 10 -10Z', light, ` stroke-width="12"`) +
+      strokePath('M0 152Q-66 196 -74 112', 10, ink) +
+      oval(-74, 96, 34, 34, hot, ` stroke-width="11"`) +
+      `</g>`,
+    // 7: Kokeshi Mini
+    `<g transform="translate(828 686) rotate(10)">` +
+      path('M-34 8H34L44 128H-44Z', hot, ` stroke-width="12"`) +
+      oval(0, -34, 48, 46, light, ` stroke-width="12"`) +
+      path('M-48 -38Q0 -96 48 -38Q0 -58 -48 -38Z', ink) +
+      `</g>`,
+    // 8: Bikkuri Seal
+    `<g transform="translate(826 672) rotate(12)">` +
+      `<rect x="-74" y="-74" width="148" height="148" rx="10" fill="${hot}" stroke="${ink}" stroke-width="13"/>` +
+      `<rect x="-56" y="-56" width="112" height="112" fill="none" stroke="${light}" stroke-width="7"/>` +
+      path('M0 -34L12 -8L38 0L12 8L0 34L-12 8L-38 0L-12 -8Z', light, ` stroke-width="8"`) +
+      `</g>`,
   ];
 
   const calloutBadge = (txt, burst = true) =>
@@ -835,6 +1058,8 @@ function buildMonsterSvg(d, opts = {}) {
     calloutBadge('ドーン!', true),
     calloutBadge('限定', false),
     calloutBadge('封印', false),
+    calloutBadge('秘', false),
+    calloutBadge('極', true),
   ];
 
   groups.Body = bodyBackParts[bodyIdx] || '';
@@ -882,7 +1107,7 @@ function buildMonsterSvg(d, opts = {}) {
 
   if (opts.onlyPart) {
     const k = opts.onlyPart;
-    const faceGhost = ['Eyes', 'Nose', 'Mouth', 'Skin', 'Horns', 'Hair'].includes(k)
+    const faceGhost = ['Eyes', 'Nose', 'Mouth', 'Skin', 'Horns', 'Hair', 'Accessories'].includes(k)
       ? `<path d="${facePaths[headIdx]}" fill="${skin}" opacity="0.22" stroke="${ink}" stroke-width="10" stroke-opacity="0.25"/>`
       : '';
     const raw = k === 'Body' ? (groups.Body + bodyFrontSvg) : (groups[k] || '');
@@ -891,7 +1116,7 @@ function buildMonsterSvg(d, opts = {}) {
     );
   }
 
-  const headKeys = ['Extras', 'Head', 'Skin', 'Hair', 'Horns', 'Eyes', 'Nose', 'Mouth'];
+  const headKeys = ['Extras', 'Head', 'Skin', 'Hair', 'Horns', 'Eyes', 'Nose', 'Mouth', 'Accessories'];
   const headGroupInner = headKeys.map((k) => wrapPart(k, groups[k], true)).join('');
   const isChibi = bodyIdx > 0;
   const headAssembly = isChibi
@@ -940,6 +1165,7 @@ function builder20(area, s) {
     Skin: 'Markings|模様・隈取|紋飾|纹饰|무늬|ลวดลาย',
     Horns: 'Headgear|角・兜|角與頭飾|角与头饰|뿔·투구|เขาและหมวก',
     Hair: 'Hair|髪・鬣|髮型|发型|머리|ผม',
+    Accessories: 'Accessories|小物・眼鏡|飾品|饰品|액세서리|เครื่องประดับ',
     PropLeft: 'Left Item|左アイテム|左手道具|左手道具|왼손 소품|ไอเทมซ้าย',
     PropRight: 'Right Item|右アイテム|右手道具|右手道具|오른손 소품|ไอเทมขวา',
     Extras: 'Extras|装飾|裝飾|装饰|장식|ของเสริม',
@@ -956,6 +1182,10 @@ function builder20(area, s) {
     { Body: 3, PropLeft: 4, PropRight: 2 },
     { Body: 5, PropLeft: 3, PropRight: 4 },
     { Body: 1, PropLeft: 2, PropRight: 3 },
+    { Body: 6, PropLeft: 6, PropRight: 8 },
+    { Body: 2, PropLeft: 7, PropRight: 6 },
+    { Body: 7, PropLeft: 3, PropRight: 2 },
+    { Body: 8, PropLeft: 8, PropRight: 7 },
   ];
   const basePresets = typeof buildStarterHeads === 'function' ? buildStarterHeads() : [];
   const baseKeys9 = ['Head', 'Horns', 'Eyes', 'Nose', 'Mouth', 'Skin', 'Hair', 'Extras', 'Aura'];
@@ -970,6 +1200,10 @@ function builder20(area, s) {
     ...basePresets,
     mkExtraPreset(['Bakeneko', '化け猫', '化貓', '化猫', '바케네코', 'แมวปีศาจ'], [3, 5, 2, 3, 3, 3, 4, 2, 3], ['#f3c669', '#24182b', '#fff5d6', '#e03c31']),
     mkExtraPreset(['Shishimai', '獅子舞', '舞獅', '舞狮', '사자춤', 'สิงโตชิชิ'], [0, 2, 1, 0, 4, 2, 2, 4, 2], ['#c92420', '#18141c', '#fff6dc', '#e8b339']),
+    mkExtraPreset(['Mecha Kaiju', 'メカ怪獣', '機甲怪獸', '机甲怪兽', '메카 괴수', 'ไคจูหุ่นยนต์'], [7, 6, 6, 6, 5, 6, 5, 7, 4], ['#475569', '#0f172a', '#e2f8ff', '#ff2e63']),
+    mkExtraPreset(['Karasu Tengu', '烏天狗', '烏天狗', '乌天狗', '카라스 텐구', 'คาราสุเทนงุ'], [6, 1, 0, 2, 4, 0, 5, 6, 7], ['#27272a', '#09090b', '#fef3c7', '#dc2626']),
+    mkExtraPreset(['Gashadokuro', 'がしゃどくろ', '餓者髑髏', '饿者骷髅', '가샤도쿠로', 'กะโหลกยักษ์'], [8, 5, 8, 5, 6, 5, 4, 3, 7], ['#f5efe3', '#181519', '#fffdf5', '#b52820']),
+    mkExtraPreset(['Kokeshi Spirit', 'こけし霊', '木芥子靈', '木芥子灵', '코케시 영혼', 'วิญญาณโคเคชิ'], [9, 7, 5, 4, 3, 5, 7, 3, 8], ['#f4d6b5', '#21181c', '#fff8e8', '#d93829']),
   ];
   let activePresetIdx = 0;
 
@@ -992,6 +1226,10 @@ function builder20(area, s) {
     ['Moss Kappa', ['#5eb568', '#142e30', '#f4f7d5', '#f59e31']],
     ['Gold Lacquer', ['#2b2320', '#110e0d', '#f6dc8c', '#c83728']],
     ['Toxic Kaiju', ['#7a3eb1', '#16111f', '#e7ff7a', '#ff3b77']],
+    ['Marble GLO', ['#ffc2ae', '#382534', '#dbff9d', '#dd7568']],
+    ['Sofubi Unpainted', ['#f4d5b8', '#2c1e18', '#fff4e6', '#d97757']],
+    ['Neon Tokyo', ['#1b1e36', '#090a14', '#5ef2ff', '#ff2a85']],
+    ['Shrine Gold', ['#b52820', '#1a1210', '#ffe38c', '#e6a817']],
   ];
 
   const hiddenSyncHtml =
@@ -1083,8 +1321,24 @@ function builder20(area, s) {
       '</div>' +
       '</div>' +
       hiddenSyncHtml +
+      '<div class="cc56-saved-box">' +
+      '<div class="cc56-saved-head">' +
+      '<strong>Saved Custom Characters</strong>' +
+      '<div class="cc56-saved-tools">' +
+      '<button type="button" id="ccUndo56" disabled title="Undo character edit">↶</button>' +
+      '<button type="button" id="ccRedo56" disabled title="Redo character edit">↷</button>' +
+      '<button type="button" id="ccCopyRecipe56" title="Copy character recipe JSON">Copy JSON</button>' +
+      '<button type="button" id="ccImportRecipe56" title="Import character recipe JSON">Import JSON</button>' +
+      '</div></div>' +
+      '<div class="cc56-save-row">' +
+      '<input id="ccCustomName56" class="folio-field" maxlength="28" placeholder="Character name (e.g. Kubi Oni)">' +
+      '<button type="button" id="ccSaveCustom56">Save Preset</button>' +
+      '</div>' +
+      '<div id="ccSavedList56" class="cc56-saved-list"></div>' +
+      '</div>' +
       '<div class="cc95-footer-actions">' +
       '<button type="button" id="mutate20">Mutate</button>' +
+      '<button type="button" id="ccBatch4Btn56" title="Generate 4 unlocked character variants as new plates in the series">Add 4 Variants</button>' +
       '<button type="button" id="saveMonster20">Save Character SVG</button>' +
       '<button type="button" class="primary" id="useMonster20">Apply to seal</button>' +
       '</div>'
@@ -1512,6 +1766,164 @@ function builder20(area, s) {
       pressName(s, ui.activeIdx) + '_character'
     );
   labEl('useMonster20').onclick = () => applyCustomArt(s, buildMonsterSvg(d), d);
+
+  // Character Creator Undo/Redo, Saved Custom Characters, Recipe JSON & 4-Variant Batch (v41.56)
+  const ccHist56 = [structuredClone(d)];
+  let ccHistIdx56 = 0;
+  let ccApplyingHist56 = false;
+  const syncCcHistBtns56 = () => {
+    const u = labEl('ccUndo56');
+    const r = labEl('ccRedo56');
+    if (u) u.disabled = ccHistIdx56 <= 0;
+    if (r) r.disabled = ccHistIdx56 >= ccHist56.length - 1;
+  };
+  const pushCcHist56 = () => {
+    if (ccApplyingHist56) return;
+    const snap = JSON.stringify(d);
+    if (JSON.stringify(ccHist56[ccHistIdx56]) === snap) return;
+    ccHist56.splice(ccHistIdx56 + 1);
+    ccHist56.push(structuredClone(d));
+    if (ccHist56.length > 40) ccHist56.shift();
+    ccHistIdx56 = ccHist56.length - 1;
+    syncCcHistBtns56();
+  };
+  const applyModelToCreator56 = (model) => {
+    ccApplyingHist56 = true;
+    try {
+      const next = structuredClone(model);
+      ensurePartModel(next);
+      d.colours = Array.isArray(next.colours) && next.colours.length >= 4 ? next.colours.slice(0, 4) : d.colours;
+      colorInputs.forEach((inp, i) => {
+        if (d.colours[i]) inp.value = d.colours[i];
+      });
+      keys.forEach((k) => {
+        d[k] = structuredClone(next[k]);
+        const sel = labEl('piece' + k);
+        if (sel) sel.selectedIndex = d[k].n;
+      });
+      syncMoveAndColor();
+      renderCatTabs();
+      renderCategoryThumbs();
+      draw();
+    } finally {
+      ccApplyingHist56 = false;
+    }
+    syncCcHistBtns56();
+  };
+
+  area.addEventListener('click', () => setTimeout(pushCcHist56, 0));
+  area.addEventListener('change', () => setTimeout(pushCcHist56, 0));
+
+  labEl('ccUndo56').onclick = () => {
+    if (ccHistIdx56 <= 0) return;
+    ccHistIdx56--;
+    applyModelToCreator56(ccHist56[ccHistIdx56]);
+  };
+  labEl('ccRedo56').onclick = () => {
+    if (ccHistIdx56 >= ccHist56.length - 1) return;
+    ccHistIdx56++;
+    applyModelToCreator56(ccHist56[ccHistIdx56]);
+  };
+
+  const renderSavedChars56 = () => {
+    const listEl = labEl('ccSavedList56');
+    if (!listEl) return;
+    const list = loadCustomCharacters56();
+    listEl.replaceChildren();
+    if (!list.length) {
+      listEl.innerHTML = '<small class="cc56-empty">No saved custom characters yet.</small>';
+      return;
+    }
+    list.forEach((entry, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cc56-saved-chip';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.textContent = entry.name;
+      loadBtn.onclick = () => {
+        applyModelToCreator56(entry.model);
+        pushCcHist56();
+        toast('Loaded character "' + entry.name + '"');
+      };
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'cc56-del-btn';
+      delBtn.textContent = '×';
+      delBtn.title = 'Delete saved character';
+      delBtn.onclick = () => {
+        const nextList = loadCustomCharacters56();
+        nextList.splice(idx, 1);
+        saveCustomCharacters56(nextList);
+        renderSavedChars56();
+      };
+      wrap.append(loadBtn, delBtn);
+      listEl.append(wrap);
+    });
+  };
+  labEl('ccSaveCustom56').onclick = () => {
+    const inp = labEl('ccCustomName56');
+    const name = (inp && inp.value ? inp.value : '').trim() || ('Custom ' + (loadCustomCharacters56().length + 1));
+    const list = loadCustomCharacters56().filter((x) => x.name.toLowerCase() !== name.toLowerCase());
+    list.unshift({ name, model: structuredClone(d), savedAt: Date.now() });
+    saveCustomCharacters56(list);
+    if (inp) inp.value = '';
+    renderSavedChars56();
+    toast('Saved custom character "' + name + '"');
+  };
+  labEl('ccCopyRecipe56').onclick = async () => {
+    const json = JSON.stringify(d, null, 2);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(json);
+        toast('Copied character recipe JSON');
+        return;
+      }
+    } catch {}
+    downloadBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), pressName(s, ui.activeIdx) + '_character_recipe.json');
+    toast('Downloaded character recipe JSON');
+  };
+  labEl('ccImportRecipe56').onclick = () => {
+    const raw = window.prompt('Paste a Haku Press Character Creator JSON recipe:');
+    if (!raw || !raw.trim()) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+      applyModelToCreator56(parsed);
+      pushCcHist56();
+      toast('Imported character recipe');
+    } catch {
+      toast('Could not parse character recipe JSON');
+    }
+  };
+  labEl('ccBatch4Btn56').onclick = () => {
+    const keepBodyOff = d.Body.n === 0;
+    const customQty = stickers.some((st) => st.printQty != null);
+    for (let v = 0; v < 4; v++) {
+      const variant = structuredClone(d);
+      for (const k of keys) {
+        if (labEl('pin' + k)?.checked) continue;
+        if (k === 'Body' && keepBodyOff) continue;
+        variant[k].n = k === 'Body'
+          ? 1 + Math.floor(Math.random() * (MONSTER_PARTS.Body.length - 1))
+          : Math.floor(Math.random() * MONSTER_PARTS[k].length);
+      }
+      const svgXml = buildMonsterSvg(variant);
+      const assetId = registerArtAsset(pressVector(svgToDataUrl(svgXml)).data);
+      const badgeNum = String(stickers.length + 1).padStart(2, '0');
+      const plate = makeSticker({
+        ...s,
+        badgeNum,
+        name: badgeNum + ' ' + (s.titleText || 'CHARACTER'),
+        printQty: customQty ? 1 : null,
+      });
+      applyBuilderHeadToSticker(plate, assetId, variant);
+      stickers.push(plate);
+    }
+    ui.activeIdx = stickers.length - 1;
+    labSave('Added 4 character variants to series');
+  };
+  renderSavedChars56();
+  syncCcHistBtns56();
 
   part.value = activeCat;
   syncMoveAndColor();
@@ -2703,19 +3115,195 @@ function renderIccProofPanel(area, s) {
     };
 }
 
+const PHOTO_STUDIO_BACKDROPS57 = {
+  hinoki: { label: 'Hinoki Wood', base: '#b99364', wall: '#d6ba92', floor: '#a57e50', grain: 'wood', dark: false },
+  yakisugi: { label: 'Yakisugi Cedar', base: '#211c19', wall: '#161311', floor: '#26201c', grain: 'wood', dark: true },
+  cyclorama: { label: 'Seamless Sweep', base: '#e9e2d6', wall: '#f4efe6', floor: '#ddd3c4', grain: 'sweep', dark: false },
+  concrete: { label: 'Gallery Concrete', base: '#7f8286', wall: '#66696e', floor: '#8d9094', grain: 'concrete', dark: false },
+  neon: { label: 'Neon Acrylic', base: '#0e111a', wall: '#090b12', floor: '#131826', grain: 'acrylic', dark: true },
+  slate: { label: 'Shrine Slate', base: '#2d312e', wall: '#1e221f', floor: '#353a36', grain: 'concrete', dark: true },
+};
+
+const PHOTO_STUDIO_LIGHTS57 = {
+  softbox: { label: 'Softbox Daylight', key: 'rgba(255,252,245,0.42)', rimL: 'rgba(220,238,255,0.18)', rimR: 'rgba(255,244,220,0.18)', ambient: 0.12, gid: false },
+  dramatic: { label: 'Dramatic Rim', key: 'rgba(255,246,232,0.52)', rimL: 'rgba(255,205,140,0.34)', rimR: 'rgba(130,190,255,0.28)', ambient: 0.45, gid: false },
+  tungsten: { label: 'Warm Tungsten', key: 'rgba(255,212,150,0.52)', rimL: 'rgba(255,170,96,0.28)', rimR: 'rgba(255,230,188,0.2)', ambient: 0.28, gid: false },
+  neon: { label: 'Tokyo Neon Gels', key: 'rgba(255,240,255,0.34)', rimL: 'rgba(0,235,255,0.44)', rimR: 'rgba(255,42,138,0.44)', ambient: 0.52, gid: false },
+  gallery: { label: 'Museum Spot', key: 'rgba(255,250,240,0.58)', rimL: 'rgba(255,245,220,0.12)', rimR: 'rgba(255,245,220,0.12)', ambient: 0.36, gid: false },
+  darkroom: { label: 'Darkroom GID', key: 'rgba(198,255,107,0.32)', rimL: 'rgba(140,255,90,0.25)', rimR: 'rgba(120,255,180,0.25)', ambient: 0.72, gid: true },
+};
+
+const PHOTO_STUDIO_ASPECTS57 = {
+  square: { label: '1:1 Square (1800×1800)', w: 1800, h: 1800 },
+  portrait: { label: '4:5 IG Portrait (1440×1800)', w: 1440, h: 1800 },
+  landscape: { label: '16:9 Banner (1920×1080)', w: 1920, h: 1080 },
+  story: { label: '9:16 Story (1080×1920)', w: 1080, h: 1920 },
+};
+
+function renderStudioBackdrop57(g, W, H, backdropKey, customHex, lightKey, angleDeg, lightAmt) {
+  const bd = PHOTO_STUDIO_BACKDROPS57[backdropKey] || PHOTO_STUDIO_BACKDROPS57.hinoki;
+  const rig = PHOTO_STUDIO_LIGHTS57[lightKey] || PHOTO_STUDIO_LIGHTS57.softbox;
+  const horizonY = Math.round(H * 0.62);
+  const useCustom = backdropKey === 'cyclorama' || backdropKey === 'hinoki';
+  const baseCol = backdropKey === 'cyclorama' ? customHex : bd.base;
+  const wallCol = backdropKey === 'cyclorama' ? shadeHex20(customHex, 0.08) : bd.wall;
+  const floorCol = backdropKey === 'cyclorama' ? shadeHex20(customHex, -0.06) : bd.floor;
+
+  // Wall + horizon sweep + tabletop floor
+  const sweep = g.createLinearGradient(0, 0, 0, H);
+  sweep.addColorStop(0, wallCol);
+  sweep.addColorStop(0.56, baseCol);
+  sweep.addColorStop(0.64, shadeHex20(floorCol, -0.08));
+  sweep.addColorStop(1, floorCol);
+  g.fillStyle = sweep;
+  g.fillRect(0, 0, W, H);
+
+  if (bd.grain === 'wood') {
+    g.save();
+    for (let j = -20; j < H + 40; j += 4) {
+      const a = bd.dark ? 0.03 + 0.04 * (1 + Math.sin(j * 91)) : 0.02 + 0.045 * (1 + Math.sin(j * 99));
+      g.strokeStyle = bd.dark ? `rgba(255,235,210,${a.toFixed(3)})` : `rgba(41,21,12,${a.toFixed(3)})`;
+      g.lineWidth = 1 + Math.abs(Math.sin(j * 17));
+      g.beginPath();
+      g.moveTo(0, j);
+      g.bezierCurveTo(W * 0.35, j + 26 * Math.cos(j / 120), W * 0.68, j - 40, W, j + 12 * Math.cos(j / 73));
+      g.stroke();
+    }
+    // Subtle tabletop plank seam at horizon
+    g.fillStyle = 'rgba(0,0,0,0.16)';
+    g.fillRect(0, horizonY - 2, W, 5);
+    g.restore();
+  } else if (bd.grain === 'concrete') {
+    g.save();
+    for (let i = 0; i < 420; i++) {
+      const rx = ((i * 397) % 997) / 997 * W;
+      const ry = ((i * 613) % 991) / 991 * H;
+      const r = 12 + (i % 48);
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.035)';
+      g.beginPath();
+      g.arc(rx, ry, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(0,0,0,0.14)';
+    g.fillRect(0, horizonY - 2, W, 4);
+    g.restore();
+  } else if (bd.grain === 'acrylic') {
+    g.save();
+    const horizonGlow = g.createLinearGradient(0, horizonY - 90, 0, horizonY + 90);
+    horizonGlow.addColorStop(0, 'rgba(0,0,0,0)');
+    horizonGlow.addColorStop(0.5, 'rgba(130,210,255,0.18)');
+    horizonGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = horizonGlow;
+    g.fillRect(0, horizonY - 90, W, 180);
+    g.restore();
+  }
+
+  // Directional key spotlight shifted by angleDeg
+  const keyX = W * (0.5 + (angleDeg / 90) * 0.34);
+  const keyY = H * 0.24;
+  const keyGrad = g.createRadialGradient(keyX, keyY, W * 0.04, keyX, keyY + H * 0.22, Math.max(W, H) * 0.82);
+  keyGrad.addColorStop(0, rig.key);
+  keyGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save();
+  g.globalAlpha = Math.max(0.25, lightAmt * 1.25);
+  g.fillStyle = keyGrad;
+  g.fillRect(0, 0, W, H);
+
+  // Left & Right rim gels
+  const rimL = g.createRadialGradient(0, H * 0.42, 0, 0, H * 0.42, W * 0.65);
+  rimL.addColorStop(0, rig.rimL);
+  rimL.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rimL;
+  g.fillRect(0, 0, W, H);
+
+  const rimR = g.createRadialGradient(W, H * 0.42, 0, W, H * 0.42, W * 0.65);
+  rimR.addColorStop(0, rig.rimR);
+  rimR.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rimR;
+  g.fillRect(0, 0, W, H);
+  g.restore();
+
+  // Studio vignette
+  const vig = g.createRadialGradient(W * 0.5, H * 0.46, Math.min(W, H) * 0.22, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, `rgba(8,6,12,${(rig.ambient + 0.16).toFixed(2)})`);
+  g.fillStyle = vig;
+  g.fillRect(0, 0, W, H);
+  return { horizonY, rig, bd };
+}
+
+function applyPhotoGrade57(g, W, H, gradeKey) {
+  if (!gradeKey || gradeKey === 'clean') return;
+  g.save();
+  if (gradeKey === 'portra') {
+    g.fillStyle = 'rgba(255, 224, 182, 0.09)';
+    g.globalCompositeOperation = 'soft-light';
+    g.fillRect(0, 0, W, H);
+  } else if (gradeKey === 'showa') {
+    g.fillStyle = 'rgba(222, 186, 128, 0.14)';
+    g.globalCompositeOperation = 'multiply';
+    g.fillRect(0, 0, W, H);
+    // Subtle 35mm film grain specks
+    g.globalCompositeOperation = 'overlay';
+    for (let i = 0; i < 650; i++) {
+      const gx = ((i * 733) % 1999) / 1999 * W;
+      const gy = ((i * 1217) % 1997) / 1997 * H;
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+      g.fillRect(gx, gy, 2.5, 2.5);
+    }
+  } else if (gradeKey === 'editorial') {
+    g.fillStyle = 'rgba(18, 22, 34, 0.14)';
+    g.globalCompositeOperation = 'soft-light';
+    g.fillRect(0, 0, W, H);
+  }
+  g.restore();
+}
+
 async function renderMockupPanel(area, s) {
+  const sceneList = [
+    'Bag and header',
+    'Figure and seal',
+    'Collector binder',
+    'Scatter',
+    'Stack',
+    'Display stand',
+    'Box & Ofuda strip',
+    'Seal front + back',
+    'Complete release flat-lay',
+    'Studio Pedestal Hero',
+    'Bagged Header Hero (Studio)',
+    'Gallery Shelf Lineup',
+  ];
   const pic = makeLabBlock(
     area,
-    'Product mockups',
-    `<label>Scene ${makeLabSelect('scene20', ['Bag and header', 'Figure and seal', 'Collector binder', 'Scatter', 'Stack', 'Display stand', 'Box & Ofuda strip', 'Seal front + back', 'Complete release flat-lay'])}</label><p>Choose a transparent toy photograph. Without a photo the bag shows your head artwork.</p><input type="file" id="photo20" accept="image/png,image/jpeg,image/webp"><label>Surface <input id="desk20" type="color" value="#96734f"></label>
- <label class="lab-row">Toy size ${makeLabRange('toy20', 35, 150, 100)}</label>
- <label class="lab-row">Toy height ${makeLabRange('toyY20', -220, 220, 0)}</label>
- <label class="lab-row">Light ${makeLabRange('light20', 0, 100, 57)}</label>
- <button id="savePhoto20" class="primary" disabled>PNG · 1800 × 1800</button>`
+    'Sofubi Product Photography Studio',
+    `<label>Scene ${makeLabSelect('scene20', sceneList)}</label>
+    <div class="lab-row">
+      <label>Backdrop <select id="backdrop57">${Object.entries(PHOTO_STUDIO_BACKDROPS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+      <label>Lighting <select id="lightRig57">${Object.entries(PHOTO_STUDIO_LIGHTS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+    </div>
+    <div class="lab-row">
+      <label>Aspect <select id="aspect57">${Object.entries(PHOTO_STUDIO_ASPECTS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+      <label>Film Grade <select id="grade57"><option value="clean">Clean Digital</option><option value="portra">35mm Portra Warm</option><option value="showa">Shōwa Film Grain</option><option value="editorial">Editorial Contrast</option></select></label>
+    </div>
+    <p>Upload a transparent sofubi toy photo. Without one, the studio uses your active head artwork.</p>
+    <input type="file" id="photo20" accept="image/png,image/jpeg,image/webp">
+    <div class="lab-row">
+      <label>Sweep Colour <input id="desk20" type="color" value="#96734f"></label>
+      <label>Reflection ${makeLabRange('reflect57', 0, 80, 28)}</label>
+    </div>
+    <label class="lab-row">Key Angle ${makeLabRange('angle57', -90, 90, -28)}</label>
+    <label class="lab-row">Toy size ${makeLabRange('toy20', 35, 150, 100)}</label>
+    <label class="lab-row">Toy height ${makeLabRange('toyY20', -220, 220, 0)}</label>
+    <label class="lab-row">Light ${makeLabRange('light20', 0, 100, 62)}</label>
+    <div class="labTools">
+      <button id="savePhoto20" class="primary" disabled>Export Studio PNG</button>
+      <button id="btnDropShootZip57" type="button" disabled>Drop Shoot Pack (4 Shots ZIP)</button>
+    </div>`
   );
   try {
-    const canvas = createCanvas(1800),
-      g = canvas.getContext('2d');
+    const canvas = createCanvas(1800, 1800);
+    const g = canvas.getContext('2d');
     pic.replaceChildren(canvas);
     const src = getStickerArtUrl(s),
       dims = getHeaderCardDims(),
@@ -2773,9 +3361,34 @@ async function renderMockupPanel(area, s) {
     );
     let toy = src ? await loadImageElement(src) : active;
     if (!pic.isConnected) return;
-    function draw() {
-      const light = +labEl('light20').value / 100,
-        scene = labEl('scene20').selectedIndex;
+
+    // Default to Studio Pedestal Hero on first open if user hasn't picked another scene
+    function drawScene(overrideSceneIdx = null) {
+      const aspectKey = labEl('aspect57')?.value || 'square';
+      const aspect = PHOTO_STUDIO_ASPECTS57[aspectKey] || PHOTO_STUDIO_ASPECTS57.square;
+      if (canvas.width !== aspect.w || canvas.height !== aspect.h) {
+        canvas.width = aspect.w;
+        canvas.height = aspect.h;
+      }
+      const W = canvas.width;
+      const H = canvas.height;
+      const light = +labEl('light20').value / 100;
+      const scene = overrideSceneIdx != null ? overrideSceneIdx : labEl('scene20').selectedIndex;
+      const backdropKey = labEl('backdrop57')?.value || 'hinoki';
+      const lightRigKey = labEl('lightRig57')?.value || 'softbox';
+      const gradeKey = labEl('grade57')?.value || 'clean';
+      const angleDeg = Number(labEl('angle57')?.value || -28);
+      const reflectAmt = Number(labEl('reflect57')?.value || 28) / 100;
+      const customDesk = labEl('desk20').value;
+
+      const { horizonY, rig, bd } = renderStudioBackdrop57(g, W, H, backdropKey, customDesk, lightRigKey, angleDeg, light);
+
+      // Compute uniform virtual 1800×1800 transform centered inside any aspect ratio
+      const sc = Math.min(W, H) / 1800;
+      const ox = (W - 1800 * sc) / 2;
+      const oy = (H - 1800 * sc) / 2;
+      const shadowDirX = (-angleDeg / 90) * 1.35;
+
       function shine(x, y, w, h, amount) {
         const grad = g.createLinearGradient(x, y, x + w, y + h * 0.32);
         for (const [pos, a] of [
@@ -2794,36 +3407,74 @@ async function renderMockupPanel(area, s) {
         g.fillStyle = grad;
         g.fillRect(x, y, w, h);
       }
+
+      function drawContactShadow(cx, cy, rx, ry, alpha = 0.45) {
+        g.save();
+        const shGrad = g.createRadialGradient(cx + shadowDirX * 18, cy, rx * 0.1, cx + shadowDirX * 26, cy, rx);
+        shGrad.addColorStop(0, `rgba(10,6,4,${alpha.toFixed(2)})`);
+        shGrad.addColorStop(0.6, `rgba(10,6,4,${(alpha * 0.42).toFixed(2)})`);
+        shGrad.addColorStop(1, 'rgba(10,6,4,0)');
+        g.fillStyle = shGrad;
+        g.beginPath();
+        g.ellipse(cx + shadowDirX * 22, cy, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+
+      function drawReflection(im, cx, bottomY, w, h, alpha = 0.26) {
+        if (alpha <= 0.01) return;
+        g.save();
+        g.translate(cx, bottomY);
+        g.scale(1, -0.45);
+        g.globalAlpha = Math.min(0.45, alpha);
+        g.filter = 'blur(4px)';
+        g.drawImage(im, -w / 2, -h, w, h);
+        g.restore();
+        // Fade bottom of reflection into floor
+        g.save();
+        const fade = g.createLinearGradient(0, bottomY, 0, bottomY + h * 0.45);
+        fade.addColorStop(0, 'rgba(0,0,0,0)');
+        fade.addColorStop(1, bd.floor);
+        g.fillStyle = fade;
+        g.fillRect(cx - w / 2 - 20, bottomY, w + 40, h * 0.48);
+        g.restore();
+      }
+
       function place(im, x, y, w, h, r = 0, shadow = 20) {
         g.save();
         g.translate(x, y);
         g.rotate(r);
-        g.shadowColor = 'rgba(20,9,3,.53)';
-        g.shadowBlur = shadow * 1.8;
-        g.shadowOffsetY = shadow;
-        g.shadowOffsetX = shadow * 0.4;
+        if (rig.gid) {
+          g.shadowColor = 'rgba(182, 255, 96, 0.72)';
+          g.shadowBlur = shadow * 2.4;
+          g.shadowOffsetY = 0;
+          g.shadowOffsetX = 0;
+        } else {
+          g.shadowColor = 'rgba(14,8,4,.54)';
+          g.shadowBlur = shadow * 1.9;
+          g.shadowOffsetY = shadow;
+          g.shadowOffsetX = shadow * shadowDirX;
+        }
         g.drawImage(im, -w / 2, -h / 2, w, h);
         g.restore();
       }
-      function figure(x, y, w, h) {
+
+      function figure(x, y, w, h, withReflection = false) {
         const k = (Math.min(w / toy.width, h / toy.height) * labEl('toy20').value) / 100;
-        place(toy, x, y + Number(labEl('toyY20').value), k * toy.width, k * toy.height, 0, 32);
+        const fw = k * toy.width;
+        const fh = k * toy.height;
+        const fy = y + Number(labEl('toyY20').value);
+        if (withReflection) {
+          drawReflection(toy, x, fy + fh / 2 + 4, fw, fh, reflectAmt * (bd.dark ? 0.55 : 0.32));
+          drawContactShadow(x, fy + fh / 2 + 4, fw * 0.44, Math.max(24, fh * 0.08), 0.56);
+        }
+        place(toy, x, fy, fw, fh, 0, 34);
       }
-      g.fillStyle = labEl('desk20').value;
-      g.fillRect(0, 0, 1800, 1800);
-      for (let j = -20; j < 1850; j += 3) {
-        g.strokeStyle = 'rgba(41,21,12,' + (0.02 + 0.05 * (1 + Math.sin(j * 99))) + ')';
-        g.lineWidth = 1 + Math.sin(j * 17);
-        g.beginPath();
-        g.moveTo(0, j);
-        g.bezierCurveTo(640, j + 30 * Math.cos(j / 120), 1190, j - 47, 1800, j + 10 * Math.cos(j / 73));
-        g.stroke();
-      }
-      const vignette = g.createRadialGradient(530, 400, 0, 900, 900, 1320);
-      vignette.addColorStop(0, 'rgba(255,240,210,.23)');
-      vignette.addColorStop(1, 'rgba(15,8,23,.48)');
-      g.fillStyle = vignette;
-      g.fillRect(0, 0, 1800, 1800);
+
+      g.save();
+      g.translate(ox, oy);
+      g.scale(sc, sc);
+
       if (scene === 0) {
         g.save();
         g.translate(900, 900);
@@ -2866,7 +3517,7 @@ async function renderMockupPanel(area, s) {
         }
         g.restore();
       } else if (scene === 1) {
-        figure(600, 900, 970, 1430);
+        figure(600, 900, 970, 1430, true);
         place(active, 1350, 1100, 655, 655, 0.16, 25);
       } else if (scene === 2) {
         g.fillStyle = '#211f24';
@@ -2916,14 +3567,12 @@ async function renderMockupPanel(area, s) {
         g.fillRect(55, 1480, 1690, 96);
         g.fillRect(120, 931, 1560, 37);
       } else if (scene === 6) {
-        // Blind-box cube sealed across the top lid & front lip with the active Ofuda strip + prism seal beside it
         const bx = 260,
           by = 590,
           bw = 760,
           bh = 760,
           dx = 260,
           dy = -195;
-        // Soft ground shadow under box
         g.save();
         g.fillStyle = 'rgba(18,10,5,0.42)';
         g.beginPath();
@@ -2936,7 +3585,6 @@ async function renderMockupPanel(area, s) {
         g.fill();
         g.restore();
 
-        // Top lid face (kraft / sumi collector box)
         g.fillStyle = '#d9c5a0';
         g.beginPath();
         g.moveTo(bx, by);
@@ -2949,7 +3597,6 @@ async function renderMockupPanel(area, s) {
         g.lineWidth = 3;
         g.stroke();
 
-        // Right side face (shaded)
         g.fillStyle = '#a89068';
         g.beginPath();
         g.moveTo(bx + bw, by);
@@ -2960,30 +3607,23 @@ async function renderMockupPanel(area, s) {
         g.fill();
         g.stroke();
 
-        // Front face
         g.fillStyle = '#c8b087';
         g.fillRect(bx, by, bw, bh);
         g.strokeRect(bx, by, bw, bh);
-
-        // Lid seam line on front face
         g.strokeStyle = 'rgba(30,22,14,0.28)';
         g.lineWidth = 4;
         g.beginPath();
         g.moveTo(bx, by + 18);
         g.lineTo(bx + bw, by + 18);
         g.stroke();
-
-        // Subtle studio mark on front lower left of box
         drawReleaseLabel(g, card.brandLeft || 'HAKU PRESS', bx + 205, by + bh - 84, 340, 38, '#2b2016');
 
-        // Wrap Ofuda strip over top lid (top 35% or foldPos) and down front face (remaining 65%)
         const foldRatio = Math.max(0.24, Math.min(0.65, (Number(card.ofudaFoldPos) || 35) / 100));
         const stripW = Math.round(bw * Math.min(0.38, Math.max(0.24, (ofDims.w / 100) * 0.92)));
         const sx0 = bx + (bw - stripW) / 2;
         const srcSplitY = Math.round(ofudaImg.height * foldRatio);
         const frontH = Math.min(bh - 70, Math.round((stripW * ofudaImg.height * (1 - foldRatio)) / ofudaImg.width));
 
-        // Top lid portion (affine skew matching lid plane)
         g.save();
         const topDepth = Math.min(0.88, Math.max(0.45, foldRatio * 1.45));
         g.transform(1, 0, dx / (-dy), 1, sx0, by);
@@ -2992,22 +3632,18 @@ async function renderMockupPanel(area, s) {
         g.drawImage(ofudaImg, 0, 0, ofudaImg.width, srcSplitY, 0, dy * topDepth, stripW, -dy * topDepth);
         g.restore();
 
-        // Front portion folding 90 degrees down
         g.save();
         g.shadowColor = 'rgba(20,12,6,0.34)';
         g.shadowBlur = 14;
         g.shadowOffsetY = 8;
         g.drawImage(ofudaImg, 0, srcSplitY, ofudaImg.width, ofudaImg.height - srcSplitY, sx0, by, stripW, frontH);
-        // Subtle fold crease highlight at lip
         g.fillStyle = 'rgba(255,255,255,0.28)';
         g.fillRect(sx0, by - 2, stripW, 5);
         g.restore();
 
-        // Companion prism seal leaning next to the box
         place(active, 1410, 1210, 560, 560, 0.09, 28);
         shine(1130, 930, 560, 560, light * 0.52);
       } else if (scene === 7) {
-        // Scene 7: Seal front + ura-seal liner back side-by-side showcase
         place(active, 555, 910, 740, 740, -0.055, 30);
         g.save();
         g.translate(555, 910);
@@ -3016,8 +3652,7 @@ async function renderMockupPanel(area, s) {
         g.restore();
         place(activeBack, 1265, 920, 740, 740, 0.055, 28);
         drawReleaseLabel(g, (card.brandLeft || 'HAKU PRESS') + '  ·  FRONT & URA-SEAL', 900, 1590, 1480, 44, '#faf4e6');
-      } else {
-        // Scene 8: Complete release flat-lay (Backing Card + Folded Header + Ofuda Strip + Front & Ura-Seal)
+      } else if (scene === 8) {
         const hdrW = 680;
         const hdrH = Math.min(340, Math.round((hdrW * dims.h) / dims.w / 2));
         place(cardFrontImg, 470, 880, 610, 852, -0.045, 28);
@@ -3033,8 +3668,117 @@ async function renderMockupPanel(area, s) {
         g.restore();
         place(activeBack, 1045, 1425, 410, 410, 0.07, 20);
         drawReleaseLabel(g, (card.brandLeft || 'HAKU PRESS') + '  ·  COMPLETE RELEASE KIT', 900, 1720, 1520, 42, '#faf4e6');
+      } else if (scene === 9) {
+        // Scene 9: Studio Pedestal Hero (v41.57)
+        const pedX = 900, pedY = 1360, pedW = 920, pedH = 210;
+        drawContactShadow(pedX, pedY + pedH * 0.58, pedW * 0.62, 66, 0.52);
+        // Cylindrical / acrylic studio plinth
+        const plinthGrad = g.createLinearGradient(pedX - pedW / 2, pedY, pedX + pedW / 2, pedY);
+        plinthGrad.addColorStop(0, bd.dark ? '#1b1d24' : '#c9c1b4');
+        plinthGrad.addColorStop(0.35, bd.dark ? '#313644' : '#f2ece1');
+        plinthGrad.addColorStop(0.75, bd.dark ? '#232732' : '#d8cfc0');
+        plinthGrad.addColorStop(1, bd.dark ? '#14161c' : '#b2a898');
+        g.fillStyle = plinthGrad;
+        g.fillRect(pedX - pedW / 2, pedY - pedH / 2, pedW, pedH);
+        g.fillStyle = bd.dark ? '#3a4052' : '#fbf7ef';
+        g.beginPath();
+        g.ellipse(pedX, pedY - pedH / 2, pedW / 2, 48, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.28)';
+        g.lineWidth = 3;
+        g.stroke();
+
+        // Subtle standing backing card behind left
+        place(cardFrontImg, 540, 860, 470, 656, -0.07, 26);
+        // Hero sofubi figure on plinth with floor reflection & contact shadow
+        figure(920, 830, 840, 1020, true);
+        // Companion prism seal leaning against right front of pedestal
+        drawContactShadow(1330, 1430, 260, 42, 0.45);
+        place(active, 1320, 1170, 490, 490, 0.08, 24);
+        g.save();
+        g.translate(1320, 1170);
+        g.rotate(0.08);
+        shine(-245, -245, 490, 490, light * 0.62);
+        g.restore();
+      } else if (scene === 10) {
+        // Scene 10: Bagged Header Hero (Studio) (v41.57)
+        const height = Math.min(480, hh),
+          width = Math.min(920, (height / hh) * 1100),
+          x = 680 - width / 2,
+          y = 210 + height;
+        drawContactShadow(680, 1590, width * 0.56, 54, 0.55);
+        // Bag body with crisp polyethylene edge highlight
+        g.fillStyle = 'rgba(255,255,255,0.16)';
+        g.fillRect(x, y, width, 1570 - y);
+        g.strokeStyle = 'rgba(255,255,255,0.58)';
+        g.lineWidth = 4;
+        g.strokeRect(x, y, width, 1570 - y);
+        g.save();
+        g.beginPath();
+        g.rect(x, y, width, 1570 - y);
+        g.clip();
+        figure(680, (y + 1570) / 2 - 20, width * 0.84, 1440 - y, false);
+        shine(x, y, width, 1570 - y, light * 1.15);
+        g.restore();
+        place(header, 680, 210 + height / 2, width, height, 0, 14);
+        for (const xx of [x + 95, x + width - 155]) {
+          g.fillStyle = '#262626';
+          g.fillRect(xx, y - 36, 56, 7);
+          g.fillStyle = '#f1f5f9';
+          g.fillRect(xx, y - 38, 56, 4);
+        }
+        // Standing seal + Ofuda accent beside bagged toy
+        const ofW = Math.min(220, Math.round((ofDims.w / ofDims.h) * 760));
+        const ofH = Math.min(760, Math.round((ofW * ofDims.h) / ofDims.w));
+        place(ofudaImg, 1455, 860, ofW, ofH, 0.05, 22);
+        drawReflection(active, 1340, 1545, 510, 510, reflectAmt * 0.35);
+        drawContactShadow(1340, 1545, 240, 38, 0.48);
+        place(active, 1340, 1285, 510, 510, -0.05, 26);
+        g.save();
+        g.translate(1340, 1285);
+        g.rotate(-0.05);
+        shine(-255, -255, 510, 510, light * 0.6);
+        g.restore();
+      } else {
+        // Scene 11: Gallery Shelf Lineup (v41.57)
+        // Floating gallery wood shelf
+        g.save();
+        g.shadowColor = 'rgba(0,0,0,0.48)';
+        g.shadowBlur = 42;
+        g.shadowOffsetY = 26;
+        g.fillStyle = bd.dark ? '#2d241d' : '#a88154';
+        g.fillRect(90, 1350, 1620, 96);
+        g.fillStyle = bd.dark ? '#3d3128' : '#c69e6e';
+        g.fillRect(90, 1332, 1620, 22);
+        g.restore();
+
+        // Backing card on left, Hero sofubi center, Seal & Ofuda right
+        drawContactShadow(400, 1345, 230, 34, 0.48);
+        place(cardFrontImg, 400, 920, 520, 726, -0.04, 24);
+        figure(920, 860, 740, 940, true);
+        drawContactShadow(1410, 1345, 210, 32, 0.46);
+        place(active, 1410, 1085, 480, 480, 0.05, 24);
+        g.save();
+        g.translate(1410, 1085);
+        g.rotate(0.05);
+        shine(-240, -240, 480, 480, light * 0.65);
+        g.restore();
+        drawReleaseLabel(
+          g,
+          `${card.brandLeft || 'HAKU PRESS'}  ·  ${s.titleText || 'RELEASE'}`,
+          900,
+          1595,
+          1500,
+          46,
+          bd.dark ? '#faf4e6' : '#241c14'
+        );
       }
+
+      g.restore();
+      applyPhotoGrade57(g, W, H, gradeKey);
     }
+
+    const draw = () => drawScene(null);
     for (const el of area.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
     labEl('photo20').onchange = async (e) => {
       const f = e.target.files[0];
@@ -3050,7 +3794,42 @@ async function renderMockupPanel(area, s) {
       }
     };
     labEl('savePhoto20').disabled = false;
-    labEl('savePhoto20').onclick = () => downloadCanvasPng(canvas, pressName(s, ui.activeIdx) + '_mockup');
+    labEl('savePhoto20').onclick = () => {
+      const aspectKey = labEl('aspect57')?.value || 'square';
+      downloadCanvasPng(canvas, `${pressName(s, ui.activeIdx)}_studio_${aspectKey}`);
+    };
+    const dropBtn = labEl('btnDropShootZip57');
+    dropBtn.disabled = false;
+    dropBtn.onclick = async () => {
+      dropBtn.disabled = true;
+      try {
+        await ensureLib('JSZip', 'vendor/jszip.min.js');
+        if (typeof JSZip === 'undefined') throw new Error('JSZip unavailable');
+        const zip = new JSZip();
+        const used = new Set();
+        const shots = [
+          [9, '01_Studio_Pedestal_Hero'],
+          [10, '02_Bagged_Header_Hero'],
+          [8, '03_Complete_Release_FlatLay'],
+          [7, '04_Seal_Front_and_Back'],
+        ];
+        const base = pressName(s, ui.activeIdx);
+        for (const [idx, suffix] of shots) {
+          drawScene(idx);
+          const blob = await canvasToPngBlobSafe(canvas);
+          const path = makeUniqueZipPath(used, `${base}_${suffix}.png`);
+          zip.file(path, blob);
+        }
+        draw(); // restore selected scene
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(zipBlob, `${base}_Sofubi_Drop_Shoot.zip`);
+        toast('Exported 4-shot Sofubi Drop Shoot ZIP');
+      } catch (err) {
+        showLabError(err);
+      } finally {
+        dropBtn.disabled = false;
+      }
+    };
     draw();
   } catch (err) {
     showLabError(err);

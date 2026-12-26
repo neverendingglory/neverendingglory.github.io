@@ -123,7 +123,7 @@ function initStickerEvents() {
     const csvText = rows.join('\n');
     const ta = document.getElementById('txtBatchCsv');
     if (ta) ta.value = csvText;
-    const slug = (card.brandLeft || 'haku_series').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'haku_series', { lower: true });
     downloadBlob(new Blob([csvText + '\n'], { type: 'text/plain;charset=utf-8' }), `${slug}_series_plates.csv`);
     toast(`Exported ${rows.length} plate(s) to CSV`);
   });

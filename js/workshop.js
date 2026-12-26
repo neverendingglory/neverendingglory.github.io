@@ -2,15 +2,13 @@
 // design lab shared production helpers, print-run math, and release manifests
 // keeping your 50-piece indie drop organized like a tokyo toy show booth
 function pressName(s, i) {
-  return (
-    String(i + 1).padStart(3, '0') +
-    '_' +
-    [s.titleText || 'TOY', s.badgeNum || i + 1, s.colourway, s.rarity]
-      .filter(Boolean)
-      .join('_')
-      .replace(/[^\p{L}\p{N}_-]/gu, '_')
-      .slice(0, 105)
-  );
+  const joined = [s.titleText || 'TOY', s.badgeNum || i + 1, s.colourway, s.rarity]
+    .filter(Boolean)
+    .join('_');
+  const safe = typeof sanitizeFilenameSlug === 'function'
+    ? sanitizeFilenameSlug(joined, 'TOY', { maxLen: 105 })
+    : joined.normalize('NFC').replace(/[^\p{L}\p{N}_-]/gu, '_').slice(0, 105);
+  return String(i + 1).padStart(3, '0') + '_' + safe;
 }
 function pressJobs(capacity) {
   if (stickers.every((s) => s.printQty == null))
@@ -941,6 +939,7 @@ function installWorkshop() {
     'Variations',
     'Collections',
     'Favourites',
+    'Templates',
     'Recent',
     'Search',
     'Layers',
@@ -966,6 +965,7 @@ function installWorkshop() {
     'Bag Studio',
     'Mockups',
     'Releases',
+    'Sticker album',
     'Print run',
     'Print check',
     'ICC proof',
@@ -1207,6 +1207,7 @@ function installWorkshop() {
     const s = stickers[ui.activeIdx];
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
+    if (tab === 'Templates') return renderTemplatesPanel58(area, s);
     if (tab === 'Series names') return renderSeriesNamesPanel(area);
     if (tab === 'Crests')
       return ensureCutlerVectorsLoaded()
@@ -1233,6 +1234,7 @@ function installWorkshop() {
     if (tab === 'Vectors') return renderVectorPanel(area, s);
     if (tab === 'Cuts') return renderCutPanel(area, s);
     if (tab === 'Releases') return renderReleasePanel(area, s);
+    if (tab === 'Sticker album') return renderStickerAlbumPanel59(area, s);
     if (tab === 'Bag Studio') return renderBagStudioPanel(area, s).catch(showLabError);
     if (tab === 'Mockups') return renderMockupPanel(area, s);
     if (tab === 'ICC proof') return renderIccProofPanel(area, s);
@@ -2134,6 +2136,7 @@ const TOOL_ICON_PATHS = {
   Borders:'M3 3h18v18H3zM7 11V7h4m2 0h4v4m0 2v4h-4m-2 0H7v-4',
   Crests:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6l6 6-6 6-6-6zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
   Hanko:'M4 4h16v16H4zM8 8h8m-6 0v8m4-8v8M7 12h10',
+  Templates:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   'Kit themes':'M4 4h8v8H4zM15 4h5v16H9v-5M3 16v4h3',
   Colourways:'M18 3l3 3-9 9-4 1 1-4 9-9zM6 18c-1.5 0-3 1.2-3 3 2.5 0 4.5-1 4.5-3 0-.8-.7-1.5-1.5-1.5zM15 6l3 3',
   Foil:'M12 2l8 10-8 10-8-10zM12 2v20M4 12h16',
@@ -2145,6 +2148,7 @@ const TOOL_ICON_PATHS = {
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
   'Bag Studio':'M4 4h16v17H4zM4 10h16M10 7h4m-5 8h6',
+  'Sticker album':'M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4zm3 4h8M7 12h8M7 16h5',
   Mockups:'M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   Releases:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M8 5l9 4v4',
   'Print run':'M6 9V3h12v6M6 17H2V9h20v8h-4m-12-3h12v7H6zM17 12h1',

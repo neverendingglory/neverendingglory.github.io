@@ -680,3 +680,322 @@ function renderCollectionsPanel(area, s, source) {
 function sanitizeHexColor(c) {
   return /^#[0-9a-f]{6}$/i.test(c) ? c : '#bf9952';
 }
+
+
+// === v41.58 User-Created Templates & Template Sharing ===
+const USER_TEMPLATES_STORAGE_KEY58 = 'haku_user_templates_v1';
+const USER_TEMPLATE_CATEGORIES58 = ['Seal + Card', 'Seal Only', 'Packaging Suite', 'Header + Ofuda'];
+
+function loadUserTemplates58() {
+  try {
+    const raw = localStorage.getItem(USER_TEMPLATES_STORAGE_KEY58);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((t) => t && t.id && t.name && (t.sticker || t.card)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUserTemplates58(list) {
+  try {
+    localStorage.setItem(USER_TEMPLATES_STORAGE_KEY58, JSON.stringify((list || []).slice(0, 64)));
+  } catch {}
+}
+
+function captureUserTemplate58(s = stickers[ui.activeIdx], c = card, meta = {}) {
+  const basePatch = typeof extractStylePatch === 'function' ? extractStylePatch(s, c) : { sticker: {}, card: {} };
+  const stickerPatch = { ...(basePatch.sticker || {}) };
+  // Include advanced v41.46–v41.49 styling fields without embedding heavy raster art assets
+  const extraStickerKeys = [
+    'titleEffect46',
+    'titleMetalRings46',
+    'furiganaArch46',
+    'tategakiStyle46',
+    'tategakiSide',
+    'vinylSim47',
+    'foilEditor48',
+    'vintagePrint49',
+    'backdrop',
+    'holoStyle',
+    'holoTexture',
+  ];
+  for (const k of extraStickerKeys) {
+    if (s && s[k] !== undefined) {
+      const val = structuredClone(s[k]);
+      if (k === 'foilEditor48' && val && typeof val === 'object') val.customMaskAssetId = null;
+      stickerPatch[k] = val;
+    }
+  }
+  const cardPatch = { ...(basePatch.card || {}) };
+  const extraCardKeys = [
+    'hcFrontLayout',
+    'hcBackLayout',
+    'hcBackTheme',
+    'hcTitleWarp',
+    'hcStampMode',
+    'hcRisoMode',
+    'hcAgedCard',
+    'ofudaLayout',
+    'ofudaStock',
+    'ofudaBorder',
+    'ofudaStampStyle',
+    'ofudaWeathered',
+  ];
+  for (const k of extraCardKeys) {
+    if (c && c[k] !== undefined) cardPatch[k] = c[k];
+  }
+  const category = USER_TEMPLATE_CATEGORIES58.includes(meta.category) ? meta.category : 'Seal + Card';
+  return {
+    schema: 'haku-template-v1',
+    id: meta.id || 'tpl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    name: String(meta.name || (s && s.titleText) || 'Custom Template').trim().slice(0, 60),
+    category,
+    author: String(meta.author || (c && c.brandLeft) || '').trim().slice(0, 48),
+    note: String(meta.note || '').trim().slice(0, 140),
+    createdAt: meta.createdAt || new Date().toISOString().slice(0, 10),
+    sticker: category === 'Header + Ofuda' ? {} : stickerPatch,
+    card: category === 'Seal Only' ? {} : cardPatch,
+  };
+}
+
+function encodeTemplateShareCode58(tpl) {
+  const json = JSON.stringify(tpl);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  return 'HAKU1:' + b64;
+}
+
+function decodeTemplateShareCode58(rawInput) {
+  let str = String(rawInput || '').trim();
+  if (!str) throw new Error('Empty template code');
+  const hashMatch = str.match(/#tpl=([^&\s]+)/);
+  if (hashMatch) str = decodeURIComponent(hashMatch[1]);
+  if (str.startsWith('HAKU1:')) {
+    const b64 = str.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    str = new TextDecoder().decode(bytes);
+  }
+  const parsed = JSON.parse(str);
+  if (!parsed || typeof parsed !== 'object' || (!parsed.sticker && !parsed.card)) {
+    throw new Error('Not a valid Haku Press template');
+  }
+  return {
+    schema: 'haku-template-v1',
+    id: parsed.id || 'tpl_' + Date.now().toString(36),
+    name: String(parsed.name || 'Imported Template').trim().slice(0, 60),
+    category: USER_TEMPLATE_CATEGORIES58.includes(parsed.category) ? parsed.category : 'Seal + Card',
+    author: String(parsed.author || '').trim().slice(0, 48),
+    note: String(parsed.note || '').trim().slice(0, 140),
+    createdAt: parsed.createdAt || new Date().toISOString().slice(0, 10),
+    sticker: parsed.sticker && typeof parsed.sticker === 'object' ? parsed.sticker : {},
+    card: parsed.card && typeof parsed.card === 'object' ? parsed.card : {},
+  };
+}
+
+function applyUserTemplate58(tpl, opts = {}) {
+  if (!tpl || typeof tpl !== 'object') return false;
+  const all = Boolean(opts.all);
+  const stPatch = tpl.sticker && typeof tpl.sticker === 'object' ? tpl.sticker : {};
+  const cdPatch = tpl.card && typeof tpl.card === 'object' ? tpl.card : {};
+  const targets = all ? stickers : [stickers[ui.activeIdx]];
+  if (Object.keys(stPatch).length) {
+    for (const target of targets) {
+      if (target) Object.assign(target, structuredClone(stPatch));
+    }
+  }
+  if (Object.keys(cdPatch).length && typeof card !== 'undefined') {
+    Object.assign(card, structuredClone(cdPatch));
+  }
+  if (typeof commitHistoryNow === 'function') commitHistoryNow();
+  if (typeof syncAllControls === 'function') syncAllControls();
+  if (typeof renderStage === 'function') renderStage();
+  if (typeof loadActiveFonts === 'function') loadActiveFonts().then(renderStage);
+  if (typeof persistStudioState === 'function') persistStudioState();
+  return true;
+}
+
+function importSharedTemplateFromHash58() {
+  try {
+    const h = String(window.location.hash || '');
+    if (!h.includes('tpl=HAKU1:')) return false;
+    const tpl = decodeTemplateShareCode58(h);
+    const list = loadUserTemplates58().filter((x) => x.id !== tpl.id);
+    list.unshift(tpl);
+    saveUserTemplates58(list);
+    applyUserTemplate58(tpl, { all: false });
+    try {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch {}
+    toast(`Imported shared template "${tpl.name}"`);
+    return true;
+  } catch (err) {
+    console.warn('Shared template import skipped:', err);
+    return false;
+  }
+}
+
+function renderTemplatesPanel58(area, s) {
+  area.innerHTML = `
+    <div class="tpl58-wrap">
+      <div class="tpl58-create-box">
+        <strong>Save current design as a reusable template</strong>
+        <div class="tpl58-form-row">
+          <input id="tplName58" class="folio-field" maxlength="60" placeholder="Template name (e.g. Bad Pull Prism Gold)">
+          <select id="tplCat58">${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}</select>
+          <input id="tplAuthor58" class="folio-field" maxlength="48" placeholder="Author / Studio" value="${escXml((card && card.brandLeft) || '')}">
+        </div>
+        <div class="tpl58-form-row">
+          <input id="tplNote58" class="folio-field" maxlength="140" placeholder="Optional notes (stock, foil, ink tips)">
+          <button type="button" id="btnSaveTpl58" class="primary">Save Template</button>
+        </div>
+      </div>
+      <div class="labTools tpl58-toolbar">
+        <select id="tplFilterCat58">
+          <option value="">All categories</option>
+          ${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <input id="tplSearch58" class="folio-field" placeholder="Search templates…">
+        <button type="button" id="btnImportCode58">Import Share Link / Code</button>
+        <label class="tpl58-file-btn">Import .JSON<input type="file" id="inpImportTpl58" accept=".json,application/json" hidden></label>
+      </div>
+      <div id="tplGrid58" class="tpl58-grid"></div>
+    </div>`;
+
+  const grid = labEl('tplGrid58');
+  const filterCat = labEl('tplFilterCat58');
+  const searchInp = labEl('tplSearch58');
+
+  const renderGrid = () => {
+    const cat = filterCat.value;
+    const q = (searchInp.value || '').trim().toLowerCase();
+    const list = loadUserTemplates58().filter((tpl) => {
+      if (cat && tpl.category !== cat) return false;
+      if (q) {
+        const hay = `${tpl.name} ${tpl.category} ${tpl.author || ''} ${tpl.note || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    grid.replaceChildren();
+    if (!list.length) {
+      grid.innerHTML = '<p class="tpl58-empty">No saved templates yet. Save your current look above, or import a shared template link or JSON file.</p>';
+      return;
+    }
+    for (const tpl of list) {
+      const cardEl = document.createElement('article');
+      cardEl.className = 'tpl58-card';
+      const previewModel = { ...s, ...(tpl.sticker || {}) };
+      cardEl.innerHTML =
+        '<div class="tpl58-thumb">' + labPreview(previewModel) + '</div>' +
+        '<div class="tpl58-meta">' +
+          '<strong>' + escXml(tpl.name) + '</strong>' +
+          '<small>' + escXml(tpl.category) + (tpl.author ? ' · ' + escXml(tpl.author) : '') + '</small>' +
+          (tpl.note ? '<p>' + escXml(tpl.note) + '</p>' : '') +
+        '</div>' +
+        '<div class="tpl58-actions">' +
+          '<button type="button" data-act="plate" class="primary">Apply Plate</button>' +
+          '<button type="button" data-act="series">Series</button>' +
+          '<button type="button" data-act="share">Share Link</button>' +
+          '<button type="button" data-act="json">JSON</button>' +
+          '<button type="button" data-act="del" class="tpl58-del">×</button>' +
+        '</div>';
+      cardEl.querySelector('[data-act="plate"]').onclick = () => {
+        applyUserTemplate58(tpl, { all: false });
+        labSave(`Applied template "${tpl.name}" to plate`);
+      };
+      cardEl.querySelector('[data-act="series"]').onclick = () => {
+        applyUserTemplate58(tpl, { all: true });
+        labSave(`Applied template "${tpl.name}" to series`);
+      };
+      cardEl.querySelector('[data-act="share"]').onclick = async () => {
+        const code = encodeTemplateShareCode58(tpl);
+        const canUrl = location.protocol === 'http:' || location.protocol === 'https:';
+        const shareStr = canUrl
+          ? `${location.origin}${location.pathname}#tpl=${encodeURIComponent(code)}`
+          : code;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareStr);
+            toast(canUrl ? 'Copied shareable template URL' : 'Copied template share code');
+            return;
+          }
+        } catch {}
+        window.prompt('Copy this template share code:', shareStr);
+      };
+      cardEl.querySelector('[data-act="json"]').onclick = () => {
+        const slug = typeof sanitizeFilenameSlug === 'function'
+          ? sanitizeFilenameSlug(tpl.name, 'template')
+          : 'template';
+        downloadBlob(
+          new Blob([JSON.stringify(tpl, null, 2)], { type: 'application/json;charset=utf-8' }),
+          `${slug}.haku-template.json`
+        );
+        toast(`Exported "${tpl.name}" template JSON`);
+      };
+      cardEl.querySelector('[data-act="del"]').onclick = () => {
+        const next = loadUserTemplates58().filter((x) => x.id !== tpl.id);
+        saveUserTemplates58(next);
+        renderGrid();
+      };
+      grid.append(cardEl);
+    }
+  };
+
+  labEl('btnSaveTpl58').onclick = () => {
+    const name = (labEl('tplName58').value || '').trim() || `${s.titleText || 'Custom'} Template`;
+    const tpl = captureUserTemplate58(s, card, {
+      name,
+      category: labEl('tplCat58').value,
+      author: labEl('tplAuthor58').value,
+      note: labEl('tplNote58').value,
+    });
+    const list = loadUserTemplates58();
+    list.unshift(tpl);
+    saveUserTemplates58(list);
+    labEl('tplName58').value = '';
+    labEl('tplNote58').value = '';
+    renderGrid();
+    toast(`Saved template "${tpl.name}"`);
+  };
+
+  labEl('btnImportCode58').onclick = () => {
+    const raw = window.prompt('Paste a Haku Press template share link (#tpl=...) or HAKU1: code:');
+    if (!raw || !raw.trim()) return;
+    try {
+      const tpl = decodeTemplateShareCode58(raw);
+      const list = loadUserTemplates58().filter((x) => x.id !== tpl.id);
+      list.unshift(tpl);
+      saveUserTemplates58(list);
+      renderGrid();
+      toast(`Imported template "${tpl.name}"`);
+    } catch (err) {
+      toast('Invalid template code: ' + ((err && err.message) || 'parse error'));
+    }
+  };
+
+  labEl('inpImportTpl58').onchange = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const tpl = decodeTemplateShareCode58(text);
+      const list = loadUserTemplates58().filter((x) => x.id !== tpl.id);
+      list.unshift(tpl);
+      saveUserTemplates58(list);
+      renderGrid();
+      toast(`Imported template "${tpl.name}"`);
+    } catch (err) {
+      toast('Could not import template file: ' + ((err && err.message) || 'invalid JSON'));
+    }
+  };
+
+  filterCat.onchange = renderGrid;
+  searchInp.oninput = renderGrid;
+  renderGrid();
+}

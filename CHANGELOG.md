@@ -1,3 +1,31 @@
+## 41.59
+- Added **Japanese Collectible Sticker Album Generator** (`generateStickerAlbumPages59`, `renderStickerAlbumPanel59` in `js/collection.js`) under Design Lab → **Sticker album**.
+- Generates printable multi-page collector albums (Front Cover, auto-paginated pocket spreads, and Back Index checklist) in 4 formats (`A4 9-Pocket Binder`, `B5 6-Pocket Zukan`, `A5 4-Pocket Mini Zine`, `A4 12-Pocket Archive`) and 4 themes (`Shōwa Crimson`, `Sumi Gold`, `Aizome Indigo`, `Washi Ivory`), with Filled Preview vs. Empty Paste-In Sticker Book modes, binder punch guides, secret-plate masking, and Page SVG / 300 DPI PNG / Full Album PDF / All Pages ZIP exports.
+- Added regression test `tests/album4159.py`.
+
+## 41.58
+- Added **User-Created Templates & Template Sharing** (`captureUserTemplate58`, `encodeTemplateShareCode58`, `decodeTemplateShareCode58`, `applyUserTemplate58`, `renderTemplatesPanel58` in `js/collections.js`) under Design Lab → **Templates**.
+- Supports saving reusable templates with category (`Seal + Card`, `Seal Only`, `Packaging Suite`, `Header + Ofuda`), author, and notes; applying to a single plate or full series; exporting/importing `.haku-template.json` files; and sharing via UTF-8-safe `HAKU1:` codes or `#tpl=...` URLs with automatic hash import on load.
+- Added regression test `tests/templates4158.py`.
+
+## 41.57
+- Upgraded Design Lab → **Mockups** (`renderMockupPanel` in `js/atelier.js`) into a **Sofubi Product Photography Studio**.
+- Added 6 studio backdrops (`Hinoki Wood`, `Yakisugi Cedar`, `Seamless Sweep`, `Gallery Concrete`, `Neon Acrylic`, `Shrine Slate`), 6 lighting rigs (`Softbox Daylight`, `Dramatic Rim`, `Warm Tungsten`, `Tokyo Neon Gels`, `Museum Spot`, `Darkroom GID`), adjustable key light angle (`-90°..+90°`), tabletop floor reflection slider, 4 camera aspect ratios (`1:1`, `4:5`, `16:9`, `9:16`), and 4 film grades (`Clean Digital`, `35mm Portra Warm`, `Shōwa Film Grain`, `Editorial Contrast`).
+- Added 3 new hero studio scenes (`Studio Pedestal Hero`, `Bagged Header Hero (Studio)`, `Gallery Shelf Lineup`) plus a 1-click **Drop Shoot Pack (4 Shots ZIP)** exporter.
+- Added regression test `tests/photostudio4157.py`.
+
+## 41.56
+- Expanded the mix-and-match Character Creator (`MONSTER_PARTS`, `buildMonsterSvg`, `builder20` in `js/atelier.js`) with 36 new vector parts across every category plus a new **Accessories** layer (`Round Glasses`, `Eyepatch`, `Bandage Cross`, `Kitsune Cheek Bells`, `Ninja Mask`, `Gold Monocle`), preserving all existing indices.
+- Added 4 new archetypes (`Mecha Kaiju`, `Karasu Tengu`, `Gashadokuro`, `Kokeshi Spirit`) with chibi bundles and 4 new sofubi quick palettes (`Marble GLO`, `Sofubi Unpainted`, `Neon Tokyo`, `Shrine Gold`).
+- Added Character Creator Undo/Redo, persistent Saved Custom Characters (`localStorage`), character recipe JSON Copy/Import, and **Add 4 Variants** batch generation into the active series.
+- Added regression test `tests/creator4156.py`.
+
+## 41.55
+- Added Unicode/Japanese-safe filename and ZIP path helpers (`sanitizeFilenameSlug`, `sanitizeDownloadFilename`, `makeUniqueZipPath`, `canvasToPngBlobSafe`) in `js/export-print.js` with NFC normalization (preventing macOS NFD dakuten splits), Windows reserved-name guards, and illegal character stripping.
+- Replaced ASCII-only slug regexes across `js/events-export.js`, `js/export-kit.js`, `js/events-media.js`, `js/events-sticker.js`, `js/header.js`, `js/project-hub.js`, and `js/workshop.js` so Japanese studio and character names stay intact on all exports.
+- Hardened `downloadBlob`, `shareOrDownloadBlob`, `svgToPngBlob`, and `downloadCanvasPng` with empty-blob validation, 15s object-URL lifetime for large PSD/ZIP downloads, a 25s rasterization timeout, and automatic SVG data-URI fallback.
+- Added regression test `tests/export4155.py`.
+
 ## 41.54
 - Upgraded `js/export-psd.js` to write true 4-channel **CMYK PSDs (`colorMode = 4`)** with 80% GCR, 300% TAC cap, and K-only neutral black for crisp kanji/lineart, plus a dedicated **Spot White** channel (`0x03EE` / `0x0415` / `0x03EF` `kind = 2` Spot Color, named `HPI-White` for StickerApp or `SpotWhite` otherwise) on seal PSD exports.
 - Added persistent **CMYK PSD + Spot White Channel** toggle (`#chkPsdCmyk`, `ui.psdCmyk`, enabled by default) in `js/tpl-sticker-panes.js`, `js/events-export.js`, `js/ui-sync.js`, and `js/state.js`.
