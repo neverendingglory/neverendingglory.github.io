@@ -2,7 +2,7 @@
 
 // Install one consistent editor version. Leave other apps on the same origin alone.
 const prefix = 'haku-press-' + self.registration.scope + '-';
-const version = prefix + '41.4';
+const version = prefix + '41.5';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
@@ -11,7 +11,7 @@ self.addEventListener('install', event => {
     const html = await index.clone().text();
     const modules = Array.from(html.matchAll(/<script[^>]+src="((?:js|vendor)\/[^"]+\.js)"/g), m => m[1]);
     if (!modules.includes('js/app.js')) throw Error('Missing studio modules');
-    await cache.addAll([...new Set([...modules,'styles.css','vendor/layout.css','vendor/coloris.min.css','favicon.svg',
+    await cache.addAll([...new Set([...modules,'styles.css','css/tokens-base.css','css/layout-chrome.css','css/foils-studio.css','css/modals-themes.css','vendor/layout.css','vendor/coloris.min.css','favicon.svg',
       'apple-touch-icon.png','icon-192.png','icon-512.png','manifest.webmanifest',
       'js/creatures.js','js/crest-paths.js','js/colour-engine.js',
       'vendor/jszip.min.js','vendor/pdf-lib.min.js','vendor/jsQR.min.js','vendor/opentype.min.js',

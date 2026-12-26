@@ -20,6 +20,19 @@ SCRIPT_BLOCK_RE = re.compile(
 STYLE_LINK_RE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>')
 
 
+
+def load_css_with_imports(root: Path) -> str:
+    entry = (root / "styles.css").read_text(encoding="utf-8")
+    def repl(match):
+        rel = match.group(1)
+        p = root / rel
+        if not p.is_file():
+            return match.group(0)
+        return f"/* === {rel} === */\n" + p.read_text(encoding="utf-8")
+    expanded = re.sub(r'@import\s+url\(["\']?(css/[^"\')]+)["\']?\)(?:\s*layer\([^)]+\))?;', repl, entry)
+    expanded = re.sub(r'^@layer\s+[^;]+;\s*$', '', expanded, flags=re.M)
+    return expanded
+
 def main():
     parser = argparse.ArgumentParser(description="Bundle Haku Press Studio into a standalone HTML file.")
     parser.add_argument("--out", default=OUT_FILE.name, help="Output filename (default: prism_seal_studio_bundled.html)")
@@ -28,7 +41,7 @@ def main():
     import check_studio
     check_studio.run_checks(ROOT)
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    css = (ROOT / "styles.css").read_text(encoding="utf-8")
+    css = load_css_with_imports(ROOT)
 
     for filename,mime in [('favicon.svg','image/svg+xml'),('apple-touch-icon.png','image/png')]:
         data=base64.b64encode((ROOT/filename).read_bytes()).decode('ascii')

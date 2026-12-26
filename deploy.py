@@ -14,7 +14,7 @@ def main():
     args=cli.parse_args()
     dest=ROOT/'dist'
     previous=ROOT/'.dist-hashes'
-    files=['index.html','styles.css','og-preview.png','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','manifest.webmanifest','sw.js','js','fonts','vendor']
+    files=['index.html','styles.css','css','og-preview.png','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','manifest.webmanifest','sw.js','js','fonts','vendor']
     if dest.exists() and any(dest.iterdir()):
         allowed=set(previous.read_text().splitlines()) if previous.exists() else set()
         if any(f'{digest(p)}  {p.relative_to(dest)}' not in allowed for p in dest.rglob('*') if p.is_file()):
@@ -30,7 +30,7 @@ def main():
                 shutil.copy2(src,stage/name)
         (stage/'.nojekyll').touch()
         if args.esbuild:
-            for f in [stage/'styles.css',*sorted((stage/'js').glob('*.js'))]:
+            for f in [stage/'styles.css',*sorted((stage/'css').glob('*.css')),*sorted((stage/'js').glob('*.js'))]:
                 if f.name in ['colour-engine.js','crest-paths.js','creatures.js']:continue
                 subprocess.run([args.esbuild,str(ROOT/f.relative_to(stage)),'--charset=utf8','--target=es2022','--minify-whitespace','--minify-syntax','--minify-identifiers','--log-level=error','--outfile='+str(f)],check=True)
         ver_file=ROOT/'VERSION'
