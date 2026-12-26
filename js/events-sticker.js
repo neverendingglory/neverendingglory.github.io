@@ -110,6 +110,23 @@ function initStickerEvents() {
   document.getElementById('btnCloseBatchModal').addEventListener('click', () => {
     batchModal.classList.add('hidden');
   });
+  document.getElementById('btnBatchExport')?.addEventListener('click', () => {
+    const cleanField = (v) => String(v || '').replace(/[|\r\n]+/g, ' ').trim();
+    const rows = stickers.map((st, idx) => {
+      const num = cleanField(st.badgeNum || String(idx + 1).padStart(2, '0'));
+      const title = cleanField(st.titleText || `SEAL ${idx + 1}`);
+      const col = /^#[0-9a-f]{6}$/i.test(st.col1 || '') ? st.col1.toUpperCase() : '#E01B24';
+      const jp = cleanField(st.jpName29 || st.tategakiText || st.kanjiText || '');
+      const bio = cleanField(st.uraLore || '');
+      return [num, title, col, jp, bio].join(' | ');
+    });
+    const csvText = rows.join('\n');
+    const ta = document.getElementById('txtBatchCsv');
+    if (ta) ta.value = csvText;
+    const slug = (card.brandLeft || 'haku_series').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    downloadBlob(new Blob([csvText + '\n'], { type: 'text/plain;charset=utf-8' }), `${slug}_series_plates.csv`);
+    toast(`Exported ${rows.length} plate(s) to CSV`);
+  });
   document.getElementById('btnBatchSample')?.addEventListener('click', () => {
     const ta = document.getElementById('txtBatchCsv');
     if (!ta) return;

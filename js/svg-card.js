@@ -2428,7 +2428,13 @@ function renderOfudaStripSVG(idPrefix, opts) {
     return chars
       .map((ch, i) => {
         const cy = startY + i * step;
-        const rot = 'ー「」『』（）【】〜…－—'.includes(ch) ? ` transform="rotate(90 ${x.toFixed(2)} ${cy.toFixed(2)})"` : '';
+        const tf =
+          typeof tategakiGlyphTransform === 'function'
+            ? tategakiGlyphTransform(ch, x, cy, fs)
+            : 'ー「」『』（）【】〜…－—'.includes(ch)
+              ? `rotate(90 ${x.toFixed(2)} ${cy.toFixed(2)})`
+              : '';
+        const rot = tf ? ` transform="${tf}"` : '';
         return `<text${rot} x="${x.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'${kFont.family}', 'Noto Serif JP', serif" font-weight="${bold ? 700 : kFont.weight}" font-size="${fs.toFixed(2)}" fill="${col}" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
       })
       .join('');

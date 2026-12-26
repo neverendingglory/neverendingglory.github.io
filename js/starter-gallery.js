@@ -34,7 +34,7 @@ function openStarterGallery(samples,open) {
   dlg.innerHTML = '<header><h2 id="starterDialogTitle"></h2><button type="button" id="btnStarterClose">×</button></header><div class="starter-dialog-body"><div class="starterProofBox"><div id="starterProofBox"></div><p></p></div><div class="starter-options-col"><h3></h3><div id="starterHeadsGrid"></div><h3></h3><div id="starterStocksGrid"></div><small></small></div></div><footer><button id="btnStarterReset"></button><button id="btnStarterBuilder"></button><button id="btnStarterApply"></button></footer>';
   document.body.append(dlg);
   const el = id=>dlg.querySelector('#'+id);
-  el('starterDialogTitle').textContent = t(['Try yōkai & foils','妖怪と箔を試す','試用妖怪與箔','试用妖怪与箔','요괴와 박 미리보기','ลองโยไคและฟอยล์']);
+  el('starterDialogTitle').textContent = t(['Try characters & foils','キャラ原画と箔を試す','試用角色與箔','试用角色与箔','캐릭터와 박 미리보기','ลองตัวละครและฟอยล์']);
   const [heads,stocks] = dlg.querySelectorAll('h3');
   heads.textContent = t(['Artwork','原画','圖稿','图稿','그림','ภาพ']);
   stocks.textContent = t(['Border & foil','飾り枠と箔','邊框與箔','边框与箔','테두리와 박','กรอบและฟอยล์']);
@@ -52,7 +52,7 @@ function openStarterGallery(samples,open) {
   el('btnStarterReset').textContent = t(['Reset','戻す','重設','重置','초기화','รีเซ็ต']);
   el('btnStarterReset').onclick = ()=>{head=-1;stock=0;paint();};
   el('btnStarterApply').textContent = t(['Apply','適用','套用','应用','적용','ใช้']);
-  el('btnStarterBuilder').textContent = t(['Apply & edit yōkai','適用して妖怪を編集','套用並編輯妖怪','应用并编辑妖怪','적용 후 요괴 편집','ใช้และแก้ไขโยไค']);
+  el('btnStarterBuilder').textContent = t(['Apply & edit character','適用してキャラを編集','套用並編輯角色','应用并编辑角色','적용 후 캐릭터 편집','ใช้และแก้ไขตัวละคร']);
   function tile(parent,name,click) {
     const b=makeLabButton('',click);
     b.innerHTML='<span aria-hidden="true"></span><span></span>';

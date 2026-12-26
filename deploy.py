@@ -33,18 +33,21 @@ def main():
             for f in [stage/'styles.css',*sorted((stage/'js').glob('*.js'))]:
                 if f.name in ['colour-engine.js','crest-paths.js','creatures.js']:continue
                 subprocess.run([args.esbuild,str(ROOT/f.relative_to(stage)),'--charset=utf8','--target=es2022','--minify-whitespace','--minify-syntax','--minify-identifiers','--log-level=error','--outfile='+str(f)],check=True)
+        ver_file=ROOT/'VERSION'
+        ver=ver_file.read_text(encoding='utf-8').strip() if ver_file.is_file() else '40.93'
         worker=stage/'sw.js'
         revision=sha256(''.join(digest(p) for p in sorted(stage.rglob('*')) if p.is_file()).encode()).hexdigest()[:12]
-        worker.write_text(worker.read_text().replace("prefix + '40.91.1'", "prefix + '40.91.1-"+revision+"'"))
+        worker.write_text(worker.read_text().replace(f"prefix + '{ver}'", f"prefix + '{ver}-{revision}'"))
         if dest.exists():shutil.rmtree(dest)
         stage.rename(dest)
-    with zipfile.ZipFile(ROOT/'Haku_Press_Pages_v40.91.1.zip','w',zipfile.ZIP_DEFLATED) as z:
+    pages_zip=f'Haku_Press_Pages_v{ver}.zip'
+    with zipfile.ZipFile(ROOT/pages_zip,'w',zipfile.ZIP_DEFLATED) as z:
         lines=[]
         for p in sorted(dest.rglob('*')):
             if p.is_file():
                 z.write(p,p.relative_to(dest))
                 lines.append(f'{digest(p)}  {p.relative_to(dest)}')
     previous.write_text('\n'.join(lines))
-    print('Built dist/ and Haku_Press_Pages_v40.91.1.zip')
+    print(f'Built dist/ and {pages_zip}')
 if __name__=='__main__':
     main()

@@ -5,8 +5,9 @@ function mountCreateSidebar(box, open) {
  <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one seal. Series edits affect shared cards.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
  <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
+ <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
  <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button></div>
- <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit monster artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
+ <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
@@ -170,6 +171,8 @@ function mountCreateSidebar(box, open) {
   const samples = buildStarterHeads();
   starter.lastChild.innerHTML = samples.slice(0,4).map(h=>h.xml).join('');
   starter.onclick = () => openStarterGallery(samples,open);
+  const creatorBtn = labEl('btnCreateCharacterCreator');
+  if (creatorBtn) creatorBtn.onclick = () => open('Builder');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
   labEl('btnCreateUploadLogo').onclick = () => {
     labEl('inpLogoLeft')?.click();
@@ -178,7 +181,7 @@ function mountCreateSidebar(box, open) {
   // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
   labEl('btnCreateAutoFit').onclick = async () => {
     const s = stickers[ui.activeIdx];
-    if (!hasStickerArt(s)) return toast('Upload or pick a monster head first');
+    if (!hasStickerArt(s)) return toast('Upload artwork or build a character first');
     const needsTrim = !s.artAutoTrim;
     s.artAutoTrim = true;
     const trimEl = labEl('sArtAutoTrim');
@@ -621,7 +624,7 @@ function mountCreateSidebar(box, open) {
   });
   tour.closest('.create-intro').after(jumps);
   for (const [id,key] of Object.entries({
-    btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
+    btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
     btnSurpriseStyle:'Variations', btnOpenFavourites:'Favourites', btnOpenRecent:'Recent',
     btnOpenBorders:'Borders', btnOpenFoil:'Foil', btnCreateSetMockup:'Mockups', btnCreatePreflight:'Print check',
     btnCheckLayout:'Layout check', btnOpenHistory:'History', btnCreateReleaseKit:'Releases'
@@ -639,7 +642,8 @@ function mountCreateSidebar(box, open) {
   resizeSteps();
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
-    starter.firstChild.textContent = pickLocaleLabel(['Try heads & foils','原画と箔を試す','試用頭像與箔','试用头像与箔','머리와 박 미리보기','ลองหัวและฟอยล์']);
+    starter.firstChild.textContent = pickLocaleLabel(['Try characters & foils','キャラ原画と箔を試す','試用角色與箔','试用角色与箔','캐릭터와 박 미리보기','ลองตัวละครและฟอยล์']);
+    if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Open Character Creator','キャラクター作成を開く','開啟角色製作器','打开角色制作器','캐릭터 제작기 열기','เปิดตัวสร้างตัวละคร']);
     steps.forEach(([,labels],i)=>jumps.children[i].textContent = (i+1)+' '+pickLocaleLabel(labels));
     syncInks(stickers[ui.activeIdx]);
   };
@@ -684,6 +688,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
   const commands = [
     ['btnModeHeader', 'Header Studio', 'folded bag packaging sofubi ヘッダー 台紙', openHeader42],
     ['btnModeOfuda', 'Ofuda & Senjafuda Studio', 'talisman strip box seal お札 千社札', openOfudaStudio],
+    ['btnCreateCharacterCreator', 'Character Creator', 'builder yokai chibi body props parts キャラクター作成 妖怪', () => open('Builder')],
   ];
   for (const [id,name,keywords,launch] of commands) {
     const button = labEl(id);

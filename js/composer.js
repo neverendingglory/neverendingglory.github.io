@@ -226,6 +226,18 @@ function renderLayersPanel(area, original) {
     syncLayerInspector(s, current, values);
     draw();
   }
+  let dragLayerIdx92 = -1;
+  function moveLayer92(fromIdx, toIdx, targetZone) {
+    if (fromIdx < 0 || fromIdx >= s.objects21.length) return;
+    const [moved] = s.objects21.splice(fromIdx, 1);
+    if (targetZone) moved.zone = targetZone;
+    let insertAt = typeof toIdx === 'number' ? toIdx : s.objects21.length;
+    if (typeof toIdx === 'number' && fromIdx < toIdx) insertAt = Math.max(0, insertAt - 1);
+    insertAt = Math.max(0, Math.min(s.objects21.length, insertAt));
+    s.objects21.splice(insertAt, 0, moved);
+    current = insertAt;
+    refresh();
+  }
   function refresh() {
     order.replaceChildren();
     controls.replaceChildren();
@@ -236,6 +248,20 @@ function renderLayersPanel(area, original) {
     ]) {
       const title = document.createElement('small');
       title.textContent = name;
+      title.dataset.dropZone92 = zone;
+      title.ondragover = (e) => {
+        if (dragLayerIdx92 < 0) return;
+        e.preventDefault();
+        title.classList.add('is-drag-over92');
+      };
+      title.ondragleave = () => title.classList.remove('is-drag-over92');
+      title.ondrop = (e) => {
+        e.preventDefault();
+        title.classList.remove('is-drag-over92');
+        const from = dragLayerIdx92;
+        dragLayerIdx92 = -1;
+        if (from >= 0) moveLayer92(from, s.objects21.length, zone);
+      };
       order.append(title);
       s.objects21.forEach((o, i) => {
         if (o.zone !== zone) return;
@@ -244,6 +270,35 @@ function renderLayersPanel(area, original) {
           refresh();
         });
         b.classList.toggle('primary', i === current);
+        b.classList.add('layer-drag-btn92');
+        b.draggable = true;
+        b.dataset.layerIdx92 = String(i);
+        b.dataset.layerZone92 = zone;
+        b.title = pickEnJa('Drag to reorder or move between zones', 'ドラッグで順序やゾーンを変更');
+        b.ondragstart = (e) => {
+          dragLayerIdx92 = i;
+          b.classList.add('is-dragging92');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(i));
+        };
+        b.ondragend = () => {
+          dragLayerIdx92 = -1;
+          b.classList.remove('is-dragging92');
+          order.querySelectorAll('.is-drag-over92').forEach((n) => n.classList.remove('is-drag-over92'));
+        };
+        b.ondragover = (e) => {
+          if (dragLayerIdx92 < 0 || dragLayerIdx92 === i) return;
+          e.preventDefault();
+          b.classList.add('is-drag-over92');
+        };
+        b.ondragleave = () => b.classList.remove('is-drag-over92');
+        b.ondrop = (e) => {
+          e.preventDefault();
+          b.classList.remove('is-drag-over92');
+          const from = dragLayerIdx92;
+          dragLayerIdx92 = -1;
+          if (from >= 0 && from !== i) moveLayer92(from, i + 1, zone);
+        };
         title.after(b);
       });
     }

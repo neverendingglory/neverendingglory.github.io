@@ -504,6 +504,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     gradStops = `<stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#e5b83b"/><stop offset="65%" stop-color="#9e6d12"/><stop offset="100%" stop-color="#f7dc79"/>`;
   } else if (c.titleFill === 'sunset') {
     gradStops = `<stop offset="0%" stop-color="#ffea54"/><stop offset="45%" stop-color="#ff3b6b"/><stop offset="100%" stop-color="#5b127d"/>`;
+  } else if (c.titleFill === 'rainbow') {
+    gradStops = `<stop offset="0%" stop-color="#e50113"/><stop offset="17%" stop-color="#ff8c00"/><stop offset="34%" stop-color="#fff000"/><stop offset="52%" stop-color="#7ed321"/><stop offset="69%" stop-color="#00a6e9"/><stop offset="85%" stop-color="#2952cc"/><stop offset="100%" stop-color="#9013fe"/>`;
   }
 
   // Pattern overlay when Full Pattern Band is selected
@@ -1118,7 +1120,7 @@ function renderStickerSVG(c, idPrefix, opts) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
     <defs>
-      <linearGradient id="${idPrefix}titleGrad" x1="0%" y1="0%" x2="0%" y2="100%">${gradStops}</linearGradient>
+      <linearGradient id="${idPrefix}titleGrad" x1="0%" y1="0%" x2="${c.titleFill === 'rainbow' ? '100%' : '0%'}" y2="${c.titleFill === 'rainbow' ? '0%' : '100%'}">${gradStops}</linearGradient>
       <linearGradient id="${idPrefix}holoSheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.22"/><stop offset="38%" stop-color="#ffeb8c" stop-opacity="0.10"/><stop offset="68%" stop-color="#78fff5" stop-opacity="0.16"/><stop offset="100%" stop-color="#fff" stop-opacity="0.20"/></linearGradient>
       <linearGradient id="${idPrefix}rainbowGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="22%" stop-color="#ffd166"/><stop offset="45%" stop-color="#06d6a0"/><stop offset="68%" stop-color="#118ab2"/><stop offset="88%" stop-color="#9b5de5"/><stop offset="100%" stop-color="#ff4d6d"/></linearGradient>
       <linearGradient id="${idPrefix}goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8861e"/><stop offset="28%" stop-color="#f3d479"/><stop offset="52%" stop-color="#c9972c"/><stop offset="78%" stop-color="#fae49e"/><stop offset="100%" stop-color="#9c6e14"/></linearGradient>

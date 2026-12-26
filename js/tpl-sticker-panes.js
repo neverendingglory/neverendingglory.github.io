@@ -214,6 +214,7 @@ const TPL_STICKER_PANES = `
                 <option value="chrome">80s Chrome Horizon</option>
                 <option value="gold">Gold Metallic</option>
                 <option value="sunset">Neon Sunset</option>
+                <option value="rainbow">7-Color Prism Rainbow</option>
               </select>
               <div class="grid grid-cols-2 gap-1.5">
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Primary</span><input id="sCol1" type="color" class="w-5 h-5" /></label>

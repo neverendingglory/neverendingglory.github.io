@@ -138,8 +138,11 @@ const TPL_MODALS = `
           Replace existing series (uncheck to append)
         </label>
       </div>
-      <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2">
-        <button id="btnBatchSample" type="button" class="ink-btn px-3 py-1.5 text-xs font-semibold text-sumi">Load 5-Yōkai Sample</button>
+      <div class="px-4 py-2.5 double-rule-t bg-washi-sheet flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button id="btnBatchSample" type="button" class="ink-btn px-2.5 py-1.5 text-xs font-semibold text-sumi">Load 5-Yōkai Sample</button>
+          <button id="btnBatchExport" type="button" class="ink-btn px-2.5 py-1.5 text-xs font-semibold text-sumi" title="Export current plates to 5-column pipe-separated CSV for spreadsheet editing">Export Series CSV</button>
+        </div>
         <button id="btnRunBatchImport" type="button" class="ink-btn-oxblood px-4 py-1.5 text-xs font-semibold">Import Plates</button>
       </div>
     </div>

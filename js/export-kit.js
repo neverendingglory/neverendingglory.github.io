@@ -1093,3 +1093,358 @@ function setupBatchLayoutReview(issues, plates, show, recheck) {
   };
   mode(false);
 }
+
+
+// ==========================================================================
+// v40.94 — Automated Artwork Quality Check, Visual Bleed/Safe-Zone Diagram &
+// Guided Export Wizard (#exportWizard94)
+// ==========================================================================
+async function inspectArtworkQuality94(plates = stickers) {
+  const stMm = getStickerMm();
+  const report = [];
+  const measureImg = (url) =>
+    new Promise((resolve) => {
+      if (!url) return resolve(null);
+      if (url.startsWith('data:image/svg')) return resolve({ vector: true, w: 0, h: 0 });
+      const im = new Image();
+      im.onload = () => resolve({ vector: false, w: im.naturalWidth || im.width || 0, h: im.naturalHeight || im.height || 0 });
+      im.onerror = () => resolve(null);
+      im.src = url;
+    });
+  for (let i = 0; i < plates.length; i++) {
+    const s = plates[i];
+    const url = getStickerArtUrl(s);
+    const label = `${s.badgePrefix || ''}${s.badgeNum || i + 1} · ${s.titleText || 'Seal'}`;
+    if (!url) {
+      report.push({ idx: i, label, status: 'info', dpi: null, msg: pickEnJa('No raster image (crest / vector layout)', '画像なし（家紋・ベクター構成）') });
+      continue;
+    }
+    const dim = await measureImg(url);
+    if (!dim) {
+      report.push({ idx: i, label, status: 'warn', dpi: 0, msg: pickEnJa('Could not read artwork dimensions', '原画サイズを確認できませんでした') });
+      continue;
+    }
+    if (dim.vector) {
+      report.push({ idx: i, label, status: 'ok', dpi: 999, msg: pickEnJa('Vector SVG (resolution-independent)', 'ベクター SVG（高解像度対応）') });
+      continue;
+    }
+    const printMm = Math.max(8, stMm * 0.76 * ((s.artScale || DEFAULT_HEAD_SCALE) / 100));
+    const effDpi = Math.round((Math.min(dim.w, dim.h) / printMm) * 25.4);
+    const status = effDpi >= 300 ? 'ok' : effDpi >= 200 ? 'warn' : 'error';
+    report.push({
+      idx: i,
+      label,
+      status,
+      dpi: effDpi,
+      w: dim.w,
+      h: dim.h,
+      msg:
+        status === 'ok'
+          ? `${dim.w}×${dim.h}px (~${effDpi} DPI at ${stMm}mm)`
+          : `${dim.w}×${dim.h}px (~${effDpi} DPI — ${pickEnJa('recommend 300+ DPI for sharp print', '鮮明な印刷には300 DPI以上を推奨')})`,
+    });
+  }
+  return report;
+}
+
+function renderBleedSafeZoneSvg94() {
+  const stMm = getStickerMm();
+  const bleedOn = !!ui.stickerBleed;
+  const fullMm = bleedOn ? stMm + 4 : stMm;
+  const pad = 18;
+  const box = 160;
+  const scale = box / fullMm;
+  const bPx = bleedOn ? 2 * scale : 0;
+  const trimX = pad + bPx;
+  const trimY = pad + bPx;
+  const trimSz = stMm * scale;
+  const safeIn = 3 * scale;
+  const safeX = trimX + safeIn;
+  const safeY = trimY + safeIn;
+  const safeSz = Math.max(10, trimSz - safeIn * 2);
+  const bleedStroke = bleedOn ? '#c83728' : '#9e7f40';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 206" width="212" height="206" role="img" aria-label="Bleed, trim and safe zone diagram">
+    <rect x="${pad}" y="${pad}" width="${box}" height="${box}" fill="${bleedOn ? 'rgba(200,55,40,0.08)' : 'rgba(158,127,64,0.06)'}" stroke="${bleedStroke}" stroke-width="1.4" stroke-dasharray="${bleedOn ? '4 2.5' : '2 2'}"/>
+    <rect x="${trimX.toFixed(1)}" y="${trimY.toFixed(1)}" width="${trimSz.toFixed(1)}" height="${trimSz.toFixed(1)}" fill="var(--sheet, #fffdf8)" stroke="var(--ink, #1d1b18)" stroke-width="1.6"/>
+    <rect x="${safeX.toFixed(1)}" y="${safeY.toFixed(1)}" width="${safeSz.toFixed(1)}" height="${safeSz.toFixed(1)}" fill="none" stroke="#1e7b5f" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <text x="${pad + box / 2}" y="12" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="700" fill="${bleedStroke}" text-anchor="middle">${bleedOn ? `BLEED ${fullMm}×${fullMm}mm (+2mm)` : `EXACT TRIM ${stMm}×${stMm}mm (NO BLEED)`}</text>
+    <text x="${pad + box / 2}" y="${(trimY + 13).toFixed(1)}" font-family="'IBM Plex Mono', monospace" font-size="8" font-weight="600" fill="var(--ink, #1d1b18)" text-anchor="middle">TRIM LINE (${stMm}mm)</text>
+    <text x="${pad + box / 2}" y="${(safeY + safeSz / 2 + 3).toFixed(1)}" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="700" fill="#1e7b5f" text-anchor="middle">SAFE ZONE (-3mm)</text>
+    <text x="${pad + box / 2}" y="196" font-family="'IBM Plex Mono', monospace" font-size="8" fill="var(--muted, #5c5347)" text-anchor="middle">${ui.exportTransparent ? 'Transparent foil PNG: ON' : 'Imitation backdrop baked: ON'} · Choke ${ui.chokeMm.toFixed(2)}mm</text>
+  </svg>`;
+}
+
+function openExportWizard94() {
+  const t = pickEnJa;
+  let dlg = labEl('exportWizard94');
+  if (dlg) dlg.remove();
+  dlg = document.createElement('dialog');
+  dlg.id = 'exportWizard94';
+  dlg.className = 'export-wizard94';
+  dlg.innerHTML =
+    '<header>' +
+    '<span class="studio-dialog-seal" aria-hidden="true">刷</span>' +
+    '<div><strong>' +
+    escXml(t('Guided Export & Print Wizard', '書き出し・入稿ウィザード')) +
+    '</strong><small id="wizSub94"></small></div>' +
+    '<button type="button" id="wizClose94" aria-label="Close">×</button>' +
+    '</header>' +
+    '<nav id="wizSteps94" class="wiz-steps94" aria-label="Export steps">' +
+    '<button type="button" data-wstep="0" aria-current="step">1. ' + escXml(t('Destination', '用途を選択')) + '</button>' +
+    '<button type="button" data-wstep="1">2. ' + escXml(t('Quality & Bleed', '品質・塗り足し確認')) + '</button>' +
+    '<button type="button" data-wstep="2">3. ' + escXml(t('Export Files', '書き出し')) + '</button>' +
+    '</nav>' +
+    '<div id="wizBody94" class="wiz-body94"></div>' +
+    '<footer>' +
+    '<button type="button" id="wizPrev94">' + escXml(t('← Back', '← 戻る')) + '</button>' +
+    '<span id="wizFootInfo94"></span>' +
+    '<button type="button" id="wizNext94" class="wiz-primary94">' + escXml(t('Next →', '次へ →')) + '</button>' +
+    '</footer>';
+  document.body.append(dlg);
+
+  const DESTS = [
+    {
+      id: 'seal',
+      title: t('Prism Seal Printer', 'プリズムシール入稿'),
+      sub: t('Transparent PNG + 2mm bleed + Spot White underbase', '透過PNG・塗り足し2mm・白版マスク'),
+      preset: 'stickerapp',
+    },
+    {
+      id: 'kit',
+      title: t('Complete Release Kit (.ZIP)', '完全リリース一式 (.ZIP)'),
+      sub: t('All seals, ura-seal backs, 63×88mm cards, header, ofuda & spec sheet', 'シール・裏面・台紙・ヘッダー・お札・仕様書一式'),
+      preset: 'mpc',
+    },
+    {
+      id: 'proof',
+      title: t('1:1 Home Scissor Proof (PDF)', '1:1 等倍テスト印刷 (PDF)'),
+      sub: t('Exact millimeter A4/Letter sheet to cut & fold on your desk', 'A4/Letter等倍のカット＆折り確認シート'),
+      preset: null,
+    },
+    {
+      id: 'gang',
+      title: t('Multi-Up Gang-Run Sheets (PDF)', '面付けギャングラン (PDF)'),
+      sub: t('Tile seals, mirrored duplex backs, cards, or ofuda strips onto A4/A3/Letter', 'シール・両面裏面・台紙・お札をシート面付け'),
+      preset: null,
+    },
+    {
+      id: 'promo',
+      title: t('Social & Drop Promo Kit', 'SNS告知・モックアップ'),
+      sub: t('1080px IG cards, 1200px transparent shop PNG, ura-seal & ofuda images', 'IG告知・ショップ用透過PNG・裏面・お札画像'),
+      preset: null,
+    },
+  ];
+
+  let step = 0;
+  let dest = 'kit';
+  let artReport = [];
+
+  const q = (sel) => dlg.querySelector(sel);
+  const bodyEl = q('#wizBody94');
+  const subEl = q('#wizSub94');
+  const footEl = q('#wizFootInfo94');
+  const prevBtn = q('#wizPrev94');
+  const nextBtn = q('#wizNext94');
+
+  const collectWarnings = () => {
+    const warns = [];
+    const s = stickers[ui.activeIdx] || stickers[0];
+    if (dest === 'seal' && !ui.exportTransparent) {
+      warns.push({ level: 'warn', msg: t('Transparent foil PNG is OFF — imitation background will print on real foil.', '透過PNGがオフです。実箔印刷ではオンを推奨します。') });
+    }
+    if ((dest === 'seal' || dest === 'kit') && !ui.stickerBleed) {
+      warns.push({ level: 'warn', msg: t('2mm seal bleed is OFF — edge cuts may show white slivers if misaligned.', 'シールの塗り足し(2mm)がオフです。断裁ズレ防止のためオンを推奨します。') });
+    }
+    if (/^\s*kubi\s*$/i.test(String(s?.titleText || '')) || /bad\s*pull\s*toys/i.test(String(card?.brandLeft || ''))) {
+      warns.push({ level: 'info', msg: t('Built-in demo labels (KUBI / BAD PULL TOYS) are active.', 'デモ表記（KUBI / BAD PULL TOYS）が使用中です。') });
+    }
+    if (typeof inspectOfudaPreflight === 'function') {
+      const ofCheck = inspectOfudaPreflight(card, s);
+      ofCheck.findings.forEach((f) => warns.push({ level: 'warn', msg: f.text }));
+    }
+    return warns;
+  };
+
+  const renderStep = async () => {
+    for (const b of dlg.querySelectorAll('#wizSteps94 button')) {
+      const bi = Number(b.dataset.wstep);
+      b.setAttribute('aria-current', bi === step ? 'step' : 'false');
+    }
+    prevBtn.disabled = step === 0;
+    const activeDest = DESTS.find((d) => d.id === dest) || DESTS[0];
+    subEl.textContent = `${stickers.length} ${t('plate(s)', '版')} · ${getStickerMm()}×${getStickerMm()}mm · ${activeDest.title}`;
+
+    if (step === 0) {
+      nextBtn.textContent = t('Check Quality & Bleed →', '品質・塗り足し確認へ →');
+      footEl.textContent = t('Step 1 of 3 · Pick your print or sharing target', 'ステップ 1 / 3 · 出力先を選択');
+      bodyEl.innerHTML =
+        '<div class="wiz-dest-grid94">' +
+        DESTS.map(
+          (d) =>
+            `<button type="button" class="wiz-dest-card94" data-wiz-dest="${d.id}" aria-pressed="${d.id === dest}"><strong>${escXml(d.title)}</strong><span>${escXml(d.sub)}</span></button>`
+        ).join('') +
+        '</div>';
+      for (const b of bodyEl.querySelectorAll('[data-wiz-dest]')) {
+        b.onclick = () => {
+          dest = b.dataset.wizDest;
+          renderStep();
+        };
+      }
+      return;
+    }
+
+    if (step === 1) {
+      nextBtn.textContent = t('Continue to Export →', '書き出しへ進む →');
+      footEl.textContent = t('Step 2 of 3 · Verify DPI, bleed & safe zone', 'ステップ 2 / 3 · 解像度と塗り足しを確認');
+      bodyEl.innerHTML = '<p class="wiz-loading94">' + escXml(t('Checking artwork resolution & bleed…', '原画解像度と塗り足しを確認中…')) + '</p>';
+      artReport = await inspectArtworkQuality94(stickers);
+      if (!dlg.open) return;
+      const warns = collectWarnings();
+      bodyEl.innerHTML =
+        '<div class="wiz-check-split94">' +
+        '<div class="wiz-bleed-box94">' +
+        renderBleedSafeZoneSvg94() +
+        '<div class="wiz-toggles94">' +
+        `<label><input type="checkbox" id="wizBleedChk94"${ui.stickerBleed ? ' checked' : ''}> ${escXml(t('2mm Seal Bleed', 'シール塗り足し 2mm'))}</label>` +
+        `<label><input type="checkbox" id="wizTransChk94"${ui.exportTransparent ? ' checked' : ''}> ${escXml(t('Transparent Foil PNG', '実箔用 透過PNG'))}</label>` +
+        `<label><input type="checkbox" id="wizDuplexChk94"${ui.gangStickerBackPage ? ' checked' : ''}> ${escXml(t('Mirrored Ura-Seal Back Sheet', '両面用・反転裏面シート'))}</label>` +
+        '<button type="button" id="wizCal11Btn94">' + escXml(t('Physical 1:1 Screen Preview…', '1:1 実寸画面プレビュー…')) + '</button>' +
+        '</div>' +
+        '</div>' +
+        '<div class="wiz-audit-col94">' +
+        '<h4>' + escXml(t('Automated Artwork Quality Check', '原画解像度チェック')) + '</h4>' +
+        '<ul class="wiz-list94">' +
+        artReport
+          .map(
+            (r) =>
+              `<li data-lvl="${r.status}"><strong>${escXml(r.label)}</strong><span>${escXml(r.msg)}</span></li>`
+          )
+          .join('') +
+        '</ul>' +
+        '<h4>' + escXml(t('Pre-Flight & Packaging Notes', '入稿・パッケージ確認')) + '</h4>' +
+        '<ul class="wiz-list94">' +
+        (warns.length
+          ? warns.map((w) => `<li data-lvl="${w.level}"><span>${escXml(w.msg)}</span></li>`).join('')
+          : `<li data-lvl="ok"><span>${escXml(t('Bleed, transparency & layout settings look print-ready.', '塗り足し・透過・レイアウト設定は印刷準備OKです。'))}</span></li>`) +
+        '</ul>' +
+        '<button type="button" id="wizFullPreflight94">' + escXml(t('Open Full Pre-Flight Report…', '詳細な入稿前チェックを開く…')) + '</button>' +
+        '</div>' +
+        '</div>';
+
+      bodyEl.querySelector('#wizBleedChk94').onchange = (e) => {
+        ui.stickerBleed = e.target.checked;
+        syncAllControls();
+        renderStage();
+        scheduleAutosave();
+        renderStep();
+      };
+      bodyEl.querySelector('#wizTransChk94').onchange = (e) => {
+        ui.exportTransparent = e.target.checked;
+        syncAllControls();
+        renderStage();
+        scheduleAutosave();
+        renderStep();
+      };
+      bodyEl.querySelector('#wizDuplexChk94').onchange = (e) => {
+        ui.gangStickerBackPage = e.target.checked;
+        syncAllControls();
+        scheduleAutosave();
+      };
+      bodyEl.querySelector('#wizCal11Btn94').onclick = () => {
+        dlg.close();
+        window.openCalibrateModal?.();
+      };
+      bodyEl.querySelector('#wizFullPreflight94').onclick = () => {
+        dlg.close();
+        labEl('btnPreflightCheck2')?.click();
+      };
+      return;
+    }
+
+    // Step 2: Final Export Action
+    nextBtn.textContent = t('Done', '完了');
+    footEl.textContent = t('Step 3 of 3 · Files generate 100% offline in your browser', 'ステップ 3 / 3 · ブラウザ内でオフライン生成されます');
+    const stMm = getStickerMm();
+    const actions =
+      dest === 'seal'
+        ? [
+            ['btnExpStickerPng', t(`Download ${stMm}mm Seal PNG`, `${stMm}mm シール PNG を保存`), true],
+            ['btnExpWhiteMask', t('Download Spot White Underbase PNG', '白版マスク PNG を保存'), false],
+            ['btnExpStickerSvg', t('Download Layered Seal SVG', 'レイヤー SVG を保存'), false],
+            ['btnExpStickerPsd', t('Download Layered Seal PSD', 'レイヤー PSD を保存'), false],
+          ]
+        : dest === 'kit'
+          ? [
+              ['btnExpReleaseKit1', t('Download Complete Release Kit (.ZIP)', '完全リリース一式 (.ZIP) を保存'), true],
+              ['btnExpCardPdf', t('Download 2-Page Backing Card PDF', '台紙 両面PDF を保存'), false],
+              ['btnExpHeaderPdf', t('Download 1:1 Bag Header PDF', 'ヘッダー 1:1 PDF を保存'), false],
+              ['btnExpOfudaPdf', t('Download 1:1 Ofuda Strip PDF', 'お札 1:1 PDF を保存'), false],
+            ]
+          : dest === 'proof'
+            ? [
+                ['btnExpProofPdfCard', t('Download 1:1 Scissor Proof PDF (All Pages)', '1:1 等倍カット確認シート PDF を保存'), true],
+                ['btnExpProofSheetCard', t('Download 1:1 Proof Sheet SVG', '1:1 確認シート SVG を保存'), false],
+                ['btnPrintProofSheetCard', t('Send 1:1 Proof Sheet to Printer', 'プリンターで直接印刷'), false],
+              ]
+            : dest === 'gang'
+              ? [
+                  ['btnExpGangStickersPdf', t('Download Gang-Run Seals PDF', 'シール 面付け PDF を保存'), true],
+                  ['btnExpGangStickerBacksPdf', t('Download Mirrored Ura-Seal Backs PDF', '反転裏面 面付け PDF を保存'), false],
+                  ['btnExpGangCardsPdf', t('Download Gang-Run Backing Cards PDF', '台紙 面付け PDF を保存'), false],
+                  ['btnExpGangOfudaPdf', t('Download Gang-Run Ofuda Strips PDF', 'お札 面付け PDF を保存'), false],
+                ]
+              : [
+                  ['btnExportSocialKit', t('Download Social Launch Kit (.ZIP)', 'SNS告知キット (.ZIP) を保存'), true],
+                  ['btnExpPromoMockup', t('Download 1200×1200 Seal Mockup PNG', '1200×1200 モックアップ PNG を保存'), false],
+                  ['btnExpPromoGif', t('Download Looping Foil Shimmer GIF', '箔シマー ループ GIF を保存'), false],
+                ];
+
+    bodyEl.innerHTML =
+      `<div class="wiz-export-summary94"><strong>${escXml(activeDest.title)}</strong><p>${escXml(activeDest.sub)}</p></div>` +
+      '<div class="wiz-export-actions94">' +
+      actions
+        .map(
+          ([btnId, label, isPri]) =>
+            `<button type="button" data-wiz-trigger="${btnId}" class="${isPri ? 'wiz-primary94' : ''}">${escXml(label)}</button>`
+        )
+        .join('') +
+      '</div>';
+
+    for (const b of bodyEl.querySelectorAll('[data-wiz-trigger]')) {
+      b.onclick = () => {
+        const targetId = b.dataset.wizTrigger;
+        dlg.close();
+        if (targetId === 'btnExportSocialKit' && typeof exportSocialLaunchKitZip === 'function') {
+          exportSocialLaunchKitZip();
+        } else {
+          labEl(targetId)?.click();
+        }
+      };
+    }
+  };
+
+  for (const b of dlg.querySelectorAll('#wizSteps94 button')) {
+    b.onclick = () => {
+      step = Number(b.dataset.wstep);
+      renderStep();
+    };
+  }
+  prevBtn.onclick = () => {
+    if (step > 0) {
+      step--;
+      renderStep();
+    }
+  };
+  nextBtn.onclick = () => {
+    if (step < 2) {
+      step++;
+      renderStep();
+    } else {
+      dlg.close();
+    }
+  };
+  q('#wizClose94').onclick = () => dlg.close();
+  dlg.onclose = () => dlg.remove();
+  dlg.showModal();
+  renderStep();
+}

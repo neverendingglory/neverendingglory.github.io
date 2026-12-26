@@ -5,6 +5,7 @@ function installDeskChrome() {
   registerVisualGallery('sTitleFont', 'sumFontGallery');
   registerVisualGallery('sBorderStyle', 'sumBorderGallery');
   registerVisualGallery('cPattern', 'sumPatternGallery');
+  initCollapsibleFolioCards92();
   labEl('btnSaveJsonMobile').onclick = () => labEl('btnSaveJson').click();
   const grip = labEl('sidebarResizer'),
     page = document.body;
@@ -913,4 +914,44 @@ function installVisualCraftBindings() {
     }
   });
   mo.observe(document.body, { childList: true, subtree: true });
+}
+
+
+// Collapsible Studio tool groups with persisted workspace preferences (v40.92)
+function initCollapsibleFolioCards92() {
+  const savedRaw = readStudioPref('collapsedCards92', {});
+  const collapsedMap = savedRaw && typeof savedRaw === 'object' ? { ...savedRaw } : {};
+  const panes = document.querySelectorAll('#stickerPanes .folio-card, #cardPanes .folio-card');
+  let seq = 0;
+  panes.forEach((cardEl) => {
+    const head = cardEl.querySelector(':scope > .folio-head, :scope > .folio-head-sumi, :scope > div:first-child > .folio-head, :scope > div:first-child > .folio-head-sumi');
+    if (!head || head.dataset.collapseBound92) return;
+    head.dataset.collapseBound92 = '1';
+    const paneId = cardEl.closest('.stab-pane, .ctab-pane')?.id || 'pane';
+    const key = paneId + ':' + (head.textContent || '').trim().slice(0, 32) + ':' + seq++;
+    cardEl.dataset.cardKey92 = key;
+    head.classList.add('folio-head-collapsible92');
+    head.setAttribute('role', 'button');
+    head.setAttribute('tabindex', '0');
+    const apply = (isCollapsed) => {
+      cardEl.classList.toggle('is-collapsed92', !!isCollapsed);
+      head.setAttribute('aria-expanded', String(!isCollapsed));
+    };
+    apply(!!collapsedMap[key]);
+    const toggle = (e) => {
+      if (e.target.closest('button, select, input, a')) return;
+      const next = !cardEl.classList.contains('is-collapsed92');
+      apply(next);
+      if (next) collapsedMap[key] = true;
+      else delete collapsedMap[key];
+      writeStudioPref('collapsedCards92', collapsedMap);
+    };
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle(e);
+      }
+    });
+  });
 }

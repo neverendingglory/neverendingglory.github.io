@@ -225,14 +225,36 @@ function applyCustomArt(s, xml, builder = null) {
 }
 const MONSTER_PARTS = {
   Head: ['Oni Mask', 'Daruma Round', 'Tengu Mask', 'Kitsune Fox', 'Kappa Dome', 'Hannya Demon'],
+  Body: ['Head Only', 'Happi Festival Coat', 'Samurai Armor', 'Monk Kesā Robe', 'Oni Tiger Vest', 'Yōkai Cloud Tail'],
   Horns: ['Hannya Horns', 'Tokin Cap', 'Kabuto Crest', 'Kappa Dish', 'Single Oni Horn', 'None'],
   Eyes: ['Kabuki Glare', 'Daruma Staring', 'Kitsune Slit', 'Hitotsume (One-Eye)', 'Three-Eye Yōkai', 'Fierce Crescent'],
   Nose: ['Oni Snout', 'Tengu Long Nose', 'Karasu Beak', 'Kitsune Snout', 'None'],
   Mouth: ['Hannya Fangs', 'Daruma Scowl', 'Kabuki Grin', 'Kitsune Smirk', 'Fierce Roar'],
   Skin: ['Kumadori Lines', 'Forehead Ofuda', 'Gold Scales', 'Yōkai Markings', 'Plain'],
   Hair: ['Kaen Flame Mane', 'Daruma Brows & Beard', 'Kabuki Lion Mane', 'Chōnmage Topknot', 'Bare'],
+  PropLeft: ['None', 'Kanabō Iron Club', 'Uchiwa Fan', 'Chōchin Lantern', 'Ofuda Staff', 'Sake Gourd'],
+  PropRight: ['None', 'Katana Blade', 'Paper Talisman', 'Gold Koban Coin', 'Daruma Bell', 'Fireball Wisp'],
   Extras: ['Raijin Drum Halo', 'Juzu Prayer Beads', 'Kitsune Ears', 'Hitodama Wisps', 'Pointed Oni Ears', 'None'],
   Aura: ['None', 'Shimenawa Rope', 'Happi Collar', 'Sakura Petals', 'Lightning Bolts', 'Sunburst Rays', 'Torii Gate'],
+  Callout: ['None', '参上! (Arrived)', '妖怪 (Yōkai)', 'ゴゴゴ (Rumble)', 'ドーン! (Boom)', '限定 (Limited)', '封印 (Sealed)'],
+};
+
+const MONSTER_PART_GROUPS95 = [
+  { id: 'chr', label: 'Character|キャラ|角色|角色|캐릭터|ตัวละคร', cats: ['Head', 'Body', 'Eyes', 'Nose', 'Mouth', 'Skin'] },
+  { id: 'gear', label: 'Gear & FX|装備・演出|裝備與特效|装备与特效|장비·효과|อุปกรณ์และเอฟเฟกต์', cats: ['Horns', 'Hair', 'PropLeft', 'PropRight', 'Extras', 'Aura', 'Callout'] },
+];
+
+const MONSTER_NONE_INDEX95 = {
+  Body: 0,
+  Horns: 5,
+  Nose: 4,
+  Skin: 4,
+  Hair: 4,
+  PropLeft: 0,
+  PropRight: 0,
+  Extras: 5,
+  Aura: 0,
+  Callout: 0,
 };
 
 function shadeHex20(hex, delta) {
@@ -246,7 +268,46 @@ function shadeHex20(hex, delta) {
   return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-function buildMonsterSvg(d) {
+// Pure-vector RGB <-> HSL shift for per-part Hue (-180..180) & Saturation (-100..100)
+function shiftHexHsl95(hex, hueDeg = 0, satDelta = 0) {
+  if (!hueDeg && !satDelta) return hex;
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  let r = ((n >> 16) & 255) / 255;
+  let g = ((n >> 8) & 255) / 255;
+  let b = (n & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (d !== 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  h = (h + (Number(hueDeg) || 0) + 720) % 360;
+  s = Math.max(0, Math.min(1, s + (Number(satDelta) || 0) / 100));
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m0 = l - c / 2;
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (h < 60) [r1, g1, b1] = [c, x, 0];
+  else if (h < 120) [r1, g1, b1] = [x, c, 0];
+  else if (h < 180) [r1, g1, b1] = [0, c, x];
+  else if (h < 240) [r1, g1, b1] = [0, x, c];
+  else if (h < 300) [r1, g1, b1] = [x, 0, c];
+  else [r1, g1, b1] = [c, 0, x];
+  const toHex = (v) => Math.max(0, Math.min(255, Math.round((v + m0) * 255))).toString(16).padStart(2, '0');
+  return '#' + toHex(r1) + toHex(g1) + toHex(b1);
+}
+
+function buildMonsterSvg(d, opts = {}) {
   const cols = Array.isArray(d.colours) && d.colours.length >= 4 ? d.colours : ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'];
   const [skin, ink, light, hot] = cols;
   const skinShade = shadeHex20(skin, -0.2);
@@ -617,14 +678,235 @@ function buildMonsterSvg(d) {
     ][pick('Mouth')],
   };
 
+  // Chibi Bikkuriman-style bodies (bound back + front collar layers) & left/right held props (v40.95)
+  const bodyIdx = pick('Body');
+  const bodyBackParts = [
+    '',
+    // 1: Happi Festival Coat
+    `<g>` +
+      path('M328 574L216 660L256 768L334 736L318 898H682L666 736L744 768L784 660L672 574Z', hot) +
+      path('M318 898L344 958H456L466 898Z', light, ` stroke-width="12"`) +
+      path('M534 898L544 958H656L682 898Z', light, ` stroke-width="12"`) +
+      `<rect x="318" y="772" width="364" height="58" rx="14" fill="${ink}" stroke="${ink}" stroke-width="10"/>` +
+      `<rect x="442" y="758" width="116" height="84" rx="14" fill="${light}" stroke="${ink}" stroke-width="12"/>` +
+      path('M332 828L304 898H696L668 828Z', shadeHex20(hot, -0.16), ` stroke="none" opacity="0.45"`) +
+      `</g>`,
+    // 2: Samurai Armor
+    `<g>` +
+      path('M286 588L172 640L198 760L314 734Z', hot) +
+      path('M714 588L828 640L802 760L686 734Z', hot) +
+      pair(strokePath('M196 672L300 648M204 714L306 692', 9, light)) +
+      path('M324 588H676L706 882H294Z', ink) +
+      `<rect x="352" y="656" width="296" height="108" rx="14" fill="${hot}" stroke="${ink}" stroke-width="12"/>` +
+      strokePath('M368 692H632M368 728H632', 8, light) +
+      path('M316 792H486L474 912H302Z', light, ` stroke-width="12"`) +
+      path('M514 792H684L698 912H526Z', light, ` stroke-width="12"`) +
+      oval(390, 940, 56, 32, ink) +
+      oval(610, 940, 56, 32, ink) +
+      `</g>`,
+    // 3: Monk Kesā Robe
+    `<g>` +
+      path('M324 576L164 678L206 830L334 786L324 934H676L666 786L794 830L836 678L676 576Z', light) +
+      path('M318 614L684 854L644 920L292 692Z', hot, ` stroke-width="12"`) +
+      path('M378 656L626 818', 'none', ` stroke="${light}" stroke-width="8" stroke-dasharray="22 14"`) +
+      oval(406, 946, 52, 28, ink) +
+      oval(594, 946, 52, 28, ink) +
+      `</g>`,
+    // 4: Oni Tiger Vest
+    `<g>` +
+      path('M316 588L210 666L262 762L332 728L340 886H660L668 728L738 762L790 666L684 588Z', skin) +
+      path('M332 764H668L690 896Q500 940 310 896Z', hot) +
+      strokePath('M378 784L412 832L368 874M482 778L524 830L478 886M612 784L576 834L620 878', 12, ink) +
+      oval(396, 938, 56, 34, skinShade) +
+      oval(604, 938, 56, 34, skinShade) +
+      `</g>`,
+    // 5: Yōkai Cloud Tail
+    `<g>` +
+      path('M332 586L218 670L264 766L364 734C386 842 426 914 552 968C642 938 696 878 648 824C616 786 644 748 660 734L736 766L782 670L668 586Z', light) +
+      path('M426 832Q512 912 612 868Q558 954 452 916Z', hot, ` stroke="none" opacity="0.55"`) +
+      oval(286, 858, 36, 22, light, ` stroke-width="10"`) +
+      oval(718, 818, 30, 18, light, ` stroke-width="10"`) +
+      `</g>`,
+  ];
+  const bodyFrontParts = [
+    '',
+    path('M356 566L500 714L644 566L686 600L500 762L314 600Z', light, ` stroke-width="12"`) +
+      path('M388 574L500 688L612 574', 'none', ` stroke="${ink}" stroke-width="9"`),
+    path('M354 574Q500 668 646 574L622 632Q500 706 378 632Z', light, ` stroke-width="12"`),
+    path('M368 568L500 686L632 568L658 602L500 726L342 602Z', hot, ` stroke-width="11"`),
+    path('M364 584Q500 668 636 584', 'none', ` stroke="${hot}" stroke-width="22"`) +
+      path('M364 584Q500 668 636 584', 'none', ` stroke="${ink}" stroke-width="6"`) +
+      path('M474 624L500 692L526 624Z', light, ` stroke-width="10"`),
+    path('M362 572L500 692L638 572L668 602L500 732L332 602Z', hot, ` stroke-width="11"`),
+  ];
+
+  const propLeftParts = [
+    '',
+    `<g transform="translate(178 654) rotate(-24)">` +
+      path('M-26 190L-44 -176Q0 -224 44 -176L26 190Z', ink) +
+      path('M-20 184L-32 -164Q0 -198 16 -168L8 184Z', shadeHex20(ink, 0.2), ` stroke="none"`) +
+      oval(-26, -120, 14, 10, light, ` stroke-width="8"`) +
+      oval(26, -90, 14, 10, light, ` stroke-width="8"`) +
+      oval(-22, -32, 14, 10, light, ` stroke-width="8"`) +
+      oval(22, 6, 14, 10, light, ` stroke-width="8"`) +
+      oval(-18, 66, 14, 10, light, ` stroke-width="8"`) +
+      `<rect x="-24" y="168" width="48" height="44" rx="10" fill="${hot}" stroke="${ink}" stroke-width="10"/>` +
+      `</g>`,
+    `<g transform="translate(176 664) rotate(-20)">` +
+      `<rect x="-14" y="80" width="28" height="140" rx="8" fill="${hot}" stroke="${ink}" stroke-width="12"/>` +
+      oval(0, -18, 118, 126, light, ` stroke-width="14"`) +
+      oval(0, -18, 56, 56, hot, ` stroke-width="10"`) +
+      strokePath('M-64 68L-26 112M0 82V120M64 68L26 112', 8, ink) +
+      `</g>`,
+    `<g transform="translate(172 674) rotate(-8)">` +
+      strokePath('M0 -180V-108', 12, ink) +
+      `<rect x="-46" y="-114" width="92" height="28" rx="6" fill="${ink}"/>` +
+      oval(0, 6, 78, 104, hot, ` stroke-width="14"`) +
+      strokePath('M-72 -32Q0 -14 72 -32M-76 12Q0 30 76 12M-66 56Q0 72 66 56', 8, ink) +
+      oval(0, 6, 26, 36, light, ` stroke="none" opacity="0.55"`) +
+      `<rect x="-44" y="96" width="88" height="26" rx="6" fill="${ink}"/>` +
+      `</g>`,
+    `<g transform="translate(178 656) rotate(-18)">` +
+      `<rect x="-12" y="-150" width="24" height="360" rx="6" fill="${hot}" stroke="${ink}" stroke-width="12"/>` +
+      path('M-16 -124L-98 -96L-58 -58L-104 -18L-46 22L-16 -38Z', light, ` stroke-width="11"`) +
+      path('M16 -124L98 -96L58 -58L104 -18L46 22L16 -38Z', light, ` stroke-width="11"`) +
+      `</g>`,
+    `<g transform="translate(182 694) rotate(-14)">` +
+      oval(0, 64, 72, 82, hot, ` stroke-width="14"`) +
+      oval(0, -48, 46, 52, hot, ` stroke-width="14"`) +
+      `<rect x="-24" y="-116" width="48" height="26" rx="8" fill="${light}" stroke="${ink}" stroke-width="10"/>` +
+      strokePath('M-44 -4Q0 18 44 -4', 14, light) +
+      oval(-22, 48, 16, 26, light, ` stroke="none" opacity="0.55"`) +
+      `</g>`,
+  ];
+
+  const propRightParts = [
+    '',
+    `<g transform="translate(822 642) rotate(24)">` +
+      path('M-14 82Q-28 -80 8 -238Q32 -184 22 82Z', light, ` stroke-width="13"`) +
+      path('M6 -208Q20 -116 14 76H2Q8 -110 6 -208Z', shadeHex20(light, -0.22), ` stroke="none"`) +
+      oval(2, 86, 44, 16, hot, ` stroke-width="11"`) +
+      `<rect x="-16" y="96" width="36" height="120" rx="8" fill="${ink}"/>` +
+      strokePath('M-12 122L16 140M16 122L-12 140M-12 158L16 176M16 158L-12 176', 7, hot) +
+      `</g>`,
+    `<g transform="translate(826 672) rotate(14)">` +
+      `<rect x="-56" y="-128" width="112" height="236" rx="8" fill="${light}" stroke="${ink}" stroke-width="13"/>` +
+      `<rect x="-40" y="-110" width="80" height="200" fill="none" stroke="${hot}" stroke-width="6"/>` +
+      strokePath('M-22 -64H22M0 -84V-36M-20 -14H20M0 -14V58M-24 22H24', 10, hot) +
+      oval(0, 68, 22, 22, hot, ` stroke="none" opacity="0.7"`) +
+      `</g>`,
+    `<g transform="translate(824 686) rotate(12)">` +
+      oval(0, 0, 76, 118, hot, ` stroke-width="14"`) +
+      oval(0, 0, 56, 94, 'none', ` stroke="${light}" stroke-width="6"`) +
+      strokePath('M-34 -34H34M-38 0H38M-34 34H34M0 -56V56', 9, ink) +
+      `</g>`,
+    `<g transform="translate(822 680) rotate(10)">` +
+      oval(0, -18, 76, 72, hot, ` stroke-width="14"`) +
+      strokePath('M-68 -6Q0 22 68 -6', 12, ink) +
+      oval(0, 8, 20, 20, ink, ` stroke="none"`) +
+      oval(-26, -42, 18, 12, light, ` stroke="none" opacity="0.75"`) +
+      path('M-18 54L-44 152H44L18 54Z', skin, ` stroke-width="11"`) +
+      `</g>`,
+    `<g transform="translate(826 664)">` +
+      path('M0 -146C72 -76 112 24 68 96C26 144 -36 142 -74 92C-112 30 -64 -62 -18 -114C-10 -66 24 -76 0 -146Z', hot, ` stroke-width="13"`) +
+      oval(0, 38, 42, 54, light, ` stroke="none"`) +
+      `</g>`,
+  ];
+
+  const calloutBadge = (txt, burst = true) =>
+    burst
+      ? `<g transform="translate(808 196) rotate(9)">` +
+        path(
+          'M0 -116L26 -64L84 -88L68 -30L128 -14L76 26L114 78L48 68L36 122L-8 76L-68 108L-56 46L-118 36L-70 -10L-104 -66L-40 -54Z',
+          light,
+          ` stroke-width="12"`
+        ) +
+        `<text x="0" y="12" font-family="'Dela Gothic One', 'Yuji Boku', serif" font-weight="900" font-size="${txt.length > 2 ? 44 : 58}" fill="${hot}" stroke="${ink}" stroke-width="6" paint-order="stroke" text-anchor="middle" dominant-baseline="central">${escXml(txt)}</text></g>`
+      : `<g transform="translate(816 206) rotate(7)">` +
+        `<rect x="-98" y="-56" width="196" height="112" rx="14" fill="${hot}" stroke="${ink}" stroke-width="13"/>` +
+        `<rect x="-82" y="-42" width="164" height="84" rx="8" fill="none" stroke="${light}" stroke-width="5"/>` +
+        `<text x="0" y="6" font-family="'Dela Gothic One', 'Yuji Boku', serif" font-weight="900" font-size="${txt.length > 2 ? 42 : 56}" fill="${light}" stroke="${ink}" stroke-width="5" paint-order="stroke" text-anchor="middle" dominant-baseline="central">${escXml(txt)}</text></g>`;
+
+  const calloutParts = [
+    '',
+    calloutBadge('参上!', true),
+    calloutBadge('妖怪', false),
+    calloutBadge('ゴゴゴ', true),
+    calloutBadge('ドーン!', true),
+    calloutBadge('限定', false),
+    calloutBadge('封印', false),
+  ];
+
+  groups.Body = bodyBackParts[bodyIdx] || '';
+  const bodyFrontSvg = bodyFrontParts[bodyIdx] || '';
+  groups.PropLeft = propLeftParts[pick('PropLeft')] || '';
+  groups.PropRight = propRightParts[pick('PropRight')] || '';
+  groups.Callout = calloutParts[pick('Callout')] || '';
+
+  const applyPartPalette95 = (svgStr, p) => {
+    if (!svgStr || (!Number(p?.hue) && !Number(p?.sat))) return svgStr;
+    const h = Number(p.hue) || 0;
+    const st = Number(p.sat) || 0;
+    const map = [
+      [skin, shiftHexHsl95(skin, h, st)],
+      [skinShade, shiftHexHsl95(skinShade, h, st)],
+      [skinHi, shiftHexHsl95(skinHi, h, st)],
+      [hot, shiftHexHsl95(hot, h, st)],
+      [hotShade, shiftHexHsl95(hotShade, h, st)],
+      [light, shiftHexHsl95(light, h, st)],
+    ];
+    let out = svgStr;
+    map.forEach(([from, to], idx) => {
+      if (from && to && from.toLowerCase() !== to.toLowerCase()) {
+        out = out.split(from).join(`__CC95_${idx}__`);
+      }
+    });
+    map.forEach(([from, to], idx) => {
+      out = out.split(`__CC95_${idx}__`).join(to);
+    });
+    return out;
+  };
+
+  const wrapPart = (key, content, isHeadChild = false) => {
+    if (!content) return '';
+    const p = d[key] || { x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
+    const shifted = applyPartPalette95(content, p);
+    const popCls = opts.popPart === key ? ' class="cc95-part-pop"' : '';
+    const tx = 500 + Number(p.x || 0);
+    const ty = 500 + Number(p.y || 0);
+    const rot = Number(p.rot || 0);
+    const sc = Number(p.scale || 100) / 100;
+    const fx = p.flipX ? -sc : sc;
+    return `<g data-cc-part="${key}"${isHeadChild ? ' data-cc-head="1"' : ''} transform="translate(${tx} ${ty}) rotate(${rot}) scale(${fx} ${sc}) translate(-500 -500)"><g${popCls}>${shifted}</g></g>`;
+  };
+
+  if (opts.onlyPart) {
+    const k = opts.onlyPart;
+    const faceGhost = ['Eyes', 'Nose', 'Mouth', 'Skin', 'Horns', 'Hair'].includes(k)
+      ? `<path d="${facePaths[headIdx]}" fill="${skin}" opacity="0.22" stroke="${ink}" stroke-width="10" stroke-opacity="0.25"/>`
+      : '';
+    const raw = k === 'Body' ? (groups.Body + bodyFrontSvg) : (groups[k] || '');
+    return parseSvgString(
+      `<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="16">${faceGhost}${applyPartPalette95(raw, d[k])}</g>`
+    );
+  }
+
+  const headKeys = ['Extras', 'Head', 'Skin', 'Hair', 'Horns', 'Eyes', 'Nose', 'Mouth'];
+  const headGroupInner = headKeys.map((k) => wrapPart(k, groups[k], true)).join('');
+  const isChibi = bodyIdx > 0;
+  const headAssembly = isChibi
+    ? `<g transform="translate(500 356) scale(0.67) translate(-500 -500)">${headGroupInner}</g>`
+    : headGroupInner;
+
   return parseSvgString(
     `<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="16">` +
-      ['Aura', 'Extras', 'Head', 'Skin', 'Hair', 'Horns', 'Eyes', 'Nose', 'Mouth']
-        .map((key) => {
-          const p = d[key] || { x: 0, y: 0, scale: 100, rot: 0 };
-          return `<g transform="translate(${500 + Number(p.x || 0)} ${500 + Number(p.y || 0)}) rotate(${Number(p.rot || 0)}) scale(${Number(p.scale || 100) / 100}) translate(-500 -500)">${groups[key]}</g>`;
-        })
-        .join('') +
+      wrapPart('Aura', groups.Aura) +
+      wrapPart('Body', groups.Body) +
+      headAssembly +
+      (bodyFrontSvg ? wrapPart('Body', bodyFrontSvg) : '') +
+      wrapPart('PropLeft', groups.PropLeft) +
+      wrapPart('PropRight', groups.PropRight) +
+      wrapPart('Callout', groups.Callout) +
       '</g>'
   );
 }
@@ -632,15 +914,55 @@ function buildMonsterSvg(d) {
 function builder20(area, s) {
   const d = structuredClone(s.builder20 || { colours: ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'] });
   const keys = Object.keys(MONSTER_PARTS);
-  keys.forEach((key) => {
-    d[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0 };
-    d[key].n = Math.max(0, Math.min(MONSTER_PARTS[key].length - 1, Number(d[key].n) || 0));
-  });
+  const ensurePartModel = (obj) => {
+    keys.forEach((key) => {
+      obj[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
+      obj[key].n = Math.max(0, Math.min(MONSTER_PARTS[key].length - 1, Number(obj[key].n) || 0));
+      obj[key].x = Number(obj[key].x) || 0;
+      obj[key].y = Number(obj[key].y) || 0;
+      obj[key].scale = Number(obj[key].scale) || 100;
+      obj[key].rot = Number(obj[key].rot) || 0;
+      obj[key].hue = Number(obj[key].hue) || 0;
+      obj[key].sat = Number(obj[key].sat) || 0;
+      obj[key].flipX = !!obj[key].flipX;
+    });
+  };
+  ensurePartModel(d);
+  let defaultModel = structuredClone(d);
+
+  const t = (str) => pickLocaleLabel(str.split('|'));
+  const catLabels95 = {
+    Head: 'Head|輪郭・顔|臉型|脸型|얼굴|หน้า',
+    Body: 'Body|体・衣装|身體服裝|身体服装|몸·의상|ตัวและชุด',
+    Eyes: 'Eyes|目|眼睛|眼睛|눈|ตา',
+    Nose: 'Nose|鼻|鼻子|鼻子|코|จมูก',
+    Mouth: 'Mouth|口|嘴巴|嘴巴|입|ปาก',
+    Skin: 'Markings|模様・隈取|紋飾|纹饰|무늬|ลวดลาย',
+    Horns: 'Headgear|角・兜|角與頭飾|角与头饰|뿔·투구|เขาและหมวก',
+    Hair: 'Hair|髪・鬣|髮型|发型|머리|ผม',
+    PropLeft: 'Left Item|左アイテム|左手道具|左手道具|왼손 소품|ไอเทมซ้าย',
+    PropRight: 'Right Item|右アイテム|右手道具|右手道具|오른손 소품|ไอเทมขวา',
+    Extras: 'Extras|装飾|裝飾|装饰|장식|ของเสริม',
+    Aura: 'Aura|背景・オーラ|氣場背景|气场背景|오라|ออร่า',
+    Callout: 'SFX Stamp|セリフ・擬音|台詞特效|台词特效|효과음|คำโปรย',
+  };
+  const chibiBundles95 = [
+    { Body: 4, PropLeft: 1, PropRight: 5 },
+    { Body: 3, PropLeft: 2, PropRight: 2 },
+    { Body: 5, PropLeft: 3, PropRight: 2 },
+    { Body: 1, PropLeft: 5, PropRight: 4 },
+    { Body: 1, PropLeft: 5, PropRight: 3 },
+    { Body: 2, PropLeft: 1, PropRight: 5 },
+    { Body: 3, PropLeft: 4, PropRight: 2 },
+    { Body: 5, PropLeft: 3, PropRight: 4 },
+    { Body: 1, PropLeft: 2, PropRight: 3 },
+  ];
   const basePresets = typeof buildStarterHeads === 'function' ? buildStarterHeads() : [];
+  const baseKeys9 = ['Head', 'Horns', 'Eyes', 'Nose', 'Mouth', 'Skin', 'Hair', 'Extras', 'Aura'];
   const mkExtraPreset = (labels, indices, colours) => {
     const model = { colours };
-    keys.forEach((part, i) => {
-      model[part] = { n: indices[i] ?? 0, x: 0, y: 0, scale: 100, rot: 0 };
+    baseKeys9.forEach((part, i) => {
+      model[part] = { n: indices[i] ?? 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
     });
     return { labels, model };
   };
@@ -649,57 +971,365 @@ function builder20(area, s) {
     mkExtraPreset(['Bakeneko', '化け猫', '化貓', '化猫', '바케네코', 'แมวปีศาจ'], [3, 5, 2, 3, 3, 3, 4, 2, 3], ['#f3c669', '#24182b', '#fff5d6', '#e03c31']),
     mkExtraPreset(['Shishimai', '獅子舞', '舞獅', '舞狮', '사자춤', 'สิงโตชิชิ'], [0, 2, 1, 0, 4, 2, 2, 4, 2], ['#c92420', '#18141c', '#fff6dc', '#e8b339']),
   ];
+  let activePresetIdx = 0;
+
   const presetHtml = presets.length
     ? '<div id="yokaiArchetypeRow" class="yokai-archetype-row">' +
       presets
-        .map(
-          (pr, idx) =>
-            `<button type="button" class="yokai-archetype-chip" data-archetype="${idx}">${escXml(pickLocaleLabel(pr.labels))}</button>`
-        )
+        .map((pr, idx) => {
+          const thumbModel = structuredClone(pr.model);
+          ensurePartModel(thumbModel);
+          return `<button type="button" class="yokai-archetype-chip" data-archetype="${idx}"><span class="cc95-arch-ico" aria-hidden="true">${buildMonsterSvg(thumbModel)}</span><span>${escXml(pickLocaleLabel(pr.labels))}</span></button>`;
+        })
         .join('') +
       '</div>'
     : '';
 
+  const quickPalettes95 = [
+    ['Shōwa Oni', ['#d93829', '#1e1624', '#fff1cc', '#f5b82e']],
+    ['Edo Indigo', ['#26466d', '#111824', '#f7f1df', '#d9483b']],
+    ['Shrine Fox', ['#f7f0de', '#231826', '#ffde8a', '#c92c24']],
+    ['Moss Kappa', ['#5eb568', '#142e30', '#f4f7d5', '#f59e31']],
+    ['Gold Lacquer', ['#2b2320', '#110e0d', '#f6dc8c', '#c83728']],
+    ['Toxic Kaiju', ['#7a3eb1', '#16111f', '#e7ff7a', '#ff3b77']],
+  ];
+
+  const hiddenSyncHtml =
+    '<div id="ccHiddenSync95" hidden>' +
+    keys
+      .map(
+        (k) =>
+          `<span data-sync-wrap="${k}">${makeLabSelect('piece' + k, MONSTER_PARTS[k])}<label class="cc95-lock-lbl"><input type="checkbox" id="pin${k}"> ${escXml(t('Lock|固定|鎖定|锁定|잠금|ล็อก'))}</label></span>`
+      )
+      .join('') +
+    '</div>';
+
   const pic = makeLabBlock(
     area,
-    'Yōkai builder',
-    presetHtml +
+    t('Character creator|キャラクター作成|角色製作|角色制作|캐릭터 제작|สร้างตัวละคร'),
+    '<div class="cc95-top-actions">' +
+      '<label class="cc95-seal-toggle"><input type="checkbox" id="chkCcSealPreview95"> ' +
+      escXml(t('Preview in seal|シール内で確認|在貼紙中預覽|在贴纸中预览|씰 안에서 미리보기|ดูตัวอย่างในซีล')) +
+      '</label>' +
+      '<button type="button" id="btnCcChibiToggle95">' +
+      escXml(t('Full-Body Chibi|全身デフォルメ|全身Q版|全身Q版|전신 치비|ตัวเต็มแบบจิบิ')) +
+      '</button>' +
+      '</div>' +
+      presetHtml +
+      '<div class="cc95-palette-bar">' +
       '<div class="ink-preview-chip">' +
-      d.colours
-        .map((c, i) => `<input type="color" aria-label="Ink ${i + 1}" value="${escXml(c)}">`)
-        .join('') +
+      d.colours.map((c, i) => `<input type="color" aria-label="Ink ${i + 1}" value="${escXml(c)}">`).join('') +
       '</div>' +
       '<div class="yokai-sync-row"><button type="button" id="btnYokaiPullSeal">Pull Seal Colours</button><button type="button" id="btnYokaiPushSeal">Push to Seal</button></div>' +
-      keys
-        .map(
-          (k) =>
-            `<div class="lab-row"><label>${k}</label>${makeLabSelect('piece' + k, MONSTER_PARTS[k])}<label><input type="checkbox" id="pin${k}"> Lock</label></div>`
-        )
-        .join('') +
-      '<p>Pick a yōkai archetype or drag any selected part on the preview to adjust.</p><button id="mutate20">Mutate</button><hr><label>Adjust ' +
+      '</div>' +
+      '<div id="ccModeBar95" class="cc95-mode-bar" role="tablist">' +
+      `<button type="button" data-cc-mode="parts" aria-pressed="true">${escXml(t('Parts|パーツ|零件|部件|파츠|ชิ้นส่วน'))}</button>` +
+      `<button type="button" data-cc-mode="move" aria-pressed="false">${escXml(t('Move & Size|位置・サイズ|位置與大小|位置与大小|위치·크기|ตำแหน่งและขนาด'))}</button>` +
+      `<button type="button" data-cc-mode="color" aria-pressed="false">${escXml(t('Part Colour|パーツ色|零件色彩|部件颜色|파츠 색상|สีชิ้นส่วน'))}</button>` +
+      '</div>' +
+      '<div id="ccPaneParts95" class="cc95-pane">' +
+      '<div id="ccGroupBar95" class="cc95-group-bar">' +
+      MONSTER_PART_GROUPS95.map(
+        (g, idx) =>
+          `<button type="button" data-cc-group="${g.id}" aria-pressed="${idx === 0}">${escXml(t(g.label))}</button>`
+      ).join('') +
+      '</div>' +
+      '<div id="ccCatBar95" class="cc95-cat-bar"></div>' +
+      '<div id="ccActivePartRow95" class="cc95-active-row"></div>' +
+      '<div id="ccThumbGrid95" class="cc95-thumb-grid"></div>' +
+      '</div>' +
+      '<div id="ccPaneMove95" class="cc95-pane" hidden>' +
+      '<div class="cc95-move-head"><label>' +
+      escXml(t('Selected part|選択パーツ|已選零件|已选部件|선택 파츠|ชิ้นส่วนที่เลือก')) +
+      ' ' +
       makeLabSelect('adjust20', keys) +
-      '</label>' +
+      '</label><button type="button" id="ccResetPart95">' +
+      escXml(t('Reset part|リセット|重設|重置|초기화|รีเซ็ต')) +
+      '</button></div>' +
+      '<div class="cc95-dpad-wrap">' +
+      '<div class="cc95-dpad">' +
+      '<button type="button" id="ccDpadUp95" aria-label="Move up">▲</button>' +
+      '<button type="button" id="ccDpadLeft95" aria-label="Move left">◀</button>' +
+      '<span class="cc95-dpad-center" aria-hidden="true">❖</span>' +
+      '<button type="button" id="ccDpadRight95" aria-label="Move right">▶</button>' +
+      '<button type="button" id="ccDpadDown95" aria-label="Move down">▼</button>' +
+      '</div>' +
+      '<div class="cc95-size-btns">' +
+      '<button type="button" id="ccZoomIn95">' + escXml(t('Bigger +|大きく +|放大 +|放大 +|크게 +|ใหญ่ขึ้น +')) + '</button>' +
+      '<button type="button" id="ccZoomOut95">' + escXml(t('Smaller -|小さく -|縮小 -|缩小 -|작게 -|เล็กลง -')) + '</button>' +
+      '<button type="button" id="ccFlipPart95" aria-pressed="false">' + escXml(t('Flip ⇄|左右反転 ⇄|水平翻轉 ⇄|水平翻转 ⇄|좌우 반전 ⇄|กลับด้าน ⇄')) + '</button>' +
+      '</div>' +
+      '</div>' +
       ['x', 'y', 'scale', 'rot']
         .map(
           (k, i) =>
-            `<label class="lab-row">${['X', 'Y', 'Size', 'Rotation'][i]} ${makeLabRange('p20' + k, k === 'scale' ? 30 : -160, 160, 0)}</label>`
+            `<label class="lab-row">${['X', 'Y', 'Size', 'Rotation'][i]} ${makeLabRange('p20' + k, k === 'scale' ? 30 : -160, 160, 0)}<output id="v20${k}"></output></label>`
         )
         .join('') +
-      '<button id="saveMonster20">Save Yōkai SVG</button><button class="primary" id="useMonster20">Apply to seal</button>'
+      '</div>' +
+      '<div id="ccPaneColor95" class="cc95-pane" hidden>' +
+      '<div class="cc95-move-head"><strong id="ccColorPartLbl95"></strong><button type="button" id="ccResetColor95">' +
+      escXml(t('Reset colour|色を戻す|重設色彩|重置颜色|색상 초기화|รีเซ็ตสี')) +
+      '</button></div>' +
+      `<label class="lab-row">${escXml(t('Hue|色合い|色相|色相|색조|เฉดสี'))} ${makeLabRange('ccPartHue95', -180, 180, 0)}<output id="vCcHue95">0°</output></label>` +
+      `<label class="lab-row">${escXml(t('Saturation|鮮やかさ|飽和度|饱和度|채도|ความอิ่มตัว'))} ${makeLabRange('ccPartSat95', -100, 100, 0)}<output id="vCcSat95">0%</output></label>` +
+      '<div class="cc95-pal-swatches">' +
+      quickPalettes95
+        .map(
+          ([lbl, cols], idx) =>
+            `<button type="button" class="cc95-pal-btn" data-cc-pal="${idx}" title="${escXml(lbl)}"><span style="background:linear-gradient(90deg,${cols[0]} 25%,${cols[1]} 25% 50%,${cols[2]} 50% 75%,${cols[3]} 75%)"></span><small>${escXml(lbl)}</small></button>`
+        )
+        .join('') +
+      '</div>' +
+      '</div>' +
+      hiddenSyncHtml +
+      '<div class="cc95-footer-actions">' +
+      '<button type="button" id="mutate20">Mutate</button>' +
+      '<button type="button" id="saveMonster20">Save Character SVG</button>' +
+      '<button type="button" class="primary" id="useMonster20">Apply to seal</button>' +
+      '</div>'
   );
-  const draw = () => (pic.innerHTML = buildMonsterSvg(d));
+
+  let activeMode = 'parts';
+  let activeGroup = 'chr';
+  let activeCat = 'Head';
+  let popPartKey = null;
+
+  const part = labEl('adjust20');
+  const syncHolder = labEl('ccHiddenSync95');
+  const activeRowEl = labEl('ccActivePartRow95');
+  const catBarEl = labEl('ccCatBar95');
+  const thumbGridEl = labEl('ccThumbGrid95');
+  const sealPreviewChk = labEl('chkCcSealPreview95');
+  const chibiBtn = labEl('btnCcChibiToggle95');
+  const colorInputs = area.querySelectorAll('.ink-preview-chip input');
+
+  const syncChibiBtn = () => {
+    const on = d.Body.n > 0;
+    chibiBtn.setAttribute('aria-pressed', String(on));
+    chibiBtn.textContent = on
+      ? t('Full-Body Chibi ✓|全身デフォルメ ✓|全身Q版 ✓|全身Q版 ✓|전신 치비 ✓|ตัวเต็มแบบจิบิ ✓')
+      : t('Full-Body Chibi|全身デフォルメ|全身Q版|全身Q版|전신 치비|ตัวเต็มแบบจิบิ');
+  };
+
+  let hoverPreviewModel96 = null;
+  const partThumbCache96 = new Map();
+  const draw = () => {
+    const srcModel = hoverPreviewModel96 || d;
+    const svgXml = buildMonsterSvg(srcModel, { popPart: hoverPreviewModel96 ? null : popPartKey });
+    popPartKey = null;
+    if (sealPreviewChk.checked) {
+      const draft = structuredClone(s);
+      let tmpId;
+      do {
+        tmpId = 'ccprev95-' + ++pressSequence;
+      } while (Object.hasOwn(artAssets, tmpId));
+      try {
+        artAssets[tmpId] = pressVector(svgToDataUrl(svgXml)).data;
+        applyBuilderHeadToSticker(draft, tmpId, structuredClone(d));
+        pic.innerHTML = labPreview(draft);
+      } finally {
+        delete artAssets[tmpId];
+      }
+    } else {
+      pic.innerHTML = svgXml;
+    }
+    syncChibiBtn();
+  };
+
+  const syncMoveAndColor = () => {
+    const k = part.value;
+    const item = d[k];
+    if (!item) return;
+    ['x', 'y', 'scale', 'rot'].forEach((prop) => {
+      const el = labEl('p20' + prop);
+      const out = labEl('v20' + prop);
+      el.value = item[prop];
+      if (out) out.textContent = prop === 'scale' ? item[prop] + '%' : prop === 'rot' ? item[prop] + '°' : String(item[prop]);
+      el.oninput = () => {
+        item[prop] = Number(el.value);
+        if (out) out.textContent = prop === 'scale' ? item[prop] + '%' : prop === 'rot' ? item[prop] + '°' : String(item[prop]);
+        draw();
+      };
+    });
+    const hueEl = labEl('ccPartHue95');
+    const satEl = labEl('ccPartSat95');
+    const hueOut = labEl('vCcHue95');
+    const satOut = labEl('vCcSat95');
+    const colLbl = labEl('ccColorPartLbl95');
+    const flipBtn = labEl('ccFlipPart95');
+    if (flipBtn) flipBtn.setAttribute('aria-pressed', String(!!item.flipX));
+    if (colLbl) colLbl.textContent = t(catLabels95[k] || k) + ' · ' + (MONSTER_PARTS[k]?.[item.n] || '');
+    if (hueEl) {
+      hueEl.value = item.hue || 0;
+      if (hueOut) hueOut.textContent = (item.hue || 0) + '°';
+      hueEl.oninput = () => {
+        item.hue = Number(hueEl.value) || 0;
+        if (hueOut) hueOut.textContent = item.hue + '°';
+        draw();
+      };
+    }
+    if (satEl) {
+      satEl.value = item.sat || 0;
+      if (satOut) satOut.textContent = (item.sat || 0) + '%';
+      satEl.oninput = () => {
+        item.sat = Number(satEl.value) || 0;
+        if (satOut) satOut.textContent = item.sat + '%';
+        draw();
+      };
+    }
+  };
+
+  const renderCategoryThumbs = () => {
+    const opts = MONSTER_PARTS[activeCat] || [];
+    const noneIdx = Object.hasOwn(MONSTER_NONE_INDEX95, activeCat) ? MONSTER_NONE_INDEX95[activeCat] : -1;
+    for (const oldWrap of activeRowEl.querySelectorAll('[data-sync-wrap]')) {
+      syncHolder.append(oldWrap);
+    }
+    const wrap = area.querySelector(`[data-sync-wrap="${activeCat}"]`);
+    if (wrap) activeRowEl.append(wrap);
+
+    thumbGridEl.replaceChildren();
+    opts.forEach((name, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cc95-thumb-btn';
+      btn.dataset.ccPartOpt = String(idx);
+      btn.setAttribute('aria-pressed', String(d[activeCat].n === idx));
+      btn.title = name;
+      const previewSpan = document.createElement('span');
+      previewSpan.className = 'cc95-thumb-svg';
+      previewSpan.setAttribute('aria-hidden', 'true');
+      if (idx === noneIdx) {
+        previewSpan.innerHTML = '<span class="cc95-none-glyph">—</span>';
+      } else {
+        const cKey = [d.colours.join(','), d.Head.n, activeCat, idx, d[activeCat].hue || 0, d[activeCat].sat || 0].join('|');
+        let cached = partThumbCache96.get(cKey);
+        if (!cached) {
+          const snap = structuredClone(d);
+          snap[activeCat].n = idx;
+          cached = buildMonsterSvg(snap, { onlyPart: activeCat });
+          if (partThumbCache96.size > 160) partThumbCache96.clear();
+          partThumbCache96.set(cKey, cached);
+        }
+        previewSpan.innerHTML = cached;
+      }
+      const cap = document.createElement('small');
+      cap.textContent = name;
+      btn.append(previewSpan, cap);
+      btn.onpointerenter = (e) => {
+        if (e.pointerType === 'touch' || d[activeCat].n === idx || labEl('pin' + activeCat)?.checked) return;
+        const previewDraft = structuredClone(d);
+        previewDraft[activeCat].n = idx;
+        hoverPreviewModel96 = previewDraft;
+        draw();
+      };
+      btn.onpointerleave = () => {
+        if (!hoverPreviewModel96) return;
+        hoverPreviewModel96 = null;
+        draw();
+      };
+      btn.onclick = () => {
+        hoverPreviewModel96 = null;
+        if (labEl('pin' + activeCat)?.checked) {
+          toast(t('Part is locked — uncheck Lock to change it|このパーツは固定中です|此零件已鎖定|此部件已锁定|잠겨 있는 파츠입니다|ชิ้นส่วนนี้ถูกล็อกไว้'));
+          return;
+        }
+        const nextIdx = d[activeCat].n === idx && noneIdx >= 0 && idx !== noneIdx ? noneIdx : idx;
+        d[activeCat].n = nextIdx;
+        const sel = labEl('piece' + activeCat);
+        if (sel) sel.selectedIndex = nextIdx;
+        part.value = activeCat;
+        popPartKey = activeCat;
+        syncMoveAndColor();
+        renderCatTabs();
+        renderCategoryThumbs();
+        draw();
+      };
+      thumbGridEl.append(btn);
+    });
+  };
+
+  const renderCatTabs = () => {
+    const grp = MONSTER_PART_GROUPS95.find((g) => g.id === activeGroup) || MONSTER_PART_GROUPS95[0];
+    if (!grp.cats.includes(activeCat)) activeCat = grp.cats[0];
+    for (const b of area.querySelectorAll('#ccGroupBar95 button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.ccGroup === activeGroup));
+    }
+    catBarEl.replaceChildren();
+    grp.cats.forEach((catKey) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.ccCat = catKey;
+      b.setAttribute('aria-pressed', String(catKey === activeCat));
+      const noneIdx = Object.hasOwn(MONSTER_NONE_INDEX95, catKey) ? MONSTER_NONE_INDEX95[catKey] : -1;
+      const isEquipped = noneIdx >= 0 && d[catKey].n !== noneIdx;
+      b.classList.toggle('has-part95', isEquipped);
+      b.textContent = t(catLabels95[catKey] || catKey);
+      b.onclick = () => {
+        activeCat = catKey;
+        part.value = catKey;
+        syncMoveAndColor();
+        renderCatTabs();
+        renderCategoryThumbs();
+      };
+      catBarEl.append(b);
+    });
+  };
+
+  const switchMode = (mode) => {
+    activeMode = mode;
+    for (const b of area.querySelectorAll('#ccModeBar95 button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.ccMode === mode));
+    }
+    labEl('ccPaneParts95').hidden = mode !== 'parts';
+    labEl('ccPaneMove95').hidden = mode !== 'move';
+    labEl('ccPaneColor95').hidden = mode !== 'color';
+    if (mode !== 'parts') syncMoveAndColor();
+  };
+
+  for (const b of area.querySelectorAll('#ccModeBar95 button')) {
+    b.onclick = () => switchMode(b.dataset.ccMode);
+  }
+  for (const b of area.querySelectorAll('#ccGroupBar95 button')) {
+    b.onclick = () => {
+      activeGroup = b.dataset.ccGroup;
+      const grp = MONSTER_PART_GROUPS95.find((g) => g.id === activeGroup) || MONSTER_PART_GROUPS95[0];
+      activeCat = grp.cats[0];
+      part.value = activeCat;
+      syncMoveAndColor();
+      renderCatTabs();
+      renderCategoryThumbs();
+    };
+  }
+
   pic.style.touchAction = 'none';
   let drag;
   pic.onpointerdown = (e) => {
-    const key = labEl('adjust20').value;
-    if (labEl('pin' + key).checked || drag) return;
-    const g = pic.querySelector('svg').getScreenCTM().inverse();
+    if (sealPreviewChk.checked || drag) return;
+    const hitGroup = e.target.closest?.('[data-cc-part]');
+    if (hitGroup && hitGroup.dataset.ccPart && MONSTER_PARTS[hitGroup.dataset.ccPart]) {
+      const hitKey = hitGroup.dataset.ccPart;
+      part.value = hitKey;
+      activeCat = hitKey;
+      const ownerGrp = MONSTER_PART_GROUPS95.find((g) => g.cats.includes(hitKey));
+      if (ownerGrp) activeGroup = ownerGrp.id;
+      syncMoveAndColor();
+      renderCatTabs();
+      renderCategoryThumbs();
+    }
+    const key = part.value;
+    if (labEl('pin' + key)?.checked) return;
+    const svgEl = pic.querySelector('svg');
+    if (!svgEl || !svgEl.getScreenCTM) return;
+    const g = svgEl.getScreenCTM().inverse();
     drag = {
       id: e.pointerId,
       g,
       key,
       start: new DOMPoint(e.clientX, e.clientY).matrixTransform(g),
-      ...{ x: d[key].x, y: d[key].y },
+      x: d[key].x,
+      y: d[key].y,
     };
     pic.setPointerCapture(e.pointerId);
   };
@@ -708,65 +1338,147 @@ function builder20(area, s) {
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(drag.g);
     for (const k of ['x', 'y'])
       d[drag.key][k] = clampNumber(Math.round(drag[k] + pt[k] - drag.start[k]), -160, 160);
-    sync();
+    syncMoveAndColor();
     draw();
   };
   pic.onlostpointercapture = () => (drag = null);
-  const part = labEl('adjust20');
-  const sync = () =>
-    ['x', 'y', 'scale', 'rot'].forEach((k) => {
-      const el = labEl('p20' + k);
-      el.value = d[part.value][k];
-      el.oninput = () => {
-        d[part.value][k] = Number(el.value);
-        draw();
-      };
-    });
-  sync();
-  part.onchange = sync;
-  const colorInputs = area.querySelectorAll('.ink-preview-chip input');
-  colorInputs.forEach(
-    (el, i) =>
-      (el.oninput = () => {
-        d.colours[i] = el.value;
-        draw();
-      })
-  );
+
+  part.onchange = () => {
+    activeCat = part.value;
+    const ownerGrp = MONSTER_PART_GROUPS95.find((g) => g.cats.includes(activeCat));
+    if (ownerGrp) activeGroup = ownerGrp.id;
+    syncMoveAndColor();
+    renderCatTabs();
+    renderCategoryThumbs();
+  };
+
+  const nudge = (prop, delta, minV, maxV) => {
+    const k = part.value;
+    if (labEl('pin' + k)?.checked) return;
+    d[k][prop] = clampNumber((Number(d[k][prop]) || 0) + delta, minV, maxV);
+    syncMoveAndColor();
+    draw();
+  };
+  labEl('ccDpadUp95').onclick = () => nudge('y', -12, -160, 160);
+  labEl('ccDpadDown95').onclick = () => nudge('y', 12, -160, 160);
+  labEl('ccDpadLeft95').onclick = () => nudge('x', -12, -160, 160);
+  labEl('ccDpadRight95').onclick = () => nudge('x', 12, -160, 160);
+  labEl('ccZoomIn95').onclick = () => nudge('scale', 10, 30, 160);
+  labEl('ccZoomOut95').onclick = () => nudge('scale', -10, 30, 160);
+  labEl('ccFlipPart95').onclick = () => {
+    const k = part.value;
+    if (labEl('pin' + k)?.checked) return;
+    d[k].flipX = !d[k].flipX;
+    syncMoveAndColor();
+    draw();
+  };
+  labEl('ccResetPart95').onclick = () => {
+    const k = part.value;
+    const def = defaultModel[k] || { x: 0, y: 0, scale: 100, rot: 0, flipX: false };
+    Object.assign(d[k], { x: def.x || 0, y: def.y || 0, scale: def.scale || 100, rot: def.rot || 0, flipX: !!def.flipX });
+    syncMoveAndColor();
+    draw();
+  };
+  labEl('ccResetColor95').onclick = () => {
+    const k = part.value;
+    d[k].hue = 0;
+    d[k].sat = 0;
+    syncMoveAndColor();
+    draw();
+  };
+
+  colorInputs.forEach((el, i) => {
+    el.oninput = () => {
+      d.colours[i] = el.value;
+      draw();
+      renderCategoryThumbs();
+    };
+  });
+  area.querySelectorAll('.cc95-pal-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const entry = quickPalettes95[Number(btn.dataset.ccPal)];
+      if (!entry) return;
+      d.colours = entry[1].slice();
+      colorInputs.forEach((inp, i) => {
+        if (d.colours[i]) inp.value = d.colours[i];
+      });
+      draw();
+      renderCategoryThumbs();
+    };
+  });
+
   keys.forEach((key) => {
     const el = labEl('piece' + key);
     el.selectedIndex = d[key].n;
     el.onchange = () => {
       d[key].n = el.selectedIndex;
       part.value = key;
-      sync();
+      activeCat = key;
+      popPartKey = key;
+      syncMoveAndColor();
+      renderCatTabs();
+      renderCategoryThumbs();
       draw();
     };
   });
+
   area.querySelectorAll('.yokai-archetype-chip').forEach((btn) => {
     btn.onclick = () => {
-      const pr = presets[Number(btn.dataset.archetype)];
+      const idx = Number(btn.dataset.archetype);
+      const pr = presets[idx];
       if (!pr || !pr.model) return;
+      activePresetIdx = idx;
+      const keepChibi = d.Body.n > 0;
       d.colours = pr.model.colours.slice();
       colorInputs.forEach((inp, i) => {
         if (d.colours[i]) inp.value = d.colours[i];
       });
       keys.forEach((key) => {
-        if (!labEl('pin' + key).checked && pr.model[key]) {
-          d[key] = structuredClone(pr.model[key]);
-          labEl('piece' + key).selectedIndex = d[key].n;
+        if (labEl('pin' + key)?.checked) return;
+        if (pr.model[key]) {
+          d[key] = { hue: 0, sat: 0, ...structuredClone(pr.model[key]) };
+        } else if (keepChibi && chibiBundles95[idx]?.[key] != null) {
+          d[key] = { n: chibiBundles95[idx][key], x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
+        } else {
+          d[key] = { n: 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
         }
+        const sel = labEl('piece' + key);
+        if (sel) sel.selectedIndex = d[key].n;
       });
-      sync();
+      defaultModel = structuredClone(d);
+      syncMoveAndColor();
+      renderCatTabs();
+      renderCategoryThumbs();
       draw();
     };
   });
+
+  chibiBtn.onclick = () => {
+    const turningOn = d.Body.n === 0;
+    const bundle = chibiBundles95[activePresetIdx] || chibiBundles95[0];
+    for (const k of ['Body', 'PropLeft', 'PropRight']) {
+      if (labEl('pin' + k)?.checked) continue;
+      d[k].n = turningOn ? bundle[k] || 0 : 0;
+      const sel = labEl('piece' + k);
+      if (sel) sel.selectedIndex = d[k].n;
+    }
+    popPartKey = 'Body';
+    syncMoveAndColor();
+    renderCatTabs();
+    renderCategoryThumbs();
+    draw();
+  };
+
+  sealPreviewChk.onchange = draw;
+
   labEl('btnYokaiPullSeal').onclick = () => {
     d.colours = [s.col1 || '#d93829', s.accent || '#1e1624', s.gold || '#fff1cc', s.col2 || '#f5b82e'];
     colorInputs.forEach((inp, i) => {
       if (d.colours[i]) inp.value = d.colours[i];
     });
     draw();
-    toast('Pulled active seal colours into Yōkai builder');
+    renderCategoryThumbs();
+    toast('Pulled active seal colours into Character Creator');
   };
   labEl('btnYokaiPushSeal').onclick = () => {
     const [cSkin, cInk, cLight, cHot] = d.colours;
@@ -774,12 +1486,20 @@ function builder20(area, s) {
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    toast('Applied Yōkai palette to active seal');
+    toast('Applied character palette to active seal');
   };
   labEl('mutate20').onclick = () => {
-    for (const k of keys)
-      if (!labEl('pin' + k).checked)
-        labEl('piece' + k).selectedIndex = d[k].n = Math.floor(Math.random() * MONSTER_PARTS[k].length);
+    for (const k of keys) {
+      if (labEl('pin' + k)?.checked) continue;
+      if (k === 'Body' && d.Body.n === 0) continue;
+      const next = k === 'Body' ? 1 + Math.floor(Math.random() * (MONSTER_PARTS.Body.length - 1)) : Math.floor(Math.random() * MONSTER_PARTS[k].length);
+      d[k].n = next;
+      const sel = labEl('piece' + k);
+      if (sel) sel.selectedIndex = next;
+    }
+    syncMoveAndColor();
+    renderCatTabs();
+    renderCategoryThumbs();
     draw();
   };
   labEl('saveMonster20').onclick = () =>
@@ -787,9 +1507,14 @@ function builder20(area, s) {
       pressVector(svgToDataUrl(buildMonsterSvg(d)))
         .place(1000)
         .replace(' x="-500" y="-500"', ''),
-      pressName(s, ui.activeIdx) + '_yokai'
+      pressName(s, ui.activeIdx) + '_character'
     );
   labEl('useMonster20').onclick = () => applyCustomArt(s, buildMonsterSvg(d), d);
+
+  part.value = activeCat;
+  syncMoveAndColor();
+  renderCatTabs();
+  renderCategoryThumbs();
   draw();
 }
 function renderVectorPanel(area, s) {
@@ -1662,6 +2387,7 @@ function installLabShell(open, dlg) {
 
     addGroup('Launch & Sharing', [btnSocialKit, Object.assign(makeLabButton('Copy Style Link', () => labEl('btnCopyStyleLink')?.click()), { id: 'btnProdStyleLink' })]);
     addGroup('Pre-Flight & Proofing', [
+      Object.assign(makeLabButton('Export wizard', () => window.openExportWizard94?.()), { id: 'btnProdExportWizard' }),
       makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
       makeLabButton('Print check', () => open('Print check')),
       makeLabButton('ICC proof', () => open('ICC proof')),
@@ -1901,7 +2627,7 @@ async function renderMockupPanel(area, s) {
   const pic = makeLabBlock(
     area,
     'Product mockups',
-    `<label>Scene ${makeLabSelect('scene20', ['Bag and header', 'Figure and seal', 'Collector binder', 'Scatter', 'Stack', 'Display stand', 'Box & Ofuda strip', 'Seal front + back'])}</label><p>Choose a transparent toy photograph. Without a photo the bag shows your head artwork.</p><input type="file" id="photo20" accept="image/png,image/jpeg,image/webp"><label>Surface <input id="desk20" type="color" value="#96734f"></label>
+    `<label>Scene ${makeLabSelect('scene20', ['Bag and header', 'Figure and seal', 'Collector binder', 'Scatter', 'Stack', 'Display stand', 'Box & Ofuda strip', 'Seal front + back', 'Complete release flat-lay'])}</label><p>Choose a transparent toy photograph. Without a photo the bag shows your head artwork.</p><input type="file" id="photo20" accept="image/png,image/jpeg,image/webp"><label>Surface <input id="desk20" type="color" value="#96734f"></label>
  <label class="lab-row">Toy size ${makeLabRange('toy20', 35, 150, 100)}</label>
  <label class="lab-row">Toy height ${makeLabRange('toyY20', -220, 220, 0)}</label>
  <label class="lab-row">Light ${makeLabRange('light20', 0, 100, 57)}</label>
@@ -1952,6 +2678,18 @@ async function renderMockupPanel(area, s) {
       }),
       ofPxW,
       ofPxH
+    );
+    const cardFrontImg = await svgStringToCanvas(
+      await makeCardSvg('front', 'mockCF-', {
+        plate26: s,
+        includeBleed: false,
+        includeGuides: false,
+        showSleeve: true,
+        widthAttr: 630,
+        heightAttr: 880,
+      }),
+      630,
+      880
     );
     let toy = src ? await loadImageElement(src) : active;
     if (!pic.isConnected) return;
@@ -2188,7 +2926,7 @@ async function renderMockupPanel(area, s) {
         // Companion prism seal leaning next to the box
         place(active, 1410, 1210, 560, 560, 0.09, 28);
         shine(1130, 930, 560, 560, light * 0.52);
-      } else {
+      } else if (scene === 7) {
         // Scene 7: Seal front + ura-seal liner back side-by-side showcase
         place(active, 555, 910, 740, 740, -0.055, 30);
         g.save();
@@ -2198,6 +2936,23 @@ async function renderMockupPanel(area, s) {
         g.restore();
         place(activeBack, 1265, 920, 740, 740, 0.055, 28);
         drawReleaseLabel(g, (card.brandLeft || 'HAKU PRESS') + '  ·  FRONT & URA-SEAL', 900, 1590, 1480, 44, '#faf4e6');
+      } else {
+        // Scene 8: Complete release flat-lay (Backing Card + Folded Header + Ofuda Strip + Front & Ura-Seal)
+        const hdrW = 680;
+        const hdrH = Math.min(340, Math.round((hdrW * dims.h) / dims.w / 2));
+        place(cardFrontImg, 470, 880, 610, 852, -0.045, 28);
+        place(header, 1210, 390, hdrW, hdrH, 0.03, 22);
+        const ofW = Math.min(280, Math.round((ofDims.w / ofDims.h) * 840));
+        const ofH = Math.round((ofW * ofDims.h) / ofDims.w);
+        place(ofudaImg, 1510, 1080, ofW, Math.min(860, ofH), 0.05, 22);
+        place(active, 995, 980, 490, 490, -0.03, 26);
+        g.save();
+        g.translate(995, 980);
+        g.rotate(-0.03);
+        shine(-245, -245, 490, 490, light * 0.55);
+        g.restore();
+        place(activeBack, 1045, 1425, 410, 410, 0.07, 20);
+        drawReleaseLabel(g, (card.brandLeft || 'HAKU PRESS') + '  ·  COMPLETE RELEASE KIT', 900, 1720, 1520, 42, '#faf4e6');
       }
     }
     for (const el of area.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
@@ -2233,7 +2988,7 @@ Colourways|配色|配色|配色|배색|ชุดสี
 Foil|箔|箔膜|箔膜|박|ฟอยล์
 Rarity|レア度|稀有度|稀有度|희귀도|ความหายาก
 Artwork|原画|圖稿|图稿|원화|งานภาพ
-Builder|妖怪作成|妖怪製作|妖怪制作|요괴 제작|สร้างโยไค
+Builder|キャラ作成|角色製作|角色制作|캐릭터 제작|ตัวสร้างตัวละคร
 Vectors|ベクター|向量|矢量|벡터|เวกเตอร์
 Cuts|型抜き|模切|模切|칼선|ไดคัท
 Mockups|商品見本|商品模擬|商品模拟|목업|ภาพจำลอง
@@ -2307,6 +3062,7 @@ Cut only|カット線のみ|僅切線|仅切线|칼선만|เฉพาะเส�
 Product mockups|商品見本|商品模擬|商品模拟|상품 목업|ภาพจำลองสินค้า
 Box & Ofuda strip|箱＋お札帯|盲盒與御札|盲盒与御札|박스·부적 띠|กล่องและแถบยันต์
 Seal front + back|シール表＋裏|貼紙正反面|贴纸正反面|씰 앞·뒷면|ซีลหน้าและหลัง
+Complete release flat-lay|全パッケージ一覧|完整包裝平拍|完整包装平拍|전체 패키지 플랫레이|ภาพรวมแพ็กเกจครบชุด
 Scene|場面|場景|场景|장면|ฉาก
 Surface|台面|桌面|桌面|표면|พื้นผิว
 Toy size|玩具サイズ|玩具尺寸|玩具尺寸|장난감 크기|ขนาดของเล่น

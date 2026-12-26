@@ -12,8 +12,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     C,E=p.click,p.evaluate
     p.set_default_timeout(16000)
     C('#btnLayers');C('[data-panel="Builder"]')
-    for key,value in [('Eyes','Swarm'),('Extras','Bolts'),('Mouth','Scream'),('Nose','None')]:
-        p.select_option('#piece'+key,value)
+    p.click('#ccCatBar95 button[data-cc-cat="Eyes"]'); p.select_option('#pieceEyes','Hitotsume (One-Eye)')
+    p.click('#ccCatBar95 button[data-cc-cat="Mouth"]'); p.select_option('#pieceMouth','Fierce Roar')
+    p.click('#ccCatBar95 button[data-cc-cat="Nose"]'); p.select_option('#pieceNose','None')
+    p.click('#ccGroupBar95 button[data-cc-group="gear"]'); p.click('#ccCatBar95 button[data-cc-cat="Extras"]'); p.select_option('#pieceExtras','Hitodama Wisps')
     C('#useMonster20')
     E("""async()=>{Object.assign(stickers[0],{titleText:'KAIRA',titleFont:'Anton',titleY:195,titleSize:145,crestShape:'hanko',kanjiText:'首',backdrop:'holo',holoStyle:'prism',centerFillMode:'wash',centerFillCol:'#fff1bb',centerFillOp:39,col1:'#f6b452',col2:'#c32378',titleFill:'sunset',borderFill:'gold-grad',cornerStyle:'web20'});syncAllControls();await loadActiveFonts();renderStageNow()}""")
     print(E("[Object.keys(localFontFaces),document.getElementById('fitInfo31').textContent]"))

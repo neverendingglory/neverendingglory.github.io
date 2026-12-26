@@ -982,6 +982,11 @@ function initExportEvents() {
     }
   });
 
+  document.getElementById('btnOpenExportWizard')?.addEventListener('click', () => {
+    document.getElementById('menuExportPopover')?.hidePopover?.();
+    if (typeof openExportWizard94 === 'function') openExportWizard94();
+  });
+
   bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
     const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
     const bleed = !!ui.packBleed;

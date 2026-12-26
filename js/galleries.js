@@ -51,11 +51,11 @@ function initGalleryHoverZoom() {
     tip.classList.add('hidden');
   }
   document.addEventListener('pointerenter', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn, #drawer90 .shelf-row91 > button:first-child') : null;
     if (btn && btn !== activeBtn) showFor(btn);
   }, true);
   document.addEventListener('pointerleave', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn, #drawer90 .shelf-row91 > button:first-child') : null;
     if (btn && btn === activeBtn) hide();
   }, true);
   document.addEventListener('scroll', hide, true);

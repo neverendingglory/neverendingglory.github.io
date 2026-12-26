@@ -4,7 +4,7 @@
 Automatically discovers module order from the <script src="js/..."> tags in index.html.
 """
 
-# glues the 21 js modules + css back into one portable html file (slush-casting for web apps)
+# glues all js modules + css back into one portable html file (slush-casting for web apps)
 from pathlib import Path
 import argparse
 import base64

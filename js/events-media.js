@@ -112,6 +112,13 @@ function initMediaEvents() {
           d = capped.dataUrl;
           if (capped.resized) {
             toast(`Resized ${capped.origW}×${capped.origH} upload to ${capped.newW}×${capped.newH} for fast local storage`);
+          } else if (capped.origW && capped.origH) {
+            const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+            const printMm = Math.max(8, stMm * 0.76 * ((s.artScale || DEFAULT_HEAD_SCALE) / 100));
+            const effDpi = Math.round((Math.min(capped.origW, capped.origH) / printMm) * 25.4);
+            if (effDpi < 240) {
+              toast(`Artwork is ${capped.origW}×${capped.origH}px (~${effDpi} DPI at ${stMm}mm) — 600px+ recommended for crisp 300 DPI print`);
+            }
           }
         }
         const rawId = registerArtAsset(d);
@@ -211,6 +218,20 @@ function initMediaEvents() {
   document.getElementById('inpArtFile').addEventListener('change', (e) => {
     handleArtFile(e.target.files[0]);
     e.target.value = '';
+  });
+
+  // Direct clipboard image paste (Ctrl+V / Cmd+V) onto the active seal (v40.96)
+  document.addEventListener('paste', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (document.querySelector('dialog[open], .folio-modal:not(.hidden)')) return;
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgItem = items.find((it) => it.kind === 'file' && /^image\/(png|jpeg|webp|svg\+xml)$/i.test(it.type));
+    if (!imgItem) return;
+    const file = imgItem.getAsFile();
+    if (!file) return;
+    e.preventDefault();
+    handleArtFile(file);
   });
 
   document.getElementById('inpSlotArt').addEventListener('change', async (e) => {
