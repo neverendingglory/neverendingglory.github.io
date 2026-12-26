@@ -4789,3 +4789,67 @@ body[data-theme] #pressLab .run83-stepper input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 41.84 — Character gallery and shared editor */
+#pressLab:not(.characters84) #characterTitle84,
+#pressLab.characters84 :is(#labNavRail,#labMobileMenu),
+#pressLab.characters84 > header > :not(#characterTitle84,#labClose),
+#pressLab .folio84 [hidden] {display:none!important}
+#pressLab.characters84 > section {grid-column:1/-1;min-width:0}
+#pressLab.characters84 #characterTitle84 {display:block;font:700 22px var(--hp-title)}
+#pressLab .folio84 {max-width:1150px;margin:auto;color:var(--ink);font:500 14px/1.45 var(--hp-ui)}
+#pressLab .bar84,#pressLab .filter84 {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+#pressLab .bar84 {padding-bottom:12px;border-bottom:3px double var(--hp-rule)}
+#pressLab .bar84 span {margin-left:auto;font:600 13px var(--hp-mono);overflow-wrap:anywhere}
+#pressLab .folio84 :is(.bar84,.filter84) button {min-height:36px;padding:6px 14px}
+#pressLab .folio84 :is(.bar84,.filter84) button[aria-pressed=true] {
+  background:var(--hp-stamp);color:var(--hp-stamp-text);border-color:var(--hp-stamp);
+}
+#pressLab .filter84 input {flex:1;min-width:110px;background:var(--sheet);color:var(--ink);border:1px solid var(--hp-edge);padding:9px 12px;border-radius:4px}
+#pressLab .tiles84 {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));gap:12px}
+#pressLab .tiles84 button {
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;padding:10px;
+  background:var(--sheet) var(--hp-fibre);border:1px solid var(--hp-edge);border-radius:4px;white-space:normal;
+}
+#pressLab .tiles84 button:is(:hover,:focus-visible) {border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+#pressLab .tiles84 img {display:block;width:100%;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle,var(--wash) 60%,transparent 61%)}
+#pressLab .tiles84 strong {color:var(--ink);font:700 16px/1.2 var(--hp-ui);overflow-wrap:anywhere;border-top:1px solid var(--hp-rule);padding-top:7px}
+#pressLab .tiles84 span {font:600 12px var(--hp-mono);color:var(--red)}
+#pressLab .folio84 p {font-size:13px;color:var(--muted);margin:10px 0;overflow-wrap:anywhere}
+#pressLab .drop84 {display:grid;justify-items:center;gap:16px;padding:24px 10px;background:var(--sheet) var(--hp-fibre);border:1px dashed var(--hp-gilt);cursor:pointer}
+#pressLab .drop84 img {max-width:100%;max-height:42vh;object-fit:contain}
+#pressLab .drop84 input {min-width:0;max-width:100%}
+#pressLab #upload84 {max-width:640px;margin:auto;text-align:center}
+#pressLab #upload84 button {padding:10px 20px}
+@media(max-width:1450px) {
+  #pressHeader #workspaceTabs button[data-workspace] {padding-inline:7px}
+}
+@media(max-width:600px) {
+  #pressLab .tiles84 {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #pressLab .bar84 {gap:4px}
+  #pressLab .folio84 .bar84 button {flex:1;padding:5px;font-size:12px}
+  #pressLab .bar84 span {width:100%;text-align:center}
+}
+@media(min-width:1451px) {
+  html:not([lang^=ja]):not([lang^=zh]) #workspaceTabs [data-workspace=Characters]::after {content:'図鑑'}
+}
+@media(max-width:1100px) {
+  #pressHeader #workspaceTabs button[data-workspace]::after {display:none!important}
+}
+@media(max-width:620px) {
+  #pressHeader #workspaceTabs {display:flex!important;gap:0;overflow-x:auto}
+  #pressHeader #workspaceTabs button[data-workspace] {
+    font:600 11px var(--hp-ui)!important;padding-inline:4px!important;flex:1 0 auto!important;
+    letter-spacing:normal;min-width:max-content!important;
+  }
+  #pressHeader #workspaceTabs button[data-workspace]::before {display:none!important}
+}
+
+/* Give identity fields an extra row of space in Create. */
+#studioSidebar #compactToolsBar .art-entry128 {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#studioSidebar #compactToolsBar .art-entry128 button {min-width:0;overflow-wrap:anywhere}
+#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter {
+  flex-direction:column-reverse;align-items:center;justify-content:center;text-align:center;
+  padding:5px 3px;gap:4px;border-color:var(--hp-edge);
+}
+#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter svg {width:23px;height:23px;margin-left:-2px}

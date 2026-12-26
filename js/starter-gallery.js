@@ -109,7 +109,7 @@ function openStarterGallery(samples,open) {
     renderStage();
     persistStudioState();
     close();
-    if(edit) open('Builder');
+    if(edit) window.openCharacters84('builder');
   }
   el('btnStarterApply').onclick=()=>apply(false);
   el('btnStarterBuilder').onclick=()=>apply(true);

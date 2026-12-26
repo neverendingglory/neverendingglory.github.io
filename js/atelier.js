@@ -1172,6 +1172,27 @@ function buildMonsterSvg(d, opts = {}) {
   );
 }
 
+function characterPresets84() {
+  const basePresets = typeof buildStarterHeads === 'function' ? buildStarterHeads() : [];
+  const baseKeys9 = ['Head', 'Horns', 'Eyes', 'Nose', 'Mouth', 'Skin', 'Hair', 'Extras', 'Aura'];
+  const mkExtraPreset = (labels, indices, colours) => {
+    const model = { colours };
+    baseKeys9.forEach((part, i) => {
+      model[part] = { n: indices[i] ?? 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
+    });
+    return { labels, model };
+  };
+  return [
+    ...basePresets,
+    mkExtraPreset(['Bakeneko', '化け猫', '化貓', '化猫', '바케네코', 'แมวปีศาจ'], [3, 5, 2, 3, 3, 3, 4, 2, 3], ['#f3c669', '#24182b', '#fff5d6', '#e03c31']),
+    mkExtraPreset(['Shishimai', '獅子舞', '舞獅', '舞狮', '사자춤', 'สิงโตชิชิ'], [0, 2, 1, 0, 4, 2, 2, 4, 2], ['#c92420', '#18141c', '#fff6dc', '#e8b339']),
+    mkExtraPreset(['Mecha Kaiju', 'メカ怪獣', '機甲怪獸', '机甲怪兽', '메카 괴수', 'ไคจูหุ่นยนต์'], [7, 6, 6, 6, 5, 6, 5, 7, 4], ['#475569', '#0f172a', '#e2f8ff', '#ff2e63']),
+    mkExtraPreset(['Karasu Tengu', '烏天狗', '烏天狗', '乌天狗', '카라스 텐구', 'คาราสุเทนงุ'], [6, 1, 0, 2, 4, 0, 5, 6, 7], ['#27272a', '#09090b', '#fef3c7', '#dc2626']),
+    mkExtraPreset(['Gashadokuro', 'がしゃどくろ', '餓者髑髏', '饿者骷髅', '가샤도쿠로', 'กะโหลกยักษ์'], [8, 5, 8, 5, 6, 5, 4, 3, 7], ['#f5efe3', '#181519', '#fffdf5', '#b52820']),
+    mkExtraPreset(['Kokeshi Spirit', 'こけし霊', '木芥子靈', '木芥子灵', '코케시 영혼', 'วิญญาณโคเคชิ'], [9, 7, 5, 4, 3, 5, 7, 3, 8], ['#f4d6b5', '#21181c', '#fff8e8', '#d93829']),
+  ];
+}
+
 function builder20(area, s) {
   const d = structuredClone(s.builder20 || { colours: ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'] });
   const keys = Object.keys(MONSTER_PARTS);
@@ -1223,24 +1244,7 @@ function builder20(area, s) {
     { Body: 7, PropLeft: 3, PropRight: 2 },
     { Body: 8, PropLeft: 8, PropRight: 7 },
   ];
-  const basePresets = typeof buildStarterHeads === 'function' ? buildStarterHeads() : [];
-  const baseKeys9 = ['Head', 'Horns', 'Eyes', 'Nose', 'Mouth', 'Skin', 'Hair', 'Extras', 'Aura'];
-  const mkExtraPreset = (labels, indices, colours) => {
-    const model = { colours };
-    baseKeys9.forEach((part, i) => {
-      model[part] = { n: indices[i] ?? 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
-    });
-    return { labels, model };
-  };
-  const presets = [
-    ...basePresets,
-    mkExtraPreset(['Bakeneko', '化け猫', '化貓', '化猫', '바케네코', 'แมวปีศาจ'], [3, 5, 2, 3, 3, 3, 4, 2, 3], ['#f3c669', '#24182b', '#fff5d6', '#e03c31']),
-    mkExtraPreset(['Shishimai', '獅子舞', '舞獅', '舞狮', '사자춤', 'สิงโตชิชิ'], [0, 2, 1, 0, 4, 2, 2, 4, 2], ['#c92420', '#18141c', '#fff6dc', '#e8b339']),
-    mkExtraPreset(['Mecha Kaiju', 'メカ怪獣', '機甲怪獸', '机甲怪兽', '메카 괴수', 'ไคจูหุ่นยนต์'], [7, 6, 6, 6, 5, 6, 5, 7, 4], ['#475569', '#0f172a', '#e2f8ff', '#ff2e63']),
-    mkExtraPreset(['Karasu Tengu', '烏天狗', '烏天狗', '乌天狗', '카라스 텐구', 'คาราสุเทนงุ'], [6, 1, 0, 2, 4, 0, 5, 6, 7], ['#27272a', '#09090b', '#fef3c7', '#dc2626']),
-    mkExtraPreset(['Gashadokuro', 'がしゃどくろ', '餓者髑髏', '饿者骷髅', '가샤도쿠로', 'กะโหลกยักษ์'], [8, 5, 8, 5, 6, 5, 4, 3, 7], ['#f5efe3', '#181519', '#fffdf5', '#b52820']),
-    mkExtraPreset(['Kokeshi Spirit', 'こけし霊', '木芥子靈', '木芥子灵', '코케시 영혼', 'วิญญาณโคเคชิ'], [9, 7, 5, 4, 3, 5, 7, 3, 8], ['#f4d6b5', '#21181c', '#fff8e8', '#d93829']),
-  ];
+  const presets = characterPresets84();
   let activePresetIdx = 0;
 
   const presetHtml = presets.length
@@ -1989,6 +1993,11 @@ function builder20(area, s) {
   renderCatTabs();
   renderCategoryThumbs();
   draw();
+  return (model, presetIndex) => {
+    if (presetIndex != null) area.querySelector('[data-archetype="'+presetIndex+'"]').click();
+    else applyModelToCreator56(model);
+    pushCcHist56();
+  };
 }
 function renderVectorPanel(area, s) {
   const url = getStickerArtUrl(s);
@@ -2776,6 +2785,7 @@ function installLabShell(open, dlg) {
       button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
     const snap = labReturnPos76;
     requestAnimationFrame(() => {
+      if (dlg.open) return;
       if (snap && snap.workspace === mode.value) {
         const sidebarScroll = scrollHost(mode.value);
         if (sidebarScroll && typeof snap.sidebarTop === 'number') {
@@ -2800,8 +2810,13 @@ function installLabShell(open, dlg) {
   };
   for (const button of tabs)
     button.onclick = () => {
+      if (button.dataset.workspace === 'Characters') {
+        if (dlg.open && dlg.classList.contains('characters84')) dlg.close();
+        else window.openCharacters84();
+        return;
+      }
       if (button.dataset.workspace === 'Lab') {
-        if (dlg.open) {
+        if (dlg.open && !dlg.classList.contains('characters84')) {
           dlg.close();
         } else {
           open('Home');
@@ -2830,7 +2845,7 @@ function installLabShell(open, dlg) {
     for (const button of tabs)
       button.setAttribute(
         'aria-pressed',
-        String(dlg.open ? button.dataset.workspace === 'Lab' : button.dataset.workspace === mode.value)
+        String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('characters84')?'Characters':'Lab') : mode.value))
       );
     box.teardownCreateSteps?.();
     box.replaceChildren();
@@ -4475,6 +4490,8 @@ async function renderMockupPanel(area, s) {
 const LAB_I18N_WORDS = new Map(
   `Layers|レイヤー|圖層|图层|레이어|เลเยอร์
 History|履歴|歷史|历史|기록|ประวัติ
+← Back to Desk|← 編集に戻る|← 返回編輯|← 返回编辑|← 편집으로|← กลับไปแก้ไข
+Characters|キャラクター|角色|角色|캐릭터|ตัวละคร
 Design Lab|デザインラボ|設計工房|设计工坊|디자인 랩|ห้องออกแบบ
 Variations|バリエーション|變化|变化|변형|รูปแบบ
 Borders|枠|框線|边框|테두리|กรอบ

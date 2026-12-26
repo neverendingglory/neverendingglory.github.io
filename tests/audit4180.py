@@ -38,7 +38,7 @@ with sync_playwright() as w:
         ];
         const allHaveTitles = keyButtons.every(id => {
             const el = document.getElementById(id);
-            return el && Boolean((el.getAttribute('title') || el.dataset.savedTitle91 || '').trim());
+            return el && Boolean((el.getAttribute('title') || el.dataset.savedTitle91 || el.dataset.tip91 || '').trim());
         });
         const btnCursor = getComputedStyle(document.getElementById('btnOpenPresent79')).cursor;
         const resizerCursor = getComputedStyle(document.getElementById('sidebarResizer')).cursor;
@@ -99,6 +99,8 @@ with sync_playwright() as w:
         assert p.eval_on_selector('#pressLab > section', 's => s.scrollWidth <= s.clientWidth + 2'), (width, 'Lab Home overflow')
         p.click('#labClose')
 
+        if not p.is_visible('#btnOpenPresent79'):
+            p.click('#btnStageViewMenu')
         p.click('#btnOpenPresent79')
         p.wait_for_selector('#presentMode79[open]')
         assert p.locator('#presentMode79').evaluate('d => d.scrollWidth <= d.clientWidth + 2'), (width, 'Present overflow')

@@ -895,7 +895,7 @@ function installWorkshop() {
     labEl('sHoloStyle').add(new Option('Custom foil', 'custom21'));
   dlg.id = 'pressLab';
   dlg.innerHTML =
-    '<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS</small><button id="labClose" aria-label="Close Design Lab">← Back to Desk</button></header><nav></nav><section></section>';
+    '<header><strong>箔 &nbsp; <span>Design Lab</span></strong><small>HAKU PRESS</small><button id="labClose" aria-label="Back to desk">← Back to Desk</button></header><nav></nav><section></section>';
   const mainWrap = document.querySelector('#pressHeader + div');
   if (mainWrap) mainWrap.append(dlg);
   else document.body.append(dlg);
@@ -910,6 +910,8 @@ function installWorkshop() {
     e.stopPropagation();
   };
   dlg.onclose = () => {
+    if (dlg.open) return;
+    dlg.classList.remove('characters84');
     document.body.classList.remove('is-lab-page');
     if (!dlg.open) dlg.querySelector('section').replaceChildren();
     if (typeof window._syncWorkspaceAfterLabClose === 'function') {
@@ -917,6 +919,10 @@ function installWorkshop() {
     }
   };
   labEl('labClose').onclick = () => dlg.close();
+  const characterTitle = document.createElement('strong');
+  characterTitle.id = 'characterTitle84';
+  characterTitle.textContent = 'Characters';
+  labEl('labClose').before(characterTitle);
   const tabs = [
     'Variations',
     'Collections',
@@ -1230,7 +1236,28 @@ function installWorkshop() {
     }
   };
   window.openBag42=()=>open('Bag Studio');
+  window.openCharacters84 = (initial='gallery') => {
+    if (!dlg.open) {
+      dlg.show();
+      document.body.classList.add('is-lab-page');
+      window._syncWorkspaceForLabOpen();
+    }
+    dlg.classList.add('characters84');
+    labNavHistory.length = 0;
+    menu.selectedIndex = -1;
+    nav.querySelectorAll('[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    area.classList.remove('is-home63');
+    for (const btn of labEl('workspaceTabs').querySelectorAll('button'))
+      btn.setAttribute('aria-pressed', String(btn.dataset.workspace==='Characters'));
+    renderCharacters84(area,stickers[ui.activeIdx],initial);
+  };
   function open(tab, returning = false, query = '') {
+    if (dlg.classList.contains('characters84')) {
+      dlg.classList.remove('characters84');
+      area.replaceChildren();
+      for (const btn of labEl('workspaceTabs').querySelectorAll('button'))
+        btn.setAttribute('aria-pressed', String(btn.dataset.workspace==='Lab'));
+    }
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
@@ -2865,4 +2892,142 @@ function applyToolIcon(button, key) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
   button.style.setProperty('--tool-icon','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
   button.classList.add('has-tool-icon');
+}
+
+// Character desk shares the Design Lab shell, editor and upload pipeline.
+function renderCharacters84(area, seal, initial) {
+  const t = pickEnJa;
+  area.innerHTML = `<div class="folio84">
+    <div class="bar84" role="group" aria-label="${t('Character tools','キャラクターツール')}">
+      <button data-room84="gallery">${t('Gallery','図鑑')}</button>
+      <button data-room84="builder">${t('Builder','作成')}</button>
+      <button data-room84="upload">${t('Upload artwork','原画を追加')}</button>
+      <span></span>
+    </div>
+    <div id="gallery84">
+      <h3 class="pressHeading64" data-seal="絵">${t('Character gallery','キャラクター図鑑')}</h3>
+      <div class="filter84"><input type="search" placeholder="${t('Search characters','キャラクターを検索')}" aria-label="${t('Search characters','キャラクターを検索')}">
+      <button type="button" aria-pressed="false">${t('Saved only','保存済みのみ')}</button></div>
+      <p role="status"></p><div class="tiles84"></div>
+    </div>
+    <div id="builder84" hidden></div>
+    <div id="upload84" hidden>
+      <h3 class="pressHeading64" data-seal="画">${t('Upload artwork','原画を追加')}</h3>
+      <label class="drop84"><img alt="" hidden><strong>${t('Drop a character here or choose a file','ここに画像をドロップ、またはファイルを選択')}</strong>
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+      <p role="status">${t('PNG, JPEG, WebP or SVG. Preview before replacing the active artwork.','PNG・JPEG・WebP・SVG。適用前に原画を確認できます。')}</p>
+      <button type="button" class="primary" disabled>${t('Apply to seal','シールに適用')}</button>
+    </div></div>`;
+  const q = sel=>area.querySelector(sel);
+  const gallery=q('#gallery84'), builder=q('#builder84'), upload=q('#upload84');
+  const filter=q('.filter84 input'), savedOnly=q('.filter84 button');
+  const buttons=area.querySelectorAll('[data-room84]');
+  const presets=characterPresets84();
+  let edit, file, sequence=0, busy=false;
+  q('.bar84 span').textContent = [seal.badgeNum,seal.titleText].filter(Boolean).join(' · ');
+  function show(room) {
+    if (busy) return;
+    gallery.hidden=room!=='gallery';
+    builder.hidden=room!=='builder';
+    upload.hidden=room!=='upload';
+    for (const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.room84===room));
+    if (!builder.hidden && !edit) {
+      edit=builder20(builder,seal);
+      const use=q('#useMonster20');
+      const applyModel=use.onclick;
+      use.onclick=()=>{
+        if (seal!==stickers[ui.activeIdx]) return;
+        if (seal.artLocked) return toast(t('Unlock the artwork on the desk first.','編集画面で原画のロックを解除してください。'));
+        applyModel();
+      };
+    }
+    if (!gallery.hidden) populate();
+    area.scrollTop=0;
+  }
+  for(const b of buttons) b.onclick=()=>show(b.dataset.room84);
+  function populate() {
+    const tiles=q('.tiles84');
+    tiles.replaceChildren();
+    const needle=filter.value.trim().toLowerCase();
+    const saved=loadCustomCharacters56();
+    const only=savedOnly.getAttribute('aria-pressed')==='true';
+    function add(model, title, subtitle, index, aliases='') {
+      if (![title,subtitle,aliases].join(' ').toLowerCase().includes(needle)) return;
+      const tile=document.createElement('button');
+      const img=document.createElement('img');
+      img.alt='';
+      img.loading='lazy';
+      img.src=svgToDataUrl(buildMonsterSvg(model));
+      const name=document.createElement('strong'), note=document.createElement('span');
+      name.textContent=title;
+      note.textContent=subtitle;
+      tile.append(img,name,note);
+      tile.onclick=()=>{
+        show('builder');
+        edit(model,index);
+        labEl('ccCustomName56').value=index==null?title:'';
+        q('[data-room84="builder"]').focus({preventScroll:true});
+      };
+      tiles.append(tile);
+    }
+    saved.forEach(item=>add(item.model,item.name,t('Saved','保存済み')));
+    if (!only) presets.forEach(({model,labels},i)=>add(model,pickLocaleLabel(labels),
+      String(i+1).padStart(2,'0')+' · '+t(labels[1],labels[0]),i,labels.join(' ')));
+    q('#gallery84 p').textContent=tiles.childElementCount?
+      t('Choose a character to edit. Apply to seal when ready.','キャラクターを選んで編集し、シールに適用してください。'):
+      only&&!saved.length?t('Use Save Preset in Builder to add a character here.','作成画面でプリセットを保存してください。'):
+      t('No matching characters.','該当するキャラクターはありません。');
+  }
+  filter.oninput=populate;
+  savedOnly.onclick=()=>{
+    savedOnly.setAttribute('aria-pressed',String(savedOnly.getAttribute('aria-pressed')!=='true'));
+    populate();
+  };
+  const drop=q('.drop84'), input=q('.drop84 input'), img=q('.drop84 img');
+  const apply=q('#upload84 button'), status=q('#upload84 p');
+  async function preview(candidate) {
+    if (!candidate || busy) return;
+    const id=++sequence;
+    apply.disabled=true;
+    file=null;
+    img.hidden=true;
+    status.textContent=t('Reading artwork…','読み込み中…');
+    try {
+      if (!/\.(png|jpe?g|webp|svg)$/i.test(candidate.name)) throw Error();
+      const data=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=reject;
+        reader.readAsDataURL(candidate);
+      });
+      if (id!==sequence) return;
+      img.src=isPressSvg(data)||/\.svg$/i.test(candidate.name)?pressVector(data).data:data;
+      await img.decode();
+      if (id!==sequence) return;
+      img.hidden=false;
+      status.textContent=candidate.name+' · '+img.naturalWidth+' × '+img.naturalHeight;
+      file=candidate;
+      apply.disabled=false;
+    } catch {
+      if (id===sequence) status.textContent=t('Choose a valid PNG, JPEG, WebP or outlined SVG.','PNG・JPEG・WebP・アウトライン化したSVGを選択してください。');
+    }
+  }
+  input.onchange=()=>preview(input.files[0]);
+  drop.ondragover=e=>{e.preventDefault();e.stopPropagation();};
+  drop.ondrop=e=>{e.preventDefault();e.stopPropagation();input.value='';preview(e.dataTransfer.files[0]);};
+  apply.onclick=async()=>{
+    if (!file || busy || stickers[ui.activeIdx]!==seal) return;
+    if (seal.artLocked) {
+      status.textContent=t('Unlock the artwork on the desk first.','編集画面で原画のロックを解除してください。');
+      return;
+    }
+    busy=input.disabled=apply.disabled=true;
+    try {
+      if (await window.importCharacter84(file) && upload.isConnected) labEl('pressLab').close();
+      else status.textContent=t('Could not import artwork.','原画を読み込めませんでした。');
+    } finally {
+      busy=input.disabled=apply.disabled=false;
+    }
+  };
+  show(initial);
 }

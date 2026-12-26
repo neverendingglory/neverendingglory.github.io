@@ -1,6 +1,8 @@
 # Haku Press Studio — project map
 
-Verified against **v41.83**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.84**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+
+Characters uses the existing full-screen Design Lab shell. See `openCharacters84` and `renderCharacters84` in `js/workshop.js`, `characterPresets84`, `builder20` and workspace tab handling in `js/atelier.js`, and `importCharacter84` in `js/events-media.js`. The underlying desk stays mounted. Run `tests/characters4184.py`, `tests/creator495.py`, `tests/starter415.py` and `tests/audit4180.py`.
 
 Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `direct-edit.js` for sidebar navigation and `create.js` for step visibility. Keep selection separate from project history. Run `tests/context4166.py`, `tests/quick488.py` and `tests/direct449.py` after routing changes.
 

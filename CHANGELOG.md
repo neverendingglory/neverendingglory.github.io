@@ -1,3 +1,8 @@
+## 41.84
+- Added Characters between Create and Studio with searchable portraits, saved presets, the existing Builder and upload previews. Applying artwork returns to the active desk.
+- Compact Create shortcuts now share a single row. Design Lab retains its existing Builder and Artwork tools.
+- Added offline workflow tests and updated the responsive audit to recognise the current tooltip system and View menu.
+
 ## 41.83
 - **Print Run & Gang-Sheet Imposition Studio** (`pressRun`, `computeImpositionPlan83`, `renderImpositionSheetSvg83`, `computeRarityMixCounts83`, `buildPrintRunManifestCsv83` in `js/workshop.js`, styled in `css/printshop.css`):
   - Added a live scaled SVG gang-sheet imposition blueprint inside Design Lab → **Print run** displaying trim/bleed boundaries, corner crop marks, plate badge numbers, copy counts, and dashed spare slots, with multi-sheet pagination (`◀` / `▶`).

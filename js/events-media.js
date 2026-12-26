@@ -148,7 +148,7 @@ function initMediaEvents() {
       });
     });
 
-  const handleArtFile = async (file,idx=ui.activeIdx) => {
+  const handleArtFile = async (file,idx=ui.activeIdx, stayOnDesk=false) => {
     if (!file) return;
     const target = stickers[idx];
     if (!target) return;
@@ -156,7 +156,7 @@ function initMediaEvents() {
       return toast(pickEnJa('Choose an image file.','画像を選択してください。'));
     if (historyDebounceTimer!==null) commitHistoryNow();
     if ((await loadHeadIntoCard(file, idx)) === false || !stickers.includes(target)) return;
-    openMonstersTab();
+    if (!stayOnDesk) openMonstersTab();
     commitHistoryNow();
     syncAllControls();
     renderStage();
@@ -168,7 +168,9 @@ function initMediaEvents() {
           ? 'Vector artwork loaded'
           : 'Artwork loaded & auto-trimmed!'
     );
+    return true;
   };
+  window.importCharacter84 = file => handleArtFile(file,ui.activeIdx,true);
 
   const handleBulkFiles = async (fileList) => {
     const files = Array.from(fileList || []).filter(

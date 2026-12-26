@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parents[1]
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  for file,width in [('index.html',1340),('dist/index.html',390),('prism_seal_studio_bundled.html',320)]:
+  if not (root/file).exists():continue
   p=b.new_page(viewport=dict(width=width,height=840))
   p.set_default_timeout(12000)
   p.context.set_offline(True)

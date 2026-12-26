@@ -6,8 +6,8 @@ function mountCreateSidebar(box, open) {
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
- </div>
  <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
+ </div>
  <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
@@ -201,10 +201,10 @@ function mountCreateSidebar(box, open) {
   };
   const starter = labEl('btnChooseStarter');
   const samples = buildStarterHeads();
-  starter.lastChild.innerHTML = samples.slice(0,4).map(h=>h.xml).join('');
+  starter.lastChild.innerHTML = samples.slice(0,3).map(h=>h.xml).join('');
   starter.onclick = () => openStarterGallery(samples,open);
   const creatorBtn = labEl('btnCreateCharacterCreator');
-  if (creatorBtn) creatorBtn.onclick = () => open('Builder');
+  if (creatorBtn) creatorBtn.onclick = () => window.openCharacters84('builder');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
   labEl('btnCreateUploadLogo').onclick = () => {
     labEl('inpLogoLeft')?.click();
