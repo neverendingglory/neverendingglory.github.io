@@ -1,10 +1,22 @@
-# Haku Press Studio 40.90
+# Haku Press Studio 40.91.1
 
 [Open the studio](https://neverendingglory.github.io/)
 
 Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, and vertical *ofuda* / *senjafuda* strips locally in your browser. Start with your own artwork or assemble a character in **Design Lab → Builder** (Yōkai builder).
 
 ![Example Yōkai artwork rendered in Vintage kaiju and Ukiyo-e prism seal styles](docs/process.png)
+
+## Changes in 40.91.1
+
+- **iOS Safari Stage Scroll Fix (`js/stage.js`, `js/app.js`):** Preserved `#stageScroll` scroll offsets across `renderStageNow()` DOM replacements and added next-frame clamp recovery + Fit re-centering after **Shuffle Style**, preventing the seal preview from snapping into the bottom-right corner on mobile Safari.
+
+## Changes in 40.91
+
+- **Visual Consistency, Visual Favourites, Japanese Floating Tooltips & Dark Mode Contrast:**
+  - Upgraded **Favourites & Recents** (`#drawer90`, `js/shelf.js`) from text-only lists to live SVG thumbnails (`.shelf-thumb91`) for every border, foil stock, header template, ofuda template, and saved/recent style.
+  - Added consistent Japanese woodblock-styled tooltips (`#jpTooltip91`, `initJapaneseTooltips91()`) powered by the bundled `FloatingUIDOM` library with smart viewport flip/shift and bilingual translation support.
+  - Unified `#studioDialog` alert/confirm/prompt headers with the vermilion hanko seal mark (`箔`) to match `#ink86`, `#catalogue87`, and `#quick88`.
+  - Improved dark-mode contrast across **Sumi Night** (`body.theme-sumi-night`) and **Aizome** (`body[data-theme='aizome']`) for `#drawer90`, `#studio42`, `#ofudaStudioModal`, and primary/active buttons via `--on-red` and `--accent` tokens.
 
 ## Changes in 40.90
 

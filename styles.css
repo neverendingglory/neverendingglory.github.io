@@ -10103,3 +10103,153 @@ button.catalogue-launch:hover{text-decoration:underline;text-underline-offset:4p
   #studio42 header #scope42,#studio42 header .switch90,#ofudaStudioModal header .switch90{min-width:0;flex:1;max-width:none}
   #drawer90 nav button{padding-inline:6px}
 }
+
+
+/* ==========================================================================
+   v40.91 — Visual Consistency, Visual Favourites, Japanese Tooltips & Dark Contrast
+   ========================================================================== */
+
+/* 1. Visual thumbnails in Favourites & Recents (#drawer90) */
+#drawer90 {
+  border-radius: var(--rad-lg, 8px);
+}
+#drawer90 header strong {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+#drawer90 .items90 > div.shelf-row91 {
+  padding: 4px 2px;
+  gap: 6px;
+}
+#drawer90 .items90 > div.shelf-row91 > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+}
+.shelf-thumb91 {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--paper, #faf7ef);
+  border: 1px solid var(--line, #ded6c7);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 2px;
+}
+.shelf-thumb91.is-header {
+  width: 56px;
+  height: 36px;
+}
+.shelf-thumb91.is-ofuda {
+  width: 30px;
+  height: 44px;
+}
+.shelf-thumb91 svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.shelf-label91 {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+
+/* 2. Consistent Japanese-themed Floating UI tooltips */
+.jp-tooltip91 {
+  position: fixed;
+  z-index: 9999;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 10px;
+  font: 500 11.5px/1.4 var(--font-ui, system-ui, sans-serif);
+  color: #faf4e6;
+  background: #1f1d1a;
+  border: 1px solid #9e7f40;
+  border-left: 3px solid #c83728;
+  border-radius: 3px;
+  box-shadow: 0 6px 20px rgba(15, 11, 7, 0.32);
+  pointer-events: none;
+  white-space: normal;
+}
+body[data-theme='aizome'] .jp-tooltip91 {
+  background: #0d1a2c;
+  color: #edf3fb;
+  border-color: #4b6d96;
+  border-left-color: #e0b868;
+}
+body[data-theme='shiro'] .jp-tooltip91 {
+  background: #1b222c;
+  color: #f8fafc;
+  border-color: #465366;
+  border-left-color: #c83728;
+}
+
+/* 3. Unified Japanese hanko header on #studioDialog */
+.studio-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-dialog-seal {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: #a33424;
+  color: #fff8eb;
+  font: 700 14px/1 serif;
+  border-radius: 2px;
+  outline: 1px solid rgba(255, 248, 235, 0.55);
+  outline-offset: -3px;
+  transform: rotate(-4deg);
+}
+
+/* 4. Dark Mode Contrast Polish (Sumi Night & Aizome) across all modals & drawers */
+body.theme-sumi-night {
+  --on-red: #1b1714;
+  --accent: #ffad91;
+}
+body[data-theme='aizome'] {
+  --accent: #e0b868;
+}
+body.theme-sumi-night #drawer90 nav [aria-pressed='true'],
+body[data-theme='aizome'] #drawer90 nav [aria-pressed='true'] {
+  background: var(--red);
+  color: var(--on-red, #141210);
+}
+body.theme-sumi-night #studio42 [aria-pressed='true'],
+body.theme-sumi-night #studio42 #zip42,
+body.theme-sumi-night #ofudaStudioModal .primary-ofuda-btn,
+body.theme-sumi-night .ofuda-tpl-card[aria-pressed='true'],
+body[data-theme='aizome'] #studio42 [aria-pressed='true'],
+body[data-theme='aizome'] #studio42 #zip42,
+body[data-theme='aizome'] #ofudaStudioModal .primary-ofuda-btn,
+body[data-theme='aizome'] .ofuda-tpl-card[aria-pressed='true'] {
+  background: var(--red);
+  color: var(--on-red, #141210) !important;
+  border-color: var(--red) !important;
+}
+body.theme-sumi-night #ofudaStudioModal :is(header, footer) span,
+body.theme-sumi-night #ofudaSizeReadout,
+body.theme-sumi-night .ofuda-studio-body h3,
+body.theme-sumi-night .ofuda-form-grid label,
+body[data-theme='aizome'] #ofudaStudioModal :is(header, footer) span,
+body[data-theme='aizome'] #ofudaSizeReadout,
+body[data-theme='aizome'] .ofuda-studio-body h3,
+body[data-theme='aizome'] .ofuda-form-grid label {
+  color: var(--muted);
+}
+body.theme-sumi-night #drawer90 .items90 > div,
+body[data-theme='aizome'] #drawer90 .items90 > div {
+  border-bottom-color: var(--line);
+}
+body.theme-sumi-night #drawer90 h3,
+body[data-theme='aizome'] #drawer90 h3 {
+  background: var(--paper);
+  color: var(--ink);
+}

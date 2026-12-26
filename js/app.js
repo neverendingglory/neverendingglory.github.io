@@ -465,7 +465,10 @@ function init() {
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    loadActiveFonts().then(renderStage);
+    loadActiveFonts().then(() => {
+      renderStage();
+      if (ui.autoFit && typeof centerDesk === 'function') requestAnimationFrame(centerDesk);
+    });
     storeStyleEntry('recent', { name: 'Shuffle · ' + s.titleText, ...extractStylePatch(s, card) });
     toast('Shuffled unlocked styles');
   });
@@ -1075,7 +1078,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.82`,
+      `Haku Press Studio v40.91.1`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

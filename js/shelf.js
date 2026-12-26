@@ -68,28 +68,77 @@ async function openShelf90() {
     search.value = '';
     paint();
   }));
+  const thumbCache91 = new Map();
+  const buildShelfThumb91 = (item) => {
+    if (!item.thumbKind) return '';
+    const cacheKey = item.thumbKind + ':' + (item.thumbVal || item.key || item.name);
+    if (thumbCache91.has(cacheKey)) return thumbCache91.get(cacheKey);
+    let svg = '';
+    const baseSeal = stickers[ui.activeIdx] || stickers[0];
+    try {
+      if (item.thumbKind === 'border' && typeof renderStickerSVG === 'function' && baseSeal) {
+        const draft = { ...baseSeal, borderStyle: item.thumbVal, backdrop: 'white', artRawAssetId: null, artCleanAssetId: null, artEditedAssetId: null, titleText: '', subTitleText: '', showPlate: false };
+        svg = renderStickerSVG(draft, 'shb91_' + item.thumbVal + '_', { includeArt: false, includeGuides: false, includeBackdrop: true, widthAttr: '42', heightAttr: '42' });
+      } else if (item.thumbKind === 'foil' && typeof buildStickerBackdropSVG === 'function' && baseSeal) {
+        const inner = buildStickerBackdropSVG('shf91_' + item.thumbVal + '_', 'holo', baseSeal.col1 || '#ff9c25', item.thumbVal, { ...baseSeal, holoStyle: item.thumbVal });
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="42" height="42">${inner}</svg>`;
+      } else if (item.thumbKind === 'header' && typeof renderHeaderCardSVG === 'function') {
+        const prev = card;
+        try {
+          card = { ...prev, ...item.tplPatch };
+          svg = renderHeaderCardSVG('shh91_' + item.thumbVal + '_', { viewMode: 'folded-front', includeGuides: false, widthAttr: '56', heightAttr: '36' });
+        } finally { card = prev; }
+      } else if (item.thumbKind === 'ofuda' && typeof renderOfudaStripSVG === 'function') {
+        const prev = card;
+        try {
+          card = { ...prev, ...item.tplPatch, ofudaWeathered: false };
+          svg = renderOfudaStripSVG('sho91_' + item.thumbVal + '_', { includeGuides: false, includeBleed: false, widthAttr: '24', heightAttr: '44' });
+        } finally { card = prev; }
+      } else if (item.thumbKind === 'style' && item.stylePatch && typeof renderStickerSVG === 'function' && baseSeal) {
+        const draft = { ...baseSeal, ...item.stylePatch, artRawAssetId: null, artCleanAssetId: null, artEditedAssetId: null };
+        svg = renderStickerSVG(draft, 'shs91_' + thumbCache91.size + '_', { includeArt: false, includeGuides: false, includeBackdrop: true, widthAttr: '42', heightAttr: '42' });
+      }
+    } catch {}
+    thumbCache91.set(cacheKey, svg);
+    return svg;
+  };
+
   const materials = [];
   for (const [id,kind] of [['sBorderStyle',2],['sHoloStyle',3]]) {
     const select = labEl(id);
     for (const opt of select.options) {
       if (!opt.value || opt.disabled || opt.value === 'custom21') continue;
-      materials.push({kind,key:id+'/'+opt.value,name:opt.textContent.trim(),run:()=>{
-        if (!['kit','sticker'].includes(ui.mode)) goTo90('sticker');
-        if (kind === 3) stickers[ui.activeIdx].backdrop = 'holo';
-        select.value = opt.value;
-        select.dispatchEvent(new Event('change',{bubbles:true}));
-        syncAllControls();
-      }});
+      materials.push({
+        kind,
+        key: id + '/' + opt.value,
+        name: opt.textContent.trim(),
+        thumbKind: kind === 2 ? 'border' : 'foil',
+        thumbVal: opt.value,
+        run: () => {
+          if (!['kit','sticker'].includes(ui.mode)) goTo90('sticker');
+          if (kind === 3) stickers[ui.activeIdx].backdrop = 'holo';
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+          syncAllControls();
+        },
+      });
     }
   }
   for (const strip of [false,true]) {
     const prefix = strip ? t('Ofuda','お札') : t('Header','ヘッダー');
     for (const tpl of strip ? OFUDA_STUDIO_TEMPLATES : HEADER_SHOWCASE_PRESETS) {
-      materials.push({kind:4,key:(strip?'o/':'h/')+tpl.id,
-        name:prefix+' · '+pickLocaleLabel(tpl.label.split('|')),run:()=>{
-          goTo90(strip?'ofuda':'header-card');
-          document.querySelector((strip?'#ofudaStudioModal [data-ofuda-tpl':'#studio42 [data-showcase')+'="'+tpl.id+'"]').click();
-        }});
+      materials.push({
+        kind: 4,
+        key: (strip ? 'o/' : 'h/') + tpl.id,
+        name: prefix + ' · ' + pickLocaleLabel(tpl.label.split('|')),
+        thumbKind: strip ? 'ofuda' : 'header',
+        thumbVal: tpl.id,
+        tplPatch: tpl.patch,
+        run: () => {
+          goTo90(strip ? 'ofuda' : 'header-card');
+          document.querySelector((strip ? '#ofudaStudioModal [data-ofuda-tpl' : '#studio42 [data-showcase') + '="' + tpl.id + '"]').click();
+        },
+      });
     }
   }
   function paint() {
@@ -105,7 +154,8 @@ async function openShelf90() {
       add(area,'h3',title);
       for (const item of rows) {
         const row = add(area,'div');
-        const action = add(row,'button',item.name,async()=>{
+        row.className = 'shelf-row91';
+        const action = add(row,'button','',async()=>{
           if (busy || item.active) return;
           busy = true;
           try {
@@ -121,6 +171,18 @@ async function openShelf90() {
             console.error(e);
           } finally { busy = false; }
         });
+        const thumbSvg = buildShelfThumb91(item);
+        if (thumbSvg) {
+          const thumb = document.createElement('span');
+          thumb.className = 'shelf-thumb91' + (item.thumbKind === 'ofuda' ? ' is-ofuda' : item.thumbKind === 'header' ? ' is-header' : '');
+          thumb.setAttribute('aria-hidden', 'true');
+          thumb.innerHTML = thumbSvg;
+          action.append(thumb);
+        }
+        const lbl = document.createElement('span');
+        lbl.className = 'shelf-label91';
+        lbl.textContent = item.name;
+        action.append(lbl);
         if (item.active) {
           action.disabled = true;
           add(row,'small',t('Current','編集中'));
@@ -158,11 +220,15 @@ async function openShelf90() {
     }
     if (tab < 2) {
       const styles = readStudioPref(tab?'saved':'recent',[]);
-      if (Array.isArray(styles)) group(t('Styles','スタイル'),styles.filter(s=>s?.style && s.card).map(s=>({
-        name:String(s.name || t('Style','スタイル')),run:()=>{
+      if (Array.isArray(styles)) group(t('Styles','スタイル'),styles.filter(s=>s?.style && s.card).map((s, idx)=>({
+        name: String(s.name || t('Style','スタイル')),
+        thumbKind: 'style',
+        thumbVal: 'st_' + idx + '_' + String(s.name || ''),
+        stylePatch: s.style,
+        run: () => {
           if (!['kit','sticker'].includes(ui.mode)) goTo90('kit');
           applyStylePatch(s);
-        }
+        },
       })));
     }
     for (const i of [2,3,4]) {
@@ -188,3 +254,99 @@ function shelfLabel90() {
 window.addEventListener("load",shelfLabel90);
 labEl("shelf90").onpointerenter = shelfLabel90;
 labEl('shelf90').onclick = openShelf90;
+
+
+// ==========================================================================
+// Consistent Japanese-Themed Floating UI Tooltips (v40.91)
+// ==========================================================================
+function initJapaneseTooltips91() {
+  if (window._jpTooltips91Ready || typeof FloatingUIDOM === 'undefined') return;
+  window._jpTooltips91Ready = true;
+  const tip = document.createElement('div');
+  tip.id = 'jpTooltip91';
+  tip.className = 'jp-tooltip91';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.append(tip);
+
+  let activeTarget = null;
+  let showTimer = null;
+
+  const hideTip = () => {
+    clearTimeout(showTimer);
+    showTimer = null;
+    if (activeTarget && activeTarget.dataset.savedTitle91 && !activeTarget.getAttribute('title')) {
+      activeTarget.setAttribute('title', activeTarget.dataset.savedTitle91);
+      delete activeTarget.dataset.savedTitle91;
+    }
+    activeTarget = null;
+    tip.hidden = true;
+  };
+
+  const formatTipText = (raw) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return '';
+    if (typeof tUi === 'function' && typeof studioLang !== 'undefined' && studioLang !== 'en') {
+      const tr = tUi(clean);
+      if (tr && tr !== clean) return tr;
+    }
+    return clean;
+  };
+
+  const showTip = (el) => {
+    if (!el || !el.isConnected) return;
+    const raw = el.getAttribute('title') || el.dataset.savedTitle91 || el.dataset.tip91 || '';
+    const text = formatTipText(raw);
+    if (!text) return;
+    if (el.getAttribute('title')) {
+      el.dataset.savedTitle91 = el.getAttribute('title');
+      el.removeAttribute('title');
+    }
+    activeTarget = el;
+    tip.textContent = text;
+    tip.hidden = false;
+    const { computePosition, offset, flip, shift } = FloatingUIDOM;
+    computePosition(el, tip, {
+      strategy: 'fixed',
+      placement: 'top',
+      middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
+    }).then(({ x, y }) => {
+      if (activeTarget !== el) return;
+      tip.style.left = Math.round(x) + 'px';
+      tip.style.top = Math.round(y) + 'px';
+    });
+  };
+
+  const findTipTarget = (node) =>
+    node?.closest?.(
+      '#pressHeader [title], #studioSidebar [title], #stageSurfaceBar [title], #studio42 [title], #ofudaStudioModal [title], #drawer90 [title], #pressLab [title], [data-tip91]'
+    );
+
+  document.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = findTipTarget(e.target);
+    if (!el || el === activeTarget) return;
+    hideTip();
+    showTimer = setTimeout(() => showTip(el), 340);
+  }, true);
+
+  document.addEventListener('pointerleave', (e) => {
+    if (activeTarget && (e.target === activeTarget || !activeTarget.contains(e.relatedTarget))) {
+      hideTip();
+    }
+  }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const el = findTipTarget(e.target);
+    if (!el) return;
+    hideTip();
+    showTip(el);
+  });
+
+  document.addEventListener('focusout', hideTip);
+  document.addEventListener('pointerdown', hideTip, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideTip();
+  });
+}
+window.addEventListener('load', initJapaneseTooltips91);

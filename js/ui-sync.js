@@ -31,6 +31,7 @@ function openStudioDialog(opts = {}) {
           : '';
       dlg.innerHTML = `<form method="dialog" class="studio-dialog-box">
         <div class="studio-dialog-head">
+          <span class="studio-dialog-seal" aria-hidden="true">箔</span>
           <h3>${escXml(titleText)}</h3>
         </div>
         <div class="studio-dialog-body">

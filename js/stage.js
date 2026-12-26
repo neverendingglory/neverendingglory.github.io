@@ -595,6 +595,38 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
 }
 
 function renderStageNow() {
+  const stageSc = document.getElementById('stageScroll');
+  const prevScrollLeft = stageSc ? stageSc.scrollLeft : 0;
+  const prevScrollTop = stageSc ? stageSc.scrollTop : 0;
+  const hadScrollOffset = prevScrollLeft > 1 || prevScrollTop > 1;
+  try {
+    renderStageNowBody();
+  } finally {
+    if (stageSc) {
+      if (hadScrollOffset) {
+        stageSc.scrollLeft = prevScrollLeft;
+        stageSc.scrollTop = prevScrollTop;
+      }
+      requestAnimationFrame(() => {
+        if (!stageSc.isConnected) return;
+        if (hadScrollOffset && stageSc.scrollLeft === 0 && stageSc.scrollTop === 0) {
+          stageSc.scrollLeft = prevScrollLeft;
+          stageSc.scrollTop = prevScrollTop;
+        } else if (
+          !hadScrollOffset &&
+          ui.autoFit &&
+          typeof centerDesk === 'function' &&
+          stageSc.scrollLeft === 0 &&
+          stageSc.scrollTop === 0
+        ) {
+          centerDesk();
+        }
+      });
+    }
+  }
+}
+
+function renderStageNowBody() {
   window.scheduleFeaturedLooksRefresh?.();
   const mount = document.getElementById('previewMount');
   const info = document.getElementById('stageInfo');
