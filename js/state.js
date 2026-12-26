@@ -427,6 +427,7 @@ function buildSerializedStudioPayload() {
       whiteMaskLayers: normalizeWhiteMaskLayers(ui.whiteMaskLayers),
       printShopPreset: ui.printShopPreset || 'stickerapp',
       stickerBackStock: ui.stickerBackStock || 'washi',
+      deskSurface: ui.deskSurface || 'washi',
       stickerBackSlit: ui.stickerBackSlit !== false,
       autoAvoidOverlap: !!ui.autoAvoidOverlap,
     },
@@ -509,6 +510,9 @@ function applyLoadedStudioState(saved, opts) {
     }
     if (typeof saved.exportPrefs.stickerBackStock === 'string') {
       ui.stickerBackStock = saved.exportPrefs.stickerBackStock;
+    }
+    if (typeof saved.exportPrefs.deskSurface === 'string') {
+      ui.deskSurface = saved.exportPrefs.deskSurface;
     }
     if (typeof saved.exportPrefs.stickerBackSlit === 'boolean') {
       ui.stickerBackSlit = saved.exportPrefs.stickerBackSlit;

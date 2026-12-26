@@ -668,7 +668,7 @@ function syncAllControls() {
   setVal('cOfudaRightText', card.ofudaRightText || '');
   setVal('cOfudaLeftText', card.ofudaLeftText || '');
   setVal('cOfudaBrandShort', card.ofudaBrandShort || '');
-  const ofWarn = $('cOfudaMakerWarn');
+  const ofWarn = document.getElementById('cOfudaMakerWarn');
   if (ofWarn && typeof getOfudaMakerFitStatus === 'function') {
     const fitSt = getOfudaMakerFitStatus(card);
     ofWarn.classList.toggle('hidden', !(fitSt.tight || fitSt.usingShort));

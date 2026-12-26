@@ -1,3 +1,10 @@
+## 41.53
+- Fixed `Uncaught ReferenceError: $ is not defined` at `js/ui-sync.js:671` (`$('cOfudaMakerWarn')` → `document.getElementById('cOfudaMakerWarn')`), which was aborting `syncAllControls()` before the surface pills, desk surface selector, and millimeter ruler toggle could update.
+
+## 41.52
+- Fixed `.desk-hinoki` and `.desk-yakisugi` CSS specificity in `css/foils-studio.css` so all desk surfaces apply cleanly across Washi, Shiro, Sumi Night, and Aizome themes.
+- Persisted `ui.deskSurface` in `js/state.js` and wired `scheduleAutosave()` on `#selDeskSurface` change in `js/app.js`.
+
 ## 41.51
 - Turned off the backing-card Hand-Numbering Box (`showEditionBox: false`) and cleared the default Footer Edition Line (`footerText: ''`) in `js/state.js`.
 - Fixed the Clear / White / Black / Foil / Mat surface bar (`#stageSurfaceBar` / `#stickerBackdropBar`) in Studio and Production by anchoring `main.workbench-desk` as `position: relative`, raising `#stageSurfaceBar` above the stage/ruler layer (`z-index: 32`), and switching `.bg-pill` handling in `js/events-sticker.js` to delegated clicks.

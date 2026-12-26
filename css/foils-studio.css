@@ -934,21 +934,27 @@ body[data-theme='aizome'] main.workbench-desk:not(.desk-hinoki, .desk-yakisugi) 
     radial-gradient(rgba(142, 178, 219, 0.15) 0.75px, transparent 0.85px);
   background-size: 100% 100%, 18px 18px;
 }
-.workbench-desk.desk-hinoki {
-  background-color: #dcc39b;
+main.workbench-desk.desk-hinoki,
+body[data-theme='shiro'] main.workbench-desk.desk-hinoki,
+body.theme-sumi-night main.workbench-desk.desk-hinoki,
+body[data-theme='aizome'] main.workbench-desk.desk-hinoki {
+  background-color: #dcc39b !important;
   background-image:
     radial-gradient(ellipse 78% 72% at 50% 44%, rgba(255, 249, 236, 0.35) 0%, rgba(212, 180, 132, 0.08) 65%, rgba(124, 88, 44, 0.28) 100%),
     repeating-linear-gradient(89deg, rgba(138, 98, 46, 0.055) 0px, rgba(138, 98, 46, 0.055) 2px, transparent 2px, transparent 15px),
-    repeating-linear-gradient(91deg, rgba(255, 248, 232, 0.14) 0px, rgba(255, 248, 232, 0.14) 4px, transparent 4px, transparent 29px);
-  background-size: 100% 100%, 72px 100%, 114px 100%;
+    repeating-linear-gradient(91deg, rgba(255, 248, 232, 0.14) 0px, rgba(255, 248, 232, 0.14) 4px, transparent 4px, transparent 29px) !important;
+  background-size: 100% 100%, 72px 100%, 114px 100% !important;
 }
-.workbench-desk.desk-yakisugi {
-  background-color: #171412;
+main.workbench-desk.desk-yakisugi,
+body[data-theme='shiro'] main.workbench-desk.desk-yakisugi,
+body.theme-sumi-night main.workbench-desk.desk-yakisugi,
+body[data-theme='aizome'] main.workbench-desk.desk-yakisugi {
+  background-color: #171412 !important;
   background-image:
     radial-gradient(ellipse 75% 68% at 50% 42%, rgba(108, 78, 48, 0.22) 0%, rgba(23, 20, 18, 0.12) 65%, rgba(6, 5, 4, 0.78) 100%),
     repeating-linear-gradient(89deg, rgba(255, 238, 214, 0.022) 0px, rgba(255, 238, 214, 0.022) 2px, transparent 2px, transparent 17px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0px, rgba(0, 0, 0, 0.26) 1px, transparent 1px, transparent 5px);
-  background-size: 100% 100%, 62px 100%, 100% 5px;
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0px, rgba(0, 0, 0, 0.26) 1px, transparent 1px, transparent 5px) !important;
+  background-size: 100% 100%, 62px 100%, 100% 5px !important;
 }
 
 /* 4. Calmer Sidebar Cards & Cleaner Series Strip */
