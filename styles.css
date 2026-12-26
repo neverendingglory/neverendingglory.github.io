@@ -1,7 +1,6 @@
-/* Haku Press Studio — Modular Stylesheet Entry (v41.5) */
-@layer base, layout, studio, overrides;
+/* Keep these imports unlayered, after the vendor reset, just like the standalone build. */
 
-@import url("css/tokens-base.css") layer(base);
-@import url("css/layout-chrome.css") layer(layout);
-@import url("css/foils-studio.css") layer(studio);
-@import url("css/modals-themes.css") layer(overrides);
+@import url("css/tokens-base.css");
+@import url("css/layout-chrome.css");
+@import url("css/foils-studio.css");
+@import url("css/modals-themes.css");

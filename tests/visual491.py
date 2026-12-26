@@ -12,7 +12,7 @@ check_studio.run_checks(root)
 
 with sync_playwright() as w:
     b = w.chromium.launch(executable_path=os.getenv('CHROMIUM'))
-    for entry in ['index.html', 'prism_seal_studio_bundled.html']:
+    for entry in ['index.html', 'dist/index.html', 'prism_seal_studio_bundled.html']:
         if not (root / entry).exists():
             continue
         p = b.new_page(viewport={'width': 1440, 'height': 900})
@@ -36,7 +36,8 @@ with sync_playwright() as w:
 
         # 3. Dark mode contrast tokens resolve cleanly in Sumi Night & Aizome
         for theme in ('sumi', 'aizome'):
-            p.evaluate('t => setStudioTheme(t)', theme)
+            p.locator(f'[data-theme-pick="{theme}"]').evaluate('button => button.click()')
+            assert p.get_attribute('body', 'data-theme') == theme
             on_red = p.evaluate("getComputedStyle(document.body).getPropertyValue('--on-red').trim()")
             assert on_red, f"Missing --on-red for {theme}"
 

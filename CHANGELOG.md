@@ -1,3 +1,82 @@
+## 41.25
+- Restored button styling, workspace spacing and icon-only Undo and Redo controls for local and hosted builds.
+- Check stylesheet imports and browser layout against the standalone build.
+
+## 41.24
+- Added `verify_no_pycache` guard to `check_studio.py`.
+- Bumped release version to `41.24` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.23
+- Confirmed `bundle.py` and `deploy.py` share `css/` module references and release parity.
+- Bumped release version to `41.23` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.22
+- Extended `verify_release_parity` in `check_studio.py` to assert `CHANGELOG.md` contains the active `VERSION` heading.
+- Bumped release version to `41.22` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.21
+- Added `verify_export_contracts` to `check_studio.py` to guard `CutContour` presence in print/export modules.
+- Bumped release version to `41.21` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.20
+- Audited `tests/*.py` assertion/version lines for stale `40.` references and verified `deploy.py` `esbuild` CSS parity.
+- Bumped release version to `41.20` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.19
+- Added shared `#headerLabGroup, #headerViewModes` baseline alignment rules in `css/modals-themes.css`.
+- Bumped release version to `41.19` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.18
+- Added `verify_release_parity` to `check_studio.py` for `VERSION`, `sw.js`, `js/app.js`, `css/*.css` precache, and `manifest.webmanifest` icon checks.
+- Tagged expanded `css/*.css` blocks with layer annotations in `bundle.py`.
+
+## 41.17
+- Audited `display`/`visibility` `!important` rules in `css/modals-themes.css`.
+- Expanded `capture_docs.py` with desktop, mobile, and theme (`aizome`, `shiro`) captures.
+- Bumped release version to `41.17` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.16
+- Validated `manifest.webmanifest` JSON and verified all referenced icon assets exist.
+- Bumped release version to `41.16` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.15
+- Audited template `<img>` tags for `alt` attributes.
+- Bumped release version to `41.15` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.14
+- Audited selector repetition (`#headerLabGroup`, `#headerViewModes`, `#pressLab`) and display/visibility `!important` usage across `css/`.
+- Syntax-checked all `tests/*.py` modules (`py_compile`) with zero failures.
+- Bumped release version to `41.14` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.13
+- Audited CSS `!important` distribution across `css/*.css` and confirmed `deploy.py` packaging.
+- Bumped release version to `41.13` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.12
+- Deduplicated exact repeated CSS blocks in `css/modals-themes.css` and added `touch-action: manipulation` polish.
+- Audited print/export contracts, template `aria-*` / `maxlength` coverage, and `tests/*.py` for legacy references.
+- Added `capture_docs.py` for local Playwright screenshot refreshes.
+
+## 41.11
+- Verified `styles.css` layer declarations and standalone bundle parity.
+- Bumped release version to `41.11` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.10
+- Verified `deploy.py` packages `css/` and passes static checks alongside `bundle.py`.
+- Bumped release version to `41.10` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.9
+- Verified `sw.js` precaches every modular stylesheet under `css/`.
+- Bumped release version to `41.9` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.8
+- Verified `bundle.py` CSS expansion leaves zero stray `@import` rules in standalone bundles.
+- Bumped release version to `41.8` across `VERSION`, `sw.js`, and `js/app.js`.
+
+## 41.7
+- Completed CSS layer audit across `styles.css` and `css/*.css`.
+- Confirmed clean offline bundle and service worker version parity.
+
 # Changelog
 
 All notable changes to **Haku Press Studio** are documented here.

@@ -28,7 +28,10 @@ def load_css_with_imports(root: Path) -> str:
         p = root / rel
         if not p.is_file():
             return match.group(0)
-        return f"/* === {rel} === */\n" + p.read_text(encoding="utf-8")
+        layer = match.group(0)
+        m_l = re.search(r"layer\(([^)]+)\)", layer)
+        lname = m_l.group(1) if m_l else "default"
+        return f"/* === {rel} [layer:{lname}] === */\n" + p.read_text(encoding="utf-8")
     expanded = re.sub(r'@import\s+url\(["\']?(css/[^"\')]+)["\']?\)(?:\s*layer\([^)]+\))?;', repl, entry)
     expanded = re.sub(r'^@layer\s+[^;]+;\s*$', '', expanded, flags=re.M)
     return expanded

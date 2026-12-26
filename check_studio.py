@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """Static integrity validator for Haku Press Studio.
 
@@ -133,6 +134,16 @@ def run_checks(root: Path) -> None:
     css_txt = (root / "styles.css").read_text(encoding="utf-8")
     if css_txt.count("{") != css_txt.count("}"):
         raise RuntimeError("Unbalanced curly braces in styles.css")
+
+    # The vendor reset is unlayered. Layered imports would lose to it in
+    # index.html even though the standalone bundle looked correct.
+    modules = re.findall(r'@import\s+url\("([^"]+)"\);', css_txt)
+    if not modules or len(modules) != css_txt.count("@import"):
+        raise RuntimeError('Use plain @import url("css/module.css"); without cascade layers')
+    for rel in modules:
+        sheet = (root / rel).read_text(encoding="utf-8")
+        if sheet.count("{") != sheet.count("}"):
+            raise RuntimeError(f"Unbalanced curly braces in {rel}")
 
     i18n_path = root / "js/i18n.js"
     if i18n_path.is_file():
