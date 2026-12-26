@@ -1075,8 +1075,8 @@ function createDefaultCard(idObj) {
     qrWhiteBox: true,
 
     backLore: '',
-    showEditionBox: false,
-    editionTotal: '50',
+    showEditionBox: true,
+    editionTotal: '',
     showRakkan: false,
     rakkanText: '箔',
     rakkanCustomAssetId: null,

@@ -608,7 +608,7 @@ function syncAllControls() {
   const edBoxEl = document.getElementById('cShowEditionBox');
   if (edBoxEl) edBoxEl.checked = !!card.showEditionBox;
   const edTotEl = document.getElementById('cEditionTotal');
-  if (edTotEl) edTotEl.value = card.editionTotal || '50';
+  if (edTotEl) edTotEl.value = card.editionTotal ?? '';
   const rkEl = document.getElementById('cShowRakkan');
   if (rkEl) rkEl.checked = !!card.showRakkan;
   const rkTxt = document.getElementById('cRakkanText');

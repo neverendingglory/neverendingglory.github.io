@@ -392,7 +392,7 @@ const TPL_CARD_PANES = `
                 </label>
                 <div class="flex items-center gap-1 text-[10px] font-mono text-sumi-muted">
                   <span>___ /</span>
-                  <input id="cEditionTotal" type="text" maxlength="5" value="50" class="w-12 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-center text-[11px] text-sumi" />
+                  <input id="cEditionTotal" type="text" maxlength="5" class="w-12 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-center text-[11px] text-sumi" />
                 </div>
               </div>
               <div class="space-y-1.5 pt-1 border-t border-brass-hair">
