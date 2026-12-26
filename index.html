@@ -78,7 +78,7 @@
           <option value="ko">한국어</option>
           <option value="th">ไทย</option>
         </select>
-      <button id="btnSaveJson" class="ink-btn px-2 py-1 text-[11px] font-medium">Save JSON</button>
+      <button id="btnSaveJson" class="ink-btn px-2 py-1 text-[11px] font-medium">Save project</button>
       <button popovertarget="menuExportPopover" id="btnHeaderExport" type="button">Export</button>
     </div>
   </div>
@@ -117,10 +117,10 @@
   <div popover id="menuFilesPopover" class="header-popover">
     <strong class="menu-sec-lbl">Project</strong>
     <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Start Screen…</button>
-    <button id="btnSaveJsonMobile">Save JSON</button>
+    <button id="btnSaveJsonMobile">Save project</button>
     <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
-          <span id="lblLoadJsonText">Load JSON</span>
+          <span id="lblLoadJsonText">Open project</span>
           <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
     <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
@@ -416,6 +416,7 @@
   <script defer src="js/starter-gallery.js"></script>
   <script defer src="js/inks.js"></script>
   <script defer src="js/create.js"></script>
+  <script defer src="js/lab-home.js"></script>
   <script defer src="js/workshop.js"></script>
   <script defer src="js/galleries.js"></script>
   <script defer src="js/quick-edit.js"></script>

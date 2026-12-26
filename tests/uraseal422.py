@@ -17,7 +17,7 @@ with sync_playwright() as w:
         from browser_fixture import test_url
         p.goto(test_url(root / entry))
 
-        p.click('#btnModeStickerBack')
+        p.click('#lblStickerModeBtn');p.click('#btnModeStickerBack')
         p.wait_for_selector('#previewMount svg')
         assert p.evaluate("ui.mode === 'sticker-back'")
         assert p.evaluate("document.querySelector('#previewMount svg')?.textContent.includes('URA-SEAL')")

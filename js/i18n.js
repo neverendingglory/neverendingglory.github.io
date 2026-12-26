@@ -34,8 +34,8 @@ const I18N_ID_MAP = {
   btnMainUndo: ['↶ Undo', '↶ 戻す', '↶ 復原', '↶ 撤销', '↶ 실행취소', '↶ เลิกทำ'],
   btnMainRedo: ['↷ Redo', '↷ やり直す', '↷ 重做', '↷ 重做', '↷ 다시실행', '↷ ทำซ้ำ'],
   btnResetStudio: ['New', '新規', '新建', '新建', '새로만들기', 'ใหม่'],
-  btnSaveJson: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
-  lblLoadJsonText: ['Load JSON', 'JSON読込', '載入 JSON', '载入 JSON', 'JSON 열기', 'เปิด JSON'],
+  btnSaveJson: ['Save project', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
+  lblLoadJsonText: ['Open project', 'JSON読込', '載入 JSON', '载入 JSON', 'JSON 열기', 'เปิด JSON'],
   btnCopyPng: ['Copy PNG', 'PNGコピー', '複製 PNG', '复制 PNG', 'PNG 복사', 'คัดลอก PNG'],
   btnSharePng: ['Share PNG', 'PNG共有', '分享 PNG', '分享 PNG', 'PNG 공유', 'แชร์ PNG'],
   btnQuickExport: [
@@ -46,7 +46,7 @@ const I18N_ID_MAP = {
     '빠른 PNG 내보내기',
     'ส่งออก PNG ด่วน',
   ],
-  btnSaveJsonMobile: ['Save JSON', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
+  btnSaveJsonMobile: ['Save project', 'JSON保存', '儲存 JSON', '保存 JSON', 'JSON 저장', 'บันทึก JSON'],
   sumFontGallery: [
     'Preview local fonts',
     'ローカル書体を比較',
@@ -3009,6 +3009,7 @@ function applyStudioLanguage() {
   window.localizeCreateExtras?.();
   window.localizeProjectLibrary?.();
   translateLabDom();
+  window.refreshLabHome63?.();
   const filter = document.getElementById('inpLabFilter');
   if (filter) {
     filter.placeholder = ['Filter tools', 'ツールを検索', '篩選工具', '筛选工具', '도구 찾기', 'ค้นหาเครื่องมือ'][
@@ -3068,6 +3069,7 @@ function applyStudioLanguage() {
       delete b.dataset.savedTitle91;
     }
   }
+  syncProductFamily();
   const lblSide = document.getElementById('lblSideStickerBtn');
   if (lblSide) {
     const sideMap = [

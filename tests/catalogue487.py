@@ -30,7 +30,7 @@ with sync_playwright() as w:
   K('Escape')
   wait_closed()
   assert p.input_value('#sBorderStyle')==initial
-  C('#btnBrowseCollections')
+  C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections')
   C('[data-era=showa]')
   found=p.locator('.collection-list > button:not([hidden])').count()
   C('#labCatalogue')

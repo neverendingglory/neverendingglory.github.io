@@ -25,6 +25,7 @@ with sync_playwright() as w:
         p.wait_for_selector('#previewMount svg')
 
         # 1. Open Tuck-Box Dieline Studio from Create mode -> verify flat CutContour & Score SVG
+        p.locator('#createStepNav button').last.click()
         p.click('#btnCreateBox99')
         p.wait_for_selector('#boxStudioModal99[open]')
         ok_flat = p.evaluate("""() => {

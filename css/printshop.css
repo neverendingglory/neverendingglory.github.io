@@ -1,0 +1,358 @@
+/* Haku Press interface. Keep these rules out of the stage and generated SVGs.
+   The old palette names remain aliases for tools that use them directly. */
+body[data-theme] {
+  --hp-title: 'Cormorant Garamond','Shippori Mincho','Yu Mincho',Georgia,serif;
+  --hp-mono: 'IBM Plex Mono',ui-monospace,monospace;
+  --hp-serif: var(--hp-title);
+  --hp-ui: 'IBM Plex Sans','Noto Sans JP','Yu Gothic',system-ui,sans-serif;
+  --hp-step: 4px;
+  --hp-gap: calc(var(--hp-step)*2);
+  --hp-pad: calc(var(--hp-step)*4);
+  --hp-radius: 4px;
+  --hp-gilt: #a68a50;
+  --hp-success: #526c42;
+  --hp-stamp: #a63224;
+  --hp-stamp-text: #fff9e9;
+  --hp-edge: color-mix(in srgb,var(--line) 76%,var(--ink));
+  --hp-rule: color-mix(in srgb,var(--hp-gilt) 49%,var(--line));
+  --hp-accent: color-mix(in srgb,var(--red) 9%,var(--sheet));
+  --hp-fibre: repeating-linear-gradient(7deg,transparent 0 4px,#95643006 4px 5px);
+  --hp-waves: radial-gradient(circle at 50% 100%,transparent 3px,currentColor 3.4px 3.9px,transparent 4.3px 7px,currentColor 7.4px 8px,transparent 8.4px) 0 0/17px 9px repeat-x;
+}
+body[data-theme=washi] {
+  --ink:#24211d;--sheet:#fffcf5;--paper:#f8f5ec;--wash:#eee7d7;
+  --line:#dcd3c1;--muted:#675e50;--red:#a63224;
+}
+body[data-theme=shiro] {--hp-gilt:#978768;--hp-fibre:none;--hp-stamp:#ab3029}
+body[data-theme=sumi] {--hp-success:#b7d39e;--hp-gilt:#c5a879;--hp-fibre:none}
+body[data-theme=aizome] {--hp-success:#abd8b5;--hp-gilt:#e0b868;--hp-fibre:none}
+body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99) {
+  accent-color:var(--red);
+}
+body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99)
+  :is(button,input,summary,select,textarea):focus-visible {
+  outline:2px solid var(--red)!important;outline-offset:2px;
+}
+body[data-theme] :is(#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99)
+  :is(input[type=number],.lab-row output,.prod-spec-row strong,.album59-page-lbl,.folio-val) {
+  font-family:var(--hp-mono);font-variant-numeric:tabular-nums;
+}
+body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab) :is(input,textarea)::placeholder {
+  color:var(--muted);opacity:1;
+}
+body[data-theme] #compactToolsBar {background-color:var(--sheet);background-image:var(--hp-fibre)}
+body[data-theme] #mastheadBrandTitle {font-family:var(--hp-title);letter-spacing:.012em}
+body[data-theme] #pressHeader .headerBrandMark > div:first-child,
+body[data-theme] #studioSidebar #compactToolsBar .create-intro h3::before,
+body[data-theme] .studio-dialog-seal,
+body[data-theme] #studioSidebar #compactToolsBar .productionTitle64::before,
+body[data-theme] #pressLab .pressHeading64::before {
+  display:inline-grid;place-items:center;vertical-align:middle;flex:none;
+  box-sizing:border-box;width:26px;height:26px;line-height:1;font:700 16px/1 'Yu Mincho',serif;
+  background:var(--hp-stamp)!important;color:var(--hp-stamp-text)!important;
+  border:1px solid var(--hp-stamp);border-radius:2px;
+  outline:1px solid #fff5daaa;outline-offset:-3px;transform:rotate(-3deg);
+  box-shadow:0 1px 2px #2e1a1224;
+}
+#studioSidebar #compactToolsBar .productionTitle64::before {content:'印';margin-right:8px}
+#pressLab .pressHeading64::before {content:attr(data-seal)}
+body[data-theme] #studioSidebar #seriesStrip button.bg-sumi {
+  background:var(--hp-accent)!important;color:var(--ink)!important;
+  border:1px solid var(--red)!important;box-shadow:inset 0 0 0 1px var(--red);
+}
+body[data-theme] #studioSidebar #seriesStrip button.bg-sumi::before {
+  color:var(--red);opacity:1;font:700 13px/1 serif;margin-right:1px;
+}
+body[data-theme] #studioSidebar #compactToolsBar :is(.productionTitle64,.create-intro h3) {
+  color:var(--ink);font:700 24px/1.2 var(--hp-title);letter-spacing:.005em;
+}
+body[data-theme] #studioSidebar #compactToolsBar :is(.prod-group-lbl,label[data-step-kanji]),
+body[data-theme] #pressLab .pressHeading64 {
+  display:flex;align-items:center;gap:var(--hp-gap);color:var(--ink);text-transform:none;
+  font:700 17px/1.28 var(--hp-title);letter-spacing:.008em;
+}
+#studioSidebar #compactToolsBar .prod-group-lbl::before {
+  content:attr(data-chapter);display:grid;place-items:center;width:19px;height:19px;
+  border:1px solid currentColor;border-radius:2px;font:700 11px/1 serif;color:var(--red);
+}
+#studioSidebar #compactToolsBar .prod-group-lbl::after,
+#pressLab .pressHeading64::after, #pressLab .roomBar63 h2::after {
+  content:'';flex:1;min-width:16px;height:9px;color:var(--hp-rule);
+  background:var(--hp-waves);border-bottom:1px solid currentColor;
+}
+#studioSidebar #compactToolsBar .prod-group {gap:var(--hp-gap);margin-top:12px}
+body[data-theme] #studioSidebar #compactToolsBar .prod-group-grid button {
+  border-radius:var(--hp-radius);font:600 12px/1.32 var(--hp-ui);min-height:38px;
+}
+#studioSidebar #compactToolsBar .prod-spec-card {
+  border-color:var(--hp-rule);background:var(--paper);border-radius:var(--hp-radius);padding:12px;
+}
+#studioSidebar #compactToolsBar .prod-spec-row {gap:8px;font:500 12px/1.5 var(--hp-ui)}
+#studioSidebar #compactToolsBar .prod-spec-row strong {text-align:right;overflow-wrap:anywhere}
+#studioSidebar #compactToolsBar .prod-primary-btn {grid-column:1/-1}
+body[data-theme] #studioSidebar .folio-card {
+  border:1px solid var(--line);border-radius:var(--hp-radius);background-color:var(--sheet);
+  box-shadow:0 1px 2px #291d1008;
+}
+body[data-theme] #studioSidebar .folio-bar {
+  border-bottom:1px solid var(--line);padding-bottom:5px;
+}
+#studioSidebar .folio-card .folio-collapse-btn .folio-head {
+  font:700 16px/1.24 var(--hp-title);letter-spacing:0;color:var(--ink);
+}
+#studioSidebar .folio-collapse-btn[aria-expanded=true] .folio-head {
+  padding-left:8px;border-left:3px solid var(--red);
+}
+body[data-theme] #studioSidebar .folio-card .folio-body :is(select,input[type=text],input[type=number]) {
+  border-radius:var(--hp-radius);border-color:var(--hp-edge);min-height:31px;
+}
+body[data-theme] #pressLab .roomBar63 h2 {
+  display:flex;align-items:center;gap:16px;flex:1;white-space:nowrap;
+  font-family:var(--hp-title);padding-right:8px;
+}
+#pressLab .rooms63 h3 small {
+  display:block;margin-top:4px;font:500 12px/1.5 'Yu Mincho',serif;color:var(--muted);letter-spacing:.08em;
+}
+#pressLab .rooms63 article {border-radius:var(--hp-radius)}
+#pressLab .rooms63 article>div {padding-top:3px}
+body[data-theme] #pressLab .rooms63 article:focus-within {border-color:var(--hp-gilt)}
+body[data-theme] #pressLab .pressHeading64 {font-size:23px;margin:0 0 4px}
+body[data-theme] #pressLab :is(.album59-controls,.tpl58-create-box,.coord-suite-head50) {
+  gap:12px;padding:var(--hp-pad);border:1px solid var(--hp-rule);border-radius:var(--hp-radius);
+  background-color:var(--sheet);background-image:var(--hp-fibre);color:var(--ink);
+}
+#pressLab :is(.album59-wrap,.tpl58-wrap,.coord-suite-wrap50) {gap:var(--hp-pad)}
+#pressLab :is(.album59-row,.tpl58-form-row,.tpl58-toolbar,.coord-suite-controls50) {
+  gap:var(--hp-gap);min-width:0;
+}
+#pressLab .album59-row label {font:600 13px/1.4 var(--hp-ui);color:var(--muted);gap:4px;min-width:0}
+#pressLab .tpl58-empty {grid-column:1/-1;padding:24px;border:1px dashed var(--hp-edge);text-align:center;color:var(--muted)}
+#pressLab .tpl58-toolbar #tplSearch58 {flex:1 1 200px;min-width:0}
+#pressLab .tpl58-toolbar select {width:auto;max-width:100%}
+#pressLab .tpl58-file-btn {align-self:center}
+body[data-theme] #pressLab :is(.album59-controls,.tpl58-wrap,.coord-suite-controls50,.lab-tools-col,.lab-row)
+  :is(select,input:not([type]),input[type=text],input[type=url],input[type=number]) {
+  background:var(--paper);color:var(--ink);min-width:0;max-width:100%;
+  border:1px solid var(--hp-edge);border-radius:var(--hp-radius);min-height:36px;
+  padding:6px 9px;font-size:13px;
+}
+body[data-theme] #pressLab :is(.labTools,.album59-controls,.tpl58-wrap,.labActions,.coord-suite-wrap50)
+  :is(button,.tpl58-file-btn):not(.labThumb) {
+  font:600 13px/1.3 var(--hp-ui);min-height:34px;border-radius:var(--hp-radius);
+}
+body[data-theme] #pressLab .lab-tools-col > h3,
+body[data-theme] #pressLab .coord-suite-head50 strong {
+  color:var(--ink);font:700 22px/1.2 var(--hp-title);
+}
+#pressLab .lab-tools-col > h3 {border-bottom:1px solid var(--hp-rule);padding-bottom:10px}
+#pressLab .album59-preview {background-color:var(--wash);border-radius:var(--hp-radius)}
+#pressLab .album59-preview > svg {box-shadow:1px 4px 12px #1c161025}
+body[data-theme] #pressLab :is(.labActions,.labTools,.album59-controls,.tpl58-wrap) button.primary:not(:disabled),
+body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateUpload,#btnDownloadSticker,.prod-primary-btn,#createPager62 button:last-child),
+body[data-theme] #studioSidebar #compactToolsBar #createStepNav button[aria-current=step] {
+  color:var(--sheet)!important;background:var(--red)!important;border-color:var(--red)!important;
+}
+body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateUpload,#btnDownloadSticker,.prod-primary-btn,#createPager62 button:last-child):hover,
+body[data-theme] #pressLab button.primary:hover:not(:disabled) {filter:brightness(.94)}
+body[data-theme] #stageStatusRail .autosave-status-pill:not(.is-autosaving,.is-autosave-error) {color:var(--hp-success)}
+@media(max-width:760px){
+  #pressLab .roomBar63 h2 {flex-basis:100%!important}
+  #pressLab .rooms63 h3 small {font-size:11px}
+  body[data-theme] #pressLab :is(.album59-controls,.tpl58-create-box,.coord-suite-head50) {padding:12px}
+  #pressLab .album59-row label {flex-basis:140px}
+  #pressLab .tpl58-form-row :is(input,select) {width:100%}
+  #pressLab .album59-controls .labTools {flex-wrap:wrap}
+  #pressLab .album59-page-lbl {white-space:normal;overflow-wrap:anywhere}
+}
+/* Packaging studios share the same masthead even when opened directly. */
+body[data-theme] :is(#studio42,#ofudaStudioModal,#boxStudioModal99) > header {
+  border-bottom:1px solid var(--hp-rule);
+  background-color:var(--sheet);color:var(--ink);
+}
+body[data-theme] :is(#studio42,#ofudaStudioModal,#boxStudioModal99) > header > strong,
+body[data-theme] #controls42 h3 {
+  font:700 clamp(17px,1.6vw,22px)/1.2 var(--hp-title);
+  color:var(--ink);
+}
+#studio42 > header > strong::before {content:'袋'}
+#ofudaStudioModal > header > strong::before {content:'札'}
+body[data-theme] :is(#studio42,#ofudaStudioModal) > header > strong::before {
+  display:inline-grid;place-items:center;vertical-align:middle;
+  width:24px;height:24px;margin-right:8px;font:700 15px/1 serif;
+  color:var(--hp-stamp-text);background:var(--hp-stamp);
+  border-radius:2px;outline:1px solid #fff5daaa;outline-offset:-3px;transform:rotate(-3deg);
+}
+body[data-theme] #pressLab #labNavRail .lab-nav-group {
+  font:600 12px/1.3 var(--hp-ui);letter-spacing:.04em;color:var(--red);
+}
+body[data-theme] #pressLab #labNavRail nav button:not([hidden]) {
+  font-family:var(--hp-ui);font-size:13px;border-radius:var(--hp-radius);
+}
+body[data-theme] #pressLab .lab-row label {font:600 13px/1.4 var(--hp-ui)}
+body[data-theme] #pressLab .lab-row output {font-size:12px;color:var(--red)}
+body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
+
+/* v41.65 · visual preset pickers */
+#pressLab :is(.effectTiles65,.albumTiles65) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hp-gap);
+  margin:0;width:100%;min-width:0;
+}
+#pressLab .labArt .effectTiles65 button,
+#pressLab .album59-controls .albumTiles65 button {
+  position:relative;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;
+  gap:6px;padding:5px;min-width:0;width:100%;height:auto;margin:0;white-space:normal;
+  background:var(--paper);border:1px solid var(--hp-edge);color:var(--ink);
+  font:600 12px/1.25 var(--hp-ui);overflow-wrap:anywhere;text-align:center;border-radius:5px;
+}
+#pressLab .labArt .effectTiles65 button:is(:hover,[aria-pressed=true]),
+#pressLab .album59-controls .albumTiles65 button:is(:hover,[aria-pressed=true]) {
+  border-color:var(--red);background:var(--hp-accent);color:var(--red);
+}
+#pressLab :is(.effectTiles65,.albumTiles65) button[aria-pressed=true] {
+  box-shadow:inset 0 0 0 1px var(--red);
+}
+#pressLab :is(.effectTiles65,.albumTiles65) button[aria-pressed=true]::after {
+  content:'✓';position:absolute;top:2px;right:2px;background:var(--red);color:var(--sheet);
+  font:700 13px/19px system-ui;width:19px;height:19px;border-radius:3px;
+}
+.effectTiles65 button span:first-child {display:block;width:100%;max-width:128px;aspect-ratio:1;pointer-events:none}
+#pressLab .effectTiles65 button svg {display:block;width:100%;height:100%}
+#pressLab .compare65 {display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#pressLab .compare65 span {color:var(--muted);margin-right:auto;font-size:13px}
+#pressLab .labArt .compare65 button {min-height:32px;flex:none;width:auto;padding:4px 9px}
+#pressLab .compare65 button[aria-pressed=true] {background:var(--red);color:var(--sheet)}
+#pressLab .albumTiles65 .sheet65 {
+  display:grid;width:49px;padding:7px 4px;gap:2px;align-content:center;
+  background:var(--sheet);border:1px solid var(--hp-rule);box-shadow:1px 2px 3px #2018101a;margin-top:3px;
+}
+.sheet65 i {aspect-ratio:1;border:1px solid var(--hp-gilt);background:var(--wash)}
+[aria-pressed=true] .sheet65 i {background:var(--hp-accent);border-color:var(--red)}
+#pressLab .albumTiles65 small {font:11px var(--hp-mono);color:var(--muted)}
+@media(max-width:600px){
+  #pressLab .album59-controls .albumTiles65 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pressLab .album59-controls .albumTiles65 button {display:grid;grid-template-columns:34px 1fr;gap:2px;padding:6px}
+  #pressLab .albumTiles65 .sheet65 {width:32px;grid-row:1/3;padding:4px 2px;gap:1px}
+  #pressLab .albumTiles65 small {font:10px var(--hp-ui)}
+  #pressLab .labArt .effectTiles65 {gap:4px}
+  #pressLab .labArt .effectTiles65 button {font-size:11px;padding:3px}
+}
+
+/* 41.67 — Character and photo workbenches */
+#pressLab .bench67 .proof67 {
+  display:grid;gap:12px;align-self:start;min-width:0;width:100%;
+  padding:10px;background:var(--sheet) var(--hp-fibre);
+  border:1px solid var(--hp-rule);border-radius:var(--hp-radius);
+}
+#pressLab .labArt.bench67 .proof67 #labPreviewBox {
+  position:relative;top:auto;max-width:100%;margin:auto;
+  outline:1px solid var(--line);
+}
+#pressLab .bench67.photo67 #labPreviewBox {
+  display:grid;place-items:center;background:var(--wash);
+}
+#pressLab .bench67.photo67 #labPreviewBox canvas {
+  width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;
+}
+#pressLab .labArt.bench67 .proof67 :is(.cc95-footer-actions,.labTools) {
+  position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;margin:0;padding:0;background:none;border:0;
+}
+#pressLab .bench67 .proof67 button {grid-column:auto;white-space:normal;min-height:36px;line-height:1.2}
+#pressLab .bench67 .cc95-top-actions {display:flex;flex-wrap:wrap;gap:6px}
+#pressLab .bench67 .cc95-top-actions label {margin-right:auto}
+#pressLab .bench67 .cc95-top-actions button {flex:none;min-width:34px}
+#pressLab .bench67 .starters67 {align-self:start;border:none;color:var(--red);padding:0;background:none}
+#pressLab .starters67::after {content:' ▾'}
+#pressLab .starters67[aria-expanded=true]::after {content:' ▴'}
+#pressLab .labArt.bench67 #yokaiArchetypeRow {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;
+}
+#pressLab #yokaiArchetypeRow:not(.expanded67) button:nth-child(n+6) {display:none}
+#pressLab .labArt.bench67 .yokai-archetype-chip {
+  display:flex;flex-direction:column;gap:4px;padding:5px 2px;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.12;font-size:12px;
+}
+#pressLab .bench67 .cc95-arch-ico {width:42px;height:42px}
+#pressLab .bench67 .cc95-thumb-btn small {
+  font:600 12px/1.18 var(--hp-ui);letter-spacing:normal;text-transform:none;color:var(--ink);
+}
+#pressLab .bench67 .cc95-thumb-btn[aria-pressed=true] small {color:var(--red)}
+#pressLab .bench67 .cc95-cat-bar {flex-wrap:wrap}
+#pressLab .bench67 .cc95-pal-swatches {flex-wrap:wrap}
+#pressLab .photo67 .pair67,#pressLab .photo67 .surfaces67 {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+#pressLab .photo67 .pair67 label:not([hidden]),#pressLab .photo67 .upload67 {
+  display:grid;gap:4px;min-width:0;font:600 13px/1.3 var(--hp-ui);
+}
+#pressLab .photo67 .pair67 :is(select,input) {width:100%;min-width:0;max-width:100%;height:34px}
+#pressLab .photo67 .upload67 span {font-weight:400;color:var(--muted)}
+#pressLab .photo67 .surfaces67 {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#pressLab .photo67 .surfaces67 button {
+  display:grid;gap:4px;padding:4px;white-space:normal;line-height:1.2;
+  font-size:12px;min-width:0;overflow-wrap:anywhere;
+}
+#pressLab .photo67 .surfaces67 canvas {display:block;width:100%;height:32px}
+#pressLab .bench67 :is(.surfaces67 button,.yokai-archetype-chip):is(:hover,[aria-pressed=true]) {
+  color:var(--red);border-color:var(--red);background:var(--hp-accent);box-shadow:inset 0 0 0 1px var(--red);
+}
+#pressLab .photo67 .sliders67 {padding-top:6px;border-top:1px solid var(--hp-rule)}
+#pressLab .photo67 .adjust67 {
+  display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:6px;align-items:center;
+  min-height:32px;font-size:13px;
+}
+#pressLab .photo67 .adjust67 input {width:100%;min-width:0}
+#pressLab .photo67 output {text-align:right;font:600 13px var(--hp-mono);color:var(--red)}
+@media(min-width:761px) {
+  #pressLab .labArt.bench67 {grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+  #pressLab .bench67 .proof67 {position:sticky;top:8px;max-width:min(100%,60dvh);margin-inline:auto}
+}
+@media(max-width:760px) {
+  #pressLab .labArt.bench67 {grid-template-columns:minmax(0,1fr)}
+  #pressLab .bench67 .proof67 {max-width:400px;margin:auto}
+  #pressLab .labArt.bench67 #yokaiArchetypeRow {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pressLab #yokaiArchetypeRow:not(.expanded67) button:nth-child(n+4) {display:none}
+}
+#pressLab .photo67 .upload67 input {min-width:0;max-width:100%}
+#pressLab .photo67 #resetToy67 {justify-self:start}
+@media(max-width:540px) {
+  #pressLab .photo67 .pair67 {grid-template-columns:minmax(0,1fr)}
+  #pressLab .photo67 .surfaces67 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 41.68 — Destination, settings and files */
+#studioSidebar #compactToolsBar #btnProdExportWizard {
+  width:100%;min-height:42px;border-radius:var(--hp-radius);font:600 15px var(--hp-ui);
+}
+#exportWizard94 {font-family:var(--hp-ui);accent-color:var(--red)}
+#exportWizard94 header {background-image:var(--hp-fibre);border-color:var(--hp-rule)}
+#exportWizard94 header strong {font:700 24px/1.1 var(--hp-title)}
+#exportWizard94 header small {font:500 12px var(--hp-mono);overflow-wrap:anywhere}
+#exportWizard94 :is(button,input,select):focus-visible {outline:2px solid var(--red);outline-offset:2px}
+#exportWizard94 .wiz-dest-card94 {
+  display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 8px;
+  padding:14px!important;align-content:center;min-height:88px;
+}
+#exportWizard94 .wiz-dest-card94 svg {grid-row:span 2;align-self:center;color:var(--red)}
+#exportWizard94 .wiz-dest-card94 strong {font-size:15px}
+#exportWizard94 .wiz-dest-card94 span {font:400 13px/1.4 var(--hp-ui)}
+#exportWizard94 .wiz-dest-card94:last-child {grid-column:1/-1}
+#exportWizard94 .wiz-primary94 {color:var(--hp-stamp-text);background:var(--hp-stamp);border-color:var(--hp-stamp)}
+#exportWizard94 .spec68 {display:block;padding:10px;background:var(--hp-accent);border-left:3px solid var(--red);font:600 13px/1.5 var(--hp-ui);color:var(--ink)}
+#exportWizard94 .wiz-toggles94 {width:100%;gap:6px}
+#exportWizard94 .wiz-toggles94 label {min-height:32px;flex-wrap:wrap;font:500 13px var(--hp-ui)}
+#exportWizard94 .wiz-toggles94 select {padding:5px;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-edge);width:100%}
+#exportWizard94 #diagram68 {width:100%;text-align:center;font:700 19px var(--hp-title)}
+#exportWizard94 #diagram68 img {display:block;max-height:160px;max-width:100%;margin:6px auto}
+#exportWizard94 #diagram68 svg {width:100%;height:auto}
+#exportWizard94 :is(.wiz-check-split94,.wiz-export-actions94,.wiz-list94,#diagram68) {overflow-wrap:anywhere}
+#exportWizard94 .wiz-export-actions94 button {min-height:46px;white-space:normal}
+#exportWizard94 .wiz-export-actions94 button:first-child {grid-column:1/-1}
+@media(max-width:640px) {
+  #exportWizard94 :is(header,footer,.wiz-body94) {padding:10px}
+  #exportWizard94 .wiz-dest-card94 {min-height:64px;padding:10px!important}
+  #exportWizard94 footer span {display:none}
+  #exportWizard94 footer {justify-content:space-between}
+  #exportWizard94 :is(.wiz-check-split94,.wiz-export-actions94,.wiz-dest-grid94) {grid-template-columns:minmax(0,1fr)}
+  #exportWizard94 #diagram68 svg {max-height:166px}
+}

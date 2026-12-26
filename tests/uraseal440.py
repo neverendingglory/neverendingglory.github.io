@@ -17,7 +17,7 @@ with sync_playwright() as w:
         from browser_fixture import test_url
         p.goto(test_url(root / entry))
 
-        p.click('#btnModeStickerBack')
+        p.click('#lblStickerModeBtn');p.click('#btnModeStickerBack')
         p.wait_for_selector('#stickerBackBar:not(.hidden)')
         svg_txt = p.evaluate("document.querySelector('#previewMount svg')?.outerHTML || ''")
         assert '裏書' in svg_txt and 'URA-SEAL' in svg_txt and '怪獣界のウワサ' in svg_txt

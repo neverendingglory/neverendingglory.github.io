@@ -586,6 +586,7 @@ function renderStickerAlbumPanel59(area, s) {
   area.innerHTML = `
     <div class="album59-wrap">
       <div class="album59-controls">
+        <h3 class="pressHeading64" data-seal="集">${pickLocaleLabel(['Sticker album','シール図鑑','貼紙圖鑑','贴纸图鉴','스티커 도감','อัลบั้มสติกเกอร์'])}</h3>
         <div class="album59-row">
           <label>Format <select id="albFmt59">${Object.entries(STICKER_ALBUM_FORMATS59).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
           <label>Theme <select id="albTheme59">${Object.entries(STICKER_ALBUM_THEMES59).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
@@ -604,9 +605,9 @@ function renderStickerAlbumPanel59(area, s) {
           <label><input id="albSecrets59" type="checkbox" checked> Hide secrets</label>
         </div>
         <div class="labTools">
-          <button type="button" id="albPrev59">◀ Prev</button>
+          <button type="button" id="albPrev59">‹ Prev</button>
           <span id="albPageLbl59" class="album59-page-lbl">Page 1 / 1</span>
-          <button type="button" id="albNext59">Next ▶</button>
+          <button type="button" id="albNext59">Next ›</button>
           <button type="button" id="albExpSvg59">Page SVG</button>
           <button type="button" id="albExpPng59">Page PNG</button>
           <button type="button" id="albExpPdf59" class="primary">Full Album PDF</button>
@@ -633,7 +634,9 @@ function renderStickerAlbumPanel59(area, s) {
     hideSecrets: Boolean(labEl('albSecrets59').checked),
   });
 
+  const updateFormats = mountAlbumGallery65(labEl('albFmt59'), STICKER_ALBUM_FORMATS59);
   const redraw = () => {
+    updateFormats();
     lastBuild = generateStickerAlbumPages59(readOpts());
     if (curPageIdx >= lastBuild.pages.length) curPageIdx = lastBuild.pages.length - 1;
     if (curPageIdx < 0) curPageIdx = 0;

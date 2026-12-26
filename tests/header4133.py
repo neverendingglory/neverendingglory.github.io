@@ -63,6 +63,13 @@ with sync_playwright() as w:
         p.locator('#fcHoleOff42').dispatch_event('change')
         assert p.evaluate("Number(card.hcHoleOffset42) === 12")
 
+        assert p.is_disabled('#reset44')
+        p.locator('#fcHoleOff42').select_text()
+        p.keyboard.type('10')
+        assert p.input_value('#fcHoleOff42') == '10'
+        p.keyboard.press('Tab')
+        p.click('#btnCheckFolded42')
+        assert p.is_enabled('#reset44')
         p.click('#done42')
         assert not errors, errors
         print(entry, 'header4133 passed', flush=True)

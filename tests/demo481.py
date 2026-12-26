@@ -34,6 +34,8 @@ with sync_playwright() as w:
         assert ok_demo
 
         # 2. Pre-Flight warns about demo character, demo studio name, and demo QR URL
+        p.click('#createStepNav button:last-child')
+        p.click('#moreFinish62 summary')
         p.click('#btnCreatePreflight')
         p.wait_for_selector('#preflightModal:not(.hidden)')
         pf_txt = p.inner_text('#preflightResults')

@@ -18,7 +18,7 @@ with sync_playwright() as w:
  chooser.value.set_files(str(root/'apple-touch-icon.png'))
  p.wait_for_function("id=>stickers[0].artRawAssetId!==id",arg=start)
  p.fill('#simpleTitle20','テスト')
- p.click('#btnSurpriseStyle')
+ p.click('#createStepNav button:nth-child(2)');p.click('#btnSurpriseStyle')
  assert p.evaluate("stickers[0].titleText==='テスト'")
  p.click('#explore')
  p.click('[data-panel=Crests]')

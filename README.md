@@ -1,5 +1,13 @@
 # Haku Press Studio
 
+**v41.68 workspace guide** — Open Create and choose Art, Design, Details or Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+
+On desktop, click a design element in Studio to reveal its settings in the sidebar. In Create, click to edit in place and choose **More** for additional controls. Drag the artwork to move it.
+
+In **Design Lab → Builder**, choose **All characters** to browse all 13 starters. In **Design Lab → Mockups**, pick a backdrop and adjust the lighting. Choose **Seamless Sweep** for a custom colour. After uploading a toy photo, choose **Use seal artwork** to restore the original without resetting the scene.
+
+Use **Production → Guided export** to choose a single seal, a release kit, a home proof, multi-copy sheets or social images. Review settings also apply in Studio. For a home proof, print at 100% and check the 50 mm scale bar. For single-seal PNGs, the pixel dimensions and filename include any selected bleed.
+
 [Open the studio](https://neverendingglory.github.io/) · [Changelog](CHANGELOG.md) · [License](LICENSE)
 
 Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, and vertical *ofuda* / *senjafuda* strips locally in your browser. Start with your own artwork or assemble a character in **Design Lab → Builder** (Yōkai builder).

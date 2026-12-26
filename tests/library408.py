@@ -75,6 +75,8 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   C('#btnCloseProjects')
   assert p.input_value('#simpleTitle20')=='KUBI'
   if file=='index.html':
+   C('#createStepNav button:last-child')
+   C('#moreFinish62 summary')
    with p.expect_download(timeout=30000) as dl:C('#btnCreateSocialMockup')
    dl.value.save_as(tmp+'/mockup.png')
    assert Image.open(tmp+'/mockup.png').size==(1200,1200)

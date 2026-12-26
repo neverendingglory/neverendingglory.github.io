@@ -526,7 +526,7 @@ function initStageViewTools() {
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
   function adapt(){
-    const narrow=rail.clientWidth<830;
+    const narrow=rail.clientWidth<830 || document.body.dataset.workspace === 'Create';
     trigger.hidden=!narrow;
     if(narrow)group.setAttribute('popover','auto');
     else group.removeAttribute('popover');
@@ -540,6 +540,7 @@ function initStageViewTools() {
     if(e.target.closest('button')&&group.matches(':popover-open'))group.hidePopover();
   });
   new ResizeObserver(adapt).observe(rail);
+  new MutationObserver(adapt).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
   adapt();
 }
 

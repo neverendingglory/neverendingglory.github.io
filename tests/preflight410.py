@@ -48,6 +48,8 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
     return 'Barcode and text checks passed';
    }"""))
    before=E("JSON.stringify(buildSerializedStudioPayload())")
+  C('#createStepNav button:last-child')
+  C('#moreFinish62 summary')
   C('#btnCreatePreflight')
   p.wait_for_selector('#preflightModal')
   print(file,p.inner_text('#preflightSummary'),flush=True)

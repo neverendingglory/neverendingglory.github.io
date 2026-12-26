@@ -12,10 +12,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   p.on('pageerror',lambda e:(errors.append(e),print(e.stack[:360])))
   p.on('request',lambda r:req.append(r.url.split('/')[-1]))
   p.goto((root/mode).as_uri());C=p.click
-  p.wait_for_selector('#btnBrowseCollections');assert p.input_value('#selWorkspace')=='Create'
+  p.wait_for_selector('#btnCreateUpload');assert p.input_value('#selWorkspace')=='Create'
   assert 'crest-paths.js' not in req and 'creatures.js' not in req
   p.fill('#simpleTitle20','KAIRA');assert p.input_value('#sTitleText')=='KAIRA'
-  C('#btnBrowseCollections');assert p.locator('.collection-list button').count()==15
+  C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections');assert p.locator('.collection-list button').count()==15
   for i in range(15):
    p.locator('.collection-list button').nth(i).click()
    assert p.locator('.style-trio-preview>svg').count()==3
@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   p.select_option('.fav-quick-add select[aria-label="Font"]','Anton');C('.fav-quick-add div:nth-child(2) button');C('#btnApplyCollection')
   assert p.input_value('#sTitleFont')=='Anton'
   C('#btnOpenRecent');assert p.locator('.collection-list button').count()>0;C('#labClose')
+  C('#createStepNav button:last-child')
   with p.expect_download(timeout=25000) as dl:C('#btnDownloadSticker')
   dl.value.save_as(tmp+'/preview.png')
   assert Image.open(tmp+'/preview.png').size==(2048,2048)
@@ -42,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   C('#labClose')
   C('#workspaceTabs [data-workspace=Production]');C('#compactToolsBar button:has-text("Card exports")');p.wait_for_selector('#ctab-cexport')
   C('#workspaceTabs [data-workspace=Create]')
-  p.set_viewport_size({'width':390,'height':844});C('#btnBrowseCollections');assert p.evaluate('document.querySelector("#pressLab section").scrollWidth')<=390
+  p.set_viewport_size({'width':390,'height':844});C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections');assert p.evaluate('document.querySelector("#pressLab section").scrollWidth')<=390
   assert not errors
   print(mode,'passed',flush=True);p.close()
  b.close()

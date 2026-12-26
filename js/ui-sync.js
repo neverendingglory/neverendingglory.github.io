@@ -136,7 +136,7 @@ function renderSeriesStrip() {
       const ownCardPip = item.cardOverride
         ? '<span class="plate-indep-dot" title="Custom per-plate backing card"></span>'
         : '';
-      return `<button draggable="true" data-sidx="${i}" title="${item.cardOverride ? 'Custom backing card · ' : ''}Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
+      return `<button draggable="true" data-sidx="${i}" aria-pressed="${active}" title="${item.cardOverride ? 'Custom backing card · ' : ''}Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
         <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item) ? `<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>` : ''}</span>
         <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
         <span>· ${escXml(item.titleText)}</span>${ownCardPip}

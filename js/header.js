@@ -798,7 +798,17 @@ function openHeader42() {
   nameControl(art,t('Zoom in to drag or use arrow keys. Double-click to zoom or fit.|拡大後にドラッグまたは矢印キーで移動。ダブルクリックで拡大・縮小。|放大後可拖曳或使用方向鍵。雙擊縮放。|放大后可拖动或使用方向键。双击缩放。|확대 후 드래그하거나 방향키를 사용하세요. 두 번 클릭하면 확대 또는 축소됩니다.|ขยายแล้วลากหรือใช้ปุ่มลูกศร ดับเบิลคลิกเพื่อซูม'));
   function position(){
     const svg=art.firstElementChild;
-    if(!svg)return;
+    // The folded comparison is a pair of figures and live inputs, not a zoomable SVG.
+    const canZoom = svg instanceof SVGSVGElement && view !== 'fold-check';
+    reset.disabled = !canZoom;
+    if (!canZoom) {
+      zoom = 1;
+      dx = dy = 0;
+      reset.textContent = '100%';
+      zoomOut.disabled = zoomIn.disabled = true;
+      art.classList.remove('zoom44');
+      return;
+    }
     const box=svg.viewBox.baseVal;
     const k=Math.min(svg.clientWidth/box.width,svg.clientHeight/box.height)*zoom;
     const clamp=(v,limit)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,limit));
@@ -828,6 +838,7 @@ function openHeader42() {
   };
   art.onlostpointercapture=()=>{drag=null};
   art.onkeydown=e=>{
+    if (view === "fold-check") return;
     const move={ArrowUp:[0,30],ArrowDown:[0,-30],ArrowLeft:[30,0],ArrowRight:[-30,0]}[e.key];
     if(move){dx+=move[0];dy+=move[1];position()}
     else if(e.key==='+'||e.key==='=')zoomIn.click();
@@ -887,9 +898,17 @@ function openHeader42() {
       const fcHole = q('#fcHoleOff42');
       const fcEdge = q('#fcEdge42');
       const fcCnt = q('#fcStapleCnt42');
-      if (fcHole) fcHole.onchange = () => change({ hcHoleOffset42: Number(fcHole.value) || 6.2 }, false);
-      if (fcEdge) fcEdge.onchange = () => change({ hcEdge42: Number(fcEdge.value) || 4.5 }, false);
-      if (fcCnt) fcCnt.onchange = () => change({ hcStapleCount: Number(fcCnt.value) }, false);
+      // Replacing a focused number field may fire another change during blur.
+      function bindHardware(field, key, fallback) {
+        if (!field) return;
+        field.onchange = () => {
+          field.onchange = null;
+          change({ [key]: Number(field.value) || fallback }, false);
+        };
+      }
+      bindHardware(fcHole, 'hcHoleOffset42', 6.2);
+      bindHardware(fcEdge, 'hcEdge42', 4.5);
+      bindHardware(fcCnt, 'hcStapleCount', 0);
       const flagBox = q('#foldCollisions42');
       if (flagBox) {
         if (!flags.length) {

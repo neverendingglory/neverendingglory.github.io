@@ -80,23 +80,33 @@ function initCanvasToolbar() {
   focusBtn.before(boxBtn, snapBtn, lockBtn);
 }
 
+const sidebarPulses66 = new WeakMap();
+function pulseTarget66(el) {
+  if (!el?.getClientRects().length) return;
+  el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
+  clearTimeout(sidebarPulses66.get(el));
+  el.classList.remove('jump-focus-pulse');
+  void el.offsetWidth;
+  el.classList.add('jump-focus-pulse');
+  sidebarPulses66.set(el, setTimeout(() => el.classList.remove('jump-focus-pulse'), 1100));
+}
+
+function revealCreateControl66(id, focus = false) {
+  const el = id && labEl(id);
+  if (!el) return false;
+  labEl('compactToolsBar')?.revealControl66?.(el);
+  if (!el.getClientRects().length) return false;
+  pulseTarget66(el);
+  if (focus) el.focus({preventScroll:true});
+  return true;
+}
+
 function jumpToSidebarControl(side, tab, inputId) {
-  const pulseTarget = (el) => {
-    if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el.classList.remove('jump-focus-pulse');
-    void el.offsetWidth;
-    el.classList.add('jump-focus-pulse');
-    setTimeout(() => el.classList.remove('jump-focus-pulse'), 1100);
-  };
+  if (ui.sidebarCollapsed) labEl('btnToggleSidebar')?.click();
   if (document.body.dataset.workspace === 'Create') {
-    const createMap = { sTitleText: 'simpleTitle20', sBadgeNum: 'inpCreateBadgeNum' };
-    const createEl = createMap[inputId] ? labEl(createMap[inputId]) : null;
-    if (createEl) {
-      pulseTarget(createEl);
-      createEl.focus?.();
-      return;
-    }
+    const createMap = { sTitleText:'simpleTitle20', sBadgeNum:'inpCreateBadgeNum',
+      cBrandLeft:'inpStudioBrand', cQrUrl:'inpCreateQrUrl' };
+    if (revealCreateControl66(createMap[inputId], true)) return;
     const studioBtn = document.querySelector('#workspaceTabs [data-workspace="Studio"]');
     if (studioBtn) studioBtn.click();
   } else if (document.body.dataset.workspace === 'Production') {
@@ -114,12 +124,12 @@ function jumpToSidebarControl(side, tab, inputId) {
     if (!el) return;
     for (let a = el.parentElement; a; a = a.parentElement) {
       if (a.classList && a.classList.contains('is-collapsed')) {
-        a.classList.remove('is-collapsed');
         const tog = a.querySelector('.folio-collapse-btn');
-        if (tog) tog.setAttribute('aria-expanded', 'true');
+        if (tog) tog.click();
+        else a.classList.remove('is-collapsed');
       }
     }
-    pulseTarget(el);
+    pulseTarget66(el);
   });
 }
 

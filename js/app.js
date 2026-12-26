@@ -335,6 +335,7 @@ async function renderProjectsModalList() {
 }
 
 function syncModeUI() {
+  syncProductFamily();
   document.querySelectorAll('.mode-btn').forEach((b) => {
     const on = b.dataset.mode === ui.mode;
     b.setAttribute('aria-pressed', String(on));
@@ -1307,7 +1308,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.59`,
+      `Haku Press Studio v41.68`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

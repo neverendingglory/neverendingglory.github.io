@@ -46,16 +46,21 @@ with sync_playwright() as w:
             card.ofudaRightText = '';
             card.ofudaBrandShort = '';
             card.ofudaLayout = 'talisman';
+            const fullName = card.brandLeft;
+            const fits = getOfudaMakerFitStatus(card);
+            card.brandLeft += ' Limited Edition Collectors Series';
             const stLong = getOfudaMakerFitStatus(card);
             card.ofudaBrandShort = 'BPT';
             const stShort = getOfudaMakerFitStatus(card);
             const brandStill = card.brandLeft;
             card.ofudaBrandShort = '';
-            return { stLong, stShort, brandStill };
+            card.brandLeft = fullName;
+            return { fits, stLong, stShort, brandStill };
         }""")
+        assert long_res['fits']['tight'] is False
         assert long_res['stLong']['tight'] is True
         assert long_res['stShort']['tight'] is False
-        assert long_res['brandStill'] == 'Bad Pull Toys Custom Vinyl Workshop'
+        assert long_res['brandStill'] == 'Bad Pull Toys Custom Vinyl Workshop Limited Edition Collectors Series'
 
         # 3. Japanese & XML-escaped names + custom override + clear override + JSON roundtrip
         edge_res = p.evaluate("""() => {

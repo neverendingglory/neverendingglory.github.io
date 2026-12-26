@@ -31,10 +31,10 @@ with sync_playwright() as w:
      const nav=createStepNav.getBoundingClientRect();
      return nav.top>=-1 && rect.top>=nav.bottom-1 && rect.bottom<=innerHeight+1;
    }""",target),(width,i)
-  C('#btnBrowseCollections')
+  C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections')
   assert E("""()=>{
     const icons=Array.from(document.querySelectorAll('#labNavRail nav [data-panel]'),b=>b.style.getPropertyValue('--tool-icon'));
-    return icons.length===31 && new Set(icons).size===31 && !icons.includes('');
+    return icons.length===34 && new Set(icons).size===34 && !icons.includes('');
   }""")
   if width>760:
    assert E("getComputedStyle(labNavRail).backgroundColor===getComputedStyle(labNavRail.querySelector('nav')).backgroundColor")

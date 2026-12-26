@@ -40,7 +40,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
      delete artAssets.test409;
      return wide && tall;
    }""")
-  C('[data-look="0"]')
+  C('#createStepNav button:nth-child(2)');C('[data-look="0"]')
   C('#btnMatchCardColors')
   p.wait_for_function("document.getElementById('cPalettePreset').value==='sync'")
   assert p.input_value('#cPalettePreset')=='sync'
@@ -61,6 +61,8 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   C('#labApply')
   assert p.input_value('#sTitleFill')=='chrome'
   if path=='index.html':before=E('JSON.stringify(buildSerializedStudioPayload())')
+  C('#createStepNav button:last-child')
+  C('#moreFinish62 summary')
   with p.expect_download(timeout=35000) as dl:C('#btnCreateSetMockup')
   f=Path(os.getenv('PREVIEW_DIR',tmp))/('set409-'+str(width)+'.png')
   dl.value.save_as(f)

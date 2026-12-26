@@ -413,9 +413,10 @@ function initExportEvents() {
   bindExportClick('btnExpStickerPng', 'Rendering PNG…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     const s = stickers[ui.activeIdx];
+    const pixels = stickerPngPixels68(res);
     toast('Embedding fonts & rendering PNG…');
-    downloadBlob(await makeStickerPng(ui.activeIdx, res), `${s.titleText}_${s.badgeNum}_${res}px.png`);
-    toast(`Downloaded ${res}px PNG`);
+    downloadBlob(await makeStickerPng(ui.activeIdx, res), `${s.titleText}_${s.badgeNum}_${pixels}px.png`);
+    toast(`Downloaded ${pixels}px PNG`);
   });
 
   bindExportClick('btnExpPromoMockup', 'Rendering…', async () => {

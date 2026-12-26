@@ -57,6 +57,7 @@ with sync_playwright() as w:
   assert pos()['x']<a['x']-60 and p.inner_text('#stageSubInfo')==active
   C('#fitMobile')
   checkfit()
+  C('#btnModeCardFront')
   for selector in ['#btnModeSpread','#btnModeCardFront','#btnModeCardBack','#lblStickerModeBtn']:
    C(selector)
    checkfit()

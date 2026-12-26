@@ -30,6 +30,7 @@ with sync_playwright() as w:
         p.fill('#inpStudioBrand','Example Toys')
         def style():
             return [p.input_value(k) for k in ['#sBorderStyle','#cPattern','#cFrameStyle','#cPalettePreset']]
+        C('#createStepNav button:nth-child(2)')
         before=style()
         for number,motif in [(11,'seigaiha'),(0,'web20'),(5,'uroko')]:
             C(f'[data-look="{number}"]')

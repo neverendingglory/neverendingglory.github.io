@@ -13,7 +13,7 @@ with sync_playwright() as w:
   p.goto((root/file).as_uri())
   C,E=p.click,p.evaluate
   if file=='index.html': before=E('JSON.stringify(buildSerializedStudioPayload())')
-  C('#btnBrowseCollections')
+  C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections')
   for i in '123':
    p.select_option('#selCollectionCompare',i)
    assert p.locator('.collection-split-compare figure > svg').count()==2

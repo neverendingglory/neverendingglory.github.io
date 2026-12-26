@@ -1,3 +1,44 @@
+## 41.68
+- Fixed a missing font reference that prevented the tuck-box dieline from rendering.
+- Guided export appears first in Production. The five destinations now show relevant settings and a live summary.
+- Single-seal review checks the active design. The PNG preview and download filename include bleed pixels. The trim label clears the safe-zone line.
+- Paper sizes, mask pages and mirrored backs are available for sheet exports. Social images skip print controls. Pack reveal preserves the previous animation selection.
+- Checks ask users to confirm the Bad Pull Toys brand and QR destination. The wizard ignores late resolution reports after navigation.
+
+## 41.67
+- Character Creator and Photo Studio share framed previews, stamp headings and wave dividers. Actions sit beneath previews so they no longer cover settings.
+- Builder has an expandable gallery of 13 starters, clearer part labels and easier access to undo and redo.
+- Mockups has six live backdrop samples, slider values, a sweep colour field for Seamless Sweep and a button to restore the seal artwork after a photo upload.
+- Offline browser tests cover desktop and phone layouts, PNG dimensions and the four-shot ZIP.
+
+## 41.66
+- Desktop Studio opens and highlights the matching control when you click artwork, a name, number, crest, border, background, card heading, logo or QR code.
+- Desktop Create follows the relevant step while keeping quick edits available. More reveals hidden fields before focusing them.
+- Small screens and collapsed sidebars retain the compact editor. Added offline coverage for canvas selection, dragging and QR editing.
+
+## 41.65
+- Visual presets in Design Lab → Vintage print, Colourways → Vinyl Simulator and Foil → Foil Editor. Select a tile, compare Original and Preview, then apply from Preview. Manual adjustments show Custom when no preset matches.
+- Sticker album now has four clickable format diagrams synchronised with the format list.
+- Added offline gallery tests. The contrast check now waits for transitions and reads actual sRGB values for mixed colours.
+
+## 41.64
+- Unified editor typography, colour, keyboard focus, spacing and active selections across four themes. Added chapter marks, wave dividers, Japanese dashboard subtitles and consistent template and album controls.
+- Fixed folded Header Studio zoom and change handlers so hardware inputs work without recursive repaints. Restored zoom when returning to a single face.
+- Added desktop and mobile theme checks and extended folded header keyboard coverage. Tested Ofuda fit warnings with both a fitting name and a longer one.
+
+## 41.63
+- Design Lab opens on an illustrated dashboard. Eight categories link to the same 34 tools as the navigation rail. Use Home or the mobile tool selector to return. Existing shortcuts still open tools directly.
+- Added tests/workspace4163.py for offline navigation, dashboard coverage and mobile Create editing.
+
+## 41.62
+- Create now shows Art, Design, Details and Finish as separate panels with free navigation, previous and next actions and a summary. Details includes numbering, series and a card back preview shortcut. Finish groups mockups and print checks.
+
+## 41.61
+- Select Seal or Card to expose its additional views. Create groups secondary desk controls under View. Project files still use JSON.
+
+## 41.60
+- Refined spacing, typography, colours, control states and keyboard focus styling in the editor. Print templates remain unchanged.
+
 ## 41.59
 - Added **Japanese Collectible Sticker Album Generator** (`generateStickerAlbumPages59`, `renderStickerAlbumPanel59` in `js/collection.js`) under Design Lab → **Sticker album**.
 - Generates printable multi-page collector albums (Front Cover, auto-paginated pocket spreads, and Back Index checklist) in 4 formats (`A4 9-Pocket Binder`, `B5 6-Pocket Zukan`, `A5 4-Pocket Mini Zine`, `A4 12-Pocket Archive`) and 4 themes (`Shōwa Crimson`, `Sumi Gold`, `Aizome Indigo`, `Washi Ivory`), with Filled Preview vs. Empty Paste-In Sticker Book modes, binder punch guides, secret-plate masking, and Page SVG / 300 DPI PNG / Full Album PDF / All Pages ZIP exports.

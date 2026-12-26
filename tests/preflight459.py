@@ -18,6 +18,8 @@ with sync_playwright() as w:
 
         # Trigger a small-text warning (< 2.2mm) and run Pre-Flight
         p.evaluate("() => { stickers[0].titleSize = 32; stickers[0].autoTitle31 = false; renderStageNow(); }")
+        p.click('#createStepNav button:last-child')
+        p.click('#moreFinish62 summary')
         p.click('#btnCreatePreflight')
         p.wait_for_selector('#preflightModal:not(.hidden)')
         assert p.is_visible('#preflightScoreCard')

@@ -30,7 +30,7 @@ with sync_playwright() as w:
         assert 'furigana-ruby' in svg_front and 'わにゅうどう' in svg_front
 
         # 2. Sticker back tategaki column also rotates ー cleanly
-        p.click('#btnModeStickerBack')
+        p.click('#lblStickerModeBtn');p.click('#btnModeStickerBack')
         svg_back = p.evaluate("document.querySelector('#previewMount svg')?.outerHTML || ''")
         assert 'rotate(90 ' in svg_back
 

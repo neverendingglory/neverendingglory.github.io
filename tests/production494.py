@@ -38,10 +38,10 @@ with sync_playwright() as w:
         p.click('#wizClose94')
 
         # 2. Verify 9th Product Mockup scene ('Complete release flat-lay') exists
-        p.click('#workspaceTabs [data-workspace="Design Lab"]')
-        p.click('#pressLab nav button[data-panel="Mockups"]')
+        p.click('#workspaceTabs [data-workspace="Lab"]')
+        p.click('#pressLab button[data-panel="Mockups"]')
         p.wait_for_selector('#scene20')
-        assert p.locator('#scene20 option').count() == 9
+        assert p.locator('#scene20 option').nth(8).inner_text() == 'Complete release flat-lay'
 
         assert not errors, errors
         print(entry, 'production494 passed', flush=True)

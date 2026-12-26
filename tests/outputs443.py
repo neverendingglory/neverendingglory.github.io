@@ -18,7 +18,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
         click('#btnAddCard')
         click('#btnComparePair')
         click('#btnExitCompare')
-        click('#btnModeStickerBack')
+        click('#lblStickerModeBtn');click('#btnModeStickerBack')
         click('.ura-stock-pill[data-ura-stock="sky"]')
         page.wait_for_function("document.querySelector('#previewMount svg')?.outerHTML.includes('#dfecf2')")
         click('#lblStickerModeBtn')

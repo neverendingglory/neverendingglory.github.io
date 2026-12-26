@@ -1,6 +1,27 @@
 # Haku Press Studio — project map
 
-Verified against **v41.59**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.68**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+
+Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `direct-edit.js` for sidebar navigation and `create.js` for step visibility. Keep selection separate from project history. Run `tests/context4166.py`, `tests/quick488.py` and `tests/direct449.py` after routing changes.
+
+The Character Creator and Photo Studio use `mountBench67` in `js/atelier.js` with `.bench67` in `css/printshop.css`. Keep the action buttons outside the redrawn preview. Backdrop samples share `renderStudioBackdrop57` with exports. Run `python tests/benches4167.py` for gallery, mobile, upload, PNG and ZIP checks.
+
+Guided export starts in `js/atelier.js` (Production) or `js/events-export.js` (Export). In `js/export-kit.js`, `openExportWizard94` forwards review changes to existing Studio inputs. Use `stickerPngPixels68` in `js/export-print.js` for bleed-aware sizing. Run `python tests/export4168.py` for all destinations and actual PNG dimensions.
+
+## Editor design system
+
+Use `css/printshop.css` for shared interface styling. Keep the theme variables for Washi, Shiro, Sumi and Aizome. Use `--hp-title` for headings, `--hp-ui` for controls and `--hp-mono` for measurements. The `.pressHeading64` class takes a single character in `data-seal`. Keep patterns and interface styles outside generated SVGs. Run `python tests/design4164.py` for contrast and responsive checks and `python tests/identity4132.py` to compare artwork.
+
+## Visual preset galleries
+
+- In `js/galleries.js`, `mountEffectGallery65` renders the current plate with each preset. The three editors in `js/workshop.js` supply state and keep drafts local until Apply. Use `labPreview` for unique SVG IDs.
+- `mountAlbumGallery65` uses `STICKER_ALBUM_FORMATS59` in `js/collection.js`. The diagrams use the existing selector and redraw handler. Run `python tests/galleries4165.py` after editing either gallery.
+
+## Current navigation
+
+- In Create, `selectStep` in `js/create.js` shows one panel at a time. Controls stay mounted. Use `#createStepNav button:nth-child(2)` for Design, 3 for Details and 4 for Finish. Expand `#moreFinish62` before accessing mockups or the series check.
+- `syncProductFamily` in `js/lab-home.js` updates the product bar. Select Seal before Seal back or Card before Back and Both sides. The editor keeps its original mode IDs. Create uses the View popover for the desk controls.
+- `renderLabHome63` in `js/lab-home.js` links to the existing tool IDs in `js/workshop.js`. Add each new tool to both the rail and the dashboard. Keep Home separate from recent tools. Test with `python tests/workspace4163.py`.
 
 ## Find the right file
 
@@ -32,7 +53,7 @@ Verified against **v41.59**. Start at the row matching the requested change. Pat
 
 ## UI and startup
 
-- `styles.css` imports `css/tokens-base.css`, `css/layout-chrome.css`, `css/foils-studio.css`, then `css/modals-themes.css`. Check later overrides before adding a rule. Keep desk decoration and simulation overlays separate from printable SVG.
+- `styles.css` imports `css/tokens-base.css`, `css/layout-chrome.css`, `css/foils-studio.css`, `css/modals-themes.css`, `css/workspace.css`, then `css/printshop.css`. Check later overrides before adding a rule. Keep desk decoration and simulation overlays separate from printable SVG.
 - Check `i18n.js` and local language helpers near the control. Test English and Japanese with a narrow sidebar.
 - `index.html` orders deferred classic scripts; `app.js` runs last. `bundle.py` reads that order. Keep double-click offline use working and avoid duplicate global declarations.
 - Skip `crest-paths.js`, `creatures.js`, `colour-engine.js`, `fonts/`, and `vendor/` during routine searches. Inspect the loader or caller first.

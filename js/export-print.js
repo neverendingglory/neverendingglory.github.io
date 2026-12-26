@@ -272,10 +272,14 @@ async function makeStickerBackPng(idx, res, includeBleedOpt) {
   return await svgToPngBlob(svg, px, px);
 }
 
+function stickerPngPixels68(res, bleed = ui.stickerBleed) {
+  const mm = getStickerMm();
+  return bleed ? Math.round(res * ((mm + 4) / mm)) : res;
+}
+
 async function makeStickerPng(idx, res, includeBleedOpt, transparent = ui.exportTransparent) {
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : !!ui.stickerBleed;
-  const mm = getStickerMm();
-  const px = includeBleed ? Math.round(res * ((mm + 4) / mm)) : res;
+  const px = stickerPngPixels68(res, includeBleed);
   const svg = await makeStickerSvg(idx, `exps${idx}-`, {
     includeBackdrop: !transparent,
     includeGuides: false,

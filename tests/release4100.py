@@ -35,6 +35,7 @@ with sync_playwright() as w:
         assert ok_spec
 
         # 2. Cross-editor switcher jumps Ofuda Studio -> Tuck-Box Studio -> Header Studio -> Full Kit
+        p.locator('#createStepNav button').last.click()
         p.click('#btnCreateOfuda')
         p.wait_for_selector('#ofudaStudioModal .switch90')
         p.select_option('#ofudaStudioModal .switch90', 'box')
@@ -42,6 +43,7 @@ with sync_playwright() as w:
         p.select_option('#boxStudioModal99 .switch90', 'header-card')
         p.wait_for_selector('#studio42[open]')
         p.select_option('#studio42 .switch90', 'kit')
+        p.locator('#createStepNav button').first.click()
         p.wait_for_selector('#simpleTitle20')
 
         # 3. Export Wizard surfaces Tuck-Box & Pack Reveal actions

@@ -19,7 +19,7 @@ with sync_playwright() as w:
 
         # 1. Verify desktop stage handles & context menu open cleanly on Aizome
         p.evaluate("setStudioTheme('aizome')")
-        p.click('#btnModeStickerBack')
+        p.click('#lblStickerModeBtn');p.click('#btnModeStickerBack')
         p.click('#lblStickerModeBtn')
         assert p.locator('#previewMount .art-edit-handle').count() >= 5
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')

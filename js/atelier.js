@@ -205,6 +205,20 @@ function makeLabBlock(area, title, html) {
   area.innerHTML = `<div class="labArt"><div id="labPreviewBox" class="labThumb"></div><div class="lab-tools-col"><h3>${title}</h3>${html}<p role="status" id="message20"></p></div></div>`;
   return labEl('labPreviewBox');
 }
+// Keep the working preview and its actions together as controls scroll.
+function mountBench67(pic, seal, actions) {
+  const root = pic.closest('.labArt');
+  root.classList.add('bench67');
+  const title = root.querySelector('.lab-tools-col > h3');
+  title.classList.add('pressHeading64');
+  title.dataset.seal = seal;
+  const preview = document.createElement('div');
+  preview.className = 'proof67';
+  pic.before(preview);
+  preview.append(pic, root.querySelector(actions));
+  return root;
+}
+
 function makeLabSelect(id, options) {
   return (
     '<select id="' +
@@ -1343,6 +1357,29 @@ function builder20(area, s) {
       '<button type="button" class="primary" id="useMonster20">Apply to seal</button>' +
       '</div>'
   );
+
+  const bench = mountBench67(pic, '顔', '.cc95-footer-actions');
+  const starters = bench.querySelector('#yokaiArchetypeRow');
+  if (starters) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'starters67';
+    toggle.setAttribute('aria-controls', starters.id);
+    const expand = on => {
+      starters.classList.toggle('expanded67', on);
+      toggle.setAttribute('aria-expanded', String(on));
+      toggle.textContent = on ? pickEnJa('Show fewer', '閉じる') :
+        pickEnJa('All characters', 'キャラクター一覧') + ' (' + presets.length + ')';
+    };
+    toggle.onclick = () => expand(!starters.classList.contains('expanded67'));
+    expand(false);
+    starters.before(toggle);
+  }
+  const history = bench.querySelector('.cc95-top-actions');
+  history.append(labEl('ccUndo56'), labEl('ccRedo56'));
+  labEl('ccCustomName56').setAttribute('aria-label',pickEnJa('Preset name','プリセット名'));
+  labEl('ccModeBar95').setAttribute('role','group');
+  labEl('ccModeBar95').setAttribute('aria-label',pickEnJa('Editing mode','編集モード'));
 
   let activeMode = 'parts';
   let activeGroup = 'chr';
@@ -2712,8 +2749,7 @@ function installLabShell(open, dlg) {
         if (dlg.open) {
           dlg.close();
         } else {
-          const activePanel = dlg.querySelector('nav button[aria-pressed="true"]')?.dataset.panel;
-          open(activePanel || 'Collections');
+          open('Home');
         }
         return;
       }
@@ -2757,7 +2793,11 @@ function installLabShell(open, dlg) {
     box.innerHTML = '';
     const head = document.createElement('h3');
     head.textContent = 'Production';
-    box.append(head);
+    head.className = 'productionTitle64';
+    const guide = makeLabButton(pickEnJa('Guided export →','書き出しガイド →'), () => window.openExportWizard94());
+    guide.id = 'btnProdExportWizard';
+    guide.className = 'prod-primary-btn';
+    box.append(head, guide);
 
     const spec = document.createElement('div');
     spec.id = 'prodSpecSummary';
@@ -2859,11 +2899,13 @@ function installLabShell(open, dlg) {
     updateCostEst();
     box.append(costDet);
 
+    let chapter = 0;
     const addGroup = (title, items) => {
       const grp = document.createElement('div');
       grp.className = 'prod-group';
       const lbl = document.createElement('span');
       lbl.className = 'prod-group-lbl';
+      lbl.dataset.chapter = ['壱', '弐', '参', '四'][chapter++] || '印';
       lbl.textContent = title;
       const grid = document.createElement('div');
       grid.className = 'prod-group-grid';
@@ -2876,9 +2918,7 @@ function installLabShell(open, dlg) {
     const btnSocialKit = Object.assign(makeLabButton('Social Launch Kit', () => exportSocialLaunchKitZip()), { id: 'btnProdSocialKit' });
     btnRelease.classList.add('prod-primary-btn');
 
-    addGroup('Launch & Sharing', [btnSocialKit, Object.assign(makeLabButton('Copy Style Link', () => labEl('btnCopyStyleLink')?.click()), { id: 'btnProdStyleLink' })]);
     addGroup('Pre-Flight & Proofing', [
-      Object.assign(makeLabButton('Export wizard', () => window.openExportWizard94?.()), { id: 'btnProdExportWizard' }),
       makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
       makeLabButton('Print check', () => open('Print check')),
       makeLabButton('ICC proof', () => open('ICC proof')),
@@ -2894,6 +2934,7 @@ function installLabShell(open, dlg) {
       makeLabButton('Releases', () => open('Releases')),
       btnRelease,
     ]);
+    addGroup('Launch & Sharing', [btnSocialKit, Object.assign(makeLabButton('Copy Style Link', () => labEl('btnCopyStyleLink')?.click()), { id: 'btnProdStyleLink' })]);
     addGroup(
       'Export Shortcuts',
       [
@@ -3144,7 +3185,6 @@ function renderStudioBackdrop57(g, W, H, backdropKey, customHex, lightKey, angle
   const bd = PHOTO_STUDIO_BACKDROPS57[backdropKey] || PHOTO_STUDIO_BACKDROPS57.hinoki;
   const rig = PHOTO_STUDIO_LIGHTS57[lightKey] || PHOTO_STUDIO_LIGHTS57.softbox;
   const horizonY = Math.round(H * 0.62);
-  const useCustom = backdropKey === 'cyclorama' || backdropKey === 'hinoki';
   const baseCol = backdropKey === 'cyclorama' ? customHex : bd.base;
   const wallCol = backdropKey === 'cyclorama' ? shadeHex20(customHex, 0.08) : bd.wall;
   const floorCol = backdropKey === 'cyclorama' ? shadeHex20(customHex, -0.06) : bd.floor;
@@ -3274,33 +3314,76 @@ async function renderMockupPanel(area, s) {
     'Bagged Header Hero (Studio)',
     'Gallery Shelf Lineup',
   ];
-  const pic = makeLabBlock(
-    area,
-    'Sofubi Product Photography Studio',
-    `<label>Scene ${makeLabSelect('scene20', sceneList)}</label>
-    <div class="lab-row">
-      <label>Backdrop <select id="backdrop57">${Object.entries(PHOTO_STUDIO_BACKDROPS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
-      <label>Lighting <select id="lightRig57">${Object.entries(PHOTO_STUDIO_LIGHTS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+  const t = pickEnJa;
+  const field = (label,id,options) => `<label>${label}<select id="${id}">${Object.entries(options)
+    .map(([key,v])=>`<option value="${key}">${escXml(v.label)}</option>`).join('')}</select></label>`;
+  const slider = (label,id,min,max,value,unit) =>
+    `<label class="adjust67">${label}${makeLabRange(id,min,max,value)}<output for="${id}" data-unit="${unit}"></output></label>`;
+  const pic = makeLabBlock(area, t('Sofubi photo studio','ソフビ撮影室'), `
+    <div class="pair67">
+      <label>${t('Scene','シーン')}${makeLabSelect('scene20',sceneList)}</label>
+      ${field(t('Format','画面比率'),'aspect57',PHOTO_STUDIO_ASPECTS57)}
     </div>
-    <div class="lab-row">
-      <label>Aspect <select id="aspect57">${Object.entries(PHOTO_STUDIO_ASPECTS57).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
-      <label>Film Grade <select id="grade57"><option value="clean">Clean Digital</option><option value="portra">35mm Portra Warm</option><option value="showa">Shōwa Film Grain</option><option value="editorial">Editorial Contrast</option></select></label>
+    <label class="upload67">${t('Toy photo (optional)','ソフビ写真（任意）')}
+      <input type="file" id="photo20" disabled accept="image/png,image/jpeg,image/webp">
+      <span>${t('Uses your seal artwork until you choose a photo.','写真を選ぶまでシールの原画を使用します。')}</span>
+    </label>
+    <button id="resetToy67" type="button" hidden>${t('Use seal artwork','シールの原画に戻す')}</button>
+    <div class="pair67">
+      ${field(t('Backdrop','背景'),'backdrop57',PHOTO_STUDIO_BACKDROPS57)}
+      <label id="sweep67" hidden>${t('Sweep colour','背景色')}<input id="desk20" type="color" value="#96734f"></label>
     </div>
-    <p>Upload a transparent sofubi toy photo. Without one, the studio uses your active head artwork.</p>
-    <input type="file" id="photo20" accept="image/png,image/jpeg,image/webp">
-    <div class="lab-row">
-      <label>Sweep Colour <input id="desk20" type="color" value="#96734f"></label>
-      <label>Reflection ${makeLabRange('reflect57', 0, 80, 28)}</label>
+    <div class="surfaces67" role="group" aria-label="${t('Backdrop samples','背景見本')}"></div>
+    <div class="pair67">
+      ${field(t('Lighting','照明'),'lightRig57',PHOTO_STUDIO_LIGHTS57)}
+      ${field(t('Film grade','色調'),'grade57',{clean:{label:'Clean Digital'},portra:{label:'35mm Portra Warm'},showa:{label:'Shōwa Film Grain'},editorial:{label:'Editorial Contrast'}})}
     </div>
-    <label class="lab-row">Key Angle ${makeLabRange('angle57', -90, 90, -28)}</label>
-    <label class="lab-row">Toy size ${makeLabRange('toy20', 35, 150, 100)}</label>
-    <label class="lab-row">Toy height ${makeLabRange('toyY20', -220, 220, 0)}</label>
-    <label class="lab-row">Light ${makeLabRange('light20', 0, 100, 62)}</label>
+    <div class="sliders67">
+      ${slider(t('Key angle','照射角度'),'angle57',-90,90,-28,'°')}
+      ${slider(t('Light','光量'),'light20',0,100,62,'%')}
+      ${slider(t('Reflection','反射'),'reflect57',0,80,28,'%')}
+      ${slider(t('Toy size','サイズ'),'toy20',35,150,100,'%')}
+      ${slider(t('Toy height','縦位置'),'toyY20',-220,220,0,'')}
+    </div>
     <div class="labTools">
-      <button id="savePhoto20" class="primary" disabled>Export Studio PNG</button>
-      <button id="btnDropShootZip57" type="button" disabled>Drop Shoot Pack (4 Shots ZIP)</button>
-    </div>`
-  );
+      <button id="savePhoto20" class="primary" disabled>${t('Export studio PNG','PNGを書き出す')}</button>
+      <button id="btnDropShootZip57" type="button" disabled>${t('Export 4 shots (ZIP)','4枚を書き出す（ZIP）')}</button>
+    </div>`);
+  const bench = mountBench67(pic,'写','.labTools');
+  bench.classList.add('photo67');
+  const backdrop = labEl('backdrop57');
+  const samples = bench.querySelector('.surfaces67');
+  const names = ['檜','焼杉','無地','コンクリート','ネオン','石板'];
+  for (const [i,opt] of Array.from(backdrop.options).entries()) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.dataset.surface = opt.value;
+    const sample = createCanvas(300,90);
+    sample.setAttribute('aria-hidden','true');
+    tile.append(sample,t(opt.text,names[i]));
+    tile.onclick = () => {
+      backdrop.value = opt.value;
+      backdrop.dispatchEvent(new Event('input',{bubbles:true}));
+      backdrop.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    samples.append(tile);
+  }
+  let lastLighting;
+  function syncProof67() {
+    const lighting = [labEl('desk20').value,labEl('lightRig57').value,+labEl('angle57').value,+labEl('light20').value/100];
+    const signature = lighting.join('/');
+    for (const tile of samples.children) {
+      tile.setAttribute('aria-pressed',String(tile.dataset.surface===backdrop.value));
+      const c = tile.firstChild;
+      if (signature!==lastLighting) renderStudioBackdrop57(c.getContext('2d'),c.width,c.height,tile.dataset.surface,...lighting);
+    }
+    lastLighting = signature;
+    labEl('sweep67').hidden = backdrop.value!=='cyclorama';
+    for(const output of bench.querySelectorAll('.adjust67 output'))
+      output.value = labEl(output.htmlFor[0]).value + output.dataset.unit;
+  }
+  syncProof67();
+  bench.addEventListener('input',syncProof67);
   try {
     const canvas = createCanvas(1800, 1800);
     const g = canvas.getContext('2d');
@@ -3362,7 +3445,7 @@ async function renderMockupPanel(area, s) {
     let toy = src ? await loadImageElement(src) : active;
     if (!pic.isConnected) return;
 
-    // Default to Studio Pedestal Hero on first open if user hasn't picked another scene
+    const originalToy = toy;
     function drawScene(overrideSceneIdx = null) {
       const aspectKey = labEl('aspect57')?.value || 'square';
       const aspect = PHOTO_STUDIO_ASPECTS57[aspectKey] || PHOTO_STUDIO_ASPECTS57.square;
@@ -3779,17 +3862,30 @@ async function renderMockupPanel(area, s) {
     }
 
     const draw = () => drawScene(null);
-    for (const el of area.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
-    labEl('photo20').onchange = async (e) => {
-      const f = e.target.files[0];
+    for (const el of bench.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
+    const upload = labEl('photo20'), reset = labEl('resetToy67');
+    upload.disabled = false;
+    reset.onclick = () => {
+      toy = originalToy;
+      upload.value = '';
+      reset.hidden = true;
+      draw();
+      upload.focus();
+    };
+    upload.onchange = async () => {
+      const f = upload.files[0];
       if (!f) return;
       const url = URL.createObjectURL(f);
+      upload.disabled = reset.disabled = true;
       try {
         toy = await loadImageElement(url);
+        reset.hidden = false;
         if (pic.isConnected) draw();
       } catch (err) {
-        showLabError(err);
+        upload.value = '';
+        if (pic.isConnected) showLabError(err);
       } finally {
+        upload.disabled = reset.disabled = false;
         URL.revokeObjectURL(url);
       }
     };
@@ -3965,7 +4061,7 @@ Quick guide|使い方|快速指南|快速指南|빠른 안내|คู่มือ
 Try a sample above or upload your artwork. Name the character, pick a collection and save your sticker. Switch to Studio for detailed editing or Production for printing.|上の見本か自分の画像を選び、名前とデザインを決めて保存します。細かい調整は編集、印刷は印刷準備へ。|選擇範例或上傳圖片，輸入名稱，挑選系列並儲存。進階編輯請選工作室，印刷請選印刷準備。|选择示例或上传图片，输入名称，挑选系列并保存。高级编辑请选择工作室，印刷请选择印刷准备。|샘플이나 그림을 고르고 이름과 디자인을 선택한 뒤 저장하세요. 편집은 스튜디오에서, 인쇄는 제작에서 하세요.|เลือกตัวอย่างหรืออัปโหลดภาพ ตั้งชื่อ เลือกชุดและบันทึก แก้ไขในสตูดิโอหรือเตรียมพิมพ์ในโหมดผลิต
 Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.|原画を選び、デザインを決めて書き出します。「個別」はこのシールのみ、「共通」は共通台紙に反映されます。|上傳圖片，選擇風格並匯出。單張僅更改目前貼紙，共用會更改共用背卡。|上传图片，选择风格并导出。单张仅更改当前贴纸，共用会更改共用背卡。|그림을 올리고 스타일을 고른 뒤 내보내세요. 개별은 현재 스티커에만, 공통은 공유 카드에 적용됩니다.|อัปโหลดภาพ เลือกสไตล์แล้วส่งออก แบบเดี่ยวใช้กับสติกเกอร์นี้ แบบรวมใช้กับการ์ดที่ใช้ร่วมกัน
 01　Artwork & identity|01　原画と名前|01　圖案與名稱|01　图案与名称|01　그림과 이름|01　ภาพและชื่อ
-03　Links & QR|03　リンクとQRコード|03　連結與 QR 碼|03　链接与二维码|03　링크 및 QR|03　ลิงก์และ QR
+03　Details & QR|03　詳細とQRコード|03　連結與 QR 碼|03　链接与二维码|03　링크 및 QR|03　ลิงก์และ QR
 04　Save & export|04　保存と書き出し|04　儲存與匯出|04　保存与导出|04　저장 및 내보내기|04　บันทึกและส่งออก
 Plate|個別|單張|单张|개별|เดี่ยว
 Series|共通|共用|共用|공통|รวม

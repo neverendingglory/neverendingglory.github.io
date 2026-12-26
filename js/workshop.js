@@ -419,19 +419,13 @@ function renderVintagePrintPanel(area, s) {
     el('vpFadeVal49').textContent = st.fade + '%';
     el('vpWornVal49').textContent = st.wornEdges + '%';
     el('vpCopyVal49').textContent = st.photocopy + '%';
-    pic.innerHTML = labPreview({ ...s, vintagePrint49: st });
+    updateGallery(st);
   };
-  const presetHost = el('vpPresets49');
-  for (const [name, p] of Object.entries(VINTAGE_PRINT_PRESETS49)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = name;
-    b.onclick = () => {
-      syncInputs(p);
-      redraw();
-    };
-    presetHost.append(b);
-  }
+  const updateGallery = mountEffectGallery65(
+    el('vpPresets49'), pic, s, VINTAGE_PRINT_PRESETS49,
+    st => ({ ...s, vintagePrint49: st }),
+    preset => { syncInputs(preset); redraw(); }
+  );
   syncInputs(cur);
   area.querySelector('.lab-tools-col').oninput = redraw;
   el('vpApply49').onclick = () => {
@@ -535,20 +529,13 @@ function renderFoilEditorPanel(area, s) {
     el('feCellVal48').textContent = st.cellSize + 'px';
     el('feAngleVal48').textContent = st.angle + '°';
     el('feRainVal48').textContent = st.rainbowIntensity + '%';
-    pic.innerHTML = labPreview({ ...s, backdrop: 'holo', foilEditor48: st });
+    updateGallery(st);
   };
-
-  const presetHost = el('foilPresets48');
-  for (const [name, p] of Object.entries(FOIL_EDITOR_PRESETS48)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = name;
-    b.onclick = () => {
-      syncInputs(p);
-      redraw();
-    };
-    presetHost.append(b);
-  }
+  const updateGallery = mountEffectGallery65(
+    el('foilPresets48'), pic, s, FOIL_EDITOR_PRESETS48,
+    st => ({ ...s, backdrop: 'holo', foilEditor48: st }),
+    preset => { syncInputs(preset); redraw(); }
+  );
 
   const pad = el('feLightPad48');
   let dragging = false;
@@ -693,19 +680,13 @@ function renderVinylSimulatorPanel(area, s) {
     const st = readState();
     el('vTransVal47').textContent = st.translucency + '%';
     el('vSprayAmtVal47').textContent = st.sprayAmt + '%';
-    pic.innerHTML = labPreview({ ...s, vinylSim47: st });
+    updateGallery(st);
   };
-  const presetHost = el('vinylPresets47');
-  for (const [name, p] of Object.entries(VINYL_SIM_PRESETS47)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = name;
-    b.onclick = () => {
-      syncInputs(p);
-      redraw();
-    };
-    presetHost.append(b);
-  }
+  const updateGallery = mountEffectGallery65(
+    el('vinylPresets47'), pic, s, VINYL_SIM_PRESETS47,
+    st => ({ ...s, vinylSim47: st }),
+    preset => { syncInputs(preset); redraw(); }
+  );
   syncInputs(cur);
   area.querySelector('.lab-tools-col').oninput = redraw;
   el('vApply47').onclick = () => {
@@ -999,6 +980,12 @@ function installWorkshop() {
   };
   const menu = document.createElement('select');
   menu.id = 'labMobileMenu';
+  const homeOption = new Option('Home', 'Home');
+  menu.append(homeOption);
+  const home = makeLabButton('', () => open('Home'));
+  home.id = 'labHome63';
+  home.type = 'button';
+  dlg.querySelector('header strong').after(home);
   menu.setAttribute('aria-label', 'Design Lab tools');
   const LAB_TOOL_GROUPS = {
     Variations:['Explore','スタイル','探索','探索','탐색','สำรวจ'],
@@ -1066,6 +1053,7 @@ function installWorkshop() {
     section.group.append(new Option(b.textContent,b.dataset.panel));
   }
   window.localizeLabGroups = () => {
+    home.textContent = homeOption.text = pickLocaleLabel(['Home','ホーム','首頁','首页','홈','หน้าหลัก']);
     for (const {head,group,labels} of sections) head.textContent = group.label = pickLocaleLabel(labels);
   };
   window.localizeLabGroups();
@@ -1079,6 +1067,11 @@ function installWorkshop() {
     const normal = v => v.normalize('NFKC').toLowerCase();
     const terms = normal(filter.value.trim()).split(/\s+/);
     const matches = text => terms.every(term => normal(text).includes(term));
+    if (menu.value === 'Home') {
+      for (const tile of area.querySelectorAll('[data-room]')) {
+        tile.hidden = !matches(tile.textContent + ' ' + tile.dataset.room);
+      }
+    }
     const direct = sections.some(({buttons}) => buttons.some(b => matches(b.textContent+' '+b.dataset.panel)));
     for (const {head,buttons,labels} of sections) {
       for (const b of buttons) {
@@ -1168,6 +1161,12 @@ function installWorkshop() {
     back.hidden = true;
     renderRecentLabTools(menu.value);
   };
+  window.refreshLabHome63 = () => {
+    if (dlg.open && menu.value === 'Home') {
+      renderLabHome63(area, nav, open);
+      filter.oninput();
+    }
+  };
   window.openBag42=()=>open('Bag Studio');
   function open(tab, returning = false, query = '') {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
@@ -1205,6 +1204,15 @@ function installWorkshop() {
     }
     area.scrollTop = 0;
     const s = stickers[ui.activeIdx];
+    home.setAttribute('aria-pressed', String(tab === 'Home'));
+    area.classList.toggle('is-home63', tab === 'Home');
+    if (tab === 'Home') {
+      crumb.textContent = '';
+      filter.value = '';
+      filter.oninput();
+      renderLabHome63(area, nav, open);
+      return;
+    }
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Templates') return renderTemplatesPanel58(area, s);

@@ -843,7 +843,7 @@ function renderTemplatesPanel58(area, s) {
   area.innerHTML = `
     <div class="tpl58-wrap">
       <div class="tpl58-create-box">
-        <strong>Save current design as a reusable template</strong>
+        <h3 class="pressHeading64" data-seal="型">${pickLocaleLabel(['Save as template','テンプレートを保存','儲存範本','保存模板','템플릿 저장','บันทึกเทมเพลต'])}</h3>
         <div class="tpl58-form-row">
           <input id="tplName58" class="folio-field" maxlength="60" placeholder="Template name (e.g. Bad Pull Prism Gold)">
           <select id="tplCat58">${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}</select>

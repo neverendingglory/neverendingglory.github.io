@@ -33,7 +33,7 @@ function mountCreateSidebar(box, open) {
  <button id="btnBrowseCollections">Browse all 15 collections</button><div class="create-btn-row"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button></div>
  <div class="create-btn-row"><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
  <div class="create-btn-row"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
- <label for="inpCreateQrUrl">03　Links &amp; QR <em data-card-scope class="scope-badge scope-series">Series</em></label>
+ <label for="inpCreateQrUrl">03　Details &amp; QR <em data-card-scope class="scope-badge scope-series">Series</em></label>
  <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
  <div class="create-qr-row">
   <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
@@ -600,7 +600,7 @@ function mountCreateSidebar(box, open) {
     if (!business.isConnected) return;
     const s = stickers[ui.activeIdx];
     if (!s) return;
-    syncScope128();
+    if (box.querySelector('#summary62')) describeStep();
     for(const badge of box.querySelectorAll('[data-card-scope]')) {
       const own = isActiveCardIndependent();
       badge.classList.toggle('scope-series',!own);
@@ -644,78 +644,116 @@ function mountCreateSidebar(box, open) {
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
   const steps = [
     ['btnCreateUpload',['Art','原画','圖稿','图稿','그림','ภาพ']],
-    ['featuredLooksGrid',['Style','スタイル','風格','风格','스타일','สไตล์']],
-    ['inpCreateQrUrl',['QR','QR','QR','QR','QR','QR']],
-    ['btnDownloadSticker',['Save','保存','儲存','保存','저장','บันทึก']],
+    ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
+    ['inpCreateQrUrl',['Details','詳細','QR','QR','QR','QR']],
+    ['btnDownloadSticker',['Finish','仕上げ','儲存','保存','저장','บันทึก']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
+  const detailsRow = document.createElement('div');
+  detailsRow.className = 'create-grid-2';
+  for (const input of [badgeInp,seriesInp]) {
+    const cell = input.parentElement;
+    cell.parentElement.classList.add('singleField62');
+    detailsRow.append(cell);
+  }
+  headings[2].after(detailsRow);
+  const previewBack = makeLabButton('', () => labEl('btnModeCardBack').click());
+  previewBack.type = 'button';
+  previewBack.id = 'previewBack62';
+  headings[3].before(previewBack);
   const kanjiSteps = ['壱', '弐', '参', '四'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
+  // Keep existing inputs and listeners mounted. Direct-child selectors also
+  // drive translations, theme styling and the collection picker.
   const stage = document.querySelector('main.workbench-desk');
-  const controller = new AbortController();
-  const opts = {passive:true,signal:controller.signal};
-  const host = () => box.scrollHeight > box.clientHeight ? box : document.scrollingElement;
-  let pinned = 0, selected = -1, lastScroll = -1;
-  function refreshStep() {
-    if (!jumps.isConnected || !jumps.offsetWidth) return;
-    const scroll = host();
-    const top = (scroll===box ? box.getBoundingClientRect().top : pinned) + jumps.offsetHeight + 12;
-    let active = 0;
-    headings.forEach((heading,i) => {
-      if (heading.getBoundingClientRect().top <= top) active = i;
-    });
-    if (scroll.scrollTop !== lastScroll) selected = -1;
-    if (selected >= 0) active = selected;
-    else if (scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1) active = steps.length-1;
+  let index = -1;
+  for (const child of box.children) {
+    if (headings.includes(child)) index++;
+    if (index >= 0) child.dataset.createPanel = index;
+  }
+  const advanced = document.createElement('details');
+  advanced.id = 'moreFinish62';
+  advanced.dataset.createPanel = 3;
+  const more = document.createElement('summary');
+  advanced.append(more);
+  for (const id of ['btnCreateSetMockup','btnCreateSocialMockup','btnCreatePreflight']) {
+    advanced.append(labEl(id));
+  }
+  box.append(advanced);
+  const summary = document.createElement('div');
+  summary.id = 'summary62';
+  const footer = document.createElement('div');
+  footer.id = 'createPager62';
+  const previous = makeLabButton('', () => selectStep(selected-1, true));
+  const next = makeLabButton('', () => selectStep(selected+1, true));
+  previous.type = next.type = 'button';
+  footer.append(previous,next);
+  let selected = Number(box.dataset.lastStep || 0);
+  const visited = new Set();
+  function describeStep() {
+    const s = stickers[ui.activeIdx];
+    summary.hidden = !selected;
+    summary.textContent = [s?.titleText,card.brandLeft,getStickerMm()+' mm'].filter(Boolean).join('  ·  ');
+    previewBack.textContent = pickLocaleLabel(['Preview card back','台紙の裏面を見る','預覽卡背','预览卡背','카드 뒷면 보기','ดูหลังการ์ด']);
+    const labels = steps.map(([,names]) => pickLocaleLabel(names));
+    previous.hidden = !selected;
+    next.hidden = selected === 3;
+    previous.textContent = selected ? '← '+labels[selected-1] : '';
+    next.textContent = selected < 3 ? labels[selected+1]+' →' : '';
+    more.textContent = pickLocaleLabel(['Mockups & print checks','モックアップと印刷確認','樣品與印刷檢查','样品与印刷检查','목업 및 인쇄 확인','แบบจำลองและตรวจพิมพ์']);
     Array.from(jumps.children).forEach((b,i)=>{
-      const value = i===active ? 'step' : 'false';
-      if (b.getAttribute('aria-current') !== value) b.setAttribute('aria-current',value);
+      b.setAttribute('aria-current', i===selected ? 'step' : 'false');
+      b.setAttribute('aria-label', (i+1)+' / 4 · '+labels[i]);
+      b.textContent = (i<selected && visited.has(i)?'✓ ': (i+1)+' ')+labels[i];
     });
   }
-  function resizeSteps() {
-    pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
-    jumps.style.setProperty('--stage-offset',pinned+'px');
-    selected = -1;
-    refreshStep();
+  function selectStep(i, move) {
+    visited.add(selected);
+    selected = Math.max(0,Math.min(3,i));
+    box.dataset.lastStep = selected;
+    for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
+      child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
+    describeStep();
+    if (!move) return;
+    box.scrollTop = 0;
+    jumps.children[selected].focus({preventScroll:true});
+    if (box.scrollHeight <= box.clientHeight && jumps.getBoundingClientRect().top < 0)
+      jumps.scrollIntoView({block:'start'});
   }
-  steps.forEach(([id],i)=>{
-    const jump = makeLabButton('',()=>{
-      const target = labEl(id);
-      const field = target.matches('button,input') ? target : target.querySelector('button');
-      field?.focus({preventScroll:true});
-      const scroll = host();
-      const top = scroll===box ? box.getBoundingClientRect().top : pinned;
-      scroll.scrollTop += headings[i].getBoundingClientRect().top - top - jumps.offsetHeight - 4;
-      selected = i;
-      lastScroll = scroll.scrollTop;
-      refreshStep();
-    });
+  steps.forEach((_,i)=>{
+    const jump = makeLabButton('',()=>selectStep(i,true));
     applyToolIcon(jump,['Artwork','Colourways','QR','Save'][i]);
     jump.type = 'button';
     jumps.append(jump);
   });
-  tour.closest('.create-intro').after(jumps);
+  tour.closest('.create-intro').after(jumps,summary);
+  box.append(footer);
+  box.revealControl66 = el => {
+    const panel = el.closest('[data-create-panel]');
+    if (panel && box.contains(panel) && Number(panel.dataset.createPanel) !== selected)
+      selectStep(Number(panel.dataset.createPanel), false);
+  };
+  selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
     btnSurpriseStyle:'Variations', btnOpenFavourites:'Favourites', btnOpenRecent:'Recent',
     btnOpenBorders:'Borders', btnOpenFoil:'Foil', btnCreateSetMockup:'Mockups', btnCreatePreflight:'Print check',
     btnCheckLayout:'Layout check', btnOpenHistory:'History', btnCreateReleaseKit:'Releases'
   })) applyToolIcon(labEl(id),key);
-  const ro = new ResizeObserver(resizeSteps);
+  const ro = new ResizeObserver(() => {
+    const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
+    jumps.style.setProperty('--stage-offset',pinned+'px');
+  });
   ro.observe(stage);
-  ro.observe(box);
-  box.addEventListener('scroll',refreshStep,opts);
-  window.addEventListener('scroll',refreshStep,opts);
   box.teardownCreateSteps = () => {
     ro.disconnect();
-    controller.abort();
+    delete box.revealControl66;
     delete box.teardownCreateSteps;
   };
-  resizeSteps();
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
     tour.querySelector('p').textContent = pickLocaleLabel([
-      'Upload artwork, build a character or try a sample. Name your seal, then use Style to browse. The arrows preview more looks. Select a thumbnail to apply it. QR is optional. Use Save to download.',
+      'Upload artwork, build a character or try a sample. Name your seal, then choose a look in Design. Add an optional QR code in Details. Open Finish to download.',
       '原画をアップロードするか、キャラを作成するか、見本を選びます。名前を入力し、スタイルの矢印で見本を切り替えます。画像を選んで適用し、必要ならQRを追加して保存します。',
       '上傳圖片、建立角色或試用範例。輸入名稱後，用箭頭瀏覽風格，點選縮圖套用。可選擇加入 QR 碼，然後儲存。',
       '上传图片、创建角色或试用示例。输入名称后，用箭头浏览风格，点击缩略图应用。可选择添加二维码，然后保存。',
@@ -728,7 +766,7 @@ function mountCreateSidebar(box, open) {
     showPalettes128(!palBox.classList.contains('short128'));
     starter.firstChild.textContent = pickLocaleLabel(['Try characters & foils','キャラ原画と箔を試す','試用角色與箔','试用角色与箔','캐릭터와 박 미리보기','ลองตัวละครและฟอยล์']);
     if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
-    steps.forEach(([,labels],i)=>jumps.children[i].textContent = (i+1)+' '+pickLocaleLabel(labels));
+    describeStep();
     syncInks(stickers[ui.activeIdx]);
   };
   window.localizeCreateExtras();

@@ -660,3 +660,83 @@ function initLiveStageHoverPreview41() {
   document.addEventListener('scroll', restoreHoverPreview, true);
   window.addEventListener('blur', restoreHoverPreview);
 }
+
+// Only the open editor owns these thumbnails. Use the same renderer as its
+// large preview, with a unique ID prefix per SVG for gradients and clip paths.
+function mountEffectGallery65(host, pic, plate, presets, model, choose) {
+  host.classList.add('effectTiles65');
+  const comparison = document.createElement('div');
+  comparison.className = 'compare65';
+  const applyButtons = host.closest('.lab-tools-col').querySelectorAll('button[id*=Apply]');
+  const current = makeLabButton(pickLocaleLabel(['Original','元のシール','原稿','原稿','원본','ต้นฉบับ']), () => show(true));
+  const preview = makeLabButton(pickLocaleLabel(['Preview','プレビュー','預覽','预览','미리보기','ดูตัวอย่าง']), () => show(false));
+  const status = document.createElement('span');
+  status.setAttribute('role','status');
+  current.type = preview.type = 'button';
+  comparison.append(status,current,preview);
+  host.before(comparison);
+  let draft;
+  function show(original) {
+    for (const button of applyButtons) button.disabled = original;
+    current.setAttribute('aria-pressed',String(original));
+    preview.setAttribute('aria-pressed',String(!original));
+    pic.innerHTML = labPreview(original ? plate : model(draft));
+  }
+  const entries = Object.entries(presets);
+  const buttons = entries.map(([name,values]) => {
+    const button = makeLabButton('', () => choose(values));
+    button.type = 'button';
+    const art = document.createElement('span');
+    art.setAttribute('aria-hidden','true');
+    art.innerHTML = labPreview(model(values));
+    const caption = document.createElement('span');
+    caption.textContent = name;
+    button.append(art,caption);
+    button.setAttribute('aria-label',name);
+    host.append(button);
+    return button;
+  });
+  return state => {
+    draft = state;
+    const selected = entries.findIndex(([,values]) =>
+      Object.entries(values).every(([k,v]) => v === state[k]));
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
+    const label = selected >= 0 ? entries[selected][0] : pickLocaleLabel(['Custom','カスタム','自訂','自定义','사용자 지정','กำหนดเอง']);
+    if (status.textContent !== label) status.textContent = label;
+    show(false);
+  };
+}
+
+// Diagram only. Dimensions and the number of pockets come from the same
+// format records as PDF pagination. Retain the select for keyboard access.
+function mountAlbumGallery65(select, formats) {
+  const host = document.createElement('div');
+  host.className = 'albumTiles65';
+  select.closest('.album59-row').before(host);
+  for (const [key, fmt] of Object.entries(formats)) {
+    const button = makeLabButton('', () => {
+      if (select.value === key) return;
+      select.value = key;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    button.type = 'button';
+    button.dataset.format = key;
+    button.setAttribute('aria-label',fmt.label);
+    button.title = fmt.label;
+    const page = document.createElement('span');
+    page.className = 'sheet65';
+    page.setAttribute('aria-hidden','true');
+    page.style.aspectRatio = fmt.wMm + '/' + fmt.hMm;
+    page.style.gridTemplateColumns = 'repeat('+fmt.cols+',1fr)';
+    for (let i=0; i<fmt.cols*fmt.rows; i++) page.append(document.createElement('i'));
+    const name = document.createElement('strong');
+    name.textContent = fmt.label.split(' ')[0]+' · '+fmt.cols+'×'+fmt.rows;
+    const size = document.createElement('small');
+    size.textContent = fmt.wMm+' × '+fmt.hMm+' mm';
+    button.append(page,name,size);
+    host.append(button);
+  }
+  return () => {
+    for (const button of host.children) button.setAttribute('aria-pressed',String(button.dataset.format===select.value));
+  };
+}

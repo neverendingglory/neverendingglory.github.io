@@ -2829,9 +2829,9 @@ function renderTuckBoxDielineSVG(idPrefix, opts = {}) {
   const badgeStr = `${s?.badgePrefix || 'No.'}${s?.badgeNum || '01'}`;
   const artUrl = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(s) : '';
 
-  const tFont = findFont(s?.titleFont || 'Anton', DISPLAY_FONTS);
+  const tFont = findFont(s?.titleFont || 'Anton', TITLE_FONTS);
   const kFont = findFont(s?.kanjiFont || 'Yuji Boku', KANJI_FONTS);
-  const hFont = findFont(card.headFont || 'Anton', DISPLAY_FONTS);
+  const hFont = findFont(card.headFont || 'Anton', TITLE_FONTS);
 
   const patDef =
     card.boxPattern99 !== false && card.pattern && card.pattern !== 'none'

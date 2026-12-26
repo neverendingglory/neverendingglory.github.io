@@ -9,17 +9,26 @@ function initQuickEdit88() {
   function hit(el) {
     const box=el.closest('[data-drag-sticker="1"]');
     if (!box) {
+      const qr='g[id$="qr-code"]';
+      if(el.closest(qr) && ['kit','card-back','spread'].includes(ui.mode)){
+        const index=[...desk.querySelectorAll(qr)].indexOf(el.closest(qr));
+        return {part:'qr',anchor:()=>desk.querySelectorAll(qr)[index]};
+      }
       const head=el.closest('g[id="card-header"]');
       if(!head || !['kit','card-front','card-back','spread'].includes(ui.mode))return;
       const heads=[...desk.querySelectorAll('g[id="card-header"]')];
       const index=heads.indexOf(head);
       const rear=head.hasAttribute('data-back-title');
-      if(!rear && card.headerMode==='logos')return;
-      return {part:rear?'rear':'brand',anchor:()=>desk.querySelectorAll('g[id="card-header"]')[index]};
+      let part=rear?'rear':'brand';
+      if(!rear && card.headerMode==='logos'){
+        if(!el.closest('image'))return;
+        part=!getCardLogoLeftUrl() || el.closest('image')!==head.querySelector('image')?'logoRight':'logo';
+      }
+      return {part,anchor:()=>desk.querySelectorAll('g[id="card-header"]')[index]};
     }
     const parts=[
       ['name','main-title'],['badge','number-badge'],['crest','kanji-crest'],
-      ['frame','border-frame'],['frame','corner-ornaments'],
+      ['frame','border-frame'],['frame','rough-woodblock-border'],['frame','corner-ornaments'],
       ['art','creature-art'],['art','creature-art-front'],['art','creature-art-back']
     ];
     const part=parts.find(([,id])=>el.closest('g[id$="-'+id+'"]'))?.[0] || 'paper';
@@ -64,6 +73,9 @@ function initQuickEdit88() {
       frame:['枠',t('Border','飾り枠'),'border',['sBorderStyle','sBorderW','sBorderFill']],
       art:['絵',t('Artwork','原画'),'colors',['sArtScale','sArtRot','sArtX','sArtY']],
       paper:['紙',t('Background','背景'),'colors',['sHoloStyle','sHoloTexture']],
+      qr:['連',t('QR code','QRコード'),'back',['cQrUrl','cQrStyle','cQrSize','cQrCaption']],
+      logo:['印',t('Left logo','左のロゴ'),'front',['cLogoLScale']],
+      logoRight:['印',t('Right logo','右のロゴ'),'front',['cLogoRScale']],
       rear:['裏',t('Card back','台紙裏面'),'back',['cBackTitle','cBackEmblem','cHeadSize']],
       brand:['店',t('Business name','屋号'),'front',['cBrandLeft','cHeadFont','cHeadSize']]
     };
@@ -74,9 +86,23 @@ function initQuickEdit88() {
       sBorderStyle:['Pattern','模様'],sBorderW:['Width','幅'],sBorderFill:['Fill','塗り'],
       sArtScale:['Scale','拡大率'],sArtRot:['Angle','角度'],sArtX:['Across','横位置'],sArtY:['Down','縦位置'],
       sHoloStyle:['Foil','ホロ'],sHoloTexture:['Texture','質感'],
+      cLogoLScale:['Scale','拡大率'],cLogoRScale:['Scale','拡大率'],
+      cQrUrl:['URL','URL'],cQrStyle:['Style','スタイル'],cQrSize:['Size','大きさ'],cQrCaption:['Caption','説明'],
       cBackTitle:['Heading','見出し'],cBackEmblem:['Emblem','紋'],cBrandLeft:['Name','屋号'],cHeadFont:['Font','書体'],cHeadSize:['Size','大きさ']
     };
     const [mark,title,tab,fields]=groups[part];
+    const isCard=tab==='front'||tab==='back';
+    const inspect=()=>jumpToSidebarControl(isCard?'card':'sticker',tab,part==='paper'?'sCenterFillMode':fields[0]);
+    if(innerWidth>=1024 && !ui.sidebarCollapsed && labEl('studioSidebar')?.offsetWidth){
+      const workspace=document.body.dataset.workspace;
+      if(workspace==='Studio')return inspect();
+      if(workspace==='Create'){
+        const quick={name:'simpleTitle20',badge:'inpCreateBadgeNum',art:'btnCreateAutoFit',
+          crest:'inpCreateJpName',frame:'btnOpenBorders',paper:'createBgPills',
+          brand:'inpStudioBrand',qr:'inpCreateQrUrl',logo:'btnCreateUploadLogo'};
+        revealCreateControl66(quick[part]);
+      }
+    }
     const panel=document.createElement('section');
     panel.id='quick88';
     panel.dataset.part=part;
@@ -111,7 +137,6 @@ function initQuickEdit88() {
         b.dataset.stock=pill.dataset.bg;
       }
     }
-    const isCard=part==='brand'||part==='rear';
     if(isCard){
       const note=document.createElement('small');
       note.textContent=isActiveCardIndependent()?t('This card','専用台紙'):t('Shared backing card','共通台紙');
@@ -144,7 +169,7 @@ function initQuickEdit88() {
           if(title)title.value=el.value;
           window.scheduleFeaturedLooksRefresh?.();
         }
-        if(['sTitleText','sKanjiText','sBadgeNum','cBrandLeft','sHoloStyle'].includes(id))window.syncCreatePane?.();
+        if(['sTitleText','sKanjiText','sBadgeNum','cBrandLeft','cQrUrl','cQrStyle','sHoloStyle'].includes(id))window.syncCreatePane?.();
         sync();
       });
       label.append(el);
@@ -160,7 +185,7 @@ function initQuickEdit88() {
     }
     action(foot,t('More →','詳細 →'),()=>{
       close();
-      jumpToSidebarControl(isCard?'card':'sticker',tab,part==='paper'?'sCol1':fields[0]);
+      inspect();
     });
     panel.querySelector('header button').onclick=()=>close();
     panel.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter' && e.target.type==='text' && !e.isComposing)close()};
@@ -169,7 +194,7 @@ function initQuickEdit88() {
     let alive=true,seq=0;
     if(part==='name' || part==='badge' || isCard) {
       const input=controls.get(fields[0]);
-      if(input && matchMedia('(pointer:fine)').matches){
+      if(input && ['text','url'].includes(input.type) && matchMedia('(pointer:fine)').matches){
         input.focus({preventScroll:true});
         input.select();
       }

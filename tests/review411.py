@@ -22,6 +22,8 @@ with sync_playwright() as w:
   }""")
   state='stickers.map(s=>[s.artScale,s.artY,s.artLocked])'
   before=E(state)
+  C('#createStepNav button:last-child')
+  C('#moreFinish62 summary')
   C('#btnCreatePreflight')
   C('#btnPreflightFixes')
   assert p.is_disabled('#btnBatchSelectAll')
