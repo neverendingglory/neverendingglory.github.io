@@ -1,3 +1,6 @@
+## 41.43
+- Fixed `#headerViewModes` mode-button horizontal padding and icon spacing so **Header** and **Ofuda** no longer clip on desktop widths.
+
 ## 41.42
 - Added traditional kanji chapter seals (`壱・弐・参・四`) to the four Create sidebar section headings via `data-step-kanji` in `js/create.js`.
 - Matched the *asanoha* header trim and *seigaiha* modal header wave trim to Aizome indigo and Sumi Night themes, and removed a redundant `#createStepNav` CSS override in `css/modals-themes.css`.
