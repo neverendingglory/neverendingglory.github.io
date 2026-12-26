@@ -1,3 +1,24 @@
+## 41.83
+- **Print Run & Gang-Sheet Imposition Studio** (`pressRun`, `computeImpositionPlan83`, `renderImpositionSheetSvg83`, `computeRarityMixCounts83`, `buildPrintRunManifestCsv83` in `js/workshop.js`, styled in `css/printshop.css`):
+  - Added a live scaled SVG gang-sheet imposition blueprint inside Design Lab → **Print run** displaying trim/bleed boundaries, corner crop marks, plate badge numbers, copy counts, and dashed spare slots, with multi-sheet pagination (`◀` / `▶`).
+  - Added one-click **Fill Spare Slots** to reach 100% sheet utilisation and eliminate half-empty sheets, **Rarity Mix** blind-pack pull weighting, quick batch quantity buttons (`1×`, `5×`, `10×`, `25×`, `Zero`), and per-plate `-`/`+` steppers with run-share percentages.
+  - Synced paper size (`A4`, `A3`, `US Letter`), `+2 mm Bleed`, `Spot White page`, and `Ura-Seal Back page` settings directly to the PDF exporter, alongside live efficiency, spare slots, complete-set yield, estimated print cost, **Sheet SVG**, and **Manifest CSV** exports.
+- Added regression test `tests/imposition4183.py`.
+
+## 41.82
+- **Advanced layer editing and arrangement** in `js/composer.js` and `css/printshop.css`:
+  - Extended `renderLayerObjectSvg` and `buildLayerTransform` with SVG **Blend Modes** (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `color-dodge`, `hard-light`, `difference`), **Vertical Flip** (`flipY`), **Drop Shadow** (`shadow82`), configurable **Outline Width & Colour** (`outlineW`, `outlineCol`), and **Label Font & Tracking** (`fontFamily`, `letterSpacing`), all automatically preserved in project JSON and undo history.
+  - Upgraded Design Lab → **Layers** (`renderLayersPanel`) with a 6-point + centre **Align & Distribute** toolbar (`alignLayerObject82`, `distributeLayers82`), **Bring to Front / Send to Back** zone ordering, one-click **Mirror Twin** symmetrical duplication across the centre axis, **Custom Layer Names**, colour-coded **Layer Group Tags** with batch visibility/centring, **Solo** layer isolation, live **Snap-to-Centre & Safe-Margin Guides** (`snapLayerCoord82`, hold `Alt` to bypass), keyboard arrow nudging (`4u` / `Shift` `20u`), and per-session **Layer Undo / Redo**.
+- Added regression test `tests/layers4182.py`.
+
+## 41.81
+- **Physical print calibration & ICC colour management** in `js/atelier.js`, `js/workshop.js`, and `css/printshop.css`:
+  - Added 5 built-in offline CMYK press profiles (`BUILT_IN_PRESS_PROFILES81`: `Japan Color 2001 Coated`, `Japan Color Uncoated / Washi`, `ISO Coated v2 / FOGRA39`, `US Web Coated SWOP v2`, `UV LED Digital on Foil`) so Design Lab → **ICC proof** works immediately without needing to locate an external `.icc` file, while retaining custom `.icc`/`.icm` LittleCMS proofing.
+  - Added selectable **Rendering Intents** (`Perceptual`, `Relative Colorimetric`, `Saturation`, `Absolute Colorimetric`), **Black Point Compensation (BPC)**, **Per-Channel Separation Plate** inspection (`Composite CMYK`, `Cyan`, `Magenta`, `Yellow`, `Black K`, `TAC Heatmap`), and an interactive **RGB | CMYK Split** comparison slider.
+  - Added a live **Active Seal Ink Gamut & TAC Check** card with per-colour C/M/Y/K + TAC% + Δ shift readouts and one-click **Auto-Fit to Press Gamut**.
+  - Upgraded Design Lab → **Print check** with independent **X & Y dimensional calibration** (persisted via `printCal81`), a direct **1:1 Screen Calibrate** shortcut, and an A4 **Calibration & Choke Ladder PDF** generator (`exportPhysicalCalibrationSheetPdf81`) with 100 mm X/Y vernier bars, 1:1 trim/bleed boxes, a 5-step white underbase choke ladder, CMYK step wedges, TAC patches, and active seal swatches.
+- Added regression test `tests/calibration4181.py`.
+
 ## 41.80
 - **Final visual consistency audit** across `css/printshop.css`, `index.html`, `js/tpl-sticker-panes.js`, `js/tpl-card-panes.js`, and `js/i18n.js`:
   - Added missing tooltips (`title`) to 43 primary header, mode-strip, series-bar, export-menu, stage-bench, and inspector buttons.

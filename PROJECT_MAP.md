@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.80**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.83**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `direct-edit.js` for sidebar navigation and `create.js` for step visibility. Keep selection separate from project history. Run `tests/context4166.py`, `tests/quick488.py` and `tests/direct449.py` after routing changes.
 
@@ -32,7 +32,7 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 | Workspace, chrome, and product navigation | `app.js` → `init`, `syncModeUI` | `create.js` → `restoreSidebarTabs`, `shelf.js`, `catalogue.js` |
 | Inspector fields, exact values, sidebar width | `desk.js` → `installSidebarUx`, `installInspector129` | `tpl-sticker-panes.js`, `tpl-card-panes.js`, `tpl-modals.js` |
 | Zoom, Fit, pinch, pan | `app.js` → `updateZoom`, `applyFitZoom`, `centerDesk` | `stage.js` → `buildPlateCaptionHtml71`, `syncSelectedProductHighlight71`, `desk.js` → `#stagePresentBar71` |
-| Drag, snap, selection, inline edits | `stage.js` → `bindInteractiveStageFeatures` | `direct-edit.js`, `quick-edit.js`, `composer.js` for layers |
+| Drag, snap, selection, inline edits | `stage.js` → `bindInteractiveStageFeatures` | `direct-edit.js`, `quick-edit.js`, `composer.js` → `renderLayersPanel`, `alignLayerObject82`, `distributeLayers82`, `snapLayerCoord82` |
 | Seal face, title, head, liner back | `svg-sticker.js` → `renderStickerSVG`, `renderStickerBackSVG` | `computeArchedTitleLayout`, `fitDefaultHead`, `computeProtectTitlePlan`, `applyProtectTitleFix`, `layout.js` |
 | Backing card, embedded seal, QR | `svg-card.js` → `renderCardFrontSVG`, `renderCardBackSVG` | `computeCardBackLayout`, `catalog.js` → `getQrMatrix` |
 | Header, Ofuda, Senjafuda, tuck box | `header.js` → `openHeader42`, `checkFoldCollisions42`, `renderFoldCheckOverlay42` | `svg-card.js` → `renderHeaderCardSVG`, `renderOfudaStripSVG` (`ofudaBrandShort`), `renderTuckBoxDielineSVG` |
@@ -43,7 +43,7 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 | Style collections and variations | **`collections.js`** → `buildCollectionTheme`, `renderTemplatesPanel58`, `encodeTemplateShareCode58` | `workshop.js` → `pressContextShuffle`, `pressVariation`, `pressCardVariation`, `renderVinylSimulatorPanel`, `renderFoilEditorPanel`, `renderVintagePrintPanel`, `galleries.js` |
 | Series, rarity, wall, CSV checklist | **`collection.js`** → `exportContactSheet`, `buildWaveSet`, `generateStickerAlbumPages59`, `renderStickerAlbumPanel59` | `ui-sync.js` → `renderSeriesStrip`, `project-hub.js` → `renderCollectionWall`, `buildCollectionChecklistCsv` |
 | Project JSON, autosave, undo, versions | `state.js` → `buildSerializedStudioPayload`, `applyLoadedStudioState` | `project-hub.js` → `getCustomProjectFolders72`, `addCustomProjectFolder72`, `app.js` → `renderProjectsModalList`, `versions.js`, `events-media.js` |
-| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50`, `export-psd.js`, `export-promo.js` → `openPresentationMode79`, `exportPresentationImage79` |
+| Print, preflight, spec sheet, downloads | `events-export.js` → `initExportEvents` | `export-print.js` for PNG/PDF, `export-kit.js` → `runPreflightPrintCheck`, `buildPrepressSpecJson`, `renderPrinterSpecSheetSVG`, `generateCoordinatedReleaseSuite50`, `exportCoordinatedReleaseZip50`, `export-psd.js`, `export-promo.js` → `openPresentationMode79`, `exportPresentationImage79`, `atelier.js` → `renderIccProofPanel`, `BUILT_IN_PRESS_PROFILES81`, `workshop.js` → `renderPrintCheckPanel`, `exportPhysicalCalibrationSheetPdf81`, `pressRun` (Imposition Studio), `computeImpositionPlan83`, `renderImpositionSheetSvg83` |
 
 ## Trace one edit
 
@@ -68,11 +68,11 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 | Change | Candidate tests under `tests/` |
 |---|---|
 | Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `presets4173.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
-| Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
+| Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `layers4182.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
 | Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |
 | Series, wall, and storage | `collection.py`, `collection4135.py`, `projects458.py`, `library4172.py`, `recovery.py` |
-| Print, preflight, and exports | `preflight459.py`, `prepress4136.py`, `outputs443.py`, `production494.py`, `packaging4150.py` |
+| Print, preflight, and exports | `preflight459.py`, `prepress4136.py`, `calibration4181.py`, `imposition4183.py`, `outputs443.py`, `production494.py`, `packaging4150.py` |
 
 ## Release only
 

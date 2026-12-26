@@ -1697,57 +1697,575 @@ function installWorkshop() {
     });
   }
 }
+
+async function exportPhysicalCalibrationSheetPdf81(st = stickers[ui.activeIdx]) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
+  if (typeof PDFLib === 'undefined') throw new Error('PDF-Lib unavailable');
+  const pdf = await PDFLib.PDFDocument.create();
+  const u = 72 / 25.4;
+  const page = pdf.addPage([210 * u, 297 * u]);
+  const mm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+  const prefs = typeof getPrintCalibrationPrefs81 === 'function' ? getPrintCalibrationPrefs81() : { profileKey: 'japan-coated' };
+  const rgb = (r, g, b) => PDFLib.rgb(r / 255, g / 255, b / 255);
+  const cmyk = (c, m, y, k) => PDFLib.cmyk(c / 100, m / 100, y / 100, k / 100);
+
+  // Header
+  page.drawText('HAKU PRESS STUDIO  /  PHYSICAL PRINT CALIBRATION & ICC TEST SHEET (A4 · 100% SCALE)', {
+    x: 15 * u,
+    y: 282 * u,
+    size: 10.5,
+    color: cmyk(0, 0, 0, 100),
+  });
+  page.drawText(`Target Seal: ${mm}x${mm}mm  |  Card: 63x88mm  |  Profile: ${prefs.profileKey}  |  Print at 100% (No Scaling)`, {
+    x: 15 * u,
+    y: 275 * u,
+    size: 8.5,
+    color: cmyk(0, 0, 0, 75),
+  });
+
+  // 1. 100 mm Horizontal & Vertical Vernier Calibration Bars
+  const drawLine = (x1, y1, x2, y2, th = 0.5, col = cmyk(0, 0, 0, 100)) =>
+    page.drawLine({ start: { x: x1 * u, y: y1 * u }, end: { x: x2 * u, y: y2 * u }, thickness: th, color: col });
+
+  // Horizontal 100 mm bar at y=256mm, x=15..115mm
+  drawLine(15, 256, 115, 256, 0.7);
+  for (let i = 0; i <= 100; i += 5) {
+    const tick = i % 10 === 0 ? 4.5 : 2.5;
+    drawLine(15 + i, 256, 15 + i, 256 + tick, i % 10 === 0 ? 0.6 : 0.35);
+    if (i % 20 === 0) page.drawText(String(i), { x: (14 + i) * u, y: 262 * u, size: 7, color: cmyk(0, 0, 0, 90) });
+  }
+  page.drawText('X-AXIS 100.0 mm CALIBRATION BAR', { x: 15 * u, y: 250 * u, size: 7.5, color: cmyk(0, 0, 0, 85) });
+
+  // Vertical 100 mm bar at x=188mm, y=155..255mm
+  drawLine(188, 155, 188, 255, 0.7);
+  for (let i = 0; i <= 100; i += 5) {
+    const tick = i % 10 === 0 ? 4.5 : 2.5;
+    drawLine(188 - tick, 155 + i, 188, 155 + i, i % 10 === 0 ? 0.6 : 0.35);
+    if (i % 20 === 0) page.drawText(String(i), { x: 190 * u, y: (154 + i) * u, size: 7, color: cmyk(0, 0, 0, 90) });
+  }
+  page.drawText('Y-AXIS 100mm', { x: 174 * u, y: 148 * u, size: 7, color: cmyk(0, 0, 0, 85) });
+
+  // 2. True 1:1 Trim & Bleed Reference Boxes (Seal + Card)
+  page.drawRectangle({ x: 15 * u, y: (236 - mm) * u, width: mm * u, height: mm * u, borderColor: cmyk(0, 100, 100, 0), borderWidth: 0.75 });
+  page.drawRectangle({ x: 13 * u, y: (234 - mm) * u, width: (mm + 4) * u, height: (mm + 4) * u, borderColor: cmyk(100, 0, 0, 0), borderWidth: 0.45 });
+  page.drawText(`${mm}x${mm}mm TRIM`, { x: 18 * u, y: (236 - mm / 2) * u, size: 8, color: cmyk(0, 100, 100, 0) });
+  page.drawText('+2mm BLEED', { x: 18 * u, y: (230 - mm / 2) * u, size: 7, color: cmyk(100, 0, 0, 0) });
+
+  page.drawRectangle({ x: 84 * u, y: 152 * u, width: 63 * u, height: 88 * u, borderColor: cmyk(0, 100, 100, 0), borderWidth: 0.75 });
+  page.drawRectangle({ x: 81 * u, y: 149 * u, width: 69 * u, height: 94 * u, borderColor: cmyk(100, 0, 0, 0), borderWidth: 0.45 });
+  page.drawText('63x88mm CARD TRIM (+3mm BLEED)', { x: 87 * u, y: 196 * u, size: 7.5, color: cmyk(0, 0, 0, 90) });
+
+  // 3. White Underbase Choke Test Ladder (0.00 to 0.30 mm)
+  page.drawText('WHITE UNDERBASE CHOKE TEST LADDER (compare halo vs. registration)', { x: 15 * u, y: 132 * u, size: 8.5, color: cmyk(0, 0, 0, 100) });
+  const chokes = [0.0, 0.1, 0.15, 0.2, 0.3];
+  chokes.forEach((ch, i) => {
+    const bx = 15 + i * 33;
+    const by = 104;
+    page.drawRectangle({ x: bx * u, y: by * u, width: 26 * u, height: 22 * u, color: cmyk(10, 90, 85, 10) });
+    if (ch > 0) {
+      page.drawRectangle({
+        x: (bx + ch * 4) * u,
+        y: (by + ch * 4) * u,
+        width: (26 - ch * 8) * u,
+        height: (22 - ch * 8) * u,
+        borderColor: rgb(255, 255, 255),
+        borderWidth: 0.5,
+      });
+    }
+    page.drawText(`${ch.toFixed(2)} mm`, { x: bx * u, y: 98 * u, size: 7.5, color: cmyk(0, 0, 0, 95) });
+  });
+
+  // 4. CMYK Process Step Wedges (20% to 100%)
+  page.drawText('CMYK PROCESS STEP WEDGES (20% - 100%) & RICH-BLACK TAC PATCHES', { x: 15 * u, y: 86 * u, size: 8.5, color: cmyk(0, 0, 0, 100) });
+  const wedges = [
+    ['C', (v) => cmyk(v, 0, 0, 0)],
+    ['M', (v) => cmyk(0, v, 0, 0)],
+    ['Y', (v) => cmyk(0, 0, v, 0)],
+    ['K', (v) => cmyk(0, 0, 0, v)],
+  ];
+  wedges.forEach(([lbl, fn], row) => {
+    const ry = 76 - row * 10;
+    page.drawText(lbl, { x: 15 * u, y: (ry + 2) * u, size: 8, color: cmyk(0, 0, 0, 100) });
+    [20, 40, 60, 80, 100].forEach((pct, col) => {
+      page.drawRectangle({ x: (22 + col * 16) * u, y: ry * u, width: 14 * u, height: 7.5 * u, color: fn(pct) });
+    });
+  });
+
+  // TAC Rich-Black Patches (240%, 280%, 300%, 320%, 360%)
+  const tacs = [
+    [240, 50, 45, 45, 100],
+    [280, 60, 60, 60, 100],
+    [300, 70, 65, 65, 100],
+    [320, 75, 72, 73, 100],
+    [360, 90, 85, 85, 100],
+  ];
+  tacs.forEach(([tot, c, m, y, k], i) => {
+    const tx = 112 + i * 17;
+    page.drawRectangle({ x: tx * u, y: 54 * u, width: 15 * u, height: 24 * u, color: cmyk(c, m, y, k) });
+    page.drawText(`${tot}%`, { x: tx * u, y: 48 * u, size: 7, color: cmyk(0, 0, 0, 95) });
+  });
+
+  // 5. Active Seal Ink Swatches
+  if (st) {
+    page.drawText('ACTIVE SEAL SWATCHES (compare printed card to calibrated screen)', { x: 15 * u, y: 34 * u, size: 8, color: cmyk(0, 0, 0, 100) });
+    ['col1', 'col2', 'accent', 'gold'].forEach((k, i) => {
+      const hex = String(st[k] || '#1C1C1C');
+      const info = typeof analyzeHexForPress81 === 'function' ? analyzeHexForPress81(hex, prefs.profileKey) : { cPct: 0, mPct: 0, yPct: 0, kPct: 80, tac: 80 };
+      const sx = 15 + i * 44;
+      page.drawRectangle({
+        x: sx * u,
+        y: 19 * u,
+        width: 38 * u,
+        height: 12 * u,
+        color: cmyk(info.cPct, info.mPct, info.yPct, info.kPct),
+        borderColor: cmyk(0, 0, 0, 50),
+        borderWidth: 0.4,
+      });
+      page.drawText(`${hex.toUpperCase()} · TAC ${info.tac}%`, { x: sx * u, y: 13 * u, size: 6.5, color: cmyk(0, 0, 0, 90) });
+    });
+  }
+
+  const bytes = await pdf.save();
+  downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `Haku_Press_Calibration_${mm}mm_A4.pdf`);
+  return bytes;
+}
+
+// === v41.83 — Print Run & Gang-Sheet Imposition Studio ===
+function computeRarityWeight83(st) {
+  const r = String((st && (st.rarity || st.colourway)) || '').toLowerCase();
+  if (/(secret|chase|1\/|ultra|hidden|シークレット)/.test(r)) return 1;
+  if (/(head|prism|super|gold|holo|ヘッド|プリズム)/.test(r)) return 2;
+  if (/(rare|foil|special|レア|箔)/.test(r)) return 3;
+  return 4;
+}
+
+function computeRarityMixCounts83(multiplier = 1) {
+  const mult = Math.max(1, Number(multiplier) || 1);
+  return stickers.map((st) => computeRarityWeight83(st) * mult);
+}
+
+function computeImpositionPlan83(counts, opts = {}) {
+  const paperKey = opts.paperKey || ui.gangPaper || 'a4';
+  const paper = getGangPaperSpec(paperKey);
+  const trimMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+  const bleed = typeof opts.bleed === 'boolean' ? opts.bleed : Boolean(ui.stickerBleed);
+  const cellMm = trimMm + (bleed ? 4 : 0);
+  const gapMm = cellMm >= 62 ? 4 : 6;
+  const cols = Math.max(1, Math.floor((paper.w - 16 + gapMm) / (cellMm + gapMm)));
+  const rows = Math.max(1, Math.floor((paper.h - 16 + gapMm) / (cellMm + gapMm)));
+  const cap = cols * rows;
+  const cleanCounts = stickers.map((_, i) => Math.max(0, Math.min(9999, Math.round(Number(counts?.[i]) || 0))));
+
+  const slots = [];
+  cleanCounts.forEach((qty, plateIdx) => {
+    for (let copy = 1; copy <= qty; copy++) {
+      slots.push({ plateIdx, copy, totalForPlate: qty });
+    }
+  });
+
+  const totalSeals = slots.length;
+  const sheetCount = totalSeals > 0 ? Math.ceil(totalSeals / cap) : 0;
+  const sheets = [];
+  for (let sh = 0; sh < sheetCount; sh++) {
+    sheets.push(slots.slice(sh * cap, (sh + 1) * cap));
+  }
+  const spareSlots = sheetCount > 0 ? sheetCount * cap - totalSeals : cap;
+  const efficiencyPct = sheetCount > 0 ? +((totalSeals / (sheetCount * cap)) * 100).toFixed(1) : 0;
+
+  const includeWhite = typeof opts.includeWhite === 'boolean' ? opts.includeWhite : ui.gangStickerWhitePage !== false;
+  const includeBack = typeof opts.includeBack === 'boolean' ? opts.includeBack : Boolean(ui.gangStickerBackPage);
+  const passesPerSheet = 1 + (includeWhite ? 1 : 0) + (includeBack ? 1 : 0);
+  const pdfPages = sheetCount * passesPerSheet;
+
+  const completeSets = cleanCounts.length ? Math.min(...cleanCounts) : 0;
+  const sheetCost = Math.max(0, Number(opts.sheetCost) || 0);
+  const totalCost = +(sheetCount * sheetCost).toFixed(2);
+  const costPerSeal = totalSeals > 0 ? +(totalCost / totalSeals).toFixed(3) : 0;
+
+  return {
+    paperKey,
+    paper,
+    trimMm,
+    bleed,
+    cellMm,
+    gapMm,
+    cols,
+    rows,
+    cap,
+    counts: cleanCounts,
+    totalSeals,
+    sheetCount,
+    sheets,
+    spareSlots,
+    efficiencyPct,
+    includeWhite,
+    includeBack,
+    passesPerSheet,
+    pdfPages,
+    completeSets,
+    sheetCost,
+    totalCost,
+    costPerSeal,
+  };
+}
+
+function renderImpositionSheetSvg83(plan, sheetIdx = 0) {
+  const { paper, cols, rows, cellMm, trimMm, bleed, gapMm, cap, sheets, sheetCount } = plan;
+  const scale = 4;
+  const W = Math.round(paper.w * scale);
+  const H = Math.round(paper.h * scale);
+  const gridW = cols * cellMm + (cols - 1) * gapMm;
+  const gridH = rows * cellMm + (rows - 1) * gapMm;
+  const startX = (paper.w - gridW) / 2;
+  const startY = (paper.h - gridH) / 2;
+  const safeIdx = Math.max(0, Math.min(Math.max(0, sheetCount - 1), sheetIdx));
+  const items = sheets[safeIdx] || [];
+  const bleedPad = bleed ? 2 : 0;
+
+  let cellsSvg = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const slotPos = r * cols + c;
+      const xMm = startX + c * (cellMm + gapMm);
+      const yMm = startY + r * (cellMm + gapMm);
+      const x = +(xMm * scale).toFixed(1);
+      const y = +(yMm * scale).toFixed(1);
+      const cw = +(cellMm * scale).toFixed(1);
+      const ch = +(cellMm * scale).toFixed(1);
+      const tx = +((xMm + bleedPad) * scale).toFixed(1);
+      const ty = +((yMm + bleedPad) * scale).toFixed(1);
+      const tw = +(trimMm * scale).toFixed(1);
+      const th = +(trimMm * scale).toFixed(1);
+
+      const entry = items[slotPos];
+      if (!entry) {
+        cellsSvg += `<g class="imp83-spare">
+          <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="3" fill="rgba(164,134,75,0.06)" stroke="#b59d6c" stroke-width="1.4" stroke-dasharray="6 5"/>
+          <text x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#8b7d65">SPARE</text>
+        </g>`;
+        continue;
+      }
+      const st = stickers[entry.plateIdx] || {};
+      const accent = /^#[0-9a-f]{6}$/i.test(st.col1 || '') ? st.col1 : '#a63224';
+      const gold = /^#[0-9a-f]{6}$/i.test(st.gold || '') ? st.gold : '#c89b3c';
+      const badge = escXml(st.badgeNum || String(entry.plateIdx + 1).padStart(2, '0'));
+      const title = escXml((st.titleText || 'PLATE').slice(0, 12));
+      const crop = 7;
+
+      cellsSvg += `<g class="imp83-slot" data-plate-idx="${entry.plateIdx}">
+        ${bleed ? `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 3"/>` : ''}
+        <rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="#fffdf7" stroke="${accent}" stroke-width="2.2"/>
+        <rect x="${tx}" y="${ty}" width="${tw}" height="18" fill="${accent}"/>
+        <text x="${tx + 6}" y="${ty + 13}" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" fill="#fffaf0">No.${badge}</text>
+        <text x="${tx + tw - 6}" y="${ty + 13}" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#fffaf0" opacity="0.88">#${entry.copy}</text>
+        <text x="${tx + tw / 2}" y="${ty + th * 0.56}" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13" font-weight="700" fill="#231f1a">${title}</text>
+        <rect x="${tx + 12}" y="${ty + th - 16}" width="${Math.max(12, tw - 24)}" height="5" rx="2" fill="${gold}"/>
+        <path d="M${tx - crop} ${ty}h${crop - 2} M${tx} ${ty - crop}v${crop - 2} M${tx + tw + 2} ${ty}h${crop - 2} M${tx + tw} ${ty - crop}v${crop - 2} M${tx - crop} ${ty + th}h${crop - 2} M${tx} ${ty + th + 2}v${crop - 2} M${tx + tw + 2} ${ty + th}h${crop - 2} M${tx + tw} ${ty + th + 2}v${crop - 2}" stroke="#4a4033" stroke-width="0.9" opacity="0.65"/>
+      </g>`;
+    }
+  }
+
+  const headerTxt = `HAKU PRESS · SHEET ${sheetCount ? safeIdx + 1 : 0}/${sheetCount} · ${paper.label} (${paper.w}×${paper.h}mm) · ${trimMm}mm${bleed ? ' +2mm BLEED' : ' TRIM'}`;
+  const passList = ['COLOUR', ...(plan.includeWhite ? ['SPOT WHITE'] : []), ...(plan.includeBack ? ['URA-SEAL BACK'] : [])].join(' + ');
+  const footerTxt = `${cols}×${rows} = ${cap}/SHEET · ${items.length}/${cap} FILLED · PASSES: ${passList}`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${paper.w}mm" height="${paper.h}mm" class="imp83-sheet-svg" data-sheet-index="${safeIdx}">
+    <rect width="${W}" height="${H}" fill="#fbf7ee" stroke="#9e875c" stroke-width="2.5"/>
+    <rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="none" stroke="#c8b896" stroke-width="1" stroke-dasharray="6 4"/>
+    <text x="24" y="28" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="700" fill="#231f1a">${escXml(headerTxt)}</text>
+    ${cellsSvg}
+    <text x="${W / 2}" y="${H - 20}" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="600" fill="#625748">${escXml(footerTxt)}</text>
+  </svg>`;
+}
+
+function buildPrintRunManifestCsv83(plan) {
+  const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [
+    ['Plate_No', 'Title', 'Japanese_Name', 'Rarity', 'Foil_Stock', 'Qty', 'Run_Share_Pct', 'Seal_Size_mm', 'Paper'].join(','),
+  ];
+  stickers.forEach((st, i) => {
+    const qty = plan.counts[i] || 0;
+    const share = plan.totalSeals > 0 ? ((qty / plan.totalSeals) * 100).toFixed(1) : '0.0';
+    lines.push(
+      [
+        escCsv(st.badgeNum || String(i + 1).padStart(2, '0')),
+        escCsv(st.titleText || ''),
+        escCsv(st.jpName29 || ''),
+        escCsv(st.rarity || 'Standard'),
+        escCsv(st.backdrop === 'holo' ? st.holoStyle || 'prism' : st.backdrop || 'transparent'),
+        qty,
+        share,
+        plan.trimMm,
+        escCsv(plan.paper.label),
+      ].join(',')
+    );
+  });
+  lines.push(
+    [
+      escCsv('TOTAL'),
+      escCsv(`${plan.sheetCount} sheets (${plan.pdfPages} PDF pages)`),
+      escCsv(`Efficiency ${plan.efficiencyPct}%`),
+      escCsv(`Spare slots: ${plan.spareSlots}`),
+      escCsv(`Complete sets: ${plan.completeSets}`),
+      plan.totalSeals,
+      '100.0',
+      plan.trimMm,
+      escCsv(plan.paper.label),
+    ].join(',')
+  );
+  return '\ufeff' + lines.join('\r\n');
+}
+
 function pressRun(area) {
-  area.innerHTML =
-    '<p>Set exact quantities per plate. Zero skips a design. The PDF uses the paper, bleed, resolution and white ink settings in Export.</p><div class="labActions"><span id="labTotal"></span><button id="labFill">Reset to automatic</button><button id="labKeep">Save counts</button><button class="primary" id="labPrint">Save & export PDF</button></div><div id="labRows"></div>';
+  const t = pickEnJa;
+  const savedCur = typeof readStudioPref === 'function' ? readStudioPref('costCurrency', 'AUD') : 'AUD';
+  const curVal = ['AUD', 'USD', 'JPY', 'EUR'].includes(savedCur) ? savedCur : 'AUD';
+  const savedSheetCost = typeof readStudioPref === 'function' ? readStudioPref('runSheetCost83', 4.5) : 4.5;
+  let activeSheetIdx = 0;
+  let lastPlan = null;
+
+  area.innerHTML = `
+    <div class="run83-wrap">
+      <div class="run83-head">
+        <h3 class="pressHeading64" data-seal="刷">${escXml(t('Print Run & Gang-Sheet Imposition', '印刷部数・面付けスタジオ'))}</h3>
+        <div class="run83-quick-bar">
+          <button type="button" data-rqty="1">1×</button>
+          <button type="button" data-rqty="5">5×</button>
+          <button type="button" data-rqty="10">10×</button>
+          <button type="button" data-rqty="25">25×</button>
+          <button type="button" id="btnRunRarityMix83" title="${escXml(t('Assign realistic blind-pack pull quantities by rarity', 'レア度に応じた封入比率を自動配分'))}">${escXml(t('Rarity Mix', 'レア度配分'))}</button>
+          <button type="button" id="btnRunFillSpares83" title="${escXml(t('Top up empty slots on the last sheet to eliminate print waste', '最終シートの余白枠を埋めて印刷ロスをなくす'))}">${escXml(t('Fill Spare Slots', '余白枠を埋める'))}</button>
+          <button type="button" data-rqty="0">${escXml(t('Zero', 'ゼロ'))}</button>
+        </div>
+      </div>
+
+      <div class="run83-layout">
+        <aside class="run83-sheet-col">
+          <div class="run83-sheet-pager">
+            <button type="button" id="runPrevSheet83">◀</button>
+            <span id="runSheetLbl83">Sheet 1 / 1</span>
+            <button type="button" id="runNextSheet83">▶</button>
+          </div>
+          <div id="runSheetPreview83" class="run83-sheet-preview"></div>
+          <div id="runStats83" class="run83-stats-grid"></div>
+          <div class="run83-settings-box">
+            <div class="run83-settings-grid">
+              <label>${escXml(t('Paper size', '用紙サイズ'))}
+                <select id="selRunPaper83">
+                  <option value="a4"${(ui.gangPaper || 'a4') === 'a4' ? ' selected' : ''}>A4 (210×297 mm)</option>
+                  <option value="a3"${ui.gangPaper === 'a3' ? ' selected' : ''}>A3 (297×420 mm)</option>
+                  <option value="letter"${ui.gangPaper === 'letter' ? ' selected' : ''}>US Letter (215.9×279.4 mm)</option>
+                </select>
+              </label>
+              <label>${escXml(t('Cost / sheet', '1枚単価'))}
+                <div class="run83-cost-pair">
+                  <input id="inpRunSheetCost83" type="number" min="0" max="50000" step="0.25" value="${savedSheetCost}">
+                  <select id="selRunCur83" aria-label="${escXml(t('Currency', '通貨'))}">
+                    ${['AUD', 'USD', 'JPY', 'EUR'].map((c) => `<option value="${c}"${c === curVal ? ' selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+              </label>
+            </div>
+            <div class="run83-toggles">
+              <label><input type="checkbox" id="chkRunBleed83"${ui.stickerBleed ? ' checked' : ''}> ${escXml(t('+2 mm Bleed', '+2mm 塗り足し'))}</label>
+              <label><input type="checkbox" id="chkRunWhite83"${ui.gangStickerWhitePage !== false ? ' checked' : ''}> ${escXml(t('Spot White page', '白版ページ出力'))}</label>
+              <label><input type="checkbox" id="chkRunBack83"${ui.gangStickerBackPage ? ' checked' : ''}> ${escXml(t('Ura-Seal Back page', '裏面ページ出力'))}</label>
+            </div>
+          </div>
+        </aside>
+
+        <section class="run83-list-col">
+          <p class="run83-intro">${escXml(t('Set exact print quantities per plate. Zero skips a design. The live gang-sheet blueprint matches your PDF output settings.', '各シールの印刷枚数を指定します（0はスキップ）。左の面付けプレビューは書き出されるPDFと同じ配置です。'))}</p>
+          <div id="labRows"></div>
+          <div class="labActions run83-actions">
+            <span id="labTotal"></span>
+            <button type="button" id="labFill">${escXml(t('Reset to automatic', '自動に戻す'))}</button>
+            <button type="button" id="btnRunExportSvg83">${escXml(t('Sheet SVG', '面付け SVG'))}</button>
+            <button type="button" id="btnRunExportCsv83">${escXml(t('Manifest CSV', '印刷一覧 CSV'))}</button>
+            <button type="button" id="labKeep">${escXml(t('Save counts', '数量を保存'))}</button>
+            <button type="button" id="labPrint" class="primary">${escXml(t('Save & export PDF', '保存してPDF出力'))}</button>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
   const exact = stickers.some((s) => s.printQty != null);
+  const shareEls = [];
   const inputs = stickers.map((s, i) => {
-    const row = document.createElement('label');
-    row.className = 'labRow';
+    const row = document.createElement('div');
+    row.className = 'labRow run83-row';
+    const rarityTxt = s.rarity ? String(s.rarity) : 'Standard';
     row.innerHTML =
-      '<span class="labThumb">' +
-      labPreview(s) +
-      '</span><span>' +
-      escXml(pressName(s, i)) +
-      '</span><input type="number" min="0" max="9999" step="1" required>';
+      `<span class="labThumb">${labPreview(s)}</span>` +
+      `<div class="run83-row-info"><strong>${escXml(pressName(s, i))}</strong><small>${escXml(rarityTxt)} · <span class="run83-share">0%</span></small></div>` +
+      `<div class="run83-stepper">` +
+        `<button type="button" class="run83-step-btn" data-step="-1" aria-label="${escXml(t('Decrease quantity', '枚数を減らす'))}">−</button>` +
+        `<input type="number" min="0" max="9999" step="1" required aria-label="${escXml(pressName(s, i))}">` +
+        `<button type="button" class="run83-step-btn" data-step="1" aria-label="${escXml(t('Increase quantity', '枚数を増やす'))}">+</button>` +
+      `</div>`;
     const n = row.querySelector('input');
-    n.value = s.printQty ?? (exact ? 0 : 1);
+    n.value = String(s.printQty ?? (exact ? 0 : 1));
     n.oninput = update;
+    row.querySelectorAll('.run83-step-btn').forEach((sb) => {
+      sb.onclick = () => {
+        const delta = Number(sb.dataset.step) || 0;
+        n.value = String(Math.max(0, Math.min(9999, (Number(n.value) || 0) + delta)));
+        update();
+      };
+    });
+    shareEls.push(row.querySelector('.run83-share'));
     labEl('labRows').append(row);
     return n;
   });
+
+  const fmtMoney = (amt, cur) => {
+    const sym = cur === 'JPY' ? '¥' : cur === 'EUR' ? '€' : cur === 'AUD' ? 'A$' : '$';
+    return cur === 'JPY' ? `${sym}${Math.round(amt).toLocaleString()}` : `${sym}${amt.toFixed(2)}`;
+  };
+
   function update() {
-    const total = inputs.reduce((a, n) => a + Number(n.value), 0);
-    const paper = getGangPaperSpec(),
-      size = getStickerMm() + (ui.stickerBleed ? 4 : 0),
-      gap = size >= 62 ? 4 : 6;
-    const cap = [paper.w, paper.h].reduce((v, dim) => v * Math.floor((dim - 16 + gap) / (size + gap)), 1);
-    const sheets = Math.ceil(total / cap);
+    const counts = inputs.map((n) => Math.max(0, Number(n.value) || 0));
+    const cur = labEl('selRunCur83').value || 'AUD';
+    const plan = computeImpositionPlan83(counts, {
+      paperKey: labEl('selRunPaper83').value,
+      bleed: Boolean(labEl('chkRunBleed83').checked),
+      includeWhite: Boolean(labEl('chkRunWhite83').checked),
+      includeBack: Boolean(labEl('chkRunBack83').checked),
+      sheetCost: Number(labEl('inpRunSheetCost83').value) || 0,
+    });
+    lastPlan = plan;
+
+    if (activeSheetIdx >= plan.sheetCount) activeSheetIdx = Math.max(0, plan.sheetCount - 1);
+    labEl('runSheetLbl83').textContent =
+      plan.sheetCount > 0
+        ? `${t('Sheet', 'シート')} ${activeSheetIdx + 1} / ${plan.sheetCount}`
+        : t('Empty sheet', '空シート');
+    labEl('runPrevSheet83').disabled = activeSheetIdx <= 0;
+    labEl('runNextSheet83').disabled = activeSheetIdx >= plan.sheetCount - 1;
+    labEl('runSheetPreview83').innerHTML = renderImpositionSheetSvg83(plan, activeSheetIdx);
+
+    shareEls.forEach((el, i) => {
+      if (!el) return;
+      el.textContent = plan.totalSeals > 0 ? `${((counts[i] / plan.totalSeals) * 100).toFixed(0)}%` : '0%';
+    });
+
+    const statsHost = labEl('runStats83');
+    statsHost.innerHTML =
+      `<div class="run83-stat"><span>${escXml(t('Sheet efficiency', '面付け効率'))}</span><strong>${plan.efficiencyPct}%</strong></div>` +
+      `<div class="run83-stat"><span>${escXml(t('Spare slots', '空き枠'))}</span><strong>${plan.sheetCount ? plan.spareSlots : plan.cap}</strong></div>` +
+      `<div class="run83-stat"><span>${escXml(t('Complete sets', 'コンプ組数'))}</span><strong>${plan.completeSets}</strong></div>` +
+      `<div class="run83-stat"><span>${escXml(t('Est. print cost', '概算印刷費'))}</span><strong>${escXml(fmtMoney(plan.totalCost, cur))}</strong></div>`;
+
     labEl('labTotal').textContent =
-      total +
-      ' seals · ' +
-      sheets +
-      ' × ' +
-      paper.label +
-      ' · ' +
-      sheets * (ui.gangStickerWhitePage === false ? 1 : 2) +
-      ' PDF pages';
-    labEl('labKeep').disabled = labEl('labPrint').disabled =
-      total < 1 || inputs.some((n) => !n.validity.valid);
+      `${plan.totalSeals} ${t('seals', '枚')} · ${plan.sheetCount} × ${plan.paper.label} (${plan.cap}/${t('sheet', '枚')}) · ${plan.pdfPages} ${t('PDF pages', 'PDF頁')}`;
+    const invalid = plan.totalSeals < 1 || inputs.some((n) => !n.validity.valid);
+    labEl('labKeep').disabled = labEl('labPrint').disabled = invalid;
+    labEl('btnRunFillSpares83').disabled = plan.sheetCount < 1 || plan.spareSlots === 0;
   }
-  update();
+
+  // Sync settings directly back to studio state so PDF export matches preview 1:1
+  labEl('selRunPaper83').onchange = (e) => {
+    ui.gangPaper = e.target.value;
+    const s1 = document.getElementById('selGangPaperSticker');
+    const s2 = document.getElementById('selGangPaperCard');
+    if (s1) s1.value = ui.gangPaper;
+    if (s2) s2.value = ui.gangPaper;
+    update();
+  };
+  labEl('chkRunBleed83').onchange = (e) => {
+    ui.stickerBleed = Boolean(e.target.checked);
+    const cb = document.getElementById('chkStickerBleed');
+    if (cb) cb.checked = ui.stickerBleed;
+    update();
+  };
+  labEl('chkRunWhite83').onchange = (e) => {
+    ui.gangStickerWhitePage = Boolean(e.target.checked);
+    const cb = document.getElementById('chkGangStickerWhite');
+    if (cb) cb.checked = ui.gangStickerWhitePage;
+    update();
+  };
+  labEl('chkRunBack83').onchange = (e) => {
+    ui.gangStickerBackPage = Boolean(e.target.checked);
+    const cb = document.getElementById('chkGangStickerBack');
+    if (cb) cb.checked = ui.gangStickerBackPage;
+    update();
+  };
+  labEl('inpRunSheetCost83').oninput = (e) => {
+    if (typeof writeStudioPref === 'function') writeStudioPref('runSheetCost83', Number(e.target.value) || 0);
+    update();
+  };
+  labEl('selRunCur83').onchange = (e) => {
+    if (typeof writeStudioPref === 'function') writeStudioPref('costCurrency', e.target.value);
+    update();
+  };
+
+  labEl('runPrevSheet83').onclick = () => { activeSheetIdx = Math.max(0, activeSheetIdx - 1); update(); };
+  labEl('runNextSheet83').onclick = () => { activeSheetIdx = Math.min((lastPlan?.sheetCount || 1) - 1, activeSheetIdx + 1); update(); };
+
+  area.querySelectorAll('.run83-quick-bar [data-rqty]').forEach((b) => {
+    b.onclick = () => {
+      const q = String(Number(b.dataset.rqty) || 0);
+      inputs.forEach((n) => (n.value = q));
+      activeSheetIdx = 0;
+      update();
+    };
+  });
+  labEl('btnRunRarityMix83').onclick = () => {
+    const mix = computeRarityMixCounts83(2);
+    inputs.forEach((n, i) => (n.value = String(mix[i] || 1)));
+    activeSheetIdx = 0;
+    update();
+    toast(t('Applied rarity-weighted print quantities', 'レア度に応じた印刷枚数を設定しました'));
+  };
+  labEl('btnRunFillSpares83').onclick = () => {
+    if (!lastPlan || lastPlan.spareSlots <= 0 || !inputs.length) return;
+    let rem = lastPlan.spareSlots;
+    const activeIdxs = inputs.map((n, i) => ((Number(n.value) || 0) > 0 ? i : -1)).filter((i) => i >= 0);
+    const pool = activeIdxs.length ? activeIdxs : inputs.map((_, i) => i);
+    let cursor = 0;
+    while (rem > 0) {
+      const idx = pool[cursor % pool.length];
+      inputs[idx].value = String((Number(inputs[idx].value) || 0) + 1);
+      rem--;
+      cursor++;
+    }
+    update();
+    toast(t('Filled all spare slots for 100% sheet utilisation', '余白枠をすべて埋めて面付け効率100%にしました'));
+  };
+
+  labEl('btnRunExportSvg83').onclick = () => {
+    if (!lastPlan) return;
+    const svg = renderImpositionSheetSvg83(lastPlan, activeSheetIdx);
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `Haku_Imposition_${lastPlan.paperKey}_Sheet${activeSheetIdx + 1}.svg`
+    );
+    toast(t('Exported imposition sheet SVG', '面付けシートSVGを書き出しました'));
+  };
+  labEl('btnRunExportCsv83').onclick = () => {
+    if (!lastPlan) return;
+    const csv = buildPrintRunManifestCsv83(lastPlan);
+    downloadBlob(
+      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+      `Haku_Print_Run_Manifest_${lastPlan.paperKey}.csv`
+    );
+    toast(t('Exported print run manifest CSV', '印刷部数マニフェストCSVを書き出しました'));
+  };
+
   labEl('labFill').onclick = () => {
     stickers.forEach((s) => delete s.printQty);
-    labSave('Automatic sheet filling restored');
+    labSave(t('Automatic sheet filling restored', '自動面付けに戻しました'));
   };
   labEl('labKeep').onclick = () => {
     inputs.forEach((n, i) => (stickers[i].printQty = Number(n.value)));
-    labSave('Print quantities saved');
+    labSave(t('Print quantities saved', '印刷数量を保存しました'));
   };
   labEl('labPrint').onclick = () => {
     labEl('labKeep').click();
     labEl('btnExpGangStickersPdf').click();
   };
+
+  update();
 }
 
 function pressArt(area, s) {
@@ -1893,20 +2411,66 @@ function renderPrintCheckPanel(area) {
  <p>${ui.exportArt ? '' : 'Artwork export is switched off. '}${stickers[idx].backdrop === 'holo' && ui.exportTransparent ? 'Foil is supplied by the stock and will be omitted from the colour file.' : ''}</p>
  <label>Inspection view ${makeLabSelect('view22', ['Colour', 'White mask', 'White overlay'])}</label>
  <p>Pink shows spot white in overlay view. Check fine teeth, lettering and edges at full size.</p>
- <button id="proof22" disabled>Registration PDF · A4</button>
- <p>Print both pages at actual size. Measure the 100 mm bars, then hold the pages together against a light to compare the crosshairs. These trim proofs exclude bleed.</p>
- <label>Measured width (mm) <input type="number" step=".1" min="1" id="measure22"></label><output id="delta22"></output>`
+ <div class="labTools">
+   <button id="proof22" disabled>Registration PDF · A4</button>
+   <button type="button" id="btnCalibSheet81" class="primary">${escXml(pickEnJa('Calibration & Choke Ladder PDF · A4', '実寸・白版チョーク校正PDF（A4）'))}</button>
+   <button type="button" id="btnOpenScreenCal81">${escXml(pickEnJa('1:1 Screen Calibrate…', '画面1:1実寸補正…'))}</button>
+ </div>
+ <p>${escXml(pickEnJa('Print at 100% scale (no fit-to-page). Measure both 100 mm calibration bars with a ruler to record your printer’s exact X/Y scale compensation.', '100%実寸で印刷し、縦横100mmバーを定規で測定すると、プリンタの伸縮誤差と補正係数を計算・保存できます。'))}</p>
+ <div class="cal81-measure-grid">
+   <label>${escXml(pickEnJa('Measured width X (mm)', '実測幅 X（mm）'))} <input type="number" step=".1" min="1" id="measure22" value="${typeof getPrintCalibrationPrefs81 === 'function' ? getPrintCalibrationPrefs81().measuredX : 100}"></label>
+   <label>${escXml(pickEnJa('Measured height Y (mm)', '実測高 Y（mm）'))} <input type="number" step=".1" min="1" id="measureY81" value="${typeof getPrintCalibrationPrefs81 === 'function' ? getPrintCalibrationPrefs81().measuredY : 100}"></label>
+ </div>
+ <div class="cal81-delta-row"><output id="delta22"></output><button type="button" id="btnResetPrintCal81">${escXml(pickEnJa('Reset 100%', '100%に戻す'))}</button></div>`
   );
   const button = labEl('proof22'),
     msg = labEl('message20'),
     view = labEl('view22');
-  labEl('measure22').oninput = (e) => {
-    const m = +e.target.value;
-    labEl('delta22').textContent =
-      m > 0
-        ? 'Width error ' + (m - 100).toFixed(2) + '% · Expected seal ' + ((m * mm) / 100).toFixed(2) + ' mm'
-        : '';
+  const updateCalDelta81 = () => {
+    const mx = +labEl('measure22').value;
+    const my = +labEl('measureY81').value;
+    const parts = [];
+    if (mx > 0) {
+      const compX = (10000 / mx).toFixed(2);
+      parts.push(`X ${(mx - 100).toFixed(2)}% (set ${compX}% · seal ${((mx * mm) / 100).toFixed(2)} mm)`);
+    }
+    if (my > 0) {
+      const compY = (10000 / my).toFixed(2);
+      parts.push(`Y ${(my - 100).toFixed(2)}% (set ${compY}%)`);
+    }
+    labEl('delta22').textContent = parts.join('  ·  ');
+    if (mx > 10 && my > 10 && typeof savePrintCalibrationPrefs81 === 'function') {
+      savePrintCalibrationPrefs81({ measuredX: mx, measuredY: my, scaleX: 100 / mx, scaleY: 100 / my });
+    }
   };
+  labEl('measure22').oninput = updateCalDelta81;
+  labEl('measureY81').oninput = updateCalDelta81;
+  labEl('btnResetPrintCal81').onclick = () => {
+    labEl('measure22').value = '100';
+    labEl('measureY81').value = '100';
+    updateCalDelta81();
+    toast(pickEnJa('Reset physical print calibration to 100%', '物理印刷補正を100%にリセットしました'));
+  };
+  labEl('btnOpenScreenCal81').onclick = () => {
+    labEl('pressLab')?.close();
+    const calBtn = labEl('btnCalibrateScreen');
+    if (calBtn) calBtn.click();
+    else labEl('calibrateModal')?.classList.remove('hidden');
+  };
+  labEl('btnCalibSheet81').onclick = async () => {
+    const b = labEl('btnCalibSheet81');
+    b.disabled = true;
+    try {
+      await exportPhysicalCalibrationSheetPdf81(stickers[idx]);
+      toast(pickEnJa('Exported A4 Physical Calibration & Choke Ladder PDF', 'A4実寸・白版チョーク校正PDFを書き出しました'));
+      if (typeof playHankoStamp77 === 'function') playHankoStamp77('寸', pickEnJa('Calib PDF', '校正PDF'));
+    } catch (err) {
+      showLabError(err);
+    } finally {
+      b.disabled = false;
+    }
+  };
+  updateCalDelta81();
   msg.textContent = 'Rendering separations…';
   (async () => {
     const colour = await makeStickerPng(idx, res, false);

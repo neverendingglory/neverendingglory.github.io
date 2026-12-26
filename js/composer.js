@@ -10,18 +10,65 @@ function clampNumber(v, min, max, fallback = 0) {
 function resolveLayerColour(v) {
   return /^#[0-9a-f]{6}$/i.test(v) ? v : '#df302a';
 }
+const LAYER_BLEND_MODES82 = [
+  ['normal', 'Normal', '通常'],
+  ['multiply', 'Multiply', '乗算'],
+  ['screen', 'Screen', 'スクリーン'],
+  ['overlay', 'Overlay', 'オーバーレイ'],
+  ['darken', 'Darken', '比較（暗）'],
+  ['lighten', 'Lighten', '比較（明）'],
+  ['color-dodge', 'Color Dodge', '覆い焼き'],
+  ['hard-light', 'Hard Light', 'ハードライト'],
+  ['difference', 'Difference', '差の絶対値'],
+];
+
+const LAYER_GROUP_TAGS82 = [
+  { id: 'none', en: 'No Group', ja: 'グループなし', color: 'transparent' },
+  { id: 'red', en: 'Vermilion', ja: '朱組', color: '#c43a2b' },
+  { id: 'gold', en: 'Gold', ja: '金組', color: '#d4a644' },
+  { id: 'indigo', en: 'Indigo', ja: '藍組', color: '#2b5d8c' },
+  { id: 'jade', en: 'Bamboo', ja: '竹組', color: '#4c8e64' },
+  { id: 'violet', en: 'Violet', ja: '紫組', color: '#7a4486' },
+];
+
+const LAYER_LABEL_FONTS82 = [
+  'Montserrat',
+  'Dela Gothic One',
+  'Yuji Boku',
+  'Anton',
+  'Alfa Slab One',
+  'IBM Plex Mono',
+];
+
 function buildLayerTransform(o) {
-  return `translate(${clampNumber(o.x, -500, 1500)} ${clampNumber(o.y, -500, 1500)}) rotate(${clampNumber(o.rotate, -360, 360)}) scale(${o.flip ? -1 : 1} 1)`;
+  const sx = o.flip ? -1 : 1;
+  const sy = o.flipY ? -1 : 1;
+  return `translate(${clampNumber(o.x, -500, 1500)} ${clampNumber(o.y, -500, 1500)}) rotate(${clampNumber(o.rotate, -360, 360)}) scale(${sx} ${sy})`;
 }
-function renderLayerObjectSvg(o, i, prefix) {
+
+function renderLayerObjectSvg(o, i, prefix = '') {
   const w = clampNumber(o.size, 10, 1600, 300),
     ink = resolveLayerColour(o.ink);
+  const blend = o.blendMode && o.blendMode !== 'normal' && LAYER_BLEND_MODES82.some(([k]) => k === o.blendMode)
+    ? o.blendMode
+    : '';
+  const styleAttr = blend ? ` style="mix-blend-mode:${blend}"` : '';
+  const opVal = clampNumber(o.opacity, 0, 100, 100) / 100;
   if (getTextileIndex(o) >= 0)
-    return `<g data-object21="${i}" opacity="${clampNumber(o.opacity, 0, 100, 100) / 100}">${renderTextileLayerSvg(o, prefix + 'weave35-' + i)}</g>`;
+    return `<g data-object21="${i}" opacity="${opVal}"${styleAttr}>${renderTextileLayerSvg(o, prefix + 'weave35-' + i)}</g>`;
   let body = '';
+  const outW = clampNumber(o.outlineW, 0, 30, 0);
+  const outCol = o.outlineCol ? resolveLayerColour(o.outlineCol) : '#120f17';
+  const shAmt = clampNumber(o.shadow82, 0, 30, 0);
+  const shadowAttr = shAmt > 0
+    ? ` filter="drop-shadow(0 ${(shAmt * 0.55).toFixed(1)}px ${(shAmt * 0.85).toFixed(1)}px rgba(14,10,8,0.52))"`
+    : '';
   if (o.kind === 'motif' && cutlerOrnamentMap.has(o.motif)) {
     const a = cutlerOrnamentMap.get(o.motif);
-    body = `<g transform="scale(${w / a.w}) translate(${-a.w / 2} ${-a.h / 2})"><path d="${a.d}" fill-rule="evenodd" fill="${ink}"/></g>`;
+    const strokeAttrs = outW > 0
+      ? ` stroke="${outCol}" stroke-width="${((outW * a.w) / Math.max(10, w)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke fill"`
+      : '';
+    body = `<g transform="scale(${w / a.w}) translate(${-a.w / 2} ${-a.h / 2})"><path d="${a.d}" fill-rule="evenodd" fill="${ink}"${strokeAttrs}/></g>`;
   } else if (
     o.kind === 'motif' &&
     PATTERN_CATALOG_MAP.has(o.motif) &&
@@ -30,7 +77,11 @@ function renderLayerObjectSvg(o, i, prefix) {
     body = `<g transform="translate(${-w / 2} ${-w / 2}) scale(${w / 100})">${Object.hasOwn(MOTIF_PATHS, o.motif) ? renderMotifSvg(o.motif, ink) : buildStickerCornerSVG({ bare32: true, cornerStyle: o.motif, gold: ink, accent: ink }, 0, 100, 1, 3)}</g>`;
   } else if (o.kind === 'label') {
     const text = String(o.text || '').slice(0, 70);
-    body = `<text dominant-baseline="central" text-anchor="middle" fill="${ink}" font-family="Montserrat,sans-serif" font-weight="900" font-size="${w / Math.max(1.5, Array.from(text).length * 0.72)}" stroke="#120f17" stroke-width="${w / 90}" paint-order="stroke fill">${escXml(text)}</text>`;
+    const font = LAYER_LABEL_FONTS82.includes(o.fontFamily) ? o.fontFamily : 'Montserrat';
+    const track = clampNumber(o.letterSpacing, -4, 30, 0);
+    const sw = outW > 0 ? outW : w / 90;
+    const sc = o.outlineCol ? outCol : '#120f17';
+    body = `<text dominant-baseline="central" text-anchor="middle" fill="${ink}" font-family="'${escXml(font)}',sans-serif" font-weight="900" font-size="${w / Math.max(1.5, Array.from(text).length * 0.72)}"${track ? ` letter-spacing="${track}"` : ''} stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke fill">${escXml(text)}</text>`;
   } else {
     const src = getArtAsset(o.asset);
     if (!src) return '';
@@ -38,7 +89,7 @@ function renderLayerObjectSvg(o, i, prefix) {
     else
       body = `<image href="${escXml(src)}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/>`;
   }
-  return `<g data-object21="${i}" transform="${buildLayerTransform(o)}" opacity="${clampNumber(o.opacity, 0, 100, 100) / 100}">${body}</g>`;
+  return `<g data-object21="${i}" transform="${buildLayerTransform(o)}" opacity="${opVal}"${styleAttr}${shadowAttr}>${body}</g>`;
 }
 function renderLayerStackSvg(s, zone, layers, prefix = '') {
   return objects21(s)
@@ -62,6 +113,13 @@ function createLayerItem(kind) {
     opacity: 100,
     ink: '#ffb837',
     white: true,
+    blendMode: 'normal',
+    flipY: false,
+    shadow82: 0,
+    outlineW: 0,
+    outlineCol: '#120f17',
+    groupTag: 'none',
+    customName: '',
   };
 }
 function syncLayerInspector(s, i, delta) {
@@ -86,8 +144,22 @@ function readLayerImageFile(file) {
     reader.readAsDataURL(file);
   });
 }
-function bindStageLayerDrag(box, s, change, select) {
+
+function snapLayerCoord82(val, enabled = true, threshold = 16) {
+  if (!enabled) return { val: Math.round(val), snapped: null };
+  const anchors = [150, 333, 500, 667, 850];
+  for (const a of anchors) {
+    if (Math.abs(val - a) <= threshold) return { val: a, snapped: a };
+  }
+  return { val: Math.round(val), snapped: null };
+}
+
+function bindStageLayerDrag(box, s, change, select, opts = {}) {
   let drag = null;
+  const setGuideOverlay = (sx, sy) => {
+    if (!opts.onSnapGuide) return;
+    opts.onSnapGuide(sx, sy);
+  };
   box.addEventListener('pointerdown', (e) => {
     const node = e.target.closest('[data-object21]');
     if (!node || e.button !== 0 || ui.stageSpaceDown) return;
@@ -95,7 +167,7 @@ function bindStageLayerDrag(box, s, change, select) {
     e.preventDefault();
     const i = Number(node.dataset.object21),
       o = objects21(s)[i];
-    if (o.locked) return;
+    if (!o || o.locked) return;
     const inv = node.parentNode.getScreenCTM().inverse();
     drag = {
       i,
@@ -114,16 +186,20 @@ function bindStageLayerDrag(box, s, change, select) {
       pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
     if (!drag.moved && Math.hypot(pt.x - start.x, pt.y - start.y) < 1) return;
     drag.moved = true;
-    syncLayerInspector(s, i, {
-      x: clampNumber(Math.round(o.x + pt.x - start.x), 0, 1000),
-      y: clampNumber(Math.round(o.y + pt.y - start.y), 0, 1000),
-    });
+    const rawX = clampNumber(o.x + pt.x - start.x, 0, 1000);
+    const rawY = clampNumber(o.y + pt.y - start.y, 0, 1000);
+    const snapOn = typeof opts.isSnapEnabled === 'function' ? opts.isSnapEnabled() : false;
+    const sx = snapLayerCoord82(rawX, snapOn && !e.altKey);
+    const sy = snapLayerCoord82(rawY, snapOn && !e.altKey);
+    setGuideOverlay(sx.snapped, sy.snapped);
+    syncLayerInspector(s, i, { x: sx.val, y: sy.val });
     node.setAttribute('transform', buildLayerTransform(objects21(s)[i]));
   });
   function end(e) {
     if (!drag || drag.id !== e.pointerId) return;
     const moved = drag.moved;
     drag = null;
+    setGuideOverlay(null, null);
     if (moved || select) change();
   }
   box.addEventListener('lostpointercapture', end);
@@ -136,7 +212,7 @@ function bindStageLayerDrag(box, s, change, select) {
       e.preventDefault();
       const i = Number(node.dataset.object21),
         o = objects21(s)[i];
-      if (o.locked) return;
+      if (!o || o.locked) return;
       syncLayerInspector(s, i, { size: clampNumber(o.size + (e.deltaY < 0 ? 15 : -15), 20, 1400) });
       select?.(i);
       change();
@@ -179,30 +255,129 @@ function bindInlineTitleEdit(box, s) {
     input.select();
   });
 }
+function alignLayerObject82(o, edge) {
+  if (!o || o.locked) return o;
+  const half = Math.min(340, Math.round((Number(o.size) || 240) / 2));
+  const inset = Math.max(140, Math.min(260, 100 + Math.round(half * 0.45)));
+  if (edge === 'left') o.x = inset;
+  else if (edge === 'center-x') o.x = 500;
+  else if (edge === 'right') o.x = 1000 - inset;
+  else if (edge === 'top') o.y = inset;
+  else if (edge === 'center-y') o.y = 500;
+  else if (edge === 'bottom') o.y = 1000 - inset;
+  else if (edge === 'center-both') {
+    o.x = 500;
+    o.y = 500;
+  }
+  return o;
+}
+
+function distributeLayers82(list, indices, axis = 'x') {
+  const movable = (indices || [])
+    .map((idx) => ({ idx, o: list[idx] }))
+    .filter((item) => item.o && !item.o.locked && !item.o.hidden);
+  if (movable.length < 3) return false;
+  movable.sort((a, b) => Number(a.o[axis] || 500) - Number(b.o[axis] || 500));
+  const first = Number(movable[0].o[axis] || 180);
+  const last = Number(movable[movable.length - 1].o[axis] || 820);
+  const span = Math.abs(last - first) < 20 ? 640 : last - first;
+  const start = Math.abs(last - first) < 20 ? 180 : first;
+  const step = span / (movable.length - 1);
+  movable.forEach((item, n) => {
+    item.o[axis] = clampNumber(Math.round(start + n * step), 0, 1000);
+  });
+  return true;
+}
+
 function renderLayersPanel(area, original) {
+  const t = pickEnJa;
   const s = { ...original, objects21: structuredClone(objects21(original)) };
   let current = s.objects21.length - 1;
-  area.innerHTML = `<div class="layerStudio"><div><div class="labThumb" id="layerCanvas"></div><p>Drag added layers here or on the desk. Shift + wheel resizes. Double-click the title, number or added text on the desk to edit.</p>
- <div class="layerShelf" id="layerShelf"></div></div><div class="lab-tools-col">
- <h3>Layers</h3>
- <div class="labTools"><button id="import21">Import images</button><button id="caption21">Add text</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,.svg" id="files21"></div>
- <div class="lab-row"><select id="motifPicker"></select><button id="add21">Add motif</button></div>
- <div class="lab-row"><select id="ornamentSelect" aria-label="Cutler">${cutlerOrnaments.map((a, i) => `<option value="${a.key}">${a.plate}${(i % 4) + 1} · ${escXml(pickLocaleLabel(a.labels))}</option>`).join('')}</select>
- <button id="add34">${pickLocaleLabel(['Add ornament', '装飾を追加', '新增裝飾', '添加装饰', '장식 추가', 'เพิ่มลายตกแต่ง'])}</button></div>
- <div id="ornamentSwatch"></div><button id="buildOrnamentPackZip">${pickLocaleLabel(['12 ornaments · SVG ZIP', '装飾12点 · SVG ZIP', '12款裝飾 · SVG ZIP', '12款装饰 · SVG ZIP', '장식 12개 · SVG ZIP', 'ลายตกแต่ง 12 แบบ · SVG ZIP'])}</button>
- ${renderTextileControls()}<div id="layerOrderList"></div><div id="layerControls"></div>
- <div class="labTools"><button id="apply21" class="primary">Apply layers</button><button id="fullscreen21">Full screen</button></div>
- <p id="message20"></p></div></div>`;
+  let snapEnabled82 = true;
+  let soloIdx82 = -1;
+  const hist82 = [structuredClone(s.objects21)];
+  let histIdx82 = 0;
+
+  const pushLayerHist82 = () => {
+    const snap = JSON.stringify(s.objects21);
+    if (JSON.stringify(hist82[histIdx82]) === snap) return;
+    hist82.splice(histIdx82 + 1);
+    hist82.push(structuredClone(s.objects21));
+    if (hist82.length > 40) hist82.shift();
+    histIdx82 = hist82.length - 1;
+    syncHistBtns82();
+  };
+
+  area.innerHTML = `<div class="layerStudio"><div>
+   <div class="layer-canvas-wrap82">
+     <div class="labThumb" id="layerCanvas"></div>
+     <svg id="layerSnapGuides82" class="layer-snap-guides82" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+   </div>
+   <div class="layer-canvas-bar82">
+     <label class="layer-snap-chk82"><input type="checkbox" id="chkLayerSnap82" checked> ${escXml(t('Snap guides (Alt bypass)', 'スナップガイド'))}</label>
+     <div class="layer-hist-btns82">
+       <button type="button" id="btnLayerUndo82" disabled title="${escXml(t('Undo layer edit', 'レイヤー操作を戻す'))}">↶</button>
+       <button type="button" id="btnLayerRedo82" disabled title="${escXml(t('Redo layer edit', 'レイヤー操作をやり直す'))}">↷</button>
+       <button type="button" id="btnLayerShowAll82" title="${escXml(t('Show all hidden layers', '非表示レイヤーをすべて表示'))}">${escXml(t('Show All', '全表示'))}</button>
+       <button type="button" id="btnLayerClearAll82" class="btn-danger" title="${escXml(t('Remove all added layers', '追加レイヤーを全削除'))}">${escXml(t('Clear', '全削除'))}</button>
+     </div>
+   </div>
+   <p class="layer-tip82">${escXml(t('Drag added layers here or on the desk. Shift + wheel resizes. Arrow keys nudge (Shift for 20u).', '追加レイヤーはプレビュー上でドラッグ配置できます。Shift＋ホイールで拡大縮小、矢印キーで微調整。'))}</p>
+   <div class="layerShelf" id="layerShelf"></div>
+  </div><div class="lab-tools-col">
+   <h3 class="pressHeading64" data-seal="層">${escXml(t('Layers & Arrangement', 'レイヤー構成・整列'))}</h3>
+   <div class="labTools"><button id="import21">${escXml(t('Import images', '画像を追加'))}</button><button id="caption21">${escXml(t('Add text', 'テキスト追加'))}</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,.svg" id="files21"></div>
+   <div class="lab-row"><select id="motifPicker"></select><button id="add21">${escXml(t('Add motif', '模様を追加'))}</button></div>
+   <div class="lab-row"><select id="ornamentSelect" aria-label="Cutler">${cutlerOrnaments.map((a, i) => `<option value="${a.key}">${a.plate}${(i % 4) + 1} · ${escXml(pickLocaleLabel(a.labels))}</option>`).join('')}</select>
+   <button id="add34">${pickLocaleLabel(['Add ornament', '装飾を追加', '新增裝飾', '添加装饰', '장식 추가', 'เพิ่มลายตกแต่ง'])}</button></div>
+   <div id="ornamentSwatch"></div><button id="buildOrnamentPackZip">${pickLocaleLabel(['12 ornaments · SVG ZIP', '装飾12点 · SVG ZIP', '12款裝飾 · SVG ZIP', '12款装饰 · SVG ZIP', '장식 12개 · SVG ZIP', 'ลายตกแต่ง 12 แบบ · SVG ZIP'])}</button>
+   ${renderTextileControls()}
+   <div id="layerOrderList"></div>
+   <div id="layerControls"></div>
+   <div class="labTools"><button id="apply21" class="primary">${escXml(t('Apply layers', 'レイヤーを適用'))}</button><button id="fullscreen21">${escXml(t('Full screen', 'ワイド表示'))}</button></div>
+   <p id="message20"></p></div></div>`;
+
   localizePatternSelect(labEl('motifPicker'));
   const view = labEl('layerCanvas'),
+    snapSvg = labEl('layerSnapGuides82'),
     order = labEl('layerOrderList'),
     controls = labEl('layerControls'),
     shelf = labEl('layerShelf');
-  const draw = () => {
-    view.innerHTML = labPreview(s);
+
+  const syncHistBtns82 = () => {
+    const u = labEl('btnLayerUndo82');
+    const r = labEl('btnLayerRedo82');
+    if (u) u.disabled = histIdx82 <= 0;
+    if (r) r.disabled = histIdx82 >= hist82.length - 1;
   };
+
+  const renderSnapLines82 = (sx, sy) => {
+    if (!snapSvg) return;
+    let markup = '';
+    if (sx != null) {
+      markup += `<line x1="${sx}" y1="0" x2="${sx}" y2="1000" stroke="${sx === 500 ? '#c43a2b' : '#c9a04c'}" stroke-width="3" stroke-dasharray="14 10"/>`;
+    }
+    if (sy != null) {
+      markup += `<line x1="0" y1="${sy}" x2="1000" y2="${sy}" stroke="${sy === 500 ? '#c43a2b' : '#c9a04c'}" stroke-width="3" stroke-dasharray="14 10"/>`;
+    }
+    snapSvg.innerHTML = markup;
+  };
+
+  const draw = () => {
+    if (soloIdx82 >= 0 && s.objects21[soloIdx82]) {
+      const soloModel = {
+        ...s,
+        objects21: s.objects21.map((item, idx) => (idx === soloIdx82 ? { ...item, hidden: false } : { ...item, hidden: true })),
+      };
+      view.innerHTML = labPreview(soloModel);
+    } else {
+      view.innerHTML = labPreview(s);
+    }
+  };
+
   const label = (o) =>
-    getTextileIndex(o) >= 0
+    (o.customName && String(o.customName).trim()) ||
+    (getTextileIndex(o) >= 0
       ? pickLocaleLabel(CUTLER_TEXTILES[getTextileIndex(o)].slice(1))
       : o.kind === 'label'
         ? o.text
@@ -210,22 +385,27 @@ function renderLayersPanel(area, original) {
           ? cutlerOrnamentMap.has(o.motif)
             ? pickLocaleLabel(cutlerOrnamentMap.get(o.motif).labels)
             : formatPatternLabel(o.motif)
-          : o.name;
+          : o.name);
+
   function add(o, first = false) {
+    soloIdx82 = -1;
     if (first) {
       s.objects21.unshift(o);
       current = 0;
-      refresh();
-      return;
+    } else {
+      s.objects21.push(o);
+      current = s.objects21.length - 1;
     }
-    s.objects21.push(o);
-    current = s.objects21.length - 1;
+    pushLayerHist82();
     refresh();
   }
-  function set(values) {
+
+  function set(values, recordHist = false) {
     syncLayerInspector(s, current, values);
     draw();
+    if (recordHist) pushLayerHist82();
   }
+
   let dragLayerIdx92 = -1;
   function moveLayer92(fromIdx, toIdx, targetZone) {
     if (fromIdx < 0 || fromIdx >= s.objects21.length) return;
@@ -236,18 +416,46 @@ function renderLayersPanel(area, original) {
     insertAt = Math.max(0, Math.min(s.objects21.length, insertAt));
     s.objects21.splice(insertAt, 0, moved);
     current = insertAt;
+    pushLayerHist82();
     refresh();
   }
+
+  function moveLayerExtreme82(toTop) {
+    const o = s.objects21[current];
+    if (!o) return;
+    const zone = o.zone;
+    const [moved] = s.objects21.splice(current, 1);
+    if (toTop) {
+      s.objects21.push(moved);
+      current = s.objects21.length - 1;
+    } else {
+      const firstInZone = s.objects21.findIndex((item) => item.zone === zone);
+      const pos = firstInZone >= 0 ? firstInZone : 0;
+      s.objects21.splice(pos, 0, moved);
+      current = pos;
+    }
+    pushLayerHist82();
+    refresh();
+  }
+
   function refresh() {
+    if (soloIdx82 >= s.objects21.length) soloIdx82 = -1;
+    if (current >= s.objects21.length) current = s.objects21.length - 1;
     order.replaceChildren();
     controls.replaceChildren();
+    const clearAllBtn = labEl('btnLayerClearAll82');
+    const showAllBtn = labEl('btnLayerShowAll82');
+    if (clearAllBtn) clearAllBtn.disabled = !s.objects21.length;
+    if (showAllBtn) showAllBtn.disabled = !s.objects21.some((x) => x.hidden) && soloIdx82 < 0;
+
     for (const [zone, name] of [
-      ['top', 'Above lettering'],
-      ['middle', 'Over main head'],
-      ['base', 'Behind main head'],
+      ['top', t('Above lettering', '文字より手前')],
+      ['middle', t('Over main head', '原画の上')],
+      ['base', t('Behind main head', '原画の後ろ')],
     ]) {
+      const zoneItems = s.objects21.filter((item) => item.zone === zone);
       const title = document.createElement('small');
-      title.textContent = name;
+      title.textContent = `${name} (${zoneItems.length})`;
       title.dataset.dropZone92 = zone;
       title.ondragover = (e) => {
         if (dragLayerIdx92 < 0) return;
@@ -265,7 +473,11 @@ function renderLayersPanel(area, original) {
       order.append(title);
       s.objects21.forEach((o, i) => {
         if (o.zone !== zone) return;
-        const b = makeLabButton((o.hidden ? '○ ' : '● ') + (o.locked ? '▣ ' : '') + label(o), () => {
+        const grp = LAYER_GROUP_TAGS82.find((g) => g.id === (o.groupTag || 'none'));
+        const kindTag = o.kind === 'label' ? 'T' : o.kind === 'motif' ? '紋' : '画';
+        const blendMark = o.blendMode && o.blendMode !== 'normal' ? ` · ${o.blendMode}` : '';
+        const soloMark = soloIdx82 === i ? ' [SOLO]' : '';
+        const b = makeLabButton('', () => {
           current = i;
           refresh();
         });
@@ -274,7 +486,12 @@ function renderLayersPanel(area, original) {
         b.draggable = true;
         b.dataset.layerIdx92 = String(i);
         b.dataset.layerZone92 = zone;
-        b.title = pickEnJa('Drag to reorder or move between zones', 'ドラッグで順序やゾーンを変更');
+        b.title = t('Drag to reorder or move between zones', 'ドラッグで順序やゾーンを変更');
+        b.innerHTML =
+          `<span class="layer-row-dot82" style="background:${grp && grp.id !== 'none' ? grp.color : 'transparent'};border-color:${grp && grp.id !== 'none' ? grp.color : 'currentColor'}"></span>` +
+          `<span class="layer-kind-badge82">${kindTag}</span>` +
+          `<span class="layer-row-name82">${o.hidden ? '○ ' : '● '}${o.locked ? '▣ ' : ''}${escXml(label(o))}${escXml(blendMark + soloMark)}</span>` +
+          `<span class="layer-row-meta82">${Number(o.opacity ?? 100)}%</span>`;
         b.ondragstart = (e) => {
           dragLayerIdx92 = i;
           b.classList.add('is-dragging92');
@@ -302,39 +519,144 @@ function renderLayersPanel(area, original) {
         title.after(b);
       });
     }
+
     const o = s.objects21[current];
     draw();
+    syncHistBtns82();
     if (!o) {
-      controls.textContent =
-        'Choose a head or saved image below the preview, add a motif, or drop files onto the seal.';
+      controls.textContent = t(
+        'Choose a head or saved image below the preview, add a motif, or drop files onto the seal.',
+        'プレビュー下の原画や模様を選ぶか、画像ファイルをドラッグ＆ドロップしてレイヤーを追加してください。'
+      );
       return;
     }
-    controls.innerHTML = `<div class="labTools"><button id="show21">${o.hidden ? 'Show' : 'Hide'}</button><button id="lock21">${o.locked ? 'Unlock' : 'Lock'}</button><button id="clone21">Duplicate</button></div>
-  <fieldset ${o.locked ? 'disabled' : ''}>
-  <div class="lab-row"><select id="zone21"><option value="base">Behind main head</option><option value="middle">Over main head</option><option value="top">Above lettering</option></select>
-  <button id="up21">↑</button><button id="down21">↓</button><button id="remove21">Remove</button></div>
-  ${o.kind === 'label' ? '<input id="text21" maxlength="70" aria-label="Text">' : ''}
-  ${o.kind !== 'image' ? '<input id="ink21" type="color" aria-label="Ink">' : ''}
-  ${getTextileIndex(o) >= 0 ? `<label>${pickLocaleLabel(['Ground', '地色', '底色', '底色', '바탕색', 'สีพื้น'])} <input type="color" id="ground3521"></label><label><input type="checkbox" id="clear3521"> ${pickLocaleLabel(['Transparent ground', '背景を透明に', '透明背景', '透明背景', '투명 배경', 'พื้นโปร่งใส'])}</label>` : ''}
-  ${[getTextileIndex(o) >= 0 ? ['size', 70, 500] : ['size', 20, 1400], ...(getTextileIndex(o) >= 0 ? [['strength', 0, 100]] : []), ['rotate', -180, 180], ['opacity', 0, 100], ['x', 0, 1000], ['y', 0, 1000]].map(([k, min, max]) => `<label class="lab-row">${k === 'strength' ? pickLocaleLabel(['Pattern strength', '柄の濃さ', '圖案濃度', '图案浓度', '무늬 농도', 'ความเข้มลาย']) : k} ${makeLabRange(k + '21', min, max, o[k])}<output>${Number(o[k])}</output></label>`).join('')}
-  <label><input type="checkbox" id="flip21"> Mirror</label> <label><input type="checkbox" id="white21"> Spot white</label></fieldset>`;
+
+    const sameZoneIdxs = s.objects21.map((item, idx) => (item.zone === o.zone ? idx : -1)).filter((idx) => idx >= 0);
+    const grpIdxs = o.groupTag && o.groupTag !== 'none'
+      ? s.objects21.map((item, idx) => (item.groupTag === o.groupTag ? idx : -1)).filter((idx) => idx >= 0)
+      : [];
+    const distTargets = grpIdxs.length >= 3 ? grpIdxs : sameZoneIdxs;
+    const canDist = distTargets.filter((idx) => !s.objects21[idx].locked && !s.objects21[idx].hidden).length >= 3;
+
+    controls.innerHTML = `<div class="labTools">
+      <button id="show21">${o.hidden ? t('Show', '表示') : t('Hide', '非表示')}</button>
+      <button id="lock21">${o.locked ? t('Unlock', 'ロック解除') : t('Lock', 'ロック')}</button>
+      <button type="button" id="btnLayerSolo82" aria-pressed="${soloIdx82 === current}" title="${escXml(t('Solo this layer', 'このレイヤーのみ表示'))}">${escXml(t('Solo', '単独'))}</button>
+      <button id="clone21">${escXml(t('Duplicate', '複製'))}</button>
+      <button type="button" id="btnLayerMirrorCopy82" title="${escXml(t('Create horizontally mirrored twin across centre axis', '中央軸で左右対称の複製を作成'))}">${escXml(t('Mirror Twin', '対称複製'))}</button>
+    </div>
+    <fieldset ${o.locked ? 'disabled' : ''}>
+      <div class="layer-name-group82">
+        <input id="customName82" type="text" maxlength="28" value="${escXml(o.customName || '')}" placeholder="${escXml(t('Layer name (optional)', 'レイヤー名（任意）'))}" aria-label="${escXml(t('Layer name', 'レイヤー名'))}">
+        <select id="groupTag82" aria-label="${escXml(t('Layer group', 'グループ色'))}">
+          ${LAYER_GROUP_TAGS82.map((g) => `<option value="${g.id}"${(o.groupTag || 'none') === g.id ? ' selected' : ''}>${escXml(t(g.en, g.ja))}</option>`).join('')}
+        </select>
+      </div>
+      ${grpIdxs.length >= 2 ? `<div class="layer-group-ops82"><small>${escXml(t(`Group (${grpIdxs.length} layers):`, `グループ (${grpIdxs.length}層):`))}</small><button type="button" id="btnGrpToggleVis82">${escXml(t('Toggle Vis', '表示切替'))}</button><button type="button" id="btnGrpCenter82">${escXml(t('Centre Group', '中央揃え'))}</button></div>` : ''}
+      <div class="lab-row">
+        <select id="zone21"><option value="base">${escXml(t('Behind main head', '原画の後ろ'))}</option><option value="middle">${escXml(t('Over main head', '原画の上'))}</option><option value="top">${escXml(t('Above lettering', '文字より手前'))}</option></select>
+        <button type="button" id="btnLayerFront82" title="${escXml(t('Bring to front of zone', '最前面へ'))}">⤒</button>
+        <button id="up21" title="${escXml(t('Move up one step', '1つ前面へ'))}">↑</button>
+        <button id="down21" title="${escXml(t('Move down one step', '1つ背面へ'))}">↓</button>
+        <button type="button" id="btnLayerBack82" title="${escXml(t('Send to back of zone', '最背面へ'))}">⤓</button>
+        <button id="remove21" class="btn-danger">${escXml(t('Remove', '削除'))}</button>
+      </div>
+      <div id="layerArrangeBar82" class="layer-arrange-bar82" role="group" aria-label="${escXml(t('Align & distribute', '整列と均等配置'))}">
+        <button type="button" data-align82="left" title="${escXml(t('Align left safe edge', '左揃え'))}">⇤</button>
+        <button type="button" data-align82="center-x" title="${escXml(t('Centre horizontally', '左右中央'))}">⇿</button>
+        <button type="button" data-align82="right" title="${escXml(t('Align right safe edge', '右揃え'))}">⇥</button>
+        <button type="button" data-align82="top" title="${escXml(t('Align top safe edge', '上揃え'))}">⤒</button>
+        <button type="button" data-align82="center-y" title="${escXml(t('Centre vertically', '上下中央'))}">↕</button>
+        <button type="button" data-align82="bottom" title="${escXml(t('Align bottom safe edge', '下揃え'))}">⤓</button>
+        <button type="button" data-align82="center-both" title="${escXml(t('Centre on canvas (500, 500)', '中央 (500, 500)'))}">◎</button>
+        <button type="button" id="btnLayerDistH82" ${canDist ? '' : 'disabled'} title="${escXml(t('Distribute 3+ layers horizontally', '水平均等配置（3層以上）'))}">${escXml(t('Dist H', '水平均等'))}</button>
+        <button type="button" id="btnLayerDistV82" ${canDist ? '' : 'disabled'} title="${escXml(t('Distribute 3+ layers vertically', '垂直均等配置（3層以上）'))}">${escXml(t('Dist V', '垂直均等'))}</button>
+      </div>
+      <div class="layer-style-row82">
+        <label>${escXml(t('Blend', '合成'))}
+          <select id="blendMode82">
+            ${LAYER_BLEND_MODES82.map(([id, en, ja]) => `<option value="${id}"${(o.blendMode || 'normal') === id ? ' selected' : ''}>${escXml(t(en, ja))}</option>`).join('')}
+          </select>
+        </label>
+        ${o.kind !== 'image' ? `<label>${escXml(t('Ink', '色'))} <input id="ink21" type="color" aria-label="Ink"></label>` : ''}
+        ${o.kind !== 'image' && getTextileIndex(o) < 0 ? `<label>${escXml(t('Outline', '縁色'))} <input id="outlineCol82" type="color" value="${escXml(o.outlineCol || '#120f17')}"></label>` : ''}
+      </div>
+      ${o.kind === 'label' ? `<div class="layer-label-row82">
+        <input id="text21" maxlength="70" aria-label="Text">
+        <select id="fontFamily82" aria-label="${escXml(t('Label font', '書体'))}">
+          ${LAYER_LABEL_FONTS82.map((f) => `<option value="${f}"${(o.fontFamily || 'Montserrat') === f ? ' selected' : ''}>${f}</option>`).join('')}
+        </select>
+      </div>` : ''}
+      ${getTextileIndex(o) >= 0 ? `<label>${pickLocaleLabel(['Ground', '地色', '底色', '底色', '바탕색', 'สีพื้น'])} <input type="color" id="ground3521"></label><label><input type="checkbox" id="clear3521"> ${pickLocaleLabel(['Transparent ground', '背景を透明に', '透明背景', '透明背景', '투명 배경', 'พื้นโปร่งใส'])}</label>` : ''}
+      ${[
+        getTextileIndex(o) >= 0 ? ['size', 70, 500] : ['size', 20, 1400],
+        ...(getTextileIndex(o) >= 0 ? [['strength', 0, 100]] : []),
+        ['rotate', -180, 180],
+        ['opacity', 0, 100],
+        ['x', 0, 1000],
+        ['y', 0, 1000],
+        ...(getTextileIndex(o) < 0 ? [['shadow82', 0, 30]] : []),
+        ...(o.kind !== 'image' && getTextileIndex(o) < 0 ? [['outlineW', 0, 28]] : []),
+        ...(o.kind === 'label' ? [['letterSpacing', -4, 28]] : []),
+      ]
+        .map(([k, min, max]) => {
+          const val = Number(o[k] ?? 0);
+          const lbl =
+            k === 'strength'
+              ? pickLocaleLabel(['Pattern strength', '柄の濃さ', '圖案濃度', '图案浓度', '무늬 농도', 'ความเข้มลาย'])
+              : k === 'shadow82'
+                ? t('Shadow', '影')
+                : k === 'outlineW'
+                  ? t('Outline', '縁幅')
+                  : k === 'letterSpacing'
+                    ? t('Tracking', '字間')
+                    : k;
+          const idAttr = ['shadow82', 'outlineW', 'letterSpacing'].includes(k) ? k + '_82' : k + '21';
+          return `<label class="lab-row">${escXml(lbl)} ${makeLabRange(idAttr, min, max, val)}<output>${val}</output></label>`;
+        })
+        .join('')}
+      <div class="layer-checks82">
+        <label><input type="checkbox" id="flip21"> ${escXml(t('Flip H', '左右反転'))}</label>
+        <label><input type="checkbox" id="flipY82"${o.flipY ? ' checked' : ''}> ${escXml(t('Flip V', '上下反転'))}</label>
+        <label><input type="checkbox" id="white21"> ${escXml(t('Spot white', '白版あり'))}</label>
+      </div>
+    </fieldset>`;
+
     labEl('show21').onclick = () => {
-      set({ hidden: !o.hidden });
+      set({ hidden: !o.hidden }, true);
       refresh();
     };
     labEl('lock21').onclick = () => {
-      set({ locked: !o.locked });
+      set({ locked: !o.locked }, true);
+      refresh();
+    };
+    labEl('btnLayerSolo82').onclick = () => {
+      soloIdx82 = soloIdx82 === current ? -1 : current;
       refresh();
     };
     labEl('clone21').onclick = () => {
-      const t = s.objects21[current];
-      add({ ...t, locked: false, x: Math.min(980, t.x + 45), y: Math.min(980, t.y + 45) });
+      const curObj = s.objects21[current];
+      add({ ...structuredClone(curObj), locked: false, x: Math.min(980, curObj.x + 45), y: Math.min(980, curObj.y + 45) });
+    };
+    labEl('btnLayerMirrorCopy82').onclick = () => {
+      const curObj = s.objects21[current];
+      add({
+        ...structuredClone(curObj),
+        locked: false,
+        x: clampNumber(1000 - Number(curObj.x || 500), 0, 1000),
+        flip: !curObj.flip,
+        rotate: -Number(curObj.rotate || 0),
+        customName: (curObj.customName ? curObj.customName + ' ' : '') + t('(Mirror)', '（対称）'),
+      });
     };
     labEl('remove21').onclick = () => {
       s.objects21.splice(current, 1);
       current = Math.min(current, s.objects21.length - 1);
+      pushLayerHist82();
       refresh();
     };
+    labEl('btnLayerFront82').onclick = () => moveLayerExtreme82(true);
+    labEl('btnLayerBack82').onclick = () => moveLayerExtreme82(false);
     for (const [id, dir] of [
       ['up21', 1],
       ['down21', -1],
@@ -346,9 +668,65 @@ function renderLayersPanel(area, original) {
           const arr = s.objects21;
           [arr[current], arr[j]] = [arr[j], arr[current]];
           current = j;
+          pushLayerHist82();
           refresh();
         }
       };
+
+    // Alignment & Distribution actions
+    controls.querySelectorAll('[data-align82]').forEach((ab) => {
+      ab.onclick = () => {
+        alignLayerObject82(s.objects21[current], ab.dataset.align82);
+        pushLayerHist82();
+        refresh();
+      };
+    });
+    const distH = labEl('btnLayerDistH82');
+    const distV = labEl('btnLayerDistV82');
+    if (distH) {
+      distH.onclick = () => {
+        if (distributeLayers82(s.objects21, distTargets, 'x')) {
+          pushLayerHist82();
+          refresh();
+        }
+      };
+    }
+    if (distV) {
+      distV.onclick = () => {
+        if (distributeLayers82(s.objects21, distTargets, 'y')) {
+          pushLayerHist82();
+          refresh();
+        }
+      };
+    }
+    const grpVis = labEl('btnGrpToggleVis82');
+    if (grpVis) {
+      grpVis.onclick = () => {
+        const anyShown = grpIdxs.some((idx) => !s.objects21[idx].hidden);
+        for (const idx of grpIdxs) s.objects21[idx].hidden = anyShown;
+        pushLayerHist82();
+        refresh();
+      };
+    }
+    const grpCtr = labEl('btnGrpCenter82');
+    if (grpCtr) {
+      grpCtr.onclick = () => {
+        const movable = grpIdxs.filter((idx) => !s.objects21[idx].locked);
+        if (!movable.length) return;
+        const avgX = movable.reduce((acc, idx) => acc + Number(s.objects21[idx].x || 500), 0) / movable.length;
+        const avgY = movable.reduce((acc, idx) => acc + Number(s.objects21[idx].y || 500), 0) / movable.length;
+        const dx = Math.round(500 - avgX);
+        const dy = Math.round(500 - avgY);
+        for (const idx of movable) {
+          s.objects21[idx].x = clampNumber(Math.round(Number(s.objects21[idx].x || 500) + dx), 0, 1000);
+          s.objects21[idx].y = clampNumber(Math.round(Number(s.objects21[idx].y || 500) + dy), 0, 1000);
+        }
+        pushLayerHist82();
+        refresh();
+      };
+    }
+
+    // Legacy 21 bindings + new 82 property bindings
     for (const k of [
       'x',
       'y',
@@ -375,10 +753,97 @@ function renderLayersPanel(area, original) {
         });
         if (field.type === 'range') field.nextElementSibling.value = field.value;
       };
-      if (k === 'zone' || k === 'text') field.onchange = refresh;
+      field.onchange = () => {
+        pushLayerHist82();
+        if (k === 'zone' || k === 'text') refresh();
+      };
+    }
+
+    for (const [id, prop] of [
+      ['customName82', 'customName'],
+      ['groupTag82', 'groupTag'],
+      ['blendMode82', 'blendMode'],
+      ['outlineCol82', 'outlineCol'],
+      ['fontFamily82', 'fontFamily'],
+      ['flipY82', 'flipY'],
+      ['shadow82_82', 'shadow82'],
+      ['outlineW_82', 'outlineW'],
+      ['letterSpacing_82', 'letterSpacing'],
+    ]) {
+      const field = controls.querySelector('#' + id);
+      if (!field) continue;
+      field.oninput = () => {
+        const val = field.type === 'checkbox' ? field.checked : field.type === 'range' ? +field.value : field.value;
+        set({ [prop]: val });
+        if (field.type === 'range') field.nextElementSibling.value = field.value;
+      };
+      field.onchange = () => {
+        pushLayerHist82();
+        if (['customName', 'groupTag', 'blendMode'].includes(prop)) refresh();
+      };
     }
   }
-  bindStageLayerDrag(view, s, refresh, (i) => (current = i));
+
+  // Undo / Redo / Snap / Show All / Clear All bindings
+  labEl('chkLayerSnap82').onchange = (e) => {
+    snapEnabled82 = Boolean(e.target.checked);
+    if (!snapEnabled82) renderSnapLines82(null, null);
+  };
+  labEl('btnLayerUndo82').onclick = () => {
+    if (histIdx82 <= 0) return;
+    histIdx82--;
+    s.objects21 = structuredClone(hist82[histIdx82]);
+    current = Math.min(current, s.objects21.length - 1);
+    refresh();
+  };
+  labEl('btnLayerRedo82').onclick = () => {
+    if (histIdx82 >= hist82.length - 1) return;
+    histIdx82++;
+    s.objects21 = structuredClone(hist82[histIdx82]);
+    current = Math.min(current, s.objects21.length - 1);
+    refresh();
+  };
+  labEl('btnLayerShowAll82').onclick = () => {
+    soloIdx82 = -1;
+    for (const item of s.objects21) item.hidden = false;
+    pushLayerHist82();
+    refresh();
+  };
+  labEl('btnLayerClearAll82').onclick = () => {
+    if (!s.objects21.length) return;
+    soloIdx82 = -1;
+    s.objects21 = [];
+    current = -1;
+    pushLayerHist82();
+    refresh();
+  };
+
+  // Keyboard arrow-nudge inside Layer Studio
+  area.onkeydown = (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const o = s.objects21[current];
+    if (!o || o.locked) return;
+    const step = e.shiftKey ? 20 : 4;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); set({ x: clampNumber(o.x - step, 0, 1000) }, true); refresh(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); set({ x: clampNumber(o.x + step, 0, 1000) }, true); refresh(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); set({ y: clampNumber(o.y - step, 0, 1000) }, true); refresh(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); set({ y: clampNumber(o.y + step, 0, 1000) }, true); refresh(); }
+  };
+
+  bindStageLayerDrag(
+    view,
+    s,
+    () => {
+      pushLayerHist82();
+      refresh();
+    },
+    (i) => (current = i),
+    {
+      isSnapEnabled: () => snapEnabled82,
+      onSnapGuide: renderSnapLines82,
+    }
+  );
   const addImage = (asset, name) => add({ ...createLayerItem('image'), asset, name });
   const used = new Set();
   function thumb(asset, name) {
@@ -420,17 +885,20 @@ function renderLayersPanel(area, original) {
     else load(e.dataTransfer.files);
     if (used.has(asset)) {
       const r = view.getBoundingClientRect();
-      set({
-        x: Math.round((1000 * (e.clientX - r.left)) / r.width),
-        y: Math.round((1000 * (e.clientY - r.top)) / r.height),
-      });
+      set(
+        {
+          x: Math.round((1000 * (e.clientX - r.left)) / r.width),
+          y: Math.round((1000 * (e.clientY - r.top)) / r.height),
+        },
+        true
+      );
       refresh();
     }
   };
   labEl('files21').onchange = (e) => load(Array.from(e.target.files));
   labEl('import21').onclick = () => labEl('files21').click();
   labEl('caption21').onclick = () =>
-    add({ ...createLayerItem('label'), text: 'LIMITED', zone: 'top', y: 825 });
+    add({ ...createLayerItem('label'), text: 'LIMITED', zone: 'top', y: 825, fontFamily: 'Montserrat' });
   wireTextilePanel(add);
   const ornament = labEl('ornamentSelect');
   ornament.onchange = () => {
@@ -454,7 +922,7 @@ function renderLayersPanel(area, original) {
     add({ ...createLayerItem('motif'), size: 155, motif: labEl('motifPicker').value });
   labEl('apply21').onclick = () => {
     original.objects21 = s.objects21;
-    labSave('Layers applied');
+    labSave(t('Layers applied', 'レイヤーを適用しました'));
   };
   labEl('fullscreen21').onclick = () => labEl('pressLab').classList.toggle('lab-wide');
   refresh();

@@ -3052,7 +3052,295 @@ async function toggleMotionTilt() {
     labEl('labChoice').textContent = e.message;
   }
 }
-async function loadIccProfile(file) {
+// === v41.81 — Physical Print Calibration & ICC Colour Management ===
+const BUILT_IN_PRESS_PROFILES81 = {
+  'japan-coated': {
+    id: 'japan-coated',
+    en: 'Japan Color 2001 Coated (Offset / Gloss)',
+    ja: 'Japan Color 2001 Coated（コート紙・光沢）',
+    tacLimit: 320,
+    dotGain: 0.14,
+    gcr: 0.72,
+    chroma: 0.92,
+    paperWhite: [251, 249, 244],
+    dmax: 14,
+  },
+  'japan-uncoated': {
+    id: 'japan-uncoated',
+    en: 'Japan Color Uncoated / Washi Stock',
+    ja: 'Japan Color 非塗工・和紙用紙',
+    tacLimit: 260,
+    dotGain: 0.21,
+    gcr: 0.82,
+    chroma: 0.78,
+    paperWhite: [246, 239, 224],
+    dmax: 32,
+  },
+  fogra39: {
+    id: 'fogra39',
+    en: 'ISO Coated v2 (FOGRA39 · EU Offset)',
+    ja: 'ISO Coated v2（FOGRA39・欧州コート）',
+    tacLimit: 330,
+    dotGain: 0.13,
+    gcr: 0.70,
+    chroma: 0.93,
+    paperWhite: [252, 251, 248],
+    dmax: 12,
+  },
+  'swop-v2': {
+    id: 'swop-v2',
+    en: 'US Web Coated SWOP v2 (Sticker Shops)',
+    ja: 'US Web Coated SWOP v2（海外シール印刷）',
+    tacLimit: 300,
+    dotGain: 0.16,
+    gcr: 0.75,
+    chroma: 0.88,
+    paperWhite: [249, 247, 242],
+    dmax: 18,
+  },
+  'uv-foil': {
+    id: 'uv-foil',
+    en: 'UV LED Digital on Foil + White Base',
+    ja: 'UVデジタル印刷（ホロ箔＋白版）',
+    tacLimit: 280,
+    dotGain: 0.10,
+    gcr: 0.68,
+    chroma: 0.96,
+    paperWhite: [253, 253, 252],
+    dmax: 16,
+  },
+};
+
+const ICC_RENDERING_INTENTS81 = [
+  { id: 0, key: 'perceptual', en: 'Perceptual (Photographic)', ja: '知覚的（写真・グラデ向け）' },
+  { id: 1, key: 'relative', en: 'Relative Colorimetric (Print Match)', ja: '相対的な色域を維持（標準校正）' },
+  { id: 2, key: 'saturation', en: 'Saturation (Vivid Graphics)', ja: '彩度優先（グラフィック向け）' },
+  { id: 3, key: 'absolute', en: 'Absolute Colorimetric (Paper White)', ja: '絶対的な色域を維持（紙白再現）' },
+];
+
+function getPrintCalibrationPrefs81() {
+  const def = {
+    profileKey: 'japan-coated',
+    intent: 1,
+    bpc: true,
+    measuredX: 100,
+    measuredY: 100,
+    scaleX: 1,
+    scaleY: 1,
+  };
+  const saved = typeof readStudioPref === 'function' ? readStudioPref('printCal81', null) : null;
+  if (!saved || typeof saved !== 'object') return def;
+  return {
+    profileKey: BUILT_IN_PRESS_PROFILES81[saved.profileKey] ? saved.profileKey : def.profileKey,
+    intent: [0, 1, 2, 3].includes(Number(saved.intent)) ? Number(saved.intent) : def.intent,
+    bpc: saved.bpc !== false,
+    measuredX: Number(saved.measuredX) > 10 ? Number(saved.measuredX) : 100,
+    measuredY: Number(saved.measuredY) > 10 ? Number(saved.measuredY) : 100,
+    scaleX: Number(saved.scaleX) > 0.5 && Number(saved.scaleX) < 1.5 ? Number(saved.scaleX) : 1,
+    scaleY: Number(saved.scaleY) > 0.5 && Number(saved.scaleY) < 1.5 ? Number(saved.scaleY) : 1,
+  };
+}
+
+function savePrintCalibrationPrefs81(patch) {
+  const next = { ...getPrintCalibrationPrefs81(), ...(patch || {}) };
+  if (typeof writeStudioPref === 'function') writeStudioPref('printCal81', next);
+  return next;
+}
+
+function rgbToProfileCmyk81(r, g, b, profile, intent = 1, bpc = true) {
+  const p = profile || BUILT_IN_PRESS_PROFILES81['japan-coated'];
+  let rn = r / 255;
+  let gn = g / 255;
+  let bn = b / 255;
+
+  // Apply intent-driven chroma compression before separation
+  const lum = 0.299 * rn + 0.587 * gn + 0.114 * bn;
+  const intentChroma =
+    intent === 0 ? p.chroma * 0.96 : intent === 2 ? Math.min(0.99, p.chroma * 1.05) : p.chroma;
+  rn = Math.max(0, Math.min(1, lum + (rn - lum) * intentChroma));
+  gn = Math.max(0, Math.min(1, lum + (gn - lum) * intentChroma));
+  bn = Math.max(0, Math.min(1, lum + (bn - lum) * intentChroma));
+
+  // Neon cyan / electric blue / bright green CMYK gamut roll-off
+  const mx = Math.max(rn, gn, bn);
+  const mn = Math.min(rn, gn, bn);
+  const sat = mx > 0 ? (mx - mn) / mx : 0;
+  if (sat > 0.68) {
+    const excess = (sat - 0.68) * (1 - p.chroma * 0.65);
+    rn = rn + (lum - rn) * excess;
+    gn = gn + (lum - gn) * excess;
+    bn = bn + (lum - bn) * excess;
+  }
+
+  let c = 1 - rn;
+  let m = 1 - gn;
+  let y = 1 - bn;
+  const kRaw = Math.min(c, m, y);
+  const k = Math.max(0, Math.min(1, Math.pow(kRaw, 1.15) * p.gcr));
+  const denom = 1 - kRaw * p.gcr;
+  if (denom > 0.001) {
+    c = Math.max(0, Math.min(1, (c - kRaw * p.gcr) / denom));
+    m = Math.max(0, Math.min(1, (m - kRaw * p.gcr) / denom));
+    y = Math.max(0, Math.min(1, (y - kRaw * p.gcr) / denom));
+  } else {
+    c = m = y = 0;
+  }
+
+  // Enforce profile TAC ceiling gently when separating
+  const tac = (c + m + y + k) * 100;
+  const maxAllowed = p.tacLimit + 18;
+  if (tac > maxAllowed) {
+    const scale = (maxAllowed - k * 100) / Math.max(1, (c + m + y) * 100);
+    c = Math.max(0, Math.min(1, c * scale));
+    m = Math.max(0, Math.min(1, m * scale));
+    y = Math.max(0, Math.min(1, y * scale));
+  }
+
+  // Simulate reverse CMYK -> sRGB proof with paper dot gain & substrate white
+  const gain = (v) => Math.max(0, Math.min(1, v + p.dotGain * v * (1 - v)));
+  const cg = gain(c);
+  const mg = gain(m);
+  const yg = gain(y);
+  const kg = gain(k);
+
+  const pw = intent === 3 ? p.paperWhite : [255, 255, 255];
+  const floor = bpc ? p.dmax * 0.65 : p.dmax;
+  const pr = Math.round(floor + (pw[0] - floor) * (1 - cg * 0.94) * (1 - kg * 0.95));
+  const pg = Math.round(floor + (pw[1] - floor) * (1 - mg * 0.92 - cg * 0.08) * (1 - kg * 0.95));
+  const pb = Math.round(floor + (pw[2] - floor) * (1 - yg * 0.9 - mg * 0.08) * (1 - kg * 0.95));
+
+  return {
+    c: Math.round(c * 255),
+    m: Math.round(m * 255),
+    y: Math.round(y * 255),
+    k: Math.round(k * 255),
+    cPct: Math.round(c * 100),
+    mPct: Math.round(m * 100),
+    yPct: Math.round(y * 100),
+    kPct: Math.round(k * 100),
+    tac: Math.round((c + m + y + k) * 100),
+    proofR: Math.max(0, Math.min(255, pr)),
+    proofG: Math.max(0, Math.min(255, pg)),
+    proofB: Math.max(0, Math.min(255, pb)),
+  };
+}
+
+function analyzeHexForPress81(hex, profileKey = 'japan-coated', intent = 1, bpc = true) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  const p = BUILT_IN_PRESS_PROFILES81[profileKey] || BUILT_IN_PRESS_PROFILES81['japan-coated'];
+  if (!m) return { hex: '#1C1C1C', proofHex: '#1C1C1C', cPct: 0, mPct: 0, yPct: 0, kPct: 90, tac: 90, delta: 0, status: 'ok' };
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const res = rgbToProfileCmyk81(r, g, b, p, intent, bpc);
+  const delta = Math.round(Math.sqrt((r - res.proofR) ** 2 + (g - res.proofG) ** 2 + (b - res.proofB) ** 2) / 4.41);
+  const toH = (v) => v.toString(16).padStart(2, '0');
+  const proofHex = `#${toH(res.proofR)}${toH(res.proofG)}${toH(res.proofB)}`.toUpperCase();
+  const overTac = res.tac > p.tacLimit;
+  const outGamut = delta > 14;
+  return {
+    hex: '#' + m[1].toUpperCase(),
+    proofHex,
+    cPct: res.cPct,
+    mPct: res.mPct,
+    yPct: res.yPct,
+    kPct: res.kPct,
+    tac: res.tac,
+    delta,
+    overTac,
+    outGamut,
+    status: overTac || outGamut ? 'warn' : 'ok',
+  };
+}
+
+function createBuiltInPressCms81(profileKey = 'japan-coated', intent = 1, bpc = true) {
+  const profile = BUILT_IN_PRESS_PROFILES81[profileKey] || BUILT_IN_PRESS_PROFILES81['japan-coated'];
+  return {
+    name: profile.en,
+    convert(c, limit, overlay, output, channelView = 'composite') {
+      const g = c.getContext('2d', { willReadFrequently: true });
+      const pixels = g.getImageData(0, 0, c.width, c.height);
+      const a = pixels.data;
+      let max = 0;
+      let over = 0;
+      let total = 0;
+      let shift = 0;
+      for (let pos = 0; pos < a.length; pos += 4) {
+        if (!a[pos + 3]) continue;
+        const r = a[pos];
+        const gr = a[pos + 1];
+        const bl = a[pos + 2];
+        const sep = rgbToProfileCmyk81(r, gr, bl, profile, intent, bpc);
+        if (output) {
+          const k = (pos / 4) * 5;
+          output[k] = sep.c;
+          output[k + 1] = sep.m;
+          output[k + 2] = sep.y;
+          output[k + 3] = sep.k;
+          output[k + 4] = a[pos + 3];
+        }
+        total++;
+        max = Math.max(sep.tac, max);
+        if (sep.tac > limit) over++;
+        const delta = Math.max(Math.abs(r - sep.proofR), Math.abs(gr - sep.proofG), Math.abs(bl - sep.proofB));
+        if (delta > 30) shift++;
+
+        if (channelView === 'c') {
+          a[pos] = 255 - sep.c;
+          a[pos + 1] = 255;
+          a[pos + 2] = 255;
+        } else if (channelView === 'm') {
+          a[pos] = 255;
+          a[pos + 1] = 255 - sep.m;
+          a[pos + 2] = 255;
+        } else if (channelView === 'y') {
+          a[pos] = 255;
+          a[pos + 1] = 255;
+          a[pos + 2] = 255 - sep.y;
+        } else if (channelView === 'k') {
+          const kv = 255 - sep.k;
+          a[pos] = kv;
+          a[pos + 1] = kv;
+          a[pos + 2] = kv;
+        } else if (channelView === 'tac') {
+          const ratio = Math.min(1, sep.tac / Math.max(100, limit));
+          if (sep.tac > limit) {
+            a[pos] = 255;
+            a[pos + 1] = 0;
+            a[pos + 2] = 150;
+          } else {
+            a[pos] = Math.round(40 + ratio * 210);
+            a[pos + 1] = Math.round(200 - ratio * 150);
+            a[pos + 2] = Math.round(220 - ratio * 190);
+          }
+        } else if (overlay === 1 && sep.tac > limit) {
+          a[pos] = 255;
+          a[pos + 1] = 0;
+          a[pos + 2] = 160;
+        } else if (overlay === 2 && delta > 30) {
+          a[pos] = 0;
+          a[pos + 1] = 245;
+          a[pos + 2] = 255;
+        } else {
+          a[pos] = sep.proofR;
+          a[pos + 1] = sep.proofG;
+          a[pos + 2] = sep.proofB;
+        }
+      }
+      g.putImageData(pixels, 0, 0);
+      return {
+        maxInkPercent: +max.toFixed(1),
+        overLimitPixels: over,
+        shiftedPixels: shift,
+        printedPixels: total,
+      };
+    },
+    close() {},
+  };
+}
+
+async function loadIccProfile(file, intent = 1, bpc = true) {
   if (!file) throw Error('Choose a CMYK printer profile first.');
   const data = new Uint8Array(await file.arrayBuffer());
   if (
@@ -3070,11 +3358,14 @@ async function loadIccProfile(file) {
     srgb = m.cmsCreate_sRGBProfile();
   m._free(ptr);
   if (!profile) throw Error('Cannot read this ICC profile.');
-  const forward = m.cmsCreateTransform(srgb, rgb, profile, cmyk, 1, 0),
-    back = m.cmsCreateTransform(profile, cmyk, srgb, rgb, 1, 0);
+  const flags = bpc ? 0x2000 : 0; // cmsFLAGS_BLACKPOINTCOMPENSATION
+  const safeIntent = [0, 1, 2, 3].includes(Number(intent)) ? Number(intent) : 1;
+  const forward = m.cmsCreateTransform(srgb, rgb, profile, cmyk, safeIntent, flags),
+    back = m.cmsCreateTransform(profile, cmyk, srgb, rgb, safeIntent, flags);
   if (!forward || !back) throw Error('This profile needs both RGB to CMYK and reverse transforms.');
   return {
-    convert(c, limit, overlay, output) {
+    name: file.name,
+    convert(c, limit, overlay, output, channelView = 'composite') {
       const g = c.getContext('2d'),
         pixels = g.getImageData(0, 0, c.width, c.height),
         a = pixels.data;
@@ -3090,25 +3381,41 @@ async function loadIccProfile(file) {
           proof = m.cmsDoTransform(back, out, n);
         for (let i = 0; i < n; i++) {
           const pos = j + i * 4;
+          const cv = out[4 * i], mv = out[4 * i + 1], yv = out[4 * i + 2], kv = out[4 * i + 3];
           if (output) {
             const k = (pos / 4) * 5;
             output.set(out.subarray(i * 4, i * 4 + 4), k);
             output[k + 4] = a[pos + 3];
           }
           if (!a[pos + 3]) continue;
-          const tac = ((out[4 * i] + out[4 * i + 1] + out[4 * i + 2] + out[4 * i + 3]) * 100) / 255;
+          const tac = ((cv + mv + yv + kv) * 100) / 255;
           total++;
           max = Math.max(tac, max);
           if (tac > limit) over++;
           const delta = Math.max(...[0, 1, 2].map((k) => Math.abs(input[3 * i + k] - proof[3 * i + k])));
           if (delta > 30) shift++;
-          for (let k = 0; k < 3; k++)
-            a[pos + k] =
-              overlay === 1 && tac > limit
-                ? [255, 0, 160][k]
-                : overlay === 2 && delta > 30
-                  ? [0, 245, 255][k]
-                  : proof[3 * i + k];
+          if (channelView === 'c') {
+            a[pos] = 255 - cv; a[pos + 1] = 255; a[pos + 2] = 255;
+          } else if (channelView === 'm') {
+            a[pos] = 255; a[pos + 1] = 255 - mv; a[pos + 2] = 255;
+          } else if (channelView === 'y') {
+            a[pos] = 255; a[pos + 1] = 255; a[pos + 2] = 255 - yv;
+          } else if (channelView === 'k') {
+            const gVal = 255 - kv;
+            a[pos] = gVal; a[pos + 1] = gVal; a[pos + 2] = gVal;
+          } else if (channelView === 'tac') {
+            const ratio = Math.min(1, tac / Math.max(100, limit));
+            if (tac > limit) { a[pos] = 255; a[pos + 1] = 0; a[pos + 2] = 150; }
+            else { a[pos] = Math.round(40 + ratio * 210); a[pos + 1] = Math.round(200 - ratio * 150); a[pos + 2] = Math.round(220 - ratio * 190); }
+          } else {
+            for (let k = 0; k < 3; k++)
+              a[pos + k] =
+                overlay === 1 && tac > limit
+                  ? [255, 0, 160][k]
+                  : overlay === 2 && delta > 30
+                    ? [0, 245, 255][k]
+                    : proof[3 * i + k];
+          }
         }
       }
       g.putImageData(pixels, 0, 0);
@@ -3127,66 +3434,241 @@ async function loadIccProfile(file) {
     },
   };
 }
+
 function renderIccProofPanel(area, s) {
+  const t = pickEnJa;
+  const prefs = getPrintCalibrationPrefs81();
+  const activeProf = BUILT_IN_PRESS_PROFILES81[prefs.profileKey] || BUILT_IN_PRESS_PROFILES81['japan-coated'];
+
   const pic = makeLabBlock(
     area,
-    'ICC proof',
-    `<p>Load a printer CMYK profile for a local sRGB round trip using relative colorimetric intent. Proofs use the sticker export settings and exclude transparent pixels. The TIFF includes the printer profile and alpha. Other exports stay RGB.</p>
- <input type="file" accept=".icc,.icm" id="icc20"><label>Ink limit % <input type="number" id="limit20" min="1" max="400" value="300"></label>
- ${makeLabSelect('overlay20', ['Soft proof', 'Pink · over ink limit', 'Cyan · channel shift >30/255'])}
- <button id="cmyk21">CMYK TIFF</button><button id="check20">Proof plate</button><button id="series20">Check series</button><button disabled id="proofPNG20">Proof PNG</button><button disabled id="report20">Report JSON</button><pre id="iccReportText"></pre>`
+    t('ICC proof & Colour Management', 'ICC 校正・印刷カラー管理'),
+    `<p>${escXml(t('Use a built-in press CMYK profile instantly offline, or load your print shop’s custom .icc / .icm profile for LittleCMS round-trip proofing and CMYK TIFF export.', '内蔵の標準印刷プロファイルで即座にオフライン校正するか、印刷会社の .icc / .icm ファイルを読み込んで校正・CMYK TIFF書き出しを行えます。'))}</p>
+    <div class="icc81-grid">
+      <label>${escXml(t('Press profile', '印刷プロファイル'))}
+        <select id="iccPreset81">
+          ${Object.values(BUILT_IN_PRESS_PROFILES81)
+            .map((pr) => `<option value="${pr.id}"${pr.id === prefs.profileKey ? ' selected' : ''}>${escXml(t(pr.en, pr.ja))}</option>`)
+            .join('')}
+          <option value="custom">${escXml(t('Custom .ICC / .ICM file…', 'カスタム .ICC / .ICM ファイル…'))}</option>
+        </select>
+      </label>
+      <label>${escXml(t('Rendering intent', 'マッチング方法'))}
+        <select id="iccIntent81">
+          ${ICC_RENDERING_INTENTS81.map((it) => `<option value="${it.id}"${it.id === prefs.intent ? ' selected' : ''}>${escXml(t(it.en, it.ja))}</option>`).join('')}
+        </select>
+      </label>
+    </div>
+    <div class="icc81-grid">
+      <label>${escXml(t('Custom ICC file', 'カスタムICC読込'))} <input type="file" accept=".icc,.icm" id="icc20"></label>
+      <label>${escXml(t('Ink limit (TAC %)', '総インキ量上限 %'))} <input type="number" id="limit20" min="1" max="400" value="${activeProf.tacLimit}"></label>
+    </div>
+    <div class="icc81-grid">
+      <label>${escXml(t('Proof overlay', '確認モード'))} ${makeLabSelect('overlay20', ['Soft proof', 'Pink · over ink limit', 'Cyan · channel shift >30/255'])}</label>
+      <label>${escXml(t('Separation plate', '分版プレビュー'))}
+        <select id="iccPlate81">
+          <option value="composite">${escXml(t('Composite CMYK', 'カラー合成 (CMYK)'))}</option>
+          <option value="c">${escXml(t('Cyan (C) plate', 'シアン (C) 版'))}</option>
+          <option value="m">${escXml(t('Magenta (M) plate', 'マゼンタ (M) 版'))}</option>
+          <option value="y">${escXml(t('Yellow (Y) plate', 'イエロー (Y) 版'))}</option>
+          <option value="k">${escXml(t('Black (K) plate', '墨 (K) 版'))}</option>
+          <option value="tac">${escXml(t('Total Ink (TAC) heatmap', '総インキ量ヒートマップ'))}</option>
+        </select>
+      </label>
+    </div>
+    <div class="icc81-row-opts">
+      <label class="icc81-check"><input type="checkbox" id="chkIccBpc81"${prefs.bpc ? ' checked' : ''}> ${escXml(t('Black Point Compensation (BPC)', '黒点の補正 (BPC)'))}</label>
+      <label class="icc81-split-lbl">${escXml(t('RGB | CMYK Split', 'RGB｜CMYK 分割'))} <input type="range" id="rngIccSplit81" min="0" max="100" value="0"> <output id="outIccSplit81">CMYK</output></label>
+    </div>
+    <div class="icc81-swatches-box">
+      <div class="icc81-swatches-head">
+        <strong>${escXml(t('Active Seal Ink Gamut & TAC Check', '現在のシール配色・CMYK変換チェック'))}</strong>
+        <button type="button" id="btnAutoFitGamut81">${escXml(t('Auto-Fit to Press Gamut', '印刷色域に自動補正'))}</button>
+      </div>
+      <div id="iccInkSwatches81" class="icc81-swatches-grid"></div>
+    </div>
+    <div class="labTools icc81-actions">
+      <button id="check20" class="primary">${escXml(t('Proof plate', 'この版を校正'))}</button>
+      <button id="series20">${escXml(t('Check series', '全版を確認'))}</button>
+      <button id="cmyk21">${escXml(t('CMYK TIFF', 'CMYK TIFF出力'))}</button>
+      <button disabled id="proofPNG20">${escXml(t('Proof PNG', '校正 PNG'))}</button>
+      <button disabled id="report20">${escXml(t('Report JSON', '報告 JSON'))}</button>
+    </div>
+    <pre id="iccReportText"></pre>`
   );
   pic.innerHTML = labPreview(s);
+
+  const presetSel = labEl('iccPreset81');
+  const intentSel = labEl('iccIntent81');
+  const bpcChk = labEl('chkIccBpc81');
+  const fileInp = labEl('icc20');
+  const limitInp = labEl('limit20');
+  const plateSel = labEl('iccPlate81');
+  const splitRng = labEl('rngIccSplit81');
+  const splitOut = labEl('outIccSplit81');
   const tif = labEl('cmyk21');
+  const report = labEl('iccReportText');
+  const btn = labEl('proofPNG20');
+  const download = labEl('report20');
+
+  let lastOrigCanvas = null;
+  let lastProofCanvas = null;
+
+  const drawSplitComparison = () => {
+    if (!lastOrigCanvas || !lastProofCanvas) return;
+    const pct = Number(splitRng.value) || 0;
+    splitOut.textContent = pct <= 0 ? 'CMYK' : pct >= 100 ? 'RGB' : `${pct}% RGB`;
+    const view = createCanvas(lastProofCanvas.width, lastProofCanvas.height);
+    const ctx = view.getContext('2d');
+    ctx.drawImage(lastProofCanvas, 0, 0);
+    if (pct > 0) {
+      const cutX = Math.round((view.width * pct) / 100);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, cutX, view.height);
+      ctx.clip();
+      ctx.drawImage(lastOrigCanvas, 0, 0);
+      ctx.restore();
+      ctx.fillStyle = '#e0ba6c';
+      ctx.fillRect(Math.max(0, cutX - 2), 0, 4, view.height);
+    }
+    pic.replaceChildren(view);
+  };
+
+  const renderInkAuditSwatches = () => {
+    const host = labEl('iccInkSwatches81');
+    if (!host) return;
+    const pk = BUILT_IN_PRESS_PROFILES81[presetSel.value] ? presetSel.value : 'japan-coated';
+    const intent = Number(intentSel.value) || 1;
+    const bpc = Boolean(bpcChk.checked);
+    const slots = [
+      ['col1', t('Primary', '主色')],
+      ['col2', t('Secondary', '副色')],
+      ['accent', t('Accent', '差し色')],
+      ['gold', t('Gold', '金色')],
+    ];
+    host.innerHTML = slots
+      .map(([k, lbl]) => {
+        const info = analyzeHexForPress81(s[k] || '#1C1C1C', pk, intent, bpc);
+        return `<div class="icc81-swatch-card" data-status="${info.status}">
+          <div class="icc81-swatch-pair">
+            <span style="background:${info.hex}" title="RGB ${info.hex}">RGB</span>
+            <span style="background:${info.proofHex}" title="Proof ${info.proofHex}">CMYK</span>
+          </div>
+          <strong>${escXml(lbl)} · TAC ${info.tac}%</strong>
+          <small>C${info.cPct} M${info.mPct} Y${info.yPct} K${info.kPct} · Δ${info.delta}</small>
+        </div>`;
+      })
+      .join('');
+  };
+
+  presetSel.onchange = () => {
+    if (BUILT_IN_PRESS_PROFILES81[presetSel.value]) {
+      limitInp.value = String(BUILT_IN_PRESS_PROFILES81[presetSel.value].tacLimit);
+      savePrintCalibrationPrefs81({ profileKey: presetSel.value });
+    }
+    renderInkAuditSwatches();
+  };
+  intentSel.onchange = () => {
+    savePrintCalibrationPrefs81({ intent: Number(intentSel.value) || 1 });
+    renderInkAuditSwatches();
+  };
+  bpcChk.onchange = () => {
+    savePrintCalibrationPrefs81({ bpc: Boolean(bpcChk.checked) });
+    renderInkAuditSwatches();
+  };
+  fileInp.onchange = () => {
+    if (fileInp.files && fileInp.files[0]) presetSel.value = 'custom';
+  };
+  splitRng.oninput = drawSplitComparison;
+
+  labEl('btnAutoFitGamut81').onclick = () => {
+    const pk = BUILT_IN_PRESS_PROFILES81[presetSel.value] ? presetSel.value : 'japan-coated';
+    const intent = Number(intentSel.value) || 1;
+    const bpc = Boolean(bpcChk.checked);
+    let adjusted = 0;
+    for (const k of ['col1', 'col2', 'accent', 'gold']) {
+      const info = analyzeHexForPress81(s[k], pk, intent, bpc);
+      if (info.status === 'warn' && info.proofHex) {
+        s[k] = info.proofHex;
+        adjusted++;
+      }
+    }
+    if (adjusted) {
+      if (typeof commitHistoryNow === 'function') commitHistoryNow();
+      if (typeof syncAllControls === 'function') syncAllControls();
+      if (typeof renderStage === 'function') renderStage();
+      if (typeof persistStudioState === 'function') persistStudioState();
+      renderInkAuditSwatches();
+      pic.innerHTML = labPreview(s);
+      toast(t(`Fitted ${adjusted} seal colour(s) into safe press gamut`, `${adjusted}色を印刷安全色域に補正しました`));
+    } else {
+      toast(t('All 4 seal colours are already within safe press gamut', 'すべての色が安全な印刷色域内です'));
+    }
+  };
+
   tif.onclick = () => {
     tif.disabled = true;
     exportCmykTiffBlob(s)
       .catch(showLabError)
       .finally(() => (tif.disabled = false));
   };
-  const report = labEl('iccReportText'),
-    btn = labEl('proofPNG20'),
-    download = labEl('report20');
+
   async function go(all) {
-    const file = labEl('icc20').files[0],
-      limit = Number(labEl('limit20').value),
-      overlay = labEl('overlay20').selectedIndex;
+    const file = fileInp.files[0];
+    const useCustom = presetSel.value === 'custom' || Boolean(file);
+    const limit = Number(limitInp.value);
+    const overlay = labEl('overlay20').selectedIndex;
+    const intent = Number(intentSel.value) || 1;
+    const bpc = Boolean(bpcChk.checked);
+    const plate = plateSel.value || 'composite';
     if (!limit || limit < 1 || limit > 400) throw Error('Use a limit between 1 and 400%.');
-    report.textContent = 'Preparing proof…';
+    report.textContent = t('Preparing proof…', '校正をレンダリング中…');
     labEl('message20').textContent = '';
-    const cms = await loadIccProfile(file),
-      rows = [];
+
+    const cms = useCustom
+      ? await loadIccProfile(file, intent, bpc)
+      : createBuiltInPressCms81(presetSel.value, intent, bpc);
+    const profileLabel = useCustom && file ? file.name : (BUILT_IN_PRESS_PROFILES81[presetSel.value]?.en || 'Japan Color 2001 Coated');
+    const rows = [];
     try {
       for (const st of all ? stickers : [s]) {
         if (!pic.isConnected) return;
-        const size = Number(labEl('selStickerRes').value) || 1024;
-        const c = await renderStickerCanvas(st, size),
-          result = cms.convert(c, limit, overlay);
-        const name = pressName(st, stickers.indexOf(st));
-        rows.push({ name, size, ...result });
+        const size = Math.min(1024, Number(labEl('selStickerRes').value) || 1024);
+        const c = await renderStickerCanvas(st, size);
         if (st === s) {
-          pic.replaceChildren(c);
-          btn.disabled = false;
-          btn.onclick = () => downloadCanvasPng(c, name + '_proof');
+          lastOrigCanvas = createCanvas(c.width, c.height);
+          lastOrigCanvas.getContext('2d').drawImage(c, 0, 0);
         }
-        report.textContent = rows
-          .map(
-            (r) =>
-              r.name +
-              ' · ' +
-              r.maxInkPercent +
-              '% peak · ' +
-              r.overLimitPixels +
-              ' over · ' +
-              r.shiftedPixels +
-              ' shifted'
-          )
-          .join('\n');
+        const result = cms.convert(c, limit, overlay, null, plate);
+        const name = pressName(st, stickers.indexOf(st));
+        rows.push({ name, size, plate, ...result });
+        if (st === s) {
+          lastProofCanvas = c;
+          drawSplitComparison();
+          btn.disabled = false;
+          btn.onclick = () => downloadCanvasPng(lastProofCanvas, `${name}_proof_${plate}`);
+        }
+        report.textContent =
+          `[${profileLabel} · ${ICC_RENDERING_INTENTS81[intent]?.key || 'relative'} · ${plate.toUpperCase()}]\n` +
+          rows
+            .map(
+              (r) =>
+                r.name +
+                ' · ' +
+                r.maxInkPercent +
+                '% peak · ' +
+                r.overLimitPixels +
+                ' over · ' +
+                r.shiftedPixels +
+                ' shifted'
+            )
+            .join('\n');
       }
       download.disabled = false;
       download.onclick = () =>
         downloadBlob(
-          new Blob([JSON.stringify({ profile: file.name, limit, rows }, null, 2)], {
+          new Blob([JSON.stringify({ profile: profileLabel, intent, bpc, plate, limit, rows }, null, 2)], {
             type: 'application/json',
           }),
           'ICC_report.json'
@@ -3195,12 +3677,13 @@ function renderIccProofPanel(area, s) {
       cms.close();
     }
   }
+
   for (const [id, all] of [
     ['check20', false],
     ['series20', true],
   ])
     labEl(id).onclick = () => {
-      area.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      area.querySelectorAll('#check20,#series20,#cmyk21').forEach((b) => (b.disabled = true));
       go(all)
         .catch((e) => {
           report.textContent = e.message;
@@ -3209,6 +3692,8 @@ function renderIccProofPanel(area, s) {
           area.querySelectorAll('#check20,#series20,#cmyk21').forEach((b) => (b.disabled = false))
         );
     };
+
+  renderInkAuditSwatches();
 }
 
 const PHOTO_STUDIO_BACKDROPS57 = {
