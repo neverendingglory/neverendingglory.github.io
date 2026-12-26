@@ -153,14 +153,10 @@ function renderLabHome63(area, nav, open) {
     if (desc) button.title = label + ' — ' + desc;
     if (rich) {
       button.className = 'lab-tool-card-btn76';
-      button.innerHTML =
-        getLabToolIconSvg76(key, 20) +
-        '<span class="lab-tool-btn-text76"><strong>' + escXml(label) + '</strong>' +
-        (desc ? '<small>' + escXml(desc) + '</small>' : '') +
-        '</span>';
+      button.innerHTML = getLabToolIconSvg76(key, 16) + '<span>' + escXml(label) + '</span>';
     } else {
       button.className = 'lab-bar-tool76';
-      button.innerHTML = getLabToolIconSvg76(key, 17) + '<span>' + escXml(label) + '</span>';
+      button.innerHTML = getLabToolIconSvg76(key, 16) + '<span>' + escXml(label) + '</span>';
     }
     return button;
   }
@@ -193,10 +189,8 @@ function renderLabHome63(area, nav, open) {
         const desc = getLabToolDesc76(k);
         chip.title = desc ? lbl + ' — ' + desc : lbl;
         chip.innerHTML =
-          getLabToolIconSvg76(k, 18) +
-          '<span><strong>' + escXml(lbl) + '</strong>' +
-          (desc ? '<small>' + escXml(desc) + '</small>' : '') +
-          '</span>' +
+          getLabToolIconSvg76(k, 16) +
+          '<span>' + escXml(lbl) + '</span>' +
           (isFavList ? '<i class="lab-quick-star76" aria-hidden="true">★</i>' : '');
         chip.onclick = () => open(k);
         row.append(chip);

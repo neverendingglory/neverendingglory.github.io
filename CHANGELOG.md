@@ -1,3 +1,12 @@
+## 41.80
+- **Final visual consistency audit** across `css/printshop.css`, `index.html`, `js/tpl-sticker-panes.js`, `js/tpl-card-panes.js`, and `js/i18n.js`:
+  - Added missing tooltips (`title`) to 43 primary header, mode-strip, series-bar, export-menu, stage-bench, and inspector buttons.
+  - Completed English & Japanese translations in `js/i18n.js` for v41.69–v41.79 controls (`btnOpenPresent79`, `btnPresentShowcase79`, `btnStudioOpenTypo75`, `btnOpenJpColourStudio74`, `btnOpenExportWizard`, updated `btnSaveProjectAs`) and harmonised visible UK/AU terminology (`Colours`, `Centre Colour`, `Colourway`) while preserving existing test selectors.
+  - Enforced consistent cursor semantics (`pointer`, `text`, `not-allowed`, `col-resize`, `grab`/`grabbing`), uniform SVG icon sizing, empty-container collapse, and clean flex/grid `min-width: 0` wrapping.
+  - Refined responsive breakpoints for `390px`, `768px`, `1024px`, `1366px`, `1440px`, and `1920px` viewports so the header, status rail, Design Lab studios, and Presentation Mode stay aligned without clipping or overflow.
+  - Cleaned up Design Lab Home tool buttons (`js/lab-home.js`, `css/printshop.css`) back to compact wrapping icon-and-label pills, removing the inline `<small>` descriptions under each button while keeping descriptions in hover tooltips and the opened studio context bar.
+- Added 6-viewport regression audit test `tests/audit4180.py`.
+
 ## 41.79
 - **Product Presentation Mode** (`openPresentationMode79`, `exportPresentationImage79` in `js/export-promo.js`, launch buttons `#btnOpenPresent79` & `#btnPresentShowcase79` in `index.html` / `js/desk.js`, styled in `css/printshop.css`):
   - Full-screen showcase dialog (`#presentMode79`) hiding all editing controls with optional browser Fullscreen toggle and 4 gallery backdrops (`Sumi Gallery`, `Washi Paper`, `Aizome Indigo`, `Shiro Studio`).

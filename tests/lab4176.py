@@ -40,6 +40,7 @@ with sync_playwright() as w:
             all34Mapped: nav.length === 34 && links.length === 34 && nav.slice().sort().join() === links.slice().sort().join(),
             hasLineIcons: svgs >= 34,
             hasDescriptions: descs === 8 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 34,
+            cleanToolButtons: document.querySelectorAll('.rooms63 .lab-tool-card-btn76 small').length === 0,
         };
     }""")
     assert all(home_ok.values()), home_ok

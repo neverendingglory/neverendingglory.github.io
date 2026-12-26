@@ -43,7 +43,7 @@ const TPL_CARD_PANES = `
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold / Trim</span><input id="cGold" type="color" class="w-5 h-5" /></label>
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">2nd Accent</span><input id="cAccent" type="color" class="w-5 h-5" /></label>
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Pattern Ink</span><input id="cPatInk" type="color" class="w-5 h-5" /></label>
-                <label class="folio-swatch col-span-2"><span class="text-[10px] font-medium text-sumi-soft">Body Text Color</span><input id="cTextCol" type="color" class="w-5 h-5" /></label>
+                <label class="folio-swatch col-span-2"><span class="text-[10px] font-medium text-sumi-soft">Body Text Colour</span><input id="cTextCol" type="color" class="w-5 h-5" /></label>
               </div>
             </div>
 
@@ -183,7 +183,7 @@ const TPL_CARD_PANES = `
                 <input id="cBrandLeft" type="text" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1.5 text-xs font-semibold text-sumi focus:outline-none focus:border-oxblood" placeholder="STUDIO NAME" />
                 <div id="boxCCollab" class="hidden flex gap-2 items-center">
                   <input id="cBrandRight" type="text" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1.5 text-xs font-semibold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
-                  <input id="cCollabXCol" type="color" class="w-7 h-7" value="#e01b24" title="Collab × Color" />
+                  <input id="cCollabXCol" type="color" class="w-7 h-7" value="#e01b24" title="Collab × Colour" />
                 </div>
                 <label id="linkWrap30" class="text-xs"><input type="checkbox" id="linkRight30"> <span id="linkLabel30"></span></label>
                 <div id="boxCHeadEmblem">
@@ -499,7 +499,7 @@ const TPL_CARD_PANES = `
                 </div>
               </div>
               <div>
-                <label class="text-[10px] text-sumi-soft block mb-0.5">Front Colorway / Version Tag (blank to hide)</label>
+                <label class="text-[10px] text-sumi-soft block mb-0.5">Front Colourway / Version Tag (blank to hide)</label>
                 <input id="hcColorway" type="text" maxlength="20" class="folio-field font-mono text-[11px]" placeholder="1ST COLOR / GID / MARBLE" />
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair">
@@ -729,7 +729,7 @@ const TPL_CARD_PANES = `
               </div>
               <button id="btnExpGangHeaderPdf2" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Tile flat header cards onto an A4 press sheet PDF with trim &amp; fold ticks">Gang-Run A4 Sheet (Headers PDF)</button>
               <div class="pt-1.5 border-t border-brass-hair space-y-1">
-                <label class="text-[10px] text-sumi-soft block">Batch Colorway Tags (comma-separated)</label>
+                <label class="text-[10px] text-sumi-soft block">Batch Colourway Tags (comma-separated)</label>
                 <input id="hcBatchColorways" type="text" value="1ST COLOR, GID, MARBLE, CHASE" class="folio-field font-mono text-[10px]" placeholder="1ST COLOR, GID, MARBLE, CHASE" />
                 <button id="btnExpBatchColorwaysZip" type="button" class="ink-btn-oxblood w-full py-1.5 text-[11px] font-semibold" title="Export a ZIP with matching 300 DPI PNG + Vector SVG headers for every colorway tag">Export Batch Colorways (.ZIP)</button>
               </div>

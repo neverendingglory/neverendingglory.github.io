@@ -18,7 +18,7 @@ const TPL_STICKER_PANES = `
               <span class="folio-head">Named Style Presets</span>
               <div class="flex gap-1">
                 <input id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
-                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0">Save</button>
+                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
               </div>
               <div class="flex gap-1 items-center">
                 <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
@@ -63,8 +63,8 @@ const TPL_STICKER_PANES = `
                 <select id="sCornerStyle" class="folio-field text-[11px]"></select>
               </div>
               <div class="grid grid-cols-2 gap-1 bg-washi-well p-1 rounded-[2px] border border-brass-rule">
-                <button id="btnLayoutRails" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition">Clean Rails + Corners</button>
-                <button id="btnLayoutBand" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition">Full Pattern Band</button>
+                <button id="btnLayoutRails" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Clean side rails with framed corner ornaments">Clean Rails + Corners</button>
+                <button id="btnLayoutBand" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Full continuous pattern border band">Full Pattern Band</button>
               </div>
               <div class="space-y-1.5 pt-1">
                 <div><div class="folio-range-row"><span>Border Width</span><span id="vBorderW" class="folio-val">1.00×</span></div><input id="sBorderW" type="range" min="0.7" max="1.45" step="0.05" value="1.0" class="w-full" /></div>
@@ -91,7 +91,7 @@ const TPL_STICKER_PANES = `
                 <span id="fontStatusBadge" class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">Ready</span>
               </div>
               <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="folio-chk" id="sAutoTitle31" checked><span id="fitLabel31">Keep title clear of frame and artwork</span></label>
-              <div class="text-xs"><button type="button" class="ink-btn" id="check36">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden>Make room</button></div>
+              <div class="text-xs"><button type="button" class="ink-btn" id="check36" title="Check title clearance against border, corner seals &amp; artwork">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden title="Adjust artwork position so it clears the title">Make room</button></div>
               <input id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
               <input id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional 2nd arched subtitle (e.g. 怪獣シリーズ)" />
               <button id="btnStudioOpenTypo75" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold" title="Open visual Typography Studio with Japanese &amp; Latin aesthetic groups, title treatments, and collision detection">Typography Studio · 書体スタジオ</button>
@@ -160,7 +160,7 @@ const TPL_STICKER_PANES = `
                   <input id="inpCrestCustom" type="file" accept="image/png,image/svg+xml,image/webp" class="hidden" />
                 </label>
                 <button id="btnTraceCrestSvg" type="button" class="ink-btn px-1.5 py-1 text-brass-dark text-[10px] font-semibold" title="Trace uploaded raster PNG into pure vector SVG paths via imagetracerjs">Vectorize</button>
-                <button id="btnClearCrestCustom" type="button" class="ink-btn px-2 py-1 text-oxblood text-[10px] font-semibold">Clear</button>
+                <button id="btnClearCrestCustom" type="button" class="ink-btn px-2 py-1 text-oxblood text-[10px] font-semibold" title="Remove uploaded custom crest image">Clear</button>
               </div>
               <select id="sCrestShape" class="folio-field-sm">
                 <option value="double-circle">Double Circle</option>
@@ -208,7 +208,7 @@ const TPL_STICKER_PANES = `
           <!-- STAB 3: ART & CENTER -->
           <div id="stab-colors" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Title Fill &amp; Colors</span>
+              <span class="folio-head">Title Fill &amp; Colours</span>
               <select id="sTitleFill" class="folio-field">
                 <option value="solid">Solid</option>
                 <option value="gradient">2-Color Gradient</option>
@@ -240,7 +240,7 @@ const TPL_STICKER_PANES = `
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork &amp; Cleanup Filters</span>
-                <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold">Clear</button>
+                <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold" title="Remove artwork from the active seal plate">Clear</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
@@ -369,7 +369,7 @@ const TPL_STICKER_PANES = `
                         <div class="folio-range-row"><span>Die-Cut Outline</span><span id="vArtOutW" class="folio-val">0px</span></div>
                         <input id="sArtOutW" type="range" min="0" max="30" value="0" class="w-full" />
                       </div>
-                      <input id="sArtOutCol" type="color" value="#ffffff" class="w-6 h-6 mt-2 shrink-0" title="Outline Color" />
+                      <input id="sArtOutCol" type="color" value="#ffffff" class="w-6 h-6 mt-2 shrink-0" title="Outline Colour" />
                     </div>
                     <div class="flex items-center justify-between gap-1.5">
                       <label class="folio-check" title="Smooth multi-ring dilation with rounded kiss-cut edges">
@@ -387,7 +387,7 @@ const TPL_STICKER_PANES = `
 
                 <!-- Touch-Up Modal, Save Clean PNG & Palette Sampler -->
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button id="btnOpenArtEditor" type="button" class="ink-btn-oxblood py-1.5 px-2 text-[11px] font-semibold">
+                  <button id="btnOpenArtEditor" type="button" class="ink-btn-oxblood py-1.5 px-2 text-[11px] font-semibold" title="Open brush, lasso &amp; magic wand touch-up editor">
                     Fix / Touch-Up Brush
                   </button>
                   <button id="btnDownloadCleanHead" type="button" class="ink-btn py-1.5 px-2 text-[11px] font-semibold text-sumi">
@@ -412,7 +412,7 @@ const TPL_STICKER_PANES = `
               </select>
               <div id="boxCenterFillOpts" class="hidden space-y-2 pt-1">
                 <label class="folio-swatch">
-                  <span class="text-[10px] text-sumi-soft">Center Color</span>
+                  <span class="text-[10px] text-sumi-soft">Centre Colour</span>
                   <input id="sCenterFillCol" type="color" class="w-5 h-5" value="#111114" />
                 </label>
                 <div id="boxCenterPatOpts" class="hidden space-y-2">
@@ -453,7 +453,7 @@ const TPL_STICKER_PANES = `
                 </select>
                 <div id="boxStarburstOpts" class="hidden space-y-2 pt-0.5">
                   <label class="folio-swatch">
-                    <span class="text-[10px] text-sumi-soft">Ray Color</span>
+                    <span class="text-[10px] text-sumi-soft">Ray Colour</span>
                     <input id="sStarburstCol" type="color" class="w-5 h-5" value="#ffffff" />
                   </label>
                   <div>

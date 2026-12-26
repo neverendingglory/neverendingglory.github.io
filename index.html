@@ -69,7 +69,7 @@
     <div id="headerActions">
       <button id="btnMainUndo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Undo (Ctrl+Z)">↶ Undo</button>
 <button id="btnMainRedo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Redo (Ctrl+Y)">↷ Redo</button>
-      <button popovertarget="menuFilesPopover" id="btnHeaderMenu" type="button">Menu</button>
+      <button popovertarget="menuFilesPopover" id="btnHeaderMenu" type="button" title="Projects, themes, artwork tools &amp; settings">Menu</button>
       <select id="selStudioLang" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-1 text-[11px] font-mono font-semibold text-oxblood focus:outline-none focus:border-oxblood cursor-pointer" title="Interface Language (UI only — never alters artwork text)">
           <option value="en">EN</option>
           <option value="ja">日本語</option>
@@ -78,18 +78,18 @@
           <option value="ko">한국어</option>
           <option value="th">ไทย</option>
         </select>
-      <button id="btnSaveJson" class="ink-btn px-2 py-1 text-[11px] font-medium">Save project</button>
-      <button popovertarget="menuExportPopover" id="btnHeaderExport" type="button">Export</button>
+      <button id="btnSaveJson" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Download complete project as a portable .JSON file">Save project</button>
+      <button popovertarget="menuExportPopover" id="btnHeaderExport" type="button" title="Export print-ready PNG, SVG, PDF, PSD &amp; ZIP files">Export</button>
     </div>
   </div>
   <div id="headerModeStrip">
     <div id="headerLabGroup" role="group" aria-label="Editing tools"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
-<button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
+<button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers" title="Manage seal layers, extra motifs &amp; depth order">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
-    <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi">
+    <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi" title="View prism seal alongside 63×88 mm backing card front &amp; back">
           Full Kit (Seal + Card)
         </button>
-        <button id="lblStickerModeBtn" data-mode="sticker" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+        <button id="lblStickerModeBtn" data-mode="sticker" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Focus on the 48×48 mm prism seal face">
           48×48 Seal
         </button>
         <button id="btnModeStickerBack" data-mode="sticker-back" title="48×48 mm ura-seal peel-off liner back" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
@@ -101,7 +101,7 @@
         <button title="63 × 88 mm" id="btnModeCardBack" data-mode="card-back" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
           Card Back (63×88)
         </button>
-        <button id="btnModeSpread" data-mode="spread" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+        <button id="btnModeSpread" data-mode="spread" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="View 63×88 mm backing card front and back side-by-side">
           Card Front &amp; Back
         </button>
         <button id="btnModeHeader" data-mode="header-card" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" aria-haspopup="dialog" title="Open Header Studio">
@@ -117,7 +117,7 @@
   <div popover id="menuFilesPopover" class="header-popover">
     <strong class="menu-sec-lbl">Project</strong>
     <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Start Screen…</button>
-    <button id="btnSaveJsonMobile">Save project</button>
+    <button id="btnSaveJsonMobile" title="Download complete project as a portable .JSON file">Save project</button>
     <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
           <span id="lblLoadJsonText">Open project</span>
@@ -126,12 +126,12 @@
     <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
     <hr>
     <strong id="lblStageHeads" class="menu-sec-lbl">Artwork</strong>
-    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold">+ Add Artwork</button>
-    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold">+ Bulk Artwork</button>
-    <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium">Picker &amp; Filters</button>
+    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold" title="Upload artwork onto the active seal plate">+ Add Artwork</button>
+    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold" title="Import multiple artwork files across series plates">+ Bulk Artwork</button>
+    <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium" title="Jump to artwork cleanup, outline &amp; colour filters">Picker &amp; Filters</button>
     <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-    <button id="btnStageHeadsZip" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-sumi">Cleaned Artwork (.ZIP)</button>
-    <button id="btnStageBakeHtml" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-brass-dark">Save Portable HTML</button>
+    <button id="btnStageHeadsZip" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-sumi" title="Download cleaned transparent artwork PNGs as a ZIP">Cleaned Artwork (.ZIP)</button>
+    <button id="btnStageBakeHtml" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-brass-dark" title="Save an offline self-contained HTML copy of this project">Save Portable HTML</button>
     <span id="stageHeadStatus" class="font-mono text-[9.5px] text-sumi-muted hidden xl:inline">1 / 1 art</span>
     <span hidden id="lblHeadExportsSummary"></span>
     <hr>
@@ -144,19 +144,19 @@
   </div>
   <div popover id="menuExportPopover" class="header-popover">
     <strong id="lblExportSticker"></strong>
-    <button data-output="btnExpStickerPng" id="btnQuickStickerPng">Seal PNG</button>
-    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg">Seal SVG</button>
+    <button data-output="btnExpStickerPng" id="btnQuickStickerPng" title="Download active seal as a high-resolution PNG">Seal PNG</button>
+    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg" title="Download active seal as a layered vector SVG">Seal SVG</button>
     <strong id="lblExportCard"></strong>
-    <button data-output="btnExpFrontPng" id="btnQuickFrontPng">Card front PNG</button>
-    <button data-output="btnExpBackPng" id="btnQuickBackPng">Card back PNG</button>
-    <button data-output="btnExpCardPdf" id="btnQuickCardPdf">Front + back PDF</button>
+    <button data-output="btnExpFrontPng" id="btnQuickFrontPng" title="Download 63×88 mm backing card front PNG">Card front PNG</button>
+    <button data-output="btnExpBackPng" id="btnQuickBackPng" title="Download 63×88 mm backing card back PNG">Card back PNG</button>
+    <button data-output="btnExpCardPdf" id="btnQuickCardPdf" title="Download 2-page front &amp; back backing card PDF">Front + back PDF</button>
     <strong id="lblExportSeries"></strong>
-    <button data-output="btnExpReleaseKit1" id="btnQuickReleaseZip">Release ZIP</button>
-    <button id="btnOpenExportWizard" type="button" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold">Export Wizard…</button>
-    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold">Social Launch Kit (.ZIP)</button>
+    <button data-output="btnExpReleaseKit1" id="btnQuickReleaseZip" title="Download complete print release package (.ZIP)">Release ZIP</button>
+    <button id="btnOpenExportWizard" type="button" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold" title="Open step-by-step guided print &amp; social export wizard">Export Wizard…</button>
+    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Download coordinated Instagram &amp; shop promo images (.ZIP)">Social Launch Kit (.ZIP)</button>
     <button id="btnCopyStyleLink" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy a compact URL sharing colours, border, font, and foil (no images)">Copy Style Link</button>
     <strong id="lblExportActive"></strong>
-    <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide">
+    <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide" title="Export the currently displayed product as PNG">
           Quick Export PNG
         </button>
 <button id="btnCopyPng" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy active plate PNG directly to clipboard">Copy PNG</button>
@@ -167,7 +167,7 @@
             <button id="btnSyncAllCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Copy active border, font &amp; layout geometry to every card while keeping each card's colors, number &amp; head">Sync Style</button>
             <button id="btnBatchImport" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-oxblood" title="Batch import series plates from pasted text or CSV">Batch</button>
             <button id="btnResetPlate" type="button" title="Reset active seal style to defaults (keeps artwork)" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-sumi">Reset</button>
-            <button id="btnDelCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash">Del</button>
+            <button id="btnDelCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash" title="Delete the active plate from this series">Del</button>
   </div>
 </header>
   <!-- Main workspace -->
@@ -181,10 +181,10 @@
         <div class="flex items-center justify-between mb-1.5 gap-1 overflow-x-auto no-scrollbar mobile-compact-bar">
           <span id="lblSeriesPlates" class="hidden sm:inline font-serif text-[11px] font-bold uppercase tracking-[0.1em] text-sumi-soft truncate">Series Plates</span>
           <div class="flex items-center gap-1 shrink-0">
-            <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi">+ Add</button>
-            <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu">Manage</button>
-            <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark">Dup</button>
-            <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnComparePair">Compare</button>
+            <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi" title="Add a new plate to the series">+ Add</button>
+            <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" title="Batch import, sync cards &amp; manage series plates">Manage</button>
+            <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Duplicate the active plate">Dup</button>
+            <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnComparePair" title="Compare two series plates side-by-side">Compare</button>
           </div>
         </div>
         <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
@@ -192,10 +192,10 @@
 
       <!-- Editor target switcher (sticker vs card) -->
       <div class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
-        <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi">
+        <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi" title="Switch inspector to seal border, lettering, colours &amp; export">
           <span id="lblSideStickerBtn">Edit 48×48 Seal</span>
         </button>
-        <button id="btnSideCard" class="py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+        <button id="btnSideCard" class="py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Switch inspector to backing card, header card &amp; Ofuda settings">
           Edit 63×88 Backing Card
         </button>
       </div>
@@ -233,9 +233,9 @@
     <main class="sticky top-0 z-20 h-[44vh] max-h-[44vh] overflow-hidden lg:static lg:h-auto lg:max-h-none lg:overflow-visible flex-1 flex flex-col min-h-0 workbench-desk relative border-b-2 border-brass lg:border-b-0">
       <div id="stageSurfaceBar">
        <div id="stickerViewToggle" class="hidden items-center gap-0.5 bg-washi-well p-0.5 rounded-[2px] border border-brass-rule text-[11px] font-medium">
-        <button id="btnStickerSingle" class="px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold">Single</button>
-        <button id="btnStickerCompare" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi">Compare 2</button>
-        <button id="btnStickerGrid" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi">All Grid</button>
+        <button id="btnStickerSingle" class="px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold" title="Single seal view">Single</button>
+        <button id="btnStickerCompare" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi" title="Compare two seals side-by-side">Compare 2</button>
+        <button id="btnStickerGrid" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi" title="View all seals in the series as a grid">All Grid</button>
         <select hidden id="selCompareFace"></select>
       </div>
                <div id="stickerBackdropBar" class="flex flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
@@ -290,7 +290,7 @@
         <div popover id="uraBackPopover" class="header-popover ura-back-popover">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
             <strong class="font-serif text-xs text-oxblood">Ura-Seal Back (This Seal)</strong>
-            <button type="button" id="btnResetUraBack" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-semibold">Inherit Card</button>
+            <button type="button" id="btnResetUraBack" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-semibold" title="Reset ura-seal back text to inherit from the backing card">Inherit Card</button>
           </div>
           <label class="block text-[10px] text-sumi-muted">Back Content Mode
             <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
@@ -329,7 +329,7 @@
           <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><button type="button" id="zoomLabel" title="Centre view at the current zoom" class="font-mono text-oxblood font-semibold w-10 text-center">100%</button><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>
 <button id="btnZoomFit" title="Fit artwork to desk (F)" class="ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase">Fit</button>
 <button id="btnZoomActual" type="button" class="px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase" title="Actual physical print size on a 96 DPI screen (48mm / 63×88mm)">1:1</button>
-<button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1">Fit</button>
+<button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1" title="Fit artwork to screen">Fit</button>
         </div>
         <div id="stageBenchGroup">
           <select id="selDeskSurface" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10px] font-mono text-sumi" title="Proofing bench surface">
@@ -342,7 +342,7 @@
 <button id="btnCmykProof" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Simulate CMYK ink gamut compression on stage (preview only)">CMYK</button>
 <button id="btnProofSplit" type="button" class="hidden px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Split-view comparison: RGB Original (Left) vs. CMYK/Matte Proof (Right)">Split</button>
 <button id="btnCardRound" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Preview 2.5mm die-cut rounded corners on Backing Card">2.5mm R</button>
-          <button id="btnFocusStage" aria-pressed="false">Focus</button>
+          <button id="btnFocusStage" aria-pressed="false" title="Hide sidebars and header for distraction-free inspection (Esc to exit)">Focus</button>
           <button id="btnOpenPresent79" type="button" title="Open full-screen Product Presentation Mode for showcasing &amp; sharing releases">Present</button>
         </div>
       </div>
