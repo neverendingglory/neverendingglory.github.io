@@ -11167,3 +11167,77 @@ body[data-theme='aizome'] .cc95-thumb-btn[aria-pressed='true'] {
 .stage-hover-pill41[hidden] {
   display: none !important;
 }
+
+
+/* ==========================================================================
+   v41.2 — Desktop Character Creator Layout Fix (Top-Aligned Sticky Preview)
+   ========================================================================== */
+#pressLab .labArt {
+  align-items: start;
+  margin-top: 10px;
+}
+#pressLab .labArt.cc95-lab-art {
+  grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.15fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 6px;
+}
+@media (min-width: 761px) {
+  #pressLab .labArt #labPreviewBox {
+    position: sticky;
+    top: 12px;
+    max-width: min(100%, 60dvh);
+    margin-inline: auto;
+  }
+  #pressLab .labArt.cc95-lab-art #labPreviewBox {
+    max-width: min(100%, 64dvh);
+  }
+}
+#labPreviewBox.cc95-preview svg {
+  pointer-events: auto;
+}
+#pressLab .labArt.cc95-lab-art .lab-tools-col {
+  gap: 6px;
+  padding: 6px 10px;
+}
+#pressLab .labArt.cc95-lab-art .lab-tools-col h3 {
+  margin: 0 0 2px;
+}
+#pressLab .labArt.cc95-lab-art #yokaiArchetypeRow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 3px;
+  margin-bottom: 2px;
+}
+#pressLab .labArt.cc95-lab-art .yokai-archetype-chip {
+  flex: none;
+  white-space: nowrap;
+  padding: 3px 7px;
+}
+#pressLab .labArt.cc95-lab-art .cc95-palette-bar {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+#pressLab .labArt.cc95-lab-art .cc95-palette-bar .yokai-sync-row {
+  flex: 1;
+  margin-bottom: 0;
+  min-width: 180px;
+}
+#pressLab .labArt.cc95-lab-art .cc95-mode-bar {
+  margin: 2px 0 4px;
+}
+#pressLab .labArt.cc95-lab-art .cc95-thumb-grid {
+  max-height: 220px;
+}
+#pressLab .labArt.cc95-lab-art .cc95-footer-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper, #faf7ef);
+  padding: 8px 0 4px;
+  margin-top: 4px;
+  z-index: 5;
+}

@@ -1390,7 +1390,7 @@ function openExportWizard94() {
       dest === 'seal'
         ? [
             ['btnExpStickerPng', t(`Download ${stMm}mm Seal PNG`, `${stMm}mm シール PNG を保存`), true],
-            ['btnExpWhiteMask', t('Download Spot White Underbase PNG', '白版マスク PNG を保存'), false],
+            ['btnExpWhiteMaskPng', t('Download Spot White Underbase PNG', '白版マスク PNG を保存'), false],
             ['btnExpStickerSvg', t('Download Layered Seal SVG', 'レイヤー SVG を保存'), false],
             ['btnExpStickerPsd', t('Download Layered Seal PSD', 'レイヤー PSD を保存'), false],
           ]

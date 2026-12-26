@@ -911,7 +911,13 @@ function init() {
         document.getElementById('btnShuffleStyle')?.click();
       } else if (k === km.creator) {
         e.preventDefault();
-        document.getElementById('btnCreateCharacterCreator')?.click();
+        const createBtn = document.getElementById('btnCreateCharacterCreator');
+        if (createBtn) {
+          createBtn.click();
+        } else {
+          document.querySelector('#workspaceTabs button[data-workspace="Design Lab"]')?.click();
+          document.querySelector('#pressLab nav button[data-panel="Builder"]')?.click();
+        }
       } else if (k === km.exportWizard) {
         e.preventDefault();
         if (typeof openExportWizard94 === 'function') openExportWizard94();
@@ -1193,7 +1199,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.1`,
+      `Haku Press Studio v41.3`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

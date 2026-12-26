@@ -6,7 +6,7 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 
 ![Example Yōkai artwork rendered in Vintage kaiju and Ukiyo-e prism seal styles](docs/process.png)
 
-## Highlights (v41.1)
+## Highlights (v41.3)
 
 - **Full indie toy & seal prepress:** 48 / 52 / 60 mm prism seals with Spot White underbase masks, per-seal ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, 4-format *ofuda* / *senjafuda* strips with box-lid fold guides, and a 1:1 **Tuck-Box & Blind-Box Dieline Studio** with `#EC008C` CutContour, cyan score lines, and 3D folded preview.
 - **Japanese design tools:** 250 traditional Japanese inks (`nippon-colors`), 15 curated style collections, interactive catalogue book, two-tier visual **Character Creator** (optional full-body chibi costumes, left/right held props, per-part Hue/Saturation, D-pad positioning, and in-seal preview), custom hanko stamp carver, and authentic vertical *tategaki* typography.

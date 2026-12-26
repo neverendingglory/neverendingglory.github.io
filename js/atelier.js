@@ -1303,6 +1303,8 @@ function builder20(area, s) {
     };
   }
 
+  pic.classList.add('cc95-preview');
+  pic.closest('.labArt')?.classList.add('cc95-lab-art');
   pic.style.touchAction = 'none';
   let drag;
   pic.onpointerdown = (e) => {

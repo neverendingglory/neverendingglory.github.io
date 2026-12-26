@@ -2,6 +2,20 @@
 
 All notable changes to **Haku Press Studio** are documented here.
 
+## Changes in 41.3
+
+- **Audit Fixes (`js/create.js`, `js/export-kit.js`, `js/app.js`):**
+  - Fixed `Ctrl+K` Studio Search (`renderStudioFinder()`) crashing in Studio/Production workspaces when indexing **Character Creator** and **Tuck-Box Dieline Studio** by removing their dependency on Create-only DOM buttons.
+  - Fixed **Guided Export Wizard** Step 3's **Download Spot White Underbase PNG** button pointing to the nonexistent `btnExpWhiteMask` ID instead of `btnExpWhiteMaskPng`.
+  - Fixed the `C` keyboard shortcut so **Character Creator** opens reliably from **Studio** and **Production**, not only **Create**.
+
+## Changes in 41.2
+
+- **Desktop Character Creator Layout & Direct SVG Part Hit-Testing (`js/atelier.js`, `styles.css`):**
+  - Changed `#pressLab .labArt` from `align-items: center` to `align-items: start` with a desktop `position: sticky; top: 12px` preview box (`#labPreviewBox`), eliminating the large blank gap above the character preview and preventing the artwork from getting pushed below the fold.
+  - Compacted the Character Creator right column (`.cc95-lab-art`) with a single-row scrollable archetype bar, inline ink swatches + Pull/Push row, and sticky bottom **Mutate / Save / Apply to seal** footer so the part thumbnails and action buttons stay visible above the fold.
+  - Restored `pointer-events: auto` on `#labPreviewBox.cc95-preview svg` so clicking directly on any part of the character SVG selects and drags it immediately.
+
 ## Changes in 41.1
 
 - **Customisable Keyboard Shortcuts, Live Stage Hover Previews & Accessibility Polish:**

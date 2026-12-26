@@ -709,14 +709,25 @@ function renderStudioFinder(area, open, previousQuery = '') {
   const commands = [
     ['btnModeHeader', 'Header Studio', 'folded bag packaging sofubi ヘッダー 台紙', openHeader42],
     ['btnModeOfuda', 'Ofuda & Senjafuda Studio', 'talisman strip box seal お札 千社札', openOfudaStudio],
-    ['btnCreateCharacterCreator', 'Character Creator', 'builder yokai chibi body props parts キャラクター作成 妖怪', () => open('Builder')],
-    ['btnCreateBox99', 'Tuck-Box Dieline Studio', 'blind box cube packaging dieline cutcontour 箱 展開図', () => openBoxStudio99()],
   ];
   for (const [id,name,keywords,launch] of commands) {
     const button = labEl(id);
+    if (!button) continue;
     rows.push([studioLang === 'en' ? name : button.textContent.trim() + ' · ' + name,
       keywords, leave(() => { button.click(); launch(); }), view]);
   }
+  rows.push([
+    pickEnJa('Character Creator', 'キャラクター作成 · Character Creator'),
+    'builder yokai chibi body props parts キャラクター作成 妖怪',
+    () => open('Builder'),
+    'Design Lab',
+  ]);
+  rows.push([
+    pickEnJa('Tuck-Box Dieline Studio', '箱ダイラインスタジオ · Tuck-Box Dieline Studio'),
+    'blind box cube packaging dieline cutcontour 箱 展開図',
+    leave(() => { if (typeof openBoxStudio99 === 'function') openBoxStudio99(); }),
+    view,
+  ]);
   rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
   rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
   for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
