@@ -1519,7 +1519,7 @@ function renderCardFitPanel(area) {
 
 // Small interface illustrations. Kept outside the artwork SVGs and export pipeline.
 const TOOL_ICON_PATHS = {
-  Variations:'M3 5h3c6 0 6 14 12 14h3m-3-3 3 3-3 3M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-3-3 3 3-3 3',
+  Variations:'M12 20L3 9a13 13 0 0 1 18 0zM12 20V5M12 20L7 6.5M12 20l5-13.5',
   Collections:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   Favourites:'M12 2l3 6.5 7 .9-5.2 5 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-5 7-.9z',
   Recent:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
@@ -1531,15 +1531,15 @@ const TOOL_ICON_PATHS = {
   Surfaces:'M2 8q5-6 10 0t10 0M2 13q5-6 10 0t10 0M2 18q5-6 10 0t10 0',
   'Card fit':'M6 2h12v20H6zM9 12h6v6H9zM9 6h6',
   Borders:'M3 3h18v18H3zM7 11V7h4m2 0h4v4m0 2v4h-4m-2 0H7v-4',
-  Crests:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 5l6 10H6zM6 9h12l-6 10z',
+  Crests:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6l6 6-6 6-6-6zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
   Hanko:'M4 4h16v16H4zM8 8h8m-6 0v8m4-8v8M7 12h10',
   'Kit themes':'M4 4h8v8H4zM15 4h5v16H9v-5M3 16v4h3',
-  Colourways:'M12 3c-6 0-10 4-10 10a9 9 0 0 0 9 8c5 0-1-6 4-6h3c7 0 4-12-6-12zM6 12h1m1-4h1m3-1h1m3 3h1',
-  Foil:'M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4zM19 2v6m-3-3h6',
+  Colourways:'M18 3l3 3-9 9-4 1 1-4 9-9zM6 18c-1.5 0-3 1.2-3 3 2.5 0 4.5-1 4.5-3 0-.8-.7-1.5-1.5-1.5zM15 6l3 3',
+  Foil:'M12 2l8 10-8 10-8-10zM12 2v20M4 12h16',
   'Compare foils':'M12 2v20M8 5H3v14h5m8 0h5V5h-5M6 10v4m-2-2h4m10-2v4m-2-2h4',
   'Light table':'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
-  Rarity:'M2 9l5-6h10l5 6-10 12zM2 9h20M12 3 8 9l4 12 4-12z',
-  Artwork:'M3 3h18v18H3zM3 17l6-6 5 5 3-3 4 4M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  Rarity:'M12 3a8 8 0 1 0 7 12c-2 1-5 0-5-3s2-4 2-6a4 4 0 0 0-4-3zM11 8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 1 1 0-2.4',
+  Artwork:'M4 4h16M4 20h16M6 4v16h12V4M8 15l3-4 2 2 2-3 3 5M14 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
@@ -1550,8 +1550,8 @@ const TOOL_ICON_PATHS = {
   'Print check':'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',
   'ICC proof':'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M13 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0M21 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
   History:'M3 11a9 9 0 1 1 1 6M3 5v6h6m3-4v6l4 2',
-  QR:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-1v1m7-7v1',
-  Save:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
+  QR:'M3 3h18v18H3zM6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h4v2h-2v2h2',
+  Save:'M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5M7 20v-2h10v2',
   Fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 8h8v8H8z'
 };
 function applyToolIcon(button, key) {

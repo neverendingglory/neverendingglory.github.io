@@ -1,3 +1,8 @@
+## 41.38
+- Replaced generic Create step, Design Lab, and chrome icons with Japanese printmaker motifs: hanging scroll (`Artwork`), calligraphy brush (`Colourways`), carved seal grid (`QR`), washi press (`Save`), folding fan (`Variations` / `#btnShuffleStyle`), kamon crest (`Crests` / `#explore`), asanoha diamond (`Foil`), and magatama (`Rarity`).
+- Updated product mode silhouettes for Header Card (`#btnModeHeader`) and Ofuda (`#btnModeOfuda`).
+- Fixed active Create step button (`#createStepNav button[aria-current='step']`) text contrast against the vermilion fill.
+
 ## 41.36
 - Added machine-readable Prepress JSON Spec export (`buildPrepressSpecJson`, `#btnSavePreflightJson`) and direct A4 Printer Instruction Sheet SVG export (`#btnSavePreflightSpec`) to the Pre-Flight Print Check toolbar.
 - Added regression test `tests/prepress4136.py`.
