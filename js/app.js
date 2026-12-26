@@ -712,8 +712,110 @@ function init() {
     if (input) { input.focus(); input.select(); }
     else document.getElementById('btnLabSearch').click();
   }, true);
+
+  // Customisable single-key workbench shortcuts persisted locally (v41.1)
+  const DEFAULT_WORKBENCH_KEYS41 = {
+    guides: 'g',
+    fit: 'f',
+    actual: '0',
+    backdrop: 'b',
+    sidebar: '\\',
+    shuffle: 's',
+    creator: 'c',
+    exportWizard: 'e',
+  };
+  const WORKBENCH_KEY_LABELS41 = {
+    guides: 'Toggle Print Guides',
+    fit: 'Fit Artwork to Desk',
+    actual: '1:1 Physical Print Size',
+    backdrop: 'Cycle Seal Backdrop',
+    sidebar: 'Collapse / Expand Sidebar',
+    shuffle: 'Shuffle Unlocked Styles',
+    creator: 'Open Character Creator',
+    exportWizard: 'Open Export Wizard',
+  };
+  let recordingShortcut41 = null;
+  const getActiveShortcutMap41 = () => {
+    const raw = typeof readStudioPref === 'function' ? readStudioPref('customKeys41', {}) : {};
+    const out = { ...DEFAULT_WORKBENCH_KEYS41 };
+    if (raw && typeof raw === 'object') {
+      for (const k of Object.keys(DEFAULT_WORKBENCH_KEYS41)) {
+        if (typeof raw[k] === 'string' && raw[k].length === 1) out[k] = raw[k].toLowerCase();
+      }
+    }
+    return out;
+  };
+  window.getActiveShortcutMap41 = getActiveShortcutMap41;
+  const saveShortcutMap41 = (map) => {
+    if (typeof writeStudioPref === 'function') writeStudioPref('customKeys41', map);
+  };
+  const renderCustomShortcutsUI41 = () => {
+    const grid = document.getElementById('customShortcutsGrid41');
+    const status = document.getElementById('shortcutsStatus41');
+    if (!grid) return;
+    const map = getActiveShortcutMap41();
+    grid.replaceChildren();
+    for (const [act, label] of Object.entries(WORKBENCH_KEY_LABELS41)) {
+      const row = document.createElement('div');
+      row.className = 'shortcut-row41';
+      const span = document.createElement('span');
+      span.textContent = label;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shortcut-keycap41';
+      btn.dataset.bindAction = act;
+      const isRec = recordingShortcut41 === act;
+      btn.setAttribute('aria-pressed', String(isRec));
+      btn.textContent = isRec ? 'Press key…' : map[act].toUpperCase();
+      btn.title = 'Click to assign a custom single key';
+      btn.onclick = () => {
+        recordingShortcut41 = recordingShortcut41 === act ? null : act;
+        renderCustomShortcutsUI41();
+        if (status) {
+          status.textContent = recordingShortcut41
+            ? `Press any single letter or symbol key for "${label}" (Esc to cancel)…`
+            : 'Click any keycap below to customise your single-key workbench shortcut. Saved locally in this browser.';
+        }
+      };
+      row.append(span, btn);
+      grid.append(row);
+    }
+  };
+  document.getElementById('btnResetShortcuts41')?.addEventListener('click', () => {
+    recordingShortcut41 = null;
+    saveShortcutMap41({ ...DEFAULT_WORKBENCH_KEYS41 });
+    renderCustomShortcutsUI41();
+    toast('Restored default keyboard shortcuts');
+  });
+
   // Global keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (recordingShortcut41) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        recordingShortcut41 = null;
+        renderCustomShortcutsUI41();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || /^[1-9 ?]$/.test(e.key)) {
+        toast('Choose a single letter or symbol key (1–9, Space, and ? are reserved)');
+        return;
+      }
+      const nextKey = e.key.toLowerCase();
+      const map = getActiveShortcutMap41();
+      const prevKey = map[recordingShortcut41];
+      for (const [otherAct, otherKey] of Object.entries(map)) {
+        if (otherAct !== recordingShortcut41 && otherKey === nextKey) map[otherAct] = prevKey;
+      }
+      map[recordingShortcut41] = nextKey;
+      const doneLabel = WORKBENCH_KEY_LABELS41[recordingShortcut41] || recordingShortcut41;
+      recordingShortcut41 = null;
+      saveShortcutMap41(map);
+      renderCustomShortcutsUI41();
+      toast(`Bound "${doneLabel}" to ${nextKey.toUpperCase()}`);
+      return;
+    }
     if (e.key === 'Escape' && document.getElementById('studioDialog')?.open) return;
     if (e.key === 'Escape' && document.getElementById('quickTourOverlay') && !document.getElementById('quickTourOverlay').classList.contains('hidden')) {
       e.preventDefault();
@@ -734,7 +836,10 @@ function init() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.key === '?') {
       e.preventDefault();
-      document.getElementById('shortcutsModal').classList.toggle('hidden');
+      const sm = document.getElementById('shortcutsModal');
+      const willOpen = sm.classList.contains('hidden');
+      sm.classList.toggle('hidden');
+      if (willOpen) renderCustomShortcutsUI41();
       return;
     }
     if (isAnyModalOpen()) return;
@@ -774,25 +879,26 @@ function init() {
       scheduleHistoryCommit();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase();
-      if (k === 'g') {
+      const km = getActiveShortcutMap41();
+      if (k === km.guides) {
         e.preventDefault();
         if (ui.mode === 'sticker') ui.stickerGuides = !ui.stickerGuides;
         else card.showGuides = !card.showGuides;
         syncAllControls();
         renderStage();
-      } else if (k === 'f') {
+      } else if (k === km.fit) {
         e.preventDefault();
         applyFitZoom();
-      } else if (k === '0') {
+      } else if (k === km.actual) {
         e.preventDefault();
         const actualBtn = document.getElementById('btnZoomActual');
         if (actualBtn) actualBtn.click();
-      } else if (e.key === '\\') {
+      } else if (k === km.sidebar) {
         e.preventDefault();
         ui.sidebarCollapsed = !ui.sidebarCollapsed;
         applySidebarCollapsedUI();
         requestAnimationFrame(() => (ui.autoFit ? applyFitZoom() : syncStageRulerScale(ui.zoom / 100)));
-      } else if (k === 'b' && (ui.mode === 'sticker' || ui.mode === 'kit')) {
+      } else if (k === km.backdrop && (ui.mode === 'sticker' || ui.mode === 'kit')) {
         e.preventDefault();
         const cycle = ['transparent', 'white', 'black', 'holo', 'mat'];
         const cur = stickers[ui.activeIdx].backdrop || 'transparent';
@@ -800,6 +906,15 @@ function init() {
         commitHistoryNow();
         syncAllControls();
         renderStage();
+      } else if (k === km.shuffle) {
+        e.preventDefault();
+        document.getElementById('btnShuffleStyle')?.click();
+      } else if (k === km.creator) {
+        e.preventDefault();
+        document.getElementById('btnCreateCharacterCreator')?.click();
+      } else if (k === km.exportWizard) {
+        e.preventDefault();
+        if (typeof openExportWizard94 === 'function') openExportWizard94();
       }
     }
   });
@@ -1078,7 +1193,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v40.97`,
+      `Haku Press Studio v41.1`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1160,13 +1275,13 @@ function init() {
     },
     {
       sel: '#studioSidebar',
-      title: '3. Series Plates & Inspector · 編集パネル',
-      body: 'Upload artwork or build a Yōkai, switch between series plates, toggle Compare mode, and dial in borders, foils, and Japanese typography.',
+      title: '3. Character Creator & Inspector · 編集パネル',
+      body: 'Upload or paste (Ctrl+V) artwork, open Character Creator for chibi bodies & props, switch plates, and dial in borders, foils, and Japanese typography.',
     },
     {
       sel: '#btnHeaderExport',
-      title: '4. Print-Ready Export · 書き出し',
-      body: 'Export 300–600 DPI PNGs, vector SVGs with embedded fonts, or a complete Release ZIP with bleed and white-ink masks.',
+      title: '4. Packaging & Export Wizard · 入稿書き出し',
+      body: 'Launch the Guided Export Wizard for DPI/bleed checks, 1:1 scissor proofs, Tuck-Box dielines, Pack Reveal GIFs, or a Complete Release Kit (.ZIP).',
     },
   ];
   let tourIdx = 0;
@@ -1226,9 +1341,12 @@ function init() {
 
   // Shortcuts modal buttons
   document.getElementById('btnShowShortcuts').addEventListener('click', () => {
+    recordingShortcut41 = null;
+    renderCustomShortcutsUI41();
     document.getElementById('shortcutsModal').classList.remove('hidden');
   });
   document.getElementById('btnCloseShortcuts').addEventListener('click', () => {
+    recordingShortcut41 = null;
     document.getElementById('shortcutsModal').classList.add('hidden');
   });
 

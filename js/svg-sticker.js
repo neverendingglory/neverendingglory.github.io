@@ -878,7 +878,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const archHalfSpan = +Math.max(48, Math.min(archCx - leftSafeX, rightSafeX - archCx)).toFixed(1);
   const archPathD = `M ${(archCx - archHalfSpan).toFixed(1)},${ty + arch} Q ${archCx},${ty - arch * 2.2} ${(archCx + archHalfSpan).toFixed(1)},${ty + arch}`;
 
-  const rawTitle = c.titleText || 'TOY';
+  const rawTitle = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.titleText || 'TOY') : (c.titleText || 'TOY');
   const titleEsc = escXml(rawTitle);
   const ext = Math.max(0, Math.round(c.extrude ?? 18));
   const rawOutW = c.outline || 16;
@@ -916,6 +916,23 @@ function renderStickerSVG(c, idPrefix, opts) {
     jitterRot = ` rotate="${rots.join(' ')}"`;
   }
 
+  // Auto-contrast lettering outline when solid/gradient title ink and outline are both very dark (v40.98)
+  const hexLum98 = (hex) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return 0.5;
+    const n = parseInt(m[1], 16);
+    const lin = (ch) => {
+      const v = ch / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  };
+  const isDarkTitleInk =
+    (c.titleFill === 'solid' && hexLum98(c.col1) < 0.14) ||
+    (c.titleFill === 'gradient' && hexLum98(c.col1) < 0.14 && hexLum98(c.col2) < 0.14);
+  const titleTrimCol = isDarkTitleInk && hexLum98(c.gold) < 0.24 ? '#fffdf5' : c.gold;
+  const titleOuterCol = isDarkTitleInk && outW <= 0 && hexLum98(c.shadow) < 0.24 ? '#fffdf5' : c.shadow;
+
   // Independent outer dark stroke, angled drop shadow, and vintage offset plate shift (v40.51)
   const outerExtra = Math.max(0, Math.min(24, c.outerStroke !== undefined ? Number(c.outerStroke) : 7));
   const shadowOff = Math.max(0, Math.min(18, Number(c.shadowOffset || 0)));
@@ -928,10 +945,10 @@ function renderStickerSVG(c, idPrefix, opts) {
   }
   for (let i = ext; i >= 1; i -= 2) {
     const dy = i * 1.15;
-    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${c.gold}" stroke-width="${(outW + Math.min(4, outerExtra)).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text transform="translate(0,${dy.toFixed(1)})"${jitterDy}${jitterRot} letter-spacing="${track}" fill="${c.shadow}" stroke="${titleTrimCol}" stroke-width="${(outW + Math.min(4, outerExtra)).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
   if (outerExtra > 0) {
-    darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.shadow}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+    darkStack += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${titleOuterCol}" stroke-width="${(outW + outerExtra).toFixed(1)}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   }
 
   let titleLayers = c.inkBleed ? `<g filter="url(#${idPrefix}inkBleedF)">${darkStack}</g>` : darkStack;
@@ -943,7 +960,7 @@ function renderStickerSVG(c, idPrefix, opts) {
     </g>`;
   }
   // Gold trim + foreground gradient fill (+ optional halftone ami-ten screen)
-  titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${c.gold}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="none" stroke="${titleTrimCol}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
   if (c.titleHalftone) {
     titleLayers += `<text${jitterDy}${jitterRot} letter-spacing="${track}" fill="url(#${idPrefix}amiTenPat)" opacity="0.34"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
@@ -1020,7 +1037,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
   const tatSide = c.tategakiSide || 'none';
-  const tatChars = Array.from((c.tategakiText || '').trim().normalize('NFC')).slice(0, 12);
+  const tatRaw = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.tategakiText || '') : (c.tategakiText || '');
+  const tatChars = Array.from(tatRaw.trim().normalize('NFC')).slice(0, 12);
   if (tatSide !== 'none' && tatChars.length) {
     const boxW = 74;
     const charStep = Math.min(58, Math.floor(430 / tatChars.length));

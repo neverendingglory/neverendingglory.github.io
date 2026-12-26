@@ -383,6 +383,9 @@ function initCardEvents() {
   document.getElementById('btnOpenOfudaStudio')?.addEventListener('click', () => {
     if (typeof openOfudaStudio === 'function') openOfudaStudio();
   });
+  document.getElementById('btnOpenBoxStudio')?.addEventListener('click', () => {
+    if (typeof openBoxStudio99 === 'function') openBoxStudio99();
+  });
   document.getElementById('btnPreviewOfudaStrip')?.addEventListener('click', () => {
     document.getElementById('btnModeOfuda')?.click();
   });

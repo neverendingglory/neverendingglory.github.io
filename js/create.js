@@ -163,6 +163,9 @@ function mountCreateSidebar(box, open) {
   const title = labEl('simpleTitle20');
   title.value = stickers[ui.activeIdx].titleText;
   title.oninput = () => {
+    if (typeof normalizeHalfwidthKana98 === 'function' && /[｡-ﾟ]/.test(title.value)) {
+      title.value = normalizeHalfwidthKana98(title.value);
+    }
     labEl('sTitleText').value = title.value;
     labEl('sTitleText').dispatchEvent(new Event('input', { bubbles: true }));
     if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
@@ -288,6 +291,9 @@ function mountCreateSidebar(box, open) {
   const jpInp = labEl('inpCreateJpName');
   jpInp.oninput = () => {
     const s = stickers[ui.activeIdx];
+    if (typeof normalizeHalfwidthKana98 === 'function' && /[｡-ﾟ]/.test(jpInp.value)) {
+      jpInp.value = normalizeHalfwidthKana98(jpInp.value);
+    }
     s.kanjiText = jpInp.value;
     s.jpName29 = jpInp.value;
     const sk = labEl('sKanjiText');
@@ -523,8 +529,23 @@ function mountCreateSidebar(box, open) {
     if (typeof openOfudaStudio === 'function') openOfudaStudio();
     else labEl('btnModeOfuda')?.click();
   };
+  const boxBtn = document.createElement('button');
+  boxBtn.type = 'button';
+  boxBtn.id = 'btnCreateBox99';
+  boxBtn.textContent = pickLocaleLabel([
+    'Tuck-Box Dieline',
+    '箱ダイライン',
+    '盲盒刀模',
+    '盲盒刀模',
+    '박스 다이선',
+    'แบบกล่องกระดาษ',
+  ]);
+  boxBtn.title = 'Generate press-ready blind-box & tuck-box flat dielines (100mm cube, mini blind-box, custom mm)';
+  boxBtn.onclick = () => {
+    if (typeof openBoxStudio99 === 'function') openBoxStudio99();
+  };
   packRow.append(hdrBtn, ofudaBtn);
-  labEl('btnCreateReleaseKit').before(packRow);
+  labEl('btnCreateReleaseKit').before(packRow, boxBtn);
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   window.syncCreatePane = () => {
@@ -689,6 +710,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
     ['btnModeHeader', 'Header Studio', 'folded bag packaging sofubi ヘッダー 台紙', openHeader42],
     ['btnModeOfuda', 'Ofuda & Senjafuda Studio', 'talisman strip box seal お札 千社札', openOfudaStudio],
     ['btnCreateCharacterCreator', 'Character Creator', 'builder yokai chibi body props parts キャラクター作成 妖怪', () => open('Builder')],
+    ['btnCreateBox99', 'Tuck-Box Dieline Studio', 'blind box cube packaging dieline cutcontour 箱 展開図', () => openBoxStudio99()],
   ];
   for (const [id,name,keywords,launch] of commands) {
     const button = labEl(id);

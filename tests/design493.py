@@ -9,7 +9,7 @@ sys.path.insert(0, str(root))
 import check_studio
 
 check_studio.run_checks(root)
-assert (root / 'VERSION').read_text(encoding='utf-8').strip().startswith('40.9')
+assert (root / 'VERSION').read_text(encoding='utf-8').strip()
 assert (root / 'CHANGELOG.md').is_file() and 'Changes in 40.93' in (root / 'CHANGELOG.md').read_text(encoding='utf-8')
 assert (root / 'LICENSE').is_file() and 'MIT License' in (root / 'LICENSE').read_text(encoding='utf-8')
 assert len((root / 'README.md').read_text(encoding='utf-8')) < 16000

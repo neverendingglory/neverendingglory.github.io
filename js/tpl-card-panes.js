@@ -707,6 +707,14 @@ const TPL_CARD_PANES = `
               <button id="btnExpGangOfudaPdf2" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Tile Ofuda &amp; Senjafuda strips multi-up onto a press sheet PDF with trim marks and box-lid fold ticks">Gang-Run Sheet (Ofuda PDF)</button>
             </div>
 
+            <div class="folio-card p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="folio-head">Tuck-Box / Blind-Box Dieline</span>
+                <button id="btnOpenBoxStudio" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold">Box Studio</button>
+              </div>
+              <p class="text-[10px] text-sumi-soft leading-snug">Generate 1:1 flat reverse-tuck box nets (100mm cube, 70mm mini, or custom mm) with magenta CutContour, cyan score lines &amp; 3D fold preview.</p>
+            </div>
+
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Quick Header Card Exports</span>
               <div class="grid grid-cols-2 gap-1.5">

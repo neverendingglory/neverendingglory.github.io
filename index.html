@@ -37,6 +37,7 @@
 </head>
 <body class="bg-washi-ground text-sumi font-sans antialiased flex flex-col">
 
+  <a href="#deskFrame" class="skip-to-stage41">Skip to workbench stage</a>
   <!-- if you're inspecting source: congrats, you found the secret chase pull. (no actual toy included) -->
   <!-- Offscreen Font Probe for CJK Glyph Loading -->
   <div id="fontProbe" aria-hidden="true">首鬼怪獣魔龍妖魂毒呪牙頭TOY01</div>
@@ -344,7 +345,7 @@
           <button id="btnFocusStage" aria-pressed="false">Focus</button>
         </div>
       </div>
-      <div id="deskFrame" class="relative flex-1 min-h-0 overflow-hidden">
+      <div id="deskFrame" tabindex="-1" class="relative flex-1 min-h-0 overflow-hidden">
         <div id="stageRulerTop" aria-hidden="true"></div>
         <div id="stageRulerLeft" aria-hidden="true"></div>
         <div id="stageScroll" class="absolute inset-0 overflow-auto">

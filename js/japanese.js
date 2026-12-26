@@ -1,6 +1,27 @@
 'use strict';
 // artwork language helpers (independent of ui locale so you can edit in english and print in kanji)
 // because every proper kaiju sounds 40% cooler in katakana
+
+// Normalize half-width katakana (including voiced/semi-voiced combinations) to crisp full-width (v40.98)
+const HALFWIDTH_KANA_MAP98 = {
+  'ｶﾞ':'ガ','ｷﾞ':'ギ','ｸﾞ':'グ','ｹﾞ':'ゲ','ｺﾞ':'ゴ','ｻﾞ':'ザ','ｼﾞ':'ジ','ｽﾞ':'ズ','ｾﾞ':'ゼ','ｿﾞ':'ゾ',
+  'ﾀﾞ':'ダ','ﾁﾞ':'ヂ','ﾂﾞ':'ヅ','ﾃﾞ':'デ','ﾄﾞ':'ド','ﾊﾞ':'バ','ﾋﾞ':'ビ','ﾌﾞ':'ブ','ﾍﾞ':'ベ','ﾎﾞ':'ボ',
+  'ﾊﾟ':'パ','ﾋﾟ':'ピ','ﾌﾟ':'プ','ﾍﾟ':'ペ','ﾎﾟ':'ポ','ｳﾞ':'ヴ','ﾜﾞ':'ヷ','ｦﾞ':'ヺ',
+  'ｱ':'ア','ｲ':'イ','ｳ':'ウ','ｴ':'エ','ｵ':'オ','ｶ':'カ','ｷ':'キ','ｸ':'ク','ｹ':'ケ','ｺ':'コ',
+  'ｻ':'サ','ｼ':'シ','ｽ':'ス','ｾ':'セ','ｿ':'ソ','ﾀ':'タ','ﾁ':'チ','ﾂ':'ツ','ﾃ':'テ','ﾄ':'ト',
+  'ﾅ':'ナ','ﾆ':'ニ','ﾇ':'ヌ','ﾈ':'ネ','ﾉ':'ノ','ﾊ':'ハ','ﾋ':'ヒ','ﾌ':'フ','ﾍ':'ヘ','ﾎ':'ホ',
+  'ﾏ':'マ','ﾐ':'ミ','ﾑ':'ム','ﾒ':'メ','ﾓ':'モ','ﾔ':'ヤ','ﾕ':'ユ','ﾖ':'ヨ','ﾗ':'ラ','ﾘ':'リ',
+  'ﾙ':'ル','ﾚ':'レ','ﾛ':'ロ','ﾜ':'ワ','ｦ':'ヲ','ﾝ':'ン','ｧ':'ァ','ｨ':'ィ','ｩ':'ゥ','ｪ':'ェ',
+  'ｫ':'ォ','ｯ':'ッ','ｬ':'ャ','ｭ':'ュ','ｮ':'ョ','｡':'。','､':'、','ｰ':'ー','｢':'「','｣':'」','･':'・',
+  'ﾞ':'゛','ﾟ':'゜',
+};
+const HALFWIDTH_KANA_RE98 = new RegExp('(' + Object.keys(HALFWIDTH_KANA_MAP98).join('|') + ')', 'g');
+function normalizeHalfwidthKana98(str) {
+  const s = String(str ?? '');
+  if (!/[\uff61-\uff9f]/.test(s)) return s;
+  return s.replace(HALFWIDTH_KANA_RE98, (m) => HALFWIDTH_KANA_MAP98[m] || m);
+}
+
 const DEMO_YOKAI_NAMES = [
   ['KUBI', '首', 'くび'],
   ['WANYUDO', '輪入道', 'わにゅうどう'],
@@ -38,7 +59,7 @@ function renderLetteringPanel(area, s) {
  <button id="use29" class="primary">${tr('Apply lettering', '文字を適用')}</button>`
   );
   const el = (k) => labEl(k + '29'),
-    value = (k) => el(k).value.trim();
+    value = (k) => normalizeHalfwidthKana98(el(k).value).trim();
   const initial = {
     jp: isJa ? s.titleText : (s.jpName29 ?? demo?.[1] ?? ''),
     roman: isJa ? (s.roman29 ?? demo?.[0] ?? '') : s.titleText,
@@ -180,7 +201,7 @@ function renderSeriesNamesPanel(area) {
         const key = el.dataset.key;
         el.value = r[key];
         el.oninput = () => {
-          r[key] = el.value.trim();
+          r[key] = normalizeHalfwidthKana98(el.value).trim();
           if (key === 'name') {
             r.reading = DEMO_YOKAI_NAMES.find((d) => d[1] === r.name)?.[2] || '';
             box.querySelector('[data-key="reading"]').value = r.reading;

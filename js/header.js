@@ -1951,3 +1951,255 @@ function openOfudaStudio() {
   dlg.showModal();
   paintPreview();
 }
+
+
+// ==========================================================================
+// Tuck-Box & Blind-Box Dieline Studio Modal (v40.99)
+// ==========================================================================
+function openBoxStudio99() {
+  const t = (str) => pickLocaleLabel(str.split('|'));
+  let dlg = labEl('boxStudioModal99');
+  if (dlg) dlg.remove();
+  dlg = document.createElement('dialog');
+  dlg.id = 'boxStudioModal99';
+  dlg.innerHTML =
+    '<header>' +
+    '<span class="studio-dialog-seal" aria-hidden="true">箱</span>' +
+    '<strong>' +
+    escXml(t('Tuck-Box & Blind-Box Dieline Studio|箱ダイライン・展開図スタジオ|盲盒展開圖工作室|盲盒展开图工作室|박스 다이선 스튜디오|สตูดิโอแบบกล่อง')) +
+    '</strong>' +
+    '<span id="boxStudioMeta99"></span>' +
+    '<button type="button" id="boxDoneBtn99">' +
+    escXml(t('Done|完了|完成|完成|완료|เสร็จสิ้น')) +
+    '</button>' +
+    '</header>' +
+    '<div class="grid42 ofuda-grid42 box-grid99">' +
+    '<div class="left42 ofuda-left42">' +
+    '<div class="ofuda-preview-bar">' +
+    '<button type="button" id="boxViewFlat99" aria-pressed="true">' + escXml(t('Flat Dieline (1:1 mm)|展開図 (1:1 mm)|平面刀模圖|平面刀模图|전개도 (1:1 mm)|แบบกาง 1:1 mm')) + '</button>' +
+    '<button type="button" id="boxView3d99" aria-pressed="false">' + escXml(t('3D Folded Preview|3D 組立プレビュー|3D 折疊預覽|3D 折叠预览|3D 조립 미리보기|ตัวอย่าง 3D')) + '</button>' +
+    '<label><input type="checkbox" id="boxGuidesChk99" checked> ' + escXml(t('CutContour & Score|カット・折線|刀線與折線|刀线与折线|칼선·접선|เส้นตัดและพับ')) + '</label>' +
+    '<label><input type="checkbox" id="boxBleedChk99"> ' + escXml(t('3mm Bleed|塗足 3mm|出血 3mm|出血 3mm|여백 3mm|ตัดตก 3mm')) + '</label>' +
+    '</div>' +
+    '<div id="boxPreviewStage99"></div>' +
+    '<div id="boxSizeReadout99"></div>' +
+    '</div>' +
+    '<div class="right42 ofuda-right42">' +
+    '<div id="boxStudioBody99" class="ofuda-studio-body"></div>' +
+    '</div>' +
+    '</div>' +
+    '<footer>' +
+    '<span id="boxStudioStatus99"></span>' +
+    '<button type="button" id="boxExpSvg99">' + escXml(t('Dieline SVG (mm)|展開図 SVG (mm)|刀模 SVG (mm)|刀模 SVG (mm)|전개도 SVG (mm)|SVG (mm)')) + '</button>' +
+    '<button type="button" id="boxExpPng99">300 DPI PNG</button>' +
+    '<button type="button" id="boxExpPdf99" class="primary-ofuda-btn">' + escXml(t('1:1 Press PDF|1:1 印刷用 PDF|1:1 印刷 PDF|1:1 印刷 PDF|1:1 인쇄 PDF|PDF 1:1')) + '</button>' +
+    '</footer>';
+  document.body.append(dlg);
+
+  const q = (sel) => dlg.querySelector(sel);
+  const stageEl = q('#boxPreviewStage99');
+  const bodyEl = q('#boxStudioBody99');
+  const metaEl = q('#boxStudioMeta99');
+  const readoutEl = q('#boxSizeReadout99');
+  const statusEl = q('#boxStudioStatus99');
+  const flatBtn = q('#boxViewFlat99');
+  const view3dBtn = q('#boxView3d99');
+  const guidesChk = q('#boxGuidesChk99');
+  const bleedChk = q('#boxBleedChk99');
+  bleedChk.checked = !!ui.packBleed;
+
+  let viewMode = 'flat';
+
+  const paintPreview = () => {
+    const m = getTuckBoxFlatMetrics99(card);
+    const useBleed = bleedChk.checked;
+    const outW = useBleed ? m.flatW + 6 : m.flatW;
+    const outH = useBleed ? m.flatH + 6 : m.flatH;
+    const fitsA3 = (outW <= 297 && outH <= 420) || (outW <= 420 && outH <= 297);
+    const fitsSra3 = (outW <= 320 && outH <= 450) || (outW <= 450 && outH <= 320);
+    const sheetNote = fitsA3 ? 'Fits A3 press sheet' : fitsSra3 ? 'Fits SRA3 press sheet' : 'Fits A2 / B2 press sheet';
+    metaEl.textContent = `${m.w}×${m.d}×${m.h} mm · ${sheetNote}`;
+    readoutEl.textContent = `Flat net: ${outW} × ${outH} mm (${m.w}×${m.d}×${m.h} mm box${useBleed ? ' + 3mm bleed' : ''}) · ${sheetNote}`;
+    statusEl.textContent = t(
+      'Magenta #EC008C = CutContour · Cyan dashed = Score fold · 350–400 gsm board|マゼンタ #EC008C = カット線 · シアン破線 = 折り筋 · 350〜400gsm厚紙推奨|洋紅 #EC008C = 刀線 · 青色虛線 = 壓痕折線|洋红 #EC008C = 刀线 · 青色虚线 = 压痕折线|마젠타 #EC008C = 칼선 · 시안 점선 = 접선|สีชมพู = เส้นตัด · สีฟ้า = เส้นพับ'
+    );
+    if (viewMode === '3d') {
+      stageEl.innerHTML = renderTuckBox3dPreviewSVG('bx3d99-', card, stickers[ui.activeIdx] || stickers[0]);
+    } else {
+      stageEl.innerHTML = renderTuckBoxDielineSVG('bxflat99-', {
+        includeGuides: guidesChk.checked,
+        includeBleed: useBleed,
+        includeCutContour: guidesChk.checked,
+      });
+    }
+  };
+
+  bodyEl.innerHTML =
+    '<h3>' + escXml(t('Box dimensions|箱サイズ・規格|盒型尺寸|盒型尺寸|박스 규격|ขนาดกล่อง')) + '</h3>' +
+    '<div class="ofuda-form-grid">' +
+    '<label>' + escXml(t('Box preset|プリセット|預設尺寸|预设尺寸|프리셋|ขนาดมาตรฐาน')) +
+    '<select id="bxPreset99">' +
+    Object.entries(TUCK_BOX_PRESETS99).map(([k, v]) => `<option value="${k}">${escXml(v.label)}</option>`).join('') +
+    '<option value="custom">Custom W × D × H (mm)</option>' +
+    '</select></label>' +
+    '<label>' + escXml(t('Box cardstock|用紙・カラー|紙張配色|纸张配色|용지·색상|สีกระดาษ')) +
+    '<select id="bxStock99">' +
+    '<option value="washi">Warm Washi Paper</option>' +
+    '<option value="kraft">Natural Kraft Board</option>' +
+    '<option value="sumi">Sumi Matte Black</option>' +
+    '<option value="vermilion">Shrine Vermilion</option>' +
+    '<option value="aizome">Indigo Aizome</option>' +
+    '<option value="match">Match Backing Card</option>' +
+    '</select></label>' +
+    '</div>' +
+    '<div id="bxCustomDims99" class="box-custom-grid99">' +
+    '<label>W (mm)<input type="number" id="bxW99" min="40" max="160" step="1"></label>' +
+    '<label>D (mm)<input type="number" id="bxD99" min="40" max="160" step="1"></label>' +
+    '<label>H (mm)<input type="number" id="bxH99" min="40" max="160" step="1"></label>' +
+    '</div>' +
+    '<h3>' + escXml(t('Finish & packaging extras|仕上げ・オプション|加工與選項|加工与选项|마감 · 옵션|ตัวเลือกเพิ่มเติม')) + '</h3>' +
+    '<label class="ofuda-check-row"><input type="checkbox" id="bxWindow99"> ' + escXml(t('Die-cut front display window (CutContour)|前面ディスプレイ窓抜き (CutContour)|正面開窗展示刀模|正面开窗展示刀模|전면 디스플레이 창문 칼선|เจาะหน้าต่างด้านหน้า')) + '</label>' +
+    '<label class="ofuda-check-row"><input type="checkbox" id="bxOfudaGuide99"> ' + escXml(t('Show Ofuda sealing strip placement guide on top lid|天面の御札封緘帯ガイドを表示|在頂蓋顯示御札封條對位區|在顶盖显示御札封条对位区|상단 뚜껑 부적 봉인띠 가이드 표시|แสดงแนวติดแถบยันต์บนฝากล่อง')) + '</label>' +
+    '<label class="ofuda-check-row"><input type="checkbox" id="bxPattern99"> ' + escXml(t('Subtle Cutler Japanese pattern on panels|和柄パターンを箱面に適用|套用傳統和紋底紋|套用传统和纹底纹|패널에 전통 일본 무늬 적용|ใส่ลายญี่ปุ่นบนกล่อง')) + '</label>' +
+    '<div class="box-tip-card99">' +
+    escXml(t('Front panel uses your active seal artwork, title, and number. Back panel pulls your backing card lore, vector QR code, and footer automatically.|前面には選択中シールの原画・タイトル・番号、背面には台紙の説明文・QRコード・フッターが自動反映されます。|正面自動套用目前貼紙原畫與名稱，背面套用背卡簡介與 QR Code。|正面自动套用当前贴纸原画与名称，背面套用背卡简介与 QR Code。|전면은 현재 씰 아트워크와 제목을, 후면은 설명과 QR 코드를 자동 반영합니다.|ด้านหน้าใช้ภาพและชื่อซีลปัจจุบัน ด้านหลังดึงคำอธิบายและ QR อัตโนมัติ')) +
+    '</div>';
+
+  const presetSel = bodyEl.querySelector('#bxPreset99');
+  const stockSel = bodyEl.querySelector('#bxStock99');
+  const wInp = bodyEl.querySelector('#bxW99');
+  const dInp = bodyEl.querySelector('#bxD99');
+  const hInp = bodyEl.querySelector('#bxH99');
+  const customWrap = bodyEl.querySelector('#bxCustomDims99');
+  const winChk = bodyEl.querySelector('#bxWindow99');
+  const ofChk = bodyEl.querySelector('#bxOfudaGuide99');
+  const patChk = bodyEl.querySelector('#bxPattern99');
+
+  const syncForm = () => {
+    const dims = getTuckBoxDims99(card);
+    presetSel.value = dims.preset;
+    stockSel.value = card.boxStock99 || 'washi';
+    wInp.value = dims.w;
+    dInp.value = dims.d;
+    hInp.value = dims.h;
+    customWrap.hidden = dims.preset !== 'custom';
+    winChk.checked = !!card.boxWindow99;
+    ofChk.checked = card.boxOfudaGuide99 !== false;
+    patChk.checked = card.boxPattern99 !== false;
+  };
+
+  const commit = () => {
+    commitHistoryNow();
+    scheduleAutosave();
+    paintPreview();
+  };
+
+  presetSel.onchange = () => {
+    card.boxPreset99 = presetSel.value;
+    if (TUCK_BOX_PRESETS99[presetSel.value]) {
+      const p = TUCK_BOX_PRESETS99[presetSel.value];
+      card.boxW99 = p.w;
+      card.boxD99 = p.d;
+      card.boxH99 = p.h;
+    }
+    syncForm();
+    commit();
+  };
+  stockSel.onchange = () => {
+    card.boxStock99 = stockSel.value;
+    commit();
+  };
+  [
+    [wInp, 'boxW99'],
+    [dInp, 'boxD99'],
+    [hInp, 'boxH99'],
+  ].forEach(([inp, key]) => {
+    inp.oninput = () => {
+      card.boxPreset99 = 'custom';
+      card[key] = Math.max(40, Math.min(160, Math.round(Number(inp.value) || 100)));
+      paintPreview();
+    };
+    inp.onchange = commit;
+  });
+  winChk.onchange = () => {
+    card.boxWindow99 = winChk.checked;
+    commit();
+  };
+  ofChk.onchange = () => {
+    card.boxOfudaGuide99 = ofChk.checked;
+    commit();
+  };
+  patChk.onchange = () => {
+    card.boxPattern99 = patChk.checked;
+    commit();
+  };
+
+  flatBtn.onclick = () => {
+    viewMode = 'flat';
+    flatBtn.setAttribute('aria-pressed', 'true');
+    view3dBtn.setAttribute('aria-pressed', 'false');
+    paintPreview();
+  };
+  view3dBtn.onclick = () => {
+    viewMode = '3d';
+    flatBtn.setAttribute('aria-pressed', 'false');
+    view3dBtn.setAttribute('aria-pressed', 'true');
+    paintPreview();
+  };
+  guidesChk.onchange = paintPreview;
+  bleedChk.onchange = () => {
+    ui.packBleed = bleedChk.checked;
+    syncAllControls();
+    paintPreview();
+  };
+
+  const buildExportSvg = async () => {
+    const m = getTuckBoxFlatMetrics99(card);
+    const useBleed = bleedChk.checked;
+    const outW = useBleed ? m.flatW + 6 : m.flatW;
+    const outH = useBleed ? m.flatH + 6 : m.flatH;
+    const raw = renderTuckBoxDielineSVG('bxexp99-', {
+      includeGuides: false,
+      includeBleed: useBleed,
+      includeCutContour: guidesChk.checked,
+      widthAttr: `${outW}mm`,
+      heightAttr: `${outH}mm`,
+    });
+    const svg = await injectEmbeddedFontsIntoSvg(raw, [...getCardFontSpecs(), ...getStickerFontSpecs(stickers[ui.activeIdx] || stickers[0])]);
+    return { svg, m, outW, outH, useBleed };
+  };
+
+  q('#boxExpSvg99').onclick = async () => {
+    const { svg, m, useBleed } = await buildExportSvg();
+    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm${useBleed ? '_bleed' : ''}.svg`);
+    toast('Downloaded Tuck-Box Dieline SVG (mm)');
+  };
+  q('#boxExpPng99').onclick = async () => {
+    toast('Rendering 300 DPI Tuck-Box Dieline PNG…');
+    const { svg, m, outW, outH, useBleed } = await buildExportSvg();
+    const pxW = Math.round((outW / 25.4) * 300);
+    const pxH = Math.round((outH / 25.4) * 300);
+    const pngBlob = await svgToPngBlob(svg, pxW, pxH);
+    const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+    downloadBlob(pngBlob, `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm_300dpi${useBleed ? '_bleed' : ''}.png`);
+    toast('Downloaded 300 DPI Tuck-Box PNG');
+  };
+  q('#boxExpPdf99').onclick = async () => {
+    toast('Building 1:1 Tuck-Box Press PDF…');
+    const { svg, m, outW, outH, useBleed } = await buildExportSvg();
+    const pdfBlob = await makeSinglePagePdfFromSvg(svg, outW, outH, 300, `${card.brandLeft || 'Haku Press'} — Box Dieline ${m.w}×${m.d}×${m.h}mm`, useBleed ? 3 : 0);
+    if (pdfBlob) {
+      const slug = (card.brandLeft || 'SOFUBI').replace(/[^a-zA-Z0-9]+/g, '_');
+      downloadBlob(pdfBlob, `${slug}_BoxDieline_${m.w}x${m.d}x${m.h}mm_1to1${useBleed ? '_bleed' : ''}.pdf`);
+      toast('Downloaded 1:1 Tuck-Box Press PDF');
+    }
+  };
+
+  q('#boxDoneBtn99').onclick = () => dlg.close();
+  dlg.onclose = () => dlg.remove();
+  if (typeof editorSwitch90 === 'function') editorSwitch90(dlg);
+  syncForm();
+  dlg.showModal();
+  paintPreview();
+}

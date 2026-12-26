@@ -1087,7 +1087,16 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
   if (!el) return;
   const ev = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
   el.addEventListener(ev, () => {
-    const raw = el.type === 'checkbox' ? el.checked : el.value;
+    let raw = el.type === 'checkbox' ? el.checked : el.value;
+    if (
+      typeof raw === 'string' &&
+      !parseFn &&
+      typeof normalizeHalfwidthKana98 === 'function' &&
+      /[｡-ﾟ]/.test(raw)
+    ) {
+      raw = normalizeHalfwidthKana98(raw);
+      el.value = raw;
+    }
     const val = parseFn ? parseFn(raw) : raw;
     stickers[ui.activeIdx][prop] = val;
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);

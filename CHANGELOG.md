@@ -2,6 +2,37 @@
 
 All notable changes to **Haku Press Studio** are documented here.
 
+## Changes in 41.1
+
+- **Customisable Keyboard Shortcuts, Live Stage Hover Previews & Accessibility Polish:**
+  - Upgraded **Workbench Shortcuts** (`#shortcutsModal`, `js/app.js`, `js/tpl-modals.js`, `styles.css`) with clickable keycap badges to customise all 8 single-key workbench actions (`Guides`, `Fit`, `1:1 Size`, `Cycle Backdrop`, `Toggle Sidebar`, `Shuffle Style`, `Character Creator`, and `Export Wizard`), persisted locally in `customKeys41` with conflict swapping and one-click **Reset Defaults**.
+  - Added non-destructive **Live Stage Hover Previews** (`initLiveStageHoverPreview41()` in `js/galleries.js`) for **Create → Choose a look** cards, **Browse holographic foils**, **Visual borders**, and **Backing card patterns** with a subtle `#stageHoverPill41` status pill that restores cleanly on pointerleave or scroll without polluting undo history.
+  - Completed an accessibility pass across all `.folio-modal` dialogs (`role="dialog"`, `aria-modal="true"`, `aria-label`), added a keyboard **Skip to workbench stage** link (`.skip-to-stage41`) to `index.html`, and refreshed the 4-step Quick Tour (`TOUR_STEPS`) to match Character Creator, Tuck-Box Dieline Studio, and the Export Wizard.
+
+## Changes in 41.0
+
+- **Full-Suite Packaging Integration, Cross-Editor Switcher & Version Parity Guard:**
+  - Integrated the **Tuck-Box & Blind-Box Dieline** into `exportCompleteReleaseKit()` (`packaging/*_BoxDieline_*.svg` + `1:1` PDF), `renderPrinterSpecSheetSVG()` (`TUCK-BOX DIELINE` row), `print_specs.txt`, and Production's `#prodSpecSummary` (`js/export-kit.js`, `js/atelier.js`).
+  - Wired `editorSwitch90()` into **Tuck-Box Dieline Studio** (`#boxStudioModal99`) and added `Tuck-Box Dieline` to the cross-editor switcher in **Header Studio** and **Ofuda Studio** (`js/shelf.js`, `js/header.js`, `styles.css`).
+  - Added **Open Tuck-Box Dieline Studio…** and **Download Blind-Pack Reveal GIF** shortcuts directly inside the 3-step **Guided Export Wizard** (`openExportWizard94()`).
+  - Added automated version-parity verification in `check_studio.py` (`VERSION`, `sw.js`, and `js/app.js` must always agree), updated evergreen version checks in `tests/`, and added `tests/release4100.py`.
+
+## Changes in 40.99
+
+- **Tuck-Box & Blind-Box Dieline Studio (`openBoxStudio99()`, `js/svg-card.js`, `js/header.js`, `styles.css`):**
+  - Added a complete reverse-tuck-end flat packaging dieline generator (`renderTuckBoxDielineSVG()`) with standard indie toy presets (**100×100×100mm Sofubi Cube**, **70×70×70mm Mini Blind-Box**, **80×80×100mm Tall Display**, **90×90×120mm Collector Box**, and custom `40–160mm` W×D×H dimensions).
+  - Automatically populates the Front panel (seal artwork or optional `#EC008C` die-cut display window, title, studio brand, badge), Left/Right sides (vertical Japanese *tategaki* spine + kanji hanko), Back panel (lore bio, vector QR code, copyright footer), and Top Lid (brand mark + optional Ofuda sealing strip placement guide).
+  - Includes true-millimeter `#EC008C` magenta **CutContour** paths, `#00A6D6` cyan dashed **Score/Crease** fold lines, optional **3mm Bleed**, live **3D Folded Box Preview** (`renderTuckBox3dPreviewSVG()`), and direct **Dieline SVG (mm)**, **300 DPI PNG**, and **1:1 Press PDF** exports.
+  - Wired directly into **Create** (`#btnCreateBox99`), **Production → Cut & Print Files** (`#btnProdBoxStudio`), **Studio → Backing Card → Header** (`#btnOpenBoxStudio`), and `Ctrl+K` Studio Search.
+
+## Changes in 40.98
+
+- **Classic Bikkuriman Foil Stocks, Blind-Pack Reveal Loop & Lettering Safeguards:**
+  - Added 6 classic collector seal stocks to `js/foils.js` (**Fan prism (Ōgi)** `fan38`, **Inverted fan prism** `faninv38`, **Black prism (Kuro)** `blackprism38`, **Angel aluminum** `angel38`, **Embossed metal** `emboss38`, and **Tinted clear film** `omamori38`) with dedicated light-table reflection profiles, Centre Light defaults, and 6-language labels.
+  - Added a **Loop: Pack Reveal** (`view === 4`) promo animation mode to `js/light.js`, `js/export-promo.js`, `#selPromoView`, and Design Lab → Light Table (`#view28`), animating a branded blind-pack foil wrapper tearing open over sunburst rays, popping stars, and a diagonal sheen wipe for WebM and GIF drop teasers.
+  - Added automatic **Auto-Contrast Title Outline** (`hexLum98()` in `js/svg-sticker.js`) so dark/black solid titles with dark outlines flip to crisp warm white (`#fffdf5`) for legibility.
+  - Added **Half-Width Katakana Normalization** (`normalizeHalfwidthKana98()` in `js/japanese.js`) across sticker, Create, Lettering, and Ofuda inputs so pasted half-width Japanese text (`ｶﾞｷﾝﾁｮ` → `ガキンチョ`) never breaks bold display fonts.
+
 ## Changes in 40.97
 
 - **Create Workspace Character Creator Launch & Copy Cleanup (`js/create.js`, `js/starter-gallery.js`, `styles.css`, `js/i18n.js`):**

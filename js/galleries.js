@@ -5,6 +5,7 @@ let _gallerySeq = 0;
 
 function installVisualGalleries() {
   initGalleryHoverZoom();
+  initLiveStageHoverPreview41();
   initGallerySizeControls();
 
   // Live font previews across all remaining font selectors
@@ -523,3 +524,139 @@ function createSvgNode(markup) {
 }
 
 
+
+
+// Non-destructive live stage hover preview for featured looks, foils, borders & patterns (v41.1)
+function initLiveStageHoverPreview41() {
+  if (window._liveHoverPreview41Ready) return;
+  window._liveHoverPreview41Ready = true;
+
+  let savedSnap = null;
+  let hoverTimer = null;
+  let activeHoverBtn = null;
+
+  const setPill = (text) => {
+    const desk = document.getElementById('deskFrame');
+    if (!desk) return;
+    let pill = document.getElementById('stageHoverPill41');
+    if (!text) {
+      if (pill) pill.hidden = true;
+      return;
+    }
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'stageHoverPill41';
+      pill.className = 'stage-hover-pill41';
+      pill.setAttribute('aria-live', 'polite');
+      desk.append(pill);
+    }
+    pill.textContent = text;
+    pill.hidden = false;
+  };
+
+  const restoreHoverPreview = () => {
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+    activeHoverBtn = null;
+    if (!savedSnap) {
+      setPill('');
+      return;
+    }
+    const { idx, stickerPatch, cardPatch } = savedSnap;
+    savedSnap = null;
+    const st = stickers[idx];
+    if (st && stickerPatch) Object.assign(st, stickerPatch);
+    if (card && cardPatch) Object.assign(card, cardPatch);
+    setPill('');
+    renderStage();
+  };
+  window._restoreLiveHoverPreview41 = restoreHoverPreview;
+
+  const applyHoverPreview = (btn) => {
+    const idx = ui.activeIdx;
+    const st = stickers[idx];
+    if (!st) return;
+
+    if (btn.matches('#featuredLooksGrid button[data-look]')) {
+      const lookIdx = Number(btn.dataset.look);
+      if (!Number.isInteger(lookIdx) || !STUDIO_COLLECTIONS[lookIdx]) return;
+      const patch = buildCollectionTheme(lookIdx, st);
+      const eff = effectiveLook(st, patch);
+      if (!savedSnap) {
+        const sSnap = {};
+        Object.keys(eff).forEach((k) => (sSnap[k] = st[k]));
+        const cSnap = {};
+        if (patch.card) Object.keys(patch.card).forEach((k) => (cSnap[k] = card[k]));
+        savedSnap = { idx, stickerPatch: sSnap, cardPatch: cSnap };
+      }
+      Object.assign(st, eff);
+      if (patch.card) Object.assign(card, patch.card);
+      const [ja, en] = STUDIO_COLLECTIONS[lookIdx];
+      setPill(pickEnJa(`Previewing: ${en} · Click to apply`, `プレビュー中: ${ja} · クリックで適用`));
+      renderStage();
+      return;
+    }
+
+    if (btn.matches('#foilVisualGallery .foil-swatch-btn[data-value]')) {
+      const val = btn.dataset.value;
+      if (!val || st.lockStock23) return;
+      if (!savedSnap) {
+        savedSnap = { idx, stickerPatch: { backdrop: st.backdrop, holoStyle: st.holoStyle }, cardPatch: null };
+      }
+      st.backdrop = 'holo';
+      st.holoStyle = val;
+      setPill(pickEnJa(`Previewing foil: ${btn.textContent.trim()}`, `箔プレビュー: ${btn.textContent.trim()}`));
+      renderStage();
+      return;
+    }
+
+    const gal = btn.closest('.visual-gallery');
+    const sumId = gal?.querySelector(':scope > summary')?.id;
+    if (sumId === 'sumBorderGallery' && btn.dataset.value) {
+      if (!savedSnap) savedSnap = { idx, stickerPatch: { borderStyle: st.borderStyle }, cardPatch: null };
+      st.borderStyle = btn.dataset.value;
+      setPill(pickEnJa(`Previewing border: ${btn.textContent.trim()}`, `飾り枠プレビュー: ${btn.textContent.trim()}`));
+      renderStage();
+    } else if (sumId === 'sumPatternGallery' && btn.dataset.value) {
+      if (!savedSnap) savedSnap = { idx, stickerPatch: null, cardPatch: { pattern: card.pattern } };
+      card.pattern = btn.dataset.value;
+      setPill(pickEnJa(`Previewing pattern: ${btn.textContent.trim()}`, `背景柄プレビュー: ${btn.textContent.trim()}`));
+      renderStage();
+    }
+  };
+
+  const HOVER_SEL =
+    '#featuredLooksGrid button[data-look], #foilVisualGallery .foil-swatch-btn[data-value], .visual-gallery button[data-value]';
+
+  document.addEventListener(
+    'pointerenter',
+    (e) => {
+      if (e.pointerType === 'touch' || window.innerWidth < 960) return;
+      const btn = e.target?.closest?.(HOVER_SEL);
+      if (!btn || btn === activeHoverBtn) return;
+      if (btn.matches('.visual-gallery button[data-value]')) {
+        const sid = btn.closest('.visual-gallery')?.querySelector(':scope > summary')?.id;
+        if (sid !== 'sumBorderGallery' && sid !== 'sumPatternGallery') return;
+      }
+      activeHoverBtn = btn;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        if (activeHoverBtn === btn && btn.isConnected) applyHoverPreview(btn);
+      }, 95);
+    },
+    true
+  );
+
+  document.addEventListener(
+    'pointerleave',
+    (e) => {
+      const btn = e.target?.closest?.(HOVER_SEL);
+      if (btn && btn === activeHoverBtn) restoreHoverPreview();
+    },
+    true
+  );
+
+  document.addEventListener('pointerdown', restoreHoverPreview, true);
+  document.addEventListener('scroll', restoreHoverPreview, true);
+  window.addEventListener('blur', restoreHoverPreview);
+}

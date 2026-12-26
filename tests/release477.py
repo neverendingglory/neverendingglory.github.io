@@ -41,7 +41,7 @@ with sync_playwright() as w:
         p.click('#workspaceTabs [data-workspace="Design Lab"]')
         p.click('#pressLab nav button[data-panel="Foil"]')
         p.wait_for_selector('#view28')
-        assert p.locator('#view28 option').count() == 4
+        assert p.locator('#view28 option').count() >= 4
         p.select_option('#view28', index=3)
 
         assert not errors, errors

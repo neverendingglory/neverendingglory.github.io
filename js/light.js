@@ -229,6 +229,210 @@ function drawLitProofCanvas(canvas, l, phase, opts = {}) {
     } else g.drawImage(seal, 0, 0, width, width);
     g.restore();
   }
+  if (view === 4) {
+    // Blind-pack reveal animation: foil wrapper drops & slides open -> seal pops w/ sunburst rays, stars & light sweep (v40.98)
+    const p = ((phase % 1) + 1) % 1;
+    const cx = W / 2,
+      cy = H / 2;
+    const sealSz = Math.min(W, H) * (opts.fill || 0.72);
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    const rayAlpha = p < 0.16 ? 0 : p < 0.34 ? smooth((p - 0.16) / 0.18) * 0.42 : p > 0.9 ? (1 - (p - 0.9) / 0.1) * 0.42 : 0.42;
+    if (rayAlpha > 0.01) {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(p * Math.PI * 0.65);
+      const rayR = Math.max(W, H) * 0.75;
+      for (let i = 0; i < 16; i++) {
+        const a0 = (i / 16) * Math.PI * 2;
+        const a1 = a0 + Math.PI / 32;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.arc(0, 0, rayR, a0, a1);
+        g.closePath();
+        g.fillStyle = `rgba(255, 224, 130, ${rayAlpha.toFixed(3)})`;
+        g.fill();
+      }
+      g.restore();
+    }
+
+    const trayScale = p < 0.18 ? 0.92 : p < 0.36 ? 0.92 + 0.08 * smooth((p - 0.18) / 0.18) : 1;
+    g.save();
+    g.translate(cx, cy + sealSz * 0.04);
+    g.scale(trayScale, trayScale);
+    g.fillStyle = 'rgba(20, 14, 10, 0.28)';
+    g.beginPath();
+    if (typeof g.roundRect === 'function') {
+      g.roundRect(-sealSz * 0.56, -sealSz * 0.56, sealSz * 1.12, sealSz * 1.12, sealSz * 0.05);
+    } else {
+      g.rect(-sealSz * 0.56, -sealSz * 0.56, sealSz * 1.12, sealSz * 1.12);
+    }
+    g.fill();
+    g.restore();
+
+    let sScale = 0.88;
+    if (p >= 0.18 && p < 0.38) {
+      const t = (p - 0.18) / 0.2;
+      sScale = 0.88 + 0.17 * Math.sin(t * Math.PI * 0.72);
+    } else if (p >= 0.38 && p < 0.9) {
+      sScale = 1.0;
+    } else if (p >= 0.9) {
+      sScale = 1.0 - 0.12 * smooth((p - 0.9) / 0.1);
+    }
+    g.save();
+    g.translate(cx, cy);
+    if (opts.tilt && p >= 0.32 && p < 0.92) {
+      const ta = ((p - 0.32) / 0.6) * Math.PI * 2;
+      const yaw = 0.24 * Math.sin(ta),
+        pitch = 0.14 * Math.cos(ta);
+      g.transform(Math.cos(yaw), Math.sin(pitch) * Math.sin(yaw), 0, Math.cos(pitch), 0, 0);
+    }
+    g.scale(sScale, sScale);
+    g.shadowBlur = sealSz * 0.045;
+    g.shadowOffsetY = sealSz * 0.025;
+    g.shadowColor = 'rgba(22, 12, 6, 0.45)';
+    g.drawImage(seal, -sealSz / 2, -sealSz / 2, sealSz, sealSz);
+    if (p >= 0.45 && p <= 0.78) {
+      const sw = (p - 0.45) / 0.33;
+      g.save();
+      g.beginPath();
+      g.rect(-sealSz / 2, -sealSz / 2, sealSz, sealSz);
+      g.clip();
+      g.rotate(-0.48);
+      const sx = -sealSz * 1.1 + sw * sealSz * 2.2;
+      const wg = g.createLinearGradient(sx - sealSz * 0.16, 0, sx + sealSz * 0.16, 0);
+      wg.addColorStop(0, 'rgba(255,255,255,0)');
+      wg.addColorStop(0.5, 'rgba(255,255,255,0.68)');
+      wg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = wg;
+      g.fillRect(sx - sealSz * 0.16, -sealSz, sealSz * 0.32, sealSz * 2);
+      g.restore();
+    }
+    g.restore();
+
+    if (p >= 0.28 && p <= 0.74) {
+      const st = (p - 0.28) / 0.46;
+      const starColors = ['#2fa6e0', '#f8e71c', '#50e3c2', '#f25371', '#ffffff', '#ff9c25', '#7ed321'];
+      const starSpec = [
+        [-0.46, -0.42, 0.072, 0.0],
+        [0.48, -0.38, 0.082, 0.05],
+        [0.52, 0.14, 0.075, 0.09],
+        [-0.5, 0.22, 0.064, 0.06],
+        [-0.36, 0.48, 0.056, 0.12],
+        [0.38, 0.46, 0.062, 0.08],
+        [0.02, -0.52, 0.058, 0.03],
+      ];
+      const drawStar = (x, y, rad, rot, col, alpha) => {
+        g.save();
+        g.translate(x, y);
+        g.rotate(rot);
+        g.globalAlpha = alpha;
+        g.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const rr = k % 2 ? rad * 0.44 : rad;
+          const ang = (k * Math.PI) / 5 - Math.PI / 2;
+          if (k === 0) g.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+          else g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+        }
+        g.closePath();
+        g.fillStyle = col;
+        g.fill();
+        g.lineWidth = Math.max(1.5, rad * 0.12);
+        g.strokeStyle = '#181412';
+        g.stroke();
+        g.restore();
+      };
+      starSpec.forEach(([ox, oy, szF, delay], idx) => {
+        const lt = (st - delay) / (1 - delay);
+        if (lt <= 0 || lt >= 1) return;
+        const burst = smooth(Math.min(1, lt * 1.4));
+        const fade = lt < 0.72 ? 1 : Math.max(0, 1 - (lt - 0.72) / 0.28);
+        const rad = sealSz * szF * (0.45 + 0.75 * Math.sin(Math.min(1, lt * 1.2) * Math.PI * 0.5));
+        drawStar(
+          cx + ox * sealSz * (0.72 + 0.48 * burst),
+          cy + oy * sealSz * (0.72 + 0.48 * burst),
+          rad,
+          lt * 2.4 * (idx % 2 ? 1 : -1),
+          starColors[idx % starColors.length],
+          fade
+        );
+      });
+    }
+
+    let packOffsetY = null;
+    let packRot = 0;
+    let packAlpha = 1;
+    if (p < 0.16) {
+      packOffsetY = 0;
+      packRot = Math.sin(p * Math.PI * 14) * 0.032;
+    } else if (p < 0.4) {
+      const t = smooth((p - 0.16) / 0.24);
+      packOffsetY = -H * 1.12 * t;
+      packRot = -0.14 * t;
+      packAlpha = 1 - t * 0.7;
+    } else if (p >= 0.9) {
+      const t = smooth((p - 0.9) / 0.1);
+      packOffsetY = -H * 1.12 * (1 - t);
+      packRot = -0.1 * (1 - t);
+      packAlpha = 0.35 + 0.65 * t;
+    }
+    if (packOffsetY !== null) {
+      const pw = sealSz * 1.18,
+        ph = sealSz * 1.24;
+      g.save();
+      g.translate(cx, cy + packOffsetY);
+      g.rotate(packRot);
+      g.globalAlpha = packAlpha;
+      g.shadowBlur = sealSz * 0.06;
+      g.shadowOffsetY = sealSz * 0.03;
+      g.shadowColor = 'rgba(15, 10, 6, 0.48)';
+      const fg = g.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 2);
+      fg.addColorStop(0, '#1f1d1b');
+      fg.addColorStop(0.28, '#3b3630');
+      fg.addColorStop(0.52, '#695c48');
+      fg.addColorStop(0.75, '#2b2824');
+      fg.addColorStop(1, '#141312');
+      g.fillStyle = fg;
+      g.fillRect(-pw / 2, -ph / 2, pw, ph);
+      g.shadowColor = 'transparent';
+      g.fillStyle = '#d4b26a';
+      g.fillRect(-pw / 2, -ph / 2, pw, ph * 0.09);
+      g.fillRect(-pw / 2, ph / 2 - ph * 0.09, pw, ph * 0.09);
+      g.strokeStyle = 'rgba(25,18,10,0.35)';
+      g.lineWidth = Math.max(1, pw * 0.006);
+      for (let x = -pw / 2 + 6; x < pw / 2; x += pw / 26) {
+        g.beginPath();
+        g.moveTo(x, -ph / 2);
+        g.lineTo(x, -ph / 2 + ph * 0.09);
+        g.moveTo(x, ph / 2 - ph * 0.09);
+        g.lineTo(x, ph / 2);
+        g.stroke();
+      }
+      g.fillStyle = '#a82c1f';
+      g.fillRect(-pw / 2, -ph * 0.16, pw, ph * 0.32);
+      g.strokeStyle = '#f5d98a';
+      g.lineWidth = Math.max(2, pw * 0.01);
+      g.strokeRect(-pw / 2 + pw * 0.04, -ph * 0.14, pw * 0.92, ph * 0.28);
+      g.fillStyle = '#fff8e8';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const brandLabel = String((typeof card !== 'undefined' && card?.brandLeft) || 'HAKU PRESS').slice(0, 18);
+      g.font = `700 ${Math.round(pw * 0.09)}px Georgia, serif`;
+      g.fillText(brandLabel, 0, -ph * 0.025, pw * 0.84);
+      g.font = `600 ${Math.round(pw * 0.045)}px monospace`;
+      g.fillStyle = '#f7df99';
+      g.fillText('PRISM SEAL · 箔押', 0, ph * 0.075, pw * 0.84);
+      const sg = g.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 4);
+      sg.addColorStop(0, 'rgba(255,255,255,0)');
+      sg.addColorStop(0.42, 'rgba(255,255,255,0.28)');
+      sg.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = sg;
+      g.fillRect(-pw / 2, -ph / 2, pw, ph);
+      g.restore();
+    }
+    return canvas;
+  }
   if (view === 3 && l.back) {
     const size = Math.min(W, H) * (opts.fill || 0.78);
     const cosA = Math.cos(a);
@@ -264,7 +468,7 @@ async function renderLightTablePanel(area, s) {
     area,
     'Light table',
     `<p>${escXml(s.titleText)} · ${getStickerMm()} mm · ${hasFoil ? 'Foil' : clear ? 'Clear' : escXml(s.backdrop || 'Paper')}</p>
- <label>View ${makeLabSelect('view28', ['Seal', 'Sleeve', 'Side by side', 'Front ↔ Back flip'])}</label>
+ <label>View ${makeLabSelect('view28', ['Seal', 'Sleeve', 'Side by side', 'Front ↔ Back flip', 'Pack reveal'])}</label>
  <label>Studio background ${makeLabSelect('bg28', ['Ivory', 'Graphite', 'Deep teal'])}</label>
  <label class="lab-row">Light position ${makeLabRange('phase28', 0, 360, 28)}</label>
  <label class="lab-row" ${hasFoil ? '' : 'hidden'}>Foil ${makeLabRange('strength28', 0, 100, 76)}</label>
@@ -377,7 +581,7 @@ async function renderLightTablePanel(area, s) {
       pair = cfg.view === 2;
     const controls = area.querySelectorAll('input,select,button');
     controls.forEach((n) => (n.disabled = true));
-    const key = pressName(s, idx) + '_' + (['seal', 'sleeve', 'pair', 'flip'][cfg.view] || 'seal');
+    const key = pressName(s, idx) + '_' + (['seal', 'sleeve', 'pair', 'flip', 'reveal'][cfg.view] || 'seal');
     try {
       if (gif === 'webm') {
         status.textContent = 'Rendering video…';

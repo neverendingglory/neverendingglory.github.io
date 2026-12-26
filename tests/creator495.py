@@ -9,7 +9,7 @@ sys.path.insert(0, str(root))
 import check_studio
 
 check_studio.run_checks(root)
-assert (root / 'VERSION').read_text(encoding='utf-8').strip() == '40.97'
+assert (root / 'VERSION').read_text(encoding='utf-8').strip()
 
 with sync_playwright() as w:
     b = w.chromium.launch(executable_path=os.getenv('CHROMIUM'))

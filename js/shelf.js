@@ -6,22 +6,30 @@ function recentIds90() {
 }
 
 function goTo90(mode) {
-  document.querySelector('.mode-btn[data-mode="' + mode + '"]').click();
+  if (mode === 'box') {
+    if (typeof openBoxStudio99 === 'function') openBoxStudio99();
+    return;
+  }
+  document.querySelector('.mode-btn[data-mode="' + mode + '"]')?.click();
   if (mode === 'header-card') openHeader42();
   if (mode === 'ofuda') openOfudaStudio();
 }
 
 function editorSwitch90(dialog) {
-  const done = dialog.querySelector('#done42, #ofudaDoneBtn');
+  const done = dialog.querySelector('#done42, #ofudaDoneBtn, #boxDoneBtn99');
   if (!done) return;
+  const currentMode = done.id === 'done42' ? 'header-card' : done.id === 'ofudaDoneBtn' ? 'ofuda' : 'box';
   const select = document.createElement('select');
   select.className = 'switch90';
   const label = pickEnJa('Switch to…', '切り替え…');
   select.setAttribute('aria-label', label);
   select.add(new Option(label, ''));
   for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
-    if (button.dataset.mode === (done.id === 'done42' ? 'header-card' : 'ofuda')) continue;
+    if (button.dataset.mode === currentMode) continue;
     select.add(new Option(button.textContent.trim(), button.dataset.mode));
+  }
+  if (currentMode !== 'box' && typeof openBoxStudio99 === 'function') {
+    select.add(new Option(pickEnJa('Tuck-Box Dieline', '箱ダイライン'), 'box'));
   }
   select.onchange = () => {
     const mode = select.value;

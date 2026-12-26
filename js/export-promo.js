@@ -91,7 +91,7 @@ async function exportPromoMockupPng(idx) {
 }
 
 function drawPromoShimmerFrame(ctx, W, H, p, layers, withTilt, view = 0) {
-  drawLitProofCanvas(ctx.canvas, layers, p, { view, tilt: withTilt, fill: view === 0 ? 0.75 : 0.84 });
+  drawLitProofCanvas(ctx.canvas, layers, p, { view, tilt: withTilt, fill: view === 0 || view === 3 ? 0.75 : view === 4 ? 0.72 : 0.84 });
 }
 
 // records a 3s shimmer loop. tip: wiggle the foil in real life too, it's mandatory for sofubi.
@@ -108,7 +108,7 @@ async function exportPromoVideoWebm(idx, withTilt, view = 0) {
     {
       view: v,
       tilt: withTilt,
-      fill: v === 0 || v === 3 ? 0.76 : 0.84,
+      fill: v === 0 || v === 3 ? 0.76 : v === 4 ? 0.72 : 0.84,
     }
   );
 }
@@ -377,7 +377,7 @@ async function exportPromoGif(idx, withTilt, view = 0) {
   const layers = await renderLightTableLayers(idx, 420, v === 1 || v === 2, stickers[idx], v === 3);
   const W = 400,
     H = 400;
-  const frameCount = 24;
+  const frameCount = v === 4 ? 30 : 24;
   const delayCs = 8; // 80ms/frame (~1.92s seamless loop)
   const canvas = document.createElement('canvas');
   canvas.width = W;

@@ -550,6 +550,7 @@ const TPL_STICKER_PANES = `
                   <option value="1">Loop: Card + Seal</option>
                   <option value="2">Loop: Full Kit</option>
                   <option value="3">Loop: Front ↔ Back Flip</option>
+                  <option value="4">Loop: Pack Reveal</option>
                 </select>
                 <label class="flex items-center gap-1 text-[10px] text-sumi cursor-pointer shrink-0 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1">
                   <input id="chkVideoTilt" type="checkbox" checked class="folio-chk" />

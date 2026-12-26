@@ -686,6 +686,7 @@ function renderPrinterSpecSheetSVG() {
   const wm = getWhiteMaskSummary();
   const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
   const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  const bxM = typeof getTuckBoxFlatMetrics99 === 'function' ? getTuckBoxFlatMetrics99(card) : { w: 100, d: 100, h: 100, flatW: 414, flatH: 340 };
   const foldPct = Math.max(0, Math.min(75, Number(card?.ofudaFoldPos) || 0));
   const foldNote = foldPct > 0 ? ` · Box-lid crease at ${Math.round((ofD.h * foldPct) / 100)} mm (${foldPct}%)` : '';
   const rows = [
@@ -696,6 +697,7 @@ function renderPrinterSpecSheetSVG() {
     ['DIE-CUT / RIP', ui.cutContour ? 'Magenta #EC008C CutContour layer included' : 'Standard trim (see plate_manifest.json)'],
     ['BACKING CARD', '63 × 88 mm (69 × 94 mm with 3 mm bleed) · 350–400 gsm matte cardstock'],
     ['BAG HEADER & OFUDA', `Header ${hcD.w}×${hcD.h} mm · Ofuda ${ofD.w}×${ofD.h} mm (${card?.ofudaLayout || 'fuin'})${foldNote}`],
+    ['TUCK-BOX DIELINE', `${bxM.w}×${bxM.d}×${bxM.h} mm box · Flat net ${bxM.flatW}×${bxM.flatH} mm${card?.boxWindow99 ? ' · Die-cut window' : ''}`],
     ['EMBEDDED FONTS', ui.embedFonts ? 'Embedded in SVG' : 'Outlined / External'],
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm">
@@ -707,16 +709,16 @@ function renderPrinterSpecSheetSVG() {
     ${rows
       .map(
         ([k, v], idx) => `
-      <rect x="150" y="${370 + idx * 136}" width="1800" height="114" fill="#f1eadc" stroke="#c8beab" stroke-width="2"/>
-      <text x="190" y="${416 + idx * 136}" font-family="'IBM Plex Mono', monospace" font-size="23" font-weight="700" fill="#5c5347">${escXml(k)}</text>
-      <text x="190" y="${460 + idx * 136}" font-family="'IBM Plex Sans', sans-serif" font-size="30" font-weight="600" fill="#1d1b18">${escXml(v)}</text>`
+      <rect x="150" y="${365 + idx * 124}" width="1800" height="106" fill="#f1eadc" stroke="#c8beab" stroke-width="2"/>
+      <text x="190" y="${408 + idx * 124}" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" fill="#5c5347">${escXml(k)}</text>
+      <text x="190" y="${450 + idx * 124}" font-family="'IBM Plex Sans', sans-serif" font-size="29" font-weight="600" fill="#1d1b18">${escXml(v)}</text>`
       )
       .join('')}
-    <text x="150" y="1530" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="#c83728">PRODUCTION NOTES:</text>
-    <text x="150" y="1585" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">1. Print CMYK artwork at 100% scale (do not auto-fit to page).</text>
-    <text x="150" y="1635" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">2. Map /white_underbase/ masks to Spot White ink behind transparent/foil seals.</text>
-    <text x="150" y="1685" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">3. Print /seal_backs/ onto release liner stock; mirror columns for duplex sheets.</text>
-    <text x="150" y="1735" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">4. Align magenta CutContour (#EC008C), header SCORE/PUNCH, and ofuda fold ticks to trim.</text>
+    <text x="150" y="1555" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="#c83728">PRODUCTION NOTES:</text>
+    <text x="150" y="1610" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">1. Print CMYK artwork at 100% scale (do not auto-fit to page).</text>
+    <text x="150" y="1660" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">2. Map /white_underbase/ masks to Spot White ink behind transparent/foil seals.</text>
+    <text x="150" y="1710" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">3. Print /seal_backs/ onto release liner stock; mirror columns for duplex sheets.</text>
+    <text x="150" y="1760" font-family="'IBM Plex Sans', sans-serif" font-size="28" fill="#1d1b18">4. Align magenta CutContour (#EC008C), cyan box SCORE lines, header PUNCH, and ofuda fold ticks.</text>
     <text x="150" y="2800" font-family="'IBM Plex Mono', monospace" font-size="22" fill="#5c5347">Generated offline by Haku Press Studio · Verify physical proof before full press run.</text>
   </svg>`;
 }
@@ -856,6 +858,25 @@ async function exportCompleteReleaseKit() {
     const ofGangPdf = await makeGangRunOfudaPdfBlob(300, packBleed, paperKey);
     if (ofGangPdf) zip.file(`packaging/${studioSlug}_OfudaStrip_GangRun_${paperKey.toUpperCase()}_${ofTag}.pdf`, ofGangPdf);
   }
+  if (typeof renderTuckBoxDielineSVG === 'function' && typeof getTuckBoxFlatMetrics99 === 'function') {
+    const bxM = getTuckBoxFlatMetrics99(card);
+    const bxW = packBleed ? bxM.flatW + 6 : bxM.flatW;
+    const bxH = packBleed ? bxM.flatH + 6 : bxM.flatH;
+    const bxTag = `${bxM.w}x${bxM.d}x${bxM.h}mm${packBleed ? '_bleed' : ''}`;
+    const bxRaw = renderTuckBoxDielineSVG('rkbx-', {
+      includeGuides: false,
+      includeBleed: packBleed,
+      includeCutContour: true,
+      widthAttr: `${bxW}mm`,
+      heightAttr: `${bxH}mm`,
+    });
+    const bxSvg = await injectEmbeddedFontsIntoSvg(bxRaw, [...getCardFontSpecs(), ...getStickerFontSpecs(stickers[ui.activeIdx] || stickers[0])]);
+    zip.file(`packaging/${studioSlug}_BoxDieline_${bxTag}.svg`, bxSvg);
+    if (typeof PDFLib !== 'undefined' && typeof makeSinglePagePdfFromSvg === 'function') {
+      const bxPdf = await makeSinglePagePdfFromSvg(bxSvg, bxW, bxH, 200, `${card.brandLeft || 'Haku Press'} — Tuck-Box ${bxM.w}×${bxM.d}×${bxM.h}mm`, packBleed ? 3 : 0);
+      if (bxPdf) zip.file(`packaging/${studioSlug}_BoxDieline_${bxTag}_1to1.pdf`, bxPdf);
+    }
+  }
 
   const outPx = Math.round((stickerRes * stOutMm) / stMm);
   zip.file(
@@ -889,7 +910,7 @@ async function exportCompleteReleaseKit() {
     '==================================================================',
     `1. STICKERS: ${stMm} x ${stMm} mm trim box. See plate_manifest.json for shapes and run counts${stBleed ? ` (+ 2mm bleed -> ${stOutMm}x${stOutMm}mm press file)` : ' (exact trim)'}.`,
     perPlate ? "   - See plate_manifest.json for each card pocket size." : `   - Backing card pocket: ${getCardPocketMetrics().width} mm square. ${getCardPocketMetrics().message}`,
-    `   - Packaging extras: Header Card (${hcW}x${hcH}mm) & Ofuda Strip (${ofW}x${ofH}mm)${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
+    `   - Packaging extras: Header Card (${hcW}x${hcH}mm), Ofuda Strip (${ofW}x${ofH}mm), & Tuck-Box Dieline (${typeof getTuckBoxDims99 === 'function' ? (() => { const bd = getTuckBoxDims99(card); return bd.w + 'x' + bd.d + 'x' + bd.h + 'mm'; })() : '100x100x100mm'})${packBleed ? ' with 3mm bleed' : ' trim size'}.`,
     `   - Exported PNGs: ${outPx} x ${outPx} px (${ui.exportTransparent ? 'Transparent background for real holo foil' : 'With preview backdrop'}).`,
     `   - Spot White Underbase masks included in /white_underbase/ with ${ui.chokeMm.toFixed(2)} mm edge choke.`,
     `   - Ura-Seal liner backs included in /seal_backs/ (${ui.stickerBackStock || 'washi'} stock, 300+ DPI PNG + SVG).`,
@@ -1379,6 +1400,7 @@ function openExportWizard94() {
               ['btnExpCardPdf', t('Download 2-Page Backing Card PDF', '台紙 両面PDF を保存'), false],
               ['btnExpHeaderPdf', t('Download 1:1 Bag Header PDF', 'ヘッダー 1:1 PDF を保存'), false],
               ['btnExpOfudaPdf', t('Download 1:1 Ofuda Strip PDF', 'お札 1:1 PDF を保存'), false],
+              ['__openBoxStudio', t('Open Tuck-Box Dieline Studio…', '箱ダイラインスタジオを開く…'), false],
             ]
           : dest === 'proof'
             ? [
@@ -1397,6 +1419,7 @@ function openExportWizard94() {
                   ['btnExportSocialKit', t('Download Social Launch Kit (.ZIP)', 'SNS告知キット (.ZIP) を保存'), true],
                   ['btnExpPromoMockup', t('Download 1200×1200 Seal Mockup PNG', '1200×1200 モックアップ PNG を保存'), false],
                   ['btnExpPromoGif', t('Download Looping Foil Shimmer GIF', '箔シマー ループ GIF を保存'), false],
+                  ['__packRevealGif', t('Download Blind-Pack Reveal GIF', 'パック開封演出 GIF を保存'), false],
                 ];
 
     bodyEl.innerHTML =
@@ -1416,6 +1439,12 @@ function openExportWizard94() {
         dlg.close();
         if (targetId === 'btnExportSocialKit' && typeof exportSocialLaunchKitZip === 'function') {
           exportSocialLaunchKitZip();
+        } else if (targetId === '__openBoxStudio' && typeof openBoxStudio99 === 'function') {
+          openBoxStudio99();
+        } else if (targetId === '__packRevealGif') {
+          const pv = labEl('selPromoView');
+          if (pv) pv.value = '4';
+          labEl('btnExpPromoGif')?.click();
         } else {
           labEl(targetId)?.click();
         }

@@ -10098,9 +10098,9 @@ button.catalogue-launch:hover{text-decoration:underline;text-underline-offset:4p
 #drawer90 [data-star]{font-size:20px;line-height:1.3}
 #drawer90 [data-star][aria-pressed=true]{color:var(--accent,#a33425)}
 @media(max-width:600px){
-  #studio42 header,#ofudaStudioModal header{flex-wrap:wrap;gap:5px;padding:6px}
-  #studio42 header strong,#ofudaStudioModal header strong{max-width:none;flex:1 0 100%;font-size:15px}
-  #studio42 header #scope42,#studio42 header .switch90,#ofudaStudioModal header .switch90{min-width:0;flex:1;max-width:none}
+  #studio42 header,#ofudaStudioModal header,#boxStudioModal99 header{flex-wrap:wrap;gap:5px;padding:6px}
+  #studio42 header strong,#ofudaStudioModal header strong,#boxStudioModal99 header strong{max-width:none;flex:1 0 100%;font-size:15px}
+  #studio42 header #scope42,#studio42 header .switch90,#ofudaStudioModal header .switch90,#boxStudioModal99 header .switch90{min-width:0;flex:1;max-width:none}
   #drawer90 nav button{padding-inline:6px}
 }
 
@@ -10938,4 +10938,232 @@ body[data-theme='aizome'] .cc95-thumb-btn[aria-pressed='true'] {
   background: var(--red, #9e3023);
   color: var(--on-red, #fffaf0);
   border-color: var(--red, #9e3023);
+}
+
+
+/* ==========================================================================
+   v40.99 — Tuck-Box & Blind-Box Dieline Studio Modal (#boxStudioModal99)
+   ========================================================================== */
+#boxStudioModal99 {
+  margin: auto;
+  padding: 0;
+  width: min(1160px, 96vw);
+  height: min(840px, 94dvh);
+  max-height: none;
+  max-width: none;
+  border: 1px solid #9e804a;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  font: 500 14px/1.45 var(--font-ui, system-ui, sans-serif);
+}
+#boxStudioModal99::backdrop {
+  background: #19120bc4;
+}
+#boxStudioModal99[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#boxStudioModal99 :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--sheet);
+}
+#boxStudioModal99 header {
+  border-bottom: 1px solid var(--line);
+}
+#boxStudioModal99 footer {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#boxStudioModal99 header strong {
+  font: 700 19px var(--font-serif, Georgia, serif);
+}
+#boxStudioModal99 :is(header, footer) span:not(.studio-dialog-seal) {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted, #61594d);
+}
+#boxStudioModal99 button,
+#boxStudioModal99 input,
+#boxStudioModal99 select {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+#boxStudioModal99 button {
+  font-weight: 650;
+  cursor: pointer;
+}
+#boxStudioModal99 button:hover {
+  border-color: var(--red, #9e3023);
+}
+#boxStudioModal99 button[aria-pressed='true'],
+#boxStudioModal99 .primary-ofuda-btn {
+  background: var(--red, #9e3023);
+  color: var(--on-red, #fffaf0);
+  border-color: var(--red, #9e3023);
+}
+.box-grid99 {
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+}
+#boxPreviewStage99 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#boxPreviewStage99 svg {
+  max-height: 100%;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#boxSizeReadout99 {
+  font: 600 11.5px/1.3 var(--font-mono, monospace);
+  color: var(--muted);
+  text-align: center;
+}
+.box-custom-grid99 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.box-custom-grid99[hidden] {
+  display: none !important;
+}
+.box-custom-grid99 label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.box-tip-card99 {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red, #9e3023);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 820px) {
+  .box-grid99 {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  #boxPreviewStage99 {
+    min-height: 240px;
+  }
+}
+
+
+/* ==========================================================================
+   v41.1 — Customisable Shortcuts, Live Stage Hover Preview & Accessibility
+   ========================================================================== */
+.skip-to-stage41 {
+  position: fixed;
+  top: -60px;
+  left: 10px;
+  z-index: 10000;
+  padding: 7px 12px;
+  background: var(--red, #9e3023);
+  color: var(--on-red, #fffaf0);
+  font: 700 12px/1.2 var(--font-ui, system-ui, sans-serif);
+  border-radius: 4px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: top 0.12s ease;
+}
+.skip-to-stage41:focus {
+  top: 8px;
+}
+
+.shortcuts-custom-grid41 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.shortcut-row41 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--sheet, #fffdf8);
+  border: 1px solid var(--line, #ded6c7);
+  border-radius: 4px;
+}
+.shortcut-row41 span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shortcut-keycap41 {
+  flex: none;
+  min-width: 34px;
+  padding: 3px 8px;
+  font: 700 11px/1.3 var(--font-mono, monospace);
+  color: var(--red, #9e3023);
+  background: var(--paper, #faf7ef);
+  border: 1px solid var(--line, #ded6c7);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.shortcut-keycap41:hover {
+  border-color: var(--red, #9e3023);
+}
+.shortcut-keycap41[aria-pressed='true'] {
+  background: var(--red, #9e3023);
+  color: var(--on-red, #fffaf0);
+  border-color: var(--red, #9e3023);
+}
+@media (max-width: 540px) {
+  .shortcuts-custom-grid41 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-hover-pill41 {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 4px 12px;
+  font: 600 11px/1.3 var(--font-mono, monospace);
+  color: #fff8eb;
+  background: rgba(29, 27, 24, 0.88);
+  border: 1px solid #c4a464;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(15, 10, 6, 0.25);
+}
+.stage-hover-pill41[hidden] {
+  display: none !important;
 }

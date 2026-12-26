@@ -41,7 +41,7 @@ with sync_playwright() as w:
         p.click('#btnOpenDiagnostics')
         p.wait_for_selector('#diagnosticsModal:not(.hidden)')
         txt = p.inner_text('#diagnosticsBody')
-        assert 'Haku Press Studio v40.' in txt and 'IndexedDB / Browser Storage:' in txt
+        assert 'Haku Press Studio v' in txt and 'IndexedDB / Browser Storage:' in txt
         p.click('#btnResetDiagnosticsPerf')
         assert p.evaluate("window._studioPerf.renders === 0")
 

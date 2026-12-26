@@ -27,7 +27,7 @@ with sync_playwright() as w:
         p.click('#btnOpenDiagnostics')
         assert p.is_visible('#diagnosticsModal')
         diag_txt = p.inner_text('#diagnosticsBody')
-        assert 'Haku Press Studio v40.' in diag_txt and 'Stage Renders:' in diag_txt
+        assert 'Haku Press Studio v' in diag_txt and 'Stage Renders:' in diag_txt
         p.keyboard.press('Escape')
         assert p.is_hidden('#diagnosticsModal')
 

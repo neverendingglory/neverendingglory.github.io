@@ -144,6 +144,16 @@ def run_checks(root: Path) -> None:
             if dup_i18n:
                 raise RuntimeError(f"Duplicate keys in I18N_TEXT_MAP: {dup_i18n}")
 
+    ver_path = root / "VERSION"
+    if ver_path.is_file():
+        ver = ver_path.read_text(encoding="utf-8").strip()
+        sw_txt = (root / "sw.js").read_text(encoding="utf-8")
+        app_txt = (root / "js/app.js").read_text(encoding="utf-8")
+        if f"prefix + '{ver}'" not in sw_txt:
+            raise RuntimeError(f"sw.js version mismatch (expected {ver})")
+        if f"Haku Press Studio v{ver}" not in app_txt:
+            raise RuntimeError(f"js/app.js version mismatch (expected v{ver})")
+
 
 def verify_bundle(bundle_path: Path) -> None:
     txt = Path(bundle_path).read_text(encoding="utf-8")

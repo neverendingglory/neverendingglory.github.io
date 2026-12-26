@@ -2280,10 +2280,11 @@ function installLabShell(open, dlg) {
       const shop = ui.printShopPreset && ui.printShopPreset !== 'custom' ? ui.printShopPreset : 'Standard';
       const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
       const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+      const bxD = typeof getTuckBoxDims99 === 'function' ? getTuckBoxDims99(card) : { w: 100, d: 100, h: 100 };
       el.innerHTML = `
         <div class="prod-spec-row"><span>${escXml(tUi('Plates'))}</span><strong>${stickers.length} × ${stMm}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : 'Trim'} · ${choke}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>Hdr ${hcD.w}×${hcD.h} · Ofuda ${ofD.w}×${ofD.h}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>Hdr ${hcD.w}×${hcD.h} · Ofuda ${ofD.w}×${ofD.h} · Box ${bxD.w}×${bxD.d}×${bxD.h}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
       `;
       if (typeof window._refreshProdCostEstimator === 'function') window._refreshProdCostEstimator();
@@ -2397,6 +2398,7 @@ function installLabShell(open, dlg) {
     addGroup('Cut & Print Files', [
       makeLabButton('Print run', () => open('Print run')),
       makeLabButton('Cuts', () => open('Cuts')),
+      Object.assign(makeLabButton('Box Dieline Studio', () => window.openBoxStudio99?.()), { id: 'btnProdBoxStudio' }),
       Object.assign(makeLabButton('Ofuda Gang PDF', () => labEl('btnExpGangOfudaPdf')?.click()), { id: 'btnProdGangOfuda' }),
       Object.assign(makeLabButton('Mirrored Backs PDF', () => labEl('btnExpGangStickerBacksPdf')?.click()), { id: 'btnProdGangBacks' }),
       makeLabButton('Releases', () => open('Releases')),

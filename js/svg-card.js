@@ -2499,7 +2499,8 @@ function renderOfudaStripSVG(idPrefix, opts) {
   }
 
   // Inscriptions & flanking columns
-  const mainText = (card.ofudaText || '').trim() || (s.tategakiText || '').trim() || (s.kanjiText || '').trim() || '怪獣封印';
+  const _nk = (v) => (typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(v || '') : (v || '')).trim();
+  const mainText = _nk(card.ofudaText) || _nk(s.tategakiText) || _nk(s.kanjiText) || '怪獣封印';
   const rightText = (card.ofudaRightText || '').trim();
   const leftText = (card.ofudaLeftText || '').trim();
   const brandClean = (card.brandLeft || 'HAKU PRESS').trim();
@@ -2665,5 +2666,406 @@ function renderOfudaStripSVG(idPrefix, opts) {
     ${cutContourSvg}
     ${useBleed && includeCropMarks ? buildRectCropMarksSVG(0, 0, W, H, foldY) : ''}
     ${guidesSvg}
+  </svg>`;
+}
+
+
+// ==========================================================================
+// Tuck-Box & Blind-Box Flat Dieline + 3D Isometric Preview Renderer (v40.99)
+// ==========================================================================
+const TUCK_BOX_PRESETS99 = {
+  cube100: { w: 100, d: 100, h: 100, label: '100×100×100mm (Sofubi Cube)' },
+  mini70: { w: 70, d: 70, h: 70, label: '70×70×70mm (Mini Blind-Box)' },
+  tall80: { w: 80, d: 80, h: 100, label: '80×80×100mm (Tall Display)' },
+  tall90: { w: 90, d: 90, h: 120, label: '90×90×120mm (Collector Box)' },
+};
+
+function getTuckBoxDims99(c = card) {
+  const preset = (c && c.boxPreset99) || 'cube100';
+  const clampMm = (v, fb) => Math.max(40, Math.min(160, Math.round(Number(v) || fb)));
+  if (preset !== 'custom' && TUCK_BOX_PRESETS99[preset]) {
+    const p = TUCK_BOX_PRESETS99[preset];
+    return { preset, w: p.w, d: p.d, h: p.h, label: p.label };
+  }
+  const w = clampMm(c?.boxW99, 100);
+  const d = clampMm(c?.boxD99, 100);
+  const h = clampMm(c?.boxH99, 100);
+  return { preset: 'custom', w, d, h, label: `${w}×${d}×${h}mm (Custom)` };
+}
+
+function getTuckBoxTheme99(c = card, s = stickers[ui.activeIdx] || stickers[0]) {
+  const key = (c && c.boxStock99) || 'washi';
+  if (key === 'match') {
+    const cc = typeof getCardColors === 'function' ? getCardColors(s) : null;
+    if (cc) {
+      return {
+        bg: cc.baseBg || '#f2e7d2',
+        panelBg: cc.panelBg || cc.baseBg || '#faf5ea',
+        ink: cc.textCol || '#1d1b18',
+        accent: cc.accent || '#a82c1f',
+        gold: cc.gold || '#b8944a',
+        pat: cc.patInk || '#7a6952',
+      };
+    }
+  }
+  const map = {
+    washi: { bg: '#f2e7d2', panelBg: '#faf5ea', ink: '#1d1b18', accent: '#a82c1f', gold: '#b8944a', pat: '#8f7958' },
+    kraft: { bg: '#c8b087', panelBg: '#d8c39d', ink: '#221a12', accent: '#992a1e', gold: '#7a5926', pat: '#5e4628' },
+    sumi: { bg: '#1b1a18', panelBg: '#262421', ink: '#f6efdf', accent: '#d9483b', gold: '#e0b868', pat: '#6b6254' },
+    vermilion: { bg: '#a82c1f', panelBg: '#8c2218', ink: '#fff7e6', accent: '#f5d98a', gold: '#f5d98a', pat: '#5c140e' },
+    aizome: { bg: '#1c3554', panelBg: '#142842', ink: '#f4f0e4', accent: '#e0b868', gold: '#e0b868', pat: '#466a94' },
+  };
+  return map[key] || map.washi;
+}
+
+function getTuckBoxFlatMetrics99(c = card) {
+  const dims = getTuckBoxDims99(c);
+  const W = dims.w;
+  const D = dims.d;
+  const H = dims.h;
+  const glue = 14;
+  const tuck = Math.max(14, Math.min(20, Math.round(D * 0.2)));
+  const dust = Math.max(22, Math.min(Math.round(D * 0.62), Math.round(W * 0.46)));
+  const xGlue = 0;
+  const xLeft = glue;
+  const xFront = glue + D;
+  const xRight = glue + D + W;
+  const xBack = glue + 2 * D + W;
+  const flatW = glue + 2 * D + 2 * W;
+  const yTopTuck = 0;
+  const yTopLid = tuck;
+  const yBody = tuck + D;
+  const yBotLid = yBody + H;
+  const yBotTuck = yBotLid + D;
+  const flatH = yBotTuck + tuck;
+  return { ...dims, glue, tuck, dust, xGlue, xLeft, xFront, xRight, xBack, yTopTuck, yTopLid, yBody, yBotLid, yBotTuck, flatW, flatH };
+}
+
+function buildTuckBoxQrSvg99(url, x, y, size, fg, bg) {
+  if (!url || typeof getQrMatrix !== 'function') return '';
+  try {
+    const mat = getQrMatrix(url, 'M');
+    const n = mat.length;
+    const pad = +(size * 0.08).toFixed(2);
+    const cell = (size - pad * 2) / n;
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c]) {
+          const rx = (x + pad + c * cell).toFixed(2);
+          const ry = (y + pad + r * cell).toFixed(2);
+          const cw = (cell + 0.04).toFixed(2);
+          d += `M${rx},${ry}h${cw}v${cw}h-${cw}z`;
+        }
+      }
+    }
+    return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${size.toFixed(2)}" height="${size.toFixed(2)}" rx="1.2" fill="${bg}"/><path d="${d}" fill="${fg}"/>`;
+  } catch {
+    return '';
+  }
+}
+
+function renderTuckBoxDielineSVG(idPrefix, opts = {}) {
+  const {
+    includeGuides = true,
+    includeBleed = false,
+    includeCutContour = true,
+    widthAttr = '100%',
+    heightAttr = '100%',
+    plate26 = null,
+  } = opts;
+  const s = plate26 || stickers[ui.activeIdx] || stickers[0];
+  const m = getTuckBoxFlatMetrics99(card);
+  const th = getTuckBoxTheme99(card, s);
+  const { w: W, d: D, h: H, glue, tuck, dust, xLeft, xFront, xRight, xBack, yTopLid, yBody, yBotLid, flatW, flatH } = m;
+  const useBleed = !!includeBleed;
+  const b = useBleed ? 3 : 0;
+  const pad = includeGuides ? 12 : b;
+  const vbX = -pad;
+  const vbY = -pad;
+  const vbW = flatW + pad * 2;
+  const vbH = flatH + pad * 2;
+
+  const _nk = (v) => (typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(v || '') : (v || '')).trim();
+  const titleStr = _nk(s?.titleText || 'KUBI');
+  const jpStr = _nk(s?.jpName29 || s?.tategakiText || s?.kanjiText || '首');
+  const kanjiGlyph = Array.from((s?.kanjiText || '首').trim())[0] || '首';
+  const brandStr = _nk(card.brandLeft || 'BAD PULL TOYS');
+  const badgeStr = `${s?.badgePrefix || 'No.'}${s?.badgeNum || '01'}`;
+  const artUrl = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(s) : '';
+
+  const tFont = findFont(s?.titleFont || 'Anton', DISPLAY_FONTS);
+  const kFont = findFont(s?.kanjiFont || 'Yuji Boku', KANJI_FONTS);
+  const hFont = findFont(card.headFont || 'Anton', DISPLAY_FONTS);
+
+  const patDef =
+    card.boxPattern99 !== false && card.pattern && card.pattern !== 'none'
+      ? buildCutlerPatternDef(`${idPrefix}boxPat`, card.pattern, th.pat, 'none', 14, 0.9)
+      : '';
+
+  // Outer reverse-tuck-end dieline path (clockwise from top-left of glue flap)
+  const gTap = 3;
+  const dTap = Math.min(7, dust * 0.2);
+  const rT = Math.min(6, tuck * 0.42);
+  const dustTopY = yBody - dust;
+  const dustBotY = yBody + H + dust;
+  const cutPath = [
+    // Glue flap left edge -> up to left dust flap
+    `M 0,${yBody + gTap}`,
+    `L ${xLeft},${yBody}`,
+    // Left top dust flap
+    `L ${xLeft + dTap},${dustTopY}`,
+    `L ${xFront - dTap},${dustTopY}`,
+    `L ${xFront},${yBody}`,
+    // Front top edge (with subtle 12mm thumb-notch arc in center)
+    `L ${xFront + W / 2 - 6},${yBody}`,
+    `A 6,4 0 0 0 ${xFront + W / 2 + 6},${yBody}`,
+    `L ${xRight},${yBody}`,
+    // Right top dust flap
+    `L ${xRight + dTap},${dustTopY}`,
+    `L ${xBack - dTap},${dustTopY}`,
+    `L ${xBack},${yBody}`,
+    // Back top lid + top tuck flap
+    `L ${xBack},${yTopLid}`,
+    `L ${xBack},${rT}`,
+    `Q ${xBack},0 ${xBack + rT},0`,
+    `L ${flatW - rT},0`,
+    `Q ${flatW},0 ${flatW},${rT}`,
+    `L ${flatW},${yTopLid}`,
+    // Right outer edge of Back panel down to bottom
+    `L ${flatW},${yBody + H}`,
+    // Back bottom edge left to Right Side
+    `L ${xBack},${yBody + H}`,
+    // Right bottom dust flap
+    `L ${xBack - dTap},${dustBotY}`,
+    `L ${xRight + dTap},${dustBotY}`,
+    `L ${xRight},${yBody + H}`,
+    // Front bottom lid + bottom tuck flap
+    `L ${xRight},${yBotLid + D}`,
+    `L ${xRight},${flatH - rT}`,
+    `Q ${xRight},${flatH} ${xRight - rT},${flatH}`,
+    `L ${xFront + rT},${flatH}`,
+    `Q ${xFront},${flatH} ${xFront},${flatH - rT}`,
+    `L ${xFront},${yBody + H}`,
+    // Left bottom dust flap
+    `L ${xFront - dTap},${dustBotY}`,
+    `L ${xLeft + dTap},${dustBotY}`,
+    `L ${xLeft},${yBody + H}`,
+    // Glue flap bottom taper back to start
+    `L 0,${yBody + H - gTap}`,
+    'Z',
+  ].join(' ');
+
+  // Cyan score / crease fold lines
+  const scoreLines = [
+    // Vertical body folds
+    `M ${xLeft},${yBody} V ${yBody + H}`,
+    `M ${xFront},${yBody} V ${yBody + H}`,
+    `M ${xRight},${yBody} V ${yBody + H}`,
+    `M ${xBack},${yBody} V ${yBody + H}`,
+    // Top folds (dust flaps + top lid + top tuck)
+    `M ${xLeft},${yBody} H ${xFront}`,
+    `M ${xRight},${yBody} H ${flatW}`,
+    `M ${xBack},${yTopLid} H ${flatW}`,
+    // Bottom folds (dust flaps + bottom lid + bottom tuck)
+    `M ${xLeft},${yBody + H} H ${xBack}`,
+    `M ${xFront},${yBotLid + D} H ${xRight}`,
+  ].join(' ');
+
+  // Clip path for panel artwork (extends by 3mm if bleed is enabled)
+  const bgRect = useBleed
+    ? `<rect x="${-b}" y="${-b}" width="${flatW + b * 2}" height="${flatH + b * 2}" fill="${th.bg}"/>`
+    : `<path d="${cutPath}" fill="${th.bg}"/>`;
+
+  const patOverlay = patDef
+    ? useBleed
+      ? `<rect x="${-b}" y="${-b}" width="${flatW + b * 2}" height="${flatH + b * 2}" fill="url(#${idPrefix}boxPat)" opacity="0.16"/>`
+      : `<path d="${cutPath}" fill="url(#${idPrefix}boxPat)" opacity="0.16"/>`
+    : '';
+
+  // Front panel artwork (xFront, yBody, W, H)
+  const fPad = Math.max(5, Math.min(8, W * 0.075));
+  const winW = +(W - fPad * 2).toFixed(2);
+  const winH = +(H * 0.56).toFixed(2);
+  const winX = +(xFront + fPad).toFixed(2);
+  const winY = +(yBody + H * 0.24).toFixed(2);
+  const showWindow = !!card.boxWindow99;
+  const frontCenterSvg = showWindow
+    ? `<rect x="${winX}" y="${winY}" width="${winW}" height="${winH}" rx="4" fill="#ffffff" fill-opacity="0.72" stroke="#EC008C" stroke-width="0.4"/>
+       <text x="${(xFront + W / 2).toFixed(2)}" y="${(winY + winH / 2).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="3.2" font-weight="700" fill="#EC008C" text-anchor="middle" dominant-baseline="central">DIE-CUT WINDOW</text>`
+    : `<rect x="${winX}" y="${winY}" width="${winW}" height="${winH}" rx="2.5" fill="${th.panelBg}" stroke="${th.gold}" stroke-width="0.6"/>
+       ${artUrl ? `<image href="${escXml(artUrl)}" x="${(winX + 3).toFixed(2)}" y="${(winY + 3).toFixed(2)}" width="${(winW - 6).toFixed(2)}" height="${(winH - 6).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
+
+  const frontTitleFs = Math.min(11, Math.max(5.5, (W * 0.78) / Math.max(4, titleStr.length * 0.62)));
+  const frontPanelSvg = `
+    <g id="${idPrefix}panel-front">
+      <rect x="${(xFront + 3.2).toFixed(2)}" y="${(yBody + 3.2).toFixed(2)}" width="${(W - 6.4).toFixed(2)}" height="${(H - 6.4).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.55"/>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 10.5).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(4.6, W * 0.052).toFixed(2)}" fill="${th.accent}" text-anchor="middle" letter-spacing="0.45">${escXml(brandStr)}</text>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 19.5).toFixed(2)}" font-family="'${tFont.family}', sans-serif" font-weight="${tFont.weight}" font-size="${frontTitleFs.toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.3">${escXml(titleStr)}</text>
+      ${frontCenterSvg}
+      <rect x="${(xFront + fPad).toFixed(2)}" y="${(yBody + H - 14.5).toFixed(2)}" width="${(W - fPad * 2).toFixed(2)}" height="8.5" rx="1.2" fill="${th.accent}"/>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + H - 10.2).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="3.4" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central" letter-spacing="0.35">${escXml(badgeStr)} · ${escXml(jpStr.slice(0, 8))}</text>
+    </g>`;
+
+  // Side panels (Left & Right) — Vertical Japanese tategaki spine + vermilion hanko stamp
+  const buildSidePanel = (sx, sideTag) => {
+    const chars = Array.from(jpStr.normalize('NFC')).slice(0, 7);
+    const fs = Math.min(8.5, Math.max(4.5, (H * 0.52) / Math.max(3, chars.length)));
+    const startY = yBody + H * 0.24;
+    const step = (H * 0.48) / Math.max(1, chars.length);
+    const colSvg = chars
+      .map((ch, idx) => {
+        const cy = startY + idx * step;
+        const tf = typeof tategakiGlyphTransform === 'function' ? tategakiGlyphTransform(ch, sx + D / 2, cy, fs) : '';
+        return `<text${tf ? ` transform="${tf}"` : ''} x="${(sx + D / 2).toFixed(2)}" y="${cy.toFixed(2)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fs.toFixed(2)}" fill="${th.ink}" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+      })
+      .join('');
+    return `<g id="${idPrefix}panel-${sideTag}">
+      <rect x="${(sx + 3.5).toFixed(2)}" y="${(yBody + 3.5).toFixed(2)}" width="${(D - 7).toFixed(2)}" height="${(H - 7).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.45" opacity="0.8"/>
+      <text x="${(sx + D / 2).toFixed(2)}" y="${(yBody + 10.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.9" font-weight="700" fill="${th.accent}" text-anchor="middle" letter-spacing="0.3">${escXml(badgeStr)}</text>
+      ${colSvg}
+      <rect x="${(sx + D / 2 - 5.5).toFixed(2)}" y="${(yBody + H - 18).toFixed(2)}" width="11" height="11" rx="1.4" fill="${th.accent}"/>
+      <text x="${(sx + D / 2).toFixed(2)}" y="${(yBody + H - 12.5).toFixed(2)}" font-family="'${kFont.family}', serif" font-size="6.4" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central">${escXml(kanjiGlyph)}</text>
+    </g>`;
+  };
+
+  // Back panel (xBack, yBody, W, H) — Title, lore snippet, vector QR, and footer
+  const loreRaw = (card.backLore || '').trim() || (s?.uraLore || '').trim() || `${titleStr} — Official Sofubi Collector Release by ${brandStr}.`;
+  const loreWords = loreRaw.replace(/\s+/g, ' ').trim();
+  const maxC = Math.max(18, Math.round(W * 0.34));
+  const bLines = [];
+  for (let pos = 0; pos < loreWords.length && bLines.length < 4; pos += maxC) {
+    bLines.push(loreWords.slice(pos, pos + maxC).trim());
+  }
+  const qrSz = Math.min(24, W * 0.34, H * 0.3);
+  const backQrSvg =
+    card.showQr && card.qrUrl?.trim()
+      ? buildTuckBoxQrSvg99(card.qrUrl.trim(), xBack + (W - qrSz) / 2, yBody + H - qrSz - 14, qrSz, card.qrFgCol || '#0c0d10', card.qrBgCol || '#ffffff')
+      : '';
+  const backPanelSvg = `
+    <g id="${idPrefix}panel-back">
+      <rect x="${(xBack + 3.2).toFixed(2)}" y="${(yBody + 3.2).toFixed(2)}" width="${(W - 6.4).toFixed(2)}" height="${(H - 6.4).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.5"/>
+      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 11).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(5, W * 0.056).toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.4">${escXml(brandStr)}</text>
+      <line x1="${(xBack + 8).toFixed(2)}" y1="${(yBody + 14.5).toFixed(2)}" x2="${(xBack + W - 8).toFixed(2)}" y2="${(yBody + 14.5).toFixed(2)}" stroke="${th.gold}" stroke-width="0.4"/>
+      ${bLines
+        .map(
+          (ln, i) =>
+            `<text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 21 + i * 4.4).toFixed(2)}" font-family="'IBM Plex Sans', sans-serif" font-size="2.9" fill="${th.ink}" text-anchor="middle" opacity="0.88">${escXml(ln)}</text>`
+        )
+        .join('')}
+      ${backQrSvg}
+      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + H - 6.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.4" fill="${th.ink}" text-anchor="middle" opacity="0.72">${escXml((card.footerText || brandStr).slice(0, 36))}</text>
+    </g>`;
+
+  // Top Lid (xBack, yTopLid, W, D) + optional Ofuda Sealing Strip alignment zone
+  const od = typeof getOfudaDims === 'function' ? getOfudaDims(card) : { w: 30, h: 110 };
+  const ofStripW = Math.min(W - 8, od.w);
+  const ofTopZone =
+    card.boxOfudaGuide99 !== false && includeGuides
+      ? `<rect x="${(xBack + (W - ofStripW) / 2).toFixed(2)}" y="${(yTopLid + 2).toFixed(2)}" width="${ofStripW.toFixed(2)}" height="${(D - 4).toFixed(2)}" fill="rgba(200,55,40,0.08)" stroke="#c83728" stroke-width="0.35" stroke-dasharray="1.8,1.2"/>
+         <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + 6.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.3" font-weight="700" fill="#c83728" text-anchor="middle">OFUDA ZONE (${od.w}mm)</text>`
+      : '';
+  const topLidSvg = `
+    <g id="${idPrefix}panel-top">
+      <rect x="${(xBack + 3.5).toFixed(2)}" y="${(yTopLid + 3.5).toFixed(2)}" width="${(W - 7).toFixed(2)}" height="${(D - 7).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.45"/>
+      <g transform="rotate(180 ${(xBack + W / 2).toFixed(2)} ${(yTopLid + D / 2).toFixed(2)})">
+        <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + D / 2 - 4).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(6.2, W * 0.068).toFixed(2)}" fill="${th.ink}" text-anchor="middle">${escXml(brandStr)}</text>
+        <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + D / 2 + 5.5).toFixed(2)}" font-family="'${kFont.family}', serif" font-size="6.8" font-weight="700" fill="${th.accent}" text-anchor="middle">${escXml(kanjiGlyph)}</text>
+      </g>
+      ${ofTopZone}
+    </g>`;
+
+  // Bottom Lid (xFront, yBotLid, W, D)
+  const botLidSvg = `
+    <g id="${idPrefix}panel-bottom">
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBotLid + D / 2 - 2).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.8" font-weight="700" fill="${th.ink}" text-anchor="middle" opacity="0.72">${escXml(brandStr)}</text>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBotLid + D / 2 + 3.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.4" fill="${th.ink}" text-anchor="middle" opacity="0.58">${W}×${D}×${H} mm · ${escXml(card.hcColorway || '1ST COLOR')}</text>
+    </g>`;
+
+  const guidesLayer = includeGuides
+    ? `<g id="${idPrefix}dieline-guides" font-family="'IBM Plex Mono', monospace" font-size="2.8" font-weight="700" text-anchor="middle">
+        <text x="${(glue / 2).toFixed(1)}" y="${(yBody + H / 2).toFixed(1)}" transform="rotate(-90 ${(glue / 2).toFixed(1)} ${(yBody + H / 2).toFixed(1)})" fill="#00a6d6">GLUE FLAP (${glue}mm)</text>
+        <text x="${(xFront + W / 2).toFixed(1)}" y="${(yBody - 2.2).toFixed(1)}" fill="#1d1b18">FRONT (${W}×${H}mm)</text>
+        <text x="${(xBack + W / 2).toFixed(1)}" y="${(-3.2).toFixed(1)}" fill="#1d1b18">TOP TUCK (${tuck}mm) + LID (${W}×${D}mm)</text>
+        <text x="${(flatW / 2).toFixed(1)}" y="${(flatH + 8.5).toFixed(1)}" fill="#5c5347">FLAT SHEET: ${flatW} × ${flatH} mm${useBleed ? ` (+3mm bleed = ${flatW + 6}×${flatH + 6}mm)` : ''} · MAGENTA = CUT · CYAN = SCORE</text>
+      </g>`
+    : '';
+
+  const cutAndScoreSvg = includeCutContour
+    ? `<g id="${idPrefix}score-lines" fill="none" stroke="#00A6D6" stroke-width="0.35" stroke-dasharray="2.4,1.6"><path d="${scoreLines}"/></g>
+       <g id="${idPrefix}cut-contour" fill="none" stroke="#EC008C" stroke-width="0.45"><path d="${cutPath}"/></g>`
+    : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="${widthAttr}" height="${heightAttr}">
+    <defs>${patDef}</defs>
+    ${includeGuides ? `<rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="#ffffff"/>` : ''}
+    ${bgRect}
+    ${patOverlay}
+    ${topLidSvg}
+    ${buildSidePanel(xLeft, 'left')}
+    ${frontPanelSvg}
+    ${buildSidePanel(xRight, 'right')}
+    ${backPanelSvg}
+    ${botLidSvg}
+    ${cutAndScoreSvg}
+    ${guidesLayer}
+  </svg>`;
+}
+
+function renderTuckBox3dPreviewSVG(idPrefix, c = card, s = stickers[ui.activeIdx] || stickers[0]) {
+  const dims = getTuckBoxDims99(c);
+  const th = getTuckBoxTheme99(c, s);
+  const scale = 2.15 / (Math.max(dims.w, dims.d, dims.h) / 100);
+  const bw = dims.w * scale;
+  const bh = dims.h * scale;
+  const dx = dims.d * scale * 0.44;
+  const dy = -dims.d * scale * 0.34;
+  const bx = 250 - (bw + dx) / 2;
+  const by = 275 - (bh + dy) / 2;
+
+  const _nk = (v) => (typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(v || '') : (v || '')).trim();
+  const titleStr = _nk(s?.titleText || 'KUBI');
+  const brandStr = _nk(c.brandLeft || 'BAD PULL TOYS');
+  const kanjiGlyph = Array.from((s?.kanjiText || '首').trim())[0] || '首';
+  const artUrl = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(s) : '';
+
+  const topPts = `${bx},${by} ${bx + dx},${by + dy} ${bx + bw + dx},${by + dy} ${bx + bw},${by}`;
+  const sidePts = `${bx + bw},${by} ${bx + bw + dx},${by + dy} ${bx + bw + dx},${by + bh + dy} ${bx + bw},${by + bh}`;
+  const shadowPts = `${bx + 14},${by + bh + 16} ${bx + bw + 14},${by + bh + 16} ${bx + bw + dx + 26},${by + bh + dy + 16} ${bx + dx + 14},${by + bh + dy + 16}`;
+
+  const ofDims = typeof getOfudaDims === 'function' ? getOfudaDims(c) : { w: 30, h: 110 };
+  const ofW = Math.min(bw * 0.38, Math.max(36, (ofDims.w / dims.w) * bw));
+  const ofX = bx + (bw - ofW) / 2;
+  const ofTopPts = `${ofX},${by} ${ofX + dx * 0.62},${by + dy * 0.62} ${ofX + ofW + dx * 0.62},${by + dy * 0.62} ${ofX + ofW},${by}`;
+  const ofudaWrap =
+    c.boxOfudaGuide99 !== false
+      ? `<g opacity="0.96">
+          <polygon points="${ofTopPts}" fill="#f5ecd6" stroke="#1d1b18" stroke-width="1.4"/>
+          <rect x="${ofX.toFixed(1)}" y="${by.toFixed(1)}" width="${ofW.toFixed(1)}" height="${(bh * 0.56).toFixed(1)}" fill="#faf3e0" stroke="#1d1b18" stroke-width="1.6"/>
+          <rect x="${(ofX + 4).toFixed(1)}" y="${(by + 4).toFixed(1)}" width="${(ofW - 8).toFixed(1)}" height="${(bh * 0.56 - 8).toFixed(1)}" fill="none" stroke="#c83728" stroke-width="1"/>
+          <circle cx="${(ofX + ofW / 2).toFixed(1)}" cy="${(by + bh * 0.28).toFixed(1)}" r="${Math.min(18, ofW * 0.3).toFixed(1)}" fill="#c83728" opacity="0.85"/>
+          <text x="${(ofX + ofW / 2).toFixed(1)}" y="${(by + bh * 0.28 + 1).toFixed(1)}" font-family="serif" font-size="${Math.min(18, ofW * 0.36).toFixed(1)}" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central">${escXml(kanjiGlyph)}</text>
+        </g>`
+      : '';
+
+  const frontInner = c.boxWindow99
+    ? `<rect x="${(bx + 18).toFixed(1)}" y="${(by + bh * 0.24).toFixed(1)}" width="${(bw - 36).toFixed(1)}" height="${(bh * 0.54).toFixed(1)}" rx="10" fill="#e9eef5" stroke="#1d1b18" stroke-width="2"/>
+       ${artUrl ? `<image href="${escXml(artUrl)}" x="${(bx + 26).toFixed(1)}" y="${(by + bh * 0.27).toFixed(1)}" width="${(bw - 52).toFixed(1)}" height="${(bh * 0.48).toFixed(1)}" preserveAspectRatio="xMidYMid meet" opacity="0.88"/>` : ''}
+       <path d="M${(bx + 24).toFixed(1)},${(by + bh * 0.28).toFixed(1)} L${(bx + 54).toFixed(1)},${(by + bh * 0.28).toFixed(1)} L${(bx + 24).toFixed(1)},${(by + bh * 0.5).toFixed(1)} Z" fill="#ffffff" opacity="0.45"/>`
+    : `<rect x="${(bx + 16).toFixed(1)}" y="${(by + bh * 0.24).toFixed(1)}" width="${(bw - 32).toFixed(1)}" height="${(bh * 0.54).toFixed(1)}" rx="5" fill="${th.panelBg}" stroke="${th.gold}" stroke-width="1.6"/>
+       ${artUrl ? `<image href="${escXml(artUrl)}" x="${(bx + 22).toFixed(1)}" y="${(by + bh * 0.27).toFixed(1)}" width="${(bw - 44).toFixed(1)}" height="${(bh * 0.48).toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <polygon points="${shadowPts}" fill="rgba(20,12,6,0.22)"/>
+    <polygon points="${topPts}" fill="${shadeHex20(th.bg, 0.08)}" stroke="${th.ink}" stroke-width="2"/>
+    <polygon points="${sidePts}" fill="${shadeHex20(th.bg, -0.14)}" stroke="${th.ink}" stroke-width="2"/>
+    <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${th.bg}" stroke="${th.ink}" stroke-width="2"/>
+    <rect x="${(bx + 7).toFixed(1)}" y="${(by + 7).toFixed(1)}" width="${(bw - 14).toFixed(1)}" height="${(bh - 14).toFixed(1)}" fill="none" stroke="${th.gold}" stroke-width="1.2"/>
+    <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 24).toFixed(1)}" font-family="sans-serif" font-weight="700" font-size="11" fill="${th.accent}" text-anchor="middle" letter-spacing="1.2">${escXml(brandStr)}</text>
+    <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 44).toFixed(1)}" font-family="Georgia, serif" font-weight="700" font-size="19" fill="${th.ink}" text-anchor="middle">${escXml(titleStr)}</text>
+    ${frontInner}
+    <rect x="${(bx + 16).toFixed(1)}" y="${(by + bh - 30).toFixed(1)}" width="${(bw - 32).toFixed(1)}" height="18" rx="3" fill="${th.accent}"/>
+    <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + bh - 20.5).toFixed(1)}" font-family="monospace" font-size="9" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central">${dims.w}×${dims.d}×${dims.h} mm</text>
+    ${ofudaWrap}
   </svg>`;
 }

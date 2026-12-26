@@ -742,7 +742,7 @@ function initExportEvents() {
   });
 
   // Promo Video & Series Lineup
-  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : v === 3 ? 'FrontBackFlip' : 'Seal');
+  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : v === 3 ? 'FrontBackFlip' : v === 4 ? 'PackReveal' : 'Seal');
   bindExportClick('btnExpPromoVideo', 'Rendering 3s…', async () => {
     const s = stickers[ui.activeIdx];
     const withTilt = document.getElementById('chkVideoTilt').checked;

@@ -10,12 +10,22 @@ const FOIL_STOCK_NAMES = {
   wave38: 'Embossed waves',
   star38: 'Star prism',
   glass38: 'Stained glass',
+  fan38: 'Fan prism (Ōgi)',
+  faninv38: 'Inverted fan prism',
+  blackprism38: 'Black prism (Kuro)',
+  angel38: 'Angel aluminum',
+  emboss38: 'Embossed metal',
+  omamori38: 'Tinted clear film',
 };
 const FOIL_REFLECTION_PROFILES = {
   leaf38: ['#000000', '#4b2603', '#df9029', '#fff5ba', '#cf741a', '#000000'],
   silver38: ['#000000', '#475268', '#edf6ff', '#909aab', '#000000'],
   pearl38: ['#000000', '#a6f4fa', '#ffd6ee', '#f9f3d1', '#b1c6ff', '#000000'],
   wave38: ['#000000', '#124a68', '#61e5dd', '#e1f5ff', '#12648a', '#000000'],
+  blackprism38: ['#000000', '#161124', '#6d39c9', '#25d6e8', '#ffd966', '#e83b6e', '#14111c', '#000000'],
+  angel38: ['#000000', '#7ca9d6', '#eef7ff', '#fce6f4', '#b8d7f0', '#000000'],
+  emboss38: ['#000000', '#5a310d', '#c9882c', '#ffe99e', '#99531c', '#000000'],
+  omamori38: ['#000000', '#d4f3ff', '#fff2c4', '#ffffff', '#b8e8f5', '#000000'],
 };
 function resolveFoilCentreLift(key, value) {
   const defaults = {
@@ -27,6 +37,12 @@ function resolveFoilCentreLift(key, value) {
     leaf38: 28,
     silver38: 22,
     pearl38: 12,
+    fan38: 42,
+    faninv38: 42,
+    blackprism38: 22,
+    angel38: 18,
+    emboss38: 24,
+    omamori38: 8,
   };
   return value == null ? defaults[key] : clampNumber(value, 0, 100, defaults[key]);
 }
@@ -43,6 +59,8 @@ function renderFoilStockSvg(prefix, key, value) {
     texture = '',
     size = 160,
     opacity = 1,
+    baseOp = 1,
+    sheenOp = 0.26,
     extra = '';
   if (key === 'diamond38') {
     for (let i = 0; i < 4; i++)
@@ -110,6 +128,86 @@ function renderFoilStockSvg(prefix, key, value) {
     }
     for (let i = 0; i < 45; i++)
       texture += `<circle cx="${Math.floor(random() * 200)}" cy="${Math.floor(random() * 200)}" r="1.7" fill="#fff"/>`;
+  } else if (key === 'fan38' || key === 'faninv38') {
+    // Classic Bikkuriman Ōgi (Fan Prism) & Gyakusen (Inverted Fan Prism)
+    size = 180;
+    opacity = 0.94;
+    const fanCols = ['#ff5f87', '#ffd666', '#69f0ae', '#40d9ff', '#9c78ff', '#ff98c8'];
+    let fanG = '';
+    for (const [cx, cy] of [
+      [0, 90],
+      [180, 90],
+      [90, 180],
+      [0, 270],
+      [180, 270],
+    ]) {
+      for (let s = 0; s < 6; s++) {
+        const a0 = Math.PI + (s / 6) * Math.PI;
+        const a1 = Math.PI + ((s + 1) / 6) * Math.PI;
+        const rOut = 88;
+        const x0 = (cx + Math.cos(a0) * rOut).toFixed(1);
+        const y0 = (cy + Math.sin(a0) * rOut).toFixed(1);
+        const x1 = (cx + Math.cos(a1) * rOut).toFixed(1);
+        const y1 = (cy + Math.sin(a1) * rOut).toFixed(1);
+        fanG += `<path d="M${cx} ${cy}L${x0} ${y0}A${rOut} ${rOut} 0 0 1 ${x1} ${y1}Z" fill="${fanCols[s % 6]}" opacity=".56"/>`;
+      }
+      for (const r of [88, 68, 48, 28]) {
+        fanG += `<path d="M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#ffffff" stroke-width="${r === 88 ? 2.4 : 1.5}" opacity="${r === 88 ? 0.85 : 0.52}"/>`;
+      }
+      for (let k = 1; k < 6; k++) {
+        const ang = Math.PI + (k / 6) * Math.PI;
+        fanG += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(ang) * 88).toFixed(1)}" y2="${(cy + Math.sin(ang) * 88).toFixed(1)}" stroke="#ffffff" stroke-width="1.2" opacity=".48"/>`;
+      }
+    }
+    texture = key === 'faninv38' ? `<g transform="translate(0 180) scale(1 -1)">${fanG}</g>` : fanG;
+  } else if (key === 'blackprism38') {
+    // Black Prism (Kuro Prism): prismatic facets flashing out of obsidian charcoal
+    base = ['#090a10', '#161423', '#101622', '#1c1224', '#0b0c12'];
+    size = 120;
+    opacity = 0.92;
+    const glint = ['#7a4bff', '#26e2f5', '#ffd85c', '#ff4d84', '#50f2a8'];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const x = c * 40,
+          y = r * 40;
+        const col = glint[(r * 3 + c * 2) % glint.length];
+        texture += `<rect x="${x}" y="${y}" width="40" height="40" fill="${col}" opacity="${((r + c) % 2 ? 0.16 : 0.28).toFixed(2)}" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>`;
+        texture += `<polygon points="${x},${y} ${x + 40},${y} ${x + 20},${y + 20}" fill="#ffffff" opacity="${((r + c) % 3 === 0 ? 0.22 : 0.08).toFixed(2)}"/>`;
+        texture += `<polygon points="${x},${y + 40} ${x + 40},${y + 40} ${x + 20},${y + 20}" fill="#000000" opacity=".42"/>`;
+      }
+    }
+  } else if (key === 'angel38') {
+    // Angel Aluminum (Tenshi Alumi): smooth satin tinted metallic foil
+    base = ['#a9c4de', '#e8f3fc', '#f8e6f0', '#cfe2f3', '#9db8d4', '#eef5fb'];
+    size = 120;
+    opacity = 0.65;
+    for (let y = 0; y < 120; y += 4) {
+      texture += `<line x1="0" y1="${y}" x2="120" y2="${y}" stroke="${y % 8 === 0 ? '#ffffff' : '#6a829e'}" stroke-width="1.2" opacity="${y % 8 === 0 ? 0.34 : 0.12}"/>`;
+    }
+    extra = `<radialGradient id="${id}angGlow" cx=".28" cy=".24" r=".72"><stop stop-color="#ffffff" stop-opacity=".75"/><stop offset=".6" stop-color="#dceeff" stop-opacity=".18"/><stop offset="1" stop-color="#7c98b8" stop-opacity="0"/></radialGradient>`;
+    sheenOp = 0.36;
+  } else if (key === 'emboss38') {
+    // Embossed Metal: pebbled antique gold & copper dimples
+    base = ['#6e3f12', '#c88b32', '#f7dd88', '#a6641d', '#dfb054', '#703e12'];
+    size = 96;
+    opacity = 0.88;
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 6; col++) {
+        const cx = col * 16 + (row % 2 ? 8 : 0) + 4;
+        const cy = row * 16 + 8;
+        texture += `<circle cx="${cx}" cy="${cy}" r="6.2" fill="#4f2908" opacity=".42"/><circle cx="${cx - 1.2}" cy="${cy - 1.2}" r="5.2" fill="#ffefad" opacity=".48"/><circle cx="${cx}" cy="${cy}" r="4.2" fill="#b87622" opacity=".32"/>`;
+      }
+    }
+  } else if (key === 'omamori38') {
+    // Tinted Clear Omamori Film: translucent warm-amber / ice-cyan clear vinyl
+    base = ['#d4f4ff', '#fff0c2', '#e8f7ff', '#ffe2ec', '#c9eef7'];
+    baseOp = 0.44;
+    opacity = 0.56;
+    size = 200;
+    texture =
+      '<path d="M-40 200L200 -40M60 240L240 60" stroke="#ffffff" stroke-width="26" opacity=".42"/>' +
+      '<path d="M-20 120L120 -20M110 220L220 110" stroke="#ffffff" stroke-width="9" opacity=".55"/>';
+    sheenOp = 0.32;
   } else {
     size = 320;
     opacity = 0.77;
@@ -138,7 +236,8 @@ function renderFoilStockSvg(prefix, key, value) {
   }
   const lift = resolveFoilCentreLift(key, value) / 100;
   extra += `<radialGradient id="${id}centre" cx=".5" cy=".56" r=".49"><stop stop-color="#fffdf3"/><stop offset=".43" stop-color="#fffdf3" stop-opacity=".92"/><stop offset="1" stop-color="#fffdf3" stop-opacity="0"/></radialGradient>`;
-  return `<g id="${prefix}backdrop"  data-stock38="${key}"><defs><linearGradient id="${id}base" x2=".85" y2=".59">${stops(base)}</linearGradient>${extra}<pattern id="${id}pattern" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${texture}</pattern></defs>${fill('base')}${fill('pattern', opacity)}${fill('centre', lift)}<rect width="1000" height="1000" fill="url(#${prefix}holoSheen)" opacity=".26"/></g>`;
+  const angExtra = key === 'angel38' ? fill('angGlow', 0.8) : '';
+  return `<g id="${prefix}backdrop"  data-stock38="${key}"><defs><linearGradient id="${id}base" x2=".85" y2=".59">${stops(base)}</linearGradient>${extra}<pattern id="${id}pattern" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${texture}</pattern></defs>${fill('base', baseOp)}${angExtra}${fill('pattern', opacity)}${fill('centre', lift)}<rect width="1000" height="1000" fill="url(#${prefix}holoSheen)" opacity="${sheenOp}"/></g>`;
 }
 
 async function renderFoilComparePanel(area, s) {

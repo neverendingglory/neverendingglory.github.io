@@ -6,9 +6,9 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 
 ![Example Yōkai artwork rendered in Vintage kaiju and Ukiyo-e prism seal styles](docs/process.png)
 
-## Highlights (v40.97)
+## Highlights (v41.1)
 
-- **Full indie toy & seal prepress:** 48 / 52 / 60 mm prism seals with Spot White underbase masks, per-seal ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, and 4-format *ofuda* / *senjafuda* strips with box-lid fold guides.
+- **Full indie toy & seal prepress:** 48 / 52 / 60 mm prism seals with Spot White underbase masks, per-seal ura-seal liner backs, 63×88 mm backing cards, folded sofubi bag headers, 4-format *ofuda* / *senjafuda* strips with box-lid fold guides, and a 1:1 **Tuck-Box & Blind-Box Dieline Studio** with `#EC008C` CutContour, cyan score lines, and 3D folded preview.
 - **Japanese design tools:** 250 traditional Japanese inks (`nippon-colors`), 15 curated style collections, interactive catalogue book, two-tier visual **Character Creator** (optional full-body chibi costumes, left/right held props, per-part Hue/Saturation, D-pad positioning, and in-seal preview), custom hanko stamp carver, and authentic vertical *tategaki* typography.
 - **Print-ready outputs:** 300–600 DPI PNGs, vector SVGs with embedded fonts or outlines, layered Photoshop `.PSD` files, 1:1 scissor proof sheets, multi-up A4/A3/Letter gang-run PDFs (including mirrored duplex seal backs and ofuda strips), and complete Release Kit `.ZIP` bundles.
 - **Offline-first:** Runs 100% locally in the browser with IndexedDB project saves, version history, and GitHub Pages PWA caching. See [CHANGELOG.md](CHANGELOG.md) for the full release history.
