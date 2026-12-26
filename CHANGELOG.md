@@ -1,3 +1,58 @@
+## 41.36
+- Added machine-readable Prepress JSON Spec export (`buildPrepressSpecJson`, `#btnSavePreflightJson`) and direct A4 Printer Instruction Sheet SVG export (`#btnSavePreflightSpec`) to the Pre-Flight Print Check toolbar.
+- Added regression test `tests/prepress4136.py`.
+
+## 41.35
+- Added search, faction, and rarity filtering to the Collection Wall in `js/project-hub.js`.
+- Added multi-select mode with undoable bulk Foil, Renumber, and Duplicate actions on selected plates.
+- Added one-click Collection Checklist CSV export (`buildCollectionChecklistCsv`) and regression test `tests/collection4135.py`.
+
+## 41.34
+- Added a "Protect title" option and one-click undoable "Fix overlap" action beside head placement in the sticker inspector.
+- Added `computeProtectTitlePlan` and `applyProtectTitleFix` in `js/svg-sticker.js` to calculate curved title, outline, shadow, corner seal, number, and border bounds, move the head down before scaling, preserve title size, and report conflicts when no safe fit exists.
+- Added regression test `tests/protect4134.py`.
+
+## 41.33
+- Added a "Check folded header" simulation view to Header Studio showing front and upright back derived from the flat print sheet.
+- Labeled fold, hang hole, staple, and bag-width zones with inline hardware adjusters and clickable logo/title collision flags.
+- Added regression test `tests/header4133.py`.
+
+## 41.32
+- Restyled the top navigation bar and Create sidebar with warm washi surfaces, sumi ink text, restrained brass rules, a vermilion seal mark on the active workspace, and a clear vermilion underline on the selected product.
+- Reserved red filled buttons for the primary Export / Download actions while keeping paper texture strictly outside print artwork.
+- Added `tests/identity4132.py` covering EN/JA at 390, 1280, and 1440 px, dark mode, keyboard focus, non-overlapping Undo/Menu controls, and unchanged SVG artwork.
+
+## 41.31
+- Restored the full maker name in Ofuda Talisman left columns and Senjafuda top banners by removing the 12-character slice before fitting.
+- Updated `drawVerticalCol` to fit the full maker column to its available height without silent truncation while preserving other fields' limits.
+- Added a legibility warning and optional short Ofuda display name (`ofudaBrandShort`) that leaves the saved business name untouched.
+- Added regression test `tests/ofuda4131.py`.
+
+## 41.30
+- Kept zoom anchored to the pointer or pinch centre. Click the percentage to centre at the current zoom. Double-click empty desk space to fit the active product.
+- Preserved manual pan while resizing. Added precise sidebar keyboard steps and a width readout.
+- Shift-drag locks artwork to one axis. Centre and third guides remain visible at different zoom levels.
+
+## 41.29
+- Click a slider value to enter a precise number or step it up and down.
+- Consolidated collapsible headings. Changed design settings show a count and an individual marker. Reset supported style fields in one undo step without clearing names, logos or artwork.
+
+## 41.28
+- Put artwork upload and Character Creator side by side, grouped the logo with brand settings and clarified which edits are shared.
+- Browse live seal previews three at a time, starting with your customised selection. Browsing leaves the design unchanged until you choose a look.
+- Compact palette view with an expandable colour library and clearer active step indicators.
+
+## 41.27
+- Grouped workspace and product actions, with clearer active indicators, translated hints and keyboard navigation (Left/Right, Home/End, Enter).
+- Remembered separate sidebar positions for Create, Studio and Production within the session.
+- Matched card views to their editor tabs and fixed the Character Creator shortcut outside Create.
+
+## 41.26
+- Kept Variations clear of the favourites button on narrow screens.
+- Fitted die-cut captions and separated production layer switches from numbered actions.
+- Unified sidebar field sizes, keyboard focus and native control colours across the four themes.
+- Stopped Sumi background overrides leaking into Aizome.
+
 ## 41.25
 - Restored button styling, workspace spacing and icon-only Undo and Redo controls for local and hosted builds.
 - Check stylesheet imports and browser layout against the standalone build.

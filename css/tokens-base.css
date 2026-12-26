@@ -1015,19 +1015,19 @@ body.theme-sumi-night .ink-btn-oxblood {
 body.theme-sumi-night .ink-btn-oxblood:hover {
   background-color: #bd3c36;
 }
-body.theme-sumi-night .bg-washi-sheet {
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-sheet {
   background-color: #24211d !important;
 }
 body.theme-sumi-night .bg-washi-panel\/95 {
   background-color: rgba(29, 27, 24, 0.96) !important;
 }
-body.theme-sumi-night .bg-washi-ground,
-body.theme-sumi-night .bg-washi-ground\/75,
-body.theme-sumi-night .bg-washi-ground\/90 {
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground,
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground\/75,
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground\/90 {
   background-color: #191815 !important;
 }
-body.theme-sumi-night .bg-washi-well,
-body.theme-sumi-night .bg-washi-well\/70 {
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-well,
+body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-well\/70 {
   background-color: #2a2621 !important;
 }
 body.theme-sumi-night .bg-brass-wash {
@@ -3664,13 +3664,13 @@ body[data-workspace='Production'] #compactToolsBar button {
 body[data-workspace='Production'] #compactToolsBar {
   counter-reset: steps;
 }
-body[data-workspace='Production'] #compactToolsBar button::before {
+body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::before {
   counter-increment: steps;
   content: counter(steps, decimal-leading-zero);
   color: var(--red);
   font: 600 11px monospace;
 }
-body[data-workspace='Production'] #compactToolsBar button::after {
+body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
   content: '›';
   margin-left: auto;
   color: var(--red);

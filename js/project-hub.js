@@ -526,13 +526,73 @@ function setProjectFolder(pid, folderName) {
 }
 
 let _wallFaceMode = 'front';
+let _wallQuery = '';
+let _wallFaction = 'all';
+let _wallRarity = 'all';
+let _wallSelectMode = false;
+let _wallSelected = new Set();
+
+function buildCollectionChecklistCsv(list = stickers) {
+  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['Plate', 'Badge', 'Title', 'Faction', 'Rarity', 'Foil', 'PrintQty'].map(esc).join(',')];
+  list.forEach((st, i) => {
+    const faction = typeof getFactionLabel === 'function' ? getFactionLabel(st) : st.faction || '';
+    const rarity = typeof getRarityLabel === 'function' ? getRarityLabel(st) : st.rarity || '';
+    rows.push(
+      [
+        i + 1,
+        (st.badgePrefix || 'No.') + (st.badgeNum || i + 1),
+        st.titleText || 'Untitled',
+        faction,
+        rarity,
+        st.foilStyle || 'prism',
+        st.printQty ?? 1,
+      ]
+        .map(esc)
+        .join(',')
+    );
+  });
+  return rows.join('\n');
+}
+
 function renderCollectionWall(limit = 24) {
   const host = labEl('projectPaneWall');
   if (!host) return;
   const count = stickers.length;
   const brand = (card && card.brandLeft) || 'HAKU PRESS';
   const cw = (card && card.hcColorway) || '';
-  const shown = Math.min(count, Math.max(24, limit));
+
+  // Prune stale selections
+  _wallSelected = new Set([..._wallSelected].filter((i) => i >= 0 && i < count));
+
+  const q = (_wallQuery || '').trim().toLowerCase();
+  const factions = [...new Set(stickers.map((s) => (typeof getFactionLabel === 'function' ? getFactionLabel(s) : s.faction || '')).filter(Boolean))];
+  const rarities = [...new Set(stickers.map((s) => (typeof getRarityLabel === 'function' ? getRarityLabel(s) : s.rarity || '')).filter(Boolean))];
+
+  const filtered = stickers
+    .map((st, idx) => ({
+      st,
+      idx,
+      faction: typeof getFactionLabel === 'function' ? getFactionLabel(st) : st.faction || '',
+      rarity: typeof getRarityLabel === 'function' ? getRarityLabel(st) : st.rarity || '',
+    }))
+    .filter(({ st, idx, faction, rarity }) => {
+      if (_wallFaction !== 'all' && faction !== _wallFaction) return false;
+      if (_wallRarity !== 'all' && rarity !== _wallRarity) return false;
+      if (!q) return true;
+      const hay = [
+        st.titleText || '',
+        (st.badgePrefix || 'No.') + (st.badgeNum || idx + 1),
+        st.loreText || '',
+        faction,
+        rarity,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+
+  const shown = Math.min(filtered.length, Math.max(24, limit));
   const buildThumb = (st, idx) =>
     _wallFaceMode === 'back' && typeof renderStickerBackSVG === 'function'
       ? renderStickerBackSVG(st, `wall66b-${idx}-`, {
@@ -545,24 +605,60 @@ function renderCollectionWall(limit = 24) {
           includeArt: true,
         });
 
+  const selCount = _wallSelected.size;
+  const bulkBar = _wallSelectMode
+    ? `<div class="wall-bulk-bar" id="wallBulkBar">
+        <span class="font-mono text-[10.5px] font-semibold">${selCount} selected</span>
+        <button type="button" id="btnWallSelectAll" class="ink-btn px-2 py-0.5 text-[10.5px]">Select visible (${filtered.length})</button>
+        <button type="button" id="btnWallClearSel" class="ink-btn px-2 py-0.5 text-[10.5px]" ${selCount ? '' : 'disabled'}>Clear</button>
+        <select id="selWallBulkFoil" class="folio-field-sm text-[10.5px]" style="width:auto">
+          <option value="">Set foil…</option>
+          <option value="prism">Prism Square</option>
+          <option value="holo">Holo Rainbow</option>
+          <option value="cracked">Cracked Ice</option>
+          <option value="sparkle">Stardust Sparkle</option>
+          <option value="gold">Gold Leaf</option>
+          <option value="silver">Silver Chrome</option>
+        </select>
+        <button type="button" id="btnWallBulkRenumber" class="ink-btn px-2 py-0.5 text-[10.5px]" ${selCount ? '' : 'disabled'}>Renumber</button>
+        <button type="button" id="btnWallBulkDup" class="ink-btn px-2 py-0.5 text-[10.5px]" ${selCount ? '' : 'disabled'}>Duplicate</button>
+      </div>`
+    : '';
+
   host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-brass-hair">
     <div>
-      <strong class="font-serif text-sm text-sumi">${escXml(brand)} · Collection Wall (${count})</strong>
+      <strong class="font-serif text-sm text-sumi">${escXml(brand)} · Collection Wall (${filtered.length}/${count})</strong>
       ${cw ? `<span class="ml-2 font-mono text-[10px] px-1.5 py-0.5 rounded-[2px] bg-washi-well border border-brass-hair text-oxblood">${escXml(cw)}</span>` : ''}
     </div>
-    <div class="flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-1.5">
       <div class="wall-face-toggle" role="group" aria-label="Wall face view">
         <button type="button" id="btnWallViewFront" aria-pressed="${_wallFaceMode === 'front'}">Front</button>
         <button type="button" id="btnWallViewBack" aria-pressed="${_wallFaceMode === 'back'}">Back</button>
       </div>
-      <span class="font-mono text-[10px] text-sumi-muted">Arrows / Enter</span>
+      <button type="button" id="btnWallSelectMode" class="ink-btn px-2 py-0.5 text-[10.5px] font-semibold" aria-pressed="${_wallSelectMode}">${_wallSelectMode ? 'Done selecting' : 'Select'}</button>
+      <button type="button" id="btnWallExportCsv" class="ink-btn px-2 py-0.5 text-[10.5px] font-semibold" title="Download CSV checklist of this series">Checklist CSV</button>
     </div>
   </div>
-  <div class="collection-wall-grid">${stickers
+  <div class="wall-filter-bar">
+    <input id="inpWallFilter" type="search" value="${escXml(_wallQuery)}" placeholder="Filter by name, number, or lore…" class="folio-field-sm text-[11px]" />
+    <select id="selWallFaction" class="folio-field-sm text-[11px]" style="width:auto">
+      <option value="all">All factions</option>
+      ${factions.map((f) => `<option value="${escXml(f)}"${_wallFaction === f ? ' selected' : ''}>${escXml(f)}</option>`).join('')}
+    </select>
+    <select id="selWallRarity" class="folio-field-sm text-[11px]" style="width:auto">
+      <option value="all">All rarities</option>
+      ${rarities.map((r) => `<option value="${escXml(r)}"${_wallRarity === r ? ' selected' : ''}>${escXml(r)}</option>`).join('')}
+    </select>
+    ${q || _wallFaction !== 'all' || _wallRarity !== 'all' ? '<button type="button" id="btnWallResetFilter" class="ink-btn px-2 py-0.5 text-[10.5px]">Reset</button>' : ''}
+  </div>
+  ${bulkBar}
+  <div class="collection-wall-grid">${filtered
     .slice(0, shown)
-    .map((st, idx) => {
+    .map(({ st, idx }) => {
       const isAct = idx === ui.activeIdx;
-      return `<button type="button" data-wall-idx="${idx}" class="wall-plate-card ${isAct ? 'is-active-wall' : ''}">
+      const isSel = _wallSelected.has(idx);
+      return `<button type="button" data-wall-idx="${idx}" class="wall-plate-card ${isAct ? 'is-active-wall' : ''} ${isSel ? 'is-selected-wall' : ''}">
+        ${_wallSelectMode ? `<span class="wall-sel-badge" aria-hidden="true">${isSel ? '✓' : ''}</span>` : ''}
         <div class="wall-plate-thumb">${buildThumb(st, idx)}</div>
         <div class="wall-plate-meta">
           <strong>${escXml(st.titleText || 'Untitled')}</strong>
@@ -571,42 +667,158 @@ function renderCollectionWall(limit = 24) {
       </button>`;
     })
     .join('')}</div>${
-    shown < count
-      ? `<div class="pt-2 text-center"><button type="button" id="btnWallLoadMore" class="ink-btn px-3 py-1 text-xs font-semibold">Show more (${shown} / ${count})</button></div>`
+    shown < filtered.length
+      ? `<div class="pt-2 text-center"><button type="button" id="btnWallLoadMore" class="ink-btn px-3 py-1 text-xs font-semibold">Show more (${shown} / ${filtered.length})</button></div>`
       : ''
   }`;
 
   const frontBtn = host.querySelector('#btnWallViewFront');
   const backBtn = host.querySelector('#btnWallViewBack');
-  if (frontBtn) {
-    frontBtn.onclick = () => {
-      _wallFaceMode = 'front';
+  if (frontBtn) frontBtn.onclick = () => { _wallFaceMode = 'front'; renderCollectionWall(shown); };
+  if (backBtn) backBtn.onclick = () => { _wallFaceMode = 'back'; renderCollectionWall(shown); };
+
+  const selModeBtn = host.querySelector('#btnWallSelectMode');
+  if (selModeBtn) {
+    selModeBtn.onclick = () => {
+      _wallSelectMode = !_wallSelectMode;
+      if (!_wallSelectMode) _wallSelected.clear();
       renderCollectionWall(shown);
     };
   }
-  if (backBtn) {
-    backBtn.onclick = () => {
-      _wallFaceMode = 'back';
+
+  const csvBtn = host.querySelector('#btnWallExportCsv');
+  if (csvBtn) {
+    csvBtn.onclick = () => {
+      const csv = buildCollectionChecklistCsv(stickers);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'collection') + '-checklist.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Exported collection checklist CSV (' + stickers.length + ' plates)');
+    };
+  }
+
+  const inpFilter = host.querySelector('#inpWallFilter');
+  if (inpFilter) {
+    inpFilter.oninput = () => {
+      _wallQuery = inpFilter.value;
+      renderCollectionWall(24);
+      const nextInp = host.querySelector('#inpWallFilter');
+      if (nextInp) {
+        nextInp.focus();
+        nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+      }
+    };
+  }
+  const selFac = host.querySelector('#selWallFaction');
+  if (selFac) selFac.onchange = () => { _wallFaction = selFac.value; renderCollectionWall(24); };
+  const selRar = host.querySelector('#selWallRarity');
+  if (selRar) selRar.onchange = () => { _wallRarity = selRar.value; renderCollectionWall(24); };
+  const resetFilterBtn = host.querySelector('#btnWallResetFilter');
+  if (resetFilterBtn) {
+    resetFilterBtn.onclick = () => {
+      _wallQuery = '';
+      _wallFaction = 'all';
+      _wallRarity = 'all';
+      renderCollectionWall(24);
+    };
+  }
+
+  const selAllBtn = host.querySelector('#btnWallSelectAll');
+  if (selAllBtn) {
+    selAllBtn.onclick = () => {
+      filtered.forEach(({ idx }) => _wallSelected.add(idx));
       renderCollectionWall(shown);
     };
   }
+  const clrSelBtn = host.querySelector('#btnWallClearSel');
+  if (clrSelBtn) {
+    clrSelBtn.onclick = () => {
+      _wallSelected.clear();
+      renderCollectionWall(shown);
+    };
+  }
+  const bulkFoil = host.querySelector('#selWallBulkFoil');
+  if (bulkFoil) {
+    bulkFoil.onchange = () => {
+      const val = bulkFoil.value;
+      if (!val || !_wallSelected.size) return;
+      _wallSelected.forEach((idx) => {
+        if (stickers[idx]) stickers[idx].foilStyle = val;
+      });
+      commitHistoryNow();
+      syncAllControls();
+      renderStage();
+      persistStudioState();
+      renderCollectionWall(shown);
+      toast('Updated foil on ' + _wallSelected.size + ' plates');
+    };
+  }
+  const bulkRenumber = host.querySelector('#btnWallBulkRenumber');
+  if (bulkRenumber) {
+    bulkRenumber.onclick = () => {
+      const sorted = [..._wallSelected].sort((a, b) => a - b);
+      if (!sorted.length) return;
+      sorted.forEach((idx, n) => {
+        if (stickers[idx]) stickers[idx].badgeNum = String(n + 1).padStart(2, '0');
+      });
+      commitHistoryNow();
+      renderSeriesStrip();
+      syncAllControls();
+      renderStage();
+      persistStudioState();
+      renderCollectionWall(shown);
+      toast('Renumbered ' + sorted.length + ' selected plates');
+    };
+  }
+  const bulkDup = host.querySelector('#btnWallBulkDup');
+  if (bulkDup) {
+    bulkDup.onclick = () => {
+      const sorted = [..._wallSelected].sort((a, b) => a - b);
+      if (!sorted.length) return;
+      sorted.forEach((idx) => {
+        if (stickers[idx]) {
+          const clone = JSON.parse(JSON.stringify(stickers[idx]));
+          clone.badgeNum = String(stickers.length + 1).padStart(2, '0');
+          stickers.push(clone);
+        }
+      });
+      commitHistoryNow();
+      renderSeriesStrip();
+      syncAllControls();
+      renderStage();
+      persistStudioState();
+      renderCollectionWall(shown + sorted.length);
+      toast('Duplicated ' + sorted.length + ' plates');
+    };
+  }
+
   const moreBtn = host.querySelector('#btnWallLoadMore');
-  if (moreBtn) {
-    moreBtn.onclick = () => renderCollectionWall(shown + 24);
-  }
+  if (moreBtn) moreBtn.onclick = () => renderCollectionWall(shown + 24);
+
   const grid = host.querySelector('.collection-wall-grid');
   const cards = [...host.querySelectorAll('[data-wall-idx]')];
   cards.forEach((btn, pos) => {
     btn.onclick = () => {
       const i = Number(btn.dataset.wallIdx);
-      if (Number.isInteger(i) && stickers[i]) {
-        ui.activeIdx = i;
-        syncActiveCardBinding();
-        renderSeriesStrip();
-        syncAllControls();
-        renderStage();
-        labEl('projectsModal')?.classList.add('hidden');
+      if (!Number.isInteger(i) || !stickers[i]) return;
+      if (_wallSelectMode) {
+        if (_wallSelected.has(i)) _wallSelected.delete(i);
+        else _wallSelected.add(i);
+        renderCollectionWall(shown);
+        return;
       }
+      ui.activeIdx = i;
+      syncActiveCardBinding();
+      renderSeriesStrip();
+      syncAllControls();
+      renderStage();
+      labEl('projectsModal')?.classList.add('hidden');
     };
     btn.onkeydown = (e) => {
       if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;

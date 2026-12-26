@@ -461,6 +461,93 @@ function fitDefaultHead(s) {
   s.artX = Math.max(-140, Math.min(140, maxX >= minX ? Math.max(minX, Math.min(maxX, Math.round(targetX))) : Math.round(zoneCenter)));
 }
 
+
+function computeProtectTitlePlan(s = stickers[ui.activeIdx], opts = {}) {
+  if (!s) return { ok: true, needsFix: false, conflict: '' };
+  const isNew = !!opts.isNewArtwork;
+  const startScale = isNew ? DEFAULT_HEAD_SCALE : (s.artScale || DEFAULT_HEAD_SCALE);
+  const startY = isNew ? 85 : (s.artY ?? 85);
+  const svg = renderStickerSVG(s, 'pt4134-', { includeArt: false, includeBackdrop: false });
+  const titleRoom = Number(svg.match(/data-room31="(\d+)"/)?.[1] || 0);
+  const frameInset = Math.round(50 * (s.borderW || 1) + 28);
+  const cornerFloor = (s.showKanji !== false || s.showBadge !== false) ? Math.max(210, frameInset + 145) : frameInset + 40;
+  const top = Math.max(frameInset + 40, titleRoom, cornerFloor);
+  const plateY = Number(svg.match(/id="pt4134-bottom-plate"><rect [^>]*? y="(\d+)"/)?.[1] || 1000);
+  const bottom = Math.min(912, plateY - 12, 960 - 50 * (s.borderW || 1));
+  const rot = ((s.artRot || 0) * Math.PI) / 180;
+  const rotFactor = Math.abs(Math.cos(rot)) + Math.abs(Math.sin(rot));
+  const above = 7.6 * getHeadVerticalExtent(s, 'top') * rotFactor;
+  const below = 7.6 * getHeadVerticalExtent(s, 'bottom') * rotFactor;
+  const availH = bottom - top;
+  if (availH < 140) {
+    return {
+      ok: false,
+      needsFix: true,
+      conflict: 'No safe fit: title, corner seal, number, and border leave too little vertical room (' + Math.round(availH) + 'u).',
+      top,
+      bottom,
+      artScale: startScale,
+      artY: startY,
+    };
+  }
+  const curTop = 500 + startY - above * startScale;
+  const curBot = 500 + startY + below * startScale;
+  if (curTop >= top - 1 && curBot <= bottom + 1) {
+    return { ok: true, needsFix: false, conflict: '', top, bottom, artScale: startScale, artY: startY, movedDown: false, scaledDown: false };
+  }
+  // 1) Try moving the head down first without reducing scale
+  const minCenterY = top + above * startScale;
+  const maxCenterY = bottom - below * startScale;
+  if (minCenterY <= maxCenterY) {
+    const nextY = Math.min(300, Math.max(-300, Math.ceil(minCenterY - 500)));
+    return {
+      ok: true,
+      needsFix: true,
+      conflict: '',
+      top,
+      bottom,
+      artScale: startScale,
+      artY: nextY,
+      movedDown: nextY > startY,
+      scaledDown: false,
+    };
+  }
+  // 2) Only reduce size if moving down alone cannot clear both title and bottom border
+  const maxFitScale = Math.floor(availH / Math.max(1, above + below));
+  if (maxFitScale < 24) {
+    return {
+      ok: false,
+      needsFix: true,
+      conflict: 'No safe fit without shrinking head below 24% — shorten title or adjust border/plate.',
+      top,
+      bottom,
+      artScale: startScale,
+      artY: startY,
+    };
+  }
+  const nextScale = Math.max(24, Math.min(startScale, maxFitScale));
+  const nextY = Math.min(300, Math.max(-300, Math.ceil(top + above * nextScale - 500)));
+  return {
+    ok: true,
+    needsFix: true,
+    conflict: '',
+    top,
+    bottom,
+    artScale: nextScale,
+    artY: nextY,
+    movedDown: nextY > startY,
+    scaledDown: nextScale < startScale,
+  };
+}
+
+function applyProtectTitleFix(s = stickers[ui.activeIdx], opts = {}) {
+  const plan = computeProtectTitlePlan(s, opts);
+  if (!plan.ok || !plan.needsFix) return plan;
+  s.artScale = plan.artScale;
+  s.artY = plan.artY;
+  return plan;
+}
+
 function renderStickerSVG(c, idPrefix, opts) {
   const {
     includeBackdrop = true,

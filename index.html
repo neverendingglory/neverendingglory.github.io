@@ -83,10 +83,10 @@
     </div>
   </div>
   <div id="headerModeStrip">
-    <div id="headerLabGroup"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
+    <div id="headerLabGroup" role="group" aria-label="Editing tools"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
 <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
-    <div id="headerViewModes"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi">
+    <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi">
           Full Kit (Seal + Card)
         </button>
         <button id="lblStickerModeBtn" data-mode="sticker" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
@@ -326,7 +326,7 @@
           <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Seal · Transparent (Clear)</span>
         </div>
         <div id="stageZoomGroup">
-          <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><span id="zoomLabel" class="font-mono text-oxblood font-semibold w-10 text-center">100%</span><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>
+          <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><button type="button" id="zoomLabel" title="Centre view at the current zoom" class="font-mono text-oxblood font-semibold w-10 text-center">100%</button><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>
 <button id="btnZoomFit" title="Fit artwork to desk (F)" class="ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase">Fit</button>
 <button id="btnZoomActual" type="button" class="px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase" title="Actual physical print size on a 96 DPI screen (48mm / 63×88mm)">1:1</button>
 <button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1">Fit</button>

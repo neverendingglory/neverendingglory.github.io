@@ -672,6 +672,24 @@ async function runPreflightPrintCheck() {
     const lines=['Haku Press Studio · Print-Readiness Score: '+readiness.score+'/100 ('+readiness.grade+') · '+counts,...issues.map(r=>'['+r.level.toUpperCase()+'] '+r.text),...passes.map(t=>'[OK] '+t)];
     downloadBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'Haku_Press_Preflight.txt');
   };
+  const jsonBtn=labEl('btnSavePreflightJson');
+  if(jsonBtn){
+    jsonBtn.textContent=pickEnJa('JSON','JSON');
+    jsonBtn.onclick=()=>{
+      const payload=buildPrepressSpecJson(readiness,issues,passes);
+      downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),'Haku_Press_Prepress_Spec.json');
+      toast('Saved prepress JSON spec');
+    };
+  }
+  const specBtn=labEl('btnSavePreflightSpec');
+  if(specBtn){
+    specBtn.textContent=pickEnJa('Spec Sheet','仕様書SVG');
+    specBtn.onclick=()=>{
+      const svg=renderPrinterSpecSheetSVG();
+      downloadBlob(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),'Haku_Press_Printer_Spec_Sheet.svg');
+      toast('Saved A4 Printer Instruction Sheet SVG');
+    };
+  }
   modal.classList.remove('hidden');
   setupBatchLayoutReview(issues,plates,show,recheck);
   filter.focus();
@@ -679,6 +697,46 @@ async function runPreflightPrintCheck() {
 
 
 // Auto-generated A4 Printer Instruction Sheet SVG for Release Kit ZIP (v40.60)
+
+function buildPrepressSpecJson(readiness, issues, passes) {
+  const stMm = getStickerMm();
+  const bleedMm = ui.stickerBleed ? 2 : 0;
+  const wm = typeof getWhiteMaskSummary === 'function' ? getWhiteMaskSummary() : {};
+  const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+  const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+  return {
+    studio: 'Haku Press Studio',
+    version: '41.36',
+    brand: ((card && card.brandLeft) || 'HAKU PRESS').trim(),
+    readiness: readiness || null,
+    seal: {
+      trimMM: [stMm, stMm],
+      bleedMM: bleedMm,
+      fullMM: [stMm + bleedMm * 2, stMm + bleedMm * 2],
+      plateCount: stickers.length,
+      cutContour: !!ui.cutContour,
+      whiteUnderbase: {
+        chokeMM: Number((ui.chokeMm || 0).toFixed(2)),
+        solid: wm.solidLabel || '',
+        foilKnockout: wm.foilLabel || '',
+      },
+      uraSealStock: ui.stickerBackStock || 'washi',
+    },
+    backingCard: { trimMM: [63, 88], bleedMM: 3, fullMM: [69, 94] },
+    headerCard: { flatMM: [hcD.w, hcD.h], foldedMM: [hcD.w, hcD.h / 2] },
+    ofuda: { trimMM: [ofD.w, ofD.h], layout: card?.ofudaLayout || 'fuin' },
+    plates: stickers.map((s, i) => ({
+      index: i + 1,
+      badge: (s.badgePrefix || 'No.') + (s.badgeNum || i + 1),
+      title: s.titleText || 'Untitled',
+      foilStyle: s.foilStyle || 'prism',
+      printQty: s.printQty ?? 1,
+    })),
+    issues: (issues || []).map((r) => ({ level: r.level, text: r.text })),
+    passes: passes || [],
+  };
+}
+
 function renderPrinterSpecSheetSVG() {
   const stMm = getStickerMm();
   const bleedMm = ui.stickerBleed ? 2 : 0;

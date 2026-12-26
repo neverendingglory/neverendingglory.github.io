@@ -299,6 +299,14 @@ const TPL_STICKER_PANES = `
                     <input id="chkAutoAvoidOverlap" type="checkbox" class="folio-chk" />
                     <span>Auto-avoid overlap</span>
                   </label>
+                  <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                    <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer" title="Protect curved title, corner seal, number and border by moving head down before scaling">
+                      <input id="chkProtectTitle" type="checkbox" class="folio-chk" />
+                      <span>Protect title</span>
+                    </label>
+                    <button id="btnProtectTitleFix" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="One-click undoable fix: move head clear of title without shrinking title size">Fix overlap</button>
+                  </div>
+                  <div id="protectTitleConflict" class="hidden text-[10px] text-oxblood font-medium" role="status"></div>
                   <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
                 </div>
                 <!-- Smart Cleanup Filters -->

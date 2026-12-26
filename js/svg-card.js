@@ -2350,6 +2350,37 @@ const OFUDA_SHOWCASE_PRESETS = {
   },
 };
 
+function getOfudaMakerFitStatus(c = card) {
+  const layout = (c && c.ofudaLayout) || 'fuin';
+  const brandClean = ((c && c.brandLeft) || 'HAKU PRESS').trim();
+  const shortClean = ((c && c.ofudaBrandShort) || '').trim();
+  const makerText = shortClean || brandClean;
+  const dims = typeof getOfudaDims === 'function' ? getOfudaDims(c) : { w: 48, h: 144 };
+  const W = dims.w;
+  const H = dims.h;
+  const u = W / 42;
+  const sy = H / 120;
+  const kFont = findFont((c && c.kanjiFont) || 'yuji', KANJI_FONTS);
+  const stampStyle = (c && c.ofudaStampStyle) || 'shuin-center';
+  if (layout === 'talisman' && !((c && c.ofudaLeftText) || '').trim()) {
+    const colTop = 23.5 * sy;
+    const colBot = stampStyle === 'hanko-bottom' ? H - 20.5 * sy : H - 9.5 * sy;
+    const span = Math.max(10, (colBot - 2 * sy) - (colTop + 10 * sy));
+    const count = Math.max(1, Array.from(makerText.normalize('NFC')).length);
+    const step = Math.min(2.85 * u * 1.28, span / count);
+    const fs = Math.min(2.85 * u, step * 0.86);
+    const tight = fs < 1.65 * u;
+    return { tight, layout, text: makerText, fontSize: +fs.toFixed(2), usingShort: !!shortClean };
+  }
+  if (layout === 'senjafuda' && !((c && c.ofudaRightText) || '').trim()) {
+    const cartW = W - 10.8 * u;
+    const fit = fitSvgTextToWidth(makerText, 4.2 * u, cartW - 3 * u, 0.35 * u, 2.0 * u, kFont.family, 700);
+    const tight = Boolean(fit.textLengthAttr) || fit.fontSize <= 2.05 * u;
+    return { tight, layout, text: makerText, fontSize: fit.fontSize, usingShort: !!shortClean };
+  }
+  return { tight: false, layout, text: makerText, fontSize: 0, usingShort: !!shortClean };
+}
+
 function renderOfudaStripSVG(idPrefix, opts) {
   const {
     includeGuides = true,
@@ -2420,7 +2451,8 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const drawVerticalCol = (str, x, yTop, yBot, maxFs, col, maxChars = 12, bold = false) => {
     const clean = String(str || '').trim();
     if (!clean) return '';
-    const chars = Array.from(clean.normalize('NFC')).slice(0, maxChars);
+    const allChars = Array.from(clean.normalize('NFC'));
+    const chars = maxChars && maxChars > 0 && Number.isFinite(maxChars) ? allChars.slice(0, maxChars) : allChars;
     const span = Math.max(10, yBot - yTop);
     const step = Math.min(maxFs * 1.28, span / Math.max(1, chars.length));
     const fs = Math.min(maxFs, step * 0.86);
@@ -2504,6 +2536,7 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const rightText = (card.ofudaRightText || '').trim();
   const leftText = (card.ofudaLeftText || '').trim();
   const brandClean = (card.brandLeft || 'HAKU PRESS').trim();
+  const ofudaMakerText = (card.ofudaBrandShort || '').trim() || brandClean;
   const cwClean = (card.hcColorway || s.colourway || '限定特製').trim();
   const stampGlyphs = Array.from(((card.ofudaStamp || '').trim() || (card.rakkanText || '').trim() || (s.kanjiText || '').trim() || '箔').normalize('NFC'));
   const stampChar1 = stampGlyphs[0] || '箔';
@@ -2548,10 +2581,11 @@ function renderOfudaStripSVG(idPrefix, opts) {
     const colTop = 23.5 * sy;
     const colBot = stampStyle === 'hanko-bottom' ? H - 20.5 * sy : H - 9.5 * sy;
     const rCol = rightText || cwClean.slice(0, 10);
-    const lCol = leftText || brandClean.slice(0, 12);
+    const lCol = leftText || ofudaMakerText;
+    const lColLimit = leftText ? 14 : Infinity;
     bodySvg += drawVerticalCol(mainText, cx, colTop, colBot, 8.0 * u, theme.ink, 10, true);
     bodySvg += drawVerticalCol(rCol, W - 6.8 * u, colTop + 2 * sy, colBot - 10 * sy, 2.85 * u, theme.accent, 14);
-    bodySvg += drawVerticalCol(lCol, 6.8 * u, colTop + 10 * sy, colBot - 2 * sy, 2.85 * u, theme.ink, 14);
+    bodySvg += drawVerticalCol(lCol, 6.8 * u, colTop + 10 * sy, colBot - 2 * sy, 2.85 * u, theme.ink, lColLimit);
     shuinY = H * 0.49;
   } else if (layout === 'senjafuda') {
     // Edo Senjafuda Collector Slip: bold top daimei cartouche + large centered Edo lettering + decorative base band
@@ -2559,12 +2593,13 @@ function renderOfudaStripSVG(idPrefix, opts) {
     const cartY = 5.8 * u;
     const cartW = W - cartX * 2;
     const cartH = 12.5 * sy;
-    const topTitle = rightText || brandClean.slice(0, 12);
-    const daimeiFit = fitSvgTextToWidth(topTitle, 4.2 * u, cartW - 3 * u, 0.35 * u, 2.2 * u, kFont.family, 700);
+    const topTitle = rightText || ofudaMakerText;
+    const daimeiFit = fitSvgTextToWidth(topTitle, 4.2 * u, cartW - 3 * u, 0.35 * u, 2.0 * u, kFont.family, 700);
+    const daimeiTrackAttr = daimeiFit.tracking > 0 ? ` letter-spacing="${daimeiFit.tracking.toFixed(2)}"` : '';
     bodySvg +=
       `<rect x="${cartX.toFixed(2)}" y="${cartY.toFixed(2)}" width="${cartW.toFixed(2)}" height="${cartH.toFixed(2)}" fill="${theme.accent}" stroke="${theme.ink}" stroke-width="${(0.6 * u).toFixed(2)}"/>` +
       `<rect x="${(cartX + 1.0 * u).toFixed(2)}" y="${(cartY + 1.0 * u).toFixed(2)}" width="${(cartW - 2.0 * u).toFixed(2)}" height="${(cartH - 2.0 * u).toFixed(2)}" fill="none" stroke="${theme.bg}" stroke-width="${(0.28 * u).toFixed(2)}"/>` +
-      `<text x="${cx.toFixed(2)}" y="${(cartY + cartH / 2 + 0.2).toFixed(2)}" font-family="'${kFont.family}', 'Dela Gothic One', serif" font-weight="700" font-size="${daimeiFit.fontSize.toFixed(2)}" fill="${theme.bg}" text-anchor="middle" dominant-baseline="central"${daimeiFit.textLengthAttr}>${escXml(topTitle)}</text>`;
+      `<text x="${cx.toFixed(2)}" y="${(cartY + cartH / 2 + 0.2).toFixed(2)}" font-family="'${kFont.family}', 'Dela Gothic One', serif" font-weight="700" font-size="${daimeiFit.fontSize.toFixed(2)}" fill="${theme.bg}" text-anchor="middle" dominant-baseline="central"${daimeiTrackAttr}${daimeiFit.textLengthAttr}>${escXml(topTitle)}</text>`;
 
     const bodyTop = cartY + cartH + 4.5 * sy;
     const bodyBot = stampStyle === 'hanko-bottom' ? H - 22 * sy : H - 12 * sy;

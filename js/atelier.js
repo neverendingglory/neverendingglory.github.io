@@ -2211,6 +2211,10 @@ function installLabShell(open, dlg) {
   labEl('btnLabSearch').onclick = () => open('Search');
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
   let lastDeskWorkspace = mode.value;
+  const deskScroll = new Map();
+  const studioPane = labEl('cardPanes').parentElement;
+  const scrollHost = name => name === 'Studio' ? studioPane : box;
+  let mountedDesk = null;
   window._syncWorkspaceForLabOpen = () => {
     if (['Create', 'Studio', 'Production'].includes(mode.value)) {
       lastDeskWorkspace = mode.value;
@@ -2245,6 +2249,13 @@ function installLabShell(open, dlg) {
       if (ui.sidebarCollapsed) labEl('btnToggleSidebar').click();
     };
   function update() {
+    // Save before replaceChildren() resets the shared Create/Production scroller.
+    if (mountedDesk) deskScroll.set(mountedDesk, scrollHost(mountedDesk).scrollTop);
+    mountedDesk = mode.value;
+    renderDesk();
+    scrollHost(mountedDesk).scrollTop = deskScroll.get(mountedDesk) || 0;
+  }
+  function renderDesk() {
     if (['Create', 'Studio', 'Production'].includes(mode.value)) {
       lastDeskWorkspace = mode.value;
     }

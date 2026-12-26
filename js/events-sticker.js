@@ -400,6 +400,33 @@ function initStickerEvents() {
   bindSticker('sRoughBorder', 'roughBorder');
 
   bindSticker('sAutoTitle31', 'autoTitle31');
+  bindSticker('chkProtectTitle', 'protectTitle');
+  const ptFixBtn = document.getElementById('btnProtectTitleFix');
+  if (ptFixBtn) {
+    ptFixBtn.onclick = () => {
+      const st = stickers[ui.activeIdx];
+      if (!st || typeof applyProtectTitleFix !== 'function') return;
+      const plan = applyProtectTitleFix(st);
+      const conflictEl = document.getElementById('protectTitleConflict');
+      if (!plan.ok) {
+        if (conflictEl) {
+          conflictEl.textContent = plan.conflict;
+          conflictEl.classList.remove('hidden');
+        }
+        toast(plan.conflict);
+        return;
+      }
+      if (conflictEl) {
+        conflictEl.textContent = '';
+        conflictEl.classList.add('hidden');
+      }
+      commitHistoryNow();
+      syncAllControls();
+      renderStage();
+      persistStudioState();
+      toast(plan.needsFix ? 'Head moved clear of title (undoable)' : 'Title is already clear');
+    };
+  }
   document.getElementById('room31').onclick = () => {
     const st = stickers[ui.activeIdx],
       target = Number(document.getElementById('room31').dataset.top);

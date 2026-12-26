@@ -161,7 +161,7 @@ function bindInteractiveStageFeatures(mount) {
       { val: -167, pct: '33.333%', label: '1/3', isThird: true },
       { val: 167, pct: '66.667%', label: '2/3', isThird: true },
     ];
-    const findSnapStop = (v) => SNAP_STOPS.find((st) => Math.abs(v - st.val) <= 12) || null;
+    const findSnapStop = (v,limit) => SNAP_STOPS.find((st) => Math.abs(v - st.val) <= limit) || null;
 
     const setSnapGuides = (snapX, snapY, curX, curY, showPill) => {
       let vLine = box.querySelector('.stage-snap-v');
@@ -219,13 +219,19 @@ function bindInteractiveStageFeatures(mount) {
       let snappedX = null;
       let snappedY = null;
       const snapEnabled = ui.snapToGuides !== false && !e.altKey;
+      const lockY = e.shiftKey && Math.abs(nx-origX)>=Math.abs(ny-origY);
+      const lockX = e.shiftKey && !lockY;
+      if (lockY) ny=origY;
+      if (lockX) nx=origX;
+      const limit=Math.min(24,Math.max(5,5*factor));
       if (snapEnabled) {
-        snappedX = findSnapStop(nx);
+        snappedX = !lockX && findSnapStop(nx,limit);
         if (snappedX) nx = snappedX.val;
-        snappedY = findSnapStop(ny);
+        snappedY = !lockY && findSnapStop(ny,limit);
         if (snappedY) ny = snappedY.val;
       }
       setSnapGuides(snappedX, snappedY, nx, ny, true);
+      if (e.shiftKey) box.querySelector('.stage-snap-pill').textContent += lockX ? '  ↕' : '  ↔';
       s.artX = nx;
       s.artY = ny;
       for (const artG of box.querySelectorAll(
@@ -262,7 +268,7 @@ function bindInteractiveStageFeatures(mount) {
     box.addEventListener(
       'wheel',
       (e) => {
-        if (!e.shiftKey || s.artLocked) return;
+        if (!e.shiftKey || e.ctrlKey || e.metaKey || s.artLocked) return;
         e.preventDefault();
         const delta = e.deltaY < 0 ? 2 : -2;
         s.artScale = Math.max(20, Math.min(125, Math.round((s.artScale || DEFAULT_HEAD_SCALE) + delta)));

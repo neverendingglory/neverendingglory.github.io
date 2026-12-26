@@ -1131,6 +1131,7 @@ function createDefaultCard(idObj) {
     ofudaText: '',
     ofudaRightText: '',
     ofudaLeftText: '',
+    ofudaBrandShort: '',
     ofudaStamp: '',
     ofudaFoldPos: 0,
     boxPreset99: 'cube100',
@@ -1429,6 +1430,7 @@ function makeSticker(o) {
     artScale: DEFAULT_HEAD_SCALE,
     artX: 0,
     artY: 85,
+    protectTitle: false,
     artRot: 0,
     artLocked: false,
     crestOffX: 0,
@@ -1618,6 +1620,7 @@ function syncHistoryButtons() {
 }
 
 function commitHistoryNow() {
+  window.refreshInspector129?.();
   clearTimeout(historyDebounceTimer);
   historyDebounceTimer = null;
   if (lastHistorySnapshot) {

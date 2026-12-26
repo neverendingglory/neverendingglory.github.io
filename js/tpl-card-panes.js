@@ -704,6 +704,10 @@ const TPL_CARD_PANES = `
                   <input id="cOfudaLeftText" type="text" maxlength="14" class="folio-field-sm font-serif" placeholder="e.g. 箔押工房" />
                 </div>
               </div>
+              <div id="cOfudaMakerWarn" class="mt-1.5 p-2 border border-shu/40 bg-shu/5 text-[10px] text-sumi hidden" role="status">
+                <div class="font-medium text-shu mb-1">Maker name is tight at this Ofuda size. Optional short display name (saved brand stays unchanged):</div>
+                <input id="cOfudaBrandShort" type="text" maxlength="24" class="folio-field-sm font-serif" placeholder="Leave blank for full maker name" />
+              </div>
               <button id="btnExpGangOfudaPdf2" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Tile Ofuda &amp; Senjafuda strips multi-up onto a press sheet PDF with trim marks and box-lid fold ticks">Gang-Run Sheet (Ofuda PDF)</button>
             </div>
 

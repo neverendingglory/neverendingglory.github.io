@@ -5,7 +5,7 @@ function installDeskChrome() {
   registerVisualGallery('sTitleFont', 'sumFontGallery');
   registerVisualGallery('sBorderStyle', 'sumBorderGallery');
   registerVisualGallery('cPattern', 'sumPatternGallery');
-  initCollapsibleFolioCards92();
+
   labEl('btnSaveJsonMobile').onclick = () => labEl('btnSaveJson').click();
   const grip = labEl('sidebarResizer'),
     page = document.body;
@@ -16,18 +16,22 @@ function installDeskChrome() {
     grip.setAttribute('aria-valuemin', 320);
     grip.setAttribute('aria-valuemax', Math.max(320, max));
     grip.setAttribute('aria-valuenow', px);
+    grip.setAttribute('aria-valuetext', px+' px');
+    grip.dataset.width = px+' px';
     return px;
   };
   const restore = () => size(readStudioPref('sidebarWidth', 356));
   restore();
   window.addEventListener('resize', restore);
+  let dragOffset130=0;
   grip.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    dragOffset130=e.clientX-Number(grip.getAttribute('aria-valuenow'));
     grip.setPointerCapture(e.pointerId);
     page.classList.add('is-resizing-sidebar');
   };
   grip.onpointermove = (e) => {
-    if (grip.hasPointerCapture(e.pointerId)) size(e.clientX);
+    if (grip.hasPointerCapture(e.pointerId)) size(e.clientX-dragOffset130);
   };
   grip.onlostpointercapture = () => {
     page.classList.remove('is-resizing-sidebar');
@@ -37,10 +41,12 @@ function installDeskChrome() {
   grip.onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
+    e.stopPropagation();
+    const step = e.shiftKey ? 1 : 16;
     const width = Number(grip.getAttribute('aria-valuenow'));
     writeStudioPref(
       'sidebarWidth',
-      size(e.key === 'Home' ? 320 : e.key === 'End' ? 560 : width + (e.key === 'ArrowLeft' ? -16 : 16))
+      size(e.key === 'Home' ? 320 : e.key === 'End' ? 560 : width + (e.key === 'ArrowLeft' ? -step : step))
     );
   };
 
@@ -173,15 +179,20 @@ function installSidebarUx() {
 
 function initCollapsibleCards() {
   const collapsedMap = readStudioPref('collapsedCards', {});
+  const old = readStudioPref('collapsedCards92', {});
+  let seq = 0;
   const cards = document.querySelectorAll('#stickerPanes .folio-card, #cardPanes .folio-card');
   cards.forEach((cardEl, idx) => {
-    const head = cardEl.querySelector(':scope > .folio-head, :scope > .flex > .folio-head');
+    const legacy = cardEl.querySelector(':scope > .folio-head, :scope > .folio-head-sumi, :scope > div:first-child > .folio-head, :scope > div:first-child > .folio-head-sumi');
+    const head = legacy || cardEl.querySelector(':scope > .flex:first-child > :is(span,label).font-serif:first-child');
+    if (head) head.classList.add('folio-head');
     if (!head || cardEl.dataset.collapsibleReady) return;
     cardEl.dataset.collapsibleReady = '1';
 
     const pane = cardEl.closest('.stab-pane, .ctab-pane');
     const titleText = head.textContent.trim();
     const slug = (pane ? pane.id + ':' : '') + titleText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + idx;
+    if (legacy && old?.[(pane?.id || 'pane') + ':' + titleText.slice(0,32) + ':' + seq++]) collapsedMap[slug] = 1;
     cardEl.dataset.cardKey = slug;
 
     const firstRow = head.parentElement === cardEl ? head : head.parentElement;
@@ -197,6 +208,7 @@ function initCollapsibleCards() {
     const bodyWrap = document.createElement('div');
     bodyWrap.className = 'folio-body space-y-2';
     bodyNodes.forEach((n) => bodyWrap.append(n));
+    bodyWrap.id='inspector-body-'+idx;
     cardEl.append(bodyWrap);
 
     const headerBar = document.createElement('div');
@@ -206,6 +218,7 @@ function initCollapsibleCards() {
     toggleBtn.type = 'button';
     toggleBtn.className = 'folio-collapse-btn';
     toggleBtn.setAttribute('aria-expanded', collapsedMap[slug] ? 'false' : 'true');
+    toggleBtn.setAttribute('aria-controls',bodyWrap.id);
     toggleBtn.title = 'Expand or collapse ' + titleText;
     toggleBtn.innerHTML = '<svg class="folio-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>';
     toggleBtn.prepend(head);
@@ -222,24 +235,6 @@ function initCollapsibleCards() {
       firstRow.remove();
     }
 
-    // Add a subtle per-section reset button when the section edits sticker/card fields
-    const resettable = Array.from(bodyWrap.querySelectorAll('input[id], select[id], textarea[id]')).filter(
-      (el) => el.type !== 'file' && el.type !== 'hidden' && el.type !== 'search' && /^(s|c|hc)[A-Z]/.test(el.id)
-    );
-    if (resettable.length) {
-      const resetBtn = document.createElement('button');
-      resetBtn.type = 'button';
-      resetBtn.className = 'folio-reset-btn';
-      resetBtn.title = 'Reset ' + titleText + ' to defaults';
-      resetBtn.setAttribute('aria-label', 'Reset ' + titleText);
-      resetBtn.textContent = '↺';
-      resetBtn.onclick = (e) => {
-        e.stopPropagation();
-        resetSectionControls(resettable, titleText);
-      };
-      headerBar.append(resetBtn);
-    }
-
     cardEl.prepend(headerBar);
     if (collapsedMap[slug]) cardEl.classList.add('is-collapsed');
     toggleBtn.setAttribute('aria-expanded',String(!collapsedMap[slug]));
@@ -253,40 +248,8 @@ function initCollapsibleCards() {
       writeStudioPref('collapsedCards', latest);
     };
   });
-}
-
-function resetSectionControls(controls, sectionLabel) {
-  let changed = 0;
-  for (const el of controls) {
-    if (el.type === 'checkbox') {
-      if (el.checked !== el.defaultChecked) {
-        el.checked = el.defaultChecked;
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        changed++;
-      }
-    } else if (el.tagName === 'SELECT') {
-      const defOpt = Array.from(el.options).find((o) => o.defaultSelected) || el.options[0];
-      if (defOpt && el.value !== defOpt.value) {
-        el.value = defOpt.value;
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        changed++;
-      }
-    } else {
-      const defVal = el.dataset.defaultVal !== undefined ? el.dataset.defaultVal : el.defaultValue;
-      if (defVal !== undefined && el.value !== defVal) {
-        el.value = defVal;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        changed++;
-      }
-    }
-  }
-  if (changed > 0) {
-    commitHistoryNow();
-    toast('Reset ' + sectionLabel);
-  } else {
-    toast(sectionLabel + ' already at defaults');
-  }
+  if (Object.keys(old || {}).length && writeStudioPref('collapsedCards',collapsedMap))
+    writeStudioPref('collapsedCards92',{});
 }
 
 function initPinnedTools() {
@@ -917,41 +880,141 @@ function installVisualCraftBindings() {
 }
 
 
-// Collapsible Studio tool groups with persisted workspace preferences (v40.92)
-function initCollapsibleFolioCards92() {
-  const savedRaw = readStudioPref('collapsedCards92', {});
-  const collapsedMap = savedRaw && typeof savedRaw === 'object' ? { ...savedRaw } : {};
-  const panes = document.querySelectorAll('#stickerPanes .folio-card, #cardPanes .folio-card');
-  let seq = 0;
-  panes.forEach((cardEl) => {
-    const head = cardEl.querySelector(':scope > .folio-head, :scope > .folio-head-sumi, :scope > div:first-child > .folio-head, :scope > div:first-child > .folio-head-sumi');
-    if (!head || head.dataset.collapseBound92) return;
-    head.dataset.collapseBound92 = '1';
-    const paneId = cardEl.closest('.stab-pane, .ctab-pane')?.id || 'pane';
-    const key = paneId + ':' + (head.textContent || '').trim().slice(0, 32) + ':' + seq++;
-    cardEl.dataset.cardKey92 = key;
-    head.classList.add('folio-head-collapsible92');
-    head.setAttribute('role', 'button');
-    head.setAttribute('tabindex', '0');
-    const apply = (isCollapsed) => {
-      cardEl.classList.toggle('is-collapsed92', !!isCollapsed);
-      head.setAttribute('aria-expanded', String(!isCollapsed));
+// Compare model fields, never the first option in a menu or a saved user's artwork.
+function installInspector129() {
+  const defaults = {seal: makeSticker(), card: createDefaultCard()};
+  const groups = [];
+  const controls = document.querySelectorAll('#stickerPanes input[type=range],#cardPanes input[type=range]');
+  const special = {sStarburstMode:'starburstMode',sCenterFillMode:'centerFillMode',
+    cHeaderMode:'headerMode',cEggEmblem:'eggEmblem',hcSize:'hcSize',hcBackLayout:'hcBackLayout',cOfudaSize:'ofudaSize'};
+  for (const [id,prop] of Object.entries(special)) {
+    const el = labEl(id);
+    if (el) el.inspector129 = {scope:id.startsWith('s')?'seal':'card',prop};
+  }
+  const model = el => el.inspector129.scope==='seal' ? stickers[ui.activeIdx] : card;
+  const base = el => defaults[el.inspector129.scope][el.inspector129.prop];
+  function differs(el) {
+    const current = model(el)?.[el.inspector129.prop];
+    return current != null && String(current).toLowerCase() !== String(base(el)).toLowerCase();
+  }
+  for (const range of controls) {
+    const info = range.inspector129;
+    const value = labEl(info?.valId || 'v'+range.id.slice(1));
+    if (!value) continue;
+    if (info && Number.isFinite(base(range))) range.dataset.defaultVal = String(base(range));
+    value.classList.add('exact129');
+    value.tabIndex = 0;
+    value.setAttribute('role','button');
+    value.setAttribute('aria-haspopup','dialog');
+    const caption = value.closest(".folio-range-row")?.firstElementChild;
+    if (caption && caption !== value && !range.hasAttribute("aria-label")) {
+      caption.id ||= "caption129-"+range.id;
+      range.setAttribute("aria-labelledby",caption.id);
+      value.setAttribute("aria-labelledby",caption.id+" "+value.id);
+    }
+    value.title = pickEnJa('Enter an exact value','数値を入力');
+    const edit = () => {
+      if (!range.disabled) exactValue129(range,value);
     };
-    apply(!!collapsedMap[key]);
-    const toggle = (e) => {
-      if (e.target.closest('button, select, input, a')) return;
-      const next = !cardEl.classList.contains('is-collapsed92');
-      apply(next);
-      if (next) collapsedMap[key] = true;
-      else delete collapsedMap[key];
-      writeStudioPref('collapsedCards92', collapsedMap);
-    };
-    head.addEventListener('click', toggle);
-    head.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggle(e);
+    value.onclick = edit;
+    value.onkeydown = event => {
+      if (['Enter',' '].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+        edit();
       }
-    });
-  });
+    };
+  }
+  for (const section of document.querySelectorAll('.folio-card[data-card-key]')) {
+    const bar = section.querySelector(':scope > .folio-bar');
+    if (!bar) continue;
+    const fields = [...section.querySelectorAll('input,select')].filter(el=>
+      el.inspector129 && el.closest('.folio-card')===section &&
+      ['range','number','color','checkbox','select-one'].includes(el.type) &&
+      ['number','boolean','string'].includes(typeof base(el)));
+    if (!fields.length) continue;
+    const reset = document.createElement('button');
+    reset.type='button';
+    reset.className='folio-reset-btn reset129';
+    reset.innerHTML='<span></span> ↺';
+    bar.append(reset);
+    groups.push({bar,fields,reset});
+    reset.onclick=()=>{
+      const changed=fields.filter(differs);
+      if (!changed.length) return;
+      if (historyDebounceTimer!==null) commitHistoryNow();
+      for (const el of changed) {
+        model(el)[el.inspector129.prop]=base(el);
+        userEditedFields.delete(el.inspector129.prop);
+      }
+      commitHistoryNow();
+      syncAllControls();
+      renderStage();
+      loadActiveFonts().then(renderStage);
+      toast(pickEnJa('Settings reset · Undo to restore','設定をリセットしました'));
+    };
+  }
+  function refresh() {
+    for (const {bar,fields,reset} of groups) {
+      let count=0;
+      for (const el of fields) {
+        const changed=differs(el);
+        if (changed) count++;
+        const output=labEl(el.inspector129.valId);
+        (output || el).classList.toggle('changed129',changed);
+      }
+      reset.disabled=!count;
+      reset.firstChild.textContent=count || '';
+      const label=bar.querySelector('.folio-head').textContent.trim();
+      reset.title=pickEnJa('Reset changed settings','変更した設定をリセット')+' · '+label+' ('+count+')';
+      reset.setAttribute('aria-label',reset.title);
+    }
+  }
+  window.refreshInspector129 = refresh;
+  for (const id of ['stickerPanes','cardPanes']) {
+    const pane=labEl(id);
+    for(const type of ['input','change']) pane.addEventListener(type,refresh);
+  }
+  refresh();
+}
+
+function exactValue129(range,readout) {
+  if (labEl('exact129')) return;
+  const t=pickEnJa;
+  const dialog=document.createElement('dialog');
+  dialog.id='exact129';
+  dialog.setAttribute('aria-labelledby','exactTitle129');
+  dialog.innerHTML='<form><h3 id="exactTitle129"></h3><div><button type="button">−</button><input type="number" required aria-labelledby="exactTitle129" aria-describedby="bounds129"><button type="button">+</button></div><small id="bounds129"></small><footer><button type="button"></button><button type="button"></button><button type="submit"></button></footer></form>';
+  const [minus,plus,reset,cancel,apply]=dialog.querySelectorAll('button');
+  const input=dialog.querySelector('input');
+  const name=readout.closest('.folio-range-row')?.firstElementChild?.textContent.trim() || range.getAttribute('aria-label') || range.id;
+  dialog.querySelector('h3').textContent=name+' · '+readout.textContent;
+  input.min=range.min||'0';
+  input.max=range.max||'100';
+  input.step=range.step||'1';
+  input.value=range.value;
+  dialog.querySelector('small').textContent=input.min+' – '+input.max+'   ·   '+t('Step','刻み')+' '+input.step;
+  minus.onclick=()=>input.stepDown();
+  plus.onclick=()=>input.stepUp();
+  reset.textContent=t('Default','初期値');
+  reset.onclick=()=>{input.value=range.dataset.defaultVal};
+  cancel.textContent=t('Cancel','取消');
+  cancel.onclick=()=>dialog.close();
+  apply.textContent=t('Apply','適用');
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclose=()=>dialog.remove();
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    dialog.close();
+    if (+input.value===+range.value) return;
+    if (historyDebounceTimer!==null) commitHistoryNow();
+    range.value=input.value;
+    range.dispatchEvent(new Event('input',{bubbles:true}));
+    range.dispatchEvent(new Event('change',{bubbles:true}));
+    if (historyDebounceTimer!==null) commitHistoryNow();
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+  input.focus();
+  input.select();
 }

@@ -4,9 +4,10 @@ function mountCreateSidebar(box, open) {
   box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　自作シール工房</small><div class="create-intro-row"><h3>Make a seal</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Prism Seal, Full Kit, Bag Header, Projects)">Start…</button></div>
  <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one seal. Series edits affect shared cards.</p></details></div>
  <label for="simpleTitle20">01　Artwork &amp; identity</label>
- <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
+ <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
- <div class="create-btn-row"><button id="btnCreateUpload">Upload artwork</button><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button></div>
+ </div>
+ <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
  <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
@@ -19,8 +20,11 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
+ <div class="brand-row128"><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button><small id="brandHint128"></small></div>
  <label>02　Choose a look</label>
  <div id="featuredLooksGrid"></div>
+ <div class="previewBar128"><button type="button" id="prev128">‹</button>
+ <output id="range128" aria-live="polite"></output><button type="button" id="next128">›</button></div>
  <div class="create-quick-look">
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
   <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
@@ -47,14 +51,29 @@ function mountCreateSidebar(box, open) {
     const clean = Array.isArray(saved)
       ? saved.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < STUDIO_COLLECTIONS.length)
       : [];
-    return clean.length === 3 ? clean : [11, 0, 5];
+    return [...new Set([...clean,11,0,5])].slice(0,3);
   }
+  let page128 = 0;
+  const previous128 = labEl('prev128'), next128 = labEl('next128');
+  function browse128(change) {
+    const pages = Math.ceil(STUDIO_COLLECTIONS.length/3);
+    page128 = (page128+change+pages)%pages;
+    labEl('featuredLooksPicker')?.classList.add('hidden');
+    labEl('btnEditFeaturedLooks')?.setAttribute('aria-expanded','false');
+    renderFeaturedLooks();
+  }
+  previous128.onclick = () => browse128(-1);
+  next128.onclick = () => browse128(1);
   function renderFeaturedLooks() {
     const host = labEl('featuredLooksGrid');
     if (!host) return;
     const previous = [...host.children];
     const active = stickers[ui.activeIdx];
-    for (const i of getFeaturedLooks()) {
+    const ordered = [...new Set([...getFeaturedLooks(),...STUDIO_COLLECTIONS.keys()])];
+    const first = page128*3, end = Math.min(first+3,ordered.length);
+    labEl('range128').textContent = (first+1)+'–'+end+' / '+ordered.length;
+    while (host.children.length > end-first) host.lastElementChild.remove();
+    for (const i of ordered.slice(first,end)) {
       const [ja, en] = STUDIO_COLLECTIONS[i];
       const patch = buildCollectionTheme(i, active);
       const previewModel = { ...active, ...effectiveLook(active, patch) };
@@ -99,8 +118,12 @@ function mountCreateSidebar(box, open) {
     picker.id = 'featuredLooksPicker';
     picker.className = 'featured-looks-picker hidden';
     labEl('featuredLooksGrid').after(picker);
+    editFeat.setAttribute('aria-controls',picker.id);
+    editFeat.setAttribute('aria-expanded','false');
     editFeat.onclick = () => {
+      if (page128) { page128=0; renderFeaturedLooks(); }
       const nowHidden = picker.classList.toggle('hidden');
+      editFeat.setAttribute('aria-expanded',String(!nowHidden));
       if (nowHidden) return;
       const chosen = getFeaturedLooks();
       picker.replaceChildren();
@@ -114,7 +137,10 @@ function mountCreateSidebar(box, open) {
         });
         sel.onchange = () => {
           const next = getFeaturedLooks();
+          const existing = next.indexOf(Number(sel.value));
+          if (existing >= 0) next[existing] = next[slot];
           next[slot] = Number(sel.value);
+          [...picker.children].forEach((field,j)=>field.value=String(next[j]));
           writeStudioPref('featuredLooks', next);
           renderFeaturedLooks();
         };
@@ -125,7 +151,10 @@ function mountCreateSidebar(box, open) {
   let refreshTimer;
   let lastSignature;
   const grid = labEl('featuredLooksGrid');
-  labEl("btnBrowseCollections").before(catalogueButton87("createCatalogue", () => openLooks87()));
+  const collectionsRow = document.createElement('div');
+  collectionsRow.className = 'create-btn-row catalogue-row128';
+  labEl('btnBrowseCollections').before(collectionsRow);
+  collectionsRow.append(catalogueButton87('createCatalogue', () => openLooks87()), labEl('btnBrowseCollections'));
   window.scheduleFeaturedLooksRefresh = () => {
     if (!grid.isConnected) return;
     const active = stickers[ui.activeIdx];
@@ -418,6 +447,20 @@ function mountCreateSidebar(box, open) {
     };
     palBox.append(b);
   }
+  const expand128 = document.createElement('button');
+  expand128.id='palettes128';
+  expand128.type='button';
+  expand128.setAttribute('aria-controls',palBox.id);
+  palBox.before(expand128);
+  function showPalettes128(expanded) {
+    palBox.classList.toggle('short128',!expanded);
+    expand128.setAttribute('aria-expanded',String(expanded));
+    expand128.textContent = expanded ?
+      pickLocaleLabel(['Fewer palettes','閉じる','收起','收起','접기','ย่อ'])+' −' :
+      pickLocaleLabel(['All palettes','全配色','所有配色','所有配色','모든 팔레트','จานสีทั้งหมด'])+' ('+palBox.childElementCount+') +';
+  }
+  expand128.onclick=()=>showPalettes128(palBox.classList.contains('short128'));
+  showPalettes128(false);
   const custom = document.createElement('div');
   custom.id = 'createCustomInks';
   palBox.parentElement.after(custom);
@@ -548,10 +591,16 @@ function mountCreateSidebar(box, open) {
   labEl('btnCreateReleaseKit').before(packRow, boxBtn);
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
+  function syncScope128() {
+    labEl('brandHint128').textContent = isActiveCardIndependent() ?
+      pickLocaleLabel(['Only this card','この台紙のみ','僅此卡片','仅此卡片','이 카드만','เฉพาะการ์ดนี้']) :
+      pickLocaleLabel(['Brand and logo apply to all shared cards.','ブランドとロゴは共通台紙に反映されます。','品牌與標誌套用於共用卡片。','品牌和标志应用于共享卡片。','브랜드와 로고는 공용 카드에 적용됩니다.','แบรนด์และโลโก้ใช้กับการ์ดที่แชร์ทั้งหมด']);
+  }
   window.syncCreatePane = () => {
     if (!business.isConnected) return;
     const s = stickers[ui.activeIdx];
     if (!s) return;
+    syncScope128();
     for(const badge of box.querySelectorAll('[data-card-scope]')) {
       const own = isActiveCardIndependent();
       badge.classList.toggle('scope-series',!own);
@@ -594,7 +643,7 @@ function mountCreateSidebar(box, open) {
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
   const steps = [
-    ['btnChooseStarter',['Art','原画','圖稿','图稿','그림','ภาพ']],
+    ['btnCreateUpload',['Art','原画','圖稿','图稿','그림','ภาพ']],
     ['featuredLooksGrid',['Style','スタイル','風格','风格','스타일','สไตล์']],
     ['inpCreateQrUrl',['QR','QR','QR','QR','QR','QR']],
     ['btnDownloadSticker',['Save','保存','儲存','保存','저장','บันทึก']],
@@ -663,8 +712,20 @@ function mountCreateSidebar(box, open) {
   resizeSteps();
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
+    tour.querySelector('p').textContent = pickLocaleLabel([
+      'Upload artwork, build a character or try a sample. Name your seal, then use Style to browse. The arrows preview more looks. Select a thumbnail to apply it. QR is optional. Use Save to download.',
+      '原画をアップロードするか、キャラを作成するか、見本を選びます。名前を入力し、スタイルの矢印で見本を切り替えます。画像を選んで適用し、必要ならQRを追加して保存します。',
+      '上傳圖片、建立角色或試用範例。輸入名稱後，用箭頭瀏覽風格，點選縮圖套用。可選擇加入 QR 碼，然後儲存。',
+      '上传图片、创建角色或试用示例。输入名称后，用箭头浏览风格，点击缩略图应用。可选择添加二维码，然后保存。',
+      '그림을 올리거나 캐릭터를 만들거나 샘플을 선택하세요. 이름을 입력하고 화살표로 스타일을 살펴보세요. 미리보기를 눌러 적용한 뒤 필요하면 QR을 추가하고 저장하세요.',
+      'อัปโหลดภาพ สร้างตัวละคร หรือลองตัวอย่าง ตั้งชื่อแล้วใช้ลูกศรดูสไตล์ กดภาพเพื่อใช้ เพิ่ม QR ได้ตามต้องการ แล้วบันทึก'
+    ]);
+    previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
+    next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
+    syncScope128();
+    showPalettes128(!palBox.classList.contains('short128'));
     starter.firstChild.textContent = pickLocaleLabel(['Try characters & foils','キャラ原画と箔を試す','試用角色與箔','试用角色与箔','캐릭터와 박 미리보기','ลองตัวละครและฟอยล์']);
-    if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Open Character Creator','キャラクター作成を開く','開啟角色製作器','打开角色制作器','캐릭터 제작기 열기','เปิดตัวสร้างตัวละคร']);
+    if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
     steps.forEach(([,labels],i)=>jumps.children[i].textContent = (i+1)+' '+pickLocaleLabel(labels));
     syncInks(stickers[ui.activeIdx]);
   };

@@ -562,6 +562,60 @@ function requireHeader42(st) {
         errors.map((e) => say42(faults42[e])).join(' ')
     );
 }
+
+function checkFoldCollisions42(c = card, g = geometry42(c), s = stickers[ui.activeIdx]) {
+  const flags = [];
+  const maker = (c.brandLeft || '').trim();
+  const title = ((s && s.titleText) || '').trim();
+  const hasLogo = Boolean(c.brandLogoUrl || c.headerMode === 'logos' || c.hcSource42 === 'custom');
+  if (g.punch && (g.offset <= (c.hcHoleType === 'round' ? g.diameter / 2 : 3.9) || g.offset >= g.h - 4)) {
+    flags.push({ id: 'punch', tab: 0, msg: 'Hang hole crosses the fold or trim — adjust Hole offset.' });
+  }
+  if (g.bottom - g.top < 14) {
+    flags.push({ id: 'title-space', tab: 0, msg: 'Title/logo safe band is tight (' + (g.bottom - g.top).toFixed(1) + ' mm) — increase height or adjust hardware.' });
+  }
+  if (hasLogo && g.punch && g.offset < 10) {
+    flags.push({ id: 'logo-hole', tab: 1, msg: 'Wide logo may collide with hang-hole zone — adjust logo or hole offset.' });
+  }
+  if ((maker.length > 18 || title.length > 14) && (g.w <= 95 || g.bottom - g.top < 18)) {
+    flags.push({ id: 'title-long', tab: 1, msg: 'Long maker/title may crowd the fold or staple zone — review Front typography.' });
+  }
+  if (g.positions.some((x) => Math.abs(x - g.w / 2) + g.crown / 2 + 1 > Math.min(g.bag, g.w) / 2)) {
+    flags.push({ id: 'staple-bag', tab: 0, msg: 'Staple zone extends outside selected bag width (' + g.bag + ' mm) — adjust staples or bag width.' });
+  }
+  return flags;
+}
+
+function renderFoldCheckOverlay42(g, side) {
+  const { w, h, bag, offset, diameter, crown, edge, positions, punch } = g;
+  const fs = Math.max(2.2, Math.min(3.4, w * 0.028)).toFixed(2);
+  const bagInset = Math.max(0, (w - bag) / 2);
+  const bagGuides =
+    bag < w
+      ? `<line x1="${bagInset.toFixed(2)}" y1="0" x2="${bagInset.toFixed(2)}" y2="${h}" stroke="#0284c7" stroke-width="0.35" stroke-dasharray="1.4 1.2"/>` +
+        `<line x1="${(w - bagInset).toFixed(2)}" y1="0" x2="${(w - bagInset).toFixed(2)}" y2="${h}" stroke="#0284c7" stroke-width="0.35" stroke-dasharray="1.4 1.2"/>`
+      : '';
+  const holeGuide = punch
+    ? `<g stroke="#7c3aed" fill="#7c3aed" fill-opacity="0.14" stroke-width="0.35"><path d="${punch}"/><text x="${(w / 2).toFixed(2)}" y="${Math.min(h - 3, offset + (diameter / 2) + 3.6).toFixed(2)}" font-family="sans-serif" font-size="${fs}" font-weight="700" fill="#6d28d9" stroke="none" text-anchor="middle">HANG HOLE</text></g>`
+    : '';
+  const stapleGuides = positions
+    .map((x, idx) => {
+      const sy = h - edge;
+      const lbl = idx === 0 ? `<text x="${x.toFixed(2)}" y="${Math.max(4, sy - 2.2).toFixed(2)}" font-family="sans-serif" font-size="${fs}" font-weight="700" fill="#0f766e" stroke="none" text-anchor="middle">STAPLE</text>` : '';
+      return `<rect x="${(x - crown / 2 - 1).toFixed(2)}" y="${(sy - 1.4).toFixed(2)}" width="${(crown + 2).toFixed(2)}" height="2.8" fill="#14b8a6" fill-opacity="0.28" stroke="#0f766e" stroke-width="0.3"/>${lbl}`;
+    })
+    .join('');
+  return (
+    `<svg class="fold-overlay42" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">` +
+    `<line x1="0" y1="0.4" x2="${w}" y2="0.4" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.2 1.2"/>` +
+    `<text x="${(w / 2).toFixed(2)}" y="3.4" font-family="sans-serif" font-size="${fs}" font-weight="700" fill="#0369a1" text-anchor="middle">FOLD (${w}×${h}mm · ${side})</text>` +
+    bagGuides +
+    holeGuide +
+    stapleGuides +
+    `</svg>`
+  );
+}
+
 function dieline42(proof = false) {
   const g = geometry42(),
     { w, h, lower } = g,
@@ -730,6 +784,9 @@ function openHeader42() {
   const face=nameControl(add('select','',views),preview);
   face.id='face44';
   ['folded-front','folded-back','flat'].forEach((mode,i)=>face.add(new Option(t(words[i]),mode)));
+  face.add(new Option(t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), 'fold-check'));
+  const foldCheckBtn = btn(views, t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), () => { view = view === 'fold-check' ? 'folded-front' : 'fold-check'; zoomTo(1); paint(); });
+  foldCheckBtn.id = 'btnCheckFolded42';
   face.onchange=()=>{view=face.value;zoomTo(1);paint()};
   const zoomOut=nameControl(btn(views,'−',()=>zoomTo(zoom/1.5)),t('Zoom out|縮小|縮小|缩小|축소|ย่อ'));
   const reset=nameControl(btn(views,'',()=>zoomTo(1)),t('Fit preview|全体表示|符合視窗|适合窗口|화면 맞춤|พอดี'));
@@ -808,10 +865,48 @@ function openHeader42() {
   }
   function paint() {
     const g = geometry42();
-    q('#art42').innerHTML = renderHeaderCardSVG('studio42-', {
-      viewMode: view,
-      includeGuides: view === 'flat',
-    });
+    foldCheckBtn.setAttribute('aria-pressed', String(view === 'fold-check'));
+    if (view === 'fold-check') {
+      const frontArt = renderHeaderCardSVG('foldf42-', { viewMode: 'folded-front', includeGuides: false });
+      const backArt = renderHeaderCardSVG('foldb42-', { viewMode: 'folded-back', includeGuides: false });
+      const flags = checkFoldCollisions42(card, g, st);
+      q('#art42').innerHTML =
+        '<div class="fold-check42">' +
+        '<div class="fold-check-badge42">Simulation · Folded collector check (back is upright after folding; guides never appear in clean exports)</div>' +
+        '<div class="fold-check-grid42">' +
+        '<figure class="fold-check-card42"><figcaption>Front (folded · ' + g.w + '×' + g.h + ' mm · Bag ' + g.bag + ' mm)</figcaption><div class="fold-stage42">' + frontArt + renderFoldCheckOverlay42(g, 'FRONT') + '</div></figure>' +
+        '<figure class="fold-check-card42"><figcaption>Back (upright after folding)</figcaption><div class="fold-stage42">' + backArt + renderFoldCheckOverlay42(g, 'BACK') + '</div></figure>' +
+        '</div>' +
+        '<div class="fold-check-hw42">' +
+        '<label>Hole offset (mm)<input id="fcHoleOff42" type="number" min="2" max="40" step="0.5" value="' + g.offset + '"></label>' +
+        '<label>Staple edge (mm)<input id="fcEdge42" type="number" min="1" max="30" step="0.5" value="' + g.edge + '"></label>' +
+        '<label>Staples<select id="fcStapleCnt42"><option value="0"' + (g.positions.length === 0 ? ' selected' : '') + '>0</option><option value="1"' + (g.positions.length === 1 ? ' selected' : '') + '>1</option><option value="2"' + (g.positions.length === 2 ? ' selected' : '') + '>2</option><option value="3"' + (g.positions.length === 3 ? ' selected' : '') + '>3</option></select></label>' +
+        '</div>' +
+        '<div id="foldCollisions42" class="fold-check-flags42"></div>' +
+        '</div>';
+      const fcHole = q('#fcHoleOff42');
+      const fcEdge = q('#fcEdge42');
+      const fcCnt = q('#fcStapleCnt42');
+      if (fcHole) fcHole.onchange = () => change({ hcHoleOffset42: Number(fcHole.value) || 6.2 }, false);
+      if (fcEdge) fcEdge.onchange = () => change({ hcEdge42: Number(fcEdge.value) || 4.5 }, false);
+      if (fcCnt) fcCnt.onchange = () => change({ hcStapleCount: Number(fcCnt.value) }, false);
+      const flagBox = q('#foldCollisions42');
+      if (flagBox) {
+        if (!flags.length) {
+          const ok = document.createElement('span');
+          ok.className = 'fold-ok42';
+          ok.textContent = '✓ No logo, title, hole, or staple collisions detected in simulation.';
+          flagBox.append(ok);
+        } else {
+          flags.forEach((f) => btn(flagBox, '⚠ ' + f.msg, () => go(f.tab)));
+        }
+      }
+    } else {
+      q('#art42').innerHTML = renderHeaderCardSVG('studio42-', {
+        viewMode: view,
+        includeGuides: view === 'flat',
+      });
+    }
     face.value=view;
     position();
     undo.disabled=working||labEl('btnMainUndo').disabled;
@@ -1844,6 +1939,9 @@ function openOfudaStudio() {
       '<label>' +
       escXml(t('Left column / Maker|左脇書き・工房名|左側小字／作者|左侧小字／作者|좌측 제작자|คอลัมน์ซ้าย')) +
       '<input type="text" id="osLeftText" maxlength="14" placeholder="BAD PULL TOYS"></label>' +
+      '<label id="osMakerWarn" style="display:none;grid-column:1/-1;color:var(--shu,#a32c22)">' +
+      escXml(t('Maker name is tight here. Optional short Ofuda display name (saved brand unchanged):|工房名が長いため縮小されます。お札用の短縮表示名（元のブランド名は変更しません）：|品牌名偏長，可選填御札短名稱（不改動原品牌名）：|品牌名偏长，可选填御札短名称（不改动原品牌名）：|제작자명이 길어 축소됩니다. 오후다용 짧은 표시명(원본 유지):|ชื่อผู้ผลิตยาวเกินไป ชื่อย่อสำหรับโอฟุดะ (ไม่แก้ชื่อแบรนด์เดิม):')) +
+      '<input type="text" id="osBrandShort" maxlength="24" placeholder=""></label>' +
       '</div>';
 
     const grid = bodyEl.querySelector('#ofudaShowcaseGrid');
@@ -1876,6 +1974,13 @@ function openOfudaStudio() {
       bodyEl.querySelector('#osStamp').value = card.ofudaStamp || '';
       bodyEl.querySelector('#osRightText').value = card.ofudaRightText || '';
       bodyEl.querySelector('#osLeftText').value = card.ofudaLeftText || '';
+      const osShort = bodyEl.querySelector('#osBrandShort');
+      if (osShort) osShort.value = card.ofudaBrandShort || '';
+      const osWarn = bodyEl.querySelector('#osMakerWarn');
+      if (osWarn && typeof getOfudaMakerFitStatus === 'function') {
+        const fitSt = getOfudaMakerFitStatus(card);
+        osWarn.style.display = (fitSt.tight || fitSt.usingShort) ? '' : 'none';
+      }
       syncShowcasePressed();
     };
 
@@ -1918,6 +2023,7 @@ function openOfudaStudio() {
     bindTxt('osStamp', 'ofudaStamp');
     bindTxt('osRightText', 'ofudaRightText');
     bindTxt('osLeftText', 'ofudaLeftText');
+    bindTxt('osBrandShort', 'ofudaBrandShort');
 
     syncFormValues();
     refreshShowcaseThumbs();

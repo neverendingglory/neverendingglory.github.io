@@ -16,30 +16,45 @@ function syncFitButtonUI() {
   }
 }
 
+// Measure a plate rather than scaling the canvas padding, captions or gutters.
+function deskAnchor130(x,y) {
+  const mount = document.getElementById('previewMount');
+  const plates = [...mount.querySelectorAll('.specimen-mount')];
+  const index = plates.findIndex(el=>{
+    const r=el.getBoundingClientRect();
+    return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom;
+  });
+  const r=(plates[index] || mount).getBoundingClientRect();
+  return {mode:ui.mode,index,u:(x-r.left)/(r.width||1),v:(y-r.top)/(r.height||1)};
+}
+
+function placeAnchor130(anchor,x,y) {
+  if (anchor.mode!==ui.mode) return;
+  const sc=document.getElementById('stageScroll');
+  const mount=document.getElementById('previewMount');
+  const r=(mount.querySelectorAll('.specimen-mount')[anchor.index]||mount).getBoundingClientRect();
+  sc.scrollBy({left:r.left+r.width*anchor.u-x,top:r.top+r.height*anchor.v-y,behavior:'instant'});
+}
+
+let pendingView130 = 0;
 function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
-  const prevZoom = ui.zoom || 100;
+  const sc = document.getElementById('stageScroll');
+  const rect = sc.getBoundingClientRect();
+  const x = anchorPt?.x ?? rect.left+rect.width/2;
+  const y = anchorPt?.y ?? rect.top+rect.height/2;
+  const anchor = keepAutoFit || keepActualZoom ? null : anchorPt?.anchor || deskAnchor130(x,y);
   if (!keepAutoFit) ui.autoFit = false;
   if (!keepActualZoom) ui.actualZoom = false;
   ui.zoom = Math.max(20, Math.min(180, val));
   document.getElementById('zoomLabel').textContent = ui.zoom + '%';
   syncFitButtonUI();
-  const sc = document.getElementById('stageScroll');
-  if (anchorPt && sc && prevZoom > 0 && ui.zoom !== prevZoom) {
-    const ratio = ui.zoom / prevZoom;
-    const rect = sc.getBoundingClientRect();
-    const ox = anchorPt.x - rect.left;
-    const oy = anchorPt.y - rect.top;
-    const targetLeft = (sc.scrollLeft + ox) * ratio - ox;
-    const targetTop = (sc.scrollTop + oy) * ratio - oy;
-    renderStage();
-    requestAnimationFrame(() => {
-      sc.scrollLeft = Math.max(0, targetLeft);
-      sc.scrollTop = Math.max(0, targetTop);
-    });
-    return;
-  }
   renderStage();
-  requestAnimationFrame(centerDesk);
+  cancelAnimationFrame(pendingView130);
+  pendingView130=requestAnimationFrame(()=>{
+    pendingView130=0;
+    if (anchor) placeAnchor130(anchor,x,y);
+    else centerDesk();
+  });
 }
 
 function centerDesk() {
@@ -75,11 +90,15 @@ function applyFitZoom() {
   } else if (ui.mode === 'spread') {
     fit = Math.min((sc.clientWidth - 64) / 610, (availH - 28) / 416);
   } else if (ui.mode === 'header-card') {
-    fit = Math.min(availW / 500, availH / 420);
+    const d=getHeaderCardDims();
+    const view=ui.headerView || (ui.headerFolded ? 'folded-front' : 'flat');
+    const bleed=view==='flat' && ui.packBleed ? 6 : 0;
+    const height=460*((view==='flat'?d.h:d.h/2)+bleed)/(d.w+bleed);
+    fit = Math.min(availW / 460, (availH-38)/(height+(view==='flip-3d'?230:0)));
   } else if (ui.mode === 'ofuda') {
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
     const ofW = Math.round(165 * (od.w / 30));
-    const ofH = Math.round(ofW * (od.h / od.w));
+    const ofH = Math.round(ofW * ((od.h + (ui.packBleed?6:0)) / (od.w + (ui.packBleed?6:0))));
     fit = Math.min(availW / (ofW + 75), availH / (ofH + 55));
   } else {
     fit = Math.min(availW / 372, availH / 508);
@@ -347,6 +366,8 @@ function syncModeUI() {
   document.body.classList.toggle('has-surface-bar', hasSurfaceBar);
 
   const editCard = ui.sidebarPanel === 'card';
+  document.getElementById('btnSideCard').setAttribute('aria-pressed', String(editCard));
+  document.getElementById('btnSideSticker').setAttribute('aria-pressed', String(!editCard));
   document.getElementById('btnSideSticker').className = !editCard
     ? 'py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi'
     : 'py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
@@ -915,7 +936,7 @@ function init() {
         if (createBtn) {
           createBtn.click();
         } else {
-          document.querySelector('#workspaceTabs button[data-workspace="Design Lab"]')?.click();
+          document.querySelector('#workspaceTabs button[data-workspace="Lab"]')?.click();
           document.querySelector('#pressLab nav button[data-panel="Builder"]')?.click();
         }
       } else if (k === km.exportWizard) {
@@ -928,6 +949,24 @@ function init() {
   // Mode switcher & sidebar target buttons
   // Package editors are a temporary detour. Keep the original sidebar across
   // Header ↔ Ofuda changes, including the scroll position in the Create steps.
+  // Moving focus never launches an editor. Enter or Space activates the button.
+  for (const id of ['workspaceTabs', 'headerViewModes']) {
+    const group = document.getElementById(id);
+    group.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const keys = ['ArrowLeft','ArrowRight','Home','End'];
+      if (!keys.includes(event.key)) return;
+      const buttons = [...group.querySelectorAll('button[data-mode],button[data-workspace]')]
+        .filter(b => b.offsetWidth && !b.disabled);
+      const i = buttons.indexOf(event.target);
+      if (i < 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+        (i + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+      buttons[next].focus({preventScroll:true});
+    });
+  }
   let beforePackaging = null;
   const packaging = mode => mode === 'header-card' || mode === 'ofuda';
   const inspector = document.getElementById('cardPanes').parentElement;
@@ -981,12 +1020,16 @@ function init() {
         inspector.scrollTop = restore.top;
         const tools = document.getElementById('compactToolsBar');
         if (tools) tools.scrollTop = restore.compactTop;
-      } else if (ui.mode === 'header-card' && workspace === 'Studio') {
-        const hdrTab = document.querySelector('.ctab-btn[data-ctab="header"]');
-        if (hdrTab) hdrTab.click();
-      } else if (ui.mode === 'sticker-back') {
-        const backTab = document.querySelector('.ctab-btn[data-ctab="back"]');
-        if (backTab) backTab.click();
+      } else {
+        const target = {'card-front':'front','card-back':'back','sticker-back':'back',
+          'spread':'style','header-card':'header','ofuda':'header'}[nextMode];
+        if (target && (!packaging(nextMode) || workspace === 'Studio')) {
+          const tab = document.querySelector('.ctab-btn[data-ctab="' + target + '"]');
+          if (tab && !tab.classList.contains('border-oxblood')) {
+            tab.click();
+            inspector.scrollTop = 0;
+          }
+        }
       }
       applyFitZoom();
       // Internal clicks switch the canvas without reopening an editor.
@@ -1199,7 +1242,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.25`,
+      `Haku Press Studio v41.36`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1357,6 +1400,7 @@ function init() {
   });
 
   // Zoom controls (including 1:1 Actual Physical Print Size @ 96 CSS DPI)
+  document.getElementById('zoomLabel').onclick = centerDesk;
   document.getElementById('btnZoomOut').addEventListener('click', () => updateZoom(ui.zoom - 10, false));
   document.getElementById('btnZoomIn').addEventListener('click', () => updateZoom(ui.zoom + 10, false));
   document.getElementById('btnZoomFit').addEventListener('click', applyFitZoom);
@@ -1461,7 +1505,9 @@ function init() {
     };
     new ResizeObserver(() => {
       if (ui.autoFit) applyFitZoom();
-      else centerDesk();
+      // The canvas already has half a viewport of padding on every edge.
+      // Keeping the scroll offsets preserves the point at the viewport centre.
+      else syncStageRulerScale(ui.zoom / 100);
     }).observe(stageScrollEl);
     let stagePanning = false;
     let stagePanStart = null;
@@ -1496,10 +1542,7 @@ function init() {
         pinchState = {
           dist: Math.max(14, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
           zoom: ui.zoom,
-          midX: (t0.clientX + t1.clientX) / 2,
-          midY: (t0.clientY + t1.clientY) / 2,
-          sl: stageScrollEl.scrollLeft,
-          st: stageScrollEl.scrollTop,
+          anchor:deskAnchor130((t0.clientX+t1.clientX)/2,(t0.clientY+t1.clientY)/2),
         };
       },
       { passive: true }
@@ -1515,21 +1558,15 @@ function init() {
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
         const nextZoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * (dist / pinchState.dist))));
-        // Two-finger pan immediately
-        stageScrollEl.scrollLeft = pinchState.sl - (midX - pinchState.midX);
-        stageScrollEl.scrollTop = pinchState.st - (midY - pinchState.midY);
-        if (Math.abs(nextZoom - ui.zoom) >= 2) {
-          pendingPinch = { zoom: nextZoom, x: midX, y: midY };
-          if (!pinchRaf) {
-            pinchRaf = requestAnimationFrame(() => {
-              pinchRaf = null;
-              if (pendingPinch) {
-                updateZoom(pendingPinch.zoom, false, { x: pendingPinch.x, y: pendingPinch.y });
-                pendingPinch = null;
-              }
-            });
-          }
-        }
+        pendingPinch = {zoom:nextZoom, x:midX, y:midY, anchor:pinchState.anchor};
+        if (!pinchRaf) pinchRaf=requestAnimationFrame(()=>{
+          pinchRaf=null;
+          const point=pendingPinch;
+          pendingPinch=null;
+          if (!point || point.anchor.mode!==ui.mode) return;
+          if (point.zoom!==ui.zoom) updateZoom(point.zoom,false,point);
+          else { ui.autoFit=false; syncFitButtonUI(); placeAnchor130(point.anchor,point.x,point.y); }
+        });
       },
       { passive: false }
     );
@@ -1565,12 +1602,18 @@ function init() {
           st: stageScrollEl.scrollTop,
         };
         stageScrollEl.classList.add('stage-is-panning');
-        stageScrollEl.setPointerCapture(e.pointerId);
+        e.target.setPointerCapture(e.pointerId);
       },
       true
     );
     stageScrollEl.addEventListener('pointermove', (e) => {
       if (!stagePanning || stagePanStart?.id !== e.pointerId || pinchState) return;
+      if (!stagePanStart.moved) {
+        if (Math.hypot(e.clientX-stagePanStart.x,e.clientY-stagePanStart.y)<3) return;
+        stagePanStart.moved=true;
+        ui.autoFit=false;
+        syncFitButtonUI();
+      }
       stageScrollEl.scrollLeft = stagePanStart.sl - (e.clientX - stagePanStart.x);
       stageScrollEl.scrollTop = stagePanStart.st - (e.clientY - stagePanStart.y);
     });
@@ -1584,7 +1627,7 @@ function init() {
     stageScrollEl.addEventListener('pointerup', stopStagePan);
     stageScrollEl.addEventListener('pointercancel', stopStagePan);
     stageScrollEl.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.specimen-mount, button, select, input, a')) return;
+      if (e.target.closest('.specimen-mount, button, select, input, a, [data-drag-sticker], #hc3dFlipper')) return;
       applyFitZoom();
     });
   }
@@ -1618,6 +1661,7 @@ function init() {
   initStickerEvents();
   initMediaEvents();
   initExportEvents();
+  installInspector129();
   installHeader42();
   restoreSidebarTabs();
   try {

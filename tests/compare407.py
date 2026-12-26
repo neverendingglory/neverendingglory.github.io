@@ -13,12 +13,13 @@ with sync_playwright() as w:
   p.goto((root/path).as_uri())
   C=p.click
   C('#btnAddCard')
+  C('#seriesStrip > :first-child')
   top=p.locator('#pressHeader').bounding_box()['y']
   C('#createStepNav button:nth-child(2)')
   if width>1024:assert p.locator('#pressHeader').bounding_box()['y']==top
   p.wait_for_function('document.querySelector("#featuredLooksGrid").getBoundingClientRect().bottom<innerHeight')
-  C('#createPaletteSwatches button:nth-child(2)')
-  assert p.input_value('#sCol1QuickInk')==p.input_value('#sCol1')=='#26466d'
+  C('#createPaletteSwatches button[aria-label^="Benikaba"]')
+  assert p.input_value('#sCol1QuickInk')==p.input_value('#sCol1')=='#b5442a'
   p.fill('#sCol1QuickInk','#123456')
   assert p.input_value('#sCol1')=='#123456'
   if os.getenv('PREVIEW'):p.screenshot(path='/tmp/pal407-'+str(width)+'.png')

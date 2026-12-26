@@ -667,6 +667,12 @@ function syncAllControls() {
   setVal('cOfudaText', card.ofudaText || '');
   setVal('cOfudaRightText', card.ofudaRightText || '');
   setVal('cOfudaLeftText', card.ofudaLeftText || '');
+  setVal('cOfudaBrandShort', card.ofudaBrandShort || '');
+  const ofWarn = $('cOfudaMakerWarn');
+  if (ofWarn && typeof getOfudaMakerFitStatus === 'function') {
+    const fitSt = getOfudaMakerFitStatus(card);
+    ofWarn.classList.toggle('hidden', !(fitSt.tight || fitSt.usingShort));
+  }
   setVal('cOfudaStamp', card.ofudaStamp || '');
   document.querySelectorAll('#ofudaQuickBar .ofuda-layout-pill').forEach((b) => {
     const on = b.dataset.ofudaLayout === (card.ofudaLayout || 'fuin');
@@ -856,6 +862,14 @@ function syncAllControls() {
   document.getElementById('sArtAutoTrim').checked = s.artAutoTrim !== false;
   const autoGuardEl = document.getElementById('chkAutoAvoidOverlap');
   if (autoGuardEl) autoGuardEl.checked = !!ui.autoAvoidOverlap;
+  const ptChk = document.getElementById('chkProtectTitle');
+  if (ptChk) ptChk.checked = !!s.protectTitle;
+  const ptWarn = document.getElementById('protectTitleConflict');
+  if (ptWarn && typeof computeProtectTitlePlan === 'function') {
+    const plan = s.protectTitle ? computeProtectTitlePlan(s) : { ok: true, conflict: '' };
+    ptWarn.textContent = plan.ok ? '' : plan.conflict;
+    ptWarn.classList.toggle('hidden', plan.ok);
+  }
   document.getElementById('sArtVib').value = s.artVibrance ?? 100;
   document.getElementById('vArtVib').textContent = (s.artVibrance ?? 100) + '%';
   document.getElementById('sArtCon').value = s.artContrast ?? 100;
@@ -1061,6 +1075,7 @@ function syncAllControls() {
   applyStudioTheme();
   applySidebarCollapsedUI();
   if (typeof syncAllRangeTracks === 'function') syncAllRangeTracks();
+  window.refreshInspector129?.();
   if (typeof syncAllColorSwatches === 'function') syncAllColorSwatches();
   const activeUra = ui.stickerBackStock || 'washi';
   document.querySelectorAll('.ura-stock-pill').forEach((btn) => {
@@ -1085,6 +1100,7 @@ function syncAllControls() {
 function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
   const el = document.getElementById(id);
   if (!el) return;
+  el.inspector129 = {scope:'seal', prop, valId, fmtFn};
   const ev = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
   el.addEventListener(ev, () => {
     let raw = el.type === 'checkbox' ? el.checked : el.value;
@@ -1118,6 +1134,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
 function bindCard(id, prop, parseFn, valId, fmtFn, needsFontReload) {
   const el = document.getElementById(id);
   if (!el) return;
+  el.inspector129 = {scope:'card', prop, valId, fmtFn};
   const ev = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
   el.addEventListener(ev, () => {
     const raw = el.type === 'checkbox' ? el.checked : el.value;

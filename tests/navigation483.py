@@ -14,7 +14,7 @@ with sync_playwright() as w:
         p.set_default_timeout(5000)
         p.goto((root/entry).as_uri())
         p.wait_for_selector('#previewMount svg')
-        for width in [320,390,768,1024,1280,1440]:
+        for width in [320,390,768,1001,1023,1024,1150,1280,1320,1440]:
             p.set_viewport_size(dict(width=width,height=900))
             p.wait_for_timeout(120)
             assert p.locator('#headerViewModes').evaluate("""h=>h.scrollWidth<=h.clientWidth+1 && [...h.querySelectorAll('.mode-btn')].every(x=>x.offsetWidth && x.getBoundingClientRect().right<=innerWidth+1)"""),width

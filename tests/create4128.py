@@ -1,0 +1,52 @@
+"""Test Create entry points, collection browsing, and palette behaviour."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as w:
+    b=w.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    for entry in ['index.html','dist/index.html','prism_seal_studio_bundled.html']:
+        if not (root/entry).exists(): continue
+        p=b.new_page(viewport=dict(width=1440,height=900))
+        errors=[]
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        p.context.set_offline(True)
+        p.set_default_timeout(6000)
+        p.goto((root/entry).as_uri())
+        p.wait_for_selector('#previewMount svg')
+        p.set_default_timeout(13000)
+        if entry!='index.html':p.set_viewport_size(dict(width=390,height=850))
+        C=p.click
+        assert p.locator('#btnCreateUpload').bounding_box()['y']==p.locator('#btnCreateCharacterCreator').bounding_box()['y']
+        assert not p.is_visible('#createArtPalettes')
+        C('#createStepNav button:nth-child(2)')
+        def looks():
+            return p.eval_on_selector_all('#featuredLooksGrid button','els=>els.map(el=>el.dataset.look)')
+        initial=looks()
+        old=p.input_value('#sBorderStyle')
+        seen=[]
+        for _ in range(5):
+            seen.extend(looks())
+            assert p.locator('#featuredLooksGrid .featured-mini-svg > svg').count()==3
+            C('#next128')
+        assert len(set(seen))==15 and looks()==initial
+        assert p.input_value('#sBorderStyle')==old
+        C('#prev128')
+        assert looks()==seen[-3:]
+        C('#btnEditFeaturedLooks')
+        assert looks()==initial
+        p.select_option('#featuredLooksPicker select:first-child',initial[1])
+        assert looks()==[initial[1],initial[0],initial[2]]
+        C('#btnEditFeaturedLooks')
+        C('#next128')
+        C('#featuredLooksGrid button:first-child')
+        p.wait_for_selector('#featuredLooksGrid button:first-child[aria-pressed=true]')
+        assert p.locator('#createPaletteSwatches button:visible').count()==3
+        C('#palettes128')
+        assert p.locator('#createPaletteSwatches button:visible').count()==10
+        C('#createPaletteSwatches button:last-child')
+        C('#palettes128')
+        assert p.is_visible('#createPaletteSwatches button:last-child[aria-pressed=true]')
+        assert not errors,errors
+        print(entry,'passed')
+        p.close()

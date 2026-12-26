@@ -355,6 +355,7 @@ function initCardEvents() {
   bindCard('cOfudaText', 'ofudaText');
   bindCard('cOfudaRightText', 'ofudaRightText');
   bindCard('cOfudaLeftText', 'ofudaLeftText');
+  bindCard('cOfudaBrandShort', 'ofudaBrandShort');
   bindCard('cOfudaStamp', 'ofudaStamp');
   document.querySelectorAll('#ofudaPresetBar button[data-ofuda-preset]').forEach((b) => {
     b.addEventListener('click', () => {

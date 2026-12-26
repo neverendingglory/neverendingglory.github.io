@@ -62,7 +62,7 @@ function initCanvasToolbar() {
   snapBtn.type = 'button';
   snapBtn.id = 'btnToggleSnapGuides';
   snapBtn.className = 'desk-tool-btn';
-  snapBtn.title = 'Toggle magnetic center & rule-of-thirds snap guides (hold Alt while dragging to bypass)';
+  snapBtn.title = 'Snap to centre or thirds. Shift locks one axis. Alt bypasses snapping.';
   snapBtn.textContent = 'Snap';
   const syncSnapBtn = () => {
     const on = readStudioPref('snapToGuides', true) !== false;
@@ -346,16 +346,8 @@ function initStageDoubleClicks() {
       const modeBtn = document.querySelector('.mode-btn[data-mode="' + targetMode + '"]');
       if (modeBtn) {
         modeBtn.click();
-        requestAnimationFrame(applyFitZoom);
       }
       return;
-    }
-    if (!e.target.closest('.specimen-mount') && ui.mode !== 'kit') {
-      const kitBtn = labEl('btnModeKit');
-      if (kitBtn) {
-        kitBtn.click();
-        requestAnimationFrame(applyFitZoom);
-      }
     }
   });
 }

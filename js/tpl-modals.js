@@ -107,7 +107,7 @@ const TPL_MODALS = `
           </details>
         </div>
       </div>
-      <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixAllSafe" hidden>Fix all safe</button><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button></div>
+      <div id="preflightReviewToolbar"><select id="selPreflightFilter" aria-label="Filter checks"></select><button type="button" id="btnPreflightFixAllSafe" hidden>Fix all safe</button><button type="button" id="btnPreflightFixes" hidden></button><button id="btnSavePreflightReport" type="button">Save report</button><button id="btnSavePreflightJson" type="button">JSON</button><button id="btnSavePreflightSpec" type="button">Spec Sheet</button></div>
       <div id="preflightBatchBar" hidden>
         <label><input type="checkbox" id="chkBatchMoveHeads"> <span></span></label>
         <button type="button" id="btnBatchSelectAll"></button>

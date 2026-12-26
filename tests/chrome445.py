@@ -22,6 +22,7 @@ with sync_playwright() as w:
         assert p.is_visible('#pressLab')
         assert p.get_attribute('#pressLab nav button[data-panel="Variations"]', 'aria-pressed') == 'true'
         p.click('#labClose')
+        p.wait_for_selector('#btnModeKit', state='visible')
 
         # 2. Mode strip buttons share uniform 30px height on desktop
         heights = p.evaluate("""() => {

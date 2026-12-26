@@ -3051,6 +3051,23 @@ function applyStudioLanguage() {
     ];
     lblMode.textContent = modeMap[idx] || modeMap[0];
   }
+  // Keep product hints aligned with the visible language and seal size.
+  const views = document.getElementById('headerViewModes');
+  if (views) {
+    views.setAttribute('aria-label', ['Product views','製品プレビュー','產品檢視','产品视图','제품 보기','มุมมองสินค้า'][idx]);
+    const openLabel = ['Open editor','編集画面を開く','開啟編輯器','打开编辑器','편집기 열기','เปิดตัวแก้ไข'][idx];
+    const kit = ['Seal and both card faces','シールと台紙の表裏','貼紙與卡片正反面','贴纸和卡片正反面','씰과 카드 양면','สติกเกอร์และการ์ดทั้งสองด้าน'][idx];
+    for (const b of views.querySelectorAll('button[data-mode]')) {
+      const mode = b.dataset.mode;
+      const label = b.textContent.trim();
+      const hint = mode === 'kit' ? kit : ['header-card','ofuda'].includes(mode) ?
+        label + ' · ' + openLabel : mode === 'sticker' ? label :
+        label + ' · ' + (mode === 'sticker-back' ? mm+' × '+mm : '63 × 88') + ' mm';
+      b.dataset.tip91 = hint;
+      b.removeAttribute('title');
+      delete b.dataset.savedTitle91;
+    }
+  }
   const lblSide = document.getElementById('lblSideStickerBtn');
   if (lblSide) {
     const sideMap = [
