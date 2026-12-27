@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.91**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.92**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Characters uses the existing full-screen Design Lab shell and the IndexedDB-backed Character Library (`loadCharacterLibrary86`, `upsertCharacterLibraryItem86`, `deleteCharacterLibraryItem86`, `buildCharacterLibraryBackupJson86`, `importCharacterLibraryBackup86`, `applyCharacterLibraryItemToSeal86` in `js/atelier.js`). See `openCharacters84` and `renderCharacters84` in `js/workshop.js`, `characterPresets84`, `builder20` and workspace tab handling in `js/atelier.js`, and `importCharacter84` in `js/events-media.js`. The underlying desk stays mounted. The Monster Encyclopaedia (`MONSTER_ENCYCLOPAEDIA_DATA87`, `buildMonsterEncyclopaediaEntries87` in `js/atelier.js`, `#zukan87` in `js/workshop.js`) presents numbered portraits, classifications, biographies, and filtering for both archive and saved characters. Run `tests/characters4184.py`, `tests/charlib4186.py`, `tests/encyclopaedia4187.py`, `tests/creator495.py`, `tests/starter415.py` and `tests/audit4180.py`.
 
@@ -70,7 +70,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 | Change | Candidate tests under `tests/` |
 |---|---|
-| Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `productnav4190.py`, `inspector4129.py`, `studio4188.py`, `contextual4191.py`, `presets4173.py`, `assetlib4189.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
+| Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `productnav4190.py`, `memory4192.py`, `inspector4129.py`, `studio4188.py`, `contextual4191.py`, `presets4173.py`, `assetlib4189.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `layers4182.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
 | Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |

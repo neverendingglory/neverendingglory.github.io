@@ -1198,7 +1198,7 @@ const ASSET_LIB_TABS89 = [
   { id: 'materials', en: 'Materials', ja: '素材', seal: '箔' },
 ];
 
-function openAssetLibrary89(initialTab = 'artwork') {
+function openAssetLibrary89(initialTab) {
   const existing = document.getElementById('assetLibrary89');
   if (existing && existing.open) {
     existing.close();
@@ -1206,8 +1206,10 @@ function openAssetLibrary89(initialTab = 'artwork') {
   if (existing) existing.remove();
 
   const t = pickEnJa;
-  let activeTab = ASSET_LIB_TABS89.some((x) => x.id === initialTab) ? initialTab : 'artwork';
-  let favOnly = false;
+  const alibMem92 = (window._workspaceMemory92 && window._workspaceMemory92.assetLib) || {};
+  const wantedTab = initialTab || alibMem92.tab || 'artwork';
+  let activeTab = ASSET_LIB_TABS89.some((x) => x.id === wantedTab) ? wantedTab : 'artwork';
+  let favOnly = Boolean(alibMem92.favOnly);
   let renderSeq = 0;
 
   const dlg = document.createElement('dialog');
@@ -1822,14 +1824,29 @@ function openAssetLibrary89(initialTab = 'artwork') {
     }
   };
 
+  if (alibMem92.search) searchInp.value = alibMem92.search;
+  favBtn.setAttribute('aria-pressed', String(favOnly));
+  const bodyEl92 = q('.alib89-body');
+  const saveAlibMem92 = () => {
+    alibMem92.tab = activeTab;
+    alibMem92.search = searchInp.value;
+    alibMem92.favOnly = favOnly;
+    alibMem92.scrollTop = bodyEl92 ? bodyEl92.scrollTop : 0;
+    window.saveWorkspaceMemory92?.();
+  };
   q('#btnAssetLibClose89').onclick = () => dlg.close();
   dlg.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === 'Escape') dlg.close();
   };
-  dlg.onclose = () => dlg.remove();
+  dlg.onclose = () => {
+    saveAlibMem92();
+    dlg.remove();
+  };
 
   dlg.showModal();
-  renderTab();
+  renderTab().then(() => {
+    if (bodyEl92 && alibMem92.scrollTop) bodyEl92.scrollTop = alibMem92.scrollTop;
+  });
   q('#btnAssetLibClose89').focus({ preventScroll: true });
 }

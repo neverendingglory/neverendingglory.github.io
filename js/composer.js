@@ -291,7 +291,10 @@ function distributeLayers82(list, indices, axis = 'x') {
 
 function renderLayersPanel(area, original) {
   const t = pickEnJa;
-  const s = { ...original, objects21: structuredClone(objects21(original)) };
+  const draftStore92 = window._workspaceMemory92 && window._workspaceMemory92.drafts ? window._workspaceMemory92.drafts.layers : null;
+  const draftKey92 = String(ui.activeIdx);
+  const restoredDraft92 = draftStore92 && Array.isArray(draftStore92[draftKey92]) ? draftStore92[draftKey92] : null;
+  const s = { ...original, objects21: structuredClone(restoredDraft92 || objects21(original)) };
   let current = s.objects21.length - 1;
   let snapEnabled82 = true;
   let soloIdx82 = -1;
@@ -300,6 +303,7 @@ function renderLayersPanel(area, original) {
 
   const pushLayerHist82 = () => {
     const snap = JSON.stringify(s.objects21);
+    if (draftStore92) draftStore92[draftKey92] = structuredClone(s.objects21);
     if (JSON.stringify(hist82[histIdx82]) === snap) return;
     hist82.splice(histIdx82 + 1);
     hist82.push(structuredClone(s.objects21));
@@ -922,6 +926,7 @@ function renderLayersPanel(area, original) {
     add({ ...createLayerItem('motif'), size: 155, motif: labEl('motifPicker').value });
   labEl('apply21').onclick = () => {
     original.objects21 = s.objects21;
+    if (draftStore92) delete draftStore92[draftKey92];
     labSave(t('Layers applied', 'レイヤーを適用しました'));
   };
   labEl('fullscreen21').onclick = () => labEl('pressLab').classList.toggle('lab-wide');

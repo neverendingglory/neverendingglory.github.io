@@ -2976,14 +2976,35 @@ function renderCharacters84(area, seal, initial) {
     sortSel = q('#selCharSort86');
   const buttons = area.querySelectorAll('[data-room84]');
   const presets = characterPresets84();
+  const charMem92 = (window._workspaceMemory92 && window._workspaceMemory92.characters) || {};
   let edit, file, previewDataUrl = '', sequence = 0, busy = false;
-  let activeScope86 = 'all';
-  let activeFolder86 = '';
+  let activeScope86 = charMem92.scope || 'all';
+  let activeFolder86 = charMem92.folder || '';
   let activeProfileId86 = '';
+  if (filter && charMem92.search) filter.value = charMem92.search;
+  if (savedOnly && charMem92.savedOnly) savedOnly.setAttribute('aria-pressed', 'true');
+  if (sortSel && charMem92.sort) sortSel.value = charMem92.sort;
+  const zSearchInit92 = q('#inpZukanSearch87');
+  const zSrcInit92 = q('#selZukanSource87');
+  if (zSearchInit92 && charMem92.zukanSearch) zSearchInit92.value = charMem92.zukanSearch;
+  if (zSrcInit92 && charMem92.zukanSource) zSrcInit92.value = charMem92.zukanSource;
+  const syncCharMem92 = () => {
+    charMem92.search = filter ? filter.value : '';
+    charMem92.savedOnly = savedOnly ? savedOnly.getAttribute('aria-pressed') === 'true' : false;
+    charMem92.scope = activeScope86;
+    charMem92.folder = activeFolder86;
+    charMem92.sort = sortSel ? sortSel.value : 'recent';
+    charMem92.zukanSearch = zSearchInit92 ? zSearchInit92.value : '';
+    charMem92.zukanSource = zSrcInit92 ? zSrcInit92.value : 'all';
+    charMem92.zukanClass = zukanClass87;
+    charMem92.scrollTop = area.scrollTop || 0;
+    window.saveWorkspaceMemory92?.();
+  };
+  area.addEventListener('scroll', () => { charMem92.scrollTop = area.scrollTop || 0; }, { passive: true });
 
   q('.bar84 span').textContent = [seal.badgeNum, seal.titleText].filter(Boolean).join(' · ');
 
-  let zukanClass87 = 'all';
+  let zukanClass87 = charMem92.zukanClass || 'all';
   let zukanSelectedId87 = '';
   function show(room) {
     if (busy) return;
@@ -3325,15 +3346,17 @@ function renderCharacters84(area, seal, initial) {
         : t('No matching characters.', '該当するキャラクターはありません。');
   }
 
-  filter.oninput = populate;
+  filter.oninput = () => { syncCharMem92(); populate(); };
   savedOnly.onclick = () => {
     savedOnly.setAttribute('aria-pressed', String(savedOnly.getAttribute('aria-pressed') !== 'true'));
+    syncCharMem92();
     populate();
   };
-  if (sortSel) sortSel.onchange = populate;
+  if (sortSel) sortSel.onchange = () => { syncCharMem92(); populate(); };
   q('#charLibToolbar86')?.querySelectorAll('[data-cscope86]').forEach((b) => {
     b.onclick = () => {
       activeScope86 = b.dataset.cscope86 || 'all';
+      syncCharMem92();
       populate();
     };
   });
@@ -3730,8 +3753,8 @@ function renderCharacters84(area, seal, initial) {
     }
   }
 
-  if (q('#inpZukanSearch87')) q('#inpZukanSearch87').oninput = renderZukan87;
-  if (q('#selZukanSource87')) q('#selZukanSource87').onchange = renderZukan87;
+  if (q('#inpZukanSearch87')) q('#inpZukanSearch87').oninput = () => { syncCharMem92(); renderZukan87(); };
+  if (q('#selZukanSource87')) q('#selZukanSource87').onchange = () => { syncCharMem92(); renderZukan87(); };
 
   show(initial);
 }

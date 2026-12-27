@@ -3292,12 +3292,91 @@ function installLabShell(open, dlg) {
       }
       if (ui.sidebarCollapsed) labEl('btnToggleSidebar').click();
     };
+  // v41.92 — Workspace Memory (zoom, pan position, selections, filters, scroll positions & unsaved drafts)
+  const wsMem92 = (window._workspaceMemory92 = window._workspaceMemory92 || {
+    desks: {},
+    characters: { search: '', savedOnly: false, scope: 'all', folder: '', sort: 'recent', zukanSearch: '', zukanSource: 'all', zukanClass: 'all', scrollTop: 0 },
+    assetLib: { tab: 'artwork', search: '', favOnly: false, scrollTop: 0 },
+    drafts: { layers: {}, builder: null },
+  });
+  try {
+    const savedSess = sessionStorage.getItem('haku_ws_mem_v92');
+    if (savedSess) {
+      const parsed = JSON.parse(savedSess);
+      if (parsed && parsed.desks) Object.assign(wsMem92.desks, parsed.desks);
+      if (parsed && parsed.characters) Object.assign(wsMem92.characters, parsed.characters);
+      if (parsed && parsed.assetLib) Object.assign(wsMem92.assetLib, parsed.assetLib);
+    }
+  } catch {}
+  const saveWsMemSession92 = () => {
+    try {
+      sessionStorage.setItem(
+        'haku_ws_mem_v92',
+        JSON.stringify({ desks: wsMem92.desks, characters: wsMem92.characters, assetLib: wsMem92.assetLib })
+      );
+    } catch {}
+  };
+  window.saveWorkspaceMemory92 = saveWsMemSession92;
+
+  function captureDeskMemory92(name) {
+    if (!name) return;
+    const sc = labEl('stageScroll');
+    const studioFilter = labEl('inpStudioFilter88');
+    const top = scrollHost(name)?.scrollTop || 0;
+    deskScroll.set(name, top);
+    wsMem92.desks[name] = {
+      scrollTop: top,
+      zoom: ui.zoom,
+      autoFit: Boolean(ui.autoFit),
+      actualZoom: Boolean(ui.actualZoom),
+      stageLeft: sc ? sc.scrollLeft : 0,
+      stageTop: sc ? sc.scrollTop : 0,
+      selectedProduct71: ui.selectedProduct71 || '',
+      studioFilter: name === 'Studio' && studioFilter ? studioFilter.value : wsMem92.desks[name]?.studioFilter || '',
+    };
+    saveWsMemSession92();
+  }
+
+  function restoreDeskMemory92(name) {
+    const snap = wsMem92.desks[name];
+    if (name === 'Studio') {
+      const sf = labEl('inpStudioFilter88');
+      if (sf && snap && typeof snap.studioFilter === 'string' && sf.value !== snap.studioFilter) {
+        sf.value = snap.studioFilter;
+        sf.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    if (snap && snap.selectedProduct71) {
+      ui.selectedProduct71 = snap.selectedProduct71;
+      if (typeof syncSelectedProductHighlight71 === 'function') {
+        syncSelectedProductHighlight71(labEl('previewMount'));
+      }
+    }
+    requestAnimationFrame(() => {
+      if (snap && !snap.autoFit && Number.isFinite(snap.zoom)) {
+        ui.autoFit = false;
+        ui.actualZoom = Boolean(snap.actualZoom);
+        updateZoom(snap.zoom, false);
+        requestAnimationFrame(() => {
+          const sc = labEl('stageScroll');
+          if (sc) {
+            sc.scrollLeft = snap.stageLeft || 0;
+            sc.scrollTop = snap.stageTop || 0;
+          }
+        });
+      } else if (ui.autoFit) {
+        applyFitZoom();
+      }
+    });
+  }
+
   function update() {
     // Save before replaceChildren() resets the shared Create/Production scroller.
-    if (mountedDesk) deskScroll.set(mountedDesk, scrollHost(mountedDesk).scrollTop);
+    if (mountedDesk) captureDeskMemory92(mountedDesk);
     mountedDesk = mode.value;
     renderDesk();
     scrollHost(mountedDesk).scrollTop = deskScroll.get(mountedDesk) || 0;
+    restoreDeskMemory92(mountedDesk);
   }
   function renderDesk() {
     if (['Create', 'Studio', 'Production'].includes(mode.value)) {
@@ -3313,9 +3392,6 @@ function installLabShell(open, dlg) {
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
     writeStudioPref('workspace', mode.value);
-    requestAnimationFrame(() => {
-      if (ui.autoFit) applyFitZoom();
-    });
     if (mode.value === 'Studio') return;
     if (mode.value === 'Create') {
       mountCreateSidebar(box, open);

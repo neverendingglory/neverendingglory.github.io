@@ -1,3 +1,11 @@
+## 41.92
+- **Workspace Memory** (`window._workspaceMemory92` in `js/atelier.js`, `js/workshop.js`, `js/galleries.js`, `js/composer.js`):
+  - Preserves per-workspace **zoom**, **manual pan position**, **product selection**, **Studio filter**, and **sidebar scroll position** when switching between Create, Studio, and Production, backed by `sessionStorage` (`haku_ws_mem_v92`).
+  - Preserves **Characters** and **Monster Encyclopaedia** search, scope, folder, sort, and classification filters plus scroll position across workspace switches.
+  - Preserves **Asset Library** last active tab, search query, favourites toggle, and scroll position on reopen.
+  - Preserves **unsaved Layers drafts** per plate when closing Design Lab without clicking Apply (cleared once applied).
+- Added regression test `tests/memory4192.py`.
+
 ## 41.91
 - **Contextual Controls** (`installContextualControls91` & individual `.ctrl-reset91` buttons in `js/desk.js`, `js/ui-sync.js`, `index.html`, `css/printshop.css`):
   - Hid `#seriesStripWrap91` (`Series Plates`, `+ Add`, `Dup`, `Compare`, and the redundant single-plate thumbnail) in **Create** when working on a single seal (`data-series-count='1'`), showing only a minimal single-line `#seriesStrip` switcher when a loaded wave has 2+ plates, while keeping the full Series Plates toolbar in Studio and Production.
