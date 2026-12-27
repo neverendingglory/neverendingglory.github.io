@@ -738,7 +738,74 @@ function buildPrepressSpecJson(readiness, issues, passes) {
   };
 }
 
-function renderPrinterSpecSheetSVG() {
+// Read final archive entries without reserializing artwork. A font payload
+// proves presence only, not that every glyph or referenced font is covered.
+async function inspectReleaseSvgs(zip, requested) {
+  const files = [];
+  for (const path of Object.keys(zip.files)) {
+    if (!/\.svg$/i.test(path) || zip.files[path].dir) continue;
+    const reference = /^(proof_sheet\/|PRINTER_SPEC_SHEET\.svg$)|-(proof|finishing)\.svg$/i.test(path);
+    const item = { path, reference, liveText: null, embeddedFontData: null, cutContour: null };
+    files.push(item);
+    try {
+      const xml = await zip.file(path).async('string');
+      const doc = new DOMParser().parseFromString(xml, 'image/svg+xml');
+      if (doc.documentElement.localName !== 'svg' || doc.querySelector('parsererror')) continue;
+      item.liveText = Array.from(doc.getElementsByTagNameNS('*', 'text')).filter(el => el.textContent.trim()).length;
+      item.embeddedFontData = Array.from(doc.getElementsByTagNameNS('*', 'style')).some(el =>
+        /@font-face\s*\{[^}]*url\(\s*['"]?data:[^)]*;base64,[A-Za-z0-9+/]/i.test(el.textContent));
+      item.cutContour = !!doc.getElementById('CutContour');
+    } catch (err) {
+      console.warn('Could not inspect SVG', path, err);
+    }
+  }
+  const artwork = files.filter(f => !f.reference);
+  const failed = artwork.filter(f => f.liveText === null).length;
+  const live = artwork.filter(f => f.liveText > 0).length;
+  const clear = artwork.length > 0 && !failed && !live;
+  const stickerFiles = artwork.filter(f => f.path.startsWith('stickers/'));
+  return {
+    requested, files, artworkCount: artwork.length, unverifiedFiles: failed,
+    liveTextFiles: live, fontDataFiles: artwork.filter(f => f.embeddedFontData).length,
+    stickerCutFiles: stickerFiles.filter(f => f.cutContour).length, stickerCount: stickerFiles.length,
+    outlinedText: requested.outlineText && clear,
+    textStatus: !artwork.length || failed ? 'unverified' : clear ? 'no-live-text' : 'live-text-remains',
+  };
+}
+
+function notifyReleaseResult(report, success) {
+  if (report.unverifiedFiles || (report.requested.outlineText && !report.outlinedText)) {
+    return toast(pickLocaleLabel([
+      'ZIP exported. Check the SVG text report before printing.',
+      'ZIPを書き出しました。入稿前にSVGの文字レポートを確認してください。',
+      'ZIP 已匯出。印刷前請查看 SVG 文字報告。',
+      'ZIP 已导出。印刷前请查看 SVG 文字报告。',
+      'ZIP을 내보냈습니다. 인쇄 전에 SVG 텍스트 보고서를 확인하세요.',
+      'ส่งออก ZIP แล้ว โปรดตรวจสอบรายงานข้อความ SVG ก่อนพิมพ์',
+    ]));
+  }
+  toast(success);
+}
+
+function releaseSvgNotes(report) {
+  const { artworkCount, liveTextFiles, fontDataFiles, unverifiedFiles, requested } = report;
+  const lines = [
+    'SVG ARTWORK CHECK (proofs and finishing guides excluded)',
+    'Outlining requested: ' + (requested.outlineText ? 'YES' : 'NO'),
+    'Live text in ' + liveTextFiles + ' of ' + artworkCount + ' artwork files. Unverified: ' + unverifiedFiles + '.',
+    'Embedded font data in ' + fontDataFiles + ' files. Check glyph coverage with your printer.',
+    'CutContour indicates an SVG ID only. Confirm spot-colour recognition in the RIP.',
+  ];
+  for (const file of report.files) {
+    if (file.reference) continue;
+    if (file.liveText === null) lines.push('CHECK XML: ' + file.path);
+    else if (file.liveText) lines.push('CHECK TYPE: ' + file.path + ' (' + file.liveText +
+      ' live text elements, ' + (file.embeddedFontData ? 'font data present' : 'no embedded font data detected') + ')');
+  }
+  return lines.join('\n');
+}
+
+function renderPrinterSpecSheetSVG(report = null) {
   const stMm = getStickerMm();
   const bleedMm = ui.stickerBleed ? 2 : 0;
   const brand = ((card && card.brandLeft) || 'HAKU PRESS').trim().toUpperCase();
@@ -753,11 +820,13 @@ function renderPrinterSpecSheetSVG() {
     ['SEAL FORMAT', `${stMm} × ${stMm} mm (${bleedMm ? `${stMm + 4} × ${stMm + 4} mm with 2mm bleed` : 'Exact Trim'}) · ${stickers.length} plate(s)`],
     ['URA-SEAL BACKS', `/seal_backs/ · ${(ui.stickerBackStock || 'washi').toUpperCase()} liner stock (PNG + SVG per plate)`],
     ['WHITE UNDERBASE', `Choke ${ui.chokeMm.toFixed(2)} mm · Solid: ${wm.solidLabel} · Foil KO: ${wm.foilLabel}`],
-    ['DIE-CUT / RIP', ui.cutContour ? 'Magenta #EC008C CutContour layer included' : 'Standard trim (see plate_manifest.json)'],
+    ['DIE-CUT / RIP', report ? `CutContour ID in ${report.stickerCutFiles}/${report.stickerCount} seal fronts · verify RIP` :
+      ui.cutContour ? 'CutContour requested · verify RIP' : 'Standard trim (see plate_manifest.json)'],
     ['BACKING CARD', '63 × 88 mm (69 × 94 mm with 3 mm bleed) · 350–400 gsm matte cardstock'],
     ['BAG HEADER & OFUDA', `Header ${hcD.w}×${hcD.h} mm · Ofuda ${ofD.w}×${ofD.h} mm (${card?.ofudaLayout || 'fuin'})${foldNote}`],
     ['TUCK-BOX DIELINE', `${bxM.w}×${bxM.d}×${bxM.h} mm box · Flat net ${bxM.flatW}×${bxM.flatH} mm${card?.boxWindow99 ? ' · Die-cut window' : ''}`],
-    ['EMBEDDED FONTS', ui.embedFonts ? 'Embedded in SVG' : 'Outlined / External'],
+    ['SVG TEXT', report ? `${report.liveTextFiles} with live text · ${report.unverifiedFiles} unverified · see print_specs.txt` :
+      ui.outlineText ? 'Outlines requested · verify exported files' : 'Outlines not requested'],
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm">
     <rect x="0" y="0" width="2100" height="2970" fill="#faf6ee"/>
@@ -790,6 +859,7 @@ async function exportCompleteReleaseKit() {
   await ensureLib('JSZip', 'vendor/jszip.min.js');
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
   toast('Building Complete Release Kit (.ZIP)…');
+  const requested = { outlineText: !!ui.outlineText, embedFonts: !!ui.embedFonts, cutContour: !!ui.cutContour };
   const zip = new JSZip();
   const stMm = getStickerMm();
   const stickerRes = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
@@ -968,6 +1038,8 @@ async function exportCompleteReleaseKit() {
       2
     )
   );
+  const report = await inspectReleaseSvgs(zip, requested);
+  zip.file('svg_preflight.json', JSON.stringify(report, null, 2));
   const specs = [
     `${(card.brandLeft || 'SOFUBI').toUpperCase()} — PRISM SEAL & BACKING CARD PRINT SPECIFICATIONS`,
     '==================================================================',
@@ -980,9 +1052,7 @@ async function exportCompleteReleaseKit() {
     `   - Spot White solid layers (100% opaque ink): ${getWhiteMaskSummary().solidLabel}.`,
     `   - Spot White soft layers (30% frosted shimmer): ${getWhiteMaskSummary().softLabel}.`,
     `   - Foil knockout layers (0% raw metallic shine-through): ${getWhiteMaskSummary().foilLabel}.`,
-    `   - Embedded webfonts: ${ui.embedFonts ? 'YES (self-contained)' : 'NO'}.`,
-    `   - SVG CutContour RIP die-line (#EC008C): ${ui.cutContour ? 'YES' : 'NO'}.`,
-    `   - SVG text outlined to vector paths: ${ui.outlineText ? 'YES' : 'NO'}.`,
+    `   - SVG CutContour ID found on ${report.stickerCutFiles} of ${report.stickerCount} seal fronts.`,
     '',
     '2. BACKING CARD: Standard 63 x 88 mm trading card footprint.',
     perPlate ? 'One front/back set per plate. Match filenames using backingPrefix in plate_manifest.json.' : 'One shared front/back set.',
@@ -992,11 +1062,11 @@ async function exportCompleteReleaseKit() {
     '   - Check sleeve clearance against the selected trim size before production.',
     '   - Ornamental motifs derived from Thomas W. Cutler (1880), A Grammar of Japanese Ornament and Design (Public Domain).',
   ].join('\n');
-  zip.file('print_specs.txt', specs);
-  zip.file('PRINTER_SPEC_SHEET.svg', renderPrinterSpecSheetSVG());
+  zip.file('print_specs.txt', specs + '\n\n' + releaseSvgNotes(report));
+  zip.file('PRINTER_SPEC_SHEET.svg', renderPrinterSpecSheetSVG(report));
 
   downloadBlob(await zip.generateAsync({ type: 'blob' }), `${studioSlug}_Complete_Release_Kit.zip`);
-  toast('Downloaded Complete Release Kit (.ZIP)');
+  notifyReleaseResult(report, 'Downloaded Complete Release Kit (.ZIP)');
 }
 
 async function exportCleanedHeadsZip() {
@@ -1790,7 +1860,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.15',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.21',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),
@@ -1837,6 +1907,7 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
   const hcDims = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
   const ofDims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
 
+  const requested = { outlineText: !!ui.outlineText, embedFonts: !!ui.embedFonts, cutContour: !!ui.cutContour };
   const zip = new JSZip();
   const usedPaths = new Set();
   try {
@@ -1907,17 +1978,28 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
       } else if (svgOut) {
         svgOut = await finalizeCoordinatedSvg50(svgOut, s);
       }
-      if (svgOut) zip.file(makeUniqueZipPath(usedPaths, item.filename), svgOut);
+      if (svgOut) {
+        item.filename = makeUniqueZipPath(usedPaths, item.filename);
+        zip.file(item.filename, svgOut);
+      }
     }
   } finally {
     if (prevCard && !opts.commitSync) Object.assign(card, prevCard);
   }
   if (suite.checklistCsv) zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_collector_checklist.csv`), suite.checklistCsv);
-  suite.manifest.outlinedText = !!ui.outlineText;
-  suite.manifest.cutContour = !!ui.cutContour;
+  const report = await inspectReleaseSvgs(zip, requested);
+  suite.manifest.svgPreflight = report;
+  suite.manifest.outlinedText = report.outlinedText;
+  // The certificate, list, edition label and promotional art are not die cut.
+  const faceNames = new Set(suite.items.slice(0, 6).map(item => item.filename));
+  const printFaces = report.files.filter(f => faceNames.has(f.path));
+  suite.manifest.cutContour = printFaces.length === 6 && printFaces.every(f => f.cutContour);
+  const notesPath = makeUniqueZipPath(usedPaths, suite.slug + '_svg_preflight.txt');
+  zip.file(notesPath, releaseSvgNotes(report));
+  suite.manifest.files = Object.keys(zip.files).filter(path => !zip.files[path].dir);
   zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_release_manifest.json`), JSON.stringify(suite.manifest, null, 2));
   const blob = await zip.generateAsync({ type: 'blob' });
   downloadBlob(blob, `${suite.slug}_coordinated_release_suite.zip`);
-  toast(`Exported Coordinated Release Suite (${suite.items.length} assets)`);
+  notifyReleaseResult(report, `Exported Coordinated Release Suite (${suite.items.length} assets)`);
   return suite;
 }

@@ -826,6 +826,8 @@ function mountCreateSidebar(box, open) {
     if (!business.isConnected) return;
     const s = stickers[ui.activeIdx];
     if (!s) return;
+    if (title.value !== s.titleText) title.value = s.titleText;
+    if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.querySelector('#summary62')) describeStep();
     for(const badge of box.querySelectorAll('[data-card-scope]')) {
       const own = isActiveCardIndependent();

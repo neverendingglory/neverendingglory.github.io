@@ -2200,24 +2200,28 @@ function pressRun(area) {
     const s2 = document.getElementById('selGangPaperCard');
     if (s1) s1.value = ui.gangPaper;
     if (s2) s2.value = ui.gangPaper;
+    commitHistoryNow();
     update();
   };
   labEl('chkRunBleed83').onchange = (e) => {
     ui.stickerBleed = Boolean(e.target.checked);
     const cb = document.getElementById('chkStickerBleed');
     if (cb) cb.checked = ui.stickerBleed;
+    commitHistoryNow();
     update();
   };
   labEl('chkRunWhite83').onchange = (e) => {
     ui.gangStickerWhitePage = Boolean(e.target.checked);
     const cb = document.getElementById('chkGangStickerWhite');
     if (cb) cb.checked = ui.gangStickerWhitePage;
+    commitHistoryNow();
     update();
   };
   labEl('chkRunBack83').onchange = (e) => {
     ui.gangStickerBackPage = Boolean(e.target.checked);
     const cb = document.getElementById('chkGangStickerBack');
     if (cb) cb.checked = ui.gangStickerBackPage;
+    commitHistoryNow();
     update();
   };
   labEl('inpRunSheetCost83').oninput = (e) => {

@@ -182,16 +182,6 @@ function initQuickEdit88() {
         const target=id==='cBrandLeft' && document.body.dataset.workspace==='Create' && labEl('inpStudioBrand') || src;
         target.value=el.value;
         target.dispatchEvent(new Event(type,{bubbles:true}));
-        if(id==='sTitleText'){
-          const title=labEl('simpleTitle20');
-          if(title)title.value=el.value;
-        }
-        if(['sTitleText','sKanjiText','sBadgeNum','cBrandLeft','cQrUrl','cQrStyle','sHoloStyle','sHoloTexture','sBorderStyle','sBorderFill','sBorderW','sCol1','sAccent','sTitleFont','sCrestMode','sCrestShape'].includes(id)){
-          window.syncCreatePane?.();
-        }
-        if(['sTitleText','sKanjiText','sBorderStyle','sBorderFill','sCol1','sAccent','sHoloStyle','sHoloTexture','sTitleFont','sCrestMode','sCrestShape'].includes(id)){
-          window.scheduleFeaturedLooksRefresh?.();
-        }
         sync();
       });
       label.append(el);
@@ -248,6 +238,14 @@ function initQuickEdit88() {
     });
     panel.querySelector('header button').onclick=()=>close();
     panel.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter' && e.target.type==='text' && !e.isComposing)close()};
+    panel.refreshFields=()=>{
+      if(stickers[ui.activeIdx]!==seal || ui.mode!==mode)return close();
+      for(const [id,field] of controls){
+        const source=labEl(id);
+        if(source && field.value!==source.value) field.value=source.value;
+      }
+      sync();
+    };
     document.body.append(panel);
     sync();
     let alive=true,seq=0;

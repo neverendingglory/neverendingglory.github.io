@@ -300,11 +300,13 @@ function initStickerEvents() {
   // Foil Stock, Micro-Texture, 3D Tilt & Auto-Shimmer controls
   document.getElementById('sHoloStyle').addEventListener('change', (e) => {
     stickers[ui.activeIdx].holoStyle = e.target.value;
+    syncDesignControls(e.target.id);
     commitHistoryNow();
     renderStage();
   });
   document.getElementById('sHoloTexture').addEventListener('change', (e) => {
     stickers[ui.activeIdx].holoTexture = e.target.value;
+    syncDesignControls(e.target.id);
     commitHistoryNow();
     renderStage();
   });

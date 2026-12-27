@@ -3461,8 +3461,8 @@ function installLabShell(open, dlg) {
       const bxD = typeof getTuckBoxDims99 === 'function' ? getTuckBoxDims99(card) : { w: 100, d: 100, h: 100 };
       el.innerHTML = `
         <div class="prod-spec-row"><span>${escXml(tUi('Plates'))}</span><strong>${stickers.length} × ${stMm}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : 'Trim'} · ${choke}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>Hdr ${hcD.w}×${hcD.h} · Ofuda ${ofD.w}×${ofD.h} · Box ${bxD.w}×${bxD.d}×${bxD.h}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : tUi('Trim')} · ${choke}mm</strong></div>
+        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>${tUi('Hdr')} ${hcD.w}×${hcD.h} · ${tUi('Ofuda')} ${ofD.w}×${ofD.h} · ${tUi('Box')} ${bxD.w}×${bxD.d}×${bxD.h}mm</strong></div>
         <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
       `;
       if (typeof window._refreshProdCostEstimator === 'function') window._refreshProdCostEstimator();
@@ -3475,26 +3475,26 @@ function installLabShell(open, dlg) {
     const layerBar = document.createElement('div');
     layerBar.id = 'prodLayerInspectBar';
     layerBar.className = 'prod-layer-bar';
-    const mkLayerToggle = (id, label, getVal, setVal) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.id = id;
-      b.className = 'prod-layer-pill';
-      const sync = () => b.setAttribute('aria-pressed', String(!!getVal()));
-      b.textContent = label;
-      b.onclick = () => {
-        setVal(!getVal());
-        sync();
+    // Delegate to the Studio checkbox so every entry point has identical history.
+    const mkLayerToggle = (id, source, key) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = id;
+      button.className = 'prod-layer-pill';
+      button.textContent = I18N_ID_MAP[id] ? pickLocaleLabel(I18N_ID_MAP[id]) : 'CutContour';
+      button.setAttribute('aria-pressed', String(!!ui[key]));
+      button.onclick = () => {
+        const control = document.getElementById(source);
+        control.checked = !ui[key];
+        control.dispatchEvent(new Event('change', { bubbles: true }));
         syncAllControls();
-        renderStage();
       };
-      sync();
-      return b;
+      return button;
     };
     layerBar.append(
-      mkLayerToggle('btnProdLayerWhite', 'White Mask', () => ui.previewWhiteMask, (v) => { ui.previewWhiteMask = v; }),
-      mkLayerToggle('btnProdLayerCut', 'CutContour', () => ui.cutContour, (v) => { ui.cutContour = v; }),
-      mkLayerToggle('btnProdLayerCrops', 'Crop Marks', () => ui.cropMarks, (v) => { ui.cropMarks = v; })
+      mkLayerToggle('btnProdLayerWhite', 'chkPreviewWhiteMask', 'previewWhiteMask'),
+      mkLayerToggle('btnProdLayerCut', 'chkCutContourSticker', 'cutContour'),
+      mkLayerToggle('btnProdLayerCrops', 'chkCardCropMarks', 'cropMarks')
     );
     box.append(layerBar);
 
@@ -3532,8 +3532,15 @@ function installLabShell(open, dlg) {
         Math.max(1, Math.floor((pw - 18 + 5) / (ofD.w + 5))) * Math.max(1, Math.floor((ph - 18 + 5) / (ofD.h + 5)));
       const ofPerA4 = Math.max(fitOf(210, 297), fitOf(297, 210));
       const ofSheets = Math.ceil(totalStickers / ofPerA4);
-      costDet.querySelector('#outProdCost').textContent =
-        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea) · Cards: ${cardSheets} A4 · Ofuda: ${ofSheets} A4 (${ofPerA4}/sheet)`;
+      const amount = fmtMoney(totalCost, cur), unit = fmtMoney(perUnit, cur);
+      costDet.querySelector('#outProdCost').textContent = pickLocaleLabel([
+        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea) · Cards: ${cardSheets} A4 · Ofuda: ${ofSheets} A4 (${ofPerA4}/sheet)`,
+        `シール${totalStickers}枚（${stickers.length}種×${qty}枚）→ A4用紙${sheets}枚（各${perA4}面）・概算${amount}（1枚${unit}）・台紙 A4 ${cardSheets}枚・お札 A4 ${ofSheets}枚（各${ofPerA4}面）`,
+        `貼紙 ${totalStickers} 張（${stickers.length} 款 × ${qty}）→ A4 ${sheets} 張（每張 ${perA4} 枚）· 估算 ${amount}（每枚 ${unit}）· 背卡 A4 ${cardSheets} 張 · 御札 A4 ${ofSheets} 張（每張 ${ofPerA4} 枚）`,
+        `贴纸 ${totalStickers} 张（${stickers.length} 款 × ${qty}）→ A4 ${sheets} 张（每张 ${perA4} 枚）· 估算 ${amount}（每枚 ${unit}）· 背卡 A4 ${cardSheets} 张 · 御札 A4 ${ofSheets} 张（每张 ${ofPerA4} 枚）`,
+        `스티커 ${totalStickers}개 (${stickers.length}종 × ${qty}) → A4 ${sheets}장 (장당 ${perA4}개) · 예상 ${amount} (개당 ${unit}) · 카드 A4 ${cardSheets}장 · 부적 A4 ${ofSheets}장 (장당 ${ofPerA4}개)`,
+        `สติกเกอร์ ${totalStickers} ดวง (${stickers.length} แบบ × ${qty}) → A4 ${sheets} แผ่น (${perA4} ดวง/แผ่น) · ประมาณ ${amount} (${unit}/ดวง) · การ์ด A4 ${cardSheets} แผ่น · ยันต์ A4 ${ofSheets} แผ่น (${ofPerA4} ชิ้น/แผ่น)`
+      ]);
     };
     costDet.querySelector('#inpCostQty').oninput = updateCostEst;
     costDet.querySelector('#inpCostSheet').oninput = updateCostEst;

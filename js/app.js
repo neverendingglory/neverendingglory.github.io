@@ -582,7 +582,7 @@ function init() {
       ui.stickerBackStock = btn.dataset.uraStock || 'washi';
       syncAllControls();
       renderStage();
-      scheduleAutosave();
+      commitHistoryNow();
     });
   });
   const slitBtn = document.getElementById('btnTogglePeelSlit');
@@ -591,7 +591,7 @@ function init() {
       ui.stickerBackSlit = ui.stickerBackSlit === false;
       syncAllControls();
       renderStage();
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
   document.getElementById('btnCmykProof').addEventListener('click', () => {
@@ -1475,15 +1475,18 @@ function init() {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return JSON.parse(new TextDecoder().decode(bytes));
   };
-  const getStyleLinkKeys = () =>
-    typeof STYLE_SHARE_SCHEMA_KEYS !== 'undefined' && Array.isArray(STYLE_SHARE_SCHEMA_KEYS)
-      ? STYLE_SHARE_SCHEMA_KEYS
-      : ['col1', 'col2', 'accent', 'gold', 'shadow', 'borderStyle', 'titleFont', 'titleFill', 'backdrop', 'holoStyle'];
+  // Fixed wire defaults for v1 links. Legacy partial links only change explicit fields.
+  const linkDefaultsV1 = {
+    centerFillMode: 'none', centerFillCol: '#111114', centerFillOp: 85,
+    centerFillPattern: 'rays', centerFillScale: 100, centerFillInvert: false,
+    centerFillFoilMode: 'block', cornerInlay: false, dieCutCorners: false,
+    titleJitter: false, inkBleed: false, showPlate: false, tategakiSide: 'none',
+  };
   window.buildStyleShareUrl = () => {
     const s = stickers[ui.activeIdx] || stickers[0];
-    const pack = {};
-    for (const k of getStyleLinkKeys()) {
-      if (s && s[k] !== undefined && k !== 'tategakiText' && k !== 'badgePrefix') pack[k] = s[k];
+    const pack = { _v: 1 };
+    for (const key of STYLE_SHARE_SCHEMA_KEYS) {
+      if (s && s[key] !== undefined && s[key] !== linkDefaultsV1[key]) pack[key] = s[key];
     }
     const base = window.location.href.split('#')[0];
     try {
@@ -1497,21 +1500,38 @@ function init() {
     if (!h.startsWith('#style=')) return false;
     try {
       const pack = decodeStyleUtf8B64(h.slice(7));
-      if (!pack || typeof pack !== 'object') return false;
+      if (!pack || typeof pack !== 'object' || Array.isArray(pack)) return false;
       const s = stickers[ui.activeIdx] || stickers[0];
       if (!s) return false;
       if (pack.titleFillMode !== undefined && pack.titleFill === undefined) pack.titleFill = pack.titleFillMode;
-      for (const k of getStyleLinkKeys()) if (pack[k] !== undefined) s[k] = pack[k];
-      commitHistoryNow();
+      const defaults = makeSticker({});
+      const patch = {};
+      if (!STYLE_SHARE_SCHEMA_KEYS.some(key => Object.hasOwn(pack, key))) return false;
+      const values = pack._v === 1 ? { ...linkDefaultsV1, ...pack } : pack;
+      for (const key of STYLE_SHARE_SCHEMA_KEYS) {
+        if (!Object.hasOwn(values, key)) continue;
+        const value = values[key];
+        if (key === 'foilLift38') {
+          if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100)) return false;
+        } else if (typeof value !== typeof defaults[key]) return false;
+        if (typeof value === 'number' && !Number.isFinite(value)) return false;
+        if (typeof value === 'string' && (value.length > 256 || /[<>]/.test(value))) return false;
+        if (value !== s[key]) patch[key] = value;
+      }
+      clearStyleUrlHash();
+      if (!Object.keys(patch).length) return false;
+      Object.assign(s, patch);
+      // Opening a link alone must not overwrite a saved project.
+      commitHistoryNow({ autosave: false });
       syncAllControls();
       renderStage();
+      loadActiveFonts().then(renderStage);
       toast('Loaded shared style from link');
       return true;
     } catch {
       return false;
     }
   };
-  applyStyleFromUrlHash();
   document.getElementById('btnExportSocialKit')?.addEventListener('click', () => {
     if (typeof exportSocialLaunchKitZip === 'function') exportSocialLaunchKitZip();
   });
@@ -1555,7 +1575,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.15`,
+      `Haku Press Studio v42.21`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -2141,15 +2161,18 @@ function init() {
   });
   loadActiveFonts().then(() => (ui.autoFit ? applyFitZoom() : renderStage()));
 
-  if (!EMBEDDED_STATE) {
+  if (EMBEDDED_STATE) {
+    applyStyleFromUrlHash();
+  } else {
     loadPersistedStudioState().then((saved) => {
-      if (applySavedState(saved)) {
+      const restored = applySavedState(saved);
+      if (restored) {
         lastHistorySnapshot = captureStudioSnapshot();
         syncHistoryButtons();
         syncAllControls();
         loadActiveFonts().then(() => (ui.autoFit ? applyFitZoom() : renderStage()));
-        toast('Restored your saved studio session!');
       }
+      if (!applyStyleFromUrlHash() && restored) toast('Restored your saved studio session!');
     });
   }
 }

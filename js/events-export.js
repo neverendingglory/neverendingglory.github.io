@@ -98,12 +98,10 @@ const PRINT_SHOP_PRESETS = {
 function applyPrintShopPreset(key) {
   const p = PRINT_SHOP_PRESETS[key];
   if (!p) return;
-  const resEl = document.getElementById('selStickerRes');
-  if (resEl) resEl.value = p.stickerRes;
-  const dpiEl = document.getElementById('selCardDpi');
-  if (dpiEl) dpiEl.value = p.cardDpi;
-  const cbEl = document.getElementById('chkCardBleed');
-  if (cbEl) cbEl.checked = p.cardBleed;
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  ui.stickerRes = p.stickerRes;
+  ui.cardDpi = p.cardDpi;
+  ui.cardBleed = p.cardBleed;
   ui.stickerBleed = p.stickerBleed;
   ui.packBleed = p.cardBleed;
   ui.cutContour = p.cutContour;
@@ -128,17 +126,13 @@ function initExportEvents() {
     bPs2.addEventListener('click', () =>
       applyPrintShopPreset(document.getElementById('selPrintShopPreset2')?.value)
     );
-  const syncGangPaper = (val) => {
-    ui.gangPaper = val || 'a4';
-    const s1 = document.getElementById('selGangPaperSticker');
-    const s2 = document.getElementById('selGangPaperCard');
-    if (s1) s1.value = ui.gangPaper;
-    if (s2) s2.value = ui.gangPaper;
-  };
-  const gp1 = document.getElementById('selGangPaperSticker');
-  const gp2 = document.getElementById('selGangPaperCard');
-  if (gp1) gp1.addEventListener('change', (e) => syncGangPaper(e.target.value));
-  if (gp2) gp2.addEventListener('change', (e) => syncGangPaper(e.target.value));
+  for (const [id, key] of Object.entries(PRINT_FIELDS)) {
+    document.getElementById(id)?.addEventListener('change', ({ target }) => {
+      ui[key] = target.type === 'checkbox' ? target.checked : target.value;
+      syncPrintSettings();
+      commitHistoryNow();
+    });
+  }
   const closeDeskMenus = () => {
     document.querySelectorAll('details.desk-menu[open]').forEach((d) => {
       d.open = false;
@@ -161,29 +155,30 @@ function initExportEvents() {
     packBleedEl.addEventListener('change', (e) => {
       ui.packBleed = e.target.checked;
       renderStage();
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
   const stBleedEl = document.getElementById('chkStickerBleed');
   if (stBleedEl) {
     stBleedEl.addEventListener('change', (e) => {
       ui.stickerBleed = e.target.checked;
+      window._refreshProdSpecSummary?.();
       renderStage();
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
   const gswEl = document.getElementById('chkGangStickerWhite');
   if (gswEl) {
     gswEl.addEventListener('change', (e) => {
       ui.gangStickerWhitePage = e.target.checked;
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
   const gsbEl = document.getElementById('chkGangStickerBack');
   if (gsbEl) {
     gsbEl.addEventListener('change', (e) => {
       ui.gangStickerBackPage = e.target.checked;
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
 
@@ -198,6 +193,8 @@ function initExportEvents() {
 
   const syncEmbedToggle = (checked) => {
     ui.embedFonts = checked;
+    syncPrintSettings();
+    commitHistoryNow();
     const a = document.getElementById('chkEmbedFontsSticker');
     const b = document.getElementById('chkEmbedFontsCard');
     if (a) a.checked = checked;
@@ -212,6 +209,8 @@ function initExportEvents() {
 
   const syncOutlineToggle = (checked) => {
     ui.outlineText = checked;
+    syncPrintSettings();
+    commitHistoryNow();
     const a = document.getElementById('chkOutlineTextSticker');
     const b = document.getElementById('chkOutlineTextCard');
     if (a) a.checked = checked;
@@ -226,6 +225,8 @@ function initExportEvents() {
 
   const syncCutContourToggle = (checked) => {
     ui.cutContour = checked;
+    syncPrintSettings();
+    commitHistoryNow();
     const a = document.getElementById('chkCutContourSticker');
     const b = document.getElementById('chkCutContourCard');
     if (a) a.checked = checked;
@@ -240,16 +241,20 @@ function initExportEvents() {
 
   document.getElementById('chkCardCropMarks').addEventListener('change', (e) => {
     ui.cropMarks = e.target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
     renderStage();
   });
   document.getElementById('chkPreviewWhiteMask').addEventListener('change', (e) => {
     ui.previewWhiteMask = e.target.checked;
+    syncPrintSettings();
     renderStage();
   });
   document.getElementById('sChokeMm').addEventListener('input', (e) => {
     ui.chokeMm = parseFloat(e.target.value);
+    window._refreshProdSpecSummary?.();
     document.getElementById('vChokeMm').textContent = ui.chokeMm.toFixed(2) + 'mm';
-    scheduleAutosave();
+    scheduleHistoryCommit();
     if (ui.previewWhiteMask) renderStage();
   });
 
@@ -258,7 +263,7 @@ function initExportEvents() {
     if (!el) return;
     el.addEventListener('change', (e) => {
       ui.whiteMaskLayers[key] = whiteMaskLevel(e.target.value);
-      scheduleAutosave();
+      commitHistoryNow();
       renderStage();
     });
   };
@@ -270,7 +275,7 @@ function initExportEvents() {
   const applyWhiteMaskPreset = (layers, label) => {
     ui.whiteMaskLayers = normalizeWhiteMaskLayers(layers);
     syncAllControls();
-    scheduleAutosave();
+    commitHistoryNow();
     renderStage();
     toast(`Spot White preset: ${label}`);
   };
@@ -292,6 +297,8 @@ function initExportEvents() {
 
   const syncKitPerCard = (checked) => {
     ui.kitPerCardBacking = checked;
+    syncPrintSettings();
+    commitHistoryNow();
     const a = document.getElementById('chkKitPerCard1');
     const b = document.getElementById('chkKitPerCard2');
     if (a) a.checked = checked;
@@ -455,7 +462,7 @@ function initExportEvents() {
   if (psdCmykEl) {
     psdCmykEl.addEventListener('change', (e) => {
       ui.psdCmyk = e.target.checked;
-      scheduleAutosave();
+      commitHistoryNow();
     });
   }
 

@@ -457,7 +457,7 @@ function initStageContextMenu() {
         ui.stickerBackStock = stocks[(stocks.indexOf(ui.stickerBackStock || 'washi') + 1) % stocks.length];
         syncAllControls();
         renderStage();
-        scheduleAutosave();
+        commitHistoryNow();
       }]);
       items.push([ui.stickerBackSlit === false ? 'Show peel slit preview' : 'Hide peel slit preview', () => {
         labEl('btnTogglePeelSlit')?.click();

@@ -1,3 +1,25 @@
+## 42.21
+- Inspect final SVGs in coordinated and complete release ZIPs. Record live text, embedded font data, CutContour IDs and unreadable files. Warn when requested outlines leave live text. Font data alone cannot confirm glyph coverage or RIP compatibility.
+- Fix proof-sheet pagination so packaging is appended once and complete ZIP generation can finish.
+- Keep the coordinated manifest filenames aligned with actual ZIP entries.
+
+## 42.20
+- Link Production layer buttons to Studio controls and localize white mask, crop marks, packaging measurements and cost estimates in all six languages.
+
+## 42.19
+- Synchronize Studio edits with Create and Quick Edit, including foil and border selectors, without duplicating history entries.
+
+## 42.18
+- Apply shared styles after saved or embedded projects load. Opening a link adds one undoable edit without immediately saving over the active project.
+- Exclude personal lettering from incoming and outgoing links. Read legacy links and compact links with versioned defaults.
+
+## 42.17
+- Restore print settings, white mask levels, liner stock and peel slit in Undo and Redo. Keep workspace surface and overlap preferences independent.
+
+## 42.16
+- Persist print options across JSON and browser saves, including card bleed, DPI, sticker resolution, font handling, crop marks, CutContour, backing options and paper sizes.
+- Refresh mirrored print controls and Production layer indicators.
+
 ## 42.15
 - Clone a detached colourway from the current design or a saved project, including independent backing cards. Save the copy and its index entry together.
 - Open Header Studio from the start screen and preserve the current palette when undoing master style sync.

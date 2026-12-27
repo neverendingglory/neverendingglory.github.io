@@ -648,7 +648,8 @@ async function buildHomeProofSheetPages(paperKey) {
   const pages = [];
   let globalIdx = 0;
 
-  for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+  // Only sticker pages have batches. The packaging page is appended below.
+  for (let pIdx = 0; pIdx < chunks.length; pIdx++) {
     const batch = chunks[pIdx];
     const isFirst = pIdx === 0;
     const baseY = isFirst ? p1StartY : contStartY;

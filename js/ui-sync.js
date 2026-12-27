@@ -474,8 +474,38 @@ function renderStylePresetSelect() {
   if (prev !== '' && Number(prev) < stylePresets.length) sel.value = prev;
 }
 
+const PRINT_FIELDS = {
+  selStickerRes: 'stickerRes', selCardDpi: 'cardDpi', chkCardBleed: 'cardBleed',
+  selProofPaper: 'proofPaper', selGangPaperSticker: 'gangPaper', selGangPaperCard: 'gangPaper',
+};
+
+function syncPrintSettings() {
+  for (const [id, key] of Object.entries(PRINT_FIELDS)) {
+    const control = document.getElementById(id);
+    if (control) control[control.type === 'checkbox' ? 'checked' : 'value'] = ui[key];
+  }
+  for (const [id, key] of [['btnProdLayerWhite', 'previewWhiteMask'], ['btnProdLayerCut', 'cutContour'],
+    ['btnProdLayerCrops', 'cropMarks']]) {
+    document.getElementById(id)?.setAttribute('aria-pressed', String(!!ui[key]));
+  }
+}
+
+// Quick Edit dispatches the original Studio control's event. Reflect it once
+// without a second stage render, synthetic event or history entry.
+const CREATE_MIRRORS = new Set([
+  'sTitleText', 'sKanjiText', 'sBadgeNum', 'cBrandLeft', 'cQrUrl', 'cQrStyle', 'cShowQr',
+  'sHoloStyle', 'sHoloTexture', 'sBorderStyle', 'sBorderFill', 'sBorderW', 'sTitleFont',
+  'sCol1', 'sCol2', 'sGold', 'sAccent', 'sShadow', 'sCrestMode', 'sCrestShape', 'sKamonType',
+]);
+function syncDesignControls(id) {
+  if (!id || CREATE_MIRRORS.has(id)) {
+    window.syncCreatePane?.();
+    window.scheduleFeaturedLooksRefresh?.();
+  }
+  labEl('quick88')?.refreshFields?.();
+}
+
 function syncAllControls() {
-  if (labEl('simpleTitle20')) labEl('simpleTitle20').value = stickers[ui.activeIdx].titleText;
   const s = stickers[ui.activeIdx];
   renderSeriesStrip();
   renderHeadLibraryGrid();
@@ -543,9 +573,6 @@ function syncAllControls() {
   if (btnShared) btnShared.setAttribute('aria-pressed', String(!indep));
   if (btnIndep) btnIndep.setAttribute('aria-pressed', String(indep));
   if (scopeActs) scopeActs.classList.toggle('hidden', !indep);
-  if (labEl('inpStudioBrand')) labEl('inpStudioBrand').value = card.brandLeft;
-  if (typeof window.syncCreatePane === 'function') window.syncCreatePane();
-  if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
   document.getElementById('cBrandLeft').value = card.brandLeft;
   document.getElementById('linkWrap30').hidden = card.headerMode !== 'collab';
   document.getElementById('linkLabel30').textContent =
@@ -944,6 +971,7 @@ function syncAllControls() {
   document.getElementById('vCenterFillScale').textContent = (s.centerFillScale ?? 100) + '%';
   document.getElementById('sCenterFillInvert').checked = !!s.centerFillInvert;
   document.getElementById('sGuides').checked = ui.stickerGuides;
+  syncPrintSettings();
   document.getElementById('chkExportTransparent').checked = ui.exportTransparent;
   document.getElementById('chkExportArt').checked = ui.exportArt;
   const embS = document.getElementById('chkEmbedFontsSticker');
@@ -1120,6 +1148,7 @@ function syncAllControls() {
       : 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';
   }
   if (typeof renderStagePlateFilmstrip === 'function') renderStagePlateFilmstrip();
+  syncDesignControls();
   if (typeof window._refreshProdSpecSummary === 'function') window._refreshProdSpecSummary();
 }
 
@@ -1150,6 +1179,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
       const tatCnt = document.getElementById('vTategakiCount');
       if (tatCnt) tatCnt.textContent = `(${Array.from(String(val || '').trim()).length}/12)`;
     }
+    syncDesignControls(id);
     if (needsFontReload) loadActiveFonts().then(renderStage);
     else renderStage();
     if (ev === 'change') commitHistoryNow();
@@ -1169,6 +1199,7 @@ function bindCard(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);
     if (valId) document.getElementById(valId).textContent = fmtFn ? fmtFn(val) : val;
 
+    syncDesignControls(id);
     if (needsFontReload) loadActiveFonts().then(renderStage);
     else renderStage();
     if (ev === 'change') commitHistoryNow();

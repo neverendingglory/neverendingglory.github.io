@@ -1435,6 +1435,7 @@ function openHeader42() {
       pad.checked = !!ui.packBleed;
       pad.oninput = () => {
         ui.packBleed = pad.checked;
+        commitHistoryNow();
         syncAllControls();
         paint();
       };
@@ -2054,6 +2055,7 @@ function openOfudaStudio() {
   guidesChk.onchange = paintPreview;
   bleedChk.onchange = () => {
     ui.packBleed = bleedChk.checked;
+    commitHistoryNow();
     syncAllControls();
     paintPreview();
     renderStage();
@@ -2277,6 +2279,7 @@ function openBoxStudio99() {
   guidesChk.onchange = paintPreview;
   bleedChk.onchange = () => {
     ui.packBleed = bleedChk.checked;
+    commitHistoryNow();
     syncAllControls();
     paintPreview();
   };

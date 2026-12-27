@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.15';
+const STUDIO_VERSION = '42.21';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -390,6 +390,61 @@ function cloneCardState(src) {
   };
 }
 
+// Full project replacements start from the original controls' defaults.
+// Partial restores inherit omitted settings from the active design.
+const EXPORT_DEFAULTS = {
+  exportArt: true,
+  exportTransparent: true,
+  embedFonts: true,
+  outlineText: false,
+  cutContour: false,
+  cropMarks: false,
+  stickerMm: 48,
+  stickerBleed: false,
+  gangStickerWhitePage: true,
+  gangStickerBackPage: false,
+  gangPaper: 'a4',
+  proofPaper: 'a4',
+  packBleed: false,
+  chokeMm: 0.2,
+  whiteMaskLayers: { art: 100, title: 100, crestBadge: 100, border: 100 },
+  printShopPreset: 'stickerapp',
+  kitPerCardBacking: false,
+  deskSurface: 'washi',
+  stickerBackStock: 'washi',
+  psdCmyk: true,
+  stickerBackSlit: true,
+  autoAvoidOverlap: false,
+  stickerRes: '2048',
+  cardDpi: '600',
+  cardBleed: true,
+};
+const EXPORT_CHOICES = {
+  stickerRes: ['1024', '2048', '3000'],
+  cardDpi: ['300', '600'],
+  gangPaper: ['a4', 'a3', 'letter'],
+  proofPaper: ['a4', 'letter'],
+  stickerBackStock: ['washi', 'showa', 'sky', 'kraft'],
+  deskSurface: ['washi', 'yakisugi', 'hinoki', 'mat'],
+};
+
+function normalizeExportPrefs(raw, fallback = EXPORT_DEFAULTS) {
+  const result = {};
+  for (const [key, initial] of Object.entries(EXPORT_DEFAULTS)) {
+    const value = raw[key];
+    result[key] = fallback[key] ?? initial;
+    if (typeof initial === 'boolean' && typeof value === 'boolean') result[key] = value;
+    if (EXPORT_CHOICES[key] && ['number', 'string'].includes(typeof value) &&
+        EXPORT_CHOICES[key].includes(String(value))) result[key] = String(value);
+  }
+  if (typeof raw.printShopPreset === 'string' && typeof PRINT_SHOP_PRESETS !== 'undefined' &&
+      Object.hasOwn(PRINT_SHOP_PRESETS, raw.printShopPreset)) result.printShopPreset = raw.printShopPreset;
+  if ([48, 52, 60].includes(Number(raw.stickerMm))) result.stickerMm = Number(raw.stickerMm);
+  if (Number.isFinite(raw.chokeMm)) result.chokeMm = Math.max(0, Math.min(0.5, raw.chokeMm));
+  result.whiteMaskLayers = normalizeWhiteMaskLayers(raw.whiteMaskLayers ?? result.whiteMaskLayers);
+  return result;
+}
+
 function buildSerializedStudioPayload() {
   return {
     version: 5,
@@ -401,23 +456,7 @@ function buildSerializedStudioPayload() {
     stylePresets,
     projectFolders: typeof getProjectFoldersMap === 'function' ? getProjectFoldersMap() : {},
     activeIdx: ui.activeIdx,
-    exportPrefs: {
-      exportTransparent: !!ui.exportTransparent,
-      exportArt: !!ui.exportArt,
-      stickerMm: getStickerMm(),
-      stickerBleed: !!ui.stickerBleed,
-      gangStickerWhitePage: ui.gangStickerWhitePage !== false,
-      gangStickerBackPage: !!ui.gangStickerBackPage,
-      packBleed: !!ui.packBleed,
-      chokeMm: ui.chokeMm,
-      whiteMaskLayers: normalizeWhiteMaskLayers(ui.whiteMaskLayers),
-      printShopPreset: ui.printShopPreset || 'stickerapp',
-      stickerBackStock: ui.stickerBackStock || 'washi',
-      deskSurface: ui.deskSurface || 'washi',
-      psdCmyk: ui.psdCmyk !== false,
-      stickerBackSlit: ui.stickerBackSlit !== false,
-      autoAvoidOverlap: !!ui.autoAvoidOverlap,
-    },
+    exportPrefs: normalizeExportPrefs(ui),
   };
 }
 
@@ -493,51 +532,8 @@ function applyLoadedStudioState(saved, opts) {
     ui.activeIdx = 0;
   }
   syncActiveCardBinding();
-  for (const k of ['exportTransparent', 'exportArt']) {
-    if (typeof saved.exportPrefs?.[k] === 'boolean') ui[k] = saved.exportPrefs[k];
-    else if (replaceAssets) ui[k] = true;
-  }
-  if (saved.exportPrefs && typeof saved.exportPrefs === 'object') {
-    if ([48, 52, 60].includes(Number(saved.exportPrefs.stickerMm))) {
-      ui.stickerMm = Number(saved.exportPrefs.stickerMm);
-    }
-    if (typeof saved.exportPrefs.stickerBleed === 'boolean') {
-      ui.stickerBleed = saved.exportPrefs.stickerBleed;
-    }
-    if (typeof saved.exportPrefs.gangStickerWhitePage === 'boolean') {
-      ui.gangStickerWhitePage = saved.exportPrefs.gangStickerWhitePage;
-    }
-    if (typeof saved.exportPrefs.gangStickerBackPage === 'boolean') {
-      ui.gangStickerBackPage = saved.exportPrefs.gangStickerBackPage;
-    }
-    if (typeof saved.exportPrefs.packBleed === 'boolean') {
-      ui.packBleed = saved.exportPrefs.packBleed;
-    }
-    if (typeof saved.exportPrefs.chokeMm === 'number' && !isNaN(saved.exportPrefs.chokeMm)) {
-      ui.chokeMm = Math.max(0, Math.min(0.5, saved.exportPrefs.chokeMm));
-    }
-    if (saved.exportPrefs.whiteMaskLayers && typeof saved.exportPrefs.whiteMaskLayers === 'object') {
-      ui.whiteMaskLayers = normalizeWhiteMaskLayers(saved.exportPrefs.whiteMaskLayers);
-    }
-    if (typeof saved.exportPrefs.printShopPreset === 'string') {
-      ui.printShopPreset = saved.exportPrefs.printShopPreset;
-    }
-    if (typeof saved.exportPrefs.stickerBackStock === 'string') {
-      ui.stickerBackStock = saved.exportPrefs.stickerBackStock;
-    }
-    if (typeof saved.exportPrefs.deskSurface === 'string') {
-      ui.deskSurface = saved.exportPrefs.deskSurface;
-    }
-    if (typeof saved.exportPrefs.psdCmyk === 'boolean') {
-      ui.psdCmyk = saved.exportPrefs.psdCmyk;
-    }
-    if (typeof saved.exportPrefs.stickerBackSlit === 'boolean') {
-      ui.stickerBackSlit = saved.exportPrefs.stickerBackSlit;
-    }
-    if (typeof saved.exportPrefs.autoAvoidOverlap === 'boolean') {
-      ui.autoAvoidOverlap = saved.exportPrefs.autoAvoidOverlap;
-    }
-  }
+  Object.assign(ui, normalizeExportPrefs(saved.exportPrefs || {}, replaceAssets ? EXPORT_DEFAULTS : ui));
+  syncPrintSettings();
   restoreProjectVectors(stickers, card);
   pruneUnusedArtAssets();
   return true;
@@ -612,7 +608,7 @@ const STYLE_SHARE_SCHEMA_KEYS = Array.from(
     'holoTexture',
     'foilLift38',
     ...STYLE_PRESET_KEYS,
-  ])
+  ].filter(key => key !== 'tategakiText' && key !== 'badgePrefix'))
 );
 
 function clearStyleUrlHash() {
@@ -1623,23 +1619,8 @@ const ui = {
   zoom: 100,
   autoFit: true,
   stickerGuides: false,
-  exportArt: true,
-  exportTransparent: true,
-  embedFonts: true,
-  outlineText: false,
-  cutContour: false,
-  cropMarks: false,
-  stickerMm: 48,
-  stickerBleed: false,
-  gangStickerWhitePage: true,
-  gangStickerBackPage: false,
-  gangPaper: 'a4',
-  packBleed: false,
-  chokeMm: 0.2,
+  ...normalizeExportPrefs({}),
   previewWhiteMask: false,
-  whiteMaskLayers: { art: 100, title: 100, crestBadge: 100, border: 100 },
-  printShopPreset: 'stickerapp',
-  kitPerCardBacking: false,
   autoShimmer: false,
   holo3dTilt: true,
   matteProof: false,
@@ -1647,11 +1628,6 @@ const ui = {
   proofSplit: false,
   proofSplitPct: 50,
   cardRoundedCorners: false,
-  deskSurface: 'washi',
-  stickerBackStock: 'washi',
-  psdCmyk: true,
-  stickerBackSlit: true,
-  autoAvoidOverlap: false,
   showRulers: window.innerWidth >= 1024,
   headerFolded: false,
   headerView: 'flat',
@@ -1668,12 +1644,12 @@ let lastHistorySnapshot = null;
 let historyDebounceTimer = null;
 
 function captureStudioSnapshot() {
+  // Workspace and editing preferences stay put when a design edit is undone.
+  const { deskSurface, autoAvoidOverlap, ...printSettings } = normalizeExportPrefs(ui);
   return {
     // Keep references to immutable strings, including across project swaps.
     artAssets: getReferencedArtAssets(),
-    exportTransparent: ui.exportTransparent,
-    exportArt: ui.exportArt,
-    stickerMm: getStickerMm(),
+    printSettings,
     activeIdx: ui.activeIdx,
     headLibrary: headLibrary.map((h) => ({ ...h })),
     stickers: structuredClone(stickers),
@@ -1688,7 +1664,7 @@ function syncHistoryButtons() {
   if (rBtn) rBtn.disabled = historyFuture.length === 0 || historyDebounceTimer !== null;
 }
 
-function commitHistoryNow() {
+function commitHistoryNow({ autosave = true } = {}) {
   window.refreshInspector129?.();
   clearTimeout(historyDebounceTimer);
   historyDebounceTimer = null;
@@ -1700,7 +1676,7 @@ function commitHistoryNow() {
   lastHistorySnapshot = captureStudioSnapshot();
   pruneUnusedArtAssets();
   syncHistoryButtons();
-  scheduleAutosave();
+  if (autosave) scheduleAutosave();
 }
 
 function scheduleHistoryCommit() {
@@ -1714,7 +1690,7 @@ function scheduleHistoryCommit() {
 
 function restoreSnapshot(snap) {
   if (!snap) return;
-  for (const k of ['exportTransparent', 'exportArt', 'stickerMm']) if (k in snap) ui[k] = snap[k];
+  if (snap.printSettings) Object.assign(ui, normalizeExportPrefs(snap.printSettings, ui));
   if (snap.artAssets) artAssets = { ...snap.artAssets };
   if (Array.isArray(snap.headLibrary)) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
