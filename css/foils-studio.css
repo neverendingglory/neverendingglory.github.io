@@ -424,14 +424,13 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #pressLab #btnLabBack {background:transparent;color:#ffedc5;border-color:#8e7e5b;padding:6px 9px;font:600 13px system-ui}
 #pressLab #btnLabBack[hidden] {display:none!important}
 #pressLab #btnLabBack:hover {background:#464539}
-#lblLabPath {color:#e9cb91;font:600 13px system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#lblLabPath {color:#e9cb91;min-width:0}
 #pressLab > header {flex-wrap:nowrap}
 #pressLab > header > strong, #pressLab #btnLabBack, #pressLab #labClose {flex:none}
 #pressLab #labNavRail .lab-nav-group {display:flex;align-items:center;gap:8px}
 #labNavRail .lab-nav-group::after {content:'';height:1px;flex:1;background:currentColor;opacity:.25}
 #pressLab #labNavRail button[aria-pressed=true] {box-shadow:inset 3px 0 var(--red)}
 @media(max-width:760px) {
-  #lblLabPath {display:none}
   #pressLab > header {padding:8px;gap:6px}
   #pressLab > header > strong {font-size:16px;flex:1;min-width:0}
   #pressLab #labClose, #pressLab #btnLabBack {padding:6px;font-size:12px}

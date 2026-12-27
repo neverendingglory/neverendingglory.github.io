@@ -1046,9 +1046,6 @@ body[data-theme] #previewMount[data-view='spread'] .specimen-col71 {
 body[data-theme] #previewMount .plate-caption71 {
   display: inline-flex;
   align-items: center;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
   gap: 6px;
   padding: 2px 8px 2px 3px;
   border-radius: 3px;
@@ -1064,15 +1061,6 @@ body[data-theme] #previewMount .plate-caption71 {
   color: var(--ink);
   opacity: 0.92;
   transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
-}
-body[data-theme] #previewMount .plate-num71 {
-  flex: none;
-}
-body[data-theme] #previewMount .plate-title71 {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 body[data-theme] .plate-num71 {
   display: inline-grid;
@@ -2670,17 +2658,33 @@ body[data-theme] #pressLab #labNavRail nav button.has-tool-icon::before {
 }
 
 /* Clickable breadcrumb bar & Favourite tool toggle in Design Lab header */
-body[data-theme] #pressLab .lab-breadcrumb76 {
+/* The header breadcrumb is a nav too. Reset the vertical tool rail layout. */
+#pressLab .lab-breadcrumb76 {
   display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  flex: 1 1 0;
   min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
   font: 600 12px/1.2 var(--hp-ui);
   color: var(--muted);
-  overflow: hidden;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
-body[data-theme] #pressLab .lab-breadcrumb76:empty {
+#pressLab .lab-breadcrumb76:empty {
   display: none;
+}
+#pressLab .lab-breadcrumb76 > * {
+  flex: none;
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+  font: inherit;
 }
 body[data-theme] #pressLab .lab-crumb-link76 {
   padding: 2px 6px !important;
@@ -2695,15 +2699,15 @@ body[data-theme] #pressLab .lab-crumb-link76:hover {
   background: var(--hp-accent) !important;
   border-color: var(--hp-brass-hair) !important;
 }
-.lab-crumb-sep76 {
+#pressLab .lab-crumb-sep76 {
   color: var(--hp-gilt);
   font-weight: 700;
 }
-.lab-crumb-cat76 {
+#pressLab .lab-crumb-cat76 {
   color: var(--muted);
   white-space: nowrap;
 }
-.lab-crumb-cur76 {
+#pressLab .lab-crumb-cur76 {
   color: var(--ink);
   font-weight: 700;
   white-space: nowrap;
@@ -2724,6 +2728,60 @@ body[data-theme] #pressLab .lab-fav-header-btn76[aria-pressed='true'] {
 }
 
 /* Quiet tool description context banner at the top of each open studio */
+@media (max-width: 1200px) {
+  #pressLab .lab-breadcrumb76 { flex-wrap: nowrap; }
+}
+@media (max-width: 540px) {
+  #pressLab .lab-breadcrumb76 {
+    font-size: 11px;
+  }
+  body[data-theme] #pressLab .lab-breadcrumb76 .lab-crumb-link76 {
+    padding-inline: 2px !important;
+    font-size: inherit !important;
+  }
+  #pressLab > header:has(.lab-breadcrumb76:not(:empty)) {
+    padding-inline: 8px !important;
+    gap: 5px;
+  }
+  #pressLab > header:has(.lab-breadcrumb76:not(:empty)) #selLabPlate {
+    max-width: 22vw;
+    min-width: 0;
+  }
+}
+
+/* Tighten only the Borders gallery, leaving other Lab toolbars alone. */
+#pressLab > section:has(#borderSearchInput) > .labTools {
+  gap: 6px;
+  align-items: center;
+}
+#pressLab .labTools #borderSearchInput { flex: 1 1 140px; max-width: 260px; }
+#pressLab .labTools #groups32 { min-width: 0; max-width: 100%; }
+#pressLab > section:has(#borderSearchInput) > p { margin-block: 6px; }
+#pressLab > section:has(#borderSearchInput) > .labActions {
+  padding-block: 6px;
+  margin-bottom: 8px;
+  gap: 6px;
+}
+#pressLab > section:has(#borderSearchInput) > .labGrid {
+  align-content: start;
+  gap: 8px;
+}
+
+@media (max-width: 540px) {
+  #pressLab > section:has(#borderSearchInput) > .labTools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  #pressLab .labTools #borderSearchInput,
+  #pressLab .labTools #groups32 { width: 100%; }
+  #pressLab .labTools:has(#borderSearchInput) > button {
+    min-width: 0;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  #pressLab .labTools:has(#borderSearchInput) > button:last-child { grid-column: 2 / -1; }
+}
+
 .lab-tool-context76 {
   display: flex;
   align-items: center;
@@ -2907,7 +2965,8 @@ body[data-theme] #pressLab .labActions #labChoice {
 }
 
 @media (max-width: 760px) {
-  body[data-theme] #pressLab .lab-breadcrumb76 {
+  /* The first link already names Design Lab. Retain the title on Home. */
+  #pressLab > header:has(.lab-breadcrumb76:not(:empty)) > strong {
     display: none;
   }
   .lab-tool-context76 {

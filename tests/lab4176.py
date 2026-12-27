@@ -53,6 +53,27 @@ with sync_playwright() as w:
     assert p.locator('#lblLabPath .lab-crumb-link76').count() == 1
     assert p.is_visible('#btnLabFavTool76')
 
+    # Header navigation must not inherit the tool rail's column layout.
+    for width in (1440, 768, 390, 320, 1280):
+        p.set_viewport_size({'width': width, 'height': 900})
+        p.wait_for_timeout(150)
+        assert p.eval_on_selector('#lblLabPath', '''nav => {
+            const css = getComputedStyle(nav);
+            const centers = [...nav.children].map(el => {
+                const r = el.getBoundingClientRect();
+                return r.top + r.height / 2;
+            });
+            const header = nav.parentElement;
+            return centers.length === 5 && css.flexDirection === 'row' &&
+                Math.max(...centers) - Math.min(...centers) < 2 &&
+                nav.clientWidth > 0 && nav.offsetHeight <= 40 &&
+                (nav.scrollWidth <= nav.clientWidth || css.overflowX === 'auto') &&
+                header.scrollWidth <= header.clientWidth + 1 && header.offsetHeight <= 64;
+        }'''), width
+        assert p.eval_on_selector('#pressLab > section', '''s =>
+            s.scrollWidth <= s.clientWidth + 2 && s.querySelector('.labTools').offsetHeight <= 100 &&
+            s.querySelector('.labGrid').offsetHeight > 0'''), width
+
     # Star Borders as a favourite tool -> verify rail & Home shelves show it
     p.click('#btnLabFavTool76')
     assert p.get_attribute('#btnLabFavTool76', 'aria-pressed') == 'true'
