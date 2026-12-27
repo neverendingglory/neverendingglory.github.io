@@ -6,7 +6,7 @@ function initQuickEdit88() {
   if (!desk || desk.dataset.quick88) return;
   desk.dataset.quick88='1';
   let tap, close = () => {};
-  function hit(el) {
+  function hit(el, x, y) {
     const box=el.closest('[data-drag-sticker="1"]');
     if (!box) {
       const qr='g[id$="qr-code"]';
@@ -31,7 +31,20 @@ function initQuickEdit88() {
       ['frame','border-frame'],['frame','rough-woodblock-border'],['frame','corner-ornaments'],
       ['art','creature-art'],['art','creature-art-front'],['art','creature-art-back']
     ];
-    const part=parts.find(([,id])=>el.closest('g[id$="-'+id+'"]'))?.[0] || 'paper';
+    let part=parts.find(([,id])=>el.closest('g[id$="-'+id+'"]'))?.[0] || 'paper';
+    // A tilted, narrow rail can move a few pixels between hover and tap.
+    // Widen only its hit area, without changing any printed paths.
+    if (part === 'paper') {
+      const rails = box.querySelectorAll('g[id$="-border-frame"] > rect');
+      for (const rail of rails) {
+        const r = rail.getBoundingClientRect();
+        if (r.width && r.height && x >= r.left - 3 && x <= r.right + 3 &&
+            y >= r.top - 3 && y <= r.bottom + 3) {
+          part = 'frame';
+          break;
+        }
+      }
+    }
     const index=[...desk.querySelectorAll('[data-drag-sticker="1"]')].indexOf(box);
     return {part,anchor:()=>desk.querySelectorAll('[data-drag-sticker="1"]')[index]};
   }
@@ -42,7 +55,7 @@ function initQuickEdit88() {
     if(!desk.contains(e.target) || e.button!==0 || !e.isPrimary || ui.stageSpaceDown ||
         desk.classList.contains('hand-tool') ||
         e.target.closest('button,a,input,select,textarea,.art-edit-handle,[data-object21],.proof-split-line'))return;
-    const target=hit(e.target);
+    const target=hit(e.target,e.clientX,e.clientY);
     if(target)tap={...target,x:e.clientX,y:e.clientY,id:e.pointerId,seal:stickers[ui.activeIdx],mode:ui.mode};
   },true);
   document.addEventListener('pointermove',e=>{

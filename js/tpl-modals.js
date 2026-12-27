@@ -3,7 +3,7 @@
 // workbench modals markup + synchronous template mounter
 const TPL_MODALS = `
   <!-- HEAD ART CLEANUP & HAIR TOUCH-UP EDITOR MODAL -->
-  <div id="artEditorModal" role="dialog" aria-modal="true" aria-label="Artwork Touch-Up Editor" class="hidden folio-modal">
+  <dialog id="artEditorModal" role="dialog" aria-modal="true" aria-label="Artwork Touch-Up Editor" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex flex-wrap items-center justify-between gap-2 bg-washi-sheet">
         <div>
@@ -71,10 +71,10 @@ const TPL_MODALS = `
         <button id="btnEdApply" class="ink-btn-oxblood px-4 py-1.5 text-xs font-semibold tracking-wide">Apply Changes to Card</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- PRE-FLIGHT PRINT CHECK MODAL -->
-  <div id="preflightModal" role="dialog" aria-modal="true" aria-label="Pre-Flight Print Check" class="hidden folio-modal">
+  <dialog id="preflightModal" role="dialog" aria-modal="true" aria-label="Pre-Flight Print Check" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
@@ -119,10 +119,10 @@ const TPL_MODALS = `
         <button id="btnPreflightProceed" type="button" class="ink-btn-oxblood px-3.5 py-1.5 text-xs font-semibold">Export Release Kit (.ZIP)</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- BATCH TEXT / CSV SERIES IMPORTER MODAL -->
-  <div id="batchImportModal" role="dialog" aria-modal="true" aria-label="Batch Series Plate Importer" class="hidden folio-modal">
+  <dialog id="batchImportModal" role="dialog" aria-modal="true" aria-label="Batch Series Plate Importer" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
@@ -146,10 +146,10 @@ const TPL_MODALS = `
         <button id="btnRunBatchImport" type="button" class="ink-btn-oxblood px-4 py-1.5 text-xs font-semibold">Import Plates</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- KEYBOARD & WORKBENCH SHORTCUTS MODAL -->
-  <div id="shortcutsModal" role="dialog" aria-modal="true" aria-label="Workbench Shortcuts" class="hidden folio-modal">
+  <dialog id="shortcutsModal" role="dialog" aria-modal="true" aria-label="Workbench Shortcuts" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[86vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between gap-2 bg-washi-sheet">
         <div class="flex items-center gap-2">
@@ -178,11 +178,11 @@ const TPL_MODALS = `
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- MULTI-PROJECT WORKSPACE SWITCHER MODAL (IndexedDB) -->
   <!-- INTERNAL DIAGNOSTICS & ERROR-REPORTING MODAL (v40.62) -->
-  <div id="diagnosticsModal" role="dialog" aria-modal="true" aria-label="Studio Diagnostics" class="hidden folio-modal">
+  <dialog id="diagnosticsModal" role="dialog" aria-modal="true" aria-label="Studio Diagnostics" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[84vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
@@ -200,10 +200,10 @@ const TPL_MODALS = `
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- 1:1 PHYSICAL SCREEN CALIBRATION MODAL (v40.60) -->
-  <div id="calibrateModal" role="dialog" aria-modal="true" aria-label="1:1 Screen Calibration" class="hidden folio-modal">
+  <dialog id="calibrateModal" role="dialog" aria-modal="true" aria-label="1:1 Screen Calibration" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-md flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
@@ -236,10 +236,10 @@ const TPL_MODALS = `
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- VISUAL START SCREEN LAUNCHER (v40.46) -->
-  <div id="startScreenModal" role="dialog" aria-modal="true" aria-label="Start Screen" class="hidden folio-modal">
+  <dialog id="startScreenModal" role="dialog" aria-modal="true" aria-label="Start Screen" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 double-rule-b flex items-center justify-between gap-2 bg-washi-sheet">
         <div>
@@ -323,7 +323,7 @@ const TPL_MODALS = `
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- 4-STEP SKIPPABLE QUICK TOUR (v40.47) -->
   <div id="quickTourOverlay" class="hidden" role="dialog" aria-modal="false" aria-labelledby="quickTourTitle">
@@ -341,7 +341,7 @@ const TPL_MODALS = `
     </div>
   </div>
 
-  <div id="projectsModal" role="dialog" aria-modal="true" aria-label="Saved Projects" class="hidden folio-modal">
+  <dialog id="projectsModal" role="dialog" aria-modal="true" aria-label="Saved Projects" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
@@ -421,7 +421,7 @@ const TPL_MODALS = `
       <div id="projectPanePortable" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
       <div id="projectPaneWall" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3 text-xs"></div>
     </div>
-  </div>
+  </dialog>
 `;
 
 function mountStudioTemplates() {

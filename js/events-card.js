@@ -408,6 +408,7 @@ function initCardEvents() {
     });
     if (ui.mode === 'header-card') {
       applyFitZoom();
+      flushPlateView();
       if (typeof scheduleAutoCenter90 === 'function') scheduleAutoCenter90(false);
     } else {
       renderStage();

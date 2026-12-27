@@ -550,7 +550,7 @@ function renderHankoGenerator(area) {
 // Load only visible project covers. Never insert a saved SVG into the editor DOM.
 async function renderProjectCover(host,step) {
   const output = host.querySelector('output');
-  const buttons = host.querySelectorAll('button');
+  const buttons = host.querySelectorAll('.project-proof-nav button[data-step]');
   buttons.forEach(b=>b.disabled=true);
   try {
     const data = await idbGetKey(host.dataset.slot);

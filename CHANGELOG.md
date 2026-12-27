@@ -1,3 +1,33 @@
+## 42.32
+- Fixed the collapsed portrait tablet preview. The editor grip now switches between three distinct heights, has six translated labels and supports swiping in both directions.
+- Kept zoom and pan on the desk when a second finger joins an artwork drag. Cancelled changes to position, title, crest, badge, extra layers, rotation and scale are discarded.
+- Combined window and desk resize notifications and added three pixels of click tolerance around the rectangular border rails in Quick Edit.
+- Centred the actual proof bounds after product and folded header changes. Restored the desktop sidebar toggle and its expanded state.
+- Added offline checks in `tests/workbench4232.py` for six viewport sizes, native dialog nesting, returning from Header and Ofuda and touch input.
+
+## 42.31
+- Moved the eight legacy workbench overlays to native modal dialogs, preserving the existing IDs and open and close commands. Escape uses the dialog's cancel action. A nested confirmation leaves the parent dialog open.
+- Unified dialog backdrops, compact headers and close controls. Added safe-area padding and scrolling for small screens.
+- Fixed project cover loading disabling the favourite star on single-sticker projects and treating it as a navigation arrow on larger projects.
+
+## 42.30
+- Kept Save project available in the narrow header with a compact icon. Retained the full label in the menu and the translated accessible name.
+- Aligned workspace tabs and header actions. Arrow keys, Home and End now reveal the focused button inside scrolling navigation strips without opening an editor.
+
+## 42.29
+- Aligned the Create and Production sidebar gutters, grouped related controls, and tightened the spacing on Studio sections and Design Lab room cards. The Lab home heading now stands alone.
+- Gave the Character step extra width and shortened the Studio filter hint in all six languages while retaining a descriptive accessible label.
+- Enlarged the four artwork resize targets to 24 CSS pixels before stage zoom while retaining the 11-pixel visible squares. This only affects the editor overlay.
+- Added offline keyboard, resize handle, view switching and export lifecycle checks in `tests/controls4229.py`.
+
+## 42.28
+- Shared title, section, label and control sizes across the editor. Improved the readability of Studio labels, production measurements and supporting text.
+- Scoped Japanese line breaking and punctuation styling to interface text and kept the generated art separate.
+
+## 42.27
+- Refined primary, secondary, quiet and destructive actions, pressed and disabled states, and touch sizing in the existing themes.
+- Export buttons now expose their busy state to assistive technology and restore the original label nodes and disabled state after success or failure.
+
 ## 42.26
 - **Conservative CSS cascade & ownership cleanup**: Consolidated `#pressLab[open]`, `#pressLab > header`, `#pressLab > section`, and `#pressLab #labClose` layout ownership by removing obsolete modal dialog dimensions in `css/tokens-base.css` and `css/foils-studio.css` and removing `#pressLab` from floating popover/modal frame rules in `css/foils-studio.css` and `css/modals-themes.css`.
 - **Header & theme cascade fixes**: Removed superseded `#headerTopBar` overrides in `css/tokens-base.css` and `css/foils-studio.css` so `css/printshop.css` owns the four-theme masthead cleanly, and removed a stale dark-theme `#workspaceTabs button[aria-pressed='true']::after` rule (`#2c2318`) in `css/foils-studio.css` that broke kanji-companion contrast on Sumi and Aizome.

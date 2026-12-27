@@ -252,14 +252,22 @@ function bindInteractiveStageFeatures(mount) {
       if (vY) vY.textContent = ny;
     });
 
-    const endDrag = () => {
+    const endDrag = (event) => {
       if (!dragging) return;
       dragging = false;
       setSnapGuides(false, false, 0, 0, false);
       box.classList.remove('cursor-grabbing', 'is-dragging-art');
       box.classList.add('cursor-grab');
       if (!movedArt) return;
-      commitHistoryNow();
+      if (event.type === 'pointercancel') {
+        s.artX = origX;
+        s.artY = origY;
+        for (const [axis, value] of [['X', origX], ['Y', origY]]) {
+          labEl('sArt' + axis).value = value;
+          labEl('vArt' + axis).textContent = value;
+        }
+        syncDesignControls('sArtX');
+      } else commitHistoryNow();
       renderStage();
     };
     box.addEventListener('pointerup', endDrag);
@@ -400,17 +408,26 @@ function renderStage() {
     return;
   }
   if (_stageRenderRaf) return;
-  _stageRenderRaf = requestAnimationFrame(() => {
-    _stageRenderRaf = null;
-    const t0 = performance.now();
-    renderStageNow();
-    const dt = performance.now() - t0;
-    window._studioPerf.renders++;
-    window._studioPerf.lastRenderMs = +dt.toFixed(2);
-    window._studioPerf.samples.push(dt);
-    if (window._studioPerf.samples.length > 60) window._studioPerf.samples.shift();
-    window._studioPerf.totalRenderMs = window._studioPerf.samples.reduce((a, b) => a + b, 0);
-  });
+  _stageRenderRaf = requestAnimationFrame(paintPendingStage);
+}
+// Replace the old proof on discrete product changes. Slider edits stay batched.
+function flushPlateView() {
+  if (!_stageRenderRaf) return;
+  cancelAnimationFrame(_stageRenderRaf);
+  paintPendingStage();
+  centerDesk();
+}
+
+function paintPendingStage() {
+  _stageRenderRaf = null;
+  const t0 = performance.now();
+  renderStageNow();
+  const dt = performance.now() - t0;
+  window._studioPerf.renders++;
+  window._studioPerf.lastRenderMs = +dt.toFixed(2);
+  window._studioPerf.samples.push(dt);
+  if (window._studioPerf.samples.length > 60) window._studioPerf.samples.shift();
+  window._studioPerf.totalRenderMs = window._studioPerf.samples.reduce((a, b) => a + b, 0);
 }
 
 function buildFoilSampleSvg97(stickerObj, idPrefix) {

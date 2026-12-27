@@ -202,6 +202,16 @@ function bindStageLayerDrag(box, s, change, select, opts = {}) {
     setGuideOverlay(null, null);
     if (moved || select) change();
   }
+  box.addEventListener('pointercancel', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const {i, o, moved, node} = drag;
+    drag = null;
+    setGuideOverlay(null, null);
+    if (moved) {
+      syncLayerInspector(s, i, {x:o.x, y:o.y});
+      node.setAttribute('transform', buildLayerTransform(o));
+    }
+  });
   box.addEventListener('lostpointercapture', end);
   box.addEventListener(
     'wheel',

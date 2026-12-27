@@ -8,6 +8,17 @@ body[data-theme] {
   --hp-ui: 'IBM Plex Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif;
   --hp-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
+  /* Role sizes for chrome only. Keep dense navigation separate from reading text. */
+  --hp-type-caption: 11px;
+  --hp-type-label: 12px;
+  --hp-type-control: 13px;
+  --hp-type-subhead: 16px;
+  --hp-type-section: 17px;
+  --hp-type-masthead: 19px;
+  --hp-type-workspace: 22px;
+  --hp-leading-title: 1.3;
+  --hp-leading-copy: 1.5;
+
   /* Spacing scale (4 / 8 / 12 / 16 / 24 / 32px) */
   --hp-space-1: 4px;
   --hp-space-2: 8px;
@@ -288,7 +299,7 @@ body[data-theme='aizome'] {
   background-color: var(--hp-canvas-bg);
   color: var(--ink);
 }
-body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99) {
+body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99,dialog,.folio-modal) {
   accent-color:var(--red);
 }
 body[data-theme] :is(#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99)
@@ -299,7 +310,6 @@ body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab) :is(input,textarea):
   color:var(--muted);opacity:1;
 }
 body[data-theme] #compactToolsBar {background-color:var(--sheet);}
-body[data-theme] #mastheadBrandTitle {font-family:var(--hp-title);letter-spacing:.012em}
 body[data-theme] #pressHeader .headerBrandMark > div:first-child,
 body[data-theme] #studioSidebar #compactToolsBar .create-intro h3::before,
 body[data-theme] .studio-dialog-seal,
@@ -318,28 +328,25 @@ body[data-theme] #studioSidebar #seriesStrip button.bg-sumi::before {
   color:var(--red);opacity:1;font:700 13px/1 serif;margin-right:1px;
 }
 body[data-theme] #studioSidebar #compactToolsBar :is(.productionTitle64,.create-intro h3) {
-  color:var(--ink);font:700 24px/1.2 var(--hp-title);letter-spacing:.005em;
+  color:var(--ink);font:700 var(--hp-type-workspace)/var(--hp-leading-title) var(--hp-title);letter-spacing:.005em;
 }
 body[data-theme] #studioSidebar #compactToolsBar :is(.prod-group-lbl,label[data-step-kanji]),
 body[data-theme] #pressLab .pressHeading64 {
   display:flex;align-items:center;gap:var(--hp-gap);color:var(--ink);text-transform:none;
-  font:700 17px/1.28 var(--hp-title);letter-spacing:.008em;
+  font:700 var(--hp-type-section)/var(--hp-leading-title) var(--hp-title);letter-spacing:.008em;
 }
-#studioSidebar #compactToolsBar .prod-group {gap:var(--hp-gap);margin-top:12px}
+#studioSidebar #compactToolsBar .prod-group {gap:var(--hp-gap);margin-top:var(--hp-space-2)}
 body[data-theme] #studioSidebar #compactToolsBar .prod-group-grid button {
-  border-radius:var(--hp-radius);font:600 12px/1.32 var(--hp-ui);min-height:38px;
+  border-radius:var(--hp-radius);font:600 var(--hp-type-control)/1.32 var(--hp-ui);min-height:38px;
 }
 #studioSidebar #compactToolsBar .prod-spec-card {
-  border-color:var(--hp-rule);background:var(--paper);border-radius:var(--hp-radius);padding:12px;
+  border-color:var(--hp-rule);background:var(--paper);border-radius:var(--hp-radius);padding:var(--hp-space-3);
 }
-#studioSidebar #compactToolsBar .prod-spec-row {gap:8px;font:500 12px/1.5 var(--hp-ui)}
+#studioSidebar #compactToolsBar .prod-spec-row {gap:var(--hp-gap);font:500 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui)}
 #studioSidebar #compactToolsBar .prod-spec-row strong {text-align:right;overflow-wrap:anywhere}
 #studioSidebar #compactToolsBar .prod-primary-btn {grid-column:1/-1}
-body[data-theme] #studioSidebar .folio-bar {
-  padding-bottom:5px;
-}
 #studioSidebar .folio-card .folio-collapse-btn .folio-head {
-  font:700 16px/1.24 var(--hp-title);letter-spacing:0;color:var(--ink);
+  font:700 var(--hp-type-subhead)/var(--hp-leading-title) var(--hp-title);letter-spacing:0;color:var(--ink);
 }
 #studioSidebar .folio-collapse-btn[aria-expanded=true] .folio-head {
   padding-left:8px;border-left:3px solid var(--red);
@@ -348,16 +355,15 @@ body[data-theme] #studioSidebar .folio-card .folio-body :is(select,input[type=te
   border-radius:var(--hp-radius);border-color:var(--hp-edge);min-height:31px;
 }
 body[data-theme] #pressLab .roomBar63 h2 {
-  display:flex;align-items:center;gap:16px;flex:1;white-space:nowrap;
+  display:flex;align-items:center;gap:var(--hp-gap);flex:1;white-space:nowrap;
   font-family:var(--hp-title);padding-right:8px;
 }
 #pressLab .rooms63 h3 small {
-  display:block;margin-top:4px;font:500 12px/1.5 'Yu Mincho',serif;color:var(--muted);letter-spacing:.08em;
+  display:block;margin-top:4px;font:500 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui);color:var(--muted);letter-spacing:.04em;
 }
 #pressLab .rooms63 article {border-radius:var(--hp-radius)}
-#pressLab .rooms63 article>div {padding-top:3px}
 body[data-theme] #pressLab .rooms63 article:focus-within {border-color:var(--hp-gilt)}
-body[data-theme] #pressLab .pressHeading64 {font-size:23px;margin:0 0 4px}
+body[data-theme] #pressLab .pressHeading64 {font-size:var(--hp-type-workspace);margin:0 0 4px}
 body[data-theme] #pressLab :is(.album59-controls,.tpl58-create-box,.coord-suite-head50) {
   gap:12px;padding:var(--hp-pad);border:1px solid var(--hp-rule);border-radius:var(--hp-radius);
   background-color:var(--sheet);background-image:var(--hp-fibre);color:var(--ink);
@@ -383,7 +389,7 @@ body[data-theme] #pressLab :is(.labTools,.album59-controls,.tpl58-wrap,.labActio
 }
 body[data-theme] #pressLab .lab-tools-col > h3,
 body[data-theme] #pressLab .coord-suite-head50 strong {
-  color:var(--ink);font:700 22px/1.2 var(--hp-title);
+  color:var(--ink);font:700 var(--hp-type-workspace)/var(--hp-leading-title) var(--hp-title);
 }
 #pressLab .lab-tools-col > h3 {border-bottom:1px solid var(--hp-rule);padding-bottom:10px}
 #pressLab .album59-preview {background-color:var(--wash);border-radius:var(--hp-radius)}
@@ -607,7 +613,7 @@ body[data-theme] :is(#previewMount, #labPreviewBox, .labThumb, .album59-preview)
 
 /* Selective traditional Japanese pattern section dividers:
    1) Asanoha (麻の葉) on masthead trim & Production chapter rules
-   2) Seigaiha (青海波) on Design Lab headings & room headers
+   2) Hairlines beside individual Design Lab tool headings
    3) Shippo (七宝) on collector cards, packaging suite headers & modal dividers */
 body[data-theme] #pressHeader::after {
   height: 6px;
@@ -624,8 +630,7 @@ body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl::after {
   background: var(--hp-brass-rule);
   opacity: 0.6;
 }
-body[data-theme] #pressLab .pressHeading64::after,
-body[data-theme] #pressLab .roomBar63 h2::after {
+body[data-theme] #pressLab .pressHeading64::after {
   content: '';
   flex: 1;
   min-width: 18px;
@@ -671,27 +676,28 @@ body[data-theme] .folio-modal > div > div:first-child {
 .modal-title-row69 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--hp-gap);
   min-width: 0;
 }
 body[data-theme] .folio-modal h2 {
   font-family: var(--hp-title);
   font-size: 18px;
   font-weight: 700;
-  line-height: 1.22;
+  line-height: var(--hp-leading-title);
   letter-spacing: 0.01em;
   color: var(--ink);
   margin: 0;
 }
 body[data-theme] .folio-modal > div > div:first-child p {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: var(--hp-type-label);
+  line-height: var(--hp-leading-copy);
   color: var(--muted);
 }
 body[data-theme] #pressLab .lab-tools-col > h3.pressHeading64 {
   border-bottom: 0;
-  padding-bottom: 6px;
-  margin: 0 0 8px;
+  padding-bottom: 0;
+  margin: 0 0 var(--hp-gap);
   font-size: 20px;
 }
 body[data-theme] #pressLab .coord-suite-head50 .pressHeading64 {
@@ -723,8 +729,8 @@ body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::befor
 body[data-theme] #studioSidebar .folio-card .folio-head[data-chapter] {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font: 700 15.5px/1.25 var(--hp-title);
+  gap: var(--hp-gap);
+  font: 700 var(--hp-type-subhead)/var(--hp-leading-title) var(--hp-title);
   letter-spacing: 0.008em;
   color: var(--ink);
 }
@@ -761,17 +767,21 @@ body[data-theme] #studioSidebar .folio-card:focus-within {
   border-color: var(--hp-brass-rule);
 }
 body[data-theme] #studioSidebar .folio-bar {
+  padding-bottom: var(--hp-space-1);
+  gap: var(--hp-space-1);
   border-bottom: 1px solid var(--hp-brass-hair);
 }
 body[data-theme] #pressHeader {
   border-bottom: 1px solid var(--hp-brass-rule);
 }
 body[data-theme] #pressLab .rooms63 h3 {
-  font: 700 19px/1.2 var(--hp-title);
+  font: 700 var(--hp-type-masthead)/var(--hp-leading-title) var(--hp-title);
   letter-spacing: 0.01em;
 }
 body[data-theme] #studioSidebar .folio-card label:not(.folio-head) {
   font-family: var(--hp-ui);
+  font-size: var(--hp-type-label);
+  line-height: var(--hp-leading-copy);
 }
 
 @media (max-width: 760px) {
@@ -801,7 +811,7 @@ body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #
   border: 1px solid var(--hp-brass-rule);
   border-radius: var(--hp-radius);
   font-family: var(--hp-ui);
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  transition: background-color var(--hp-dur-hover) ease, border-color var(--hp-dur-hover) ease, color var(--hp-dur-hover) ease, box-shadow var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(.ink-btn, .hp-btn-secondary, .tpl58-file-btn):hover:not(:disabled),
 body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99)
@@ -820,7 +830,7 @@ body[data-theme] :is(
   #btnDownloadSticker,
   .prod-primary-btn,
   #createPager62 button:last-child
-),
+):not(:disabled),
 body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
   button.primary:not(:disabled) {
   background-color: var(--hp-primary-bg) !important;
@@ -829,8 +839,8 @@ body[data-theme] :is(#pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #
   border-radius: var(--hp-radius);
   font-family: var(--hp-ui);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(26, 12, 8, 0.18);
-  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  box-shadow: none;
+  transition: background-color var(--hp-dur-hover) ease, border-color var(--hp-dur-hover) ease, box-shadow var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(
   .ink-btn-oxblood,
@@ -890,7 +900,36 @@ body[data-theme] :is(.btn-danger, .hp-btn-danger, .tpl58-del, .cc56-del-btn):hov
   color: var(--hp-danger-text) !important;
 }
 
-/* 5. Disabled control (Muted ink, non-interactive) */
+/* Quiet utilities keep a stable hit area without a filled button at rest.
+   Selected, busy and disabled treatments belong to their own states. */
+body[data-theme] :is(#pressHeader #headerActions :is(#btnMainUndo, #btnMainRedo, #btnHeaderMenu), .hp-btn-quiet):enabled:not([aria-pressed='true']) {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  box-shadow: none;
+}
+body[data-theme] :is(#pressHeader #headerActions :is(#btnMainUndo, #btnMainRedo, #btnHeaderMenu), .hp-btn-quiet):enabled:not([aria-pressed='true']):hover {
+  background-color: var(--hp-accent);
+  border-color: var(--hp-brass-rule);
+}
+body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(button, summary):active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+body[data-theme] :is(#studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(summary, label:has(input:is([type='checkbox'], [type='radio']):enabled)) {
+  cursor: pointer;
+}
+body[data-theme] :is(#studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(summary, .folio-collapse-btn):hover {
+  background-color: var(--hp-accent);
+}
+@media (pointer: coarse) {
+  body[data-theme] :is(#studioSidebar, #pressLab .lab-tools-col, .folio-modal)
+    :is(summary, .folio-collapse-btn, .ink-btn, select, input:is([type='text'], [type='number'], [type='search']), label:has(input:is([type='checkbox'], [type='radio']))) {
+    min-height: var(--hp-ctrl-h-lg);
+  }
+}
 
 /* 6. Toggle (Traditional Japanese shoji-latch switch styling) */
 body[data-theme] :is(
@@ -921,7 +960,7 @@ body[data-theme] :is(
   background-image: none !important;
   box-shadow: var(--hp-well-shadow);
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color var(--hp-dur-hover) ease, border-color var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(
   #studioSidebar input[type='checkbox'].folio-chk,
@@ -944,7 +983,7 @@ body[data-theme] :is(
   background-color: var(--sheet);
   border: 1px solid var(--hp-brass-strong);
   box-shadow: 0 1px 2px rgba(20, 14, 10, 0.24);
-  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  transition: transform var(--hp-dur-hover) ease, background-color var(--hp-dur-hover) ease, border-color var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(
   #studioSidebar input[type='checkbox'].folio-chk,
@@ -1003,7 +1042,7 @@ body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #b
   background: var(--hp-slider-thumb);
   border: 1.5px solid var(--hp-primary-text);
   box-shadow: 0 0 0 1px var(--hp-brass-strong), 0 1px 3px rgba(20, 12, 8, 0.3);
-  transition: transform 120ms ease, background-color 120ms ease;
+  transition: transform var(--hp-dur-hover) ease, background-color var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
   input[type='range']::-webkit-slider-thumb:hover {
@@ -1018,7 +1057,7 @@ body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #b
   background: var(--hp-slider-thumb);
   border: 1.5px solid var(--hp-primary-text);
   box-shadow: 0 0 0 1px var(--hp-brass-strong), 0 1px 3px rgba(20, 12, 8, 0.3);
-  transition: transform 120ms ease, background-color 120ms ease;
+  transition: transform var(--hp-dur-hover) ease, background-color var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(#studioSidebar, #pressLab, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
   input[type='range']::-moz-range-thumb:hover {
@@ -1042,7 +1081,7 @@ body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatu
   background-size: 11px 11px !important;
   padding-right: 26px !important;
   cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color var(--hp-dur-hover) ease, background-color var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
   select:hover:not(:disabled) {
@@ -1066,7 +1105,7 @@ body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, #exportWizard94, #
   border-radius: var(--hp-radius);
   box-shadow: var(--hp-well-shadow);
   font-family: var(--hp-ui);
-  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color var(--hp-dur-hover) ease, background-color var(--hp-dur-hover) ease, box-shadow var(--hp-dur-hover) ease;
 }
 body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
   :is(
@@ -3415,12 +3454,17 @@ body[data-theme] :is(
   .folio-modal,
   .header-popover
 ) :is(button, input, select, textarea):is(:disabled, [aria-disabled='true']) {
-  opacity: 0.78 !important;
+  opacity: 1 !important;
   background-color: var(--hp-disabled-bg) !important;
   color: var(--hp-disabled-ink) !important;
   border-color: var(--hp-disabled-border) !important;
-  cursor: not-allowed !important;
+  cursor: not-allowed;
   box-shadow: none !important;
+}
+
+body[data-theme] button[aria-busy='true']:disabled {
+  cursor: progress !important;
+  border-style: dashed !important;
 }
 
 /* 5. Comprehensive dark-theme polish for EVERY modal, dialog & popover (Sumi & Aizome) */
@@ -3454,9 +3498,47 @@ body[data-theme='aizome'] :is(
   backdrop-filter: blur(4px);
 }
 
-body[data-theme='sumi'] .folio-modal,
-body[data-theme='aizome'] .folio-modal {
+body[data-theme] :is(.folio-modal, #studioDialog, #assetLibrary89, #starterGalleryDialog,
+  #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99)::backdrop {
   background: var(--hp-backdrop);
+}
+body:has(dialog:modal) {overflow: hidden}
+body[data-theme] .folio-modal > div > div:first-child {
+  padding: var(--hp-gap) var(--hp-space-3);
+  gap: var(--hp-gap);
+}
+body[data-theme] .folio-modal > div > div:first-child > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body[data-theme] .folio-modal button[id^='btnClose'] {
+  margin-inline-start: auto;
+  min-height: var(--hp-ctrl-h-md);
+  flex: none;
+}
+@media (max-width: 560px), (max-height: 500px) {
+  dialog.folio-modal {
+    padding: max(var(--hp-gap), env(safe-area-inset-top)) max(var(--hp-gap), env(safe-area-inset-right))
+             max(var(--hp-gap), env(safe-area-inset-bottom)) max(var(--hp-gap), env(safe-area-inset-left));
+  }
+  body[data-theme] dialog.folio-modal > div {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  dialog.folio-modal > div > div:first-child {
+    flex-wrap: wrap;
+    flex: none;
+  }
+  dialog.folio-modal > div > div:first-child > div:last-child {
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+  }
+  body[data-theme] :is(#studio42,#ofudaStudioModal,#boxStudioModal99,#exportWizard94,#assetLibrary89) > :is(header,footer) {
+    flex-wrap: wrap;
+    gap: var(--hp-step);
+    padding: var(--hp-gap);
+  }
 }
 
 body[data-theme='sumi'] :is(
@@ -4893,7 +4975,7 @@ body[data-theme] #pressLab .run83-stepper input {
 
 /* Compact, Design-Lab-styled Create masthead */
 body[data-theme] #studioSidebar #compactToolsBar .create-intro {
-  padding-bottom: 6px;
+  padding-bottom: var(--hp-gap);
   border-bottom: 1px solid var(--hp-brass-hair);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-intro > small {
@@ -4902,18 +4984,15 @@ body[data-theme] #studioSidebar #compactToolsBar .create-intro > small {
   color: var(--muted);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-intro-row {
-  gap: 8px;
-}
-body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {
-  font-size: 20px;
+  gap: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar #createGuide {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: var(--hp-type-label);
   color: var(--muted);
 }
 body[data-theme] #studioSidebar #compactToolsBar #createGuide summary {
-  font: 600 11.5px/1.3 var(--hp-ui);
+  font: 600 var(--hp-type-label)/1.3 var(--hp-ui);
   color: var(--red);
   cursor: pointer;
 }
@@ -4929,19 +5008,18 @@ body[data-theme] #studioSidebar #compactToolsBar #createStepNav {
 body[data-theme] #studioSidebar #compactToolsBar #createStepNav button {
   min-height: 34px;
   padding: 4px 3px;
-  font: 600 11.5px/1.15 var(--hp-ui);
+  font: 600 var(--hp-type-label)/1.3 var(--hp-ui);
   border-radius: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Chapter headings match Design Lab (.pressHeading64) & Production (.prod-group-lbl) */
 body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji] {
   border-top: 0;
-  padding: 4px 0 2px;
-  margin-top: 2px;
-  gap: 8px;
+  padding: var(--hp-step) 0 0;
+  margin-top: var(--hp-step);
+  gap: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::after {
   content: '';
@@ -4959,14 +5037,14 @@ body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji] .creat
 body[data-theme] #studioSidebar #compactToolsBar .art-helpers85 button {
   min-height: 30px;
   padding: 4px 8px;
-  font-size: 11.5px;
+  font-size: var(--hp-type-label);
   background: var(--paper);
   border-color: var(--hp-brass-hair);
 }
 
 /* Step 2 (Design): clean framed surface card + compact 2x2 style action grid */
 body[data-theme] #studioSidebar #compactToolsBar .create-quick-look {
-  padding: 9px 10px;
+  padding: var(--hp-gap);
   border: 1px solid var(--hp-brass-hair);
   border-radius: var(--hp-radius);
   background: var(--paper);
@@ -4974,12 +5052,12 @@ body[data-theme] #studioSidebar #compactToolsBar .create-quick-look {
 body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 button {
   min-height: 32px;
   padding: 5px 8px;
-  font: 600 11.5px/1.2 var(--hp-ui);
+  font: 600 var(--hp-type-label)/1.2 var(--hp-ui);
   border-radius: var(--hp-radius);
 }
 
@@ -4987,12 +5065,12 @@ body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 button
 body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 button {
   min-height: 36px;
   padding: 5px 6px;
-  font: 600 11px/1.2 var(--hp-ui);
+  font: 600 var(--hp-type-label)/1.3 var(--hp-ui);
   white-space: normal;
   text-align: center;
   border-radius: var(--hp-radius);
@@ -5003,7 +5081,7 @@ body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 {
   border: 1px solid var(--hp-brass-hair);
   border-radius: var(--hp-radius);
   background: var(--paper);
-  padding: 8px 10px;
+  padding: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 > summary {
   cursor: pointer;
@@ -5011,12 +5089,12 @@ body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 > summary {
   font: 600 12px/1.3 var(--hp-ui);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-more-box85[open] > summary {
-  margin-bottom: 8px;
-  padding-bottom: 6px;
+  margin-bottom: var(--hp-gap);
+  padding-bottom: var(--hp-gap);
   border-bottom: 1px solid var(--hp-brass-hair);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 .create-btn-row {
-  margin-top: 6px;
+  margin-top: var(--hp-gap);
 }
 
 /* Compact summary line above active step */
@@ -5025,7 +5103,7 @@ body[data-theme] #studioSidebar #compactToolsBar #summary62 {
   border-radius: 3px;
   background: var(--paper);
   border: 1px solid var(--hp-brass-hair);
-  font: 600 11px/1.35 var(--hp-mono);
+  font: 600 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui);
   color: var(--muted);
 }
 
@@ -5593,21 +5671,21 @@ body[data-theme] #studioSidebar .studio-cat-banner88 {
 .studio-cat-tools88 {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding-top: 6px;
+  gap: var(--hp-step);
+  padding-top: var(--hp-gap);
   border-top: 1px solid var(--hp-brass-hair);
 }
 body[data-theme] #studioSidebar .studio-cat-tools88 input[type='search'] {
   flex: 1;
   min-width: 0;
-  min-height: 28px;
-  padding: 3px 8px;
-  font-size: 11.5px;
+  min-height: var(--hp-ctrl-h-sm);
+  padding: var(--hp-step) 6px;
+  font-size: var(--hp-type-label);
 }
 body[data-theme] #studioSidebar .studio-cat-tools88 button {
-  min-height: 28px;
-  padding: 3px 8px;
-  font: 600 11px/1 var(--hp-ui);
+  min-height: var(--hp-ctrl-h-sm);
+  padding: var(--hp-step) 6px;
+  font: 600 var(--hp-type-caption)/1.25 var(--hp-ui);
   flex: none;
 }
 
@@ -5635,6 +5713,7 @@ body[data-theme] #studioSidebar :is(.stab-btn, .ctab-btn).border-oxblood {
 
 /* Design Lab-inspired collapsible .folio-card framing */
 body[data-theme] #studioSidebar .folio-card {
+  padding-inline: var(--hp-space-1);
   border: 1px solid var(--hp-brass-rule);
   border-radius: var(--hp-radius);
   background-color: var(--sheet);
@@ -5665,17 +5744,28 @@ body[data-theme] #studioSidebar .folio-card.studio-filter-hide88 {
 }
 
 /* CJK typography polish per DESIGN.md (kinsoku shori, proportional punctuation, zero italics on Japanese) */
-html[lang^='ja'] :is(#pressHeader, #studioSidebar, #pressLab, .folio-modal, #assetLibrary89) {
-  line-break: strict;
+html[lang^='ja'] body[data-theme] {
+  --hp-leading-title: 1.4;
+  --hp-leading-copy: 1.65;
 }
-html[lang^='ja'] :is(h1, h2, h3, h4, .pressHeading64, #workspaceTabs button, #createStepNav button, .alib89-tabs button) {
+html[lang^='ja'] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(h1, h2, h3, h4, label, summary, button, small, p, .folio-head, .prod-group-lbl, .room-desc76, .zukan-det-bio87, .alib89-empty) {
+  line-break: strict;
+  font-style: normal;
+}
+html[lang^='ja'] body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(h1, h2, h3, h4, .pressHeading64, #workspaceTabs button, #createStepNav button, .alib89-tabs button, .folio-head, .prod-group-lbl) {
   font-feature-settings: 'palt' 1, 'kern' 1;
   letter-spacing: 0.04em;
+  line-height: var(--hp-leading-title);
 }
-html[lang^='ja'] :is(p, small, .room-desc76, .zukan-det-bio87, .alib89-empty) {
-  line-height: 1.65;
+html[lang^='ja'] body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(p, small, label, .room-desc76, .zukan-det-bio87, .alib89-empty) {
+  line-height: var(--hp-leading-copy);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
 }
-:lang(ja) {
+:is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal) :is(em, i, span):lang(ja) {
   font-style: normal;
 }
 
@@ -6542,6 +6632,45 @@ body[data-theme] #quick88 .quick-actions42 button[aria-pressed='true'] {
   }
 }
 
+/* Keep the selected tab the same width when moving the seal mark. */
+#pressHeader #workspaceTabs button[data-workspace] {
+  justify-content: center;
+  min-height: var(--hp-ctrl-h-md);
+  font-family: var(--hp-ui);
+  position: relative;
+}
+#pressHeader :is(#workspaceTabs, #headerViewModes) button:focus-visible {
+  outline-offset: -3px;
+}
+#pressHeader #headerActions > :is(button,select) {
+  min-height: var(--hp-ctrl-h-md);
+}
+@media (max-width: 1023px) {
+  #pressHeader #headerActions #btnSaveJson {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    width: var(--hp-ctrl-h-md);
+    padding: 0;
+  }
+  /* Leave the translated text in the accessibility tree. */
+  #pressHeader #headerActions #btnSaveJson::after {
+    content: '';
+    width: 17px;
+    height: 17px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M3 2h11l4 4v12H2V3zM6 2v6h8V2M6 18v-6h8v6'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+}
+@media (max-width: 620px) {
+  body[data-theme] #pressHeader #headerActions {gap: 2px}
+}
+@media (max-width: 380px) {
+  body[data-theme] #pressHeader #headerActions #btnSaveJson {margin-inline-start: 0}
+  #pressHeader #headerActions #btnSaveJson::before {display:none}
+}
+
 /* 3. Navigation refinement — grouped formats, unmistakable active workspace,
    clear editing vs exporting separation & consistent Header/Ofuda pills */
 body[data-theme] #pressHeader #workspaceTabs button[aria-pressed='true'] {
@@ -6568,7 +6697,7 @@ body[data-theme] #pressHeader #headerActions #btnSaveJson::before {
   background: var(--hp-brass-rule);
   pointer-events: none;
 }
-body[data-theme] #pressHeader #headerActions :is(#btnMainUndo, #btnMainRedo, #btnHeaderMenu, #selStudioLang) {
+body[data-theme] #pressHeader #headerActions #selStudioLang {
   border-color: var(--hp-brass-hair);
 }
 body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='seal']:not([data-secondary90='1']),

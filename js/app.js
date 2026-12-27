@@ -70,8 +70,14 @@ function centerDesk() {
   const sc = document.getElementById('stageScroll');
   const canvas = document.getElementById('stageCanvas');
   if (!sc || !canvas) return;
-  sc.scrollLeft = Math.max(0, Math.round((canvas.offsetWidth - sc.clientWidth) / 2));
-  sc.scrollTop = Math.max(0, Math.round((canvas.offsetHeight - sc.clientHeight) / 2));
+  const view = sc.getBoundingClientRect();
+  const proof = document.getElementById('previewMount').getBoundingClientRect();
+  if (!proof.width || !view.width) return;
+  sc.scrollBy({
+    left: proof.left - view.left + (proof.width - view.width) / 2,
+    top: proof.top - view.top + (proof.height - view.height) / 2,
+    behavior: 'instant'
+  });
 }
 
 let _autoCenterRaf90 = 0;
@@ -181,7 +187,10 @@ function applySidebarCollapsedUI() {
   const btn = document.getElementById('btnToggleSidebar');
   const collapsed = !!ui.sidebarCollapsed;
   if (aside) aside.classList.toggle('is-sidebar-collapsed', collapsed);
-  if (btn) btn.textContent = tUi(collapsed ? '▶ Panel' : '◀ Panel');
+  if (btn) {
+    btn.textContent = tUi(collapsed ? '▶ Panel' : '◀ Panel');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+  }
 }
 
 let projectLibraryRev = 0;
@@ -948,37 +957,39 @@ function init() {
     });
   }
 
-  // Modal backdrop click-to-close & unified Escape dismissal across all 4 modals
-  const MODAL_IDS = [
-    'shortcutsModal',
-    'preflightModal',
-    'batchImportModal',
-    'artEditorModal',
-    'projectsModal',
-    'startScreenModal',
-    'calibrateModal',
-    'diagnosticsModal',
-  ];
-  const isAnyModalOpen = () =>
-    MODAL_IDS.some((id) => {
-      const el = document.getElementById(id);
-      return el && !el.classList.contains('hidden');
-    });
-  const closeTopmostModal = () => {
-    for (let i = MODAL_IDS.length - 1; i >= 0; i--) {
-      const id = MODAL_IDS[i];
-      const el = document.getElementById(id);
-      if (el && !el.classList.contains('hidden')) {
-        el.classList.add('hidden');
-        if (id === 'artEditorModal') {
-          const edCursor = document.getElementById('edBrushCursor');
-          if (edCursor) edCursor.style.display = 'none';
-        }
-        return true;
+  // Existing callers toggle .hidden. Native dialogs supply focus containment,
+  // return focus and top-layer ordering, even when a confirmation opens above.
+  const folios = [...document.querySelectorAll('#modalsMount > dialog.folio-modal')];
+  const isAnyModalOpen = () => folios.some(el => !el.classList.contains('hidden'));
+  for (const modal of folios) {
+    const dismiss = () => {
+      const cancel = modal.querySelector('button[id^="btnClose"]');
+      if (cancel) cancel.click();
+      else modal.classList.add('hidden');
+    };
+    const syncDialog = () => {
+      if (modal.classList.contains('hidden')) {
+        if (modal.open) modal.close();
+      } else if (!modal.open) {
+        modal.showModal();
       }
-    }
-    return false;
-  };
+    };
+    new MutationObserver(syncDialog).observe(modal, {attributes:true, attributeFilter:['class']});
+    modal.addEventListener('cancel', event => {
+      event.preventDefault();
+      dismiss();
+    });
+    modal.addEventListener('close', () => {
+      if (!modal.open) modal.classList.add('hidden');
+    });
+    let onBackdrop = false;
+    modal.addEventListener('pointerdown', event => { onBackdrop = event.target === modal; });
+    modal.addEventListener('click', event => {
+      if (onBackdrop && event.target === modal) dismiss();
+      onBackdrop = false;
+    });
+    syncDialog();
+  }
   // Keep aria-expanded synced on all <details> disclosure panels
   document.addEventListener(
     'toggle',
@@ -991,25 +1002,6 @@ function init() {
     },
     true
   );
-  MODAL_IDS.forEach((id) => {
-    const modalEl = document.getElementById(id);
-    if (!modalEl) return;
-    let startedOnBackdrop = false;
-    modalEl.addEventListener('pointerdown', (e) => {
-      startedOnBackdrop = e.target === modalEl;
-    });
-    modalEl.addEventListener('click', (e) => {
-      if (startedOnBackdrop && e.target === modalEl) {
-        modalEl.classList.add('hidden');
-        if (id === 'artEditorModal') {
-          const edCursor = document.getElementById('edBrushCursor');
-          if (edCursor) edCursor.style.display = 'none';
-        }
-      }
-      startedOnBackdrop = false;
-    });
-  });
-
   window.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.isComposing || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
     if (isAnyModalOpen() || document.querySelector('dialog[open]:not(#pressLab)')) return;
@@ -1122,15 +1114,12 @@ function init() {
       toast(`Bound "${doneLabel}" to ${nextKey.toUpperCase()}`);
       return;
     }
-    if (e.key === 'Escape' && document.getElementById('studioDialog')?.open) return;
+    // Let the browser dispatch Escape to only the uppermost dialog or popover.
+    if (e.defaultPrevented || document.querySelector('dialog:modal') ||
+        (e.key === 'Escape' && document.querySelector(':popover-open'))) return;
     if (e.key === 'Escape' && document.getElementById('quickTourOverlay') && !document.getElementById('quickTourOverlay').classList.contains('hidden')) {
       e.preventDefault();
       window._closeQuickTour?.();
-      return;
-    }
-    if (e.key === 'Escape' && isAnyModalOpen()) {
-      e.preventDefault();
-      closeTopmostModal();
       return;
     }
     if (e.key === 'Escape' && ui.mode === 'sticker' && ui.stickerCompare && !document.getElementById('pressLab')?.open) {
@@ -1249,7 +1238,15 @@ function init() {
       event.stopPropagation();
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
         (i + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
-      buttons[next].focus({preventScroll:true});
+      const target = buttons[next];
+      target.focus({preventScroll:true});
+      // Reveal the focused item in either nested rail without moving the page.
+      for (const rail of [group, group.parentElement]) {
+        if (rail.scrollWidth <= rail.clientWidth) continue;
+        const item = target.getBoundingClientRect(), bounds = rail.getBoundingClientRect();
+        if (item.left < bounds.left) rail.scrollLeft += item.left - bounds.left;
+        else if (item.right > bounds.right) rail.scrollLeft += item.right - bounds.right;
+      }
     });
   }
   let beforePackaging = null;
@@ -1318,6 +1315,7 @@ function init() {
         }
       }
       applyFitZoom();
+      flushPlateView();
       scheduleAutoCenter90(false);
       // Internal clicks switch the canvas without reopening an editor.
       if (event.isTrusted && nextMode === 'header-card') openHeader42();
@@ -1575,7 +1573,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.26`,
+      `Haku Press Studio v42.32`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1836,12 +1834,9 @@ function init() {
       pan.setAttribute('aria-pressed', String(on));
       stageScrollEl.classList.toggle('hand-tool', on);
     };
-    new ResizeObserver(() => requestAnimationFrame(() => {
-      if (ui.autoFit) applyFitZoom();
-      // The canvas already has half a viewport of padding on every edge.
-      // Keeping the scroll offsets preserves the point at the viewport centre.
-      else syncStageRulerScale(ui.zoom / 100);
-    })).observe(stageScrollEl);
+    // One resize can notify both the window and the desk. Queue one refit
+    // so a second SVG replacement cannot detach the current pointer target.
+    new ResizeObserver(queueDeskResize).observe(stageScrollEl);
     let stagePanning = false;
     let stagePanStart = null;
 
@@ -1862,52 +1857,77 @@ function init() {
     });
     window.addEventListener('blur', clearStageSpace);
 
+    // Cancel a one-finger edit before a two-finger gesture takes over.
+    // Do not restart a drag when the second finger lifts.
+    const deskTouches = new Map();
     let pinchState = null;
-    let pinchRaf = null;
-    let pendingPinch = null;
-
-    stageScrollEl.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length !== 2) return;
-        const t0 = e.touches[0],
-          t1 = e.touches[1];
-        pinchState = {
-          dist: Math.max(14, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
-          zoom: ui.zoom,
-          anchor:deskAnchor130((t0.clientX+t1.clientX)/2,(t0.clientY+t1.clientY)/2),
-        };
-      },
-      { passive: true }
-    );
-    stageScrollEl.addEventListener(
-      'touchmove',
-      (e) => {
-        if (e.touches.length !== 2 || !pinchState) return;
-        e.preventDefault();
-        const t0 = e.touches[0],
-          t1 = e.touches[1];
-        const dist = Math.max(14, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
-        const midX = (t0.clientX + t1.clientX) / 2;
-        const midY = (t0.clientY + t1.clientY) / 2;
-        const nextZoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * (dist / pinchState.dist))));
-        pendingPinch = {zoom:nextZoom, x:midX, y:midY, anchor:pinchState.anchor};
-        if (!pinchRaf) pinchRaf=requestAnimationFrame(()=>{
-          pinchRaf=null;
-          const point=pendingPinch;
-          pendingPinch=null;
-          if (!point || point.anchor.mode!==ui.mode) return;
-          if (point.zoom!==ui.zoom) updateZoom(point.zoom,false,point);
-          else { ui.autoFit=false; syncFitButtonUI(); placeAnchor130(point.anchor,point.x,point.y); }
-        });
-      },
-      { passive: false }
-    );
-    const clearPinch = (e) => {
-      if (!e.touches || e.touches.length < 2) pinchState = null;
-    };
-    stageScrollEl.addEventListener('touchend', clearPinch, { passive: true });
-    stageScrollEl.addEventListener('touchcancel', clearPinch, { passive: true });
+    let pinchRaf = 0;
+    function finishDeskTouch(event) {
+      if (!event.isTrusted || !deskTouches.delete(event.pointerId)) return;
+      if (deskTouches.size < 2) pinchState = null;
+    }
+    window.addEventListener('pointerup', finishDeskTouch, true);
+    window.addEventListener('pointercancel', finishDeskTouch, true);
+    window.addEventListener('blur', () => {
+      deskTouches.clear();
+      pinchState = null;
+      cancelAnimationFrame(pinchRaf);
+      pinchRaf = 0;
+    });
+    function touchPair() {
+      const [a, b] = deskTouches.values();
+      return {
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+        distance: Math.max(14, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+      };
+    }
+    stageScrollEl.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch') return;
+      if (deskTouches.size >= 2) {
+        event.stopImmediatePropagation();
+        return;
+      }
+      deskTouches.set(event.pointerId, event);
+      if (deskTouches.size < 2) return;
+      event.stopImmediatePropagation();
+      const first = deskTouches.values().next().value;
+      const id = first.pointerId, target = first.target;
+      const box = target.closest('[data-drag-sticker]');
+      const receiver = box?.hasPointerCapture(id) ? box : target;
+      const cancel = new PointerEvent('pointercancel', {
+        bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+      });
+      (receiver.isConnected ? receiver : window).dispatchEvent(cancel);
+      // The SVG may be replaced on each zoom frame. Capture on the stable desk.
+      for (const pointer of deskTouches.keys()) {
+        if (event.isTrusted) stageScrollEl.setPointerCapture(pointer);
+      }
+      const pair = touchPair();
+      pinchState = { distance: pair.distance, zoom: ui.zoom, anchor: deskAnchor130(pair.x, pair.y) };
+    }, true);
+    window.addEventListener('pointermove', event => {
+      if (!deskTouches.has(event.pointerId)) return;
+      const first = deskTouches.get(event.pointerId);
+      deskTouches.set(event.pointerId, {pointerId: event.pointerId, target: first.target,
+        clientX: event.clientX, clientY: event.clientY});
+      if (!pinchState) return;
+      event.stopPropagation();
+      const pair = touchPair();
+      const anchor = pinchState.anchor;
+      const zoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * pair.distance / pinchState.distance)));
+      cancelAnimationFrame(pinchRaf);
+      pinchRaf = requestAnimationFrame(() => {
+        pinchRaf = 0;
+        if (anchor.mode !== ui.mode) return;
+        if (zoom !== ui.zoom) updateZoom(zoom, false, {x:pair.x, y:pair.y, anchor});
+        else {
+          ui.autoFit = false;
+          syncFitButtonUI();
+          placeAnchor130(anchor, pair.x, pair.y);
+        }
+      });
+    }, true);
 
     stageScrollEl.addEventListener(
       'pointerdown',
@@ -1965,15 +1985,19 @@ function init() {
     });
   }
 
-  let resizeRaf = null;
-  window.addEventListener('resize', () => {
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+  let resizeRaf = null, deskSize = '';
+  function queueDeskResize() {
+    if (resizeRaf || !stageScrollEl) return;
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = null;
+      const size = [stageScrollEl.clientWidth, stageScrollEl.clientHeight, innerWidth].join('/');
+      if (size === deskSize) return;
+      deskSize = size;
       if (ui.autoFit) applyFitZoom();
       else syncStageRulerScale(ui.zoom / 100);
     });
-  });
+  }
+  window.addEventListener('resize', queueDeskResize);
 
   // Double-click any range slider to snap back to its default value
   document.querySelectorAll('input[type="range"]').forEach((rng) => {

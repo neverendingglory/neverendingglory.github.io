@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.26**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.32**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Studio and Quick Edit share `syncDesignControls` in `js/ui-sync.js`. Production layer buttons dispatch the Studio controls’ change events. Check `tests/mirrors4221.py` and `tests/quick488.py` after edits. Release ZIPs use `inspectReleaseSvgs` in `js/export-kit.js` to read the finished artwork. Run `tests/outlines4223.py`, `tests/svg_reports4221.py` and `tests/proof478.py` after changing prepress reports or proof pagination.
 
@@ -18,12 +18,23 @@ Guided export starts in `js/atelier.js` (Production) or `js/events-export.js` (E
 
 Follow `DESIGN.md` at the repo root and use `css/printshop.css` for shared interface styling. Keep the theme variables for Washi, Shiro, Sumi and Aizome. Use `--hp-title` for headings, `--hp-ui` for controls and `--hp-mono` for measurements. The `.pressHeading64` class takes a single character in `data-seal` (applied automatically by `makeLabBlock` via `resolveLabSeal69` in `js/atelier.js`), and section dividers reuse `--hp-pat-seigaiha`, `--hp-pat-asanoha`, and `--hp-pat-shippo` alongside `--hp-brass-rule` and formal daiji chapter marks (`壱・弐・参・肆…`). Keep patterns and interface styles outside generated SVGs and previews. Unified component tokens (`--hp-primary-bg`, `--hp-danger`, `--hp-well`, `--hp-slider-track`, `--hp-select-arrow`) standardize primary, secondary, selected, destructive, disabled, Japanese switch toggles, brass/vermilion sliders, dropdowns, inputs, and Sumi-ivory tooltips across all four themes. Motion tokens (`--hp-dur-hover` 120ms, `--hp-dur-tab` 160ms, `--hp-dur-panel` 180ms, `--hp-dur-modal` 200ms, `--hp-dur-thumb` 120ms, `--hp-dur-save` 250ms, `--hp-dur-stamp` 220ms) and the non-blocking hanko confirmation (`playHankoStamp77` in `js/export-print.js`) respect `prefers-reduced-motion` and stay off artwork canvases. All four themes (Washi, Shiro, Sumi, Aizome) maintain independent token identities, native `color-scheme` dropdown styling, readable disabled states (`--hp-disabled-*`), and WCAG AA contrast across every modal, dialog, popover, tooltip, and input (`themes4178.py`, `audit4180.py`). Visual consistency audit (`audit4180.py`) verifies tooltips, cursor semantics, uniform icon sizing, EN/JA coverage, and zero overflow/overlap across 390px, 768px, 1024px, 1366px, 1440px, and 1920px viewports. Run `python tests/design4164.py`, `python tests/identity4169.py`, `python tests/controls4170.py`, `python tests/motion4177.py`, `python tests/themes4178.py`, `python tests/audit4180.py`, and `python tests/identity4132.py`. For reusable visual regression baselines and chrome-only artwork invariance checks before CSS refactors, run `python3 tests/visual_baseline.py` and `python3 tests/artwork_invariance4224.py` (documented in `docs/VISUAL_REGRESSION.md`).
 
+Use `--hp-type-*`, `--hp-leading-*` and `--hp-space-*` from `css/printshop.css` for interface text and spacing. The Create step grid and Lab room layout live in `css/workspace.css`. Studio filter text lives in `js/desk.js`. The resize buttons are HTML overlays created in `js/direct-edit.js`. Their hit areas and visible squares are defined separately in `css/tokens-base.css`.
+
+Run `python3 tests/controls4229.py` for keyboard focus, overlay sizing, seal view switching and `runExportTask` in `js/events-export.js`. Continuous edits redraw on the next animation frame. Wait for handles to appear before measuring them.
+
 ## Visual preset galleries
 
 - In `js/galleries.js`, `mountEffectGallery65` renders the current plate with each preset. The three editors in `js/workshop.js` supply state and keep drafts local until Apply. Use `labPreview` for unique SVG IDs.
 - `mountAlbumGallery65` uses `STICKER_ALBUM_FORMATS59` in `js/collection.js`. The diagrams use the existing selector and redraw handler. Run `python tests/galleries4165.py` after editing either gallery.
 - `attachGalleryFilter` in `js/desk.js` adds unified search, category pills, persistent per-browser favourites (`presetFavs73`), and recently used filters (`presetRecents73`) to all sidebar visual preset browsers, while `js/galleries.js` mounts real-renderer browsers (`initKitThemeBrowser73`, `initCrestPresetBrowser73`, `initHankoPresetBrowser73`, `initOfudaTemplateBrowser73`, `initHeaderTemplateBrowser73`, plus borders, foils, patterns, corners, card frames, and fonts) with `S / M / L` thumbnail sizing. Run `python tests/presets4173.py`.
 - `openAssetLibrary89` in `js/galleries.js` provides the unified 7-tab visual Asset Library (`artwork`, `logos` via `loadSavedLogos89`/`saveLogoToLibrary89`, `borders`, `crests`, `patterns`, `palettes`, and `materials`), accessible from Menu (`#btnMenuAssetLib89`), Studio (`#btnStudioAssetLib89`), Design Lab Home (`#btnLabHomeAssetLib89`), and Command Finder. Run `python tests/assetlib4189.py`.
+
+## Dialogs and touch controls
+
+- `js/tpl-modals.js` defines the eight workbench dialogs. Existing commands toggle `.hidden`. The observer in `js/app.js` calls `showModal()` or `close()` and routes cancellation through the existing button. Design Lab remains a workspace.
+- `css/layout-chrome.css` owns the mobile desk height and grip. `initMobileSheetHandle` in `js/desk.js` selects the size. Keep the flex basis and height together so the tablet preview retains its space.
+- `js/app.js` tracks touches on the stable desk. A second finger cancels the initial edit before pinch zoom. The rollback handlers live in `js/stage.js`, `js/direct-edit.js` and `js/composer.js`. Only discrete plate switches flush the pending render synchronously.
+- Run `python3 tests/workbench4232.py` in Chromium for the mobile and dialog checks. Use `tests/productnav4190.py` for centring and `tests/library4172.py` for project favourites.
 
 ## Current navigation
 

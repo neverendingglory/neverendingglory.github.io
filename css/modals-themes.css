@@ -3480,7 +3480,9 @@ body.is-resizing-sidebar #sidebarResizer::after,#sidebarResizer:focus-visible::a
   box-shadow: inset 0 0 0 1px var(--brass-accent);
   font-weight: 700;
 }
-#workspaceTabs button[aria-pressed='true']::before {
+#workspaceTabs button[aria-pressed='true']::before { visibility: visible; }
+#workspaceTabs button::before {
+  visibility: hidden;
   content: '';
   display: inline-block;
   width: 7px;

@@ -159,7 +159,7 @@ body {
     background: var(--sheet);
     color: var(--muted);
     cursor: pointer;
-    touch-action: pan-y;
+    touch-action: none;
   }
   .mobile-sheet-pill {
     width: 38px;
@@ -173,17 +173,20 @@ body {
     letter-spacing: 0.04em;
   }
 
-  /* Sheet height states on portrait mobile */
-  main.workbench-desk {
-    transition: height 200ms ease, max-height 200ms ease;
-  }
-  body[data-mobile-sheet='expanded'] main.workbench-desk {
-    height: 24vh !important;
-    max-height: 24vh !important;
-  }
-  body[data-mobile-sheet='compact'] main.workbench-desk {
-    height: 62vh !important;
-    max-height: 62vh !important;
+  /* A column with a scrolling inspector needs a definite flex basis.
+     Height alone collapses at portrait tablet widths. */
+  @media (orientation: portrait), (max-width: 767px) {
+    body main.workbench-desk {
+      --desk-size: max(190px, 44dvh);
+      flex: 0 0 var(--desk-size);
+      height: var(--desk-size);
+      max-height: var(--desk-size);
+    }
+    body[data-workspace='Create'] main.workbench-desk { --desk-size: max(180px, 36dvh) }
+    body[data-mobile-sheet='expanded'] main.workbench-desk { --desk-size: max(160px, 24dvh) }
+    body[data-mobile-sheet='compact'] main.workbench-desk { --desk-size: 62dvh }
+    body[data-mobile-sheet] main.workbench-desk.stage-expanded { --desk-size: 78dvh }
+    #mobileSheetHandle { min-height: var(--hp-ctrl-h-lg) }
   }
 
   /* Larger touch targets for buttons, tabs, and colour swatches */

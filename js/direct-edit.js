@@ -152,6 +152,7 @@ function enhanceStageDirectEdit(mount) {
         const rect = box.getBoundingClientRect();
         const factor = rect.height > 0 ? 1000 / rect.height : 2;
         const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
           const dy = ev.clientY - startY;
           if (!movedTitle && Math.abs(dy) < 5) return;
           movedTitle = true;
@@ -165,11 +166,17 @@ function enhanceStageDirectEdit(mount) {
             renderStage();
           }
         };
-        const onUp = () => {
+        const onUp = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
-          if (movedTitle) {
+          if (movedTitle && ev.type === 'pointercancel') {
+            s.titleY = origTitleY;
+            labEl('sTitleY').value = origTitleY;
+            labEl('vTitleY').textContent = origTitleY;
+            renderStage();
+          } else if (movedTitle) {
             commitHistoryNow();
           }
         };
@@ -200,6 +207,7 @@ function enhanceStageDirectEdit(mount) {
         const fx = rect.width > 0 ? 1000 / rect.width : 2;
         const fy = rect.height > 0 ? 1000 / rect.height : 2;
         const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
           if (!moved && Math.hypot(dx, dy) < 5) return;
@@ -216,11 +224,16 @@ function enhanceStageDirectEdit(mount) {
             renderStage();
           }
         };
-        const onUp = () => {
+        const onUp = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
-          if (moved) commitHistoryNow();
+          if (moved && ev.type === 'pointercancel') {
+            s[kx] = origX;
+            s[ky] = origY;
+            renderStage();
+          } else if (moved) commitHistoryNow();
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -265,6 +278,7 @@ function enhanceStageDirectEdit(mount) {
           const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
           const origScale = s.artScale || DEFAULT_HEAD_SCALE;
           const onMove = (ev) => {
+            if (ev.pointerId !== e.pointerId) return;
             const dist = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy));
             const nextScale = Math.max(20, Math.min(125, Math.round(origScale * (dist / startDist))));
             if (nextScale !== s.artScale) {
@@ -277,15 +291,21 @@ function enhanceStageDirectEdit(mount) {
               renderStage();
             }
           };
-          const onUp = () => {
-            h.removeEventListener('pointermove', onMove);
-            h.removeEventListener('pointerup', onUp);
-            h.removeEventListener('pointercancel', onUp);
-            commitHistoryNow();
+          const onUp = (ev) => {
+            if (ev.pointerId !== e.pointerId) return;
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            if (ev.type === 'pointercancel') {
+              s.artScale = origScale;
+              labEl('sArtScale').value = origScale;
+              labEl('vArtScale').textContent = origScale + '%';
+              renderStage();
+            } else commitHistoryNow();
           };
-          h.addEventListener('pointermove', onMove);
-          h.addEventListener('pointerup', onUp);
-          h.addEventListener('pointercancel', onUp);
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
         };
         bbox.append(h);
       }
@@ -306,6 +326,7 @@ function enhanceStageDirectEdit(mount) {
         const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
         const origRot = s.artRot || 0;
         const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
           const curAngle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI);
           let nextRot = Math.round(origRot + (curAngle - startAngle));
           while (nextRot > 180) nextRot -= 360;
@@ -324,15 +345,21 @@ function enhanceStageDirectEdit(mount) {
             renderStage();
           }
         };
-        const onUp = () => {
-          rotH.removeEventListener('pointermove', onMove);
-          rotH.removeEventListener('pointerup', onUp);
-          rotH.removeEventListener('pointercancel', onUp);
-          commitHistoryNow();
+        const onUp = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (ev.type === 'pointercancel') {
+            s.artRot = origRot;
+            labEl('sArtRot').value = origRot;
+            labEl('vArtRot').textContent = origRot + '°';
+            renderStage();
+          } else commitHistoryNow();
         };
-        rotH.addEventListener('pointermove', onMove);
-        rotH.addEventListener('pointerup', onUp);
-        rotH.addEventListener('pointercancel', onUp);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       };
       bbox.append(rotH);
     }

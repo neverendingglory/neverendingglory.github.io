@@ -582,48 +582,44 @@ function initMobileSheetHandle() {
 
   function applySheetState(name) {
     document.body.dataset.mobileSheet = name;
-    const lbl = handle.querySelector('.mobile-sheet-label');
-    if (lbl) {
-      lbl.textContent =
-        name === 'expanded'
-          ? 'Show more preview ▾'
-          : name === 'compact'
-            ? 'Balanced view ▴'
-            : 'Expand editor ▴';
-    }
-    translateLabDom();
+    const labels = {
+      balanced: ['Expand editor ▴','編集欄を広げる ▴','展開編輯器 ▴','展开编辑器 ▴','편집기 확대 ▴','ขยายตัวแก้ไข ▴'],
+      expanded: ['Show more preview ▾','プレビューを広げる ▾','放大預覽 ▾','放大预览 ▾','미리보기 확대 ▾','ขยายตัวอย่าง ▾'],
+      compact: ['Balanced view ▴','標準表示 ▴','平衡檢視 ▴','平衡视图 ▴','균형 보기 ▴','มุมมองสมดุล ▴']
+    };
+    const label = pickLocaleLabel(labels[name]);
+    handle.querySelector('.mobile-sheet-label').textContent = label;
+    handle.setAttribute('aria-label', label.slice(0,-2));
     requestAnimationFrame(() => {
       if (ui.autoFit) applyFitZoom();
     });
   }
 
-  handle.onclick = () => {
-    curIdx = (curIdx + 1) % states.length;
+  function resizeSheet(index) {
+    const main = document.querySelector('main.workbench-desk');
+    if (main.classList.contains('stage-expanded')) labEl('btnExpandStage')?.click();
+    curIdx = index;
     applySheetState(states[curIdx]);
-  };
+  }
+  handle.onclick = () => resizeSheet((curIdx + 1) % states.length);
+  labEl('selStudioLang').addEventListener('change', () => {
+    queueMicrotask(() => applySheetState(states[curIdx]));
+  });
 
   // Support swipe up / down directly on the handle
   let touchStartY = null;
-  handle.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
-    },
-    { passive: true }
-  );
-  handle.addEventListener(
-    'touchend',
-    (e) => {
-      if (touchStartY === null || !e.changedTouches.length) return;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      touchStartY = null;
-      if (Math.abs(dy) < 22) return;
-      if (dy < 0) curIdx = 1; // swipe up -> expand editor
-      else curIdx = curIdx === 1 ? 0 : 2; // swipe down -> balanced then compact
-      applySheetState(states[curIdx]);
-    },
-    { passive: true }
-  );
+  handle.addEventListener('touchcancel', () => { touchStartY = null; });
+  handle.addEventListener('touchstart', e => {
+    touchStartY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, {passive:true});
+  handle.addEventListener('touchend', e => {
+    if (touchStartY === null || !e.changedTouches.length) return;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartY = null;
+    if (Math.abs(dy) < 22) return;
+    if (e.cancelable) e.preventDefault();
+    resizeSheet(dy < 0 ? (curIdx === 2 ? 0 : 1) : (curIdx === 1 ? 0 : 2));
+  }, {passive:false});
 
   sidebar.prepend(handle);
   applySheetState('balanced');
@@ -1555,8 +1551,11 @@ function installStudioRedesign88() {
         '</svg>';
     }
     if (filterInp) {
-      filterInp.placeholder = ja ? '設定を検索…' : 'Filter settings…';
-      filterInp.setAttribute('aria-label', filterInp.placeholder);
+      filterInp.placeholder = pickLocaleLabel(['Filter…', '絞り込み…', '篩選…', '筛选…', '필터…', 'กรอง…']);
+      filterInp.setAttribute('aria-label', pickLocaleLabel([
+        'Filter Studio settings', 'スタジオの設定を絞り込む', '篩選工作室設定',
+        '筛选工作室设置', '스튜디오 설정 필터링', 'กรองการตั้งค่าสตูดิโอ'
+      ]));
     }
     const assetsBtn = labEl('btnStudioAssetLib89');
     if (assetsBtn) assetsBtn.textContent = ja ? '素材庫' : 'Assets';

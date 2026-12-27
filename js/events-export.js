@@ -10,10 +10,14 @@ async function runExportTask(btn, busyLabel, fn) {
     return;
   }
   _exportBusy = true;
-  const origHtml = btn ? btn.innerHTML : null;
+  const prior = btn && {
+    disabled: btn.disabled,
+    busy: btn.getAttribute('aria-busy'),
+    nodes: busyLabel ? Array.from(btn.childNodes) : null
+  };
   if (btn) {
     btn.disabled = true;
-    btn.classList.add('opacity-60', 'pointer-events-none');
+    btn.setAttribute('aria-busy', 'true');
     if (busyLabel) btn.textContent = busyLabel;
   }
   try {
@@ -24,9 +28,10 @@ async function runExportTask(btn, busyLabel, fn) {
   } finally {
     _exportBusy = false;
     if (btn) {
-      btn.disabled = false;
-      btn.classList.remove('opacity-60', 'pointer-events-none');
-      if (origHtml !== null) btn.innerHTML = origHtml;
+      if (prior.nodes) btn.replaceChildren(...prior.nodes);
+      btn.disabled = prior.disabled;
+      if (prior.busy === null) btn.removeAttribute('aria-busy');
+      else btn.setAttribute('aria-busy', prior.busy);
     }
   }
 }

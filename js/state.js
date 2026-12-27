@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.26';
+const STUDIO_VERSION = '42.32';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
