@@ -196,7 +196,39 @@ function renderLabHome63(area, nav, open) {
   for (const key of ['Search','Recent','History']) bar.append(link(key, false));
   root.append(bar);
 
-  // Favourite & Recently used studio shelves (uses <section> + data-quick-tool76 so .rooms63 article & [data-tool] contracts stay exact)
+  groups.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
+    const tile = document.createElement('article');
+    tile.dataset.room = keys;
+    tile.style.setProperty('--room-ink', ink);
+    const names = keys.split('|');
+    const hero = makeLabButton('', () => open(names[0]));
+    hero.type = 'button';
+    hero.dataset.tool = names[0];
+    hero.className = 'roomArt63';
+    const label = pickLocaleLabel([en,ja,tw,zh,ko,th]);
+    hero.setAttribute('aria-label', label + ' · ' + labelForTool(names[0]));
+    hero.innerHTML =
+      '<span class="room-chapter76" lang="ja" aria-hidden="true">' + (chapters[idx] || '印') + '</span>' +
+      '<svg aria-hidden="true" viewBox="0 0 180 88" fill="none" stroke="' + gold + '" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><circle cx="90" cy="44" r="39" fill="' + gold + '" fill-opacity=".1" stroke="none"/><path opacity=".45" stroke-width="1" d="M4 43h35m-22 5h26m98-5h35m-39 5h26"/>' + paths + '</svg>' +
+      '<span class="room-jp-tag76" lang="ja">' + jp + '</span>';
+    const title = document.createElement('h3');
+    title.textContent = label;
+    if (studioLang !== 'ja') {
+      const caption = document.createElement('small');
+      caption.lang = 'ja';
+      caption.textContent = ja;
+      title.append(caption);
+    }
+    const summary = document.createElement('p');
+    summary.className = 'room-desc76';
+    summary.textContent = studioLang === 'ja' ? descJa : descEn;
+    const links = document.createElement('div');
+    links.className = 'room-tools-list76';
+    for (const name of names) links.append(link(name, true));
+    tile.append(hero, title, summary, links);
+    root.append(tile);
+  });
+  // Favourite & Recently used studio shelves sit below the room grid so the header stays anchored.
   const favTools = getFavLabTools76().filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
   const recTools = (typeof window.getRecentLabTools76 === 'function' ? window.getRecentLabTools76() : []).filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
   if (favTools.length || recTools.length) {
@@ -235,38 +267,5 @@ function renderLabHome63(area, nav, open) {
     buildQuickGroup('labRecentShelf76', pickEnJa('Recently used studios', '最近使った工房'), recTools, false);
     root.append(shelves);
   }
-
-  groups.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
-    const tile = document.createElement('article');
-    tile.dataset.room = keys;
-    tile.style.setProperty('--room-ink', ink);
-    const names = keys.split('|');
-    const hero = makeLabButton('', () => open(names[0]));
-    hero.type = 'button';
-    hero.dataset.tool = names[0];
-    hero.className = 'roomArt63';
-    const label = pickLocaleLabel([en,ja,tw,zh,ko,th]);
-    hero.setAttribute('aria-label', label + ' · ' + labelForTool(names[0]));
-    hero.innerHTML =
-      '<span class="room-chapter76" lang="ja" aria-hidden="true">' + (chapters[idx] || '印') + '</span>' +
-      '<svg aria-hidden="true" viewBox="0 0 180 88" fill="none" stroke="' + gold + '" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><circle cx="90" cy="44" r="39" fill="' + gold + '" fill-opacity=".1" stroke="none"/><path opacity=".45" stroke-width="1" d="M4 43h35m-22 5h26m98-5h35m-39 5h26"/>' + paths + '</svg>' +
-      '<span class="room-jp-tag76" lang="ja">' + jp + '</span>';
-    const title = document.createElement('h3');
-    title.textContent = label;
-    if (studioLang !== 'ja') {
-      const caption = document.createElement('small');
-      caption.lang = 'ja';
-      caption.textContent = ja;
-      title.append(caption);
-    }
-    const summary = document.createElement('p');
-    summary.className = 'room-desc76';
-    summary.textContent = studioLang === 'ja' ? descJa : descEn;
-    const links = document.createElement('div');
-    links.className = 'room-tools-list76';
-    for (const name of names) links.append(link(name, true));
-    tile.append(hero, title, summary, links);
-    root.append(tile);
-  });
   area.replaceChildren(root);
 }

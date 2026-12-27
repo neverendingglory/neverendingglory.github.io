@@ -1860,7 +1860,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.21',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.22',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),

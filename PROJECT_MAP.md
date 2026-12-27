@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.21**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.22**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Studio and Quick Edit share `syncDesignControls` in `js/ui-sync.js`. Production layer buttons dispatch the Studio controls’ change events. Check `tests/mirrors4221.py` and `tests/quick488.py` after edits. Release ZIPs use `inspectReleaseSvgs` in `js/export-kit.js` to read the finished artwork. Run `tests/svg_reports4221.py` and `tests/proof478.py` after changing prepress reports or proof pagination.
 

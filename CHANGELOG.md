@@ -1,3 +1,6 @@
+## 42.22
+- Moved `#labQuickShelves76` (favourite and recently used studios) below the `.rooms63` grid in `js/lab-home.js` so the `Design Lab` header stays anchored directly above the room cards.
+
 ## 42.21
 - Inspect final SVGs in coordinated and complete release ZIPs. Record live text, embedded font data, CutContour IDs and unreadable files. Warn when requested outlines leave live text. Font data alone cannot confirm glyph coverage or RIP compatibility.
 - Fix proof-sheet pagination so packaging is appended once and complete ZIP generation can finish.
