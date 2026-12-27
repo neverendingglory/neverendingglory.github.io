@@ -4915,10 +4915,9 @@ body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::after
   content: '';
   flex: 1;
   min-width: 14px;
-  height: 8px;
-  color: var(--hp-brass-rule);
-  background: var(--hp-pat-asanoha);
-  border-bottom: 1px solid var(--hp-brass-hair);
+  height: 1px;
+  background: var(--hp-brass-rule);
+  opacity: 0.55;
 }
 body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji] .create-step-title85 {
   flex: none;
@@ -6087,4 +6086,67 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
 .ctx-dim91 {
   opacity: 0.48;
   transition: opacity 140ms ease;
+}
+
+/* === v41.93 — Visual Audit (iPhone SE3 / narrow mobile chrome, header wrap, SVG zoom & spacing) === */
+
+@media (max-width: 640px) {
+  /* 1. Language selector clipping ("EN" squeezed against chevron) */
+  #pressHeader #selStudioLang {
+    min-width: 58px;
+    padding-right: 18px !important;
+    font-size: 11px !important;
+  }
+
+  /* 2. Product mode buttons: compact single-row rhythm instead of orphan 2-button wrap */
+  #pressHeader #headerViewModes {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+  #pressHeader #headerViewModes::-webkit-scrollbar {
+    display: none;
+  }
+  #pressHeader #headerViewModes button.mode-btn {
+    flex: 0 0 auto;
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+    min-height: 30px;
+  }
+
+  /* 3. Stage zoom/fit bar: prevent "Pan-" truncation & tighten horizontal padding */
+  #stagePresentBar71,
+  #stageFooter,
+  .stage-zoom-bar {
+    gap: 4px !important;
+    padding-inline: 6px !important;
+  }
+  #stagePresentBar71 button,
+  .stage-zoom-bar button {
+    padding-inline: 6px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  /* 4. Production workspace: hide redundant Series Plates strip on mobile (matches Create) */
+  body[data-workspace='Production'] #seriesStripWrap91 {
+    display: none !important;
+  }
+
+  /* 5. Create intro row: keep Start… and Quick guide aligned cleanly */
+  #studioSidebar #compactToolsBar .create-intro-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+/* Ensure active SVG seal in Single/Stage view fills its frame cleanly on small screens */
+@media (max-width: 480px) {
+  #previewMount .specimen-mount svg {
+    max-width: 100%;
+    height: auto;
+  }
 }

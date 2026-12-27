@@ -1,3 +1,11 @@
+## 41.93
+- **Visual Audit** (`css/printshop.css`, `tests/visual4193.py`):
+  - Replaced the `XXXXX` text-pattern leakage on Create's `label[data-step-kanji]::after` divider with a clean hairline brass rule.
+  - Fixed `#selStudioLang` width/padding on narrow mobile viewports (iPhone SE3) so `EN` is no longer clipped against its dropdown chevron.
+  - Converted `#headerViewModes` into a compact single-row horizontal strip on `<=640px` screens so `Header` and `Ofuda` no longer wrap onto a sparse orphan row.
+  - Tightened zoom/fit bar spacing (`Pan-`, `Fit`) and hid `#seriesStripWrap91` in **Production** on mobile viewports.
+- Added regression test `tests/visual4193.py`.
+
 ## 41.92
 - **Workspace Memory** (`window._workspaceMemory92` in `js/atelier.js`, `js/workshop.js`, `js/galleries.js`, `js/composer.js`):
   - Preserves per-workspace **zoom**, **manual pan position**, **product selection**, **Studio filter**, and **sidebar scroll position** when switching between Create, Studio, and Production, backed by `sessionStorage` (`haku_ws_mem_v92`).
