@@ -1432,6 +1432,7 @@ function installStudioRedesign88() {
     '</div>' +
     '<div class="studio-cat-tools88">' +
       '<input type="search" id="inpStudioFilter88" placeholder="Filter settings…" aria-label="Filter Studio settings">' +
+      '<button type="button" id="btnStudioAssetLib89" title="Open unified Asset Library for this category">Assets</button>' +
       '<button type="button" id="btnStudioExpandAll88" title="Expand all setting groups in this tab">Expand</button>' +
       '<button type="button" id="btnStudioCollapseAll88" title="Collapse all setting groups in this tab">Collapse</button>' +
     '</div>';
@@ -1496,6 +1497,8 @@ function installStudioRedesign88() {
       filterInp.placeholder = ja ? '設定を検索…' : 'Filter settings…';
       filterInp.setAttribute('aria-label', filterInp.placeholder);
     }
+    const assetsBtn = labEl('btnStudioAssetLib89');
+    if (assetsBtn) assetsBtn.textContent = ja ? '素材庫' : 'Assets';
     if (expandBtn) expandBtn.textContent = ja ? '全開' : 'Expand';
     if (collapseBtn) collapseBtn.textContent = ja ? '全閉' : 'Collapse';
     applyStudioFilter88();
@@ -1519,6 +1522,32 @@ function installStudioRedesign88() {
     applyStudioFilter88();
   };
 
+  const studioAssetsBtn89 = labEl('btnStudioAssetLib89');
+  if (studioAssetsBtn89) {
+    const paneToAssetTab = {
+      'stab-border': 'borders',
+      'stab-text': 'crests',
+      'stab-colors': 'artwork',
+      'stab-export': 'materials',
+      'ctab-style': 'patterns',
+      'ctab-front': 'logos',
+      'ctab-back': 'palettes',
+      'ctab-header': 'materials',
+      'ctab-cexport': 'materials',
+    };
+    studioAssetsBtn89.onclick = () => {
+      const pane = getActivePane88();
+      const tab = (pane && paneToAssetTab[pane.id]) || 'artwork';
+      if (typeof openAssetLibrary89 === 'function') openAssetLibrary89(tab);
+    };
+  }
+  const menuAssetBtn89 = labEl('btnMenuAssetLib89');
+  if (menuAssetBtn89) {
+    menuAssetBtn89.onclick = () => {
+      labEl('menuFilesPopover')?.hidePopover?.();
+      if (typeof openAssetLibrary89 === 'function') openAssetLibrary89('artwork');
+    };
+  }
   if (expandBtn) expandBtn.onclick = () => setAllCardsCollapsed88(false);
   if (collapseBtn) collapseBtn.onclick = () => setAllCardsCollapsed88(true);
   if (filterInp) {

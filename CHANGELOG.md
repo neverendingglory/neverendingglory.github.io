@@ -1,3 +1,12 @@
+## 41.89
+- **Asset Library** (`openAssetLibrary89`, `loadSavedLogos89`, `saveLogoToLibrary89`, `deleteSavedLogo89` in `js/galleries.js`, wired into `index.html`, `js/desk.js`, `js/lab-home.js`, `js/create.js`, `js/i18n.js`, styled in `css/printshop.css`):
+  - Built a unified 7-tab visual browser (`#assetLibrary89`) for **Artwork**, **Logos** (IndexedDB-backed reusable logo library with one-click Left/Right/Crest assignment), **Borders**, **Crests**, **Patterns**, **Palettes** (Dentōshoku, Japanese Combinations, Saved Custom, and Card Palettes), and **Materials** (Seal surfaces, holographic foils, Ura-Seal liners, and Ofuda paper stocks), complete with live search and synced `★` favourites.
+  - Accessible from Menu (`Asset Library…`), Studio (`Assets`, opening directly to the current tab's matching asset category), Design Lab Home (`Asset Library`), and Command Finder (`Ctrl+K`).
+- **Characters tab Japanese sublabel (`図鑑`) & `DESIGN.md`**:
+  - Enabled the `図鑑` kanji sublabel on `#workspaceTabs [data-workspace=Characters]` at the same desktop breakpoints (`min-width: 640px`, hidden together at `<=1100px`) as `Create 制作`, `Studio 編集`, `Production 入稿`, and `Design Lab 工房`.
+  - Added `DESIGN.md` to the repo root with CJK typesetting rules (`:lang(ja)` proportional punctuation, `line-break: strict`, zero italics on Japanese text) applied in `css/printshop.css`.
+- Added regression test `tests/assetlib4189.py`.
+
 ## 41.88
 - **Studio Redesign** (`installStudioRedesign88` in `js/desk.js`, styled in `css/printshop.css`):
   - Adopted Design Lab's printshop styling across `#studioSidebar`, framing `.folio-card` panels with brass hairlines, paper texture, and cleaner tab navigation (`#stickerTabsNav`, `#cardTabsNav`).

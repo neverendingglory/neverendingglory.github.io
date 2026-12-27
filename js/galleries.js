@@ -1141,3 +1141,695 @@ function initHeaderTemplateBrowser73() {
   panel.ontoggle = paint;
   [layoutSel, shapeSel, warpSel].filter(Boolean).forEach((el) => el.addEventListener('change', sync));
 }
+
+
+// === v41.89 — Unified Asset Library (Artwork, Logos, Borders, Crests, Patterns, Palettes & Materials) ===
+const ASSET_LOGOS_DB_KEY89 = 'asset_logos_v89';
+let _savedLogosCache89 = null;
+
+async function loadSavedLogos89(force = false) {
+  if (_savedLogosCache89 && !force) return _savedLogosCache89;
+  let stored = [];
+  try {
+    if (typeof idbGetKey === 'function') {
+      const raw = await idbGetKey(ASSET_LOGOS_DB_KEY89);
+      if (Array.isArray(raw)) stored = raw;
+    }
+  } catch {}
+  _savedLogosCache89 = stored.filter((x) => x && x.id && x.dataUrl);
+  return _savedLogosCache89;
+}
+
+async function saveLogoToLibrary89(name, dataUrl) {
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const list = await loadSavedLogos89();
+  const cleanName = String(name || 'Studio Logo').trim().slice(0, 36) || 'Studio Logo';
+  const entry = {
+    id: 'logo89_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+    name: cleanName,
+    dataUrl,
+    savedAt: Date.now(),
+  };
+  const next = [entry, ...list.filter((x) => x.dataUrl !== dataUrl)].slice(0, 48);
+  _savedLogosCache89 = next;
+  try {
+    if (typeof idbPutKey === 'function') await idbPutKey(ASSET_LOGOS_DB_KEY89, next);
+  } catch {}
+  return entry;
+}
+
+async function deleteSavedLogo89(id) {
+  const list = await loadSavedLogos89();
+  const next = list.filter((x) => x.id !== id);
+  _savedLogosCache89 = next;
+  try {
+    if (typeof idbPutKey === 'function') await idbPutKey(ASSET_LOGOS_DB_KEY89, next);
+  } catch {}
+  return next;
+}
+
+const ASSET_LIB_TABS89 = [
+  { id: 'artwork', en: 'Artwork', ja: '原画', seal: '画' },
+  { id: 'logos', en: 'Logos', ja: 'ロゴ', seal: '標' },
+  { id: 'borders', en: 'Borders', ja: '枠柄', seal: '枠' },
+  { id: 'crests', en: 'Crests', ja: '家紋', seal: '紋' },
+  { id: 'patterns', en: 'Patterns', ja: '地紋', seal: '柄' },
+  { id: 'palettes', en: 'Palettes', ja: '配色', seal: '色' },
+  { id: 'materials', en: 'Materials', ja: '素材', seal: '箔' },
+];
+
+function openAssetLibrary89(initialTab = 'artwork') {
+  const existing = document.getElementById('assetLibrary89');
+  if (existing && existing.open) {
+    existing.close();
+  }
+  if (existing) existing.remove();
+
+  const t = pickEnJa;
+  let activeTab = ASSET_LIB_TABS89.some((x) => x.id === initialTab) ? initialTab : 'artwork';
+  let favOnly = false;
+  let renderSeq = 0;
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'assetLibrary89';
+  dlg.className = 'asset-lib89';
+  dlg.setAttribute('aria-labelledby', 'assetLibTitle89');
+  dlg.innerHTML = `
+    <header class="alib89-head">
+      <span class="alib89-seal" id="assetLibSeal89" lang="ja" aria-hidden="true">素</span>
+      <div class="alib89-title-wrap">
+        <h2 id="assetLibTitle89">${escXml(t('Asset Library', '素材ライブラリ'))}</h2>
+        <small id="assetLibSub89"></small>
+      </div>
+      <button type="button" id="btnAssetLibClose89" aria-label="${escXml(t('Close Asset Library', '閉じる'))}">×</button>
+    </header>
+    <nav class="alib89-tabs" id="assetLibTabs89" role="tablist" aria-label="${escXml(t('Asset categories', '素材カテゴリ'))}">
+      ${ASSET_LIB_TABS89.map(
+        (tab) => `<button type="button" role="tab" data-atab89="${tab.id}" aria-pressed="${tab.id === activeTab}">${escXml(t(tab.en, tab.ja))}</button>`
+      ).join('')}
+    </nav>
+    <div class="alib89-toolbar">
+      <input type="search" id="inpAssetSearch89" placeholder="${escXml(t('Search assets…', '素材を検索…'))}" aria-label="${escXml(t('Search assets', '素材を検索'))}">
+      <button type="button" id="btnAssetFavOnly89" aria-pressed="false">★ ${escXml(t('Favourites', 'お気に入り'))}</button>
+      <button type="button" id="btnAssetUpload89" hidden>+ ${escXml(t('Upload', '追加'))}</button>
+      <input type="file" id="inpAssetUpload89" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+      <output id="outAssetCount89" aria-live="polite"></output>
+    </div>
+    <div class="alib89-body">
+      <div id="assetLibGrid89" class="alib89-grid"></div>
+    </div>`;
+
+  document.body.append(dlg);
+  const q = (sel) => dlg.querySelector(sel);
+  const grid = q('#assetLibGrid89');
+  const searchInp = q('#inpAssetSearch89');
+  const favBtn = q('#btnAssetFavOnly89');
+  const uploadBtn = q('#btnAssetUpload89');
+  const uploadInp = q('#inpAssetUpload89');
+  const countOut = q('#outAssetCount89');
+  const sealEl = q('#assetLibSeal89');
+  const subEl = q('#assetLibSub89');
+
+  const fold = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const matchesTerm = (blob) => {
+    const term = fold(searchInp.value);
+    return !term || fold(blob).includes(term);
+  };
+
+  const applyAndNotify = (msg, sealChar = '済') => {
+    if (typeof commitHistoryNow === 'function') commitHistoryNow();
+    if (typeof syncAllControls === 'function') syncAllControls();
+    if (typeof loadActiveFonts === 'function') loadActiveFonts().then(() => { if (typeof renderStage === 'function') renderStage(); });
+    else if (typeof renderStage === 'function') renderStage();
+    if (typeof persistStudioState === 'function') persistStudioState();
+    window.scheduleFeaturedLooksRefresh?.();
+    toast(msg);
+    if (typeof playHankoStamp77 === 'function') playHankoStamp77(sealChar, t('Applied', '適用済'));
+  };
+
+  const attachFavStar = (cardEl, browserKey, val) => {
+    if (typeof getPresetFavs73 !== 'function' || typeof togglePresetFav73 !== 'function') return;
+    const isFav = getPresetFavs73(browserKey).has(String(val));
+    const star = document.createElement('span');
+    star.className = 'alib89-fav-star' + (isFav ? ' is-fav' : '');
+    star.setAttribute('role', 'button');
+    star.tabIndex = 0;
+    star.setAttribute('aria-pressed', String(isFav));
+    star.title = isFav ? t('Remove favourite', 'お気に入り解除') : t('Add favourite', 'お気に入り登録');
+    star.textContent = isFav ? '★' : '☆';
+    const doToggle = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      togglePresetFav73(browserKey, val);
+      renderTab();
+    };
+    star.onclick = doToggle;
+    star.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') doToggle(ev); };
+    cardEl.append(star);
+  };
+
+  const renderEmpty = (msg) => {
+    grid.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'alib89-empty';
+    p.textContent = msg;
+    grid.append(p);
+    countOut.textContent = '0';
+  };
+
+  async function renderArtworkTab(seq) {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const items = [];
+    const seen = new Set();
+    const pushArt = (id, name, src, kindLabel, fav = false, charObj = null) => {
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      items.push({ id, name, src, kindLabel, fav, charObj });
+    };
+
+    if (Array.isArray(headLibrary)) {
+      headLibrary.forEach((h, idx) => {
+        const src = getArtAsset(h.cleanAssetId || h.editedAssetId || h.rawAssetId);
+        if (src) pushArt(h.id || 'hl_' + idx, h.label || `Artwork ${idx + 1}`, src, t('Project Art', 'プロジェクト原画'));
+      });
+    }
+    stickers.forEach((st, idx) => {
+      const src = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(st) : '';
+      if (src) pushArt('st_' + idx, st.titleText || `Plate ${idx + 1}`, src, t('Seal Plate', 'シール原画'));
+    });
+    if (typeof loadCharacterLibrary86 === 'function') {
+      const savedChars = await loadCharacterLibrary86();
+      if (seq !== renderSeq || !dlg.open) return;
+      savedChars.forEach((c) => {
+        const src = c.kind === 'uploaded' ? c.dataUrl : svgToDataUrl(buildMonsterSvg(c.model));
+        pushArt(c.id, c.name, src, c.kind === 'uploaded' ? t('Saved Upload', '保存画像') : t('Saved Character', '保存キャラ'), Boolean(c.favourite), c);
+      });
+    }
+
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73('assetArt89') : new Set();
+    const filtered = items.filter((it) => {
+      const isFav = it.fav || favSet.has(it.id);
+      if (favOnly && !isFav) return false;
+      return matchesTerm(`${it.name} ${it.kindLabel}`);
+    });
+    countOut.textContent = `${filtered.length} / ${items.length}`;
+    if (!filtered.length) return renderEmpty(t('No artwork found. Click + Upload to add PNG, WebP, JPEG or SVG artwork.', '原画がありません。「+ 追加」から画像をアップロードできます。'));
+
+    const frag = document.createDocumentFragment();
+    for (const it of filtered) {
+      const cardEl = document.createElement('article');
+      cardEl.className = 'alib89-card alib89-card-art';
+      cardEl.innerHTML =
+        `<div class="alib89-thumb"><img src="${escXml(it.src)}" alt="" loading="lazy"></div>` +
+        `<strong class="alib89-name">${escXml(it.name)}</strong>` +
+        `<small class="alib89-meta">${escXml(it.kindLabel)}</small>` +
+        `<div class="alib89-card-btns">` +
+          `<button type="button" data-aact="seal" class="primary">${escXml(t('Use on Seal', 'シールに適用'))}</button>` +
+          `<button type="button" data-aact="layer">${escXml(t('+ Layer', '+ レイヤー'))}</button>` +
+        `</div>`;
+      attachFavStar(cardEl, 'assetArt89', it.id);
+      cardEl.querySelector('[data-aact="seal"]').onclick = async () => {
+        if (!s) return;
+        if (s.artLocked) return toast(t('Unlock the artwork on the desk first.', '原画のロックを解除してください。'));
+        if (it.charObj && typeof applyCharacterLibraryItemToSeal86 === 'function') {
+          await applyCharacterLibraryItemToSeal86(it.charObj, s, { applyProfile: false });
+        } else {
+          const aid = registerArtAsset(it.src);
+          s.artRawAssetId = s.artCleanAssetId = aid;
+          s.artEditedAssetId = null;
+          s.builder20 = null;
+          if (typeof fitDefaultHead === 'function') fitDefaultHead(s);
+          applyAndNotify(t(`Applied "${it.name}" to seal`, `「${it.name}」をシールに適用しました`), '画');
+        }
+        dlg.close();
+      };
+      cardEl.querySelector('[data-aact="layer"]').onclick = () => {
+        if (!s || typeof createLayerItem !== 'function') return;
+        const aid = registerArtAsset(it.src);
+        const list = typeof objects21 === 'function' ? objects21(s).slice() : [];
+        list.push({ ...createLayerItem('image'), asset: aid, name: it.name });
+        s.objects21 = list;
+        applyAndNotify(t(`Added "${it.name}" as a seal layer`, `「${it.name}」をレイヤーに追加しました`), '層');
+        dlg.close();
+      };
+      frag.append(cardEl);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  async function renderLogosTab(seq) {
+    const saved = await loadSavedLogos89();
+    if (seq !== renderSeq || !dlg.open) return;
+    const items = [];
+    const seen = new Set();
+    const pushLogo = (id, name, src, meta, deletable = false) => {
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      items.push({ id, name, src, meta, deletable });
+    };
+    const leftUrl = card && card.logoLeftAssetId ? getArtAsset(card.logoLeftAssetId) : '';
+    const rightUrl = card && card.logoRightAssetId ? getArtAsset(card.logoRightAssetId) : '';
+    const crestUrl = stickers[ui.activeIdx]?.crestCustomAssetId ? getArtAsset(stickers[ui.activeIdx].crestCustomAssetId) : '';
+    if (leftUrl) pushLogo('cur_left', t('Active Left Logo', '現在の左ロゴ'), leftUrl, t('Card Header', '台紙ヘッダー'));
+    if (rightUrl) pushLogo('cur_right', t('Active Right Logo', '現在の右ロゴ'), rightUrl, t('Card Header', '台紙ヘッダー'));
+    if (crestUrl) pushLogo('cur_crest', t('Active Seal Crest', '現在のカスタム紋章'), crestUrl, t('Seal Crest', 'シール紋章'));
+    saved.forEach((l) => pushLogo(l.id, l.name, l.dataUrl, t('Saved Logo', '保存ロゴ'), true));
+
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73('assetLogos89') : new Set();
+    const filtered = items.filter((it) => (!favOnly || favSet.has(it.id)) && matchesTerm(`${it.name} ${it.meta}`));
+    countOut.textContent = `${filtered.length} / ${items.length}`;
+    if (!filtered.length) return renderEmpty(t('No logos saved yet. Click + Upload to store studio logos & brand marks.', '保存されたロゴはまだありません。「+ 追加」からスタジオロゴを登録できます。'));
+
+    const frag = document.createDocumentFragment();
+    for (const it of filtered) {
+      const cardEl = document.createElement('article');
+      cardEl.className = 'alib89-card alib89-card-logo';
+      cardEl.innerHTML =
+        `<div class="alib89-thumb"><img src="${escXml(it.src)}" alt="" loading="lazy"></div>` +
+        `<strong class="alib89-name">${escXml(it.name)}</strong>` +
+        `<small class="alib89-meta">${escXml(it.meta)}</small>` +
+        `<div class="alib89-card-btns">` +
+          `<button type="button" data-lact="left" title="${escXml(t('Set as card header left logo', '台紙ヘッダー左ロゴに設定'))}">${escXml(t('Left', '左ロゴ'))}</button>` +
+          `<button type="button" data-lact="right" title="${escXml(t('Set as card header right logo', '台紙ヘッダー右ロゴに設定'))}">${escXml(t('Right', '右ロゴ'))}</button>` +
+          `<button type="button" data-lact="crest" title="${escXml(t('Set as custom seal crest', 'シール紋章に設定'))}">${escXml(t('Crest', '紋章'))}</button>` +
+          (it.deletable ? `<button type="button" data-lact="del" class="btn-danger" aria-label="${escXml(t('Delete logo', '削除'))}">×</button>` : '') +
+        `</div>`;
+      attachFavStar(cardEl, 'assetLogos89', it.id);
+      cardEl.querySelector('[data-lact="left"]').onclick = () => {
+        card.logoLeftAssetId = registerArtAsset(it.src);
+        if (card.headerMode === 'text') card.headerMode = 'logos';
+        applyAndNotify(t(`Applied "${it.name}" to Left Logo`, `「${it.name}」を左ロゴに適用しました`), '標');
+      };
+      cardEl.querySelector('[data-lact="right"]').onclick = () => {
+        card.logoRightAssetId = registerArtAsset(it.src);
+        if (card.headerMode === 'text') card.headerMode = 'logos';
+        applyAndNotify(t(`Applied "${it.name}" to Right Logo`, `「${it.name}」を右ロゴに適用しました`), '標');
+      };
+      cardEl.querySelector('[data-lact="crest"]').onclick = () => {
+        const s = stickers[ui.activeIdx];
+        if (!s) return;
+        s.crestMode = 'custom';
+        s.crestCustomAssetId = registerArtAsset(it.src);
+        applyAndNotify(t(`Applied "${it.name}" as Seal Crest`, `「${it.name}」をシール紋章に適用しました`), '紋');
+      };
+      const delBtn = cardEl.querySelector('[data-lact="del"]');
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          await deleteSavedLogo89(it.id);
+          renderTab();
+        };
+      }
+      frag.append(cardEl);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  function renderPatternOrBorderTab(selectId, browserKey, applyTarget) {
+    const source = labEl(selectId);
+    if (!source) return renderEmpty(t('No entries available.', '項目がありません。'));
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+    const opts = Array.from(source.options).filter((o) => o.value && o.value !== 'none' && o.value !== 'match');
+    const filtered = opts.filter((o) => (!favOnly || favSet.has(o.value)) && matchesTerm(`${o.textContent} ${o.value}`));
+    countOut.textContent = `${filtered.length} / ${opts.length}`;
+    if (!filtered.length) return renderEmpty(t('No matching items.', '一致する項目がありません。'));
+
+    const frag = document.createDocumentFragment();
+    for (const opt of filtered) {
+      const val = opt.value;
+      const isActive = source.value === val;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'alib89-tile';
+      btn.dataset.aval89 = val;
+      btn.setAttribute('aria-pressed', String(isActive));
+      const previewEl = typeof renderPatternQuickStrip === 'function' ? renderPatternQuickStrip(val) : document.createElement('div');
+      const wrap = document.createElement('div');
+      wrap.className = 'alib89-thumb alib89-thumb-strip';
+      wrap.append(previewEl);
+      const lbl = document.createElement('strong');
+      lbl.className = 'alib89-name';
+      lbl.textContent = opt.textContent;
+      btn.append(wrap, lbl);
+      attachFavStar(btn, browserKey, val);
+      btn.onclick = () => {
+        source.value = val;
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof recordPresetRecent73 === 'function') recordPresetRecent73(browserKey, val);
+        toast(t(`${applyTarget}: ${opt.textContent}`, `${applyTarget}：${opt.textContent}`));
+        renderTab();
+      };
+      frag.append(btn);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  async function renderCrestsTab(seq) {
+    const source = labEl('sKamonType');
+    if (!source) return renderEmpty(t('No crests available.', '紋章が見つかりません。'));
+    if (typeof ensureCutlerVectorsLoaded === 'function' && typeof cutlerCrestMap !== 'undefined' && !cutlerCrestMap.size) {
+      renderEmpty(t('Loading Japanese crests…', '家紋データを読み込み中…'));
+      try {
+        await ensureCutlerVectorsLoaded('crests');
+      } catch {}
+      if (seq !== renderSeq || !dlg.open) return;
+    }
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const gold = (s && s.gold) || '#c89b3c';
+    const accent = (s && s.accent) || '#a63224';
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73('sKamonType') : new Set();
+    const opts = Array.from(source.options).filter((o) => o.value && !['none', 'kanji', 'custom-egg'].includes(o.value));
+    const filtered = opts.filter((o) => (!favOnly || favSet.has(o.value)) && matchesTerm(`${o.textContent} ${o.value}`));
+    countOut.textContent = `${filtered.length} / ${opts.length}`;
+    if (!filtered.length) return renderEmpty(t('No matching crests.', '一致する家紋がありません。'));
+
+    const frag = document.createDocumentFragment();
+    for (const opt of filtered) {
+      const val = opt.value;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'alib89-tile';
+      btn.dataset.aval89 = val;
+      btn.setAttribute('aria-pressed', String(s && s.crestMode === 'kamon' && s.kamonType === val));
+      const inner = typeof buildCutlerEmblemSVG === 'function'
+        ? buildCutlerEmblemSVG(val, 60, 60, 44, gold, accent, '#1d1b18', (s && s.kanjiText) || '鬼', (s && s.kanjiFont) || 'Yuji Boku')
+        : '';
+      btn.innerHTML =
+        `<div class="alib89-thumb"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="6" fill="#faf5e8"/><circle cx="60" cy="60" r="50" fill="#1d1b18" stroke="${escXml(gold)}" stroke-width="3"/>${inner}</svg></div>` +
+        `<strong class="alib89-name">${escXml(opt.textContent)}</strong>`;
+      attachFavStar(btn, 'sKamonType', val);
+      btn.onclick = () => {
+        if (!s) return;
+        s.crestMode = 'kamon';
+        s.kamonType = val;
+        if (typeof recordPresetRecent73 === 'function') recordPresetRecent73('sKamonType', val);
+        applyAndNotify(t(`Crest: ${opt.textContent}`, `家紋：${opt.textContent}`), '紋');
+        renderTab();
+      };
+      frag.append(btn);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  function renderPalettesTab() {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73('assetPalettes89') : new Set();
+    const list = [];
+
+    if (typeof JAPAN_COMBINATIONS74 !== 'undefined') {
+      JAPAN_COMBINATIONS74.forEach((c) => {
+        list.push({
+          id: 'combo_' + c.id,
+          name: `${c.jp} · ${c.en}`,
+          group: t('Japanese Kit', '伝統配色セット'),
+          swatches: [c.col1, c.col2, c.accent, c.gold],
+          apply: () => {
+            if (typeof applyJapanesePaletteToKit74 === 'function') applyJapanesePaletteToKit74(c, { fullKit: true });
+            toast(t(`Applied "${c.en}" across kit`, `「${c.jp}」をキット全体に適用しました`));
+            if (typeof playHankoStamp77 === 'function') playHankoStamp77('色', t('Applied', '適用済'));
+          },
+        });
+      });
+    }
+    if (typeof loadCustomPalettes74 === 'function') {
+      loadCustomPalettes74().forEach((p) => {
+        list.push({
+          id: 'cust_' + p.id,
+          name: p.name,
+          group: t('Saved Palette', '保存配色'),
+          swatches: [p.col1, p.col2, p.accent, p.gold],
+          apply: () => {
+            if (typeof applyJapanesePaletteToKit74 === 'function') applyJapanesePaletteToKit74(p, { fullKit: true });
+            toast(t(`Applied saved palette "${p.name}"`, `保存配色「${p.name}」を適用しました`));
+          },
+        });
+      });
+    }
+    if (typeof DENTOSHOKU_SWATCHES !== 'undefined') {
+      DENTOSHOKU_SWATCHES.forEach((sw, i) => {
+        list.push({
+          id: 'dento_' + i,
+          name: `${sw.jp} · ${sw.name}`,
+          group: t('Seal Pigment', '伝統色シール'),
+          swatches: [sw.col1, sw.col2, sw.accent, sw.gold],
+          apply: () => {
+            if (!s) return;
+            Object.assign(s, { col1: sw.col1, col2: sw.col2, accent: sw.accent, gold: sw.gold });
+            applyAndNotify(t(`Seal palette: ${sw.name}`, `シール配色：${sw.jp}`), '色');
+          },
+        });
+      });
+    }
+    if (typeof CARD_PALETTES !== 'undefined') {
+      Object.entries(CARD_PALETTES).forEach(([key, pal]) => {
+        list.push({
+          id: 'card_' + key,
+          name: key.replace(/([a-z])(\d)/g, '$1 $2'),
+          group: t('Card Stock', '台紙パレット'),
+          swatches: [pal.baseBg, pal.gold, pal.accent, pal.textCol],
+          apply: () => {
+            const sel = labEl('cPalettePreset');
+            if (sel) {
+              sel.value = key;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            toast(t(`Card palette: ${key}`, `台紙パレット：${key}`));
+          },
+        });
+      });
+    }
+
+    const filtered = list.filter((it) => (!favOnly || favSet.has(it.id)) && matchesTerm(`${it.name} ${it.group}`));
+    countOut.textContent = `${filtered.length} / ${list.length}`;
+    if (!filtered.length) return renderEmpty(t('No matching palettes.', '一致する配色がありません。'));
+
+    const frag = document.createDocumentFragment();
+    for (const it of filtered) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'alib89-tile alib89-tile-pal';
+      btn.dataset.aval89 = it.id;
+      btn.innerHTML =
+        `<div class="alib89-pal-bar">${it.swatches.map((hex) => `<i style="background:${escXml(hex)}"></i>`).join('')}</div>` +
+        `<strong class="alib89-name">${escXml(it.name)}</strong>` +
+        `<small class="alib89-meta">${escXml(it.group)}</small>`;
+      attachFavStar(btn, 'assetPalettes89', it.id);
+      btn.onclick = () => {
+        it.apply();
+        renderTab();
+      };
+      frag.append(btn);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  function renderMaterialsTab() {
+    const s = stickers[ui.activeIdx] || stickers[0];
+    const favSet = typeof getPresetFavs73 === 'function' ? getPresetFavs73('assetMaterials89') : new Set();
+    const items = [];
+
+    // 1. Base seal surfaces
+    [
+      ['transparent', t('Clear Transparent', '透明ベース'), 'linear-gradient(45deg,#d8d0c0 25%,transparent 25%,transparent 75%,#d8d0c0 75%),linear-gradient(45deg,#d8d0c0 25%,#faf5ea 25%,#faf5ea 75%,#d8d0c0 75%)'],
+      ['white', t('Gloss White Vinyl', '白塩ビ（光沢）'), '#ffffff'],
+      ['black', t('Matte Sumi Vinyl', '黒塩ビ（マット）'), '#181715'],
+      ['mat', t('Cutting Mat Proof', 'カッティングマット'), '#275948'],
+    ].forEach(([val, name, bg]) => {
+      items.push({
+        id: 'surf_' + val,
+        name,
+        group: t('Seal Surface', 'シール下地'),
+        active: s && s.backdrop === val,
+        cssBg: bg,
+        apply: () => {
+          if (!s) return;
+          s.backdrop = val;
+          applyAndNotify(t(`Surface: ${name}`, `下地素材：${name}`), '箔');
+        },
+      });
+    });
+
+    // 2. Holographic foil stocks
+    const holoSel = labEl('sHoloStyle');
+    if (holoSel) {
+      Array.from(holoSel.options).forEach((opt) => {
+        if (!opt.value || opt.value === 'custom21') return;
+        items.push({
+          id: 'foil_' + opt.value,
+          name: opt.textContent,
+          group: t('Holo Foil', 'ホログラム箔'),
+          active: s && s.backdrop === 'holo' && (s.holoStyle || 'prism') === opt.value,
+          foilKey: opt.value,
+          apply: () => {
+            if (!s) return;
+            s.backdrop = 'holo';
+            s.holoStyle = opt.value;
+            holoSel.value = opt.value;
+            holoSel.dispatchEvent(new Event('change', { bubbles: true }));
+            applyAndNotify(t(`Foil stock: ${opt.textContent}`, `箔素材：${opt.textContent}`), '箔');
+          },
+        });
+      });
+    }
+
+    // 3. Ura-Seal liner paper stocks
+    [
+      ['washi', t('Ura-Seal Washi', '裏面：和紙'), '#f3ead5'],
+      ['showa', t('Ura-Seal Shōwa Cream', '裏面：昭和クリーム'), '#f4e39c'],
+      ['sky', t('Ura-Seal Retro Sky', '裏面：レトロ空色'), '#cde4f0'],
+      ['kraft', t('Ura-Seal Kraft', '裏面：クラフト紙'), '#cfa97e'],
+    ].forEach(([val, name, bg]) => {
+      items.push({
+        id: 'ura_' + val,
+        name,
+        group: t('Seal Liner', '裏台紙'),
+        active: (ui.stickerBackStock || 'washi') === val,
+        cssBg: bg,
+        apply: () => {
+          ui.stickerBackStock = val;
+          document.querySelector(`.ura-stock-pill[data-ura-stock="${val}"]`)?.click();
+          toast(t(`Liner stock: ${name}`, `裏台紙：${name}`));
+        },
+      });
+    });
+
+    // 4. Ofuda paper stocks
+    [
+      ['washi', t('Ofuda Aged Washi', '御札：古和紙'), '#efe5ce'],
+      ['unryu', t('Ofuda Unryū Fibre', '御札：雲龍紙'), '#f6f1e4'],
+      ['ki-washi', t('Ofuda Yellow Fūin', '御札：封印黄紙'), '#e8c448'],
+      ['vermilion', t('Ofuda Vermilion', '御札：朱紙'), '#b52b20'],
+      ['sumi', t('Ofuda Sumi Black', '御札：黒和紙'), '#1c1a18'],
+      ['gold', t('Ofuda Gold Leaf', '御札：金箔紙'), '#d8b048'],
+      ['aizome', t('Ofuda Aizome Indigo', '御札：藍染紙'), '#163554'],
+    ].forEach(([val, name, bg]) => {
+      items.push({
+        id: 'ofuda_' + val,
+        name,
+        group: t('Ofuda Paper', '御札用紙'),
+        active: (card.ofudaStock || 'washi') === val,
+        cssBg: bg,
+        apply: () => {
+          card.ofudaStock = val;
+          const sel = labEl('cOfudaStock');
+          if (sel) sel.value = val;
+          applyAndNotify(t(`Ofuda stock: ${name}`, `御札用紙：${name}`), '箔');
+        },
+      });
+    });
+
+    const filtered = items.filter((it) => (!favOnly || favSet.has(it.id)) && matchesTerm(`${it.name} ${it.group}`));
+    countOut.textContent = `${filtered.length} / ${items.length}`;
+    if (!filtered.length) return renderEmpty(t('No matching materials.', '一致する素材がありません。'));
+
+    const frag = document.createDocumentFragment();
+    for (const it of filtered) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'alib89-tile';
+      btn.dataset.aval89 = it.id;
+      btn.setAttribute('aria-pressed', String(Boolean(it.active)));
+      const thumb = document.createElement('div');
+      thumb.className = 'alib89-thumb alib89-thumb-mat';
+      if (it.foilKey && typeof buildStickerBackdropSVG === 'function') {
+        const pid = 'alibfoil89-' + (++_gallerySeq) + '-';
+        const bd = buildStickerBackdropSVG(pid, 'holo', (s && s.col1) || '#e01b24', it.foilKey, { ...s, backdrop: 'holo', holoStyle: it.foilKey });
+        thumb.append(createSvgNode('<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + bd + '</svg>'));
+      } else {
+        const sw = document.createElement('span');
+        sw.className = 'alib89-mat-chip';
+        sw.style.background = it.cssBg;
+        if (it.id === 'surf_transparent') sw.style.backgroundSize = '14px 14px';
+        thumb.append(sw);
+      }
+      const lbl = document.createElement('strong');
+      lbl.className = 'alib89-name';
+      lbl.textContent = it.name;
+      const meta = document.createElement('small');
+      meta.className = 'alib89-meta';
+      meta.textContent = it.group;
+      btn.append(thumb, lbl, meta);
+      attachFavStar(btn, 'assetMaterials89', it.id);
+      btn.onclick = () => {
+        it.apply();
+        renderTab();
+      };
+      frag.append(btn);
+    }
+    grid.replaceChildren(frag);
+  }
+
+  async function renderTab() {
+    const seq = ++renderSeq;
+    const tabMeta = ASSET_LIB_TABS89.find((x) => x.id === activeTab) || ASSET_LIB_TABS89[0];
+    if (sealEl) sealEl.textContent = tabMeta.seal;
+    if (subEl) subEl.textContent = t(tabMeta.en, tabMeta.ja);
+    q('#assetLibTabs89').querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.atab89 === activeTab));
+    });
+    uploadBtn.hidden = activeTab !== 'artwork' && activeTab !== 'logos';
+    uploadBtn.textContent = activeTab === 'logos' ? `+ ${t('Upload Logo', 'ロゴを追加')}` : `+ ${t('Upload Artwork', '原画を追加')}`;
+
+    if (activeTab === 'artwork') await renderArtworkTab(seq);
+    else if (activeTab === 'logos') await renderLogosTab(seq);
+    else if (activeTab === 'borders') renderPatternOrBorderTab('sBorderStyle', 'sBorderStyle', t('Border', '枠柄'));
+    else if (activeTab === 'crests') await renderCrestsTab(seq);
+    else if (activeTab === 'patterns') renderPatternOrBorderTab('cPattern', 'cPattern', t('Pattern', '地紋'));
+    else if (activeTab === 'palettes') renderPalettesTab();
+    else if (activeTab === 'materials') renderMaterialsTab();
+  }
+
+  q('#assetLibTabs89').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-atab89]');
+    if (!btn) return;
+    activeTab = btn.dataset.atab89;
+    searchInp.value = '';
+    renderTab();
+  });
+  searchInp.oninput = () => renderTab();
+  favBtn.onclick = () => {
+    favOnly = !favOnly;
+    favBtn.setAttribute('aria-pressed', String(favOnly));
+    renderTab();
+  };
+  uploadBtn.onclick = () => uploadInp.click();
+  uploadInp.onchange = async () => {
+    const f = uploadInp.files && uploadInp.files[0];
+    uploadInp.value = '';
+    if (!f) return;
+    try {
+      const raw = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(rd.result);
+        rd.onerror = reject;
+        rd.readAsDataURL(f);
+      });
+      const ready = isPressSvg(raw) || /\.svg$/i.test(f.name)
+        ? pressVector(raw).data
+        : typeof capRasterDataUrl === 'function'
+          ? (await capRasterDataUrl(raw, 1024)).dataUrl
+          : raw;
+      const cleanName = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Asset';
+      if (activeTab === 'logos') {
+        await saveLogoToLibrary89(cleanName, ready);
+        toast(t(`Saved logo "${cleanName}"`, `ロゴ「${cleanName}」を保存しました`));
+      } else if (typeof upsertCharacterLibraryItem86 === 'function') {
+        await upsertCharacterLibraryItem86({ kind: 'uploaded', name: cleanName, dataUrl: ready });
+        toast(t(`Saved artwork "${cleanName}"`, `原画「${cleanName}」を保存しました`));
+      }
+      renderTab();
+    } catch {
+      toast(t('Could not load that image file.', '画像ファイルを読み込めませんでした。'));
+    }
+  };
+
+  q('#btnAssetLibClose89').onclick = () => dlg.close();
+  dlg.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') dlg.close();
+  };
+  dlg.onclose = () => dlg.remove();
+
+  dlg.showModal();
+  renderTab();
+  q('#btnAssetLibClose89').focus({ preventScroll: true });
+}

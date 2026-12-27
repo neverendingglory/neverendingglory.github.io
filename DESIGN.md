@@ -1,0 +1,63 @@
+# Haku Press Studio — DESIGN.md
+
+## 1. Visual Theme & Atmosphere
+- **Direction:** Quiet Japanese printmaker's workbench (*insatsu kōbō*). The chrome is an open vessel—warm paper, charcoal sumi ink, hairline brass rules, and restrained vermilion seals—so the user's holographic seals, backing cards, headers, and ofuda strips carry all the colour and drama.
+- **Density:** Calm, structured workbench. Compact enough for desktop editing without cramping; generous breathing room around previews and between sections.
+- **Keywords:** Quiet, tactile, flat print-ink, editorial, uncluttered.
+
+## 2. Four Themes & Semantic Tokens
+Always reference CSS custom properties from `css/printshop.css`. Never hardcode hex values into new UI rules.
+
+| Role | Token | Washi 和紙 | Shiro 白 | Sumi 墨 | Aizome 藍染 |
+|---|---|---|---|---|---|
+| Canvas / ground | `--paper` | `#f6f0e4` | `#f6f7f9` | `#181715` | `#0d1829` |
+| Raised surface / card | `--sheet` | `#fffdf7` | `#ffffff` | `#23211e` | `#15253d` |
+| Recessed well / input | `--hp-well` | `#eee6d4` | `#eef1f6` | `#121110` | `#091220` |
+| Primary ink | `--ink` | `#231f1a` | `#171b22` | `#f6efe0` | `#f4eee0` |
+| Secondary / muted ink | `--muted` | `#625748` | `#525d6d` | `#c9bfa9` | `#b3c7e0` |
+| Accent / active state | `--red` | `#a63224` | `#b52820` | `#e0ba6c` | `#dfc07b` |
+| Primary CTA & hanko | `--hp-stamp` | `#a63224` | `#b52820` | `#b83a2b` | `#b83b2e` |
+| Hairline brass rule | `--hp-gilt` | `#a4864b` | `#8b816e` | `#d6b46c` | `#c9a864` |
+
+- Keep primary accent (`--hp-stamp` / `--hp-primary-bg`) to at most 1–2 primary actions per view.
+- Never use pure `#000000` for UI text; always use `--ink`.
+- Maintain WCAG AA contrast across all four themes, including disabled controls (`--hp-disabled-*`), tooltips (`--hp-tooltip-*`), and native `<select>` dropdowns.
+
+## 3. Typography & Japanese Typesetting
+Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, neutral Gothic/sans-serif for controls and body text, monospace strictly for measurements, numbers, and specs.
+
+- **Headings (`--hp-title`):** Editorial serif paired with Shippori Mincho / Yu Mincho / Hiragino Mincho ProN. Line-height `1.25–1.4`.
+- **UI & body (`--hp-ui`):** IBM Plex Sans paired with Hiragino Kaku Gothic ProN / Yu Gothic / Noto Sans JP.
+- **Data & specs (`--hp-mono`):** IBM Plex Mono for `mm`, `px`, `DPI`, plate numbers, and hex codes. Always use `font-variant-numeric: tabular-nums`.
+- **CJK body rules (`:lang(ja)`):**
+  - Wider `line-height` (`1.6–1.85` for body/descriptions, `1.35–1.5` for headings).
+  - Subtle `letter-spacing` (`0.04em–0.06em`) on Japanese labels and copy.
+  - Apply `font-feature-settings: "palt" 1, "kern" 1;` on headings, tabs, and nav buttons.
+  - Enforce `line-break: strict;` and `overflow-wrap: anywhere;` for *kinsoku shori* punctuation handling.
+  - Never apply `font-style: italic` to Japanese text; use weight or `「」` brackets instead.
+  - Reserve `writing-mode: vertical-rl` strictly for short stamps, chapter marks, or seal tags—never scrollable UI text.
+
+## 4. Depth, Borders & Shapes
+- **Depth via hairlines and tone, not heavy shadows:** Separate UI regions with `1px solid var(--hp-brass-hair)` / `--hp-brass-rule` and tonal shifts between `--paper` and `--sheet`. Shadows belong only on floating dialogs, popovers, and artwork specimens on the proofing desk.
+- **Architectural sharpness:** Use `2px–4px` corner radius (`--hp-radius`). Avoid rounded SaaS pill shapes except where explicitly used for tiny filter tags.
+- **Japanese visual grammar:**
+  - Single-character vermilion *hanko* seals (`.pressHeading64[data-seal]`) on major studio headers.
+  - Formal *daiji* numerals (`壱・弐・参・肆…`) for ordered steps and plate captions.
+  - Subtle traditional patterns (`--hp-pat-seigaiha`, `--hp-pat-asanoha`, `--hp-pat-shippo`) only in thin divider bands—never behind text or inside generated print SVGs.
+
+## 5. Components & Microcopy
+- **Buttons:** Flat print-ink feel. Short verb-phrase labels (`Apply to seal`, `Save preset`, `Export PNG`). Never stack multi-line descriptions inside compact navigation or tool buttons—put descriptions in hover tooltips or the opened tool's header.
+- **Visual preset pickers:** Always show real rendered previews or swatches before text labels, with clear selected state (`aria-pressed="true"` + `--red` border).
+- **Empty & error states:** Calm, plain sentences stating what's missing and the single next action. No exclamation-heavy marketing copy.
+- **Motion:** Restrained and non-blocking (`120ms` hover/selection, `160ms` tabs, `180ms` panels, `200ms` modals, `220ms` hanko confirmation). Never animate artwork canvases during editing, and zero out all motion under `prefers-reduced-motion: reduce`.
+
+## 6. Do's and Don'ts
+**Do**
+- Keep the proofing stage visually dominant; collapse secondary controls under clear disclosures.
+- Use Design Lab's card/header rhythm as the visual reference for Create, Characters, Studio, and Production.
+- Test English and Japanese in narrow sidebars (`390px`) and desktop (`1440px`) across all four themes.
+
+**Don't**
+- Don't put explanatory subtitles inside buttons or bloat cards with redundant help paragraphs.
+- Don't introduce generic SaaS blues/purples, glassmorphism blur on panels, or decorative drop shadows on flat cards.
+- Don't duplicate controls across panels without a clear workflow reason, and don't add external runtime dependencies or CDN fonts.

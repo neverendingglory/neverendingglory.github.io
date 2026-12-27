@@ -4830,7 +4830,7 @@ body[data-theme] #pressLab .run83-stepper input {
   #pressLab .folio84 .bar84 button {flex:1;padding:5px;font-size:12px}
   #pressLab .bar84 span {width:100%;text-align:center}
 }
-@media(min-width:1451px) {
+@media(min-width:640px) {
   html:not([lang^=ja]):not([lang^=zh]) #workspaceTabs [data-workspace=Characters]::after {content:'図鑑'}
 }
 @media(max-width:1100px) {
@@ -5617,4 +5617,338 @@ body[data-theme] #studioSidebar .folio-card.is-collapsed {
 }
 body[data-theme] #studioSidebar .folio-card.studio-filter-hide88 {
   display: none !important;
+}
+
+/* === v41.89 — DESIGN.md CJK Typesetting & Unified Asset Library === */
+
+/* Keep all 5 workspace tabs (with Japanese kanji sublabels) crisp and non-overflowing at 1101px-1450px */
+@media (min-width: 1101px) and (max-width: 1450px) {
+  #pressHeader #workspaceTabs button[data-workspace] {
+    padding-inline: 6px;
+    font-size: 11.5px;
+  }
+  html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button::after {
+    margin-left: 3px;
+    font-size: 10px;
+  }
+}
+
+/* CJK typography polish per DESIGN.md (kinsoku shori, proportional punctuation, zero italics on Japanese) */
+html[lang^='ja'] :is(#pressHeader, #studioSidebar, #pressLab, .folio-modal, #assetLibrary89) {
+  line-break: strict;
+}
+html[lang^='ja'] :is(h1, h2, h3, h4, .pressHeading64, #workspaceTabs button, #createStepNav button, .alib89-tabs button) {
+  font-feature-settings: 'palt' 1, 'kern' 1;
+  letter-spacing: 0.04em;
+}
+html[lang^='ja'] :is(p, small, .room-desc76, .zukan-det-bio87, .alib89-empty) {
+  line-height: 1.65;
+}
+:lang(ja) {
+  font-style: normal;
+}
+
+/* Unified Asset Library dialog (#assetLibrary89) */
+#assetLibrary89 {
+  width: min(1060px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 22px 64px rgba(16, 12, 8, 0.42);
+  overflow: hidden;
+  font-family: var(--hp-ui);
+}
+#assetLibrary89[open] {
+  display: flex;
+  flex-direction: column;
+}
+#assetLibrary89::backdrop {
+  background: var(--hp-backdrop, rgba(22, 16, 10, 0.54));
+  backdrop-filter: blur(4px);
+}
+.alib89-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-bottom: 1px solid var(--hp-brass-rule);
+  flex: none;
+}
+.alib89-seal {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  outline: 1px solid rgba(255, 245, 218, 0.72);
+  outline-offset: -3px;
+  font: 700 17px/1 'Shippori Mincho', 'Yu Mincho', serif;
+  transform: rotate(-3deg);
+  flex: none;
+}
+.alib89-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.alib89-title-wrap h2 {
+  margin: 0;
+  font: 700 20px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.alib89-title-wrap small {
+  font: 600 11.5px/1 var(--hp-mono);
+  color: var(--red);
+  letter-spacing: 0.06em;
+}
+#assetLibrary89 #btnAssetLibClose89 {
+  min-height: 32px;
+  width: 34px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.alib89-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 16px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hp-brass-rule);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+.alib89-tabs::-webkit-scrollbar {
+  display: none;
+}
+#assetLibrary89 .alib89-tabs button {
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 4px 4px 0 0;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12.5px/1.2 var(--hp-ui);
+  white-space: nowrap;
+  flex: none;
+}
+#assetLibrary89 .alib89-tabs button:hover {
+  color: var(--ink);
+}
+#assetLibrary89 .alib89-tabs button[aria-pressed='true'] {
+  background: var(--sheet);
+  color: var(--red);
+  border-color: var(--hp-brass-rule);
+  border-bottom-color: var(--red);
+}
+
+.alib89-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--hp-brass-hair);
+  flex: none;
+}
+.alib89-toolbar input[type='search'] {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 32px;
+}
+.alib89-toolbar output {
+  margin-left: auto;
+  font: 600 11.5px/1 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+#assetLibrary89 button {
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--hp-ui);
+  cursor: pointer;
+}
+#assetLibrary89 button:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+}
+#assetLibrary89 button[aria-pressed='true']:not([role='tab']) {
+  background: var(--hp-accent);
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+#assetLibrary89 button.primary {
+  background: var(--hp-primary-bg) !important;
+  color: var(--hp-primary-text) !important;
+  border-color: var(--hp-primary-bg) !important;
+}
+#assetLibrary89 button.primary:hover:not(:disabled) {
+  background: var(--hp-primary-hover) !important;
+}
+
+.alib89-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+}
+.alib89-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 10px;
+}
+.alib89-card,
+#assetLibrary89 .alib89-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  color: var(--ink);
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+}
+.alib89-card:hover,
+#assetLibrary89 .alib89-tile:hover {
+  border-color: var(--red);
+}
+.alib89-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 6px;
+}
+.alib89-thumb-strip,
+.alib89-thumb-mat {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+}
+.alib89-thumb img,
+.alib89-thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.alib89-thumb-strip svg,
+.alib89-thumb-mat svg {
+  object-fit: cover;
+}
+.alib89-mat-chip {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.alib89-pal-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 44px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--hp-brass-hair);
+}
+.alib89-pal-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.alib89-name {
+  font: 600 12px/1.25 var(--hp-ui);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.alib89-meta {
+  font: 500 10.5px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+.alib89-card-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+#assetLibrary89 .alib89-card-btns button {
+  flex: 1 1 auto;
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.alib89-fav-star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: color-mix(in srgb, var(--sheet) 90%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.alib89-fav-star.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+.alib89-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 28px 14px;
+  text-align: center;
+  font: 500 12.5px/1.5 var(--hp-ui);
+  color: var(--muted);
+  border: 1px dashed var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+
+@media (max-width: 640px) {
+  .alib89-head,
+  .alib89-toolbar,
+  .alib89-body {
+    padding-inline: 10px;
+  }
+  .alib89-tabs {
+    padding-inline: 10px;
+  }
+  .alib89-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 }

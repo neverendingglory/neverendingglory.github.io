@@ -331,6 +331,7 @@ const I18N_ID_MAP = {
     '+ 새 빈 프로젝트',
     '+ สร้างใหม่',
   ],
+  btnMenuAssetLib89: ['Asset Library…', '素材ライブラリ…', '素材庫…', '素材库…', '에셋 라이브러리…', 'คลังสื่อ…'],
   btnOpenPresent79: ['Present', 'プレゼン', '展示模式', '展示模式', '프레젠테이션', 'นำเสนอ'],
   btnPresentShowcase79: ['Showcase', 'ショーケース', '展示台', '展示台', '쇼케이스', 'โชว์เคส'],
   btnStudioOpenTypo75: [

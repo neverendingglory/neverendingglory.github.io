@@ -864,6 +864,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
     leave(() => { if (typeof openBoxStudio99 === 'function') openBoxStudio99(); }),
     view,
   ]);
+  rows.push([pickEnJa('Asset Library', '素材ライブラリ · Asset Library'), "assets library artwork logos borders crests patterns palettes materials foil 素材 原画 ロゴ 枠 家紋 地紋 配色", leave(() => openAssetLibrary89('artwork')), view]);
   rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
   rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
   for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {

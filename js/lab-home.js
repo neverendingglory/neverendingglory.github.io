@@ -160,6 +160,13 @@ function renderLabHome63(area, nav, open) {
     }
     return button;
   }
+  const assetLibBtn = makeLabButton('', () => { if (typeof openAssetLibrary89 === 'function') openAssetLibrary89('artwork'); });
+  assetLibBtn.type = 'button';
+  assetLibBtn.id = 'btnLabHomeAssetLib89';
+  assetLibBtn.className = 'lab-bar-tool76';
+  assetLibBtn.title = pickEnJa('Browse artwork, logos, borders, crests, patterns, palettes & materials', '原画・ロゴ・枠・家紋・地紋・配色・素材を一括閲覧');
+  assetLibBtn.innerHTML = getLabToolIconSvg76('Collections', 16) + '<span>' + escXml(pickEnJa('Asset Library', '素材ライブラリ')) + '</span>';
+  bar.append(assetLibBtn);
   for (const key of ['Search','Recent','History']) bar.append(link(key, false));
   root.append(bar);
 
