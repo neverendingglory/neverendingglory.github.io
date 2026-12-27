@@ -6028,3 +6028,63 @@ body[data-theme] #previewMount .plate-caption71.is-clickable-caption90:hover {
     left: -2.5px;
   }
 }
+
+/* === v41.91 — Contextual Controls & Clean Single-Seal Create === */
+
+/* Hide Series Plates strip in Create when working on a single seal; show minimal switcher only for 2+ plates */
+body[data-workspace='Create'][data-series-count='1'] #seriesStripWrap91 {
+  display: none !important;
+}
+body[data-workspace='Create']:not([data-series-count='1']) #seriesStripWrap91 > div:first-child {
+  display: none !important;
+}
+body[data-workspace='Create']:not([data-series-count='1']) #seriesStripWrap91 {
+  padding-block: 5px;
+}
+
+/* Individual per-control reset button (only appears when that control differs from default) */
+body[data-theme] #studioSidebar .ctrl-reset91 {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin-left: 3px;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--red);
+  font: 700 11px/1 var(--hp-mono);
+  cursor: pointer;
+  vertical-align: middle;
+  flex: none;
+}
+body[data-theme] #studioSidebar .ctrl-reset91:hover {
+  background: var(--hp-accent);
+  border-color: var(--red);
+}
+body[data-theme] #studioSidebar .ctrl-reset91[hidden] {
+  display: none !important;
+}
+
+/* Subtle Advanced tag on collapsed advanced setting cards */
+.adv-tag91 {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font: 600 9px/1.2 var(--hp-mono);
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
+  opacity: 0.72;
+}
+.ctx-dim91 {
+  opacity: 0.48;
+  transition: opacity 140ms ease;
+}

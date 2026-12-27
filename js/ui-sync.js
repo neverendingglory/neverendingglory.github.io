@@ -125,6 +125,7 @@ function populateFontDropdowns() {
 let _dragSeriesIdx = null;
 // drag plates to reorder your lineup (standard, gid, marbled, chase, secret rare, etc.)
 function renderSeriesStrip() {
+  document.body.dataset.seriesCount = String(stickers.length);
   const el = document.getElementById('seriesStrip');
   const last = el.querySelector('.bg-sumi')?.dataset.sidx;
   el.innerHTML = stickers

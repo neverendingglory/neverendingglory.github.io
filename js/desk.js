@@ -251,6 +251,7 @@ function registerVisualGallery(id, label) {
 function installSidebarUx() {
   initCollapsibleCards();
   installStudioRedesign88();
+  installContextualControls91();
   installArtSectionNav();
   initPinnedTools();
   initDestructiveAndFeedback();
@@ -1255,6 +1256,37 @@ function installInspector129() {
       toast(pickEnJa('Settings reset · Undo to restore','設定をリセットしました'));
     };
   }
+  // v41.91 — Individual per-control reset buttons (only visible when that control differs from default)
+  const ctrlResets91 = new Map();
+  for (const { fields } of groups) {
+    for (const el of fields) {
+      if (ctrlResets91.has(el)) continue;
+      const anchor = labEl(el.inspector129.valId) || (el.type === 'checkbox' ? null : el);
+      if (!anchor || !anchor.parentElement) continue;
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'ctrl-reset91';
+      rb.hidden = true;
+      rb.textContent = '↺';
+      rb.title = pickEnJa('Reset this setting to default', 'この項目を初期値に戻す');
+      rb.setAttribute('aria-label', rb.title);
+      rb.onclick = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (historyDebounceTimer !== null) commitHistoryNow();
+        model(el)[el.inspector129.prop] = base(el);
+        userEditedFields.delete(el.inspector129.prop);
+        commitHistoryNow();
+        syncAllControls();
+        renderStage();
+        loadActiveFonts().then(renderStage);
+        toast(pickEnJa('Setting reset · Undo to restore', '項目を初期値に戻しました'));
+      };
+      anchor.after(rb);
+      ctrlResets91.set(el, rb);
+    }
+  }
+
   function refresh() {
     for (const {bar,fields,reset} of groups) {
       let count=0;
@@ -1263,6 +1295,8 @@ function installInspector129() {
         if (changed) count++;
         const output=labEl(el.inspector129.valId);
         (output || el).classList.toggle('changed129',changed);
+        const rb = ctrlResets91.get(el);
+        if (rb) rb.hidden = !changed;
       }
       reset.disabled=!count;
       reset.firstChild.textContent=count || '';
@@ -1270,6 +1304,7 @@ function installInspector129() {
       reset.title=pickEnJa('Reset changed settings','変更した設定をリセット')+' · '+label+' ('+count+')';
       reset.setAttribute('aria-label',reset.title);
     }
+    if (typeof window.syncContextualControls91 === 'function') window.syncContextualControls91();
   }
   window.refreshInspector129 = refresh;
   for (const id of ['stickerPanes','cardPanes']) {
@@ -1433,6 +1468,7 @@ function installStudioRedesign88() {
     '<div class="studio-cat-tools88">' +
       '<input type="search" id="inpStudioFilter88" placeholder="Filter settings…" aria-label="Filter Studio settings">' +
       '<button type="button" id="btnStudioAssetLib89" title="Open unified Asset Library for this category">Assets</button>' +
+      '<button type="button" id="btnStudioAdv91" aria-pressed="false" title="Show or hide advanced setting groups in this tab">Adv</button>' +
       '<button type="button" id="btnStudioExpandAll88" title="Expand all setting groups in this tab">Expand</button>' +
       '<button type="button" id="btnStudioCollapseAll88" title="Collapse all setting groups in this tab">Collapse</button>' +
     '</div>';
@@ -1574,4 +1610,109 @@ function installStudioRedesign88() {
   });
 
   syncStudioCategoryBanner88();
+}
+
+
+// === v41.91 — Contextual Controls (relevant settings, collapsed advanced groups & per-control resets) ===
+const ADVANCED_CARD_TITLES91 = [
+  'named style presets',
+  'spot white underbase',
+  'social & promo exports',
+  'optional footer edition line',
+  '1:1 home scissor proof sheet',
+  'tuck-box / blind-box dieline',
+  'quick header card exports',
+];
+
+function installContextualControls91() {
+  const savedCollapsed = readStudioPref('collapsedCards', {});
+  const seenAdv = readStudioPref('advancedCardsInit91', {});
+  let changedInit = false;
+
+  document.querySelectorAll('#stickerPanes .folio-card[data-card-key], #cardPanes .folio-card[data-card-key]').forEach((cardEl) => {
+    const head = cardEl.querySelector(':scope > .folio-bar .folio-head');
+    if (!head) return;
+    const lower = head.textContent.trim().toLowerCase();
+    const isAdv = ADVANCED_CARD_TITLES91.some((k) => lower.includes(k));
+    if (!isAdv) return;
+    cardEl.dataset.advanced91 = '1';
+    if (!head.querySelector('.adv-tag91')) {
+      const tag = document.createElement('span');
+      tag.className = 'adv-tag91';
+      tag.textContent = pickEnJa('Adv', '詳細');
+      head.append(tag);
+    }
+    const slug = cardEl.dataset.cardKey;
+    if (slug && !seenAdv[slug]) {
+      seenAdv[slug] = 1;
+      changedInit = true;
+      if (!Object.prototype.hasOwnProperty.call(savedCollapsed, slug)) {
+        cardEl.classList.add('is-collapsed');
+        cardEl.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
+  if (changedInit) writeStudioPref('advancedCardsInit91', seenAdv);
+
+  const advBtn = labEl('btnStudioAdv91');
+  const getActivePane91 = () => {
+    const isCard = ui.sidebarPanel === 'card';
+    const host = labEl(isCard ? 'cardPanes' : 'stickerPanes');
+    return host ? host.querySelector(isCard ? '.ctab-pane:not(.hidden)' : '.stab-pane:not(.hidden)') : null;
+  };
+
+  const syncAdvBtn91 = () => {
+    if (!advBtn) return;
+    const pane = getActivePane91();
+    const advCards = pane ? [...pane.querySelectorAll(':scope > .folio-card[data-advanced91="1"]')] : [];
+    advBtn.hidden = !advCards.length;
+    if (!advCards.length) return;
+    const anyOpen = advCards.some((c) => !c.classList.contains('is-collapsed'));
+    advBtn.setAttribute('aria-pressed', String(anyOpen));
+    advBtn.textContent = pickEnJa(anyOpen ? 'Adv ✓' : 'Adv', anyOpen ? '詳細 ✓' : '詳細');
+  };
+
+  if (advBtn) {
+    advBtn.onclick = () => {
+      const pane = getActivePane91();
+      if (!pane) return;
+      const advCards = [...pane.querySelectorAll(':scope > .folio-card[data-advanced91="1"]')];
+      if (!advCards.length) return;
+      const shouldOpen = advCards.every((c) => c.classList.contains('is-collapsed'));
+      const latest = readStudioPref('collapsedCards', {});
+      advCards.forEach((c) => {
+        c.classList.toggle('is-collapsed', !shouldOpen);
+        c.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', String(shouldOpen));
+        const slug = c.dataset.cardKey;
+        if (slug) {
+          if (shouldOpen) delete latest[slug];
+          else latest[slug] = 1;
+        }
+      });
+      writeStudioPref('collapsedCards', latest);
+      syncAdvBtn91();
+      window.syncStudioCategoryBanner88?.();
+    };
+  }
+
+  // Contextual visibility for mode/state-dependent controls
+  function syncContextualControls91() {
+    const s = stickers[ui.activeIdx];
+    const isHolo = Boolean(s && s.backdrop === 'holo');
+    const foilCard = labEl('sWhiteFoilKnockout')?.closest('.folio-card');
+    if (foilCard) foilCard.dataset.contextMuted91 = String(!isHolo);
+
+    const qrOn = Boolean(card && card.showQr);
+    for (const id of ['cQrStyle', 'cQrSize', 'cQrUrl']) {
+      const row = labEl(id)?.closest('div, label');
+      if (row && id !== 'cQrUrl') row.classList.toggle('ctx-dim91', !qrOn);
+    }
+    syncAdvBtn91();
+  }
+  window.syncContextualControls91 = syncContextualControls91;
+
+  document.querySelectorAll('#stickerTabsNav .stab-btn, #cardTabsNav .ctab-btn, #btnSideSticker, #btnSideCard').forEach((b) => {
+    b.addEventListener('click', () => requestAnimationFrame(syncContextualControls91));
+  });
+  syncContextualControls91();
 }

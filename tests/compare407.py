@@ -12,7 +12,7 @@ with sync_playwright() as w:
   p.set_default_timeout(8000)
   p.goto((root/path).as_uri())
   C=p.click
-  C('#btnAddCard')
+  C('[data-workspace=Studio]');C('#btnAddCard');C('[data-workspace=Create]')
   C('#seriesStrip > :first-child')
   top=p.locator('#pressHeader').bounding_box()['y']
   C('#createStepNav button:nth-child(2)')

@@ -1,3 +1,11 @@
+## 41.91
+- **Contextual Controls** (`installContextualControls91` & individual `.ctrl-reset91` buttons in `js/desk.js`, `js/ui-sync.js`, `index.html`, `css/printshop.css`):
+  - Hid `#seriesStripWrap91` (`Series Plates`, `+ Add`, `Dup`, `Compare`, and the redundant single-plate thumbnail) in **Create** when working on a single seal (`data-series-count='1'`), showing only a minimal single-line `#seriesStrip` switcher when a loaded wave has 2+ plates, while keeping the full Series Plates toolbar in Studio and Production.
+  - Collapsed secondary/advanced Studio cards by default on first visit (`data-advanced91='1'` with subtle `Adv` / `詳細` badges) and added an **Adv** toggle (`#btnStudioAdv91`) in `#studioCategoryBanner88` to expand or collapse advanced groups per tab.
+  - Added inline **individual per-control reset buttons** (`.ctrl-reset91`, `↺`) next to modified Studio sliders and inputs so any single setting can be reset without resetting the whole card.
+  - Added live contextual muting (`syncContextualControls91`) for foil-only and QR-only sub-controls when those modes are inactive.
+- Added regression test `tests/contextual4191.py` and updated `tests/compare407.py`.
+
 ## 41.90
 - **Product Navigation** (`js/lab-home.js`, `js/app.js`, `js/events-card.js`, `js/stage.js`, `index.html`, `css/printshop.css`, `js/i18n.js`):
   - Grouped `#headerViewModes` visually into 4 clear product families (`kit`, `seal`, `card`, `packaging`) with subtle brass hairline dividers (`data-pfamily90`, `data-secondary90`) while preserving exact mode IDs and keyboard roving focus.

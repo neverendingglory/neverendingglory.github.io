@@ -512,8 +512,6 @@ async function importCharacterLibraryBackup86(jsonText) {
   return { added, updated, total: merged.length };
 }
 
-async 
-
 // === v41.87 — Monster Encyclopaedia (妖怪図鑑) ===
 const MONSTER_ENCYCLOPAEDIA_DATA87 = {
   Oni: {
