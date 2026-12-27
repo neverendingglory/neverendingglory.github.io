@@ -2995,6 +2995,7 @@ function translateAllDomTextNodes(idx) {
   ];
   roots.forEach((root) => {
     if (!root) return;
+    stripNaturalPhraseBreaks4234(root);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node = walker.nextNode();
     while (node) {
@@ -3196,6 +3197,183 @@ function applyStudioLanguage() {
   const statsEl = document.getElementById('headAssetStats');
   if (statsEl) {
     statsEl.textContent = getArtAssetsStats().label;
+  }
+  applyNaturalPhraseBreaks4234();
+}
+
+// Offline Japanese / Chinese / Thai natural phrase segmentation (Intl.Segmenter + bunsetsu coalescing).
+// Strictly restricted to interface chrome; never modifies inputs, textareas, SVG text, or exported artwork.
+const _phraseSegmenterCache4234 = new Map();
+let _applyingPhraseBreaks4234 = false;
+
+const _PHRASE_OPEN_PUNCT4234 = /^[（「『【〔〈《“‘(\[]+$/;
+const _PHRASE_CLOSE_PUNCT4234 = /^[。、．，・：；！？）」』】〕〉》”’)\],.!?:;%％ー〜～]+$/;
+const _JA_TRAILING_PARTICLES4234 = new Set([
+  'は', 'が', 'を', 'に', 'で', 'と', 'へ', 'の', 'も', 'や', 'か', 'ね', 'よ', 'な', 'ぞ', 'さ', 'わ',
+  'から', 'まで', 'より', 'など', 'だけ', 'しか', 'ほど', 'くらい', 'ばかり', 'のに', 'ので', 'ても', 'でも',
+  'では', 'には', 'とは', 'への', 'にも', 'とも', 'での', 'からに', 'ながら',
+  'です', 'ます', 'した', 'して', 'する', 'され', 'れる', 'られる', 'ない', 'たい', 'ます。', 'です。',
+  'ください', 'ましょう', 'ている', 'ていた', 'てい', 'てお', 'おく', 'ある', 'いる', 'なる',
+]);
+const _ZH_TRAILING_PARTICLES4234 = new Set(['的', '了', '著', '着', '過', '过', '嗎', '吗', '呢', '吧', '與', '与', '和', '及', '或']);
+const _PHRASE_SKIP_SELECTOR4234 =
+  'input, textarea, select, option, code, kbd, pre, svg, [contenteditable], #previewMount, #labPreviewBox, .labThumb, .album59-preview, #artEditorCanvas, .pres79-card-wrap';
+const _PHRASE_TARGET_SELECTOR4234 =
+  'h1, h2, h3, h4, p, small, label, summary, li, .pressHeading64, .folio-head, .prod-group-lbl, .room-desc76, .zukan-bio-excerpt87, .zukan-det-bio87, .alib89-empty, .lab-tool-card-btn76, .gallery-filter-results button, .look-primary42, .look-sub42, #jpTooltip91, #toast';
+
+function getPhraseSegmenter4234(lang) {
+  if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return null;
+  const key = lang === 'zh-TW' || lang === 'zh-CN' || lang === 'th' ? lang : 'ja';
+  if (!_phraseSegmenterCache4234.has(key)) {
+    try {
+      _phraseSegmenterCache4234.set(key, new Intl.Segmenter(key, { granularity: 'word' }));
+    } catch {
+      _phraseSegmenterCache4234.set(key, null);
+    }
+  }
+  return _phraseSegmenterCache4234.get(key);
+}
+
+function segmentNaturalPhrases4234(text, lang = studioLang) {
+  const str = String(text || '');
+  if (!str || str.length < 6) return [str];
+  const seg = getPhraseSegmenter4234(lang);
+  if (!seg) return [str];
+  const raw = [];
+  for (const part of seg.segment(str)) {
+    if (part.segment) raw.push(part.segment);
+  }
+  if (raw.length <= 1) return [str];
+
+  const isJa = lang === 'ja';
+  const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+  const chunks = [];
+  let attachNext = '';
+
+  for (let i = 0; i < raw.length; i++) {
+    let tok = raw[i];
+    if (_PHRASE_OPEN_PUNCT4234.test(tok)) {
+      attachNext += tok;
+      continue;
+    }
+    if (attachNext) {
+      tok = attachNext + tok;
+      attachNext = '';
+    }
+    if (!chunks.length) {
+      chunks.push(tok);
+      continue;
+    }
+    const prev = chunks[chunks.length - 1];
+    const shouldMerge =
+      _PHRASE_CLOSE_PUNCT4234.test(tok) ||
+      /^\s+$/.test(tok) ||
+      (isJa && (_JA_TRAILING_PARTICLES4234.has(tok) || (/^[ぁ-んー]+$/.test(tok) && tok.length <= 2 && /[一-龯ァ-ヶA-Za-z0-9]$/.test(prev)))) ||
+      (isZh && _ZH_TRAILING_PARTICLES4234.has(tok)) ||
+      (/^[A-Za-z0-9._/-]+$/.test(tok) && /^[A-Za-z0-9._/-]+\s?$/.test(prev));
+    if (shouldMerge) {
+      chunks[chunks.length - 1] = prev + tok;
+    } else {
+      chunks.push(tok);
+    }
+  }
+  if (attachNext) {
+    if (chunks.length) chunks[chunks.length - 1] += attachNext;
+    else chunks.push(attachNext);
+  }
+  return chunks;
+}
+
+function stripNaturalPhraseBreaks4234(root) {
+  if (!root || !root.querySelectorAll) return;
+  const wbrs = root.querySelectorAll('wbr[data-hp-wbr]');
+  if (!wbrs.length) {
+    if (root.dataset && root.dataset.hpPhrased) delete root.dataset.hpPhrased;
+    return;
+  }
+  const parents = new Set();
+  for (const w of wbrs) {
+    if (w.parentNode) parents.add(w.parentNode);
+    w.remove();
+  }
+  for (const p of parents) {
+    if (p.normalize) p.normalize();
+    if (p.dataset && p.dataset.hpPhrased) delete p.dataset.hpPhrased;
+  }
+}
+
+function applyNaturalPhraseBreaksToElement4234(el, lang = studioLang) {
+  if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+  if (el.closest(_PHRASE_SKIP_SELECTOR4234)) return false;
+  stripNaturalPhraseBreaks4234(el);
+  if (!['ja', 'zh-TW', 'zh-CN', 'th'].includes(lang)) return false;
+
+  const hasTargetScript =
+    lang === 'th'
+      ? /[\u0E00-\u0E7F]/.test(el.textContent || '')
+      : /[\u3040-\u30FF\u3400-\u9FFF]/.test(el.textContent || '');
+  if (!hasTargetScript) return false;
+
+  let inserted = false;
+  const textNodes = [];
+  for (const child of el.childNodes) {
+    if (child.nodeType === 3 && (child.nodeValue || '').trim().length >= 6) {
+      textNodes.push(child);
+    }
+  }
+  for (const tNode of textNodes) {
+    const val = tNode.nodeValue || '';
+    const chunks = segmentNaturalPhrases4234(val, lang);
+    if (chunks.length <= 1) continue;
+    // Split the original Text node in place so WeakMap keys on the first Text node stay valid
+    let cur = tNode;
+    for (let i = 0; i < chunks.length - 1; i++) {
+      const len = chunks[i].length;
+      if (len <= 0 || len >= cur.nodeValue.length) break;
+      const next = cur.splitText(len);
+      const wbr = document.createElement('wbr');
+      wbr.dataset.hpWbr = '1';
+      cur.parentNode.insertBefore(wbr, next);
+      cur = next;
+      inserted = true;
+    }
+  }
+  if (inserted) el.dataset.hpPhrased = '1';
+  return inserted;
+}
+
+function applyNaturalPhraseBreaks4234(customRoots) {
+  if (_applyingPhraseBreaks4234 || typeof document === 'undefined') return;
+  _applyingPhraseBreaks4234 = true;
+  try {
+    const roots = Array.isArray(customRoots)
+      ? customRoots.filter(Boolean)
+      : [
+          document.getElementById('pressHeader'),
+          document.getElementById('studioSidebar'),
+          document.getElementById('pressLab'),
+          document.getElementById('modalsMount'),
+          document.getElementById('jpTooltip91'),
+          document.getElementById('toast'),
+        ].filter(Boolean);
+
+    const active = ['ja', 'zh-TW', 'zh-CN', 'th'].includes(studioLang);
+    for (const root of roots) {
+      if (!active) {
+        stripNaturalPhraseBreaks4234(root);
+        continue;
+      }
+      if (root.matches && root.matches(_PHRASE_TARGET_SELECTOR4234)) {
+        applyNaturalPhraseBreaksToElement4234(root, studioLang);
+      }
+      if (root.querySelectorAll) {
+        for (const el of root.querySelectorAll(_PHRASE_TARGET_SELECTOR4234)) {
+          applyNaturalPhraseBreaksToElement4234(el, studioLang);
+        }
+      }
+    }
+  } finally {
+    _applyingPhraseBreaks4234 = false;
   }
 }
 

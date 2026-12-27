@@ -103,6 +103,7 @@ const TPL_MODALS = `
                 <text x="168" y="74" text-anchor="end" font-size="6.5" fill="currentColor">Solid: Trim Cut</text>
               </svg>
               <p><strong>Bleed</strong> extends background art past the trim line. <strong>Trim</strong> is the final cut edge (48mm seal / 63×88mm card). Keep important lettering inside the green <strong>Safe Zone</strong>.</p>
+              <button type="button" id="btnPreflightPrintGuide41" class="ink-btn preflight-edu-launch41">Interactive Print Guide (10 topics) →</button>
             </div>
           </details>
         </div>

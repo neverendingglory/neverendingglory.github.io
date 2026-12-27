@@ -3428,26 +3428,13 @@ body.is-resizing-sidebar #sidebarResizer::after,#sidebarResizer:focus-visible::a
 }
 #headerTopBar {
   background-color: var(--sheet);
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(158, 127, 64, 0.03) 0px,
-      rgba(158, 127, 64, 0.03) 1px,
-      transparent 1px,
-      transparent 5px
-    );
+  background-image: var(--hp-fibre);
   color: var(--ink);
   border-bottom: 1px solid var(--line);
   min-height: 54px;
 }
 #mastheadBrandTitle {
   color: var(--ink);
-}
-#headerTopBar .headerBrandMark > div:first-child {
-  background: var(--red);
-  color: var(--on-red);
-  border: 1px solid var(--red);
-  box-shadow: inset 0 0 0 1.5px rgba(250, 246, 238, 0.42);
 }
 
 /* Workspace tabs: warm washi rail + small vermilion seal mark on active tab */
@@ -3566,18 +3553,11 @@ body[data-theme='aizome'] #headerActions #selStudioLang {
   color: var(--ink);
 }
 
-/* Create sidebar: warm washi texture + restrained brass rules + red primary CTA */
+/* Create sidebar: canonical paper fibre + brass hairline separation */
 body[data-workspace='Create'] #studioSidebar {
   background-color: var(--sheet);
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(158, 127, 64, 0.025) 0px,
-      rgba(158, 127, 64, 0.025) 1px,
-      transparent 1px,
-      transparent 6px
-    );
-  border-right: 1px solid var(--brass-accent);
+  background-image: var(--hp-fibre);
+  border-right: 1px solid var(--hp-brass-rule);
 }
 #studioSidebar #compactToolsBar #createStepNav button {
   background: var(--paper);
@@ -3814,7 +3794,6 @@ body[data-workspace='Create'] #studioSidebar {
 }
 #pressLab header {
   position: relative;
-  border-bottom: 2px solid var(--brass-accent);
 }
 
 /* 3. Subtle wagara (asanoha) 4px hairline trim under the top header */
@@ -3840,14 +3819,14 @@ body[data-workspace='Create'] #studioSidebar {
   width: 20px;
   height: 20px;
   flex: none;
-  border-radius: 2px;
+  border-radius: var(--hp-radius-xs);
   border: 1.5px solid var(--red);
   color: var(--red);
-  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--hp-hanko-font);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  transform: rotate(-4deg);
+  transform: rotate(var(--hp-hanko-tilt));
 }
 
 /* 5. Colophon-style (okuzuke) stage status rail dividers & crisp focus rings */
@@ -3875,22 +3854,22 @@ body[data-workspace='Create'] #studioSidebar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
+  border-radius: var(--hp-radius-xs);
   border: 1.5px solid var(--red);
   color: var(--red);
   background: var(--sheet);
-  font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--hp-hanko-font);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
-  transform: rotate(-6deg);
+  transform: rotate(var(--hp-hanko-tilt));
   box-shadow: inset 0 0 0 1px var(--sheet);
   pointer-events: none;
 }
 #preflightScoreCard[data-hanko-stamp='review']::after {
   content: '要';
-  border-color: var(--brass-accent);
-  color: var(--brass-accent);
+  border-color: var(--hp-gilt);
+  color: var(--hp-gilt);
 }
 
 /* Okuzuke (奥付) vertical ink dividers on stage status rail */
@@ -3938,15 +3917,6 @@ body[data-workspace='Create'] #studioSidebar {
   animation: hakuEnsoSpin 1.1s linear infinite;
 }
 
-/* Subtle seigaiha (青海波) wave trim inside modal headers */
-#startScreenModal > div > div:first-child,
-#preflightModal > div > div:first-child {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 16a16 16 0 0 1 32 0M4 16a12 12 0 0 1 24 0M8 16a8 8 0 0 1 16 0' fill='none' stroke='%239e7f40' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: bottom left;
-  background-size: 32px 16px;
-}
-
 /* Crisp hanko-square checkbox styling in modals & Design Lab */
 #pressLab input[type='checkbox'],
 .folio-modal input[type='checkbox'] {
@@ -3965,19 +3935,6 @@ body[data-workspace='Create'] #studioSidebar {
   align-items: center;
   justify-content: center;
   background: transparent;
-}
-
-/* Theme-matched wagara trims for Aizome & Sumi Night */
-body[data-theme='aizome'] #pressHeader::after {
-  opacity: 0.36;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4L6 0L12 4L18 0L24 4M0 4L6 8L12 4L18 8L24 4' fill='none' stroke='%238eb2db' stroke-width='0.9'/%3E%3C/svg%3E");
-}
-body[data-theme='aizome'] #startScreenModal > div > div:first-child,
-body[data-theme='aizome'] #preflightModal > div > div:first-child {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 16a16 16 0 0 1 32 0M4 16a12 12 0 0 1 24 0M8 16a8 8 0 0 1 16 0' fill='none' stroke='%238eb2db' stroke-opacity='0.18' stroke-width='1'/%3E%3C/svg%3E");
-}
-body.theme-sumi-night:not([data-theme='aizome']) #pressHeader::after {
-  opacity: 0.34;
 }
 
 /* === v41.44 Fit all mode buttons including Header & Ofuda without clipping === */

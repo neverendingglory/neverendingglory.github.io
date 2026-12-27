@@ -911,17 +911,21 @@ function renderStickerSVG(c, idPrefix, opts) {
   const railStart = +(outer + cut).toFixed(1);
   const railLen = +(1000 - (outer + cut) * 2).toFixed(1);
   const tile = +(railW / (c.patternDens || 1.0)).toFixed(1);
-  const patDef = buildCutlerPatternDef(
-    `${idPrefix}bandPat`,
-    c.borderStyle,
-    c.accent,
-    c.accent,
-    tile,
-    Math.max(1.6, kl * 0.72)
-  );
+  const sashCfg = c.sashiko37 && c.sashiko37.enabled && typeof buildSashikoPatternDef37 === 'function' ? c.sashiko37 : null;
+  const useSashBorder = Boolean(sashCfg && sashCfg.borderEnabled);
+  const patDef = useSashBorder
+    ? buildSashikoPatternDef37(`${idPrefix}bandPat`, sashCfg, 0.55)
+    : buildCutlerPatternDef(
+        `${idPrefix}bandPat`,
+        c.borderStyle,
+        c.accent,
+        c.accent,
+        tile,
+        Math.max(1.6, kl * 0.72)
+      );
   const railOverlay =
-    c.layoutMode === 'band'
-      ? `<g fill="url(#${idPrefix}bandPat)" stroke="none">
+    c.layoutMode === 'band' || useSashBorder
+      ? `<g${useSashBorder ? ` id="${idPrefix}sashiko-border" data-sashiko-motif="${escXml(sashCfg.motif)}"` : ''} fill="url(#${idPrefix}bandPat)" stroke="none">
           <g transform="translate(${railStart},${outer})"><rect x="0" y="0" width="${railLen}" height="${railW}"/></g>
           <g transform="translate(${(1000 - railStart).toFixed(1)},${1000 - outer}) rotate(180)"><rect x="0" y="0" width="${railLen}" height="${railW}"/></g>
           <g transform="translate(${1000 - outer},${railStart}) rotate(90)"><rect x="0" y="0" width="${railLen}" height="${railW}"/></g>
@@ -1022,6 +1026,14 @@ function renderStickerSVG(c, idPrefix, opts) {
       const blendAttr = isTintFoil ? ' style="mix-blend-mode:multiply"' : '';
       centerFillLayer = `<g id="${idPrefix}center-fill" fill="${c.centerFillCol}" opacity="${op}" mask="url(#${maskId})"${blendAttr}>${getDieCutGeom(inOff)}</g>`;
     }
+  }
+
+  // Optional Sashiko stitched background cloth (clipped cleanly inside die-cut inner geometry)
+  if (sashCfg && sashCfg.bgEnabled) {
+    const sashBgId = `${idPrefix}sashikoBgPat`;
+    centerFillDefs += buildSashikoPatternDef37(sashBgId, sashCfg, 1);
+    const sashOp = ((sashCfg.opacity ?? 96) / 100).toFixed(2);
+    centerFillLayer += `<g id="${idPrefix}sashiko-bg" data-sashiko-motif="${escXml(sashCfg.motif)}" fill="url(#${sashBgId})" opacity="${sashOp}">${getDieCutGeom(inOff)}</g>`;
   }
 
   // Optional Showa radial sunburst or comic speedlines behind creature art

@@ -632,6 +632,15 @@ async function runPreflightPrintCheck() {
       const message=document.createElement('span');
       message.textContent=row.text;
       line.append(tag,message);
+      const eduTopic41 = inferPreflightEduTopic41(row.text);
+      if (eduTopic41) {
+        const helpBtn = makeLabButton('?', () => openPrintEducationStudio41(eduTopic41, helpBtn));
+        helpBtn.className = 'preflight-edu-chip41';
+        helpBtn.dataset.eduTopic = eduTopic41;
+        helpBtn.setAttribute('aria-label', pickEnJa('Explain this print check', 'この印刷項目を解説'));
+        helpBtn.title = pickEnJa('Visual guide for this print check (read-only)', 'この印刷項目の図解を見る（設定は変更しません）');
+        line.append(helpBtn);
+      }
       if (typeof row.fix === 'function') {
         const fixBtn = makeLabButton(row.fixLabel || pickEnJa('Fix', '修正'), () => {
           row.fix();
@@ -663,6 +672,11 @@ async function runPreflightPrintCheck() {
       toast(`Applied ${safeFixes.length} safe pre-flight fix${safeFixes.length === 1 ? '' : 'es'}`);
       recheck();
     };
+  }
+  const pfGuideBtn = labEl('btnPreflightPrintGuide41');
+  if (pfGuideBtn) {
+    pfGuideBtn.textContent = pickEnJa('Interactive Print Guide (10 topics) →', '印刷の仕組みガイド（全10項目）→');
+    pfGuideBtn.onclick = () => openPrintEducationStudio41('bleed-trim', pfGuideBtn);
   }
   filter.value=issues.length?'all':'ok';
   filter.onchange=show;
@@ -1873,7 +1887,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.32',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.42',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),
@@ -2016,3 +2030,696 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
   notifyReleaseResult(report, `Exported Coordinated Release Suite (${suite.items.length} assets)`);
   return suite;
 }
+
+
+// ============================================================================
+// Interactive Commercial Sticker Printing Education (印刷の仕組みガイド) — v42.42
+// Inspired by Japanese commercial printshop guides (Retro Insatsu JAM &
+// Ichibanboshi Hologram Seal specs). Reuses renderStickerSVG &
+// makeWhiteUnderbaseCanvas on the active sticker with zero state mutation.
+// ============================================================================
+const PRINT_EDU_TOPICS41 = [
+  {
+    id: 'bleed-trim',
+    num: '01',
+    defaultView: 'cut',
+    en: 'Bleed & Trim',
+    ja: '塗り足し・仕上がり線',
+    specEn: '48 mm trim · +2 mm bleed per side (52 mm file)',
+    specJa: '仕上がり48mm・塗り足し各辺+2mm（52mm入稿）',
+    summaryEn: 'Commercial guillotines and die-cutters shift slightly (±0.5–1 mm). Extending the background 2 mm past the trim line prevents thin unprinted white slivers along the cut edge.',
+    summaryJa: '断裁や型抜きにはわずかな誤差（±0.5〜1mm）が生じます。背景を仕上がり線より外側へ2mm伸ばす（塗り足し）ことで、フチに白い紙地が出るのを防ぎます。',
+    tipEn: 'In Haku Press Studio, enable 2 mm Bleed before exporting press files; trim-only exports are intended for digital sharing.',
+    tipJa: '印刷入稿時は「2mm塗り足し」をオンにして書き出します。仕上がりサイズ書き出しは画面共有向けです。',
+    leftLabel: ['Trim only (edge-flash risk)', '塗り足しなし（白フチ危険）'],
+    rightLabel: ['+2 mm Bleed (press safe)', '+2mm塗り足しあり（安全）'],
+    control: 'bleed',
+  },
+  {
+    id: 'safe-area',
+    num: '02',
+    defaultView: 'cut',
+    en: 'Safe Areas',
+    ja: '安全領域（文字切れ防止）',
+    specEn: 'Keep titles, seals & fine lines ≥ 2.5–3 mm inside trim',
+    specJa: '文字・印章・重要要素は仕上がり線から2.5〜3mm内側へ',
+    summaryEn: 'The safe zone sits inside the trim boundary. Any lettering, border keylines, or corner emblems placed outside this margin risk being clipped or looking lopsided after die-cutting.',
+    summaryJa: '安全領域は仕上がり線の内側に設ける余白です。タイトル文字や角印が安全領域からはみ出すと、断裁時に文字切れや不自然な偏りが起こりやすくなります。',
+    tipEn: 'Keep small printed text at or above ~2.2 mm cap height so ink spread does not close fine counters.',
+    tipJa: '細かい文字は実寸2.2mm以上を目安にすると、インキの滲みによる潰れを抑えられます。',
+    leftLabel: ['Trim edge only', '仕上がり線のみ'],
+    rightLabel: ['Safe zone + guides', '安全領域ガイド表示'],
+    control: 'guides',
+  },
+  {
+    id: 'white-underbase',
+    num: '03',
+    defaultView: 'white',
+    en: 'White Underbase',
+    ja: '白版・白押さえ（白打ち）',
+    specEn: 'Opaque white ink printed beneath CMYK on metallic/clear film',
+    specJa: 'ホロ・透明素材の上に先に敷く不透明白インク層',
+    summaryEn: 'Standard CMYK inks are translucent. On holographic prism or clear vinyl stock, printers lay down an opaque white ink layer (shiro-uchi / white underbase) first so artwork colours read solid instead of metallic.',
+    summaryJa: '通常のCMYKインクは半透明なため、ホログラムや透明フィルムに直接刷ると下地が透けます。先に不透明な白インク（白押さえ）を敷くことで、キャラや文字を鮮明に発色させます。',
+    tipEn: 'Pink in the overlay view approximates where Spot White prints. Uncovered areas let the bare hologram stock shine through.',
+    tipJa: 'ピンク色で示した部分が白版の目安です。白版を置かない部分はホログラム素材がそのまま光ります。',
+    leftLabel: ['Printed artwork', 'カラー印刷面'],
+    rightLabel: ['Spot white overlay (pink)', '白版重ね確認（ピンク）'],
+    control: 'white-layers',
+  },
+  {
+    id: 'choke',
+    num: '04',
+    defaultView: 'white',
+    en: 'Choke (Underbase Inset)',
+    ja: 'チョーク（白版縮小）',
+    specEn: 'Typical 0.15–0.30 mm inward trap on white plate',
+    specJa: '白版を0.15〜0.30mm内側に縮めて白ハミを防止',
+    summaryEn: 'Because the white underbase and colour inks print on separate passes, a tiny mechanical shift can expose a bright white halo around dark outlines. Shrinking ("choking") the white mask inward by 0.15–0.30 mm hides that shift underneath the colour ink.',
+    summaryJa: '白版とカラー版は別の版で刷るため、わずかな版ズレで輪郭の周囲に白い縁（白ハミ）が出ることがあります。白版を0.15〜0.30mm内側に縮小（チョーク）して防ぎます。',
+    tipEn: 'Too little choke risks white halos; too much choke (>0.45 mm) can strip white ink away from very thin lines or tiny text.',
+    tipJa: 'チョークが弱すぎると白ハミしやすく、強すぎると細い線や小さな文字の白版が消えてしまうため注意が必要です。',
+    leftLabel: ['0.00 mm choke (halo risk)', '0.00mm（白ハミ注意）'],
+    rightLabel: ['Choked white mask', 'チョーク適用後（白版縮小）'],
+    control: 'choke',
+  },
+  {
+    id: 'foil-knockout',
+    num: '05',
+    defaultView: 'foil',
+    en: 'Foil Knockout',
+    ja: '箔抜き・ホログラム露出',
+    specEn: 'Omit white ink (and colour) where raw prism foil should gleam',
+    specJa: '白版を抜いた箇所に下地のホログラム箔を直接見せる技法',
+    summaryEn: 'Classic Japanese Bikkuriman-style prism stickers get their sparkle by knocking out the white underbase in the background—or selectively inside patterns—so the bare holographic film reflects light behind an opaque character.',
+    summaryJa: 'ビックリマン風シールの輝きは、背景や模様部分の白版を抜く（箔抜き）ことで生まれます。キャラには白版を敷いて不透明にし、抜いた背景だけホロ箔を光らせます。',
+    tipEn: 'Use the Foil view below to inspect an approximate map of exposed holographic areas versus white-backed regions.',
+    tipJa: '下の「ホロ箔露出」表示で、白版に覆われず直接光る領域のおおよその分布を確認できます。',
+    leftLabel: ['White-backed opaque ink', '白版あり（不透明部）'],
+    rightLabel: ['Exposed holographic film', 'ホログラム箔露出領域'],
+    control: 'white-layers',
+  },
+  {
+    id: 'crop-marks',
+    num: '06',
+    defaultView: 'cut',
+    en: 'Crop Marks (Tonbo)',
+    ja: 'トンボ（裁ち落とし・見当印）',
+    specEn: 'Double hairline corner marks placed outside bleed',
+    specJa: '仕上がり線と塗り足し線を示す四隅の二重見当線',
+    summaryEn: 'Japanese printshops use corner and centre registration marks called tonbo ("dragonfly" marks) outside the live artwork to align colour plates and guide straight guillotine cuts to exact millimetre dimensions.',
+    summaryJa: 'トンボは印刷物の四隅と天地左右の中央に置く目印です。仕上がり位置（内トンボ）と塗り足し位置（外トンボ）、さらに各色版の見当合わせの基準になります。',
+    tipEn: 'Keep crop marks outside the bleed margin so they are completely trimmed away during finishing.',
+    tipJa: 'トンボは必ず仕上がり線の外側に配置し、断裁後に製品へ残らないようにします。',
+    leftLabel: ['Artwork without marks', 'トンボなし'],
+    rightLabel: ['Bleed + corner crop marks', '塗り足し＋トンボ表示'],
+    control: 'marks',
+  },
+  {
+    id: 'cut-contour',
+    num: '07',
+    defaultView: 'cut',
+    en: 'CutContour',
+    ja: 'カットライン（抜き線）',
+    specEn: 'Dedicated spot-colour vector path (e.g. 100% Magenta hairline)',
+    specJa: 'カッティングプロッタ用の特色ベクターパス（マゼンタ細線）',
+    summaryEn: 'A CutContour is a non-printing vector path (often named "CutContour" in a spot magenta swatch) read by vinyl plotters and laser die-cutters to kiss-cut the sticker face or die-cut through the liner.',
+    summaryJa: 'カットライン（CutContour）は印刷されず、カッティングマシンや型抜き機だけが読み取る専用の輪郭パスです。シールのハーフカットやダイカット位置を指定します。',
+    tipEn: 'Always check your printer’s exact spot swatch naming (CutContour vs PerfCutContour) and stroke rule before final press submission.',
+    tipJa: '特色スウォッチ名（CutContour等）や線幅の指定は印刷所ごとに異なるため、必ず入稿規定を確認してください。',
+    leftLabel: ['Artwork face', '印刷アート面'],
+    rightLabel: ['CutContour vector overlay', 'カットライン重ね表示'],
+    control: 'marks',
+  },
+  {
+    id: 'font-outlining',
+    num: '08',
+    defaultView: 'printed',
+    en: 'Font Outlining',
+    ja: 'フォントのアウトライン化',
+    specEn: 'Converts live <text> glyphs into fixed vector <path> curves',
+    specJa: '文字情報を固定のベクターパスへ変換し文字化けを防止',
+    summaryEn: 'If a printshop does not own the exact font installed on your computer, live text can reflow or substitute into a default typeface. Outlining converts every character into locked vector curves so the title prints identically everywhere.',
+    summaryJa: '印刷所に同じ書体が入っていない場合、テキストのまま入稿すると別書体へ置き換わることがあります。アウトライン化で文字を図形パスに変換すると形状が完全に固定されます。',
+    tipEn: 'Keep an editable studio project (.JSON) for future text edits, and enable Outlined Text when exporting final print SVGs.',
+    tipJa: '将来の文字修正用にプロジェクトJSONを保存しつつ、印刷用SVG書き出し時にアウトライン化を併用してください。',
+    leftLabel: ['Live editable text', '編集可能なテキスト'],
+    rightLabel: ['Outlined vector curves (sim)', 'アウトライン曲線（概略）'],
+    control: 'outlines',
+  },
+  {
+    id: 'registration',
+    num: '09',
+    defaultView: 'printed',
+    en: 'Registration Alignment',
+    ja: '版ズレ・見当合わせ',
+    specEn: 'Typical commercial tolerance ±0.1–0.5 mm (risograph up to ~1 mm)',
+    specJa: '一般オフセット±0.1〜0.5mm・リソグラフ等は最大約1mm',
+    summaryEn: 'Multi-pass processes—such as white underbase + CMYK, spot foil, or risograph—align separate plates sequentially. Slight mechanical drift ("han-zure" / misregistration) is normal, so generous outlines and trapped white masks keep designs forgiving.',
+    summaryJa: '白版＋カラー、箔押し、レトロ印刷（リソグラフ）のように複数の版を重ねる印刷では、わずかな「版ズレ」が生じます。太めの縁取りやチョークでズレが目立ちにくくなります。',
+    tipEn: 'Drag the simulated plate shift slider below to test how resilient your border keylines and title strokes are to minor press drift.',
+    tipJa: '下の見当ズレシミュレーションを動かして、枠線や文字の縁取りがわずかなズレに耐えられるか確認できます。',
+    leftLabel: ['0.0 mm aligned (ideal)', '0.0mm（理想見当）'],
+    rightLabel: ['Simulated press shift', '版ズレ発生時の概略'],
+    control: 'registration',
+  },
+  {
+    id: 'transparent-opaque',
+    num: '10',
+    defaultView: 'printed',
+    en: 'Transparent vs Opaque Printing',
+    ja: '透過印刷 vs 不透明印刷（白版あり／なし）',
+    specEn: 'No white = stained-glass metallic sheen · With white = vivid solid ink',
+    specJa: '白版なし＝メタリック透過発色・白版あり＝鮮やかな不透明発色',
+    summaryEn: 'On holographic or clear stock, printing colour WITHOUT white underbase lets light pass through the ink and bounce off the metallic foil—turning yellow into metallic gold and red into ruby chrome. Printing WITH white underbase blocks the foil so colours stay bright and matte-solid.',
+    summaryJa: 'ホロ素材や透明素材に白版なしで刷ると、光がインクを透過して箔で反射し、黄色がメタリック金・赤が金属光沢の紅のように光ります。白版ありでは下地を遮断し本来の鮮やかな色で発色します。',
+    tipEn: 'Combining both—opaque white behind the character and transparent colour or raw knockout in the background—creates classic Japanese collector seal depth.',
+    tipJa: 'キャラクターには白版を敷いて不透明に、背景や枠は透過発色・箔抜きにする使い分けが和風コレクターシールの王道です。',
+    leftLabel: ['Transparent over foil (no white)', '白版なし（メタリック透過）'],
+    rightLabel: ['Opaque white underbase', '白版あり（不透明発色）'],
+    control: 'opacity',
+  },
+];
+
+function inferPreflightEduTopic41(text) {
+  const s = String(text || '').toLowerCase();
+  if (!s) return '';
+  if (/(choke|チョーク)/.test(s)) return 'choke';
+  if (/(white|白版|underbase|spot white)/.test(s)) return 'white-underbase';
+  if (/(cutcontour|cut line|die-cut|カットライン)/.test(s)) return 'cut-contour';
+  if (/(crop|tonbo|トンボ)/.test(s)) return 'crop-marks';
+  if (/(bleed|塗り足し|trim|仕上がり)/.test(s)) return 'bleed-trim';
+  if (/(safe|crowd|overlap|too small|2\.2|margin|余白|重な|小さ)/.test(s)) return 'safe-area';
+  if (/(outline|font|書体|アウトライン|glyph)/.test(s)) return 'font-outlining';
+  if (/(foil|holo|箔|ホロ)/.test(s)) return 'foil-knockout';
+  if (/(transparent|clear|透過|透明)/.test(s)) return 'transparent-opaque';
+  if (/(register|misreg|plate shift|版ズレ|見当)/.test(s)) return 'registration';
+  return '';
+}
+
+function openPrintEducationStudio41(initialTopic = 'bleed-trim', triggerEl = null) {
+  const t = pickEnJa;
+  document.getElementById('printEduModal41')?.remove();
+
+  const activeSticker = stickers[ui.activeIdx] || stickers[0];
+  if (!activeSticker) return;
+  const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
+
+  // Strictly local educational sandbox state — NEVER mutates ui, stickers, card, or historyStack
+  const sim = {
+    topicId: PRINT_EDU_TOPICS41.some((x) => x.id === initialTopic) ? initialTopic : 'bleed-trim',
+    viewMode: 'printed', // 'printed' | 'white' | 'foil' | 'cut'
+    splitCompare: false,
+    chokeMm: typeof ui.chokeMm === 'number' ? ui.chokeMm : 0.2,
+    shiftMm: 0.35,
+    opaqueUnderbase: true,
+    showOverlayPink: true,
+    showBleed: true,
+    showCut: true,
+    showCrops: true,
+    whiteLayers: {
+      art: 100,
+      title: 100,
+      crestBadge: 100,
+      border: 100,
+    },
+  };
+  const firstTopic = PRINT_EDU_TOPICS41.find((x) => x.id === sim.topicId) || PRINT_EDU_TOPICS41[0];
+  sim.viewMode = firstTopic.defaultView || 'printed';
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'printEduModal41';
+  dlg.className = 'print-edu-dlg41';
+  dlg.setAttribute('aria-labelledby', 'printEduTitle41');
+  dlg.innerHTML = `
+    <header class="pe41-head">
+      <div class="pe41-title-wrap">
+        <span class="studio-dialog-seal" aria-hidden="true">刷</span>
+        <div>
+          <h2 id="printEduTitle41">${escXml(t('Commercial Sticker Printing Guide · 印刷の仕組み', '商業シール印刷の仕組みガイド'))}</h2>
+          <small>${escXml(t('Interactive visual demonstrations using your current sticker artwork · Read-only sandbox', '現在のシール原画で学ぶ10項目のプリプレス図解・設定は変更されません'))}</small>
+        </div>
+      </div>
+      <button type="button" id="btnClosePrintEdu41" aria-label="${escXml(t('Close print guide', '印刷ガイドを閉じる'))}">×</button>
+    </header>
+
+    <div id="printEduDisclaimer41" class="pe41-disclaimer" role="note">
+      <strong>${escXml(t('Approximate Simulation Notice:', '概略シミュレーションについて：'))}</strong>
+      <span>${escXml(t(
+        'Visual previews, white-ink masks, holographic exposure, and plate-shift demos are approximate educational aids only. They do not guarantee exact physical colour or foil appearance, press registration tolerances, or commercial RIP compatibility—always confirm final specs and proofs with your printshop. Exploring here never alters your project settings or Undo history.',
+        '白版・ホロ箔露出・版ズレ・透過発色の表示はすべて学習用の概略シミュレーションです。実際のインキ色味・箔の輝き・印刷機の見当精度・商業RIP互換性を保証するものではありません。最終仕様は必ず印刷所の入稿規定と校正刷りでご確認ください。ここでの操作はプロジェクト設定や履歴を一切変更しません。'
+      ))}</span>
+    </div>
+
+    <div class="pe41-body">
+      <nav id="printEduNav41" class="pe41-nav" aria-label="${escXml(t('Printing topics', '印刷トピック一覧'))}"></nav>
+      <section class="pe41-stage-col">
+        <div class="pe41-view-bar">
+          <div class="pe41-view-tabs" id="printEduViewTabs41" role="tablist" aria-label="${escXml(t('Layer comparison view', 'レイヤー比較表示'))}">
+            <button type="button" data-pe-view="printed" aria-pressed="true">${escXml(t('Printed Artwork', '印刷イメージ'))}</button>
+            <button type="button" data-pe-view="white" aria-pressed="false">${escXml(t('White Ink', '白版インク'))}</button>
+            <button type="button" data-pe-view="foil" aria-pressed="false">${escXml(t('Exposed Foil', 'ホロ箔露出'))}</button>
+            <button type="button" data-pe-view="cut" aria-pressed="false">${escXml(t('Cutting Lines', 'カット線・トンボ'))}</button>
+          </div>
+          <label class="pe41-split-toggle">
+            <input type="checkbox" id="chkPrintEduSplit41">
+            <span>${escXml(t('Compare Before / After', '前後を並べて比較'))}</span>
+          </label>
+        </div>
+
+        <div id="printEduCanvasArea41" class="pe41-canvas-area"></div>
+        <div id="printEduControls41" class="pe41-controls"></div>
+        <article id="printEduCopy41" class="pe41-copy"></article>
+      </section>
+    </div>
+
+    <footer class="pe41-foot">
+      <span class="pe41-foot-note">${escXml(t('References: Japanese commercial printshop standards (Retro Insatsu / Ichibanboshi Hologram Seal specs) · Current seal: ', '参考：日本の商業シール・ホロ印刷標準仕様・表示中の版：'))}${escXml((activeSticker.titleText || 'Seal') + ' (' + stMm + ' mm)')}</span>
+      <button type="button" id="btnPrintEduReset41">${escXml(t('Reset Preview', 'プレビュー初期化'))}</button>
+      <button type="button" id="btnPrintEduDone41" class="primary">${escXml(t('Done (Settings Unchanged)', '閉じる（設定はそのまま）'))}</button>
+    </footer>`;
+
+  const q = (sel) => dlg.querySelector(sel);
+  let renderSeq = 0;
+
+  const getCurrentTopic = () => PRINT_EDU_TOPICS41.find((x) => x.id === sim.topicId) || PRINT_EDU_TOPICS41[0];
+
+  const makeLocalStickerCopy = (overrides = {}) => ({
+    ...activeSticker,
+    ...overrides,
+  });
+
+  const buildPrintedSvg = (opts = {}) => {
+    const {
+      transparentMode = false,
+      shiftMm = 0,
+      outlinedSim = false,
+      includeBleed = false,
+      includeGuides = false,
+      includeCropMarks = false,
+      includeCutContour = false,
+      suffix = 'p',
+    } = opts;
+    const copy = makeLocalStickerCopy({
+      backdrop: transparentMode ? 'holo' : activeSticker.backdrop,
+    });
+    let svg = renderStickerSVG(copy, `pe41-${suffix}-${++pressSequence}-`, {
+      includeBackdrop: true,
+      includeGuides,
+      includeArt: true,
+      includeBleed,
+      includeCropMarks,
+      includeCutContour,
+    });
+    const shiftPx = +(shiftMm * (1000 / stMm)).toFixed(1);
+    const wrapClasses = [
+      'pe41-svg-frame',
+      transparentMode ? 'is-transparent-foil41' : '',
+      outlinedSim ? 'is-outlined-sim41' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    if (shiftPx !== 0) {
+      // Approximate cyan/magenta plate-shift ghost overlay strictly for visual education
+      const ghost = renderStickerSVG(copy, `pe41-g-${++pressSequence}-`, {
+        includeBackdrop: false,
+        includeGuides: false,
+        includeArt: true,
+        includeBleed: false,
+      });
+      return `<div class="${wrapClasses}" data-shift-mm="${shiftMm.toFixed(2)}">
+        <div class="pe41-layer-base">${svg}</div>
+        <div class="pe41-layer-shift" style="transform:translate(${(shiftMm * 6).toFixed(1)}px, ${(shiftMm * 3.5).toFixed(1)}px)">${ghost}</div>
+      </div>`;
+    }
+    if (outlinedSim) {
+      return `<div class="${wrapClasses}">
+        ${svg}
+        <span class="pe41-overlay-tag">${escXml(t('Vector Curves · Font-Independent', 'ベクター曲線化・書体非依存'))}</span>
+      </div>`;
+    }
+    return `<div class="${wrapClasses}">${svg}</div>`;
+  };
+
+  const buildSafeGuideOverlay = () => {
+    const svg = renderStickerSVG(makeLocalStickerCopy(), `pe41-sf-${++pressSequence}-`, {
+      includeBackdrop: true,
+      includeGuides: true,
+      includeArt: true,
+      includeBleed: sim.showBleed,
+      includeCropMarks: sim.showCrops,
+      includeCutContour: sim.showCut,
+    });
+    return `<div class="pe41-svg-frame">${svg}</div>`;
+  };
+
+  const renderWhiteOrFoilCanvas = async (host, mode, chokeMmVal, layersVal, seqToken) => {
+    const size = 360;
+    const isFoilMode = mode === 'foil';
+    host.innerHTML = `<div class="pe41-loading">${escXml(t('Generating approximate mask preview…', '概略マスクを生成中…'))}</div>`;
+    try {
+      const maskCanvas =
+        typeof makeWhiteUnderbaseCanvas === 'function'
+          ? await makeWhiteUnderbaseCanvas(ui.activeIdx, size, chokeMmVal, layersVal, false, ui.exportArt)
+          : null;
+      if (seqToken !== renderSeq || !host.isConnected) return;
+
+      const out = createCanvas(size, size);
+      const ctx = out.getContext('2d');
+
+      if (isFoilMode) {
+        // Render active sticker's foil backdrop, then punch out white-backed areas so exposed foil stays visible
+        const foilModel = makeLocalStickerCopy({ backdrop: 'holo' });
+        const foilSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${size}" height="${size}">${buildStickerBackdropSVG('pe41f-' + ++pressSequence + '-', 'holo', foilModel.col1, foilModel.holoStyle || 'prism', foilModel)}</svg>`;
+        const foilUrl = URL.createObjectURL(new Blob([foilSvg], { type: 'image/svg+xml;charset=utf-8' }));
+        try {
+          const img = await new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = foilUrl;
+          });
+          if (seqToken !== renderSeq || !host.isConnected) return;
+          ctx.drawImage(img, 0, 0, size, size);
+        } finally {
+          URL.revokeObjectURL(foilUrl);
+        }
+        if (maskCanvas) {
+          // Darken/matte the white-underbased regions so exposed holographic regions pop unmistakably
+          const overlay = createCanvas(size, size);
+          const og = overlay.getContext('2d');
+          og.drawImage(maskCanvas, 0, 0, size, size);
+          og.globalCompositeOperation = 'source-in';
+          og.fillStyle = 'rgba(26, 24, 22, 0.84)';
+          og.fillRect(0, 0, size, size);
+          ctx.drawImage(overlay, 0, 0);
+        }
+      } else {
+        // White Ink Underbase view: either isolated solid white on dark plate OR magenta overlay on colour
+        if (sim.showOverlayPink && typeof makeStickerPng === 'function') {
+          const colourBlob = await makeStickerPng(ui.activeIdx, size, false);
+          if (seqToken !== renderSeq || !host.isConnected) return;
+          const bmp = await createImageBitmap(colourBlob);
+          ctx.drawImage(bmp, 0, 0, size, size);
+          bmp.close();
+          if (maskCanvas) {
+            const pink = createCanvas(size, size);
+            const pg = pink.getContext('2d');
+            pg.drawImage(maskCanvas, 0, 0, size, size);
+            pg.globalCompositeOperation = 'source-in';
+            pg.fillStyle = 'rgba(232, 28, 124, 0.62)';
+            pg.fillRect(0, 0, size, size);
+            ctx.drawImage(pink, 0, 0);
+          }
+        } else {
+          ctx.fillStyle = '#191716';
+          ctx.fillRect(0, 0, size, size);
+          if (maskCanvas) {
+            const whitePlate = createCanvas(size, size);
+            const wg = whitePlate.getContext('2d');
+            wg.drawImage(maskCanvas, 0, 0, size, size);
+            wg.globalCompositeOperation = 'source-in';
+            wg.fillStyle = '#ffffff';
+            wg.fillRect(0, 0, size, size);
+            ctx.drawImage(whitePlate, 0, 0);
+          }
+        }
+      }
+
+      // Compute approximate coverage percentage from real mask
+      let pctText = '';
+      if (maskCanvas) {
+        const pxData = maskCanvas.getContext('2d').getImageData(0, 0, maskCanvas.width, maskCanvas.height).data;
+        let solid = 0;
+        const total = pxData.length / 4;
+        for (let i = 3; i < pxData.length; i += 4) if (pxData[i] > 20) solid++;
+        const whitePct = (100 * solid) / Math.max(1, total);
+        pctText = isFoilMode
+          ? t(`~${(100 - whitePct).toFixed(1)}% exposed foil · ~${whitePct.toFixed(1)}% white-backed`, `ホロ露出 約${(100 - whitePct).toFixed(1)}% ・ 白版 約${whitePct.toFixed(1)}%`)
+          : t(`~${whitePct.toFixed(1)}% white underbase · choke ${chokeMmVal.toFixed(2)} mm`, `白版面積 約${whitePct.toFixed(1)}% ・ チョーク ${chokeMmVal.toFixed(2)} mm`);
+      }
+
+      out.className = 'pe41-canvas';
+      const wrap = document.createElement('div');
+      wrap.className = 'pe41-canvas-wrap';
+      wrap.append(out);
+      if (pctText) {
+        const badge = document.createElement('span');
+        badge.className = 'pe41-metric-pill';
+        badge.textContent = pctText;
+        wrap.append(badge);
+      }
+      host.replaceChildren(wrap);
+    } catch {
+      if (seqToken !== renderSeq || !host.isConnected) return;
+      host.innerHTML = buildPrintedSvg({ suffix: 'fb' });
+    }
+  };
+
+  const renderCanvasArea = () => {
+    const seqToken = ++renderSeq;
+    const host = q('#printEduCanvasArea41');
+    const topic = getCurrentTopic();
+    if (!host) return;
+
+    q('#printEduViewTabs41')
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.peView === sim.viewMode)));
+    q('#chkPrintEduSplit41').checked = sim.splitCompare;
+
+    if (sim.splitCompare) {
+      host.classList.add('is-split41');
+      host.innerHTML = `
+        <figure class="pe41-fig"><figcaption>${escXml(t(topic.leftLabel[0], topic.leftLabel[1]))}</figcaption><div class="pe41-slot" data-pe-slot="left"></div></figure>
+        <figure class="pe41-fig"><figcaption>${escXml(t(topic.rightLabel[0], topic.rightLabel[1]))}</figcaption><div class="pe41-slot" data-pe-slot="right"></div></figure>`;
+      const left = host.querySelector('[data-pe-slot="left"]');
+      const right = host.querySelector('[data-pe-slot="right"]');
+
+      if (topic.id === 'bleed-trim') {
+        left.innerHTML = buildPrintedSvg({ includeBleed: false, includeGuides: true, suffix: 'bl0' });
+        right.innerHTML = buildPrintedSvg({ includeBleed: true, includeGuides: true, includeCropMarks: true, suffix: 'bl2' });
+      } else if (topic.id === 'safe-area') {
+        left.innerHTML = buildPrintedSvg({ includeBleed: false, includeGuides: false, suffix: 'sf0' });
+        right.innerHTML = buildPrintedSvg({ includeBleed: true, includeGuides: true, suffix: 'sf1' });
+      } else if (topic.id === 'choke') {
+        renderWhiteOrFoilCanvas(left, 'white', 0, sim.whiteLayers, seqToken);
+        renderWhiteOrFoilCanvas(right, 'white', Math.max(0.2, sim.chokeMm), sim.whiteLayers, seqToken);
+      } else if (topic.id === 'white-underbase') {
+        left.innerHTML = buildPrintedSvg({ suffix: 'wu0' });
+        renderWhiteOrFoilCanvas(right, 'white', sim.chokeMm, sim.whiteLayers, seqToken);
+      } else if (topic.id === 'foil-knockout') {
+        renderWhiteOrFoilCanvas(left, 'white', sim.chokeMm, sim.whiteLayers, seqToken);
+        renderWhiteOrFoilCanvas(right, 'foil', sim.chokeMm, sim.whiteLayers, seqToken);
+      } else if (topic.id === 'crop-marks') {
+        left.innerHTML = buildPrintedSvg({ includeBleed: false, includeCropMarks: false, suffix: 'cm0' });
+        right.innerHTML = buildPrintedSvg({ includeBleed: true, includeCropMarks: true, includeGuides: true, suffix: 'cm1' });
+      } else if (topic.id === 'cut-contour') {
+        left.innerHTML = buildPrintedSvg({ includeBleed: true, includeCutContour: false, suffix: 'cc0' });
+        right.innerHTML = buildPrintedSvg({ includeBleed: true, includeCutContour: true, includeGuides: false, suffix: 'cc1' });
+      } else if (topic.id === 'font-outlining') {
+        left.innerHTML = buildPrintedSvg({ outlinedSim: false, suffix: 'fo0' });
+        right.innerHTML = buildPrintedSvg({ outlinedSim: true, suffix: 'fo1' });
+      } else if (topic.id === 'registration') {
+        left.innerHTML = buildPrintedSvg({ shiftMm: 0, suffix: 'rg0' });
+        right.innerHTML = buildPrintedSvg({ shiftMm: sim.shiftMm || 0.35, suffix: 'rg1' });
+      } else {
+        // transparent-opaque
+        left.innerHTML = buildPrintedSvg({ transparentMode: true, suffix: 'to0' });
+        right.innerHTML = buildPrintedSvg({ transparentMode: false, suffix: 'to1' });
+      }
+      return;
+    }
+
+    host.classList.remove('is-split41');
+    host.innerHTML = `<figure class="pe41-fig pe41-fig-single"><div class="pe41-slot" data-pe-slot="single"></div></figure>`;
+    const single = host.querySelector('[data-pe-slot="single"]');
+    if (sim.viewMode === 'white') {
+      renderWhiteOrFoilCanvas(single, 'white', sim.chokeMm, sim.whiteLayers, seqToken);
+    } else if (sim.viewMode === 'foil') {
+      renderWhiteOrFoilCanvas(single, 'foil', sim.chokeMm, sim.whiteLayers, seqToken);
+    } else if (sim.viewMode === 'cut') {
+      single.innerHTML = buildSafeGuideOverlay();
+    } else {
+      single.innerHTML = buildPrintedSvg({
+        transparentMode: topic.id === 'transparent-opaque' && !sim.opaqueUnderbase,
+        shiftMm: topic.id === 'registration' ? sim.shiftMm : 0,
+        outlinedSim: topic.id === 'font-outlining',
+        includeBleed: topic.id === 'bleed-trim' && sim.showBleed,
+        includeGuides: topic.id === 'safe-area' || topic.id === 'bleed-trim',
+        includeCropMarks: topic.id === 'crop-marks' && sim.showCrops,
+        includeCutContour: topic.id === 'cut-contour' && sim.showCut,
+        suffix: 'sg',
+      });
+    }
+  };
+
+  const renderControls = () => {
+    const host = q('#printEduControls41');
+    const topic = getCurrentTopic();
+    if (!host) return;
+
+    if (topic.control === 'choke') {
+      host.innerHTML = `
+        <div class="pe41-ctl-row">
+          <label for="rngEduChoke41">${escXml(t('Preview Choke (read-only)', 'チョーク量シミュレーション'))}</label>
+          <input id="rngEduChoke41" type="range" min="0" max="0.60" step="0.05" value="${sim.chokeMm.toFixed(2)}">
+          <output id="valEduChoke41">${sim.chokeMm.toFixed(2)} mm</output>
+        </div>
+        <label class="pe41-chk"><input type="checkbox" id="chkEduPink41" ${sim.showOverlayPink ? 'checked' : ''}> ${escXml(t('Show spot white as magenta overlay over colour', '白版をカラー上にピンク重ね表示'))}</label>`;
+      q('#rngEduChoke41').oninput = (e) => {
+        sim.chokeMm = +e.target.value;
+        q('#valEduChoke41').textContent = sim.chokeMm.toFixed(2) + ' mm';
+        renderCanvasArea();
+      };
+      q('#chkEduPink41').onchange = (e) => {
+        sim.showOverlayPink = e.target.checked;
+        renderCanvasArea();
+      };
+    } else if (topic.control === 'registration') {
+      host.innerHTML = `
+        <div class="pe41-ctl-row">
+          <label for="rngEduShift41">${escXml(t('Simulated Plate Shift (read-only)', '見当ズレ量シミュレーション'))}</label>
+          <input id="rngEduShift41" type="range" min="-0.80" max="0.80" step="0.05" value="${sim.shiftMm.toFixed(2)}">
+          <output id="valEduShift41">${sim.shiftMm >= 0 ? '+' : ''}${sim.shiftMm.toFixed(2)} mm</output>
+        </div>`;
+      q('#rngEduShift41').oninput = (e) => {
+        sim.shiftMm = +e.target.value;
+        q('#valEduShift41').textContent = (sim.shiftMm >= 0 ? '+' : '') + sim.shiftMm.toFixed(2) + ' mm';
+        renderCanvasArea();
+      };
+    } else if (topic.control === 'white-layers') {
+      host.innerHTML = `
+        <div class="pe41-ctl-row pe41-layer-toggles">
+          <span>${escXml(t('Test white ink on layers:', '白版テスト対象：'))}</span>
+          ${[
+            ['art', t('Character', '原画')],
+            ['border', t('Border', '枠')],
+            ['title', t('Title', '文字')],
+            ['crestBadge', t('Seals', '印章')],
+          ]
+            .map(([k, lbl]) => `<label class="pe41-chk"><input type="checkbox" data-pe-wlayer="${k}" ${sim.whiteLayers[k] > 0 ? 'checked' : ''}> ${escXml(lbl)}</label>`)
+            .join('')}
+        </div>`;
+      host.querySelectorAll('[data-pe-wlayer]').forEach((chk) => {
+        chk.onchange = () => {
+          sim.whiteLayers[chk.dataset.peWlayer] = chk.checked ? 100 : 0;
+          renderCanvasArea();
+        };
+      });
+    } else if (topic.control === 'opacity') {
+      host.innerHTML = `
+        <div class="pe41-ctl-row">
+          <label class="pe41-chk"><input type="checkbox" id="chkEduOpaque41" ${sim.opaqueUnderbase ? 'checked' : ''}> ${escXml(t('Print with opaque white underbase (uncheck for transparent over-foil tint)', '不透明の白版を敷く（外すとホロ透過発色を概略表示）'))}</label>
+        </div>`;
+      q('#chkEduOpaque41').onchange = (e) => {
+        sim.opaqueUnderbase = e.target.checked;
+        renderCanvasArea();
+      };
+    } else if (topic.control === 'bleed' || topic.control === 'marks' || topic.control === 'guides') {
+      host.innerHTML = `
+        <div class="pe41-ctl-row pe41-layer-toggles">
+          <label class="pe41-chk"><input type="checkbox" id="chkEduBleed41" ${sim.showBleed ? 'checked' : ''}> ${escXml(t('+2 mm Bleed', '+2mm塗り足し'))}</label>
+          <label class="pe41-chk"><input type="checkbox" id="chkEduCrops41" ${sim.showCrops ? 'checked' : ''}> ${escXml(t('Crop Marks', 'トンボ'))}</label>
+          <label class="pe41-chk"><input type="checkbox" id="chkEduCut41" ${sim.showCut ? 'checked' : ''}> ${escXml(t('CutContour', 'カットライン'))}</label>
+        </div>`;
+      q('#chkEduBleed41').onchange = (e) => { sim.showBleed = e.target.checked; renderCanvasArea(); };
+      q('#chkEduCrops41').onchange = (e) => { sim.showCrops = e.target.checked; renderCanvasArea(); };
+      q('#chkEduCut41').onchange = (e) => { sim.showCut = e.target.checked; renderCanvasArea(); };
+    } else {
+      host.innerHTML = `<div class="pe41-ctl-row"><small>${escXml(t('Toggle "Compare Before / After" above to inspect live text versus outlined curve behaviour.', '上の「前後を並べて比較」でテキストとアウトライン化の違いを確認できます。'))}</small></div>`;
+    }
+  };
+
+  const renderCopy = () => {
+    const topic = getCurrentTopic();
+    const host = q('#printEduCopy41');
+    if (!host) return;
+    host.dataset.topic = topic.id;
+    host.innerHTML = `
+      <div class="pe41-copy-head">
+        <span class="pe41-num">${escXml(topic.num)}</span>
+        <h3>${escXml(t(topic.en, topic.ja))}</h3>
+        <span class="pe41-spec-badge">${escXml(t(topic.specEn, topic.specJa))}</span>
+      </div>
+      <p>${escXml(t(topic.summaryEn, topic.summaryJa))}</p>
+      <p class="pe41-tip"><strong>${escXml(t('Workshop note:', '工房メモ：'))}</strong> ${escXml(t(topic.tipEn, topic.tipJa))}</p>`;
+  };
+
+  const renderNav = () => {
+    const nav = q('#printEduNav41');
+    if (!nav) return;
+    nav.replaceChildren();
+    for (const topic of PRINT_EDU_TOPICS41) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pe41-nav-btn';
+      btn.dataset.peTopic = topic.id;
+      btn.setAttribute('aria-pressed', String(topic.id === sim.topicId));
+      btn.innerHTML = `<span class="pe41-num">${topic.num}</span><span>${escXml(t(topic.en, topic.ja))}</span>`;
+      btn.onclick = () => {
+        sim.topicId = topic.id;
+        sim.viewMode = topic.defaultView || 'printed';
+        renderNav();
+        renderControls();
+        renderCopy();
+        renderCanvasArea();
+      };
+      nav.append(btn);
+    }
+  };
+
+  q('#printEduViewTabs41').querySelectorAll('button').forEach((btn) => {
+    btn.onclick = () => {
+      sim.viewMode = btn.dataset.peView;
+      sim.splitCompare = false;
+      renderCanvasArea();
+    };
+  });
+  q('#chkPrintEduSplit41').onchange = (e) => {
+    sim.splitCompare = e.target.checked;
+    renderCanvasArea();
+  };
+  q('#btnPrintEduReset41').onclick = () => {
+    sim.chokeMm = typeof ui.chokeMm === 'number' ? ui.chokeMm : 0.2;
+    sim.shiftMm = 0.35;
+    sim.opaqueUnderbase = true;
+    sim.showOverlayPink = true;
+    sim.showBleed = true;
+    sim.showCut = true;
+    sim.showCrops = true;
+    sim.splitCompare = false;
+    sim.whiteLayers = { art: 100, title: 100, crestBadge: 100, border: 100 };
+    sim.viewMode = getCurrentTopic().defaultView || 'printed';
+    renderControls();
+    renderCanvasArea();
+  };
+
+  const closeDlg = () => dlg.close();
+  q('#btnClosePrintEdu41').onclick = closeDlg;
+  q('#btnPrintEduDone41').onclick = closeDlg;
+  dlg.onclick = (e) => {
+    if (e.target === dlg) closeDlg();
+  };
+  dlg.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDlg();
+    }
+  };
+  dlg.onclose = () => {
+    dlg.remove();
+    if (triggerEl && triggerEl.isConnected && typeof triggerEl.focus === 'function') {
+      triggerEl.focus({ preventScroll: true });
+    }
+  };
+
+  document.body.append(dlg);
+  dlg.showModal();
+  renderNav();
+  renderControls();
+  renderCopy();
+  renderCanvasArea();
+  q('#btnClosePrintEdu41').focus({ preventScroll: true });
+}
+window.openPrintEducationStudio41 = openPrintEducationStudio41;

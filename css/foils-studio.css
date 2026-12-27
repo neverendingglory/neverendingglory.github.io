@@ -2041,12 +2041,6 @@ body:not(.theme-sumi-night):not([data-theme='aizome']) #headerTopBar {
 body:not(.theme-sumi-night):not([data-theme='aizome']) #mastheadBrandTitle {
   color: var(--ink);
 }
-body:not(.theme-sumi-night):not([data-theme='aizome']) .headerBrandMark > div:first-child {
-  background: #c83728;
-  border: 1px solid #9f2519;
-  color: #fffaf0;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.35), 0 1px 4px rgba(160, 38, 25, 0.22);
-}
 body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs {
   background: var(--paper);
   border: 1px solid var(--line);

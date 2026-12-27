@@ -387,6 +387,215 @@ function hexLuminance74(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function hexToHsl4236(hex) {
+  const [r8, g8, b8] = hexToRgb74(hex);
+  const r = r8 / 255;
+  const g = g8 / 255;
+  const b = b8 / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (d > 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  return {
+    h: Math.round(h % 360),
+    s: Math.round(s * 100),
+    l: Math.round(l * 100),
+  };
+}
+
+function hslToHex4236(h, s, l) {
+  const hh = ((Number(h) % 360) + 360) % 360;
+  const ss = Math.max(0, Math.min(100, Number(s))) / 100;
+  const ll = Math.max(0, Math.min(100, Number(l))) / 100;
+  const c = (1 - Math.abs(2 * ll - 1)) * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = ll - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hh < 60) [r, g, b] = [c, x, 0];
+  else if (hh < 120) [r, g, b] = [x, c, 0];
+  else if (hh < 180) [r, g, b] = [0, c, x];
+  else if (hh < 240) [r, g, b] = [0, x, c];
+  else if (hh < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const to2 = (v) =>
+    Math.round((v + m) * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return ('#' + to2(r) + to2(g) + to2(b)).toUpperCase();
+}
+
+function classifyBrightness4236(l) {
+  if (l >= 70) return 'light';
+  if (l >= 35) return 'mid';
+  return 'dark';
+}
+
+function classifySaturation4236(s) {
+  if (s >= 55) return 'vivid';
+  if (s >= 22) return 'medium';
+  return 'muted';
+}
+
+async function copyHexToClipboard4236(hex) {
+  const value = String(hex || '').trim().toUpperCase();
+  if (!value) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+function findNearestDistinctJapaneseInk4236(targetHex, usedHexes) {
+  const target = hexToRgb74(targetHex);
+  const pool = [
+    ...CLASSIC_JAPAN_COLOURS74.map((c) => ({ jp: c.jp, romaji: c.romaji, en: c.en, hex: c.hex.toUpperCase(), family: c.family })),
+    ...JAPAN_INKS.map(([jp, romaji, hex]) => ({ jp, romaji, en: romaji, hex: hex.toUpperCase(), family: inkFamily(hex) })),
+  ];
+  let best = pool[0];
+  let bestDist = Infinity;
+  for (const item of pool) {
+    if (usedHexes && usedHexes.has(item.hex)) continue;
+    const [r, g, b] = hexToRgb74(item.hex);
+    const d = (r - target[0]) ** 2 + (g - target[1]) ** 2 + (b - target[2]) ** 2;
+    if (d < bestDist) {
+      bestDist = d;
+      best = item;
+    }
+  }
+  return best;
+}
+
+function buildHarmoniousJapanesePalettes4236(baseHex, size = 4) {
+  const count = Math.max(3, Math.min(5, Number(size) || 4));
+  const clean = String(baseHex || '#EB6101').toUpperCase();
+  const baseInk = findClosestJapaneseInk74(clean);
+  const hsl = hexToHsl4236(clean);
+  const baseS = Math.max(24, hsl.s);
+  const baseL = Math.max(24, Math.min(72, hsl.l));
+
+  const schemes = [
+    {
+      id: 'analogous',
+      jp: '類似調和',
+      en: 'Analogous',
+      noteEn: 'Neighbouring Japanese pigments with warm gold & sumi balance',
+      noteJa: '隣接する伝統色相に金と墨を添えた穏やかな調和',
+      targets: [
+        hslToHex4236(hsl.h + 28, Math.min(82, baseS + 4), Math.max(22, baseL - 12)),
+        hslToHex4236(hsl.h - 24, Math.max(12, baseS - 28), 16),
+        hslToHex4236(44, 72, 54),
+        hslToHex4236(hsl.h - 14, Math.max(14, baseS - 20), 14),
+      ],
+    },
+    {
+      id: 'complementary',
+      jp: '補色対比',
+      en: 'Complementary',
+      noteEn: 'Opposite-wheel contrast anchored by charcoal & antique brass',
+      noteJa: '対向色相の鮮やかな対比を墨と古金で引き締めた配色',
+      targets: [
+        hslToHex4236(hsl.h + 180, Math.min(80, baseS), Math.max(24, Math.min(54, baseL - 6))),
+        hslToHex4236(hsl.h + 180, Math.max(10, baseS - 35), 14),
+        hslToHex4236(42, 74, 56),
+        hslToHex4236(hsl.h + 180, Math.max(18, baseS - 24), 17),
+      ],
+    },
+    {
+      id: 'split-comp',
+      jp: '分裂補色',
+      en: 'Split-Complementary',
+      noteEn: 'Lively three-point colour tension suited to Shōwa toy seals',
+      noteJa: '昭和ソフビ感のある三点バランスの伝統配色',
+      targets: [
+        hslToHex4236(hsl.h + 150, Math.min(78, baseS), Math.max(26, baseL - 8)),
+        hslToHex4236(hsl.h + 210, Math.max(16, baseS - 22), 19),
+        hslToHex4236(46, 70, 58),
+        hslToHex4236(hsl.h + 195, Math.max(16, baseS - 26), 14),
+      ],
+    },
+    {
+      id: 'triadic',
+      jp: '三色均衡',
+      en: 'Triadic',
+      noteEn: 'Even 120° festival harmony across seal, crest and backing card',
+      noteJa: '120度間隔の華やかな祭礼バランス配色',
+      targets: [
+        hslToHex4236(hsl.h + 120, Math.min(76, baseS), Math.max(26, Math.min(54, baseL))),
+        hslToHex4236(hsl.h + 240, Math.max(18, baseS - 18), 20),
+        hslToHex4236(45, 76, 56),
+        hslToHex4236(hsl.h + 240, Math.max(14, baseS - 28), 13),
+      ],
+    },
+    {
+      id: 'tonal',
+      jp: '濃淡単色',
+      en: 'Monochrome Tonal',
+      noteEn: 'Layered light-to-deep wash of one traditional dye bath',
+      noteJa: 'ひとつの伝統染料を濃淡で重ねた静謐な配色',
+      targets: [
+        hslToHex4236(hsl.h, Math.max(18, baseS - 8), Math.max(18, baseL - 20)),
+        hslToHex4236(hsl.h, Math.max(8, baseS - 36), 13),
+        hslToHex4236(hsl.h, Math.max(20, baseS - 14), Math.min(82, baseL + 28)),
+        hslToHex4236(hsl.h, Math.max(12, baseS - 28), 15),
+      ],
+    },
+  ];
+
+  return schemes.map((sc) => {
+    const used = new Set([baseInk.hex]);
+    const swatches = [baseInk];
+    for (let i = 0; i < count - 1; i++) {
+      const hit = findNearestDistinctJapaneseInk4236(sc.targets[i], used);
+      used.add(hit.hex);
+      swatches.push(hit);
+    }
+    const col1 = swatches[0].hex;
+    const col2 = swatches[1].hex;
+    const accent = swatches[2].hex;
+    const gold = (swatches[3] || findClosestJapaneseInk74('#E6B422')).hex;
+    const cardBg = swatches[4] ? swatches[4].hex : (hexLuminance74(accent) < 0.16 ? accent : '#1C1C1C');
+    return {
+      id: sc.id + '-' + count,
+      size: count,
+      jp: sc.jp,
+      en: sc.en,
+      note: pickEnJa(sc.noteEn, sc.noteJa),
+      swatches,
+      col1,
+      col2,
+      accent,
+      gold,
+      cardBg,
+    };
+  });
+}
+
 function findClosestJapaneseInk74(hex) {
   const target = hexToRgb74(hex);
   const pool = [
@@ -484,9 +693,20 @@ function applyJapanesePaletteToKit74(pal, opts = {}) {
     card.patInk = gold;
     card.textCol = isDarkBg ? '#FAF5E8' : '#1C1C1C';
     card.ofudaStock = inferOfudaStockForPalette74(pal);
+  } else if (opts.linkCard && typeof card !== 'undefined' && card) {
+    card.palettePreset = 'sync';
+    if (pal.cardBg) {
+      const bg = String(pal.cardBg).toUpperCase();
+      card.baseBg = bg;
+      card.textCol = hexLuminance74(bg) < 0.24 ? '#FAF5E8' : '#1C1C1C';
+    }
+  } else if (opts.applyCardBgOnly && pal.cardBg && typeof card !== 'undefined' && card) {
+    const bg = String(pal.cardBg).toUpperCase();
+    card.baseBg = bg;
+    card.textCol = hexLuminance74(bg) < 0.24 ? '#FAF5E8' : '#1C1C1C';
   }
 
-  recordRecentInks74([col1, col2, accent, gold]);
+  recordRecentInks74(pal.cardBg ? [col1, col2, accent, gold, pal.cardBg] : [col1, col2, accent, gold]);
   if (typeof syncAllControls === 'function') syncAllControls();
   if (typeof renderStage === 'function') renderStage();
   if (typeof commitHistoryNow === 'function') commitHistoryNow();
@@ -578,12 +798,24 @@ function openInkLibrary(source) {
       <button id="cancel86" aria-label="${t('Cancel','キャンセル')}">×</button></header>
     <div class="body86">
       <aside><div id="art86"></div><div id="channels86"></div>
-        <div class="selected86"><span id="name86"></span><button id="star86" aria-label="${t('Favourite ink','お気に入り')}"></button></div>
+        <div class="selected86"><span id="name86"></span><button type="button" id="copy86" aria-label="${t('Copy hex value','カラーコードをコピー')}" title="${t('Copy hex value','カラーコードをコピー')}">#</button><button id="star86" aria-label="${t('Favourite ink','お気に入り')}"></button></div>
         <div id="mixer86"></div>
       </aside>
       <section><div class="tools86">
         <input type="search" id="query86" placeholder="${t('Search kanji, name or hex','漢字・ローマ字・カラーコード')}" aria-label="${t('Search inks','色を検索')}">
         <select id="family86" aria-label="${t('Colour family','色相')}"></select>
+        <select id="bright86" aria-label="${t('Brightness','明度')}">
+          <option value="">${t('All tones','全明度')}</option>
+          <option value="light">${t('Light','明るい')}</option>
+          <option value="mid">${t('Medium','中間')}</option>
+          <option value="dark">${t('Deep','濃い')}</option>
+        </select>
+        <select id="sat86" aria-label="${t('Saturation','彩度')}">
+          <option value="">${t('All chroma','全彩度')}</option>
+          <option value="vivid">${t('Vivid','鮮やか')}</option>
+          <option value="medium">${t('Balanced','中彩度')}</option>
+          <option value="muted">${t('Muted','落ち着いた')}</option>
+        </select>
       </div><nav id="tabs86"></nav><div id="grid86"></div></section>
     </div>
     <footer><button id="undo86">${t('Reset','リセット')}</button>
@@ -620,7 +852,7 @@ function openInkLibrary(source) {
   for(const [id,label] of tabs) {
     const b=button(q('tabs'),label,()=>{
       if(id==='pairs') pairings=pairs(draft[channel]);
-      q('query').value='';q('family').value='';filter=id;grid();
+      q('query').value='';q('family').value='';q('bright').value='';q('sat').value='';filter=id;grid();
     });
     b.dataset.filter=id;
   }
@@ -628,7 +860,7 @@ function openInkLibrary(source) {
   q('tabs').append(count);
   q('family').add(new Option(t('All colours','すべて'),''));
   families.forEach((f,i)=>q('family').add(new Option(f,String(i))));
-  q('family').onchange=q('query').oninput=()=>grid();
+  q('family').onchange=q('bright').onchange=q('sat').onchange=q('query').oninput=()=>grid();
   const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\s#-]/g,'');
   function grid(preserve=false) {
     const el=q('grid'), top=el.scrollTop, term=norm(q('query').value);
@@ -679,8 +911,17 @@ function openInkLibrary(source) {
           : filter === 'pairs'
             ? pairings
             : [...(filter === 'stars' ? favourites : recent)].map((hex) => find(hex) || classicInks.find((c) => c.hex === hex) || { jp: '調色', name: t('Custom', '調色'), hex, family: inkFamily(hex) });
-    const visible=list.filter(i=>(q('family').value==='' || +q('family').value===i.family) &&
-      norm(i.jp+i.name+i.hex+families[i.family]).includes(term));
+    const bFilter = q('bright').value;
+    const sFilter = q('sat').value;
+    const visible=list.filter(i=>{
+      if (q('family').value!=='' && +q('family').value!==i.family) return false;
+      if (bFilter || sFilter) {
+        const hsl = hexToHsl4236(i.hex);
+        if (bFilter && classifyBrightness4236(hsl.l) !== bFilter) return false;
+        if (sFilter && classifySaturation4236(hsl.s) !== sFilter) return false;
+      }
+      return norm(i.jp+i.name+i.hex+families[i.family]).includes(term);
+    });
     count.textContent=visible.length;
     el.replaceChildren();
     if (!visible.length) el.textContent=term || q('family').value ? t('No matches. Try another name or family.','該当する色がありません。') :
@@ -721,6 +962,11 @@ function openInkLibrary(source) {
       else q('art').innerHTML=renderStickerSVG({...seal,...draft},'inks86-',{includeGuides:false});
     });
   }
+  q('copy').onclick=async()=>{
+    const h=draft[channel];
+    const ok=await copyHexToClipboard4236(h);
+    toast(ok ? t('Copied '+h, h+' をコピーしました') : h);
+  };
   q('star').onclick=()=>{
     const h=draft[channel];
     if(favourites.has(h)) favourites.delete(h);else favourites.add(h);
@@ -765,16 +1011,21 @@ function openInkLibrary(source) {
 
 function renderJapaneseColourStudio74(area, s, onBack) {
   const t = pickEnJa;
-  const draft = {
+  const initialCardBg = String((typeof card !== 'undefined' && card && card.baseBg) || '#1C1C1C').toUpperCase();
+  const initialDraft = {
     col1: String((s && s.col1) || '#EB6101').toUpperCase(),
     col2: String((s && s.col2) || '#165E83').toUpperCase(),
     accent: String((s && s.accent) || '#1C1C1C').toUpperCase(),
     gold: String((s && s.gold) || '#E6B422').toUpperCase(),
-    cardBg: '',
+    cardBg: initialCardBg,
     ofudaStock: '',
   };
+  const draft = { ...initialDraft };
   let activeSlot = 'col1';
   let swatchTab = 'classics';
+  let comboSource = 'kits';
+  let harmonySize = 4;
+  let inspectedHex = draft.col1;
   let extractedResult = null;
 
   const readHexList = (k) => {
@@ -782,13 +1033,58 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && /^#[0-9A-F]{6}$/.test(x)) : [];
   };
   const favSet = new Set(readHexList('inkStars86'));
-  const allInks = JAPAN_INKS.map(([jp, romaji, hex]) => ({
-    jp,
-    en: romaji,
-    romaji,
-    hex: hex.toUpperCase(),
-    family: inkFamily(hex),
-  }));
+  const classicByHex = new Map(CLASSIC_JAPAN_COLOURS74.map((c) => [c.hex.toUpperCase(), c]));
+  const allInks = JAPAN_INKS.map(([jp, romaji, hex]) => {
+    const up = hex.toUpperCase();
+    const cl = classicByHex.get(up);
+    const hsl = hexToHsl4236(up);
+    return {
+      jp,
+      romaji: (cl && cl.romaji) || romaji,
+      en: (cl && cl.en) || romaji,
+      hex: up,
+      family: cl ? cl.family : inkFamily(up),
+      h: hsl.h,
+      s: hsl.s,
+      l: hsl.l,
+      bright: classifyBrightness4236(hsl.l),
+      sat: classifySaturation4236(hsl.s),
+    };
+  });
+  const allByHex = new Map(allInks.map((c) => [c.hex, c]));
+  const classicEnriched = CLASSIC_JAPAN_COLOURS74.map((c) => {
+    const up = c.hex.toUpperCase();
+    const hsl = hexToHsl4236(up);
+    return {
+      ...c,
+      hex: up,
+      h: hsl.h,
+      s: hsl.s,
+      l: hsl.l,
+      bright: classifyBrightness4236(hsl.l),
+      sat: classifySaturation4236(hsl.s),
+    };
+  });
+  const lookupAtlasInk = (hex) => {
+    const up = String(hex || '').toUpperCase();
+    const hit = classicEnriched.find((c) => c.hex === up) || allByHex.get(up);
+    if (hit) return hit;
+    const hsl = hexToHsl4236(up);
+    const near = findClosestJapaneseInk74(up);
+    return {
+      jp: near ? near.jp : '調色',
+      romaji: near ? (near.romaji || near.en || '') : '',
+      en: t('Custom', '調色'),
+      hex: up,
+      family: inkFamily(up),
+      h: hsl.h,
+      s: hsl.s,
+      l: hsl.l,
+      bright: classifyBrightness4236(hsl.l),
+      sat: classifySaturation4236(hsl.s),
+    };
+  };
+
   const familyNames = t(
     ['All families', 'Red', 'Orange & brown', 'Yellow', 'Green', 'Blue', 'Purple', 'Neutral'],
     ['全色相', '赤', '橙・茶', '黄', '緑', '青', '紫', '無彩色']
@@ -797,7 +1093,7 @@ function renderJapaneseColourStudio74(area, s, onBack) {
   area.innerHTML = `
     <div class="jpcol74-wrap">
       <div class="jpcol74-head">
-        <h3 class="pressHeading64" data-seal="色">${escXml(t('Japanese Colour Studio', '日本の伝統色スタジオ'))}</h3>
+        <h3 class="pressHeading64" data-seal="色">${escXml(t('Japanese Colour Atlas · 日本の伝統色', '日本の伝統色アトラス'))}</h3>
         <div class="jpcol74-head-actions">
           ${onBack ? `<button type="button" id="btnBackCol74">← ${escXml(t('Colourways', '配色一覧'))}</button>` : ''}
           <button type="button" id="btnOpenFullInk86_74">${escXml(t('Mixer Dialog', '調色ダイアログ'))}</button>
@@ -812,11 +1108,13 @@ function renderJapaneseColourStudio74(area, s, onBack) {
           </div>
           <div id="jpcolSlots74" class="jpcol74-slots"></div>
           <div class="jpcol74-apply-box">
+            <label class="jpcol74-check"><input type="checkbox" id="chkColLinkCard4236" ${typeof card !== 'undefined' && card && card.palettePreset === 'sync' ? 'checked' : ''}> ${escXml(t('Link backing card colours to seal', '台紙配色をシールと連動'))}</label>
             <label class="jpcol74-check"><input type="checkbox" id="chkColSeries74"> ${escXml(t('Apply across all plates in series', 'シリーズ全版に適用'))}</label>
             <div class="jpcol74-apply-btns">
               <button type="button" id="btnApplySeal74">${escXml(t('Apply to Seal', 'シールに適用'))}</button>
               <button type="button" id="btnApplyFullKit74" class="primary">${escXml(t('Apply to Full Kit', '全製品キットに適用'))}</button>
             </div>
+            <button type="button" id="btnResetColDraft4236" class="jpcol4236-reset-btn">${escXml(t('Reset Preview', '試刷をリセット'))}</button>
           </div>
           <div class="jpcol74-save-box">
             <strong class="jpcol74-subhead">${escXml(t('Save Custom Palette', 'カスタム配色を保存'))}</strong>
@@ -829,9 +1127,11 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         </aside>
 
         <section class="jpcol74-browser-col">
+          <div id="jpcolAtlasHero4236" class="jpcol4236-hero" aria-live="polite"></div>
+
           <div class="jpcol74-card">
             <div class="jpcol74-card-head">
-              <strong class="jpcol74-subhead">${escXml(t('Traditional Japanese Swatches', '日本の伝統色見本'))}</strong>
+              <strong class="jpcol74-subhead">${escXml(t('Traditional Japanese Colour Atlas', '日本の伝統色見本帳'))}</strong>
               <div class="jpcol74-tabs" id="jpcolSwatchTabs74" role="tablist">
                 <button type="button" data-stab="classics" aria-pressed="true">${escXml(t('Classics (16)', '代表色 (16)'))}</button>
                 <button type="button" data-stab="all" aria-pressed="false">${escXml(t('All 250 Inks', '全250色'))}</button>
@@ -840,19 +1140,54 @@ function renderJapaneseColourStudio74(area, s, onBack) {
               </div>
             </div>
             <div class="jpcol74-filter-row">
-              <input id="inpColSearch74" type="search" placeholder="${escXml(t('Search Japanese, English or #hex…', '漢字・英語・カラーコードで検索…'))}">
+              <input id="inpColSearch74" type="search" placeholder="${escXml(t('Search kanji, romaji, English or #hex…', '漢字・ローマ字・英語・#HEXで検索…'))}">
               <select id="selColFamily74" aria-label="${escXml(t('Colour family', '色相'))}">
                 ${familyNames.map((n, i) => `<option value="${i === 0 ? '' : String(i - 1)}">${escXml(n)}</option>`).join('')}
+              </select>
+              <select id="selColBright4236" aria-label="${escXml(t('Brightness', '明度'))}">
+                <option value="">${escXml(t('All brightness', '全明度'))}</option>
+                <option value="light">${escXml(t('Pale & Bright (≥70%)', '淡色・明るい (≥70%)'))}</option>
+                <option value="mid">${escXml(t('Medium (35–69%)', '中間色 (35–69%)'))}</option>
+                <option value="dark">${escXml(t('Deep & Dark (<35%)', '濃色・暗い (<35%)'))}</option>
+              </select>
+              <select id="selColSat4236" aria-label="${escXml(t('Saturation', '彩度'))}">
+                <option value="">${escXml(t('All saturation', '全彩度'))}</option>
+                <option value="vivid">${escXml(t('Vivid (≥55%)', '鮮やか (≥55%)'))}</option>
+                <option value="medium">${escXml(t('Balanced (22–54%)', '中彩度 (22–54%)'))}</option>
+                <option value="muted">${escXml(t('Muted & Neutral (<22%)', '渋色・無彩色 (<22%)'))}</option>
+              </select>
+              <select id="selColSort4236" aria-label="${escXml(t('Sort order', '並び替え'))}">
+                <option value="default">${escXml(t('Atlas order', '見本帳順'))}</option>
+                <option value="light-desc">${escXml(t('Light → Dark', '明るい順'))}</option>
+                <option value="light-asc">${escXml(t('Dark → Light', '濃い順'))}</option>
+                <option value="sat-desc">${escXml(t('Vivid → Muted', '鮮やか順'))}</option>
+                <option value="name">${escXml(t('Romaji A–Z', 'ローマ字順'))}</option>
               </select>
               <output id="outColCount74" aria-live="polite"></output>
             </div>
             <div id="jpcolSwatchGrid74" class="jpcol74-swatch-grid"></div>
           </div>
 
+          <div class="jpcol74-card" id="jpcolHarmonyCard4236">
+            <div class="jpcol74-card-head">
+              <strong class="jpcol74-subhead">${escXml(t('Harmonious Palettes (3–5 Traditional Inks)', '調和配色プレビュー（3〜5色）'))}</strong>
+              <div class="jpcol74-tabs" id="jpcolHarmonySize4236" role="group" aria-label="${escXml(t('Harmony palette size', '配色数'))}">
+                <button type="button" data-hsize="3" aria-pressed="false">${escXml(t('3 Colours', '3色'))}</button>
+                <button type="button" data-hsize="4" aria-pressed="true">${escXml(t('4 Colours', '4色'))}</button>
+                <button type="button" data-hsize="5" aria-pressed="false">${escXml(t('5 Colours', '5色'))}</button>
+              </div>
+            </div>
+            <small class="jpcol4236-harmony-hint">${escXml(t('Generated from the inspected traditional colour and snapped to real Japanese inks. Preview safely before applying.', '選択中の伝統色から自動生成し、実在の伝統色へ近似します。適用前にプレビューできます。'))}</small>
+            <div id="jpcolHarmonyGrid4236" class="jpcol74-combos-grid"></div>
+          </div>
+
           <div class="jpcol74-card">
             <div class="jpcol74-card-head">
               <strong class="jpcol74-subhead">${escXml(t('Coordinated Japanese Combinations', '伝統配色コーディネート'))}</strong>
-              <small>${escXml(t('Click to preview · Apply to seal or full kit', 'クリックで試刷・全製品へ一括適用'))}</small>
+              <div class="jpcol74-tabs" id="jpcolComboTabs4236" role="tablist">
+                <button type="button" data-csource="kits" aria-pressed="true">${escXml(t('Full Kit Sets', '全製品セット'))}</button>
+                <button type="button" data-csource="dento" aria-pressed="false">${escXml(t('Dentōshoku Classics', '伝統色定番'))}</button>
+              </div>
             </div>
             <div id="jpcolCombosGrid74" class="jpcol74-combos-grid"></div>
           </div>
@@ -876,6 +1211,7 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     ['col2', t('Secondary', '副色')],
     ['accent', t('Accent', '差し色')],
     ['gold', t('Gold / Trim', '金色・縁')],
+    ['cardBg', t('Card Ground', '台紙背景')],
   ];
 
   const renderPreviews = () => {
@@ -899,13 +1235,18 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         textCol: card.textCol,
       };
       try {
+        const linked = Boolean(labEl('chkColLinkCard4236')?.checked);
         const bg = draft.cardBg || (hexLuminance74(draft.accent) < 0.16 ? draft.accent : '#1C1C1C');
-        card.palettePreset = 'sync';
-        card.baseBg = bg;
-        card.gold = draft.gold;
-        card.accent = draft.col1;
-        card.patInk = draft.gold;
-        card.textCol = hexLuminance74(bg) < 0.24 ? '#FAF5E8' : '#1C1C1C';
+        if (linked || draft.cardBg !== initialCardBg) {
+          card.palettePreset = linked ? 'sync' : card.palettePreset;
+          card.baseBg = bg;
+          if (linked) {
+            card.gold = draft.gold;
+            card.accent = draft.col1;
+            card.patInk = draft.gold;
+          }
+          card.textCol = hexLuminance74(bg) < 0.24 ? '#FAF5E8' : '#1C1C1C';
+        }
         cardHost.innerHTML = renderCardFrontSVG('jpcol74c-', {
           plate26: sealDraft,
           includeBleed: false,
@@ -923,11 +1264,11 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     if (!host) return;
     host.replaceChildren();
     for (const [key, lbl] of slotDefs) {
-      const hex = draft[key];
+      const hex = draft[key] || '#1C1C1C';
       const match = findClosestJapaneseInk74(hex);
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'jpcol74-slot-btn';
+      b.className = 'jpcol74-slot-btn' + (key === 'cardBg' ? ' jpcol4236-slot-wide' : '');
       b.dataset.slot = key;
       b.setAttribute('aria-pressed', String(activeSlot === key));
       b.innerHTML =
@@ -935,10 +1276,125 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         `<span class="jpcol74-slot-info"><strong>${escXml(lbl)}</strong><small>${escXml(match.jp)} · ${escXml(hex)}</small></span>`;
       b.onclick = () => {
         activeSlot = key;
+        inspectedHex = draft[key] || inspectedHex;
         renderSlots();
+        renderHero();
         renderSwatches();
+        renderHarmonies();
       };
       host.append(b);
+    }
+  };
+
+  const renderHero = () => {
+    const host = labEl('jpcolAtlasHero4236');
+    if (!host) return;
+    const item = lookupAtlasInk(inspectedHex);
+    const [r, g, b] = hexToRgb74(item.hex);
+    const dark = hexLuminance74(item.hex) < 0.34;
+    const isFav = favSet.has(item.hex);
+    const famLbl = familyNames[(item.family ?? 6) + 1] || familyNames[0];
+    const activeRoleLbl = (slotDefs.find(([k]) => k === activeSlot) || slotDefs[0])[1];
+    host.innerHTML = `
+      <div class="jpcol4236-hero-plate" style="background:${escXml(item.hex)};color:${dark ? '#FAF4E6' : '#1C1916'}">
+        <span class="jpcol4236-hero-kanji" lang="ja">${escXml(item.jp)}</span>
+        <span class="jpcol4236-hero-romaji">${escXml(item.romaji || item.en)}</span>
+      </div>
+      <div class="jpcol4236-hero-meta">
+        <div class="jpcol4236-hero-title">
+          <strong lang="ja">${escXml(item.jp)}</strong>
+          <span>${escXml(item.romaji)}${item.en && item.en !== item.romaji ? ' · ' + escXml(item.en) : ''}</span>
+        </div>
+        <div class="jpcol4236-hero-specs">
+          <code>${escXml(item.hex)}</code>
+          <span>RGB ${r}, ${g}, ${b}</span>
+          <span>HSL ${item.h}° ${item.s}% ${item.l}%</span>
+          <span>${escXml(famLbl)}</span>
+        </div>
+        <div class="jpcol4236-hero-actions">
+          <button type="button" id="btnAtlasCopyHex4236" aria-label="${escXml(t('Copy hex value ', 'カラーコードをコピー ') + item.hex)}">${escXml(t('Copy ', 'コピー ') + item.hex)}</button>
+          <button type="button" id="btnAtlasFav4236" aria-pressed="${isFav}">${isFav ? '★ ' : '☆ '}${escXml(t('Favourite', 'お気に入り'))}</button>
+          <button type="button" id="btnAtlasApplyRole4236" class="primary">${escXml(t('Use for ', '適用先: ') + activeRoleLbl)}</button>
+        </div>
+      </div>`;
+
+    labEl('btnAtlasCopyHex4236').onclick = async () => {
+      const ok = await copyHexToClipboard4236(item.hex);
+      toast(ok ? t(`Copied ${item.hex} (${item.jp})`, `${item.hex}（${item.jp}）をコピーしました`) : item.hex);
+    };
+    labEl('btnAtlasFav4236').onclick = () => {
+      if (favSet.has(item.hex)) favSet.delete(item.hex);
+      else favSet.add(item.hex);
+      writeStudioPref('inkStars86', [...favSet]);
+      renderHero();
+      renderSwatches();
+    };
+    labEl('btnAtlasApplyRole4236').onclick = () => {
+      draft[activeSlot] = item.hex;
+      if (activeSlot !== 'cardBg') draft.ofudaStock = '';
+      renderSlots();
+      renderSwatches();
+      renderPreviews();
+    };
+  };
+
+  const renderHarmonies = () => {
+    const host = labEl('jpcolHarmonyGrid4236');
+    if (!host) return;
+    const pals = buildHarmoniousJapanesePalettes4236(inspectedHex, harmonySize);
+    host.replaceChildren();
+    for (const pal of pals) {
+      const cardEl = document.createElement('article');
+      cardEl.className = 'jpcol74-combo-card jpcol4236-harmony-card';
+      cardEl.dataset.harmony = pal.id;
+      cardEl.innerHTML =
+        `<div class="jpcol74-combo-strip" style="grid-template-columns:repeat(${pal.swatches.length},1fr)">` +
+          pal.swatches
+            .map((sw) => `<i style="background:${escXml(sw.hex)}" title="${escXml(sw.jp + ' · ' + (sw.romaji || sw.en) + ' ' + sw.hex)}"></i>`)
+            .join('') +
+        `</div>` +
+        `<div class="jpcol74-combo-meta">` +
+          `<strong lang="ja">${escXml(pal.jp)} · ${escXml(pal.en)}</strong>` +
+          `<small>${escXml(pal.swatches.map((sw) => sw.jp).join(' / '))}</small>` +
+        `</div>` +
+        `<div class="jpcol74-combo-actions">` +
+          `<button type="button" data-hact="preview">${escXml(t('Preview', '試刷'))}</button>` +
+          `<button type="button" data-hact="apply" class="primary">${escXml(t('Apply', '適用'))}</button>` +
+        `</div>`;
+      cardEl.querySelector('[data-hact="preview"]').onclick = () => {
+        Object.assign(draft, {
+          col1: pal.col1,
+          col2: pal.col2,
+          accent: pal.accent,
+          gold: pal.gold,
+          cardBg: pal.cardBg,
+          ofudaStock: '',
+        });
+        renderSlots();
+        renderSwatches();
+        renderPreviews();
+      };
+      cardEl.querySelector('[data-hact="apply"]').onclick = () => {
+        Object.assign(draft, {
+          col1: pal.col1,
+          col2: pal.col2,
+          accent: pal.accent,
+          gold: pal.gold,
+          cardBg: pal.cardBg,
+          ofudaStock: '',
+        });
+        const fullKit = pal.size === 5 || Boolean(labEl('chkColLinkCard4236')?.checked);
+        applyJapanesePaletteToKit74(draft, {
+          fullKit,
+          linkCard: Boolean(labEl('chkColLinkCard4236')?.checked),
+          allPlates: Boolean(labEl('chkColSeries74')?.checked),
+        });
+        renderSlots();
+        renderSwatches();
+        renderPreviews();
+        toast(t(`Applied ${pal.size}-colour "${pal.en}" harmony`, `${pal.size}色調和「${pal.jp}」を適用しました`));
+      };
+      host.append(cardEl);
     }
   };
 
@@ -950,60 +1406,82 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     if (!grid) return;
     const q = norm(labEl('inpColSearch74')?.value || '');
     const fam = labEl('selColFamily74')?.value || '';
+    const bright = labEl('selColBright4236')?.value || '';
+    const sat = labEl('selColSat4236')?.value || '';
+    const sortBy = labEl('selColSort4236')?.value || 'default';
     const recentList = readHexList('inkRecent86');
 
     let items;
     if (swatchTab === 'classics') {
-      items = CLASSIC_JAPAN_COLOURS74;
+      items = classicEnriched;
     } else if (swatchTab === 'all') {
       items = allInks;
     } else if (swatchTab === 'favs') {
-      items = [...favSet].map((hex) => {
-        const hit = CLASSIC_JAPAN_COLOURS74.find((c) => c.hex === hex) || allInks.find((c) => c.hex === hex);
-        return hit || { jp: '調色', en: t('Custom', '調色'), romaji: '', hex, family: inkFamily(hex) };
-      });
+      items = [...favSet].map((hex) => lookupAtlasInk(hex));
     } else {
-      items = recentList.map((hex) => {
-        const hit = CLASSIC_JAPAN_COLOURS74.find((c) => c.hex === hex) || allInks.find((c) => c.hex === hex);
-        return hit || { jp: '調色', en: t('Custom', '調色'), romaji: '', hex, family: inkFamily(hex) };
-      });
+      items = recentList.map((hex) => lookupAtlasInk(hex));
     }
 
     const visible = items.filter((item) => {
       if (fam !== '' && String(item.family) !== fam) return false;
+      if (bright && item.bright !== bright) return false;
+      if (sat && item.sat !== sat) return false;
       if (q && !norm(`${item.jp} ${item.en} ${item.romaji || ''} ${item.hex}`).includes(q)) return false;
       return true;
     });
 
-    if (out) out.textContent = `${visible.length} / ${items.length}`;
+    const sorted = [...visible];
+    if (sortBy === 'light-desc') sorted.sort((a, b) => b.l - a.l);
+    else if (sortBy === 'light-asc') sorted.sort((a, b) => a.l - b.l);
+    else if (sortBy === 'sat-desc') sorted.sort((a, b) => b.s - a.s);
+    else if (sortBy === 'name') sorted.sort((a, b) => String(a.romaji || a.en).localeCompare(String(b.romaji || b.en)));
+
+    if (out) out.textContent = `${sorted.length} / ${items.length}`;
     grid.replaceChildren();
-    if (!visible.length) {
+    if (!sorted.length) {
       grid.innerHTML = `<p class="jpcol74-empty">${escXml(
         swatchTab === 'favs'
           ? t('No favourite colours yet. Click ☆ on any swatch to save it.', 'お気に入りの色はまだありません。見本の☆を押して登録できます。')
           : swatchTab === 'recent'
             ? t('Recently applied colours will appear here.', '最近適用した色がここに表示されます。')
-            : t('No matching traditional colours.', '一致する色がありません。')
+            : t('No matching traditional colours. Clear filters to view all.', '一致する色がありません。フィルターを解除してください。')
       )}</p>`;
       return;
     }
 
     const frag = document.createDocumentFragment();
-    for (const item of visible) {
+    for (const item of sorted) {
       const cardBtn = document.createElement('button');
       cardBtn.type = 'button';
       cardBtn.className = 'jpcol74-swatch';
       cardBtn.dataset.hex = item.hex;
+      cardBtn.dataset.bright = item.bright;
+      cardBtn.dataset.sat = item.sat;
       cardBtn.setAttribute('aria-pressed', String(draft[activeSlot] === item.hex));
       const isFav = favSet.has(item.hex);
       const darkChip = hexLuminance74(item.hex) < 0.34;
+      const romajiLabel = item.romaji || item.en;
+      const subLabel = item.en && item.en !== romajiLabel ? `${romajiLabel} · ${item.en}` : romajiLabel;
       cardBtn.innerHTML =
         `<span class="jpcol74-chip" style="background:${escXml(item.hex)};color:${darkChip ? '#fff9ee' : '#1c1916'}">` +
-          `<span class="jpcol74-fav-toggle${isFav ? ' is-fav' : ''}" role="button" tabindex="0" aria-pressed="${isFav}" title="${escXml(t('Toggle favourite colour', 'お気に入り切替'))}">${isFav ? '★' : '☆'}</span>` +
+          `<span class="jpcol4236-copy-btn" role="button" tabindex="0" aria-label="${escXml(t('Copy ', 'コピー ') + item.hex)}" title="${escXml(t('Copy ', 'コピー ') + item.hex)}">#</span>` +
+          `<span class="jpcol74-fav-toggle${isFav ? ' is-fav' : ''}" role="button" tabindex="0" aria-pressed="${isFav}" aria-label="${escXml(t('Toggle favourite ', 'お気に入り切替 ') + item.jp)}" title="${escXml(t('Toggle favourite colour', 'お気に入り切替'))}">${isFav ? '★' : '☆'}</span>` +
         `</span>` +
         `<strong lang="ja">${escXml(item.jp)}</strong>` +
-        `<span>${escXml(item.en)}</span>` +
+        `<span>${escXml(subLabel)}</span>` +
         `<small>${escXml(item.hex)}</small>`;
+
+      const copyEl = cardBtn.querySelector('.jpcol4236-copy-btn');
+      const doCopy = async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const ok = await copyHexToClipboard4236(item.hex);
+        toast(ok ? t(`Copied ${item.hex} (${item.jp})`, `${item.hex}（${item.jp}）をコピーしました`) : item.hex);
+      };
+      copyEl.addEventListener('click', doCopy);
+      copyEl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') doCopy(ev);
+      });
 
       const starEl = cardBtn.querySelector('.jpcol74-fav-toggle');
       const doStar = (ev) => {
@@ -1012,6 +1490,7 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         if (favSet.has(item.hex)) favSet.delete(item.hex);
         else favSet.add(item.hex);
         writeStudioPref('inkStars86', [...favSet]);
+        renderHero();
         renderSwatches();
       };
       starEl.addEventListener('click', doStar);
@@ -1020,11 +1499,13 @@ function renderJapaneseColourStudio74(area, s, onBack) {
       });
 
       cardBtn.onclick = () => {
+        inspectedHex = item.hex;
         draft[activeSlot] = item.hex;
-        draft.cardBg = '';
-        draft.ofudaStock = '';
+        if (activeSlot !== 'cardBg') draft.ofudaStock = '';
+        renderHero();
         renderSlots();
         renderSwatches();
+        renderHarmonies();
         renderPreviews();
       };
       frag.append(cardBtn);
@@ -1036,7 +1517,22 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     const host = labEl('jpcolCombosGrid74');
     if (!host) return;
     host.replaceChildren();
-    for (const combo of JAPAN_COMBINATIONS74) {
+    const list =
+      comboSource === 'dento' && typeof DENTOSHOKU_SWATCHES !== 'undefined'
+        ? DENTOSHOKU_SWATCHES.map((sw) => ({
+            id: 'dento-' + sw.id,
+            jp: sw.jp,
+            en: sw.name,
+            note: t('Traditional Dentōshoku 4-ink print set', '日本の伝統色4色セット'),
+            col1: String(sw.col1).toUpperCase(),
+            col2: String(sw.col2).toUpperCase(),
+            accent: String(sw.accent).toUpperCase(),
+            gold: String(sw.gold).toUpperCase(),
+            cardBg: String(sw.accent).toUpperCase(),
+            ofudaStock: '',
+          }))
+        : JAPAN_COMBINATIONS74;
+    for (const combo of list) {
       const el = document.createElement('article');
       el.className = 'jpcol74-combo-card';
       el.dataset.combo = combo.id;
@@ -1055,33 +1551,39 @@ function renderJapaneseColourStudio74(area, s, onBack) {
           `<button type="button" data-cact="kit" class="primary">${escXml(t('Apply Full Kit', '全製品に適用'))}</button>` +
         `</div>`;
       el.querySelector('[data-cact="preview"]').onclick = () => {
+        inspectedHex = combo.col1;
         Object.assign(draft, {
           col1: combo.col1,
           col2: combo.col2,
           accent: combo.accent,
           gold: combo.gold,
-          cardBg: combo.cardBg,
-          ofudaStock: combo.ofudaStock,
+          cardBg: combo.cardBg || initialCardBg,
+          ofudaStock: combo.ofudaStock || '',
         });
+        renderHero();
         renderSlots();
         renderSwatches();
+        renderHarmonies();
         renderPreviews();
       };
       el.querySelector('[data-cact="kit"]').onclick = () => {
+        inspectedHex = combo.col1;
         Object.assign(draft, {
           col1: combo.col1,
           col2: combo.col2,
           accent: combo.accent,
           gold: combo.gold,
-          cardBg: combo.cardBg,
-          ofudaStock: combo.ofudaStock,
+          cardBg: combo.cardBg || initialCardBg,
+          ofudaStock: combo.ofudaStock || '',
         });
         applyJapanesePaletteToKit74(draft, {
           fullKit: true,
           allPlates: Boolean(labEl('chkColSeries74')?.checked),
         });
+        renderHero();
         renderSlots();
         renderSwatches();
+        renderHarmonies();
         renderPreviews();
         toast(t(`Applied "${combo.en}" across complete product kit`, `「${combo.jp}」配色を全製品キットに適用しました`));
       };
@@ -1108,9 +1610,12 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         `<button type="button" data-sact="kit">${escXml(t('Kit', '一式'))}</button>` +
         `<button type="button" data-sact="del" class="btn-danger" aria-label="${escXml(t('Delete palette', '削除'))}">×</button>`;
       row.querySelector('[data-sact="load"]').onclick = () => {
-        Object.assign(draft, { col1: pal.col1, col2: pal.col2, accent: pal.accent, gold: pal.gold, cardBg: pal.cardBg || '', ofudaStock: pal.ofudaStock || '' });
+        inspectedHex = pal.col1;
+        Object.assign(draft, { col1: pal.col1, col2: pal.col2, accent: pal.accent, gold: pal.gold, cardBg: pal.cardBg || initialCardBg, ofudaStock: pal.ofudaStock || '' });
+        renderHero();
         renderSlots();
         renderSwatches();
+        renderHarmonies();
         renderPreviews();
       };
       row.querySelector('[data-sact="kit"]').onclick = () => {
@@ -1151,22 +1656,28 @@ function renderJapaneseColourStudio74(area, s, onBack) {
       `</div>`;
 
     labEl('btnUseExtractedRaw74').onclick = () => {
-      Object.assign(draft, raw, { cardBg: '', ofudaStock: '' });
+      inspectedHex = raw.col1;
+      Object.assign(draft, raw, { cardBg: initialCardBg, ofudaStock: '' });
+      renderHero();
       renderSlots();
       renderSwatches();
+      renderHarmonies();
       renderPreviews();
     };
     labEl('btnUseExtractedJp74').onclick = () => {
+      inspectedHex = nearest.col1.hex;
       Object.assign(draft, {
         col1: nearest.col1.hex,
         col2: nearest.col2.hex,
         accent: nearest.accent.hex,
         gold: nearest.gold.hex,
-        cardBg: '',
+        cardBg: initialCardBg,
         ofudaStock: '',
       });
+      renderHero();
       renderSlots();
       renderSwatches();
+      renderHarmonies();
       renderPreviews();
     };
     labEl('btnApplyExtractedKit74').onclick = () => {
@@ -1176,10 +1687,13 @@ function renderJapaneseColourStudio74(area, s, onBack) {
         accent: nearest.accent.hex,
         gold: nearest.gold.hex,
       };
-      Object.assign(draft, jpPal, { cardBg: '', ofudaStock: '' });
+      inspectedHex = jpPal.col1;
+      Object.assign(draft, jpPal, { cardBg: initialCardBg, ofudaStock: '' });
       applyJapanesePaletteToKit74(jpPal, { fullKit: true, allPlates: Boolean(labEl('chkColSeries74')?.checked) });
+      renderHero();
       renderSlots();
       renderSwatches();
+      renderHarmonies();
       renderPreviews();
       toast(t('Applied extracted Japanese palette to full kit', '抽出した伝統色パレットを全製品キットに適用しました'));
     };
@@ -1195,11 +1709,45 @@ function renderJapaneseColourStudio74(area, s, onBack) {
       renderSwatches();
     };
   });
+  area.querySelectorAll('#jpcolHarmonySize4236 button').forEach((b) => {
+    b.onclick = () => {
+      harmonySize = Number(b.dataset.hsize) || 4;
+      area.querySelectorAll('#jpcolHarmonySize4236 button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderHarmonies();
+    };
+  });
+  area.querySelectorAll('#jpcolComboTabs4236 button').forEach((b) => {
+    b.onclick = () => {
+      comboSource = b.dataset.csource;
+      area.querySelectorAll('#jpcolComboTabs4236 button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderCombos();
+    };
+  });
   labEl('inpColSearch74').oninput = renderSwatches;
   labEl('selColFamily74').onchange = renderSwatches;
+  labEl('selColBright4236').onchange = renderSwatches;
+  labEl('selColSat4236').onchange = renderSwatches;
+  labEl('selColSort4236').onchange = renderSwatches;
+  labEl('chkColLinkCard4236').onchange = renderPreviews;
 
+  labEl('btnResetColDraft4236').onclick = () => {
+    Object.assign(draft, initialDraft);
+    inspectedHex = draft[activeSlot] || draft.col1;
+    renderHero();
+    renderSlots();
+    renderSwatches();
+    renderHarmonies();
+    renderPreviews();
+  };
   labEl('btnApplySeal74').onclick = () => {
-    applyJapanesePaletteToKit74(draft, { fullKit: false, allPlates: Boolean(labEl('chkColSeries74')?.checked) });
+    const linkCard = Boolean(labEl('chkColLinkCard4236')?.checked);
+    const applyCardBgOnly = !linkCard && draft.cardBg !== initialCardBg;
+    applyJapanesePaletteToKit74(draft, {
+      fullKit: false,
+      linkCard,
+      applyCardBgOnly,
+      allPlates: Boolean(labEl('chkColSeries74')?.checked),
+    });
     renderSwatches();
     toast(t('Applied Japanese palette to seal', '配色をシールに適用しました'));
   };
@@ -1244,8 +1792,10 @@ function renderJapaneseColourStudio74(area, s, onBack) {
     reader.readAsDataURL(file);
   };
 
+  renderHero();
   renderSlots();
   renderSwatches();
+  renderHarmonies();
   renderCombos();
   renderSavedPalettes();
   renderExtracted();

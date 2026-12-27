@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.32';
+const STUDIO_VERSION = '42.42';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -228,6 +228,7 @@ function normalizeCardState(rawCard) {
   if (!next.hcBackTheme) next.hcBackTheme = 'match';
   if (!next.hcBagFinish) next.hcBagFinish = 'clear';
   next.hcStapleCount = next.hcStapleCount != null && [0, 1, 2, 3].includes(Number(next.hcStapleCount)) ? Number(next.hcStapleCount) : 2;
+  next.sashiko37 = rawCard && rawCard.sashiko37 && typeof normalizeSashikoConfig37 === 'function' ? normalizeSashikoConfig37(rawCard.sashiko37) : null;
   delete next.logoLeftData;
   delete next.logoRightData;
   delete next.eggCustomDataUrl;
@@ -594,6 +595,7 @@ const STYLE_PRESET_KEYS = [
   'centerFillScale',
   'centerFillInvert',
   'centerFillFoilMode',
+  'sashiko37',
 ];
 const SYNC_CARD_EXTRA_KEYS = ['plateText', 'artScale', 'artX', 'artY', 'artRot', 'artFlipX', 'artShadow'];
 const STYLE_SHARE_SCHEMA_KEYS = Array.from(
@@ -1466,6 +1468,7 @@ function makeSticker(o) {
     centerFillScale: 100,
     centerFillInvert: false,
     centerFillFoilMode: 'block',
+    sashiko37: null,
     starburstMode: 'none',
     starburstCol: '#ff9c25',
     starburstOp: 23,
@@ -1501,6 +1504,7 @@ function makeSticker(o) {
     badgeOffY: 0,
     artFlipX: false,
     ...src,
+    sashiko37: src.sashiko37 && typeof normalizeSashikoConfig37 === 'function' ? normalizeSashikoConfig37(src.sashiko37) : null,
     cardOverride: src.cardOverride ? normalizeCardState(src.cardOverride) : null,
   };
 

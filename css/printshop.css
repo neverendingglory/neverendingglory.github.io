@@ -72,7 +72,19 @@ body[data-theme] {
   --hp-slider-thumb: var(--hp-stamp);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%235a4b38' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* Traditional Japanese divider patterns (chrome only) */
+  /* Traditional Japanese decorative system (chrome only — never on artwork)
+     Roles: Hanko (identity/confirmation), Brass hairlines (structure),
+     Asanoha (major workspace divisions), Seigaiha/Shippo (occasional accents),
+     Paper fibres (quiet background surfaces). */
+  --hp-hanko-font: 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  --hp-hanko-rim: rgba(255, 245, 218, 0.72);
+  --hp-hanko-shadow: 0 1px 2px rgba(46, 26, 18, 0.16);
+  --hp-hanko-tilt: -3deg;
+  --hp-ornament-ink: var(--hp-brass-rule);
+  --hp-ornament-asanoha-opacity: 0.42;
+  --hp-ornament-accent-opacity: 0.56;
+  --hp-tonbo-ink: color-mix(in srgb, var(--hp-gilt) 62%, var(--ink));
+  --hp-tonbo-opacity: 0.3;
   --hp-pat-seigaiha: radial-gradient(circle at 50% 100%, transparent 3.1px, currentColor 3.4px 4px, transparent 4.3px 7.1px, currentColor 7.4px 8px, transparent 8.3px) 0 0 / 18px 9px repeat-x;
   --hp-pat-asanoha: linear-gradient(30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x,
     linear-gradient(-30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x;
@@ -139,6 +151,13 @@ body[data-theme='washi'] {
   --hp-tooltip-bg: #1c1916;
   --hp-tooltip-ink: #faf4e6;
   --hp-tooltip-border: #a4864b;
+  --hp-ornament-ink: var(--hp-brass-rule);
+  --hp-ornament-asanoha-opacity: 0.42;
+  --hp-ornament-accent-opacity: 0.56;
+  --hp-hanko-rim: rgba(255, 245, 218, 0.72);
+  --hp-hanko-shadow: 0 1px 2px rgba(46, 26, 18, 0.16);
+  --hp-tonbo-ink: color-mix(in srgb, var(--hp-gilt) 62%, var(--ink));
+  --hp-tonbo-opacity: 0.3;
   --hp-fibre:
     repeating-linear-gradient(6deg, transparent 0 5px, rgba(149, 100, 48, 0.024) 5px 6px),
     repeating-linear-gradient(-84deg, transparent 0 9px, rgba(149, 100, 48, 0.014) 9px 10px);
@@ -172,6 +191,13 @@ body[data-theme='shiro'] {
   --hp-tooltip-bg: #1a202a;
   --hp-tooltip-ink: #f8fafc;
   --hp-tooltip-border: #637083;
+  --hp-ornament-ink: color-mix(in srgb, var(--hp-gilt) 48%, var(--line));
+  --hp-ornament-asanoha-opacity: 0.32;
+  --hp-ornament-accent-opacity: 0.42;
+  --hp-hanko-rim: rgba(255, 255, 255, 0.72);
+  --hp-hanko-shadow: 0 1px 2px rgba(23, 27, 34, 0.14);
+  --hp-tonbo-ink: #7c8594;
+  --hp-tonbo-opacity: 0.26;
   --hp-fibre: repeating-linear-gradient(0deg, transparent 0 6px, rgba(30, 41, 59, 0.012) 6px 7px);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --track-empty: rgba(25, 28, 32, 0.16);
@@ -227,6 +253,13 @@ body[data-theme='sumi'] {
   --hp-slider-track: #524a3c;
   --hp-slider-fill: var(--red);
   --hp-slider-thumb: var(--hp-stamp);
+  --hp-ornament-ink: color-mix(in srgb, var(--hp-gilt) 54%, var(--line));
+  --hp-ornament-asanoha-opacity: 0.34;
+  --hp-ornament-accent-opacity: 0.46;
+  --hp-hanko-rim: rgba(255, 245, 218, 0.56);
+  --hp-hanko-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --hp-tonbo-ink: #e6d5b3;
+  --hp-tonbo-opacity: 0.32;
   --hp-fibre: repeating-linear-gradient(8deg, transparent 0 6px, rgba(224, 198, 146, 0.022) 6px 7px);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e4d7be' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --brass-accent: #8e7238;
@@ -285,6 +318,13 @@ body[data-theme='aizome'] {
   --hp-slider-track: #344d70;
   --hp-slider-fill: var(--red);
   --hp-slider-thumb: var(--hp-stamp);
+  --hp-ornament-ink: color-mix(in srgb, var(--hp-gilt) 50%, var(--line));
+  --hp-ornament-asanoha-opacity: 0.36;
+  --hp-ornament-accent-opacity: 0.48;
+  --hp-hanko-rim: rgba(255, 245, 218, 0.58);
+  --hp-hanko-shadow: 0 1px 3px rgba(4, 10, 20, 0.42);
+  --hp-tonbo-ink: #e6d5b3;
+  --hp-tonbo-opacity: 0.32;
   --hp-fibre:
     repeating-linear-gradient(0deg, transparent 0 5px, rgba(162, 196, 236, 0.022) 5px 6px),
     repeating-linear-gradient(90deg, transparent 0 7px, rgba(224, 184, 104, 0.014) 7px 8px);
@@ -314,13 +354,14 @@ body[data-theme] #pressHeader .headerBrandMark > div:first-child,
 body[data-theme] #studioSidebar #compactToolsBar .create-intro h3::before,
 body[data-theme] .studio-dialog-seal,
 body[data-theme] #studioSidebar #compactToolsBar .productionTitle64::before,
-body[data-theme] #pressLab .pressHeading64::before {
+body[data-theme] #pressLab .pressHeading64::before,
+body[data-theme] :is(#studio42,#ofudaStudioModal) > header > strong::before {
   display:inline-grid;place-items:center;vertical-align:middle;flex:none;
-  box-sizing:border-box;width:26px;height:26px;font:700 16px/1 'Yu Mincho',serif;
+  box-sizing:border-box;width:26px;height:26px;font:700 16px/1 var(--hp-hanko-font);
   background:var(--hp-stamp)!important;color:var(--hp-stamp-text)!important;
-  border:1px solid var(--hp-stamp);border-radius:2px;
-  outline:1px solid #fff5daaa;outline-offset:-3px;transform:rotate(-3deg);
-  box-shadow:0 1px 2px #2e1a1224;
+  border:1px solid var(--hp-stamp);border-radius:var(--hp-radius-xs);
+  outline:1px solid var(--hp-hanko-rim);outline-offset:-3px;transform:rotate(var(--hp-hanko-tilt));
+  box-shadow:var(--hp-hanko-shadow);
 }
 #studioSidebar #compactToolsBar .productionTitle64::before {content:'印';margin-right:8px}
 #pressLab .pressHeading64::before {content:attr(data-seal)}
@@ -417,10 +458,7 @@ body[data-theme] #controls42 h3 {
 #studio42 > header > strong::before {content:'袋'}
 #ofudaStudioModal > header > strong::before {content:'札'}
 body[data-theme] :is(#studio42,#ofudaStudioModal) > header > strong::before {
-  display:inline-grid;place-items:center;vertical-align:middle;
-  width:24px;height:24px;margin-right:8px;font:700 15px/1 serif;
-  color:var(--hp-stamp-text);background:var(--hp-stamp);
-  border-radius:2px;outline:1px solid #fff5daaa;outline-offset:-3px;transform:rotate(-3deg);
+  width:24px;height:24px;margin-right:8px;font-size:15px;
 }
 body[data-theme] #pressLab #labNavRail .lab-nav-group {
   font:600 12px/1.3 var(--hp-ui);letter-spacing:.04em;color:var(--red);
@@ -607,20 +645,35 @@ body[data-theme] :is(#pressHeader, #studioSidebar, #compactToolsBar, #pressLab >
 body[data-theme] .folio-modal > div > div:first-child {
   background-image: var(--hp-fibre);
 }
-body[data-theme] :is(#previewMount, #labPreviewBox, .labThumb, .album59-preview) {
+body[data-theme] :is(#previewMount, #previewMount svg, #labPreviewBox, .labThumb, .album59-preview, #artEditorCanvas, .pres79-card-wrap) {
   background-image: none;
 }
 
-/* Selective traditional Japanese pattern section dividers:
-   1) Asanoha (麻の葉) on masthead trim & Production chapter rules
-   2) Hairlines beside individual Design Lab tool headings
-   3) Shippo (七宝) on collector cards, packaging suite headers & modal dividers */
+/* Role-based traditional Japanese ornament system (chrome only):
+   1) Asanoha (麻の葉) for major workspace divisions (#pressHeader & Design Lab header)
+   2) Brass hairlines for structural separation across sidebars & headings
+   3) Seigaiha (青海波) & Shippo (七宝) strictly for occasional decorative accents */
 body[data-theme] #pressHeader::after {
   height: 6px;
-  opacity: 0.42;
-  color: var(--hp-brass-rule);
+  opacity: var(--hp-ornament-asanoha-opacity);
+  color: var(--hp-ornament-ink);
   background: var(--hp-pat-asanoha);
   border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] :is(#startScreenModal, #preflightModal) > div > div:first-child {
+  padding-bottom: 14px;
+}
+body[data-theme] :is(#startScreenModal, #preflightModal) > div > div:first-child::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  color: var(--hp-ornament-ink);
+  background: var(--hp-pat-seigaiha);
+  opacity: var(--hp-ornament-accent-opacity);
+  pointer-events: none;
 }
 body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl::after {
   content: '';
@@ -660,11 +713,11 @@ body[data-theme] #pressLab :is(.album59-controls, .tpl58-create-box, .coord-suit
   width: 100%;
   height: 8px;
   margin-bottom: 4px;
-  color: var(--hp-brass-rule);
+  color: var(--hp-ornament-ink);
   background: var(--hp-pat-shippo);
   border-top: 1px solid var(--hp-brass-hair);
   border-bottom: 1px solid var(--hp-brass-hair);
-  opacity: 0.65;
+  opacity: var(--hp-ornament-accent-opacity);
 }
 body[data-theme] .folio-modal > div > div:first-child {
   position: relative;
@@ -1281,15 +1334,9 @@ body[data-theme] #previewMount .specimen-col71.is-selected-col71 .plate-num71 {
   body[data-theme] .desk-tonbo {
     width: 22px;
     height: 22px;
-    opacity: 0.3;
-    color: color-mix(in srgb, var(--hp-gilt) 62%, var(--ink));
+    opacity: var(--hp-tonbo-opacity);
+    color: var(--hp-tonbo-ink);
   }
-  body[data-theme='shiro'] .desk-tonbo {
-    color: #7c8594;
-    opacity: 0.28;
-  }
-  body[data-theme='sumi'] .desk-tonbo,
-  body[data-theme='aizome'] .desk-tonbo,
   main.workbench-desk.desk-yakisugi .desk-tonbo,
   main.workbench-desk.desk-cutting-mat .desk-tonbo {
     color: #e6d5b3;
@@ -2316,9 +2363,9 @@ body[data-theme] #pressLab .jpcol74-saved-row button {
 }
 .jpcol74-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   gap: 8px;
-  max-height: 310px;
+  max-height: 360px;
   overflow-y: auto;
   padding: 2px;
 }
@@ -2327,18 +2374,146 @@ body[data-theme] #pressLab .jpcol74-swatch {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
-  padding: 0 0 6px;
+  padding: 0 0 7px;
   text-align: left;
   overflow: hidden;
-  min-height: 108px;
+  min-height: 122px;
 }
 .jpcol74-chip {
   position: relative;
   display: block;
-  height: 46px;
+  height: 58px;
   width: 100%;
   margin-bottom: 3px;
   border-bottom: 1px solid rgba(28, 25, 22, 0.16);
+}
+.jpcol4236-copy-btn {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--hp-radius-xs);
+  background: rgba(24, 20, 16, 0.28);
+  font: 700 10px/1 var(--hp-mono);
+  cursor: pointer;
+  opacity: 0.85;
+}
+.jpcol4236-copy-btn:hover,
+.jpcol4236-copy-btn:focus-visible {
+  opacity: 1;
+  background: rgba(24, 20, 16, 0.56);
+  outline: 1.5px solid currentColor;
+}
+.jpcol4236-slot-wide {
+  grid-column: 1 / -1;
+}
+.jpcol4236-reset-btn {
+  width: 100%;
+  min-height: var(--hp-ctrl-h-sm);
+  font-size: 11.5px;
+}
+.jpcol4236-hero {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: var(--hp-space-3);
+  padding: var(--hp-space-3);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  box-shadow: var(--hp-elev-1);
+}
+.jpcol4236-hero-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 112px;
+  padding: 12px 10px;
+  border-radius: var(--hp-radius-sm);
+  border: 1px solid rgba(28, 25, 22, 0.22);
+  text-align: center;
+}
+.jpcol4236-hero-kanji {
+  font: 700 24px/1.2 var(--hp-title);
+  letter-spacing: 0.08em;
+}
+.jpcol4236-hero-romaji {
+  font: 600 11px/1.2 var(--hp-mono);
+  letter-spacing: 0.06em;
+  opacity: 0.88;
+}
+.jpcol4236-hero-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.jpcol4236-hero-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jpcol4236-hero-title strong {
+  font: 700 20px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.jpcol4236-hero-title span {
+  font: 500 13px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.jpcol4236-hero-specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 500 11px/1.3 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.jpcol4236-hero-specs code {
+  padding: 2px 6px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 11.5px/1.2 var(--hp-mono);
+}
+.jpcol4236-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-theme] #pressLab .jpcol4236-hero-actions button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.jpcol4236-harmony-hint {
+  font: 400 11.5px/1.4 var(--hp-ui);
+  color: var(--muted);
+}
+#ink86 .tools86 {
+  flex-wrap: wrap;
+}
+#ink86 #copy86 {
+  min-width: 28px;
+  padding: 2px 6px;
+  font: 700 11px/1 var(--hp-mono);
+}
+@media (max-width: 680px) {
+  .jpcol4236-hero {
+    grid-template-columns: 1fr;
+  }
+  .jpcol4236-hero-plate {
+    min-height: 82px;
+  }
 }
 .jpcol74-fav-toggle {
   position: absolute;
@@ -3191,14 +3366,15 @@ body[data-theme] #pressLab .labActions #labChoice {
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 2px;
+  border-radius: var(--hp-radius-xs);
   background: var(--hp-stamp);
   color: var(--hp-stamp-text);
   border: 1px solid var(--hp-stamp);
-  outline: 1px solid rgba(255, 245, 218, 0.72);
+  outline: 1px solid var(--hp-hanko-rim);
   outline-offset: -3px;
-  font: 700 15px/1 'Shippori Mincho', 'Yu Mincho', serif;
-  transform: rotate(-3deg);
+  box-shadow: var(--hp-hanko-shadow);
+  font: 700 15px/1 var(--hp-hanko-font);
+  transform: rotate(var(--hp-hanko-tilt));
 }
 .hanko-stamp-lbl77 {
   font: 600 12px/1.2 var(--hp-ui);
@@ -5743,29 +5919,90 @@ body[data-theme] #studioSidebar .folio-card.studio-filter-hide88 {
   }
 }
 
-/* CJK typography polish per DESIGN.md (kinsoku shori, proportional punctuation, zero italics on Japanese) */
+/* Native CJK & Thai interface typography (DESIGN.md — chrome only, never inputs or SVG artwork) */
 html[lang^='ja'] body[data-theme] {
   --hp-leading-title: 1.4;
+  --hp-leading-copy: 1.72;
+}
+html[lang^='zh'] body[data-theme] {
+  --hp-leading-title: 1.38;
   --hp-leading-copy: 1.65;
 }
-html[lang^='ja'] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
-  :is(h1, h2, h3, h4, label, summary, button, small, p, .folio-head, .prod-group-lbl, .room-desc76, .zukan-det-bio87, .alib89-empty) {
+html[lang^='th'] body[data-theme] {
+  --hp-leading-title: 1.42;
+  --hp-leading-copy: 1.72;
+}
+
+/* Kinsoku line breaking, native CJK punctuation compression & inter-script spacing */
+html:is([lang^='ja'], [lang^='zh'])
+  :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal, #jpTooltip91, #toast)
+  :is(h1, h2, h3, h4, label, summary, button, small, p, li, .folio-head, .prod-group-lbl, .room-desc76, .zukan-bio-excerpt87, .zukan-det-bio87, .alib89-empty, .look-label42, .gallery-filter-results button),
+html:is([lang^='ja'], [lang^='zh']) :is(#jpTooltip91, #toast) {
   line-break: strict;
+  text-spacing-trim: trim-start;
+  text-autospace: normal;
+  hanging-punctuation: allow-end;
   font-style: normal;
 }
-html[lang^='ja'] body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
-  :is(h1, h2, h3, h4, .pressHeading64, #workspaceTabs button, #createStepNav button, .alib89-tabs button, .folio-head, .prod-group-lbl) {
+
+/* Proportional kana/punctuation kerning & editorial spacing on Japanese headings, tabs, tooltips & labels */
+html[lang^='ja'] body[data-theme]
+  :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(h1, h2, h3, h4, .pressHeading64, #workspaceTabs button, #createStepNav button, .alib89-tabs button, .folio-head, .prod-group-lbl, .create-field-lbl, .lab-tool-card-btn76) {
   font-feature-settings: 'palt' 1, 'kern' 1;
   letter-spacing: 0.04em;
   line-height: var(--hp-leading-title);
 }
-html[lang^='ja'] body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
-  :is(p, small, label, .room-desc76, .zukan-det-bio87, .alib89-empty) {
+
+/* Readable Japanese body copy, descriptions, tooltips & narrow sidebar labels */
+html[lang^='ja'] body[data-theme]
+  :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(p, small, label, li, .room-desc76, .zukan-bio-excerpt87, .zukan-det-bio87, .alib89-empty, .gallery-filter-results button, .look-primary42, .look-sub42),
+html[lang^='ja'] body[data-theme] :is(#jpTooltip91, #toast) {
+  font-feature-settings: 'palt' 1, 'kern' 1;
   line-height: var(--hp-leading-copy);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.035em;
   overflow-wrap: anywhere;
 }
-:is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal) :is(em, i, span):lang(ja) {
+
+/* Native Blink/Chromium phrase wrapping for Japanese where supported */
+@supports (word-break: auto-phrase) {
+  html[lang^='ja'] body[data-theme]
+    :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+    :is(h1, h2, h3, h4, p, small, label, summary, li, .pressHeading64, .folio-head, .prod-group-lbl, .room-desc76, .zukan-bio-excerpt87, .zukan-det-bio87, .alib89-empty, .lab-tool-card-btn76, .gallery-filter-results button),
+  html[lang^='ja'] body[data-theme] :is(#jpTooltip91, #toast) {
+    word-break: auto-phrase;
+  }
+}
+
+/* Cross-browser Intl.Segmenter phrase-break target (uses zero-character <wbr data-hp-wbr>) */
+body[data-theme] [data-hp-phrased='1'] {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[lang^='th'] body[data-theme] [data-hp-phrased='1'] {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Korean word-boundary preservation & Thai taller reading line height */
+html[lang^='ko'] body[data-theme]
+  :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(h1, h2, h3, h4, p, small, label, summary, .room-desc76, .zukan-det-bio87),
+html[lang^='ko'] body[data-theme] :is(#jpTooltip91, #toast) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+html[lang^='th'] body[data-theme]
+  :is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal)
+  :is(p, small, label, .room-desc76, .zukan-det-bio87, .alib89-empty),
+html[lang^='th'] body[data-theme] :is(#jpTooltip91, #toast) {
+  line-height: var(--hp-leading-copy);
+  overflow-wrap: break-word;
+}
+
+/* Zero italics on Japanese/Chinese inline chrome text */
+:is(#pressHeader, #studioSidebar, #pressLab, dialog, .folio-modal) :is(em, i, span):is(:lang(ja), :lang(zh)) {
   font-style: normal;
 }
 
@@ -6435,15 +6672,16 @@ body[data-theme].is-lab-page #pressLab > header::after {
   right: 0;
   bottom: 0;
   height: 7px;
-  color: color-mix(in srgb, var(--hp-brass-rule) 42%, var(--sheet));
+  color: color-mix(in srgb, var(--hp-ornament-ink) 42%, var(--sheet));
   background: var(--hp-pat-asanoha);
   background-color: var(--sheet);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid color-mix(in srgb, var(--hp-brass-hair) 42%, var(--sheet));
   pointer-events: none;
 }
-body[data-theme='sumi'].is-lab-page #pressLab > header::after {
-  color: color-mix(in srgb, var(--hp-brass-rule) 34%, var(--sheet));
+body[data-theme='sumi'].is-lab-page #pressLab > header::after,
+body[data-theme='aizome'].is-lab-page #pressLab > header::after {
+  color: color-mix(in srgb, var(--hp-ornament-ink) 34%, var(--sheet));
 }
 
 /* ==========================================================================
@@ -6547,14 +6785,14 @@ body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-
   height: 18px;
   display: inline-grid;
   place-items: center;
-  font: 700 10px/1 var(--hp-title);
+  font: 700 10px/1 var(--hp-hanko-font);
   background: var(--hp-stamp);
   color: var(--hp-stamp-text);
-  border-radius: 2px;
-  outline: 1px solid rgba(255, 245, 218, 0.65);
+  border-radius: var(--hp-radius-xs);
+  outline: 1px solid var(--hp-hanko-rim);
   outline-offset: -2px;
-  transform: rotate(-4deg);
-  box-shadow: 0 1px 3px rgba(24, 17, 11, 0.25);
+  transform: rotate(var(--hp-hanko-tilt));
+  box-shadow: var(--hp-hanko-shadow);
   pointer-events: none;
 }
 body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] span.look-label42 {
@@ -6871,4 +7109,2177 @@ body[data-theme] #stageStatusRail #stageBenchGroup:popover-open #btnCollectorDis
   height: 40px;
   padding: 0 10px;
   font: 600 12px system-ui;
+}
+
+
+/* ==========================================================================
+   v42.35 — Material Sample Book (素材見本帳 — Takeo-inspired specimen cards)
+   ========================================================================== */
+body[data-theme] .sample-book-stage4235 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--hp-space-4);
+  align-items: center;
+  padding: var(--hp-space-3);
+  margin: var(--hp-space-2) 0;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  box-shadow: var(--hp-elev-1);
+}
+body[data-theme] .sb-stage-thumbs4235 {
+  display: flex;
+  align-items: stretch;
+  gap: var(--hp-space-2);
+}
+body[data-theme] .sb-stage-card4235 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 112px;
+}
+body[data-theme] .sb-stage-card4235[hidden] {
+  display: none;
+}
+body[data-theme] .sb-stage-card4235 > small {
+  font: 600 10.5px/1.2 var(--hp-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: center;
+}
+body[data-theme] .sb-stage-card4235 .labThumb {
+  width: 112px;
+  height: 112px;
+  padding: 4px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  background-image: none;
+  display: grid;
+  place-items: center;
+}
+body[data-theme] .sb-stage-card4235 .labThumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+body[data-theme] .sb-stage-info4235 {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+body[data-theme] .sb-stage-kicker4235 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-theme] .sb-code-pill4235 {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-rule);
+  background: var(--paper);
+  color: var(--red);
+  font: 700 11px/1.2 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+}
+body[data-theme] .sb-cat-pill4235 {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font: 600 11px/1.2 var(--hp-ui);
+}
+body[data-theme] .sb-stage-name4235 {
+  font: 700 var(--hp-type-subhead)/var(--hp-leading-title) var(--hp-title);
+  color: var(--ink);
+}
+body[data-theme] .sb-stage-note4235 {
+  margin: 0;
+  font: 400 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui);
+  color: var(--muted);
+}
+body[data-theme] .sb-stage-controls4235 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--hp-space-2);
+  margin-top: 2px;
+}
+body[data-theme] .sb-cmp-toggle4235 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1.2 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+body[data-theme] .sb-inspect-btn4235 {
+  min-height: var(--hp-ctrl-h-sm);
+  padding: 3px 10px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+
+/* Sample book category / favourite / recent filter strip */
+body[data-theme] .sample-book-filters4235 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--hp-space-2) 0 var(--hp-space-3);
+  padding: 6px 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+body[data-theme] .sample-book-filters4235 button.sb-cat-pill4235 {
+  min-height: var(--hp-ctrl-h-sm);
+  padding: 3px 10px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-sm);
+  background: var(--sheet);
+  color: var(--muted);
+  font: 600 11.5px/1.2 var(--hp-ui);
+  cursor: pointer;
+}
+body[data-theme] .sample-book-filters4235 button.sb-cat-pill4235:hover {
+  border-color: var(--hp-brass-strong);
+  color: var(--ink);
+}
+body[data-theme] .sample-book-filters4235 button.sb-cat-pill4235[aria-pressed='true'] {
+  background: var(--hp-accent);
+  color: var(--ink);
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+/* Specimen card grid (Takeo-inspired physical specimen sheet feel) */
+body[data-theme] .sample-book-grid4235 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(184px, 46%), 1fr));
+  gap: var(--hp-space-3);
+  align-content: start;
+}
+body[data-theme] .sample-book-grid4235 article.specimen-card4235 {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--hp-radius);
+}
+body[data-theme] .sample-book-grid4235 article.specimen-card4235[hidden] {
+  display: none;
+}
+body[data-theme] .sample-book-grid4235 article.specimen-card4235 > button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 8px 9px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: var(--hp-elev-1);
+}
+body[data-theme] .sample-book-grid4235 article.specimen-card4235 > button:hover {
+  border-color: var(--red);
+  box-shadow: var(--hp-elev-2);
+}
+body[data-theme] .sample-book-grid4235 article.specimen-card4235.selected > button {
+  border-color: var(--red);
+  background: var(--hp-accent);
+  box-shadow: inset 0 0 0 1px var(--red), var(--hp-elev-2);
+}
+body[data-theme] .sample-book-grid4235 .sb-card-meta4235 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 46px;
+  min-height: 18px;
+  flex-wrap: wrap;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-code4235 {
+  font: 700 10.5px/1 var(--hp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--red);
+  letter-spacing: 0.03em;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-cat4235 {
+  font: 600 9.5px/1.1 var(--hp-ui);
+  color: var(--muted);
+  padding: 1px 5px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+}
+body[data-theme] .sample-book-grid4235 .sb-card-active4235 {
+  font: 700 9.5px/1.1 var(--hp-ui);
+  color: var(--hp-stamp-text);
+  background: var(--hp-stamp);
+  padding: 1px 5px;
+  border-radius: var(--hp-radius-xs);
+}
+body[data-theme] .sample-book-grid4235 .sb-specimen-thumb4235 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  background-image: none;
+  overflow: hidden;
+}
+body[data-theme] .sample-book-grid4235 .sb-specimen-thumb4235 svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-sub4235 {
+  font: 500 10.5px/1.25 var(--hp-title);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-title4235 {
+  font: 600 12px/1.35 var(--hp-ui);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Non-button overlay favourite & inspect controls */
+body[data-theme] .sample-book-grid4235 .sb-card-fav4235,
+body[data-theme] .sample-book-grid4235 .sb-card-inspect4235 {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font: 700 12px/1 var(--hp-ui);
+  cursor: pointer;
+  user-select: none;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-fav4235 {
+  right: 6px;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-inspect4235 {
+  right: 30px;
+  font-size: 11px;
+}
+body[data-theme] .sample-book-grid4235 .sb-card-fav4235:hover,
+body[data-theme] .sample-book-grid4235 .sb-card-inspect4235:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--sheet);
+}
+body[data-theme] .sample-book-grid4235 .sb-card-fav4235.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+body[data-theme] .sample-book-grid4235 :is(.sb-card-fav4235, .sb-card-inspect4235):focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+
+/* Embedded Pattern Sample Book disclosure inside Surfaces */
+body[data-theme] .surface-pattern-book4235 {
+  margin-top: var(--hp-space-4);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+body[data-theme] .surface-pattern-book4235 > summary {
+  padding: 10px 12px;
+  font: 700 13px/1.3 var(--hp-title);
+  color: var(--ink);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-radius: var(--hp-radius);
+  cursor: pointer;
+}
+body[data-theme] .surface-pattern-book4235[open] > summary {
+  border-bottom: 1px solid var(--hp-brass-hair);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+body[data-theme] .sb-embedded-wrap4235 {
+  padding: var(--hp-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hp-space-2);
+}
+
+/* Enlarged Material Specimen Inspector Dialog (#materialSpecimenDialog4235) */
+#materialSpecimenDialog4235 {
+  width: min(760px, 95vw);
+  max-width: 95vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--hp-elev-3);
+  overflow: hidden;
+  font-family: var(--hp-ui);
+}
+#materialSpecimenDialog4235[open] {
+  display: flex;
+  flex-direction: column;
+}
+#materialSpecimenDialog4235::backdrop {
+  background: var(--hp-backdrop);
+  backdrop-filter: blur(4px);
+}
+.spec-insp-head4235 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hp-space-3);
+  padding: 12px 16px;
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+.spec-insp-title4235 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.spec-insp-code4235 {
+  display: block;
+  font: 700 11px/1.2 var(--hp-mono);
+  color: var(--red);
+  letter-spacing: 0.04em;
+}
+.spec-insp-name4235 {
+  margin: 2px 0 0;
+  font: 700 18px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.spec-insp-sub4235 {
+  display: block;
+  font: 500 11.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.spec-insp-nav4235 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.spec-insp-nav4235 button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 9px;
+}
+.spec-insp-body4235 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hp-space-4);
+  padding: var(--hp-space-4);
+  overflow-y: auto;
+  min-height: 0;
+}
+.spec-insp-body4235 figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.spec-insp-body4235 figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.spec-insp-cmp-lbl4235 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.spec-insp-swatch4235,
+.spec-insp-char-stage4235 .labThumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius-sm);
+  background: var(--sheet);
+  background-image: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.spec-insp-swatch4235 svg,
+.spec-insp-char-stage4235 svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.spec-insp-char-stage4235.is-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.spec-insp-split-col4235 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.spec-insp-split-col4235 small {
+  font: 600 10.5px/1.2 var(--hp-mono);
+  color: var(--muted);
+  text-align: center;
+}
+.spec-insp-meta4235 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 12px;
+}
+.spec-insp-cat4235 {
+  padding: 2px 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--sheet);
+  color: var(--red);
+  font: 600 11px/1.2 var(--hp-ui);
+  flex: none;
+}
+.spec-insp-note4235 {
+  margin: 0;
+  font: 400 12.5px/1.45 var(--hp-ui);
+  color: var(--muted);
+}
+.spec-insp-foot4235 {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-top: 1px solid var(--hp-brass-rule);
+}
+.spec-insp-hint4235 {
+  margin-right: auto;
+  font: 500 11px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+
+@media (max-width: 680px) {
+  body[data-theme] .sample-book-stage4235 {
+    grid-template-columns: 1fr;
+  }
+  body[data-theme] .sb-stage-thumbs4235 {
+    justify-content: center;
+  }
+  .spec-insp-body4235 {
+    grid-template-columns: 1fr;
+  }
+  body[data-theme] .sample-book-grid4235 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+
+/* ==========================================================================
+   v42.37 — Sashiko Pattern Studio (刺し子工房)
+   ========================================================================== */
+body[data-theme] .surface-sashiko-strip37 {
+  margin-top: var(--hp-space-4);
+  padding: var(--hp-space-3);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sash37-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sash37-strip-head strong {
+  display: block;
+  font: 700 14.5px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.sash37-strip-head small {
+  display: block;
+  font: 400 11.5px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.sash37-mini-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+body[data-theme] #pressLab .sash37-mini-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 5px;
+  text-align: center;
+  font: 600 11px/1.2 var(--hp-ui);
+}
+.sash37-mini-sw {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  overflow: hidden;
+  background-image: none;
+}
+.sash37-mini-sw svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sash37-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.sash37-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sash37-head .pressHeading64 {
+  flex: 1 1 220px;
+  margin: 0;
+}
+.sash37-layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.sash37-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  position: sticky;
+  top: 8px;
+  min-width: 0;
+}
+.sash37-preview-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--wash);
+}
+.sash37-preview-trio figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.sash37-preview-trio figcaption {
+  font: 600 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+  text-align: center;
+}
+.sash37-prev-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  background-image: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.sash37-prev-card {
+  aspect-ratio: 63 / 88;
+}
+.sash37-prev-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sash37-targets,
+.sash37-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.sash37-subhead {
+  font: 700 14px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.sash37-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px/1.3 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sash37-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.sash37-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  min-width: 0;
+}
+.sash37-motif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+body[data-theme] #pressLab .sash37-motif-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px;
+  text-align: left;
+}
+.sash37-motif-sw {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  overflow: hidden;
+  background-image: none;
+}
+.sash37-motif-sw svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sash37-motif-btn strong {
+  font: 700 12px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.sash37-motif-btn small {
+  font: 500 10px/1.2 var(--hp-ui);
+  color: var(--muted);
+}
+.sash37-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+}
+body[data-theme] #pressLab .sash37-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  text-align: left;
+}
+.sash37-preset-chip {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-rule);
+  display: grid;
+  place-items: center;
+}
+.sash37-preset-chip i {
+  display: block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+.sash37-preset-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sash37-preset-txt strong {
+  font: 600 11.5px/1.2 var(--hp-ui);
+  color: var(--ink);
+}
+.sash37-preset-txt small {
+  font: 500 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+.sash37-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sash37-colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.sash37-col-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1.2 var(--hp-ui);
+  color: var(--ink);
+}
+.sash37-col-field input[type='color'] {
+  width: 30px;
+  height: 26px;
+  padding: 1px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  cursor: pointer;
+}
+.sash37-col-field code {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--muted);
+}
+
+/* Optional preview-only stitch rhythm animation (never exported, zeroed under reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sashikoStitchFlow37 {
+    to {
+      stroke-dashoffset: -48;
+    }
+  }
+  .sash37-preview-trio.is-sashiko-preview-anim37 .sash37-prev-box pattern g {
+    animation: sashikoStitchFlow37 3.2s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sash37-preview-trio.is-sashiko-preview-anim37 .sash37-prev-box pattern g {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .sash37-layout {
+    grid-template-columns: 1fr;
+  }
+  .sash37-stage-col {
+    position: static;
+  }
+}
+
+
+/* ==========================================================================
+   v42.38 — Lettering Studio (文字工房 — WaFontExplorer-inspired explorer)
+   ========================================================================== */
+.typo38-glyph-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  border-left: 3px solid var(--hp-danger);
+  background: color-mix(in srgb, var(--hp-danger) 10%, var(--sheet));
+  font: 500 11px/1.4 var(--hp-ui);
+  color: var(--ink);
+}
+.typo38-glyph-banner[data-status='offline'] {
+  border-left-color: var(--hp-gilt);
+  background: color-mix(in srgb, var(--hp-gilt) 14%, var(--sheet));
+}
+.typo38-glyph-banner[hidden] {
+  display: none;
+}
+.typo38-glyph-banner strong {
+  font: 700 11px/1.2 var(--hp-mono);
+  color: var(--red);
+}
+
+.typo38-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.typo38-compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  min-width: 0;
+}
+.typo38-compare-card.is-selected-cmp38 {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.typo38-compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.typo38-compare-head strong {
+  font: 700 12px/1.2 var(--hp-ui);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] #pressLab .typo38-cmp-rm {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  font-size: 13px;
+  line-height: 1;
+}
+.typo38-compare-seal {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 168px;
+  padding: 4px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--wash);
+  background-image: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.typo38-compare-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.typo38-compare-spec {
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.typo38-compare-spec.is-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  margin: 0 auto;
+  min-height: 92px;
+  max-height: 120px;
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.typo38-compare-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+}
+.typo38-compare-foot small {
+  font: 600 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+body[data-theme] #pressLab .typo38-compare-foot button {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.typo38-treat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.typo38-treat-foot strong {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.typo38-cmp-pin,
+.typo38-cmp-btn {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font: 700 12px/1 var(--hp-mono);
+  cursor: pointer;
+}
+.typo38-cmp-btn {
+  margin-left: auto;
+}
+.typo75-font-top .typo75-fav-btn {
+  margin-left: 0;
+}
+.typo38-cmp-pin.is-pinned,
+.typo38-cmp-btn.is-pinned {
+  background: var(--hp-accent);
+  color: var(--red);
+  border-color: var(--red);
+}
+.typo38-cmp-pin:focus-visible,
+.typo38-cmp-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+
+.typo38-explorer-bar {
+  flex-wrap: wrap;
+}
+.typo38-orient-group {
+  display: inline-flex;
+  gap: 3px;
+  flex: none;
+}
+body[data-theme] #pressLab .typo38-orient-group button {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+.typo38-size-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 11px/1 var(--hp-serif);
+  color: var(--muted);
+  flex: none;
+}
+.typo38-size-ctl input[type='range'] {
+  width: 72px;
+}
+.typo38-style-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #pressLab .typo38-style-pill {
+  min-height: 26px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.typo38-style-badge {
+  padding: 1px 5px;
+  border-radius: 2px;
+  font: 600 9.5px/1.2 var(--hp-ui);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.typo38-glyph-warn {
+  font: 600 10.5px/1.3 var(--hp-mono);
+  color: var(--hp-danger);
+  background: color-mix(in srgb, var(--hp-danger) 10%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--hp-danger) 35%, transparent);
+  border-radius: var(--hp-radius-xs);
+  padding: 2px 6px;
+}
+.typo38-horiz-note {
+  font: 500 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+.typo75-specimen.is-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  min-height: 112px;
+  max-height: 152px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  line-height: 1.15;
+}
+@media (max-width: 780px) {
+  .typo38-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   v42.40 — Japanese Pattern Encyclopaedia (和柄・文様図鑑)
+   ========================================================================== */
+.zukan-head-row40 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.zukan-head-row40 .pressHeading64 {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.patenc40-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.patenc40-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.patenc40-head .pressHeading64 {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.patenc40-provenance-banner {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-left: 3px solid var(--hp-gilt);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  font: 400 11.5px/1.55 var(--hp-ui);
+  color: var(--muted);
+}
+.patenc40-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.patenc40-bar input[type='search'] {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.patenc40-bar output {
+  font: 600 11px/1 var(--hp-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.patenc40-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+body[data-theme] #pressLab .patenc40-filter-pills button {
+  min-height: 28px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+.patenc40-layout {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.patenc40-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  position: sticky;
+  top: 8px;
+  min-width: 0;
+}
+.patenc40-detail-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.patenc40-no {
+  font: 700 10.5px/1 var(--hp-mono);
+  color: var(--red);
+  letter-spacing: 0.04em;
+}
+.patenc40-prov-badge,
+.patenc40-cardonly-badge {
+  padding: 2px 6px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  font: 700 10px/1.15 var(--hp-ui);
+  color: var(--ink);
+}
+.patenc40-prov-badge[data-origin='historical-jp'] {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--hp-brass-hair));
+  color: var(--red);
+}
+.patenc40-prov-badge[data-origin='ornament-plate'] {
+  border-color: var(--hp-gilt);
+  color: var(--ink);
+}
+.patenc40-prov-badge[data-origin='haku-original'] {
+  background: var(--wash);
+  color: var(--muted);
+}
+.patenc40-detail-title {
+  margin: 4px 0 2px;
+  font: 700 22px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.patenc40-kana {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.patenc40-detail-romaji {
+  font: 600 13px/1.3 var(--hp-ui);
+  color: var(--ink);
+}
+.patenc40-era {
+  display: block;
+  margin-top: 2px;
+  font: 500 11px/1.35 var(--hp-mono);
+  color: var(--muted);
+}
+.patenc40-preview-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--wash);
+}
+.patenc40-preview-trio figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.patenc40-preview-trio figcaption {
+  font: 600 10px/1.2 var(--hp-mono);
+  color: var(--muted);
+  text-align: center;
+}
+.patenc40-prev-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  background-image: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.patenc40-prev-card {
+  aspect-ratio: 63 / 88;
+}
+.patenc40-prev-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.patenc40-copy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.patenc40-copy-block strong {
+  font: 700 12.5px/1.3 var(--hp-title);
+  color: var(--ink);
+}
+.patenc40-copy-block p {
+  margin: 0;
+  font: 400 12px/1.6 var(--hp-ui);
+  color: var(--ink);
+}
+.patenc40-rel-row,
+.patenc40-pal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-theme] #pressLab .patenc40-rel-chip,
+body[data-theme] #pressLab .patenc40-pal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+}
+.patenc40-pal-dots {
+  display: inline-flex;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--hp-brass-hair);
+}
+.patenc40-pal-dots i {
+  display: block;
+  width: 8px;
+  height: 14px;
+}
+.patenc40-sources-line small {
+  font: 500 10.5px/1.4 var(--hp-mono);
+  color: var(--muted);
+}
+.patenc40-apply-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+.patenc40-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+}
+body[data-theme] #pressLab .patenc40-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 8px;
+  text-align: left;
+  min-width: 0;
+}
+.patenc40-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.patenc40-card-swatch {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  background-image: none;
+  overflow: hidden;
+}
+.patenc40-card-swatch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.patenc40-card-kanji {
+  font: 700 15px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.patenc40-card-romaji {
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.patenc40-card-excerpt {
+  font: 400 10.5px/1.45 var(--hp-ui);
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.patenc40-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  padding: 20px;
+}
+
+@media (max-width: 880px) {
+  .patenc40-layout {
+    grid-template-columns: 1fr;
+  }
+  .patenc40-detail {
+    position: static;
+  }
+}
+
+
+/* ==========================================================================
+   v42.41 — Interactive Commercial Printing Education (印刷の仕組みガイド)
+   ========================================================================== */
+body[data-theme] .prod-edu-card41 {
+  margin: 6px 0 8px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+body[data-theme] .prod-edu-card41 > summary {
+  padding: 7px 10px;
+  font: 700 12px/1.3 var(--hp-title);
+  color: var(--ink);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-radius: var(--hp-radius);
+  cursor: pointer;
+}
+body[data-theme] .prod-edu-card41[open] > summary {
+  border-bottom: 1px solid var(--hp-brass-hair);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.prod-edu-body41 {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.prod-edu-intro41 {
+  margin: 0;
+  font: 400 11px/1.45 var(--hp-ui);
+  color: var(--muted);
+}
+.prod-edu-chips41 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+body[data-theme] #studioSidebar .prod-edu-chip41 {
+  min-height: 24px;
+  padding: 2px 7px;
+  font: 600 10.5px/1.2 var(--hp-ui);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+}
+body[data-theme] #studioSidebar .prod-edu-chip41:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+body[data-theme] #studioSidebar .prod-edu-open41 {
+  width: 100%;
+  min-height: 30px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+.preflight-edu-launch41 {
+  margin-top: 6px;
+  width: 100%;
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.preflight-edu-chip41 {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: var(--hp-radius-xs);
+  font: 700 11px/1 var(--hp-mono);
+  flex: none;
+}
+
+/* Interactive Commercial Printing Guide Modal (#printEduModal41) */
+#printEduModal41 {
+  width: min(940px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--hp-elev-3);
+  overflow: hidden;
+  font-family: var(--hp-ui);
+}
+#printEduModal41[open] {
+  display: flex;
+  flex-direction: column;
+}
+#printEduModal41::backdrop {
+  background: var(--hp-backdrop);
+  backdrop-filter: blur(4px);
+}
+.pe41-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+.pe41-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pe41-title-wrap h2 {
+  margin: 0;
+  font: 700 17px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.pe41-title-wrap small {
+  display: block;
+  font: 500 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.pe41-disclaimer {
+  padding: 7px 16px;
+  background: color-mix(in srgb, var(--hp-gilt) 12%, var(--sheet));
+  border-bottom: 1px solid var(--hp-brass-hair);
+  font: 400 11px/1.45 var(--hp-ui);
+  color: var(--ink);
+}
+.pe41-disclaimer strong {
+  color: var(--red);
+  margin-right: 4px;
+}
+.pe41-body {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.pe41-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-right: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  overflow-y: auto;
+}
+.pe41-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--hp-radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 600 12px/1.25 var(--hp-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.pe41-nav-btn:hover {
+  background: var(--paper);
+  border-color: var(--hp-brass-hair);
+}
+.pe41-nav-btn[aria-pressed='true'] {
+  background: var(--hp-accent);
+  border-color: var(--red);
+  color: var(--ink);
+}
+.pe41-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  padding: 1px 4px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--red);
+  font: 700 10px/1.2 var(--hp-mono);
+  flex: none;
+}
+.pe41-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.pe41-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pe41-view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pe41-view-tabs button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+.pe41-split-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1.2 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pe41-canvas-area {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--wash);
+  justify-items: center;
+}
+.pe41-canvas-area.is-split41 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: stretch;
+}
+.pe41-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  max-width: 310px;
+  justify-self: center;
+}
+.pe41-fig figcaption {
+  font: 600 11px/1.25 var(--hp-mono);
+  color: var(--ink);
+  text-align: center;
+}
+.pe41-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-sm);
+  background: var(--sheet);
+  background-image: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.pe41-svg-frame,
+.pe41-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background-image: none;
+}
+.pe41-svg-frame svg,
+.pe41-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pe41-svg-frame.is-transparent-foil41 svg {
+  filter: saturate(1.25) contrast(1.06);
+  mix-blend-mode: hard-light;
+}
+.pe41-layer-base,
+.pe41-layer-shift {
+  position: absolute;
+  inset: 0;
+}
+.pe41-layer-shift {
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+  filter: hue-rotate(155deg) saturate(1.8);
+  pointer-events: none;
+}
+.pe41-overlay-tag,
+.pe41-metric-pill {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border-radius: var(--hp-radius-xs);
+  background: rgba(24, 21, 18, 0.82);
+  color: #faf5e8;
+  font: 600 10px/1.25 var(--hp-mono);
+  text-align: center;
+  pointer-events: none;
+}
+.pe41-loading {
+  font: 500 11.5px/1.3 var(--hp-mono);
+  color: var(--muted);
+  padding: 12px;
+  text-align: center;
+}
+.pe41-controls {
+  padding: 9px 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pe41-ctl-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font: 600 12px/1.3 var(--hp-ui);
+}
+.pe41-ctl-row input[type='range'] {
+  flex: 1 1 140px;
+}
+.pe41-ctl-row output {
+  font: 700 11.5px/1 var(--hp-mono);
+  color: var(--red);
+  min-width: 58px;
+}
+.pe41-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pe41-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 13px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+}
+.pe41-copy-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pe41-copy-head h3 {
+  margin: 0;
+  font: 700 16px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.pe41-spec-badge {
+  padding: 2px 7px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--muted);
+  font: 600 10.5px/1.2 var(--hp-mono);
+}
+.pe41-copy p {
+  margin: 0;
+  font: 400 12.5px/1.6 var(--hp-ui);
+  color: var(--ink);
+}
+.pe41-tip {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pe41-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-top: 1px solid var(--hp-brass-rule);
+}
+.pe41-foot-note {
+  margin-right: auto;
+  font: 500 10.5px/1.3 var(--hp-mono);
+  color: var(--muted);
+}
+
+@media (max-width: 740px) {
+  .pe41-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .pe41-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--hp-brass-hair);
+    flex: none;
+  }
+  .pe41-nav-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+  .pe41-canvas-area.is-split41 {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   v42.42 — Historical Japanese Packaging Collections (歴史的パッケージ見本集)
+   ========================================================================== */
+.hist42-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+}
+.hist42-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hist42-shelf-head .pressHeading64 {
+  margin: 0 0 3px;
+}
+.hist42-shelf-head small {
+  display: block;
+  font: 400 11.5px/1.45 var(--hp-ui);
+  color: var(--muted);
+}
+.hist42-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 8px;
+}
+body[data-theme] #pressLab .hist42-shelf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 7px;
+  text-align: left;
+  min-width: 0;
+}
+.hist42-shelf-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--paper);
+  background-image: none;
+  overflow: hidden;
+}
+.hist42-shelf-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hist42-shelf-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hist42-shelf-meta strong {
+  font: 700 12px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.hist42-shelf-meta small {
+  font: 500 10.5px/1.25 var(--hp-ui);
+  color: var(--muted);
+}
+.hist42-era-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--red);
+  font: 700 10px/1.2 var(--hp-mono);
+}
+.ofuda-hist-row42 {
+  display: flex;
+  margin-bottom: 6px;
+}
+.ofuda-hist-row42 button {
+  width: 100%;
+  min-height: 30px;
+  font-size: 11.5px;
+}
+
+/* Historical Packaging Gallery Dialog (#histPackagingModal42) */
+#histPackagingModal42 {
+  width: min(1040px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--hp-elev-3);
+  overflow: hidden;
+  font-family: var(--hp-ui);
+}
+#histPackagingModal42[open] {
+  display: flex;
+  flex-direction: column;
+}
+#histPackagingModal42::backdrop {
+  background: var(--hp-backdrop);
+  backdrop-filter: blur(4px);
+}
+.hist42-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+.hist42-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.hist42-title-wrap h2 {
+  margin: 0;
+  font: 700 17px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.hist42-title-wrap small {
+  display: block;
+  font: 500 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.hist42-body {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.hist42-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-right: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  overflow-y: auto;
+}
+.hist42-nav-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.hist42-nav-card:hover {
+  border-color: var(--red);
+}
+.hist42-nav-card[aria-pressed='true'] {
+  background: var(--hp-accent);
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.hist42-nav-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  background-image: none;
+  overflow: hidden;
+}
+.hist42-nav-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hist42-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hist42-nav-text strong {
+  font: 700 12.5px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.hist42-nav-text small {
+  font: 500 10.5px/1.2 var(--hp-ui);
+  color: var(--muted);
+}
+.hist42-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.hist42-surface-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hist42-surface-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hist42-surface-tabs button {
+  min-height: 28px;
+  padding: 3px 9px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+}
+.hist42-cmp-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.hist42-preview {
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--wash);
+}
+.hist42-suite-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.hist42-suite-grid figure,
+.hist42-pair-prev figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.hist42-suite-grid figcaption,
+.hist42-pair-prev figcaption {
+  font: 600 10.5px/1.2 var(--hp-mono);
+  color: var(--muted);
+}
+.hist42-box {
+  width: 100%;
+  max-width: 165px;
+  aspect-ratio: 1 / 1;
+  padding: 4px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--sheet);
+  background-image: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.hist42-box-card {
+  aspect-ratio: 63 / 88;
+  max-width: 130px;
+}
+.hist42-box-hdr {
+  aspect-ratio: 100 / 80;
+  max-width: 180px;
+}
+.hist42-box-ofuda {
+  aspect-ratio: 45 / 110;
+  max-width: 84px;
+}
+.hist42-box svg,
+.hist42-single-prev svg,
+.hist42-pair-prev svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hist42-single-prev {
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-xs);
+  background: var(--sheet);
+  background-image: none;
+}
+.hist42-wide-prev {
+  max-width: 380px;
+}
+.hist42-tall-prev {
+  max-width: 145px;
+}
+.hist42-pair-prev {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.hist42-info {
+  padding: 10px 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hist42-info-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hist42-info-head strong {
+  font: 700 16px/1.25 var(--hp-title);
+  color: var(--ink);
+}
+.hist42-info p {
+  margin: 0;
+  font: 400 12px/1.55 var(--hp-ui);
+  color: var(--ink);
+}
+.hist42-ndl-note {
+  font: 500 10.5px/1.4 var(--hp-mono);
+  color: var(--muted);
+}
+.hist42-scope-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  font: 600 11.5px/1.3 var(--hp-ui);
+}
+.hist42-scope-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.hist42-lock-pill {
+  padding: 2px 7px;
+  border-radius: var(--hp-radius-xs);
+  border: 1px solid var(--hp-gilt);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 10.5px/1.2 var(--hp-mono);
+}
+.hist42-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-top: 1px solid var(--hp-brass-rule);
+}
+.hist42-foot-hint {
+  margin-right: auto;
+  font: 500 10.5px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+
+@media (max-width: 780px) {
+  .hist42-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .hist42-list {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--hp-brass-hair);
+    flex: none;
+  }
+  .hist42-nav-card {
+    min-width: 210px;
+  }
+  .hist42-suite-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

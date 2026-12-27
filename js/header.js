@@ -1212,6 +1212,12 @@ function openHeader42() {
       scGrid.id = 'headerShowcase42';
       scGrid.className = 'tiles42 showcase-tiles42';
       scGrid.before(catalogueButton87('headerCatalogue',()=>openPackaging87(scGrid,false)));
+      const histHdrBtn = makeLabButton(
+        t('Historical Packaging (6) →|歴史的パッケージ集 (6) →|歷史包裝系列 (6) →|历史包装系列 (6) →|역사 패키지 (6) →|แพ็กเกจญี่ปุ่น (6) →'),
+        () => window.openHistoricalPackagingModal42?.('meiji-hikifuda', { initialSurface: 'header', triggerEl: histHdrBtn, onApplied: () => draw() })
+      );
+      histHdrBtn.id = 'btnHeaderHistPackaging42';
+      scGrid.before(histHdrBtn);
       for (const preset of HEADER_SHOWCASE_PRESETS) {
         const sb = btn(scGrid, t(preset.label), () => {
           change({ ...preset.patch }, true, false);
@@ -1883,6 +1889,9 @@ function openOfudaStudio() {
       escXml(t('Shuffle look|ランダム変更|隨機風格|随机风格|스타일 셔플|สุ่มสไตล์')) +
       '</button>' +
       '</div>' +
+      '<div class="ofuda-hist-row42"><button type="button" id="btnOfudaHistPackaging42">' +
+      escXml(t('Historical Packaging Collections (6) →|歴史的パッケージ集 (6) →|歷史包裝系列 (6) →|历史包装系列 (6) →|역사 패키지 (6) →|แพ็กเกจญี่ปุ่น (6) →')) +
+      '</button></div>' +
       '<div id="ofudaShowcaseGrid" class="ofuda-showcase-grid"></div>' +
       '<h3>' +
       escXml(t('Format, paper & stamp|サイズ・用紙・朱印|尺寸・紙張與朱印|尺寸・纸张与朱印|규격 · 용지 · 주인|ขนาด กระดาษ และตรา')) +
@@ -1967,6 +1976,19 @@ function openOfudaStudio() {
       '<input type="text" id="osBrandShort" maxlength="24" placeholder=""></label>' +
       '</div>';
 
+    const histOfBtn = bodyEl.querySelector('#btnOfudaHistPackaging42');
+    if (histOfBtn) {
+      histOfBtn.onclick = () =>
+        window.openHistoricalPackagingModal42?.('meiji-hikifuda', {
+          initialSurface: 'ofuda',
+          triggerEl: histOfBtn,
+          onApplied: () => {
+            syncFormValues();
+            paintPreview();
+            syncShowcasePressed();
+          },
+        });
+    }
     const grid = bodyEl.querySelector('#ofudaShowcaseGrid');
     grid.before(catalogueButton87('ofudaCatalogue',()=>openPackaging87(grid,true)));
     for (const tpl of OFUDA_STUDIO_TEMPLATES) {

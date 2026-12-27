@@ -1850,3 +1850,786 @@ function openAssetLibrary89(initialTab) {
   });
   q('#btnAssetLibClose89').focus({ preventScroll: true });
 }
+
+
+// ============================================================================
+// Material Sample Book (素材見本帳) — v42.35
+// Reusable printmaker's specimen book for Design Lab Foils, Borders & Patterns.
+// Lazy-renders preview SVGs with IntersectionObserver so large catalogues stay fast.
+// ============================================================================
+
+const FOIL_SPECIMEN_META4235 = {
+  prism:        { en: 'Square Prism',        ja: '角プリズム箔',     cat: 'prism',     noteEn: 'Classic 48 mm Bikkuriman square holo grid', noteJa: '王道の角型プリズムホログラム' },
+  cracked:      { en: 'Cracked Ice',         ja: 'クラックアイス箔', cat: 'prism',     noteEn: 'Sharp fractured geometric light facets',    noteJa: '鋭い破片状の乱反射ホログラム' },
+  rainbow:      { en: 'Rainbow Holo',        ja: 'レインボー箔',     cat: 'prism',     noteEn: 'Smooth spectral sweep across full plate',   noteJa: '滑らかな虹色スペクトル仕上げ' },
+  glitter:      { en: 'Fine Glitter',        ja: '微細グリッター箔', cat: 'sparkle',   noteEn: 'Dense metallic micro-flake sparkle stock',  noteJa: '細かなラメ粒子が光る定番素材' },
+  cosmos:       { en: 'Cosmos Galaxy',       ja: 'コスモス銀河箔',   cat: 'sparkle',   noteEn: 'Deep space stardust and nebula shimmer',    noteJa: '星屑と星雲が浮かぶ宇宙ホロ箔' },
+  radiant:      { en: 'Radiant Criss-Cross', ja: 'クロス格子箔',     cat: 'prism',     noteEn: 'Fine diagonal cross-hatch diffraction',     noteJa: '緻密な斜め格子が輝く回折箔' },
+  reverse:      { en: 'Reverse Holo',        ja: 'リバース箔',       cat: 'metallic',  noteEn: 'Satin silver sheen with restrained rainbow', noteJa: '銀地ベースの落ち着いた光沢箔' },
+  'secret-gold':{ en: 'Secret Rare Gold',    ja: 'シークレット金箔', cat: 'metallic',  noteEn: 'Etched golden lattice collector stock',     noteJa: '彫刻格子入りの特別金箔仕上げ' },
+  gold:         { en: 'Brushed Gold',        ja: 'ヘアライン金箔',   cat: 'metallic',  noteEn: 'Fine brushed metallic gold leaf film',      noteJa: '繊細な筋目が入った金属金箔' },
+  silver:       { en: 'Brushed Silver',      ja: 'ヘアライン銀箔',   cat: 'metallic',  noteEn: 'Clean brushed metallic silver film',        noteJa: '清涼な筋目が入った金属銀箔' },
+  ice22:        { en: 'Fractured Opal',      ja: 'オパール破片箔',   cat: 'prism',     noteEn: 'Iridescent opal shard refraction',          noteJa: 'オパール調の遊色破片ホログラム' },
+  lathe22:      { en: 'Spun Silver',         ja: '旋盤銀箔',         cat: 'metallic',  noteEn: 'Radial lathe-turned metallic sheen',        noteJa: '同心円状に輝く旋盤仕上げ銀箔' },
+  oil:          { en: 'Oil Slick',           ja: '玉虫オイル箔',     cat: 'specialty', noteEn: 'Chromatic petrol-film iridescence',         noteJa: '玉虫色に変化する偏光フィルム' },
+  scale:        { en: 'Dragon Scales',       ja: '龍鱗ホロ箔',       cat: 'specialty', noteEn: 'Layered overlapping scale shimmer',         noteJa: '鱗状に重なり合う特殊ホロ箔' },
+  confetti:     { en: 'Gold Confetti',       ja: '金吹雪箔',         cat: 'sparkle',   noteEn: 'Scattered festive gold foil flakes',        noteJa: '金箔片を散らした華やかな素材' },
+  aurora:       { en: 'Aurora',              ja: 'オーロラ箔',       cat: 'specialty', noteEn: 'Soft northern-lights colour transition',    noteJa: '柔らかな極光グラデーション箔' },
+  dotfoil:      { en: 'Micro Dots',          ja: 'ドットホロ箔',     cat: 'sparkle',   noteEn: 'Precision halftone optical dot matrix',     noteJa: '規則的な微細ドット配列ホロ箔' },
+  phosphor:     { en: 'Glow in the Dark',    ja: '蓄光ホスファー',   cat: 'specialty', noteEn: 'Luminous pale-green vinyl stock look',      noteJa: '蓄光ソフビ風の淡緑発光ベース' },
+  diamond38:    { en: 'Diamond Facets',      ja: 'ダイヤカット箔',   cat: 'prism',     noteEn: 'Crisp four-quadrant diamond prism film',    noteJa: '四面ダイヤカットの定番プリズム' },
+  grid38:       { en: 'Laser Lattice',       ja: 'レーザー格子箔',   cat: 'prism',     noteEn: 'High-contrast dark-ground laser grid',      noteJa: '暗地に映える高コントラスト格子' },
+  leaf38:       { en: 'Gold Leaf',           ja: '本金箔調',         cat: 'metallic',  noteEn: 'Warm traditional beaten gold-leaf tone',    noteJa: '伝統的な金箔風の温かな輝き' },
+  silver38:     { en: 'Silver Leaf',         ja: '本銀箔調',         cat: 'metallic',  noteEn: 'Cool traditional silver-leaf foil stock',   noteJa: '端正な銀箔調のメタリック素材' },
+  pearl38:      { en: 'Iridescent Pearl',    ja: '真珠パール箔',     cat: 'specialty', noteEn: 'Soft mother-of-pearl pastel shimmer',       noteJa: '真珠層のような淡い偏光仕上げ' },
+  wave38:       { en: 'Embossed Waves',      ja: 'エンボス波紋箔',   cat: 'specialty', noteEn: 'Sculpted wave diffraction pattern',         noteJa: '立体的な波紋のエンボスホロ箔' },
+  star38:       { en: 'Star Prism',          ja: 'スタープリズム箔', cat: 'sparkle',   noteEn: 'Sparkling starburst holographic film',      noteJa: '星芒が弾ける王道スター箔' },
+  glass38:      { en: 'Stained Glass',       ja: 'ステンドグラス箔', cat: 'prism',     noteEn: 'Leaded mosaic facet refraction',            noteJa: 'モザイク状の多面ステンド箔' },
+  fan38:        { en: 'Fan Prism (Ōgi)',     ja: '扇プリズム箔',     cat: 'specialty', noteEn: 'Radiating Japanese folding-fan motif',      noteJa: '扇形に広がる和風プリズム箔' },
+  faninv38:     { en: 'Inverted Fan Prism',  ja: '反転扇プリズム箔', cat: 'specialty', noteEn: 'Counter-sweeping inverted fan lattice',     noteJa: '逆向きの扇文様が交差する箔' },
+  blackprism38: { en: 'Black Prism (Kuro)',  ja: '黒プリズム箔',     cat: 'prism',     noteEn: 'Obsidian ground with vivid spectral edge',  noteJa: '漆黒地に虹が走る黒プリズム箔' },
+  angel38:      { en: 'Angel Aluminum',      ja: 'エンジェルアルミ', cat: 'metallic',  noteEn: 'Bright ice-silver halo metallic stock',     noteJa: '澄んだ銀光沢のアルミ調素材' },
+  emboss38:     { en: 'Embossed Metal',      ja: '型押し金属箔',     cat: 'metallic',  noteEn: 'Pressed antique bronze-gold texture',       noteJa: '重厚な型押し金属風の箔素材' },
+  omamori38:    { en: 'Tinted Clear Film',   ja: 'お守り透明箔',     cat: 'specialty', noteEn: 'Translucent talisman glaze shimmer',        noteJa: '透け感のあるお守り風フィルム' },
+};
+
+const CENTER_PATTERN_SPECIMENS4235 = [
+  { key: 'rays',       en: 'Sunburst Rays',     ja: '集中線・旭光',   cat: 'effect', noteEn: 'Radiating vintage Shōwa comic rays',      noteJa: '昭和印刷風の力強い放射線地模様' },
+  { key: 'speedlines', en: 'Radial Speedlines', ja: 'スピード線',     cat: 'effect', noteEn: 'High-energy manga action burst lines',    noteJa: '勢いのある漫画風集中ライン' },
+  { key: 'halftone',   en: 'Chunky Halftone',   ja: '網点ハーフトーン', cat: 'effect', noteEn: 'Bold screen-printed comic dot screen',    noteJa: '印刷物の風合いを出す太めの網点' },
+  { key: 'rings',      en: 'Concentric Rings',  ja: '同心円波紋',     cat: 'effect', noteEn: 'Hypnotic concentric target ripples',      noteJa: '中央から広がる同心円リング' },
+  { key: 'stripes',    en: 'Diagonal Stripes',  ja: '斜め縞',         cat: 'effect', noteEn: 'Crisp diagonal candy-wrapper stripes',    noteJa: 'すっきりとした斜めストライプ' },
+  { key: 'seigaiha',   en: 'Seigaiha Waves',    ja: '青海波（地模様）', cat: 'wagara', noteEn: 'Traditional ocean-wave backing motif',    noteJa: '伝統的な青海波の全面地模様' },
+];
+
+const SAMPLE_BOOK_CAT_LABELS4235 = {
+  all:       ['All', 'すべて', '全部', '全部', '전체', 'ทั้งหมด'],
+  favs:      ['★ Favourites', '★ お気に入り', '★ 收藏', '★ 收藏', '★ 즐겨찾기', '★ รายการโปรด'],
+  recent:    ['Recent', '最近使用', '最近使用', '最近使用', '최근 사용', 'ล่าสุด'],
+  prism:     ['Prism & Holo', 'プリズム箔', '稜鏡箔', '棱镜箔', '프리즘', 'ปริซึม'],
+  metallic:  ['Metallic & Leaf', '金属・金銀箔', '金屬金銀箔', '金属金银箔', '메탈릭', 'เมทัลลิก'],
+  sparkle:   ['Sparkle & Star', 'ラメ・星屑', '閃粉星塵', '闪粉星尘', '글리터', 'กลิตเตอร์'],
+  specialty: ['Specialty & Washi', '特殊・和風箔', '特殊和風箔', '特殊和风箔', '특수 소재', 'วัสดุพิเศษ'],
+  wagara:    ['Classic Wagara', '伝統和柄', '傳統和柄', '传统和柄', '전통 문양', 'ลายดั้งเดิม'],
+  monster:   ['Monster Motifs', '怪奇・昭和文様', '怪奇紋樣', '怪奇纹样', '괴수 문양', 'ลายสัตว์ประหลาด'],
+  effect:    ['Centre Effects', '効果・網点', '效果網點', '效果网点', '효과 패턴', 'ลายเอฟเฟกต์'],
+};
+
+function sbLoc4235(key) {
+  const row = SAMPLE_BOOK_CAT_LABELS4235[key];
+  return row ? pickLocaleLabel(row) : key;
+}
+
+function buildPatternSwatchSvg4235(key, isCentreEffect, s) {
+  const uid = 'sbp4235-' + ++pressSequence;
+  const ink = (s && s.accent) || '#1d1b18';
+  const gold = (s && s.gold) || '#dfb064';
+  const paper = (s && s.col1) || '#f6f0e4';
+  if (isCentreEffect) {
+    let body = '';
+    if (key === 'rays') {
+      const slices = [];
+      for (let i = 0; i < 16; i++) {
+        const a1 = ((i * 22.5) * Math.PI) / 180;
+        const a2 = (((i + 0.5) * 22.5) * Math.PI) / 180;
+        slices.push(`M100,100 L${(100 + Math.cos(a1) * 160).toFixed(1)},${(100 + Math.sin(a1) * 160).toFixed(1)} L${(100 + Math.cos(a2) * 160).toFixed(1)},${(100 + Math.sin(a2) * 160).toFixed(1)} Z`);
+      }
+      body = `<path d="${slices.join(' ')}" fill="${ink}" opacity="0.78"/>`;
+    } else if (key === 'speedlines') {
+      const lines = [];
+      for (let i = 0; i < 36; i++) {
+        const a = ((i * 10) * Math.PI) / 180;
+        const r1 = i % 2 ? 32 : 44;
+        lines.push(`M${(100 + Math.cos(a) * r1).toFixed(1)},${(100 + Math.sin(a) * r1).toFixed(1)} L${(100 + Math.cos(a) * 155).toFixed(1)},${(100 + Math.sin(a) * 155).toFixed(1)}`);
+      }
+      body = `<path d="${lines.join(' ')}" stroke="${ink}" stroke-width="3.2" opacity="0.82"/>`;
+    } else if (key === 'halftone') {
+      body = `<defs><pattern id="${uid}ht" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="4.5" fill="${ink}" opacity="0.78"/></pattern></defs><rect width="200" height="200" fill="url(#${uid}ht)"/>`;
+    } else if (key === 'rings') {
+      body = [18, 36, 54, 72, 90, 108].map((r) => `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${ink}" stroke-width="5.5" opacity="0.75"/>`).join('');
+    } else if (key === 'stripes') {
+      body = `<defs><pattern id="${uid}st" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="22" fill="${ink}" opacity="0.75"/></pattern></defs><rect width="200" height="200" fill="url(#${uid}st)"/>`;
+    } else {
+      body = `<defs>${buildCutlerPatternDef(uid + 'sg', 'seigaiha', ink, ink, 34, 2)}</defs><rect width="200" height="200" fill="url(#${uid}sg)"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${gold}"/>${body}<rect x="2" y="2" width="196" height="196" fill="none" stroke="${ink}" stroke-opacity="0.22" stroke-width="2"/></svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><defs>${buildCutlerPatternDef(uid, key, ink, ink, 36, 2)}</defs><rect width="200" height="200" fill="${gold}"/><rect width="200" height="200" fill="url(#${uid})"/><rect x="2" y="2" width="196" height="196" fill="none" stroke="${paper}" stroke-opacity="0.35" stroke-width="2"/></svg>`;
+}
+
+function buildMaterialSpecimenRecords4235(bookKind, items, s) {
+  const ja = studioLang === 'ja';
+  if (bookKind === 'foil') {
+    return items.map((item, i) => {
+      const key = item.style.holoStyle;
+      const meta = FOIL_SPECIMEN_META4235[key] || {
+        en: item.name.replace(/^\d+\.\s*/, ''),
+        ja: item.name.replace(/^\d+\.\s*/, ''),
+        cat: 'prism',
+        noteEn: 'Simulated holographic foil stock',
+        noteJa: 'ホログラム箔シミュレーション素材',
+      };
+      const catCode = 'F-' + String(i + 1).padStart(2, '0');
+      return {
+        index: i,
+        key,
+        catCode,
+        category: meta.cat,
+        item,
+        displayName: item.name,
+        primaryName: ja ? meta.ja : meta.en,
+        secondaryName: ja ? meta.en : meta.ja,
+        note: ja ? meta.noteJa : meta.noteEn,
+        searchBlob: (catCode + ' ' + key + ' ' + item.name + ' ' + meta.en + ' ' + meta.ja + ' ' + meta.cat).toLowerCase(),
+        isCurrent: s.backdrop === 'holo' && (s.holoStyle || 'prism') === key,
+        renderSpecimen: () =>
+          typeof buildFoilSampleSvg97 === 'function'
+            ? buildFoilSampleSvg97({ ...s, ...item.style }, 'sbf4235-' + ++pressSequence + '-')
+            : labPreview({ ...s, ...item.style }),
+        renderCharacter: () => labPreview({ ...s, ...item.style }),
+      };
+    });
+  }
+  if (bookKind === 'pattern') {
+    const out = [];
+    CENTER_PATTERN_SPECIMENS4235.forEach((cp, idx) => {
+      const catCode = 'P-' + String(idx + 1).padStart(2, '0');
+      const style = {
+        centerFillMode: 'pattern',
+        centerFillPattern: cp.key,
+        centerFillOp: Math.max(55, Number(s.centerFillOp) || 85),
+      };
+      const name = `${catCode} · ${ja ? cp.ja : cp.en}`;
+      out.push({
+        index: out.length,
+        key: 'center:' + cp.key,
+        catCode,
+        category: cp.cat,
+        item: { name, style },
+        displayName: name,
+        primaryName: ja ? cp.ja : cp.en,
+        secondaryName: ja ? cp.en : cp.ja,
+        note: ja ? cp.noteJa : cp.noteEn,
+        searchBlob: (catCode + ' ' + cp.key + ' ' + cp.en + ' ' + cp.ja + ' center pattern 地模様').toLowerCase(),
+        isCurrent: s.centerFillMode === 'pattern' && s.centerFillPattern === cp.key,
+        renderSpecimen: () => buildPatternSwatchSvg4235(cp.key, true, s),
+        renderCharacter: () => labPreview({ ...s, ...style }),
+      });
+    });
+    PATTERN_CATALOG_TSV.slice(0, 28).forEach((p, idx) => {
+      const catCode = 'P-' + String(idx + 7).padStart(2, '0');
+      const isMonster = idx >= 18;
+      const enFull = p.labels[0];
+      const jaFull = p.labels[1];
+      const style = { borderStyle: p.key, cornerStyle: 'match', layoutMode: 'band' };
+      const cardPatch = { pattern: p.key };
+      const name = formatPatternLabel(p.key);
+      out.push({
+        index: out.length,
+        key: 'wagara:' + p.key,
+        catCode,
+        category: isMonster ? 'monster' : 'wagara',
+        item: { name, style, card: cardPatch },
+        displayName: name,
+        primaryName: ja ? jaFull : enFull,
+        secondaryName: ja ? enFull.split(' (')[0] : jaFull,
+        note: isMonster
+          ? pickEnJa('Applies retro kaiju pattern to seal border & backing card', '怪奇文様をシール枠と台紙地模様に適用')
+          : pickEnJa('Applies traditional wagara motif to seal border & backing card', '伝統和柄をシール枠と台紙地模様に適用'),
+        searchBlob: (catCode + ' ' + p.key + ' ' + p.labels.join(' ') + (isMonster ? ' monster horror 怪奇' : ' wagara traditional 和柄')).toLowerCase(),
+        isCurrent: s.borderStyle === p.key && card && card.pattern === p.key,
+        renderSpecimen: () => buildPatternSwatchSvg4235(p.key, false, s),
+        renderCharacter: () => labPreview({ ...s, ...style }),
+      });
+    });
+    return out;
+  }
+  // Default: Borders (28 items from PATTERN_CATALOG_TSV)
+  return items.map((item, i) => {
+    const key = item.style.borderStyle;
+    const p = PATTERN_CATALOG_MAP.get(key);
+    const num = p ? p.number : String(i + 1).padStart(2, '0');
+    const catCode = 'B-' + num;
+    const isMonster = +num > 18;
+    const enLbl = p ? p.labels[0].split(' (')[0] : item.name;
+    const jpLbl = p ? p.labels[1] : '';
+    return {
+      index: i,
+      key,
+      catCode,
+      category: isMonster ? 'monster' : 'wagara',
+      item,
+      displayName: item.name,
+      primaryName: ja ? jpLbl : enLbl,
+      secondaryName: ja ? enLbl : jpLbl,
+      note: isMonster
+        ? pickEnJa('Shōwa kaiju & horror seal frame with matching corners', '昭和怪奇テイストの飾り枠と四隅モチーフ')
+        : pickEnJa('Traditional Japanese wagara frame with matching corners', '伝統和柄の飾り枠と四隅モチーフ'),
+      searchBlob: (catCode + ' ' + num + ' ' + key + ' ' + (p ? p.labels.join(' ') : item.name) + (isMonster ? ' horror monster 怪奇' : ' wagara classic 伝統')).toLowerCase(),
+      isCurrent: s.borderStyle === key,
+      renderSpecimen: () => buildPatternSwatchSvg4235(key, false, s),
+      renderCharacter: () => labPreview({ ...s, ...item.style }),
+    };
+  });
+}
+
+function openMaterialSpecimenInspector4235(opts) {
+  const { records, startIndex = 0, activeSticker, bookTitle, browserKey, onSelect, onApply, onFavChange, triggerEl } = opts;
+  if (!records || !records.length) return;
+  document.getElementById('materialSpecimenDialog4235')?.remove();
+
+  let curIdx = Math.max(0, Math.min(records.length - 1, startIndex));
+  let compareMode = false;
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'materialSpecimenDialog4235';
+  dlg.className = 'specimen-inspect-dlg4235';
+  dlg.setAttribute('aria-label', pickEnJa('Material Specimen Inspector', '素材見本 拡大ビュー'));
+  dlg.innerHTML =
+    '<header class="spec-insp-head4235">' +
+      '<div class="spec-insp-title4235">' +
+        '<span class="studio-dialog-seal" aria-hidden="true">見</span>' +
+        '<div><span class="spec-insp-code4235"></span><h3 class="spec-insp-name4235"></h3><small class="spec-insp-sub4235"></small></div>' +
+      '</div>' +
+      '<div class="spec-insp-nav4235">' +
+        '<button type="button" id="specPrev4235" title="' + escXml(pickEnJa('Previous specimen (←)', '前の見本 (←)')) + '">←</button>' +
+        '<button type="button" id="specNext4235" title="' + escXml(pickEnJa('Next specimen (→)', '次の見本 (→)')) + '">→</button>' +
+        '<button type="button" id="specFav4235" aria-pressed="false">☆</button>' +
+        '<button type="button" id="specClose4235" aria-label="' + escXml(pickEnJa('Close', '閉じる')) + '">×</button>' +
+      '</div>' +
+    '</header>' +
+    '<div class="spec-insp-body4235">' +
+      '<figure class="spec-insp-swatch-fig4235"><figcaption>' + escXml(pickEnJa('Material specimen (4× detail)', '素材見本（拡大）')) + '</figcaption><div class="spec-insp-swatch4235"></div></figure>' +
+      '<figure class="spec-insp-char-fig4235">' +
+        '<figcaption><span>' + escXml(pickEnJa('Preview on current character', '現在のキャラクターに試着')) + '</span>' +
+        '<label class="spec-insp-cmp-lbl4235"><input type="checkbox" id="specCompare4235"> ' + escXml(pickEnJa('Compare current', '現在と比較')) + '</label></figcaption>' +
+        '<div class="spec-insp-char-stage4235"></div>' +
+      '</figure>' +
+    '</div>' +
+    '<div class="spec-insp-meta4235"><span class="spec-insp-cat4235"></span><p class="spec-insp-note4235"></p></div>' +
+    '<footer class="spec-insp-foot4235">' +
+      '<span class="spec-insp-hint4235">' + escXml(pickEnJa('Preview only — Cancel leaves design & Undo history unchanged.', 'プレビュー専用：キャンセルで元の状態と履歴を保持します。')) + '</span>' +
+      '<button type="button" id="specCancel4235">' + escXml(pickEnJa('Close', '閉じる')) + '</button>' +
+      '<button type="button" id="specApply4235" class="primary">' + escXml(pickEnJa('Apply to plate', 'このシールに適用')) + '</button>' +
+    '</footer>';
+
+  const q = (sel) => dlg.querySelector(sel);
+  const render = () => {
+    const rec = records[curIdx];
+    const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+    const isFav = favs.has(rec.key);
+    q('.spec-insp-code4235').textContent = rec.catCode + ' · ' + bookTitle;
+    q('.spec-insp-name4235').textContent = rec.primaryName;
+    q('.spec-insp-sub4235').textContent = rec.secondaryName && rec.secondaryName !== rec.primaryName ? rec.secondaryName : '';
+    const encKey40 = rec.key && rec.key.startsWith('wagara:') ? rec.key.slice(7) : rec.key;
+    const encEntry40 = typeof getPatternEncyclopaediaEntry40 === 'function' ? getPatternEncyclopaediaEntry40(encKey40) : null;
+    const prov40 = encEntry40 && PATTERN_PROVENANCE_LABELS40[encEntry40.origin];
+    q('.spec-insp-cat4235').textContent = prov40 ? pickEnJa(prov40.en, prov40.ja) : sbLoc4235(rec.category);
+    q('.spec-insp-note4235').textContent = encEntry40 ? pickEnJa(encEntry40.symbolismEn, encEntry40.symbolismJa) : rec.note;
+    const favBtn = q('#specFav4235');
+    favBtn.textContent = isFav ? '★' : '☆';
+    favBtn.setAttribute('aria-pressed', String(isFav));
+    favBtn.title = isFav ? pickEnJa('Remove from favourites', 'お気に入りから外す') : pickEnJa('Add to favourites', 'お気に入りに追加');
+
+    q('.spec-insp-swatch4235').innerHTML = rec.renderSpecimen();
+    const charStage = q('.spec-insp-char-stage4235');
+    if (compareMode) {
+      charStage.classList.add('is-split');
+      charStage.innerHTML =
+        '<div class="spec-insp-split-col4235"><small>' + escXml(pickEnJa('Current', '現在')) + '</small><div class="labThumb">' + labPreview({ ...activeSticker }) + '</div></div>' +
+        '<div class="spec-insp-split-col4235"><small>' + escXml(rec.catCode) + '</small><div class="labThumb">' + rec.renderCharacter() + '</div></div>';
+    } else {
+      charStage.classList.remove('is-split');
+      charStage.innerHTML = '<div class="labThumb">' + rec.renderCharacter() + '</div>';
+    }
+    if (typeof onSelect === 'function') onSelect(rec);
+  };
+
+  q('#specPrev4235').onclick = () => {
+    curIdx = (curIdx - 1 + records.length) % records.length;
+    render();
+  };
+  q('#specNext4235').onclick = () => {
+    curIdx = (curIdx + 1) % records.length;
+    render();
+  };
+  q('#specCompare4235').onchange = (e) => {
+    compareMode = !!e.target.checked;
+    render();
+  };
+  q('#specFav4235').onclick = () => {
+    const rec = records[curIdx];
+    if (typeof togglePresetFav73 === 'function') togglePresetFav73(browserKey, rec.key);
+    if (typeof onFavChange === 'function') onFavChange(rec);
+    render();
+  };
+  q('#specApply4235').onclick = () => {
+    const rec = records[curIdx];
+    dlg.close();
+    if (typeof onApply === 'function') onApply(rec);
+  };
+  q('#specClose4235').onclick = q('#specCancel4235').onclick = () => dlg.close();
+  dlg.onclick = (e) => {
+    if (e.target === dlg) dlg.close();
+  };
+  dlg.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dlg.close();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      q('#specPrev4235').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      q('#specNext4235').click();
+    }
+  };
+  dlg.onclose = () => {
+    dlg.remove();
+    if (triggerEl && triggerEl.isConnected && typeof triggerEl.focus === 'function') {
+      triggerEl.focus({ preventScroll: true });
+    }
+  };
+
+  document.body.append(dlg);
+  dlg.showModal();
+  render();
+  q('#specClose4235').focus({ preventScroll: true });
+}
+
+function mountMaterialSampleBook4235(config) {
+  const {
+    bookKind,
+    browserKey,
+    bookTitle,
+    area,
+    tools,
+    grid,
+    items,
+    sticker,
+    sheetBtn,
+    onSelectRecord,
+    onApplyRecord,
+    onResetSelection,
+    syncSelectEl,
+  } = config;
+
+  const records = buildMaterialSpecimenRecords4235(bookKind, items, sticker);
+  grid.classList.add('sample-book-grid4235');
+  grid.dataset.sampleBook = bookKind;
+  grid.setAttribute('role', 'region');
+  grid.setAttribute('aria-label', bookTitle);
+
+  // 1. Live Character Preview Stage (reversible — never touches project state or Undo history)
+  const previewBox = document.createElement('div');
+  previewBox.id = 'sampleBookLiveStage4235';
+  previewBox.className = 'sample-book-stage4235';
+  previewBox.innerHTML =
+    '<div class="sb-stage-thumbs4235">' +
+      '<div class="sb-stage-card4235 sb-stage-before4235" hidden><small>' + escXml(pickEnJa('Current', '現在')) + '</small><div class="labThumb" data-sb-before></div></div>' +
+      '<div class="sb-stage-card4235 sb-stage-after4235"><small data-sb-after-lbl>' + escXml(pickEnJa('Live preview', '試着プレビュー')) + '</small><div class="labThumb" data-sb-after></div></div>' +
+    '</div>' +
+    '<div class="sb-stage-info4235">' +
+      '<div class="sb-stage-kicker4235"><span class="sb-code-pill4235" data-sb-code>—</span><span class="sb-cat-pill4235" data-sb-cat>' + escXml(bookTitle) + '</span></div>' +
+      '<strong class="sb-stage-name4235" data-sb-name>' + escXml(pickEnJa('Select a specimen to preview on your character', '見本を選んでキャラクターに試着')) + '</strong>' +
+      '<p class="sb-stage-note4235" data-sb-note>' + escXml(pickEnJa('Click any specimen below to preview. Cancel restores your original design without adding Undo history.', '下の見本をクリックして試着できます。キャンセルで履歴を増やさず元に戻ります。')) + '</p>' +
+      '<div class="sb-stage-controls4235">' +
+        '<label class="sb-cmp-toggle4235"><input type="checkbox" data-sb-compare> ' + escXml(pickEnJa('Compare current', '現在と比較')) + '</label>' +
+        '<button type="button" class="sb-inspect-btn4235" data-sb-inspect-stage disabled>' + escXml(pickEnJa('Inspect 4×', '拡大見本')) + '</button>' +
+      '</div>' +
+    '</div>';
+  grid.before(previewBox);
+
+  const beforeWrap = previewBox.querySelector('.sb-stage-before4235');
+  const beforeThumb = previewBox.querySelector('[data-sb-before]');
+  const afterThumb = previewBox.querySelector('[data-sb-after]');
+  const afterLbl = previewBox.querySelector('[data-sb-after-lbl]');
+  const codeEl = previewBox.querySelector('[data-sb-code]');
+  const catEl = previewBox.querySelector('[data-sb-cat]');
+  const nameEl = previewBox.querySelector('[data-sb-name]');
+  const noteEl = previewBox.querySelector('[data-sb-note]');
+  const cmpChk = previewBox.querySelector('[data-sb-compare]');
+  const stageInspectBtn = previewBox.querySelector('[data-sb-inspect-stage]');
+
+  let activeRec = records.find((r) => r.isCurrent) || null;
+  let selectedRec = null;
+  const renderLiveStage = (rec) => {
+    const shown = rec || activeRec;
+    if (!beforeThumb.dataset.rendered) {
+      beforeThumb.innerHTML = labPreview({ ...sticker });
+      beforeThumb.dataset.rendered = '1';
+    }
+    beforeWrap.hidden = !cmpChk.checked;
+    if (shown) {
+      afterThumb.innerHTML = shown.renderCharacter();
+      afterLbl.textContent = rec
+        ? rec.catCode + ' · ' + pickEnJa('Preview', 'プレビュー')
+        : shown.catCode + ' · ' + pickEnJa('Current', '現在');
+      codeEl.textContent = shown.catCode;
+      catEl.textContent = sbLoc4235(shown.category);
+      nameEl.textContent = shown.primaryName + (shown.secondaryName && shown.secondaryName !== shown.primaryName ? ' · ' + shown.secondaryName : '');
+      noteEl.textContent = shown.note;
+      stageInspectBtn.disabled = false;
+    } else {
+      afterThumb.innerHTML = labPreview({ ...sticker });
+      afterLbl.textContent = pickEnJa('Current', '現在');
+      codeEl.textContent = '—';
+      catEl.textContent = bookTitle;
+      stageInspectBtn.disabled = true;
+    }
+  };
+  cmpChk.onchange = () => renderLiveStage(selectedRec);
+
+  // 2. Category, Favourites & Recent Filter Strip (Takeo Mihonchō index tabs)
+  const filterStrip = document.createElement('div');
+  filterStrip.className = 'sample-book-filters4235';
+  filterStrip.setAttribute('role', 'toolbar');
+  filterStrip.setAttribute('aria-label', pickEnJa('Sample book filters', '素材見本帳フィルター'));
+
+  let searchInput = bookKind === 'border' ? tools.querySelector('#borderSearchInput') : null;
+  let countOut = bookKind === 'border' ? tools.querySelector('output') : null;
+  if (!searchInput) {
+    searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.id = bookKind === 'foil' ? 'foilSearchInput4235' : 'patternSearchInput4235';
+    searchInput.placeholder = bookKind === 'foil'
+      ? pickEnJa('Search foils or code (e.g. F-04, Star)…', '箔名・番号で検索 (例: F-04, 金)…')
+      : pickEnJa('Search patterns or code (e.g. P-07, Seigaiha)…', '模様名・番号で検索 (例: P-07, 青海波)…');
+    searchInput.setAttribute('aria-label', searchInput.placeholder);
+    countOut = document.createElement('output');
+    countOut.className = 'sb-count4235';
+    countOut.setAttribute('aria-live', 'polite');
+    tools.prepend(searchInput, countOut);
+  }
+
+  const catKeys =
+    bookKind === 'foil'
+      ? ['all', 'favs', 'recent', 'prism', 'metallic', 'sparkle', 'specialty']
+      : bookKind === 'pattern'
+        ? ['all', 'favs', 'recent', 'effect', 'wagara', 'monster']
+        : ['all', 'favs', 'recent', 'wagara', 'monster'];
+
+  let activeCat = 'all';
+  const pillMap = new Map();
+  for (const ck of catKeys) {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'sb-cat-pill4235';
+    pill.dataset.sbCat = ck;
+    pill.textContent = sbLoc4235(ck);
+    pill.setAttribute('aria-pressed', String(ck === 'all'));
+    pill.onclick = () => {
+      activeCat = ck;
+      for (const [k, b] of pillMap.entries()) b.setAttribute('aria-pressed', String(k === ck));
+      if (syncSelectEl && bookKind === 'border') {
+        syncSelectEl.value = ck === 'wagara' ? '1' : ck === 'monster' ? '2' : '0';
+      }
+      applyFilter();
+    };
+    pillMap.set(ck, pill);
+    filterStrip.append(pill);
+  }
+  previewBox.after(filterStrip);
+
+  // 3. Lazy SVG preview renderer (renders only visible cards in small batches)
+  const tileEls = [];
+  const renderCardPreview = (rec, tile) => {
+    if (tile.dataset.sbRendered === '1') return;
+    tile.dataset.sbRendered = '1';
+    const thumb = tile.querySelector('.labThumb');
+    if (!thumb) return;
+    if (bookKind === 'foil') {
+      thumb.innerHTML = rec.renderSpecimen();
+    } else if (bookKind === 'pattern') {
+      thumb.innerHTML = rec.renderSpecimen();
+    } else {
+      thumb.innerHTML = rec.renderCharacter();
+    }
+  };
+
+  let observer = null;
+  if (typeof IntersectionObserver === 'function') {
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const tile = entry.target;
+          const idx = Number(tile.dataset.sbIdx);
+          const rec = records[idx];
+          if (rec) renderCardPreview(rec, tile);
+          observer.unobserve(tile);
+        }
+      },
+      { root: area, rootMargin: '160px 0px', threshold: 0.01 }
+    );
+  }
+
+  const refreshFavStars = () => {
+    const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+    records.forEach((rec, i) => {
+      const tile = tileEls[i];
+      if (!tile) return;
+      const on = favs.has(rec.key);
+      const star = tile.querySelector('[data-sb-fav4235]');
+      if (star) {
+        star.textContent = on ? '★' : '☆';
+        star.setAttribute('aria-pressed', String(on));
+        star.classList.toggle('is-fav', on);
+      }
+      tile.classList.toggle('starred', on);
+    });
+  };
+
+  const selectRecord = (rec) => {
+    selectedRec = rec;
+    grid.querySelector('.selected')?.classList.remove('selected');
+    grid.querySelectorAll('article > button[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const tile = tileEls[rec.index];
+    if (tile) {
+      renderCardPreview(rec, tile);
+      tile.classList.add('selected');
+      tile.querySelector('button')?.setAttribute('aria-pressed', 'true');
+    }
+    renderLiveStage(rec);
+    if (typeof onSelectRecord === 'function') onSelectRecord(rec);
+  };
+
+  const openInspectorFor = (rec, triggerEl) => {
+    const visibleRecords = records.filter((_, i) => tileEls[i] && !tileEls[i].hidden);
+    const list = visibleRecords.length ? visibleRecords : records;
+    const startIdx = Math.max(0, list.indexOf(rec));
+    openMaterialSpecimenInspector4235({
+      records: list,
+      startIndex: startIdx,
+      activeSticker: sticker,
+      bookTitle,
+      browserKey,
+      triggerEl,
+      onSelect: (chosen) => selectRecord(chosen),
+      onApply: (chosen) => {
+        if (typeof recordPresetRecent73 === 'function') recordPresetRecent73(browserKey, chosen.key);
+        if (typeof onApplyRecord === 'function') onApplyRecord(chosen, false);
+      },
+      onFavChange: () => {
+        refreshFavStars();
+        if (activeCat === 'favs') applyFilter();
+      },
+    });
+  };
+
+  stageInspectBtn.onclick = () => {
+    const rec = selectedRec || activeRec || records[0];
+    if (rec) openInspectorFor(rec, stageInspectBtn);
+  };
+
+  // Build specimen cards (strictly 1 <button> per <article> + non-button accessible overlays)
+  const initialFavs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+  records.forEach((rec, i) => {
+    const tile = document.createElement('article');
+    tile.className = 'specimen-card4235' + (rec.isCurrent ? ' is-current-plate4235' : '');
+    tile.dataset.sbIdx = String(i);
+    tile.dataset.sbKey = rec.key;
+    tile.dataset.sbCode = rec.catCode;
+    tile.dataset.sbCat = rec.category;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', 'false');
+
+    const headMeta = document.createElement('span');
+    headMeta.className = 'sb-card-meta4235';
+    headMeta.innerHTML =
+      '<span class="sb-card-code4235">' + escXml(rec.catCode) + '</span>' +
+      '<span class="sb-card-cat4235">' + escXml(sbLoc4235(rec.category)) + '</span>' +
+      (rec.isCurrent ? '<span class="sb-card-active4235">' + escXml(pickEnJa('Active', '使用中')) + '</span>' : '');
+
+    const thumb = document.createElement('span');
+    thumb.className = 'labThumb sb-specimen-thumb4235';
+
+    btn.append(headMeta, thumb);
+    if (bookKind === 'border') {
+      btn.append(renderPatternQuickStrip(rec.key));
+    }
+
+    if (rec.secondaryName && rec.secondaryName !== rec.primaryName && bookKind !== 'border') {
+      const sub = document.createElement('span');
+      sub.className = 'sb-card-sub4235';
+      sub.textContent = rec.secondaryName;
+      btn.append(sub);
+    }
+
+    // Keep item.name as the final text element in <article> (preserves patterns.py contract)
+    const lbl = document.createElement('span');
+    lbl.className = 'sb-card-title4235';
+    lbl.textContent = rec.displayName;
+    btn.append(lbl);
+
+    btn.onclick = () => selectRecord(rec);
+    btn.ondblclick = () => openInspectorFor(rec, btn);
+
+    // Non-button accessible overlay controls (keeps `.labGrid article button` strictly 1:1)
+    const favCtrl = document.createElement('span');
+    favCtrl.setAttribute('role', 'button');
+    favCtrl.tabIndex = 0;
+    favCtrl.className = 'sb-card-fav4235' + (initialFavs.has(rec.key) ? ' is-fav' : '');
+    favCtrl.dataset.sbFav4235 = rec.key;
+    favCtrl.textContent = initialFavs.has(rec.key) ? '★' : '☆';
+    favCtrl.setAttribute('aria-pressed', String(initialFavs.has(rec.key)));
+    favCtrl.setAttribute('aria-label', pickEnJa('Toggle favourite: ', 'お気に入り切替: ') + rec.primaryName);
+    favCtrl.title = pickEnJa('Favourite (F)', 'お気に入り (F)');
+    const doFav = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof togglePresetFav73 === 'function') togglePresetFav73(browserKey, rec.key);
+      refreshFavStars();
+      if (activeCat === 'favs') applyFilter();
+    };
+    favCtrl.onclick = doFav;
+    favCtrl.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') doFav(e);
+    };
+
+    const inspCtrl = document.createElement('span');
+    inspCtrl.setAttribute('role', 'button');
+    inspCtrl.tabIndex = 0;
+    inspCtrl.className = 'sb-card-inspect4235';
+    inspCtrl.dataset.sbInspect4235 = rec.key;
+    inspCtrl.textContent = '⤢';
+    inspCtrl.setAttribute('aria-label', pickEnJa('Inspect specimen: ', '見本を拡大表示: ') + rec.primaryName);
+    inspCtrl.title = pickEnJa('Inspect 4× (I)', '拡大見本 (I)');
+    const doInsp = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openInspectorFor(rec, btn);
+    };
+    inspCtrl.onclick = doInsp;
+    inspCtrl.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') doInsp(e);
+    };
+
+    tile.append(btn, favCtrl, inspCtrl);
+    grid.append(tile);
+    tileEls.push(tile);
+
+    // Render first 12 immediately; defer the rest via IntersectionObserver
+    if (i < 12 || !observer) {
+      renderCardPreview(rec, tile);
+    } else {
+      observer.observe(tile);
+    }
+  });
+
+  // 4. Unified search + category + favourites + recent filtering
+  const norm = (str) =>
+    String(str || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
+  const applyFilter = () => {
+    const q = norm(searchInput ? searchInput.value : '');
+    const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+    const recents = typeof getPresetRecents73 === 'function' ? new Set(getPresetRecents73(browserKey)) : new Set();
+    let visibleCount = 0;
+    records.forEach((rec, i) => {
+      const tile = tileEls[i];
+      if (!tile) return;
+      const textOk =
+        !q ||
+        (/^\d+$/.test(q) ? +(rec.catCode.replace(/^\D+/, '')) === +q : rec.searchBlob.includes(q));
+      let catOk = true;
+      if (activeCat === 'favs') catOk = favs.has(rec.key);
+      else if (activeCat === 'recent') catOk = recents.has(rec.key);
+      else if (activeCat !== 'all') catOk = rec.category === activeCat;
+      const show = textOk && catOk;
+      tile.hidden = !show;
+      if (show) {
+        visibleCount++;
+        if (visibleCount <= 12) renderCardPreview(rec, tile);
+      }
+    });
+    if (countOut) {
+      countOut.textContent = visibleCount
+        ? visibleCount + ' / ' + records.length
+        : pickEnJa('No matching specimens', '該当する見本がありません');
+    }
+    if (sheetBtn) sheetBtn.disabled = !visibleCount;
+    if (selectedRec && tileEls[selectedRec.index]?.hidden) {
+      selectedRec = null;
+      grid.querySelector('.selected')?.classList.remove('selected');
+      renderLiveStage(null);
+      if (typeof onResetSelection === 'function') onResetSelection();
+    }
+  };
+
+  if (searchInput) searchInput.oninput = applyFilter;
+  if (syncSelectEl && bookKind === 'border') {
+    syncSelectEl.onchange = () => {
+      const next = syncSelectEl.value === '1' ? 'wagara' : syncSelectEl.value === '2' ? 'monster' : 'all';
+      activeCat = next;
+      for (const [k, b] of pillMap.entries()) b.setAttribute('aria-pressed', String(k === next));
+      applyFilter();
+    };
+  }
+
+  // 5. Full keyboard navigation across visible specimen cards (Arrow keys, Home, End, F, I)
+  grid.addEventListener('keydown', (e) => {
+    const btn = e.target.closest('article > button');
+    if (!btn) return;
+    const visBtns = tileEls
+      .filter((t) => !t.hidden)
+      .map((t) => t.querySelector('button'))
+      .filter(Boolean);
+    const cur = visBtns.indexOf(btn);
+    if (cur === -1) return;
+
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      btn.parentElement.querySelector('[data-sb-fav4235]')?.click();
+      return;
+    }
+    if (e.key === 'i' || e.key === 'I') {
+      e.preventDefault();
+      const rec = records[Number(btn.parentElement.dataset.sbIdx)];
+      if (rec) openInspectorFor(rec, btn);
+      return;
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    let cols = 1;
+    if (visBtns.length > 1) {
+      const top0 = visBtns[0].getBoundingClientRect().top;
+      cols = Math.max(1, visBtns.filter((b) => Math.abs(b.getBoundingClientRect().top - top0) < 6).length);
+    }
+    let next = cur;
+    if (e.key === 'ArrowRight') next = Math.min(visBtns.length - 1, cur + 1);
+    else if (e.key === 'ArrowLeft') next = Math.max(0, cur - 1);
+    else if (e.key === 'ArrowDown') next = Math.min(visBtns.length - 1, cur + cols);
+    else if (e.key === 'ArrowUp') next = Math.max(0, cur - cols);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = visBtns.length - 1;
+    const targetBtn = visBtns[next];
+    if (targetBtn) {
+      targetBtn.focus();
+      targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+
+  renderLiveStage(null);
+  applyFilter();
+
+  return {
+    records,
+    reset() {
+      selectedRec = null;
+      grid.querySelector('.selected')?.classList.remove('selected');
+      grid.querySelectorAll('article > button[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      renderLiveStage(null);
+    },
+    destroy() {
+      if (observer) observer.disconnect();
+    },
+  };
+}

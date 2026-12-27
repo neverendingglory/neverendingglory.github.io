@@ -724,7 +724,7 @@ function pressVariationGroups(s, foilOnly = false) {
     Type: {
       titleFont: pickRand(
         /[ぁ-ヿ一-龯]/.test(s.titleText)
-          ? TITLE_FONTS.filter((f) => ['Yuji Boku', 'Dela Gothic One'].includes(f.family))
+          ? TITLE_FONTS.filter((f) => ['Yuji Boku', 'Dela Gothic One', 'Noto Sans JP', 'Noto Serif JP'].includes(f.family))
           : TITLE_FONTS
       ).family,
       kanjiFont: pickRand(KANJI_FONTS).family,
@@ -1447,7 +1447,7 @@ function installWorkshop() {
           grid.children[i].querySelector('.labThumb').innerHTML = labPreview({ ...s, ...item.style });
         });
     
-      const jpBtn = makeLabButton(pickEnJa('Japanese Colour Studio', '日本の伝統色スタジオ'), () => {
+      const jpBtn = makeLabButton(pickEnJa('Japanese Colour Atlas', '日本の伝統色アトラス'), () => {
         area.replaceChildren();
         renderJapaneseColourStudio74(area, s, () => open('Colourways', true));
       });
@@ -1555,7 +1555,21 @@ function installWorkshop() {
       light.oninput = () => document.documentElement.style.setProperty('--lab-glare', light.value / 100);
     }
     const sheet = document.createElement('button');
-    if (tab === 'Borders') mountBorderSearchBar(tools, grid, items, sheet);
+    if (tab === 'Borders') {
+      mountBorderSearchBar(tools, grid, items, sheet);
+      const sashBtn = makeLabButton(pickEnJa('Sashiko Studio · 刺し子', '刺し子工房'), () => {
+        area.replaceChildren();
+        renderSashikoStudioPanel37(area, s, () => open('Borders', true));
+      });
+      sashBtn.id = 'btnOpenSashikoStudio37';
+      sashBtn.className = 'primary';
+      const encBtn = makeLabButton(pickEnJa('Pattern Encyclopaedia · 和柄図鑑', '和柄・文様図鑑'), () => {
+        area.replaceChildren();
+        renderPatternEncyclopaediaPanel40(area, s, () => open('Borders', true));
+      });
+      encBtn.id = 'btnOpenPatternEncyclopaedia40';
+      tools.append(sashBtn, encBtn);
+    }
     sheet.textContent = 'Contact sheet PNG';
     sheet.onclick = async () => {
       const chosen = items.filter((_, i) => grid.children[i].classList.contains('starred'));
@@ -1660,6 +1674,7 @@ function installWorkshop() {
       };
       updateVariationCompare();
     }
+    let sampleBookHandle4235 = null;
     const apply = (all) => {
       const hasMix = tab === 'Variations' && Object.keys(mixRecipe).length > 0;
       const patchStyle = hasMix ? { ...mixRecipe } : (selected ? selected.style : null);
@@ -1667,6 +1682,11 @@ function installWorkshop() {
       if (!patchStyle) return;
       for (const target of all ? stickers : [s]) Object.assign(target, patchStyle);
       if (!hasMix && selected && selected.card) Object.assign(card, selected.card);
+      if (tab === 'Foil' && patchStyle.holoStyle && typeof recordPresetRecent73 === 'function') {
+        recordPresetRecent73('sHoloStyle', patchStyle.holoStyle);
+      } else if (tab === 'Borders' && patchStyle.borderStyle && typeof recordPresetRecent73 === 'function') {
+        recordPresetRecent73('sBorderStyle', patchStyle.borderStyle);
+      }
       storeStyleEntry('recent', { name: patchName, ...extractStylePatch(patchStyle, (!hasMix && selected && selected.card) || {}) });
       labSave(
         studioLang === 'ja'
@@ -1682,7 +1702,8 @@ function installWorkshop() {
     if (labResetBtn) {
       labResetBtn.onclick = () => {
         selected = null;
-        grid.querySelector('.selected')?.classList.remove('selected');
+        if (sampleBookHandle4235) sampleBookHandle4235.reset();
+        else grid.querySelector('.selected')?.classList.remove('selected');
         for (const k of Object.keys(mixRecipe)) delete mixRecipe[k];
         for (const k of Object.keys(mixSources)) delete mixSources[k];
         labEl('labChoice').textContent = pickEnJa('Choose a design', 'デザインを選択');
@@ -1690,41 +1711,74 @@ function installWorkshop() {
         updateVariationCompare();
       };
     }
-    items.forEach((item) => {
-      const tile = document.createElement('article'),
-        btn = document.createElement('button');
-      const model = { ...s, ...item.style };
-      if (item.style.titleFont) ensureFontLoaded(findFont(model.titleFont, TITLE_FONTS), model.titleText);
-      if (item.style.kanjiFont) ensureFontLoaded(findFont(model.kanjiFont, KANJI_FONTS), model.kanjiText);
-      btn.innerHTML =
-        '<span class="labThumb">' + labPreview(model) + '</span><span>' + escXml(item.name) + '</span>';
-      if (tab === 'Borders')
-        btn.querySelector('.labThumb').after(renderPatternQuickStrip(item.style.borderStyle));
-      btn.onclick = () => {
-        grid.querySelector('.selected')?.classList.remove('selected');
-        tile.classList.add('selected');
-        selected = item;
-        if (tab !== 'Variations' || !Object.keys(mixRecipe).length) {
-          labEl('labChoice').textContent = item.name;
-        }
-        labEl('labApply').disabled = labEl('labAll').disabled = false;
-        updateVariationCompare();
-      };
-      tile.append(btn);
-      grid.append(tile);
-      if (tab === 'Variations') {
-        const pin = document.createElement('button');
-        pin.className = 'labPin';
-        pin.textContent = '☆';
-        pin.title = 'Star for comparison and save to Favourites';
-        pin.onclick = () => {
-          const on = tile.classList.toggle('starred');
-          pin.textContent = on ? '★' : '☆';
-          if (on) storeStyleEntry('saved', { name: item.name, ...extractStylePatch(item.style, {}) });
+    if ((tab === 'Borders' || tab === 'Foil') && typeof mountMaterialSampleBook4235 === 'function') {
+      const isFoil = tab === 'Foil';
+      sampleBookHandle4235 = mountMaterialSampleBook4235({
+        bookKind: isFoil ? 'foil' : 'border',
+        browserKey: isFoil ? 'sHoloStyle' : 'sBorderStyle',
+        bookTitle: isFoil
+          ? pickEnJa('Foil Sample Book · 箔見本帳', '箔見本帳')
+          : pickEnJa('Border & Pattern Sample Book · 枠文様見本帳', '枠文様見本帳'),
+        area,
+        tools,
+        grid,
+        items,
+        sticker: s,
+        sheetBtn: sheet,
+        syncSelectEl: isFoil ? null : labEl('groups32'),
+        onSelectRecord: (rec) => {
+          selected = rec.item;
+          labEl('labChoice').textContent = rec.item.name;
+          labEl('labApply').disabled = labEl('labAll').disabled = false;
+          if (labResetBtn) labResetBtn.disabled = false;
+        },
+        onApplyRecord: (rec, all) => {
+          selected = rec.item;
+          apply(!!all);
+        },
+        onResetSelection: () => {
+          selected = null;
+          labEl('labChoice').textContent = pickEnJa('Choose a design', 'デザインを選択');
+          labEl('labApply').disabled = labEl('labAll').disabled = true;
+          if (labResetBtn) labResetBtn.disabled = true;
+        },
+      });
+    } else {
+      items.forEach((item) => {
+        const tile = document.createElement('article'),
+          btn = document.createElement('button');
+        const model = { ...s, ...item.style };
+        if (item.style.titleFont) ensureFontLoaded(findFont(model.titleFont, TITLE_FONTS), model.titleText);
+        if (item.style.kanjiFont) ensureFontLoaded(findFont(model.kanjiFont, KANJI_FONTS), model.kanjiText);
+        btn.innerHTML =
+          '<span class="labThumb">' + labPreview(model) + '</span><span>' + escXml(item.name) + '</span>';
+        btn.onclick = () => {
+          grid.querySelector('.selected')?.classList.remove('selected');
+          tile.classList.add('selected');
+          selected = item;
+          if (tab !== 'Variations' || !Object.keys(mixRecipe).length) {
+            labEl('labChoice').textContent = item.name;
+          }
+          labEl('labApply').disabled = labEl('labAll').disabled = false;
+          if (labResetBtn) labResetBtn.disabled = false;
+          updateVariationCompare();
         };
-        tile.append(pin);
-      }
-    });
+        tile.append(btn);
+        grid.append(tile);
+        if (tab === 'Variations') {
+          const pin = document.createElement('button');
+          pin.className = 'labPin';
+          pin.textContent = '☆';
+          pin.title = 'Star for comparison and save to Favourites';
+          pin.onclick = () => {
+            const on = tile.classList.toggle('starred');
+            pin.textContent = on ? '★' : '☆';
+            if (on) storeStyleEntry('saved', { name: item.name, ...extractStylePatch(item.style, {}) });
+          };
+          tile.append(pin);
+        }
+      });
+    }
   }
 }
 
@@ -2449,6 +2503,7 @@ function renderPrintCheckPanel(area) {
    <button id="proof22" disabled>Registration PDF · A4</button>
    <button type="button" id="btnCalibSheet81" class="primary">${escXml(pickEnJa('Calibration & Choke Ladder PDF · A4', '実寸・白版チョーク校正PDF（A4）'))}</button>
    <button type="button" id="btnOpenScreenCal81">${escXml(pickEnJa('1:1 Screen Calibrate…', '画面1:1実寸補正…'))}</button>
+   <button type="button" id="btnPrintCheckEdu41">${escXml(pickEnJa('Interactive Print Guide →', '印刷の仕組みガイド →'))}</button>
  </div>
  <p>${escXml(pickEnJa('Print at 100% scale (no fit-to-page). Measure both 100 mm calibration bars with a ruler to record your printer’s exact X/Y scale compensation.', '100%実寸で印刷し、縦横100mmバーを定規で測定すると、プリンタの伸縮誤差と補正係数を計算・保存できます。'))}</p>
  <div class="cal81-measure-grid">
@@ -2485,6 +2540,10 @@ function renderPrintCheckPanel(area) {
     updateCalDelta81();
     toast(pickEnJa('Reset physical print calibration to 100%', '物理印刷補正を100%にリセットしました'));
   };
+  if (labEl('btnPrintCheckEdu41')) {
+    labEl('btnPrintCheckEdu41').onclick = () =>
+      window.openPrintEducationStudio41?.('white-underbase', labEl('btnPrintCheckEdu41'));
+  }
   labEl('btnOpenScreenCal81').onclick = () => {
     labEl('pressLab')?.close();
     const calBtn = labEl('btnCalibrateScreen');
@@ -2710,6 +2769,113 @@ function renderSurfacesPanel(area, s) {
   }
   labEl('save23').onclick = () => save(false);
   labEl('series23').onclick = () => save(true);
+
+  // Sashiko Pattern category (刺し子工房) right inside Surfaces pattern tools
+  if (typeof SASHIKO_MOTIFS37 !== 'undefined' && typeof renderSashikoStudioPanel37 === 'function') {
+    const sashCard = document.createElement('div');
+    sashCard.id = 'surfaceSashikoCategory37';
+    sashCard.className = 'surface-sashiko-strip37';
+    sashCard.innerHTML =
+      '<div class="sash37-strip-head">' +
+        '<div><strong>' + escXml(pickEnJa('Sashiko Patterns · 刺し子', '刺し子模様カテゴリー')) + '</strong>' +
+        '<small>' + escXml(pickEnJa('8 procedural stitched motifs for seal backgrounds, borders & backing cards', 'シール背景・枠・台紙に使える8種の刺し子幾何学模様')) + '</small></div>' +
+        '<button type="button" id="btnOpenSashikoFromSurfaces37" class="primary">' + escXml(pickEnJa('Open Sashiko Studio', '刺し子工房を開く')) + '</button>' +
+      '</div>' +
+      '<div class="sash37-mini-row">' +
+        SASHIKO_MOTIFS37.map((m) =>
+          '<button type="button" class="sash37-mini-btn" data-sashiko-motif="' + m.id + '">' +
+            '<span class="sash37-mini-sw">' + buildSashikoSwatchSvg37({ ...SASHIKO_DEFAULTS37, enabled: true, motif: m.id, scale: 95 }, 'sashm-' + m.id + '-') + '</span>' +
+            '<span>' + escXml(ja ? m.jp : m.en) + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>';
+    area.append(sashCard);
+    sashCard.querySelector('#btnOpenSashikoFromSurfaces37').onclick = () => {
+      area.replaceChildren();
+      renderSashikoStudioPanel37(area, s, () => open('Surfaces', true));
+    };
+    sashCard.querySelectorAll('[data-sashiko-motif]').forEach((btn) => {
+      btn.onclick = () => {
+        area.replaceChildren();
+        renderSashikoStudioPanel37(area, s, () => open('Surfaces', true), btn.dataset.sashikoMotif);
+      };
+    });
+  }
+
+  // Reusable Pattern Sample Book (地模様・和柄見本帳) mounted cleanly inside Surfaces
+  if (typeof mountMaterialSampleBook4235 === 'function') {
+    const det = document.createElement('details');
+    det.id = 'surfacePatternBook4235';
+    det.className = 'surface-pattern-book4235';
+    const sum = document.createElement('summary');
+    sum.textContent = pickEnJa('Pattern Sample Book · 地模様見本帳 (34)', '地模様・和柄見本帳を開く (34)');
+    const wrap = document.createElement('div');
+    wrap.className = 'sb-embedded-wrap4235';
+    const pTools = document.createElement('div');
+    pTools.className = 'labTools';
+    const pActs = document.createElement('div');
+    pActs.className = 'labActions';
+    const pChoice = document.createElement('span');
+    pChoice.className = 'sb-pat-choice4235';
+    pChoice.textContent = pickEnJa('Choose a pattern specimen', '模様見本を選択');
+    const pCancel = makeLabButton(pickEnJa('Reset preview', '試着リセット'), () => {
+      patSelected = null;
+      pApply.disabled = true;
+      pChoice.textContent = pickEnJa('Choose a pattern specimen', '模様見本を選択');
+      if (patHandle) patHandle.reset();
+    });
+    const pApply = makeLabButton(pickEnJa('Apply pattern', '模様を適用'), () => {
+      if (!patSelected) return;
+      Object.assign(s, patSelected.item.style);
+      if (patSelected.item.card) Object.assign(card, patSelected.item.card);
+      if (typeof recordPresetRecent73 === 'function') recordPresetRecent73('sCenterFillPattern', patSelected.key);
+      labSave(patSelected.primaryName + (ja ? ' を適用しました' : ' applied'));
+    });
+    pApply.id = 'btnApplyPatternBook4235';
+    pApply.className = 'primary';
+    pApply.disabled = true;
+    const pEncBtn = makeLabButton(pickEnJa('Pattern Encyclopaedia · 和柄図鑑', '和柄・文様図鑑'), () => {
+      area.replaceChildren();
+      renderPatternEncyclopaediaPanel40(area, s, () => open('Surfaces', true));
+    });
+    pEncBtn.id = 'btnOpenPatternEncyclopaediaFromSurfaces40';
+    pActs.append(pChoice, pCancel, pEncBtn, pApply);
+    const pGrid = document.createElement('div');
+    pGrid.className = 'sample-book-grid4235 sb-pattern-grid4235';
+    wrap.append(pTools, pActs, pGrid);
+    det.append(sum, wrap);
+    area.append(det);
+
+    let patSelected = null;
+    let patHandle = null;
+    det.addEventListener('toggle', () => {
+      if (!det.open || patHandle) return;
+      patHandle = mountMaterialSampleBook4235({
+        bookKind: 'pattern',
+        browserKey: 'sCenterFillPattern',
+        bookTitle: pickEnJa('Pattern Sample Book · 地模様見本帳', '地模様見本帳'),
+        area,
+        tools: pTools,
+        grid: pGrid,
+        items: [],
+        sticker: s,
+        onSelectRecord: (rec) => {
+          patSelected = rec;
+          pChoice.textContent = rec.catCode + ' · ' + rec.primaryName;
+          pApply.disabled = false;
+        },
+        onApplyRecord: (rec) => {
+          patSelected = rec;
+          pApply.click();
+        },
+        onResetSelection: () => {
+          patSelected = null;
+          pChoice.textContent = pickEnJa('Choose a pattern specimen', '模様見本を選択');
+          pApply.disabled = true;
+        },
+      });
+    });
+  }
 }
 
 // Compare sizes without changing the project until the user applies a choice.
@@ -2944,7 +3110,10 @@ function renderCharacters84(area, seal, initial, onRoom) {
       <p role="status"></p><div class="tiles84"></div>
     </div>
     <div id="zukan87" hidden>
-      <h3 class="pressHeading64" data-seal="鑑">${t('Monster Encyclopaedia','妖怪・怪獣図鑑')}</h3>
+      <div class="zukan-head-row40">
+        <h3 class="pressHeading64" data-seal="鑑">${t('Monster Encyclopaedia','妖怪・怪獣図鑑')}</h3>
+        <button type="button" id="btnSwitchToPatternEncyclopaedia40">${t('Pattern Encyclopaedia · 和柄図鑑 →','和柄・文様図鑑へ →')}</button>
+      </div>
       <div class="zukan-bar87">
         <input type="search" id="inpZukanSearch87" placeholder="${t('Search number, name, Japanese, biography or origin…','番号・名前・和名・解説・出身地を検索…')}" aria-label="${t('Search encyclopaedia','図鑑を検索')}">
         <select id="selZukanSource87" aria-label="${t('Filter source','収録元')}">
@@ -2974,6 +3143,21 @@ function renderCharacters84(area, seal, initial, onRoom) {
     </div></div>`;
 
   const q = (sel) => area.querySelector(sel);
+  const patEncJump = q('#btnSwitchToPatternEncyclopaedia40');
+  if (patEncJump && typeof renderPatternEncyclopaediaPanel40 === 'function') {
+    patEncJump.onclick = () => {
+      const labSection = area.closest('#pressLab > section') || area;
+      labSection.replaceChildren();
+      renderPatternEncyclopaediaPanel40(labSection, s, () => {
+        labSection.replaceChildren();
+        const host = document.createElement('div');
+        host.className = 'characters94';
+        host.plate94 = s;
+        labSection.append(host);
+        host.show94 = renderCharacters84(host, s, 'zukan', onRoomChange);
+      });
+    };
+  }
   const gallery = q('#gallery84'),
     zukan = q('#zukan87'),
     builder = q('#builder84'),
@@ -3772,4 +3956,561 @@ function renderCharacters84(area, seal, initial, onRoom) {
   return room => {
     if (q('[data-room84][aria-pressed=true]')?.dataset.room84 !== room) show(room);
   };
+}
+
+
+function renderSashikoStudioPanel37(area, s, onBack, initialMotif) {
+  const t = pickEnJa;
+  const baseSeal = normalizeSashikoConfig37(s && s.sashiko37) || { ...SASHIKO_DEFAULTS37 };
+  const baseCard = normalizeSashikoConfig37(typeof card !== 'undefined' && card && card.sashiko37);
+  const draft = {
+    ...baseSeal,
+    enabled: true,
+    motif: initialMotif && SASHIKO_MOTIF_IDS37.has(initialMotif) ? initialMotif : baseSeal.motif,
+  };
+  let targetBg = baseSeal.enabled ? baseSeal.bgEnabled : true;
+  let targetBorder = baseSeal.enabled ? baseSeal.borderEnabled : false;
+  let targetCard = Boolean(baseCard && baseCard.enabled);
+  let previewAnim = false;
+
+  area.innerHTML = `
+    <div class="sash37-wrap">
+      <div class="sash37-head">
+        <h3 class="pressHeading64" data-seal="刺">${escXml(t('Sashiko Pattern Studio · 刺し子工房', '刺し子工房'))}</h3>
+        <div class="sash37-head-actions">
+          ${onBack ? `<button type="button" id="btnSashBack37">← ${escXml(t('Back', '戻る'))}</button>` : ''}
+        </div>
+      </div>
+
+      <div class="sash37-layout">
+        <aside class="sash37-stage-col">
+          <div class="sash37-preview-trio" id="sashPreviewStage37">
+            <figure><figcaption>${escXml(t('Cloth Swatch', '布見本'))}</figcaption><div id="sashSwatchPrev37" class="sash37-prev-box"></div></figure>
+            <figure><figcaption>${escXml(t('Seal Preview', 'シール試刷'))}</figcaption><div id="sashSealPrev37" class="sash37-prev-box"></div></figure>
+            <figure><figcaption>${escXml(t('Backing Card', '台紙試刷'))}</figcaption><div id="sashCardPrev37" class="sash37-prev-box sash37-prev-card"></div></figure>
+          </div>
+          <div class="sash37-targets">
+            <strong class="sash37-subhead">${escXml(t('Apply Targets', '適用先'))}</strong>
+            <label class="sash37-check"><input type="checkbox" id="sashTargetBg37" ${targetBg ? 'checked' : ''}> ${escXml(t('Sticker background cloth', 'シール背景（布地）'))}</label>
+            <label class="sash37-check"><input type="checkbox" id="sashTargetBorder37" ${targetBorder ? 'checked' : ''}> ${escXml(t('Sticker border band', 'シール飾り枠帯'))}</label>
+            <label class="sash37-check"><input type="checkbox" id="sashTargetCard37" ${targetCard ? 'checked' : ''}> ${escXml(t('Backing card cloth', '台紙の刺し子地'))}</label>
+            <label class="sash37-check"><input type="checkbox" id="sashAnim37"> ${escXml(t('Animate stitch rhythm (preview only)', '運針アニメーション（プレビュー専用）'))}</label>
+          </div>
+          <div class="sash37-actions">
+            <button type="button" id="btnSashApply37" class="primary">${escXml(t('Apply to plate', 'このシールに適用'))}</button>
+            <button type="button" id="btnSashApplyAll37">${escXml(t('Apply to series', 'シリーズ全版に適用'))}</button>
+            <button type="button" id="btnSashClear37">${escXml(t('Clear Sashiko', '刺し子を解除'))}</button>
+          </div>
+        </aside>
+
+        <section class="sash37-controls-col">
+          <div class="sash37-card">
+            <strong class="sash37-subhead">${escXml(t('1. Traditional Sashiko Motifs (8)', '壱・伝統刺し子文様 (8種)'))}</strong>
+            <div id="sashMotifGrid37" class="sash37-motif-grid"></div>
+          </div>
+
+          <div class="sash37-card">
+            <strong class="sash37-subhead">${escXml(t('2. Indigo & Ivory + Sofubi Presets', '弐・藍白伝統＆ソフビ配色プリセット'))}</strong>
+            <div id="sashPresets37" class="sash37-presets-grid"></div>
+          </div>
+
+          <div class="sash37-card">
+            <strong class="sash37-subhead">${escXml(t('3. Stitch & Cloth Parameters', '参・針目・糸・布の調整'))}</strong>
+            <div class="sash37-sliders">
+              <div class="lab-row"><label for="sashLen37">${escXml(t('Stitch length', '針目の長さ'))}</label><input id="sashLen37" type="range" min="3" max="28" step="0.5" value="${draft.stitchLen}"><output id="sashLenVal37">${draft.stitchLen}</output></div>
+              <div class="lab-row"><label for="sashGap37">${escXml(t('Stitch spacing', '針目の間隔'))}</label><input id="sashGap37" type="range" min="1.5" max="22" step="0.5" value="${draft.stitchGap}"><output id="sashGapVal37">${draft.stitchGap}</output></div>
+              <div class="lab-row"><label for="sashThick37">${escXml(t('Thread thickness', '糸の太さ'))}</label><input id="sashThick37" type="range" min="0.6" max="6.5" step="0.2" value="${draft.thickness}"><output id="sashThickVal37">${draft.thickness}</output></div>
+              <div class="lab-row"><label for="sashScale37">${escXml(t('Pattern scale', '模様の大きさ'))}</label><input id="sashScale37" type="range" min="40" max="220" step="5" value="${draft.scale}"><output id="sashScaleVal37">${draft.scale}%</output></div>
+              <div class="lab-row"><label for="sashRot37">${escXml(t('Rotation', '角度'))}</label><input id="sashRot37" type="range" min="0" max="180" step="5" value="${draft.rotation}"><output id="sashRotVal37">${draft.rotation}°</output></div>
+              <div class="lab-row"><label for="sashOp37">${escXml(t('Opacity', '不透明度'))}</label><input id="sashOp37" type="range" min="20" max="100" step="2" value="${draft.opacity}"><output id="sashOpVal37">${draft.opacity}%</output></div>
+              <div class="lab-row" id="sashSeedRow37"><label for="sashSeed37">${escXml(t('Hitomezashi seed', '一目刺しシード'))}</label><input id="sashSeed37" type="number" min="1" max="9999" value="${draft.seed}"><button type="button" id="btnSashRollSeed37">${escXml(t('Next pattern', '別パターン'))}</button></div>
+            </div>
+            <div class="sash37-colours">
+              <label class="sash37-col-field"><span>${escXml(t('Thread colour', '刺し糸の色'))}</span><input id="sashThread37" type="color" value="${draft.threadCol}"><code id="sashThreadHex37">${draft.threadCol}</code></label>
+              <label class="sash37-col-field"><span>${escXml(t('Cloth colour', '布地の色'))}</span><input id="sashCloth37" type="color" value="${draft.clothCol === 'transparent' ? '#163554' : draft.clothCol}"><code id="sashClothHex37">${draft.clothCol}</code></label>
+              <label class="sash37-check"><input type="checkbox" id="sashClothTransparent37" ${draft.clothCol === 'transparent' ? 'checked' : ''}> ${escXml(t('Transparent cloth (show foil underneath)', '布地を透過（下の箔を見せる）'))}</label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
+  const el = (id) => labEl(id);
+
+  const buildCurrentConfig = () =>
+    normalizeSashikoConfig37({
+      ...draft,
+      enabled: Boolean(targetBg || targetBorder || targetCard),
+      bgEnabled: targetBg,
+      borderEnabled: targetBorder,
+    });
+
+  const renderPreviews = () => {
+    const cfg = buildCurrentConfig();
+    const stageWrap = el('sashPreviewStage37');
+    if (stageWrap) stageWrap.classList.toggle('is-sashiko-preview-anim37', previewAnim);
+
+    const swatchHost = el('sashSwatchPrev37');
+    if (swatchHost) {
+      swatchHost.innerHTML = buildSashikoSwatchSvg37({ ...cfg, enabled: true }, 'sashprev-sw-');
+    }
+    const sealHost = el('sashSealPrev37');
+    if (sealHost) {
+      const sealDraft = {
+        ...s,
+        sashiko37: targetBg || targetBorder ? { ...cfg, enabled: true, bgEnabled: targetBg, borderEnabled: targetBorder } : null,
+      };
+      sealHost.innerHTML = renderStickerSVG(sealDraft, 'sashprev-s-', {
+        includeBackdrop: true,
+        includeGuides: false,
+        includeArt: true,
+      });
+    }
+    const cardHost = el('sashCardPrev37');
+    if (cardHost && typeof renderCardFrontSVG === 'function') {
+      const prevCardSash = card.sashiko37;
+      try {
+        card.sashiko37 = targetCard ? { ...cfg, enabled: true } : null;
+        const sealDraft = {
+          ...s,
+          sashiko37: targetBg || targetBorder ? { ...cfg, enabled: true, bgEnabled: targetBg, borderEnabled: targetBorder } : null,
+        };
+        cardHost.innerHTML = renderCardFrontSVG('sashprev-c-', {
+          plate26: sealDraft,
+          includeBleed: false,
+          includeGuides: false,
+          showSleeve: false,
+        });
+      } finally {
+        card.sashiko37 = prevCardSash;
+      }
+    }
+    const seedRow = el('sashSeedRow37');
+    if (seedRow) seedRow.hidden = draft.motif !== 'hitomezashi';
+  };
+
+  const syncControlValues = () => {
+    el('sashLen37').value = draft.stitchLen;
+    el('sashLenVal37').textContent = draft.stitchLen;
+    el('sashGap37').value = draft.stitchGap;
+    el('sashGapVal37').textContent = draft.stitchGap;
+    el('sashThick37').value = draft.thickness;
+    el('sashThickVal37').textContent = draft.thickness;
+    el('sashScale37').value = draft.scale;
+    el('sashScaleVal37').textContent = draft.scale + '%';
+    el('sashRot37').value = draft.rotation;
+    el('sashRotVal37').textContent = draft.rotation + '°';
+    el('sashOp37').value = draft.opacity;
+    el('sashOpVal37').textContent = draft.opacity + '%';
+    el('sashSeed37').value = draft.seed;
+    el('sashThread37').value = draft.threadCol;
+    el('sashThreadHex37').textContent = draft.threadCol;
+    const isTrans = draft.clothCol === 'transparent';
+    el('sashClothTransparent37').checked = isTrans;
+    if (!isTrans) el('sashCloth37').value = draft.clothCol;
+    el('sashCloth37').disabled = isTrans;
+    el('sashClothHex37').textContent = isTrans ? t('Transparent', '透過') : draft.clothCol;
+    el('sashTargetBg37').checked = targetBg;
+    el('sashTargetBorder37').checked = targetBorder;
+    el('sashTargetCard37').checked = targetCard;
+    area.querySelectorAll('#sashMotifGrid37 button').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.motif === draft.motif))
+    );
+  };
+
+  const renderMotifs = () => {
+    const grid = el('sashMotifGrid37');
+    if (!grid) return;
+    grid.replaceChildren();
+    for (const m of SASHIKO_MOTIFS37) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sash37-motif-btn';
+      btn.dataset.motif = m.id;
+      btn.setAttribute('aria-pressed', String(m.id === draft.motif));
+      btn.innerHTML =
+        `<span class="sash37-motif-sw">${buildSashikoSwatchSvg37({ ...SASHIKO_DEFAULTS37, enabled: true, motif: m.id, clothCol: draft.clothCol, threadCol: draft.threadCol }, 'sashcard-' + m.id + '-')}</span>` +
+        `<strong lang="ja">${escXml(t(m.en, m.jp))}</strong>` +
+        `<small>${escXml(t(m.jp, m.en))}</small>`;
+      btn.onclick = () => {
+        draft.motif = m.id;
+        syncControlValues();
+        renderPreviews();
+      };
+      grid.append(btn);
+    }
+  };
+
+  const renderPresets = () => {
+    const host = el('sashPresets37');
+    if (!host) return;
+    host.replaceChildren();
+    for (const p of SASHIKO_PRESETS37) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sash37-preset-btn';
+      btn.dataset.sashPreset = p.id;
+      const chipBg = p.clothCol === 'transparent' ? 'linear-gradient(135deg,#48d0ed,#fff7b5,#ffabb8)' : p.clothCol;
+      btn.innerHTML =
+        `<span class="sash37-preset-chip" style="background:${chipBg}"><i style="background:${p.threadCol}"></i></span>` +
+        `<span class="sash37-preset-txt"><strong>${escXml(t(p.en, p.jp))}</strong><small>${escXml(p.group === 'sofubi' ? t('Sofubi', 'ソフビ') : t('Traditional', '伝統'))} · ${escXml(p.motif)}</small></span>`;
+      btn.onclick = () => {
+        Object.assign(draft, {
+          motif: p.motif,
+          clothCol: p.clothCol,
+          threadCol: p.threadCol,
+          stitchLen: p.stitchLen,
+          stitchGap: p.stitchGap,
+          thickness: p.thickness,
+          scale: p.scale,
+          rotation: p.rotation,
+          seed: p.seed,
+        });
+        syncControlValues();
+        renderMotifs();
+        renderPreviews();
+      };
+      host.append(btn);
+    }
+  };
+
+  if (onBack && el('btnSashBack37')) el('btnSashBack37').onclick = onBack;
+
+  el('sashLen37').oninput = (e) => { draft.stitchLen = +e.target.value; el('sashLenVal37').textContent = draft.stitchLen; renderPreviews(); };
+  el('sashGap37').oninput = (e) => { draft.stitchGap = +e.target.value; el('sashGapVal37').textContent = draft.stitchGap; renderPreviews(); };
+  el('sashThick37').oninput = (e) => { draft.thickness = +e.target.value; el('sashThickVal37').textContent = draft.thickness; renderPreviews(); };
+  el('sashScale37').oninput = (e) => { draft.scale = +e.target.value; el('sashScaleVal37').textContent = draft.scale + '%'; renderPreviews(); };
+  el('sashRot37').oninput = (e) => { draft.rotation = +e.target.value; el('sashRotVal37').textContent = draft.rotation + '°'; renderPreviews(); };
+  el('sashOp37').oninput = (e) => { draft.opacity = +e.target.value; el('sashOpVal37').textContent = draft.opacity + '%'; renderPreviews(); };
+  el('sashSeed37').oninput = (e) => { draft.seed = Math.max(1, Math.min(9999, parseInt(e.target.value, 10) || 1)); renderPreviews(); };
+  el('btnSashRollSeed37').onclick = () => { draft.seed = ((draft.seed * 7 + 31) % 997) + 1; el('sashSeed37').value = draft.seed; renderPreviews(); };
+  el('sashThread37').oninput = (e) => { draft.threadCol = e.target.value.toUpperCase(); el('sashThreadHex37').textContent = draft.threadCol; renderMotifs(); renderPreviews(); };
+  el('sashCloth37').oninput = (e) => { draft.clothCol = e.target.value.toUpperCase(); el('sashClothHex37').textContent = draft.clothCol; renderMotifs(); renderPreviews(); };
+  el('sashClothTransparent37').onchange = (e) => {
+    draft.clothCol = e.target.checked ? 'transparent' : el('sashCloth37').value.toUpperCase();
+    syncControlValues();
+    renderMotifs();
+    renderPreviews();
+  };
+  el('sashTargetBg37').onchange = (e) => { targetBg = e.target.checked; renderPreviews(); };
+  el('sashTargetBorder37').onchange = (e) => { targetBorder = e.target.checked; renderPreviews(); };
+  el('sashTargetCard37').onchange = (e) => { targetCard = e.target.checked; renderPreviews(); };
+  el('sashAnim37').onchange = (e) => { previewAnim = e.target.checked; renderPreviews(); };
+
+  const applySashiko = (allPlates) => {
+    const cfg = buildCurrentConfig();
+    const sealVal = targetBg || targetBorder ? { ...cfg, enabled: true, bgEnabled: targetBg, borderEnabled: targetBorder } : null;
+    for (const st of allPlates ? stickers : [s]) {
+      st.sashiko37 = sealVal ? normalizeSashikoConfig37(sealVal) : null;
+    }
+    if (typeof card !== 'undefined' && card) {
+      card.sashiko37 = targetCard ? normalizeSashikoConfig37({ ...cfg, enabled: true }) : null;
+    }
+    labSave(
+      t(
+        `Sashiko (${cfg.motif}) applied to ${allPlates ? 'series' : 'plate'}`,
+        `刺し子（${cfg.motif}）を${allPlates ? 'シリーズ全版' : 'シール'}に適用しました`
+      )
+    );
+  };
+
+  el('btnSashApply37').onclick = () => applySashiko(false);
+  el('btnSashApplyAll37').onclick = () => applySashiko(true);
+  el('btnSashClear37').onclick = () => {
+    s.sashiko37 = null;
+    if (typeof card !== 'undefined' && card) card.sashiko37 = null;
+    targetBg = false;
+    targetBorder = false;
+    targetCard = false;
+    syncControlValues();
+    renderPreviews();
+    labSave(t('Cleared Sashiko pattern', '刺し子模様を解除しました'));
+  };
+
+  renderMotifs();
+  renderPresets();
+  syncControlValues();
+  renderPreviews();
+}
+
+
+function renderPatternEncyclopaediaPanel40(area, s, onBack, initialKey) {
+  const t = pickEnJa;
+  const entries = getAllPatternEncyclopaediaEntries40();
+  if (!entries.length) return;
+
+  let activeOrigin = 'all'; // 'all' | 'featured' | 'historical-jp' | 'ornament-plate' | 'haku-original'
+  let activeKey =
+    initialKey && PATTERN_ENCYCLOPAEDIA40[initialKey]
+      ? initialKey
+      : PATTERN_ENCYCLOPAEDIA40[s && s.borderStyle]
+        ? s.borderStyle
+        : 'asanoha';
+  let previewPalette = null;
+
+  area.innerHTML = `
+    <div class="patenc40-wrap">
+      <div class="patenc40-head">
+        <h3 class="pressHeading64" data-seal="紋">${escXml(t('Japanese Pattern Encyclopaedia · 和柄図鑑', '和柄・文様図鑑'))}</h3>
+        <div class="patenc40-head-actions">
+          ${onBack ? `<button type="button" id="btnPatEncBack40">← ${escXml(t('Back', '戻る'))}</button>` : ''}
+        </div>
+      </div>
+
+      <p class="patenc40-provenance-banner">
+        ${escXml(t(
+          'Offline cultural reference grounded in museum & library records (Tokyo National Museum, Kyoto National Museum, National Diet Library, Met Museum, V&A, Cutler 1880). Historical Japanese motifs are strictly distinguished from 19th-century ornament-plate adaptations and original Haku Press modern kaiju designs. Western/modern comic centre fills (rays, speedlines, halftone, rings, stripes) live in Surfaces and are never presented as traditional wagara.',
+          '東京国立博物館・京都国立博物館・国立国会図書館・メトロポリタン美術館・V&A・カトラー図譜等の資料に基づくオフライン図鑑です。伝統和柄、明治期図案集意匠、Haku Pressオリジナルの昭和怪奇文様を明確に区別して収録しています。集中線や網点などの現代コミック効果は「素材」内の機能であり、伝統和柄には含めていません。'
+        ))}
+      </p>
+
+      <div class="patenc40-bar">
+        <input id="inpPatEncSearch40" type="search" placeholder="${escXml(t('Search kanji, romaji, English, symbolism or number…', '漢字・よみ・英語・意味・番号で検索…'))}" aria-label="${escXml(t('Search pattern encyclopaedia', '和柄図鑑を検索'))}">
+        <div class="patenc40-filter-pills" id="patEncOriginPills40" role="tablist" aria-label="${escXml(t('Filter by provenance', '由来分類で絞り込み'))}">
+          <button type="button" data-porigin="all" aria-pressed="true">${escXml(t('All (30)', '全収録 (30)'))}</button>
+          <button type="button" data-porigin="featured" aria-pressed="false">${escXml(t('Essential 7', '代表7文様'))}</button>
+          <button type="button" data-porigin="historical-jp" aria-pressed="false">${escXml(t('Historical Japanese (18)', '伝統和柄 (18)'))}</button>
+          <button type="button" data-porigin="ornament-plate" aria-pressed="false">${escXml(t('19th-C. Plates (2)', '図案集意匠 (2)'))}</button>
+          <button type="button" data-porigin="haku-original" aria-pressed="false">${escXml(t('Haku Original (10)', 'オリジナル (10)'))}</button>
+        </div>
+        <output id="outPatEncCount40" aria-live="polite"></output>
+      </div>
+
+      <div class="patenc40-layout">
+        <aside id="patEncDetail40" class="patenc40-detail" aria-label="${escXml(t('Pattern encyclopaedia specimen sheet', '文様図鑑 詳細シート'))}"></aside>
+        <section class="patenc40-grid-col">
+          <div id="patEncGrid40" class="patenc40-grid"></div>
+        </section>
+      </div>
+    </div>`;
+
+  const el = (id) => labEl(id);
+  const norm = (str) =>
+    String(str || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
+  const getVisibleEntries = () => {
+    const q = norm(el('inpPatEncSearch40')?.value || '');
+    return entries.filter((item) => {
+      if (activeOrigin === 'featured' && !item.featured) return false;
+      if (activeOrigin !== 'all' && activeOrigin !== 'featured' && item.origin !== activeOrigin) return false;
+      if (!q) return true;
+      const hay = norm(
+        `${item.number} ${item.key} ${item.kanji} ${item.kana} ${item.romaji} ${item.enName} ${item.contextEn} ${item.contextJa} ${item.symbolismEn} ${item.symbolismJa} ${item.origin}`
+      );
+      return hay.includes(q);
+    });
+  };
+
+  const renderDetail = () => {
+    const host = el('patEncDetail40');
+    if (!host) return;
+    const item = getPatternEncyclopaediaEntry40(activeKey) || entries[0];
+    if (!item) return;
+
+    const prov = PATTERN_PROVENANCE_LABELS40[item.origin] || PATTERN_PROVENANCE_LABELS40['historical-jp'];
+    const pal = previewPalette || (item.palettes && item.palettes[0]) || null;
+    const sampleModel = {
+      ...s,
+      ...(pal ? { col1: pal.col1, col2: pal.col2, accent: pal.accent, gold: pal.gold } : {}),
+      ...(item.cardOnly ? {} : { borderStyle: item.key, cornerStyle: 'match', layoutMode: 'band' }),
+    };
+
+    const swatchSvg = buildPatternSwatchSvg4235(item.key, false, sampleModel);
+    const sealSvg = labPreview(sampleModel);
+    let cardSvg = '';
+    if (typeof renderCardFrontSVG === 'function') {
+      const snap = { pattern: card.pattern, baseBg: card.baseBg, gold: card.gold, accent: card.accent, patInk: card.patInk, palettePreset: card.palettePreset };
+      try {
+        card.pattern = item.key;
+        if (pal) {
+          card.palettePreset = 'sync';
+          card.baseBg = pal.cardBg || '#1C1C1C';
+          card.gold = pal.gold;
+          card.accent = pal.col1;
+          card.patInk = pal.gold;
+        }
+        cardSvg = renderCardFrontSVG('patenc40c-', { plate26: sampleModel, includeBleed: false, includeGuides: false, showSleeve: false });
+      } finally {
+        Object.assign(card, snap);
+      }
+    }
+
+    const relatedButtons = (item.related || [])
+      .map((rk) => getPatternEncyclopaediaEntry40(rk))
+      .filter(Boolean)
+      .map(
+        (rel) =>
+          `<button type="button" class="patenc40-rel-chip" data-rel-key="${escXml(rel.key)}"><span lang="ja">${escXml(rel.kanji)}</span> · ${escXml(rel.romaji)}</button>`
+      )
+      .join('');
+
+    const palButtons = (item.palettes || [])
+      .map(
+        (p, idx) =>
+          `<button type="button" class="patenc40-pal-btn" data-pal-idx="${idx}" aria-pressed="${String(previewPalette === p)}">` +
+            `<span class="patenc40-pal-dots">${[p.col1, p.col2, p.accent, p.gold].map((h) => `<i style="background:${h}"></i>`).join('')}</span>` +
+            `<span>${escXml(t(p.en, p.jp))}</span>` +
+          `</button>`
+      )
+      .join('');
+
+    host.dataset.patternKey = item.key;
+    host.dataset.patternOrigin = item.origin;
+    host.innerHTML = `
+      <div class="patenc40-detail-head">
+        <div class="patenc40-detail-kicker">
+          <span class="patenc40-no">No.${escXml(item.number)}</span>
+          <span class="patenc40-prov-badge" data-origin="${escXml(item.origin)}">${escXml(t(prov.en, prov.ja))}</span>
+          ${item.cardOnly ? `<span class="patenc40-cardonly-badge">${escXml(t('Card ground', '台紙専用'))}</span>` : ''}
+        </div>
+        <h4 class="patenc40-detail-title">
+          <span class="patenc40-kanji" lang="ja">${escXml(item.kanji)}</span>
+          ${item.kana ? `<span class="patenc40-kana" lang="ja">（${escXml(item.kana)}）</span>` : ''}
+        </h4>
+        <div class="patenc40-detail-romaji"><strong>${escXml(item.romaji)}</strong> · ${escXml(item.enName)}</div>
+        <small class="patenc40-era">${escXml(t(item.eraEn, item.eraJa))}</small>
+      </div>
+
+      <div class="patenc40-preview-trio">
+        <figure><figcaption>${escXml(t('Enlarged Pattern', '拡大見本'))}</figcaption><div class="patenc40-prev-box">${swatchSvg}</div></figure>
+        <figure><figcaption>${escXml(t('On Seal', 'シール試刷'))}</figcaption><div class="patenc40-prev-box">${sealSvg}</div></figure>
+        <figure><figcaption>${escXml(t('On Card', '台紙試刷'))}</figcaption><div class="patenc40-prev-box patenc40-prev-card">${cardSvg}</div></figure>
+      </div>
+
+      <div class="patenc40-copy-block">
+        <strong>${escXml(t('Historical & Cultural Context', '歴史・文化的背景'))}</strong>
+        <p>${escXml(t(item.contextEn, item.contextJa))}</p>
+      </div>
+
+      <div class="patenc40-copy-block">
+        <strong>${escXml(t('Documented Symbolism & Notes', '記録された意味・由来'))}</strong>
+        <p>${escXml(t(item.symbolismEn, item.symbolismJa))}</p>
+      </div>
+
+      ${relatedButtons ? `<div class="patenc40-copy-block"><strong>${escXml(t('Related Patterns', '関連文様'))}</strong><div class="patenc40-rel-row">${relatedButtons}</div></div>` : ''}
+
+      ${palButtons ? `<div class="patenc40-copy-block"><strong>${escXml(t('Suggested Colour Combinations', 'おすすめ伝統配色'))}</strong><div class="patenc40-pal-row">${palButtons}</div></div>` : ''}
+
+      <div class="patenc40-sources-line">
+        <small>${escXml(t('References: ', '出典：'))}${escXml((item.sources || []).join(' · '))}</small>
+      </div>
+
+      <div class="patenc40-apply-bar">
+        ${!item.cardOnly ? `<button type="button" id="btnPatEncApplySeal40" class="primary">${escXml(t('Apply to Seal Border', 'シール枠に適用'))}</button>` : ''}
+        <button type="button" id="btnPatEncApplyCard40" class="${item.cardOnly ? 'primary' : ''}">${escXml(t('Apply to Backing Card', '台紙地模様に適用'))}</button>
+        <button type="button" id="btnPatEncApplyKit40">${escXml(t('Apply Pattern + Palette', '文様と配色を一括適用'))}</button>
+      </div>`;
+
+    host.querySelectorAll('[data-rel-key]').forEach((btn) => {
+      btn.onclick = () => {
+        activeKey = btn.dataset.relKey;
+        previewPalette = null;
+        renderDetail();
+        renderGrid();
+      };
+    });
+    host.querySelectorAll('[data-pal-idx]').forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.palIdx);
+        const chosen = item.palettes[idx];
+        previewPalette = previewPalette === chosen ? null : chosen;
+        renderDetail();
+      };
+    });
+
+    const applySealBtn = host.querySelector('#btnPatEncApplySeal40');
+    if (applySealBtn) {
+      applySealBtn.onclick = () => {
+        Object.assign(s, { borderStyle: item.key, cornerStyle: 'match', layoutMode: 'band' });
+        if (typeof recordPresetRecent73 === 'function') recordPresetRecent73('sBorderStyle', item.key);
+        labSave(t(`Applied ${item.romaji} to seal border`, `${item.kanji}をシール枠に適用しました`));
+      };
+    }
+    const applyCardBtn = host.querySelector('#btnPatEncApplyCard40');
+    if (applyCardBtn) {
+      applyCardBtn.onclick = () => {
+        card.pattern = item.key;
+        if (typeof recordPresetRecent73 === 'function') recordPresetRecent73('cPattern', item.key);
+        labSave(t(`Applied ${item.romaji} to backing card`, `${item.kanji}を台紙地模様に適用しました`));
+      };
+    }
+    const applyKitBtn = host.querySelector('#btnPatEncApplyKit40');
+    if (applyKitBtn) {
+      applyKitBtn.onclick = () => {
+        if (!item.cardOnly) {
+          Object.assign(s, { borderStyle: item.key, cornerStyle: 'match', layoutMode: 'band' });
+        }
+        card.pattern = item.key;
+        const chosenPal = previewPalette || (item.palettes && item.palettes[0]);
+        if (chosenPal && typeof applyJapanesePaletteToKit74 === 'function') {
+          applyJapanesePaletteToKit74(chosenPal, { fullKit: true });
+        }
+        if (typeof recordPresetRecent73 === 'function' && !item.cardOnly) recordPresetRecent73('sBorderStyle', item.key);
+        labSave(t(`Applied ${item.romaji} with coordinated palette`, `${item.kanji}と伝統配色を適用しました`));
+      };
+    }
+  };
+
+  const renderGrid = () => {
+    const grid = el('patEncGrid40');
+    const out = el('outPatEncCount40');
+    if (!grid) return;
+    const list = getVisibleEntries();
+    if (out) out.textContent = `${list.length} / ${entries.length}`;
+    grid.replaceChildren();
+    if (!list.length) {
+      grid.innerHTML = `<p class="patenc40-empty">${escXml(t('No matching patterns in the encyclopaedia.', '該当する文様が見つかりません。'))}</p>`;
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const item of list) {
+      const prov = PATTERN_PROVENANCE_LABELS40[item.origin] || PATTERN_PROVENANCE_LABELS40['historical-jp'];
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.className = 'patenc40-card' + (item.featured ? ' is-featured40' : '');
+      cardBtn.dataset.patternKey = item.key;
+      cardBtn.dataset.patternOrigin = item.origin;
+      cardBtn.setAttribute('aria-pressed', String(item.key === activeKey));
+      cardBtn.innerHTML =
+        `<div class="patenc40-card-top">` +
+          `<span class="patenc40-no">No.${escXml(item.number)}</span>` +
+          `<span class="patenc40-prov-badge" data-origin="${escXml(item.origin)}">${escXml(t(prov.shortEn, prov.shortJa))}</span>` +
+        `</div>` +
+        `<div class="patenc40-card-swatch">${buildPatternSwatchSvg4235(item.key, false, s)}</div>` +
+        `<strong class="patenc40-card-kanji" lang="ja">${escXml(item.kanji)}</strong>` +
+        `<span class="patenc40-card-romaji">${escXml(item.romaji)} · ${escXml(item.enName)}</span>` +
+        `<small class="patenc40-card-excerpt">${escXml(t(item.symbolismEn, item.symbolismJa))}</small>`;
+      cardBtn.onclick = () => {
+        activeKey = item.key;
+        previewPalette = null;
+        renderDetail();
+        renderGrid();
+      };
+      frag.append(cardBtn);
+    }
+    grid.append(frag);
+  };
+
+  if (onBack && el('btnPatEncBack40')) el('btnPatEncBack40').onclick = onBack;
+  el('inpPatEncSearch40').oninput = renderGrid;
+  area.querySelectorAll('#patEncOriginPills40 button').forEach((b) => {
+    b.onclick = () => {
+      activeOrigin = b.dataset.porigin;
+      area.querySelectorAll('#patEncOriginPills40 button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const vis = getVisibleEntries();
+      if (vis.length && !vis.some((e) => e.key === activeKey)) {
+        activeKey = vis[0].key;
+        previewPalette = null;
+      }
+      renderDetail();
+      renderGrid();
+    };
+  });
+
+  renderDetail();
+  renderGrid();
 }

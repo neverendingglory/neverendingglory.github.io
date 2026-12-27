@@ -503,13 +503,23 @@ function buildCardBaseLayers(idPrefix, cols, includeBleed) {
     ? `<image id="${idPrefix}ground-tex" href="${customGroundTex}" x="0" y="0" width="69" height="94" preserveAspectRatio="xMidYMid slice" opacity="${((card.groundTexOp ?? 28) / 100).toFixed(2)}" pointer-events="none"/>`
     : '';
 
+  let sashikoCardDef = '';
+  let sashikoCardLayer = '';
+  if (card.sashiko37 && card.sashiko37.enabled && typeof buildSashikoPatternDef37 === 'function') {
+    const sCardId = `${idPrefix}cardSashiko37`;
+    sashikoCardDef = buildSashikoPatternDef37(sCardId, card.sashiko37, 0.095);
+    const sOp = ((card.sashiko37.opacity ?? 96) / 100).toFixed(2);
+    sashikoCardLayer = `<g id="${idPrefix}card-sashiko" data-sashiko-motif="${escXml(card.sashiko37.motif)}" opacity="${sOp}"><rect x="0" y="0" width="69" height="94" fill="url(#${sCardId})"/></g>`;
+  }
+
   return {
     vb,
-    defs: `${patDef}${groundDefs}${halftoneDef}${grainDef}${frameObj.defs}`,
+    defs: `${patDef}${groundDefs}${halftoneDef}${grainDef}${sashikoCardDef}${frameObj.defs}`,
     layers: `
       ${groundLayer}
       ${groundTexLayer}
       ${halftoneLayer}
+      ${sashikoCardLayer}
       <g${misregAttr}>${diaperLayer}</g>
       <g${misregAttr}>${buildCardOverlaysSVG(cols)}</g>
       <g id="cutler-frame">${frameObj.markup}</g>

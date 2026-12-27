@@ -312,6 +312,7 @@ function initJapaneseTooltips91() {
     }
     activeTarget = el;
     tip.textContent = text;
+    if (typeof applyNaturalPhraseBreaks4234 === 'function') applyNaturalPhraseBreaks4234([tip]);
     tip.hidden = false;
     if (typeof FloatingUIDOM !== 'undefined' && FloatingUIDOM.computePosition) {
       const { computePosition, offset, flip, shift } = FloatingUIDOM;

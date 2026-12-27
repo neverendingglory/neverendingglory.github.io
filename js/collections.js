@@ -442,12 +442,16 @@ function renderCollectionsPanel(area, s, source) {
     recent = source === 'Recent';
   const items =
     saved || recent ? readStudioPref(saved ? 'saved' : 'recent', []) : STUDIO_COLLECTIONS.map((_, i) => buildCollectionTheme(i, s));
-  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><span>${isActiveCardIndependent()?pickEnJa('This plate has its own backing card.', 'このシールの専用台紙も変更します。'):pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
+  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><button type="button" id="btnOpenHistPackaging42" class="primary">${pickEnJa('Historical Packaging (6) →', '歴史的パッケージ集 (6) →')}</button><span>${isActiveCardIndependent()?pickEnJa('This plate has its own backing card.', 'このシールの専用台紙も変更します。'):pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
   labEl('btnStarCurrentStyle').onclick = () => {
     saveCurrentStyle();
     if (saved) renderCollectionsPanel(area, s, source);
   };
   labEl('btnRandomCollection').onclick = btnSurpriseStyle;
+  if (labEl('btnOpenHistPackaging42')) {
+    labEl('btnOpenHistPackaging42').onclick = () =>
+      openHistoricalPackagingModal42('meiji-hikifuda', { triggerEl: labEl('btnOpenHistPackaging42') });
+  }
   if (saved) {
     const quick = document.createElement('div');
     quick.className = 'fav-quick-add';
@@ -849,6 +853,16 @@ function importSharedTemplateFromHash58() {
 function renderTemplatesPanel58(area, s) {
   area.innerHTML = `
     <div class="tpl58-wrap">
+      <section id="histPackagingShelf42" class="hist42-shelf" aria-label="${escXml(pickEnJa('Historical Japanese Packaging Collections', '歴史的パッケージ見本集'))}">
+        <div class="hist42-shelf-head">
+          <div>
+            <h3 class="pressHeading64" data-seal="包">${escXml(pickEnJa('Historical Japanese Packaging Collections · 歴史的パッケージ見本集 (6)', '歴史的パッケージ見本集 (6)'))}</h3>
+            <small>${escXml(pickEnJa('Original multi-surface suites inspired by NDL Meiji, Taishō, Shōwa & Edo craft archives. Coordinates seal, seal back, card front/back, header & ofuda while keeping your art, names & QR intact.', '国立国会図書館の明治引札・大正図案・昭和玩具・江戸千社札等の資料に着想を得た6種のオリジナル一式テンプレート。原画・文字・QRは保持します。'))}</small>
+          </div>
+          <button type="button" id="btnTplHistPackaging42" class="primary">${escXml(pickEnJa('Open Full Gallery →', '全6種ギャラリーを開く →'))}</button>
+        </div>
+        <div id="histPackagingShelfGrid42" class="hist42-shelf-grid"></div>
+      </section>
       <div class="tpl58-create-box">
         <h3 class="pressHeading64" data-seal="型">${pickLocaleLabel(['Save as template','テンプレートを保存','儲存範本','保存模板','템플릿 저장','บันทึกเทมเพลต'])}</h3>
         <div class="tpl58-form-row">
@@ -1002,7 +1016,842 @@ function renderTemplatesPanel58(area, s) {
     }
   };
 
+  const shelfGrid42 = labEl('histPackagingShelfGrid42');
+  const shelfOpen42 = labEl('btnTplHistPackaging42');
+  if (shelfOpen42) {
+    shelfOpen42.onclick = () => openHistoricalPackagingModal42('meiji-hikifuda', { triggerEl: shelfOpen42 });
+  }
+  if (shelfGrid42 && typeof HISTORICAL_PACKAGING_COLLECTIONS42 !== 'undefined') {
+    shelfGrid42.replaceChildren();
+    for (const col of HISTORICAL_PACKAGING_COLLECTIONS42) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hist42-shelf-card';
+      btn.dataset.histCollection = col.id;
+      const patch = buildHistoricalPackagingPatch42(col, s);
+      btn.innerHTML =
+        '<div class="hist42-shelf-thumb">' + labPreview({ ...s, ...patch.style }) + '</div>' +
+        '<div class="hist42-shelf-meta">' +
+          '<span class="hist42-era-tag">' + escXml(pickEnJa(col.eraEn, col.eraJa)) + '</span>' +
+          '<strong>' + escXml(pickEnJa(col.en, col.ja)) + '</strong>' +
+          '<small>' + escXml(pickEnJa(col.ja, col.en)) + '</small>' +
+        '</div>';
+      btn.onclick = () => openHistoricalPackagingModal42(col.id, { triggerEl: btn });
+      shelfGrid42.append(btn);
+    }
+  }
+
   filterCat.onchange = renderGrid;
   searchInp.oninput = renderGrid;
   renderGrid();
 }
+
+
+// ============================================================================
+// Historical Japanese Packaging Collections (歴史的パッケージ見本集) — v42.42
+// 6 cohesive original multi-surface packaging suites inspired by National Diet
+// Library historical design references (see docs/HISTORICAL_PACKAGING_SOURCES.md).
+// Coordinates Sticker Front, Sticker Back (ura), Backing Card Front & Back,
+// Header Card, and Ofuda using existing editable controls & procedural patterns.
+// Never overwrites character art, business names, edition details, or QR codes.
+// ============================================================================
+const HISTORICAL_PACKAGING_COLLECTIONS42 = [
+  {
+    id: 'meiji-hikifuda',
+    num: '01',
+    eraEn: 'Meiji · 明治',
+    eraJa: '明治',
+    en: 'Meiji Hikifuda Advertising',
+    ja: '明治引札広告',
+    ndlRefEn: 'NDL Research: Hikifuda trade handbills (引札), ornamental printer’s rules (飾り罫), Meiji design folios (明治時代 図案)',
+    ndlRefJa: '国立国会図書館参考：明治期の商業引札・飾り罫・明治時代図案集',
+    descEn: 'Inspired by Meiji-era merchant trade handbills: vermilion and crimson display ink framed by gilded Raimon key-fret borders, ornamental medallions, scalloped aged cream headers, and vermilion sealing strips.',
+    descJa: '明治期の商業「引札」に着想を得た華やかな構成。朱紅の主色に金箔調の雷紋枠、雲縁ヘッダー、朱色の封緘お札を統一します。',
+    uraStock: 'washi',
+    style: {
+      borderStyle: 'raimon',
+      cornerStyle: 'match',
+      borderFill: 'gold-grad',
+      layoutMode: 'band',
+      roughBorder: false,
+      titleFont: 'Alfa Slab One',
+      jaTitleFont: 'Noto Serif JP',
+      kanjiFont: 'Noto Serif JP',
+      titleFill: 'gold',
+      titleHalftone: false,
+      titleJitter: false,
+      crestShape: 'hanko',
+      col1: '#C83B2B',
+      col2: '#7F1D18',
+      gold: '#E6B422',
+      accent: '#1C1C1C',
+      backdrop: 'holo',
+      holoStyle: 'leaf38',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'none',
+      sashiko37: null,
+    },
+    card: {
+      palettePreset: 'shuiro',
+      baseBg: '#7F1D18',
+      accent: '#EB6101',
+      gold: '#E6B422',
+      patInk: '#E6B422',
+      textCol: '#FAF5E8',
+      pattern: 'raimon',
+      patOp: 18,
+      frameStyle: 'plateB',
+      overlay: 'medallions47',
+      groundStyle: 'bokashi-top',
+      groundHalftone: false,
+      washiGrain: true,
+      headFont: 'Alfa Slab One',
+      jaHeadFont: 'Noto Serif JP',
+      sashiko37: null,
+    },
+    header: {
+      hcDesign42: 'retro',
+      hcShape: 'scalloped',
+      hcTitleWarp: 'arch',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#F4E6C4',
+      hcInk42: '#B7282E',
+      hcAccent42: '#1C1C1C',
+      hcBackTheme: 'washi',
+    },
+    ofuda: {
+      ofudaLayout: 'classic',
+      ofudaStock: 'vermilion',
+      ofudaBorder: 'raimon',
+      ofudaStampStyle: 'shuin-dual',
+      ofudaWeathered: false,
+    },
+  },
+  {
+    id: 'taisho-roman',
+    num: '02',
+    eraEn: 'Taishō · 大正',
+    eraJa: '大正',
+    en: 'Taishō Roman',
+    ja: '大正ロマン',
+    ndlRefEn: 'NDL Research: Taishō modernist pattern folios (大正時代 図案・図案集), Yagasuri textiles & romantic print bindings',
+    ndlRefJa: '国立国会図書館参考：大正時代図案集・矢絣意匠・近代装丁デザイン',
+    descEn: 'Inspired by Taishō-era decorative bookbindings and modernist commercial prints: deep shikon violet, coral crimson, and antique gold over iridescent pearl foil, paired with Yagasuri arrow-feather borders and Unryū talisman paper.',
+    descJa: '大正期の装丁や図案集に着想を得た優雅な配色。紫紺・紅・古金を真珠パール箔と矢絣枠に合わせ、雲龍紙お札と調和させます。',
+    uraStock: 'washi',
+    style: {
+      borderStyle: 'yagasuri',
+      cornerStyle: 'match',
+      borderFill: 'gold-grad',
+      layoutMode: 'band',
+      roughBorder: false,
+      titleFont: 'Shrikhand',
+      jaTitleFont: 'Noto Serif JP',
+      kanjiFont: 'Noto Serif JP',
+      titleFill: 'gradient',
+      titleHalftone: false,
+      titleJitter: false,
+      crestShape: 'double-circle',
+      col1: '#CB1B45',
+      col2: '#460E44',
+      gold: '#E6B422',
+      accent: '#231426',
+      backdrop: 'holo',
+      holoStyle: 'pearl38',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'none',
+      sashiko37: null,
+    },
+    card: {
+      palettePreset: 'plate47',
+      baseBg: '#231426',
+      accent: '#CB1B45',
+      gold: '#E6B422',
+      patInk: '#F5B1AA',
+      textCol: '#FAF5E8',
+      pattern: 'yagasuri',
+      patOp: 18,
+      frameStyle: 'plate46',
+      overlay: 'blossoms56',
+      groundStyle: 'kumo-split',
+      groundHalftone: false,
+      washiGrain: true,
+      headFont: 'Shrikhand',
+      jaHeadFont: 'Noto Serif JP',
+      sashiko37: null,
+    },
+    header: {
+      hcDesign42: 'variant',
+      hcShape: 'scalloped',
+      hcTitleWarp: 'none',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#F6EAD8',
+      hcInk42: '#460E44',
+      hcAccent42: '#CB1B45',
+      hcBackTheme: 'washi',
+    },
+    ofuda: {
+      ofudaLayout: 'talisman',
+      ofudaStock: 'unryu',
+      ofudaBorder: 'cloud-corner',
+      ofudaStampStyle: 'shuin-center',
+      ofudaWeathered: true,
+    },
+  },
+  {
+    id: 'showa-toy-shop',
+    num: '03',
+    eraEn: 'Shōwa · 昭和',
+    eraJa: '昭和',
+    en: 'Shōwa Toy Shop',
+    ja: '昭和玩具店',
+    ndlRefEn: 'NDL Research: Shōwa commercial packaging & heavy block display lettering (昭和玩具広告・江戸文字系極太見出し)',
+    ndlRefJa: '国立国会図書館参考：昭和期玩具パッケージ・極太広告見出し文字',
+    descEn: 'Built for classic 1960s–70s Tokyo sofubi shelves: diamond prism foil, radial sunburst rays, Uroko scales, chrome-arched heavy display type, classic yellow Shōwa liner backs, and arched Bullmark-inspired bag headers.',
+    descJa: '昭和40〜50年代の玩具店に並ぶソフビ袋を意識した力強い構成。ダイヤプリズム箔・集中線・鱗枠・昭和黄紙裏面・アーチ型ヘッダーを揃えます。',
+    uraStock: 'showa',
+    style: {
+      borderStyle: 'uroko',
+      cornerStyle: 'match',
+      borderFill: 'solid',
+      layoutMode: 'band',
+      roughBorder: false,
+      titleFont: 'Anton',
+      jaTitleFont: 'Dela Gothic One',
+      kanjiFont: 'Dela Gothic One',
+      titleFill: 'chrome',
+      titleHalftone: true,
+      titleJitter: false,
+      crestShape: 'octagon',
+      col1: '#F2FA5E',
+      col2: '#E03C31',
+      gold: '#F2C14E',
+      accent: '#152338',
+      backdrop: 'holo',
+      holoStyle: 'diamond38',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'rays',
+      starburstCol: '#F2FA5E',
+      starburstOp: 24,
+      sashiko37: null,
+    },
+    card: {
+      palettePreset: 'makie',
+      baseBg: '#152338',
+      accent: '#E03C31',
+      gold: '#F2C14E',
+      patInk: '#F2C14E',
+      textCol: '#FAF5E8',
+      pattern: 'uroko',
+      patOp: 18,
+      frameStyle: 'plateG',
+      overlay: 'none',
+      groundStyle: 'bokashi-vignette',
+      groundHalftone: true,
+      washiGrain: false,
+      headFont: 'Anton',
+      jaHeadFont: 'Dela Gothic One',
+      sashiko37: null,
+    },
+    header: {
+      hcDesign42: 'retro',
+      hcShape: 'arched',
+      hcTitleWarp: 'arch',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#F4E6C4',
+      hcInk42: '#C92A22',
+      hcAccent42: '#152338',
+      hcBackTheme: 'washi',
+    },
+    ofuda: {
+      ofudaLayout: 'classic',
+      ofudaStock: 'vermilion',
+      ofudaBorder: 'raimon',
+      ofudaStampStyle: 'hanko-bottom',
+      ofudaWeathered: false,
+    },
+  },
+  {
+    id: 'retro-dagashiya',
+    num: '04',
+    eraEn: 'Shōwa · 駄菓子',
+    eraJa: '昭和・駄菓子',
+    en: 'Retro Dagashiya Candy Shop',
+    ja: '昭和駄菓子屋',
+    ndlRefEn: 'NDL Research: Shōwa penny-candy ephemera, pull-pack sticker sleeves & Edo-style Senjafuda slips (千社札・江戸文字)',
+    ndlRefJa: '国立国会図書館参考：駄菓子屋引き物袋・江戸千社札の枠構成',
+    descEn: 'Channeling neighbourhood dagashiya pull-pack stickers: classic 48 mm square prism holo, Ichimatsu checker borders, bright candy yellow and berry-crimson sunset type, halftone-speckled card grounds, notched riso headers, and Senjafuda strips.',
+    descJa: '駄菓子屋の引き物シールを再現した親しみやすい構成。角プリズム箔、市松枠、黄紙の裏面、リソ風ノッチ型ヘッダー、江戸千社札を組み合わせます。',
+    uraStock: 'showa',
+    style: {
+      borderStyle: 'ichimatsu',
+      cornerStyle: 'match',
+      borderFill: 'solid',
+      layoutMode: 'band',
+      roughBorder: false,
+      titleFont: 'Alfa Slab One',
+      jaTitleFont: 'Dela Gothic One',
+      kanjiFont: 'Dela Gothic One',
+      titleFill: 'sunset',
+      titleHalftone: true,
+      titleJitter: false,
+      crestShape: 'double-circle',
+      col1: '#FFF395',
+      col2: '#EF4067',
+      gold: '#FFCA39',
+      accent: '#182F68',
+      backdrop: 'holo',
+      holoStyle: 'prism',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'rays',
+      starburstCol: '#FFF395',
+      starburstOp: 22,
+      sashiko37: null,
+    },
+    card: {
+      palettePreset: 'shuiro',
+      baseBg: '#8B1E24',
+      accent: '#FFCA39',
+      gold: '#FFCA39',
+      patInk: '#FFF395',
+      textCol: '#FAF5E8',
+      pattern: 'ichimatsu',
+      patOp: 16,
+      frameStyle: 'double',
+      overlay: 'blossoms56',
+      groundStyle: 'diagonal-slash',
+      groundHalftone: true,
+      washiGrain: false,
+      headFont: 'Alfa Slab One',
+      jaHeadFont: 'Dela Gothic One',
+      sashiko37: null,
+    },
+    header: {
+      hcDesign42: 'scene',
+      hcShape: 'notched',
+      hcTitleWarp: 'wave',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#F7ECC4',
+      hcInk42: '#D93829',
+      hcAccent42: '#182F68',
+      hcBackTheme: 'washi',
+    },
+    ofuda: {
+      ofudaLayout: 'senjafuda',
+      ofudaStock: 'washi',
+      ofudaBorder: 'senja-waku',
+      ofudaStampStyle: 'hanko-bottom',
+      ofudaWeathered: true,
+    },
+  },
+  {
+    id: 'ghost-story-theatre',
+    num: '05',
+    eraEn: 'Edo–Meiji · 怪談',
+    eraJa: '江戸〜明治・怪談',
+    en: 'Japanese Ghost-Story Theatre',
+    ja: '怪談芝居・妖怪座',
+    ndlRefEn: 'NDL Research: Edo–Meiji kaidan kabuki playbills (番付・錦絵), Edo-moji brush titles (江戸文字), temple talisman seals (封印札)',
+    ndlRefJa: '国立国会図書館参考：江戸〜明治の怪談芝居番付・妖怪錦絵・江戸文字・封印札',
+    descEn: 'Inspired by summer kaidan kabuki theatres and yōkai playbills: obsidian black-prism foil, rough hand-cut Kumo cloud borders, expressive Yuji Boku brush calligraphy, kraft-paper backs, floating hitodama card overlays, kaiju-crest sumi headers, and yellow Fūin talisman seals.',
+    descJa: '夏の怪談芝居や妖怪番付に着想を得た幻想的な構成。黒プリズム箔、雲文様の荒枠、筆文字書体、クラフト裏面、人魂背景、黄紙封印お札を統一します。',
+    uraStock: 'kraft',
+    style: {
+      borderStyle: 'kumo',
+      cornerStyle: 'match',
+      borderFill: 'solid',
+      layoutMode: 'band',
+      roughBorder: true,
+      titleFont: 'Yuji Boku',
+      jaTitleFont: 'Yuji Boku',
+      kanjiFont: 'Yuji Boku',
+      titleFill: 'gradient',
+      titleHalftone: false,
+      titleJitter: true,
+      crestShape: 'hanko-gourd',
+      col1: '#33A6B8',
+      col2: '#B7282E',
+      gold: '#DFB064',
+      accent: '#141214',
+      backdrop: 'holo',
+      holoStyle: 'blackprism38',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'none',
+      sashiko37: null,
+    },
+    card: {
+      palettePreset: 'makie',
+      baseBg: '#141214',
+      accent: '#B7282E',
+      gold: '#DFB064',
+      patInk: '#DFB064',
+      textCol: '#FAF5E8',
+      pattern: 'kumo',
+      patOp: 16,
+      frameStyle: 'plate46',
+      overlay: 'hitodama',
+      groundStyle: 'bokashi-vignette',
+      groundHalftone: false,
+      washiGrain: true,
+      headFont: 'Yuji Boku',
+      jaHeadFont: 'Yuji Boku',
+      sashiko37: null,
+    },
+    header: {
+      hcDesign42: 'panoramic',
+      hcShape: 'kaiju-crest',
+      hcTitleWarp: 'arch',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#161418',
+      hcInk42: '#E5B83B',
+      hcAccent42: '#C92C24',
+      hcBackTheme: 'sumi',
+    },
+    ofuda: {
+      ofudaLayout: 'fuin',
+      ofudaStock: 'ki-washi',
+      ofudaBorder: 'shimenawa',
+      ofudaStampStyle: 'shuin-dual',
+      ofudaWeathered: true,
+    },
+  },
+  {
+    id: 'indigo-textile-workshop',
+    num: '06',
+    eraEn: 'Edo–Meiji · 藍染',
+    eraJa: '江戸〜明治・藍染',
+    en: 'Traditional Indigo Textile Workshop',
+    ja: '藍染染物工房',
+    ndlRefEn: 'NDL Research: Edo–Meiji aizome dyehouse stencil books (図案集・型紙), Asanoha textiles & stitched Sashiko workwear',
+    ndlRefJa: '国立国会図書館参考：藍染紺屋の型染図案集・麻の葉文様・刺し子布意匠',
+    descEn: 'Crafted after traditional Japanese aizome indigo dyehouses: procedural Asanoha Sashiko stitched indigo-and-ivory cloth across the sticker and backing card, silver-leaf trim, pale sky-stock backs, restrained rectangular shop headers, and indigo Aizome scroll ofuda.',
+    descJa: '日本の伝統的な藍染工房（紺屋）をテーマにした端正な一式。麻の葉の刺し子地模様、本銀箔調の枠、空色の裏面、端正な角型藍ヘッダー、藍染封印お札を揃えます。',
+    uraStock: 'sky',
+    style: {
+      borderStyle: 'asanoha',
+      cornerStyle: 'match',
+      borderFill: 'silver-grad',
+      layoutMode: 'band',
+      roughBorder: false,
+      titleFont: 'Yuji Boku',
+      jaTitleFont: 'Noto Serif JP',
+      kanjiFont: 'Yuji Boku',
+      titleFill: 'gradient',
+      titleHalftone: false,
+      titleJitter: false,
+      crestShape: 'hanko',
+      col1: '#F4EEE0',
+      col2: '#6CA2C9',
+      gold: '#C4B38A',
+      accent: '#102438',
+      backdrop: 'holo',
+      holoStyle: 'silver38',
+      holoTexture: 'diamond',
+      foilLift38: null,
+      foilTint30: null,
+      centerFillMode: 'none',
+      starburstMode: 'none',
+      sashiko37: {
+        enabled: true,
+        motif: 'asanoha',
+        bgEnabled: true,
+        borderEnabled: false,
+        stitchLen: 10,
+        stitchGap: 5,
+        thickness: 2.1,
+        scale: 100,
+        threadCol: '#F4EEE0',
+        clothCol: '#163554',
+        rotation: 0,
+        opacity: 92,
+        seed: 101,
+      },
+    },
+    card: {
+      palettePreset: 'aiiro',
+      baseBg: '#102438',
+      accent: '#33A6B8',
+      gold: '#C4B38A',
+      patInk: '#D9E4EC',
+      textCol: '#F4EEE0',
+      pattern: 'asanoha',
+      patOp: 16,
+      frameStyle: 'plateC',
+      overlay: 'bambooC',
+      groundStyle: 'solid',
+      groundHalftone: false,
+      washiGrain: true,
+      headFont: 'Yuji Boku',
+      jaHeadFont: 'Noto Serif JP',
+      sashiko37: {
+        enabled: true,
+        motif: 'asanoha',
+        bgEnabled: true,
+        borderEnabled: false,
+        stitchLen: 10,
+        stitchGap: 5,
+        thickness: 1.9,
+        scale: 105,
+        threadCol: '#E6EEF4',
+        clothCol: 'transparent',
+        rotation: 0,
+        opacity: 42,
+        seed: 101,
+      },
+    },
+    header: {
+      hcDesign42: 'mark',
+      hcShape: 'rect',
+      hcTitleWarp: 'none',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#142B44',
+      hcInk42: '#F4EEE0',
+      hcAccent42: '#C4B38A',
+      hcBackTheme: 'match',
+    },
+    ofuda: {
+      ofudaLayout: 'fuin',
+      ofudaStock: 'aizome',
+      ofudaBorder: 'carved',
+      ofudaStampStyle: 'shuin-dual',
+      ofudaWeathered: true,
+    },
+  },
+];
+
+function getHistoricalPackagingCollection42(colOrId) {
+  if (!colOrId) return HISTORICAL_PACKAGING_COLLECTIONS42[0];
+  if (typeof colOrId === 'string') {
+    return HISTORICAL_PACKAGING_COLLECTIONS42.find((c) => c.id === colOrId) || HISTORICAL_PACKAGING_COLLECTIONS42[0];
+  }
+  return colOrId;
+}
+
+function buildHistoricalPackagingPatch42(colOrId, st = stickers[ui.activeIdx], opts = {}) {
+  const col = getHistoricalPackagingCollection42(colOrId);
+  const hasJaTitle = /[ぁ-ヿ一-龯]/.test(String((st && st.titleText) || ''));
+  const hasJaBrand = /[ぁ-ヿ一-龯]/.test(String((typeof card !== 'undefined' && card && (card.brandLeft || card.backTitle)) || ''));
+  const includeSticker = opts.sticker !== false;
+  const includeCard = opts.card !== false;
+  const includeHeader = opts.header !== false;
+  const includeOfuda = opts.ofuda !== false;
+
+  let style = {};
+  if (includeSticker) {
+    style = structuredClone(col.style);
+    if (hasJaTitle && style.jaTitleFont) style.titleFont = style.jaTitleFont;
+    delete style.jaTitleFont;
+    if (style.sashiko37 && typeof normalizeSashikoConfig37 === 'function') {
+      style.sashiko37 = normalizeSashikoConfig37(style.sashiko37);
+    }
+    if (st && st.lockStock23) {
+      for (const k of Object.keys(style)) {
+        if (/^(holo|foil|backdrop|centerFill|starburst|sashiko37)/.test(k)) delete style[k];
+      }
+    }
+  }
+
+  const cardPatch = {};
+  if (includeCard) {
+    Object.assign(cardPatch, structuredClone(col.card));
+    if ((hasJaBrand || hasJaTitle) && cardPatch.jaHeadFont) cardPatch.headFont = cardPatch.jaHeadFont;
+    delete cardPatch.jaHeadFont;
+    if (cardPatch.sashiko37 && typeof normalizeSashikoConfig37 === 'function') {
+      cardPatch.sashiko37 = normalizeSashikoConfig37(cardPatch.sashiko37);
+    }
+  }
+  if (includeHeader) {
+    Object.assign(cardPatch, structuredClone(col.header));
+  }
+  if (includeOfuda) {
+    Object.assign(cardPatch, structuredClone(col.ofuda));
+  }
+
+  return {
+    id: col.id,
+    name: `${col.ja} · ${col.en}`,
+    uraStock: includeSticker ? col.uraStock : null,
+    style,
+    card: cardPatch,
+  };
+}
+
+function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
+  const col = getHistoricalPackagingCollection42(colOrId);
+  const all = Boolean(opts.all);
+  const separate = Boolean(opts.separate);
+  if (typeof historyDebounceTimer !== 'undefined' && historyDebounceTimer !== null) commitHistoryNow();
+
+  const active = stickers[ui.activeIdx];
+  const activePatch = buildHistoricalPackagingPatch42(col, active, opts);
+
+  if (separate && !all && active && !active.cardOverride && Object.keys(activePatch.card).length) {
+    active.cardOverride = structuredClone(sharedCard);
+    syncActiveCardBinding();
+  }
+
+  for (const st of all ? stickers : [active]) {
+    if (!st) continue;
+    const perSticker = buildHistoricalPackagingPatch42(col, st, opts);
+    Object.assign(st, perSticker.style);
+  }
+  if (Object.keys(activePatch.card).length) {
+    Object.assign(card, activePatch.card);
+    if (all) {
+      if (typeof sharedCard !== 'undefined' && sharedCard) Object.assign(sharedCard, activePatch.card);
+      for (const st of stickers) {
+        if (st && st.cardOverride) Object.assign(st.cardOverride, activePatch.card);
+      }
+    }
+  }
+  if (activePatch.uraStock && typeof ui !== 'undefined' && ui) {
+    ui.stickerBackStock = activePatch.uraStock;
+  }
+
+  if (typeof restoreProjectVectors === 'function') restoreProjectVectors(stickers, card);
+  if (typeof storeStyleEntry === 'function') storeStyleEntry('recent', { name: activePatch.name, style: activePatch.style, card: activePatch.card });
+  if (typeof syncAllControls === 'function') syncAllControls();
+  if (typeof renderStage === 'function') renderStage();
+  if (typeof loadActiveFonts === 'function') loadActiveFonts().then(renderStage);
+  if (typeof commitHistoryNow === 'function') commitHistoryNow();
+  if (typeof persistStudioState === 'function') persistStudioState();
+  window.scheduleFeaturedLooksRefresh?.();
+  toast(
+    pickEnJa(
+      `Applied "${col.en}" packaging collection to ${all ? 'series' : 'plate'}`,
+      `「${col.ja}」パッケージ一式を${all ? 'シリーズ全版' : 'この版'}に適用しました`
+    )
+  );
+  if (typeof playHankoStamp77 === 'function') playHankoStamp77('包', pickEnJa(col.en, col.ja));
+  return activePatch;
+}
+
+function renderHistoricalPackagingPreview42(colOrId, st = stickers[ui.activeIdx], surface = 'suite', showBefore = false) {
+  const col = getHistoricalPackagingCollection42(colOrId);
+  const patch = showBefore ? { style: {}, card: {}, uraStock: ui.stickerBackStock || 'washi' } : buildHistoricalPackagingPatch42(col, st);
+  const model = { ...st, ...patch.style };
+  const priorCard = card;
+  const id = 'hp42-' + ++pressSequence + '-';
+  try {
+    card = { ...priorCard, ...patch.card };
+    const uraStock = patch.uraStock || (ui && ui.stickerBackStock) || 'washi';
+    if (surface === 'sticker') return `<div class="hist42-single-prev">${labPreview(model)}</div>`;
+    if (surface === 'sticker-back') {
+      return `<div class="hist42-single-prev">${renderStickerBackSVG(model, id + 'sb-', { stockKey: uraStock, showPeelSlit: true })}</div>`;
+    }
+    if (surface === 'card') {
+      return `<div class="hist42-pair-prev">
+        <figure><figcaption>${escXml(pickEnJa('Card Front', '台紙（表）'))}</figcaption>${renderCardFrontSVG(id + 'cf-', { includeBleed: false, showSleeve: true, plate26: model })}</figure>
+        <figure><figcaption>${escXml(pickEnJa('Card Back', '台紙（裏）'))}</figcaption>${renderCardBackSVG(id + 'cb-', { includeBleed: false, plate26: model })}</figure>
+      </div>`;
+    }
+    if (surface === 'header') {
+      return `<div class="hist42-single-prev hist42-wide-prev">${renderHeaderCardSVG(id + 'hc-', { viewMode: 'folded-front', includeGuides: false })}</div>`;
+    }
+    if (surface === 'ofuda') {
+      return `<div class="hist42-single-prev hist42-tall-prev">${renderOfudaStripSVG(id + 'of-', { includeGuides: false })}</div>`;
+    }
+    // Full 6-surface coordinated packaging suite preview
+    return `<div class="hist42-suite-grid">
+      <figure><figcaption>${escXml(pickEnJa('Seal Front', 'シール表'))}</figcaption><div class="hist42-box">${labPreview(model)}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Seal Back', 'シール裏'))}</figcaption><div class="hist42-box">${renderStickerBackSVG(model, id + 'sb-', { stockKey: uraStock, showPeelSlit: true })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Card Front', '台紙表'))}</figcaption><div class="hist42-box hist42-box-card">${renderCardFrontSVG(id + 'cf-', { includeBleed: false, showSleeve: true, plate26: model })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Card Back', '台紙裏'))}</figcaption><div class="hist42-box hist42-box-card">${renderCardBackSVG(id + 'cb-', { includeBleed: false, plate26: model })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Header Card', 'ヘッダー'))}</figcaption><div class="hist42-box hist42-box-hdr">${renderHeaderCardSVG(id + 'hc-', { viewMode: 'folded-front', includeGuides: false })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Ofuda', 'お札'))}</figcaption><div class="hist42-box hist42-box-ofuda">${renderOfudaStripSVG(id + 'of-', { includeGuides: false })}</div></figure>
+    </div>`;
+  } finally {
+    card = priorCard;
+  }
+}
+
+function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {}) {
+  const t = pickEnJa;
+  const s = stickers[ui.activeIdx] || stickers[0];
+  if (!s) return;
+  document.getElementById('histPackagingModal42')?.remove();
+
+  let activeId = HISTORICAL_PACKAGING_COLLECTIONS42.some((c) => c.id === initialId)
+    ? initialId
+    : HISTORICAL_PACKAGING_COLLECTIONS42[0].id;
+  let activeSurface = opts.initialSurface || 'suite';
+  let compareBefore = false;
+  const scope = { sticker: true, card: true, header: true, ofuda: true };
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'histPackagingModal42';
+  dlg.className = 'hist42-modal';
+  dlg.setAttribute('aria-labelledby', 'histPkgTitle42');
+  dlg.innerHTML = `
+    <header class="hist42-head">
+      <div class="hist42-title-wrap">
+        <span class="studio-dialog-seal" aria-hidden="true">包</span>
+        <div>
+          <h2 id="histPkgTitle42">${escXml(t('Historical Japanese Packaging Collections · 歴史的パッケージ見本集', '歴史的パッケージ見本集（全6種）'))}</h2>
+          <small>${escXml(t('Original procedural compositions inspired by National Diet Library design archives · Preserves your art, brand names, editions & QR codes', '国立国会図書館の図案・引札・千社札資料に着想を得たオリジナル一式テンプレート・原画・店名・QR・版表記は保持します'))}</small>
+        </div>
+      </div>
+      <button type="button" id="btnCloseHistPkg42" aria-label="${escXml(t('Cancel and close', 'キャンセルして閉じる'))}">×</button>
+    </header>
+
+    <div class="hist42-body">
+      <nav id="histPkgList42" class="hist42-list" aria-label="${escXml(t('Historical packaging collections', '歴史的パッケージ一覧'))}"></nav>
+      <section class="hist42-stage">
+        <div class="hist42-surface-bar">
+          <div id="histPkgSurfaceTabs42" class="hist42-surface-tabs" role="tablist">
+            <button type="button" data-hsurf="suite" aria-pressed="true">${escXml(t('Full Suite (6)', '全6面一式'))}</button>
+            <button type="button" data-hsurf="sticker" aria-pressed="false">${escXml(t('Seal Front', 'シール表'))}</button>
+            <button type="button" data-hsurf="sticker-back" aria-pressed="false">${escXml(t('Seal Back', 'シール裏'))}</button>
+            <button type="button" data-hsurf="card" aria-pressed="false">${escXml(t('Backing Card', '台紙表裏'))}</button>
+            <button type="button" data-hsurf="header" aria-pressed="false">${escXml(t('Header Card', 'ヘッダー'))}</button>
+            <button type="button" data-hsurf="ofuda" aria-pressed="false">${escXml(t('Ofuda', 'お札'))}</button>
+          </div>
+          <label class="hist42-cmp-chk"><input type="checkbox" id="chkHistPkgBefore42"> ${escXml(t('Show Current (Before)', '変更前を表示'))}</label>
+        </div>
+
+        <div id="histPkgPreview42" class="hist42-preview"></div>
+        <div id="histPkgInfo42" class="hist42-info"></div>
+
+        <div class="hist42-scope-bar">
+          <strong>${escXml(t('Include surfaces:', '適用する製品：'))}</strong>
+          <label><input type="checkbox" data-hscope="sticker" checked> ${escXml(t('Seal & Back', 'シール表裏'))}</label>
+          <label><input type="checkbox" data-hscope="card" checked> ${escXml(t('Backing Card', '台紙'))}</label>
+          <label><input type="checkbox" data-hscope="header" checked> ${escXml(t('Header Card', 'ヘッダー'))}</label>
+          <label><input type="checkbox" data-hscope="ofuda" checked> ${escXml(t('Ofuda', 'お札'))}</label>
+          ${s.lockStock23 ? `<span class="hist42-lock-pill">${escXml(t('Stock Lock Active (foil/background preserved)', '素材ロック中（箔・背景を保護）'))}</span>` : ''}
+        </div>
+      </section>
+    </div>
+
+    <footer class="hist42-foot">
+      <span class="hist42-foot-hint">${escXml(t('Reversible preview — Cancel leaves your design & Undo history unchanged.', 'キャンセルで現在のデザインとUndo履歴を一切変更せず戻ります。'))}</span>
+      <button type="button" id="btnHistPkgCancel42">${escXml(t('Cancel', 'キャンセル'))}</button>
+      <button type="button" id="btnHistPkgApplyAll42">${escXml(t('Apply to Series', '全シリーズに適用'))}</button>
+      <button type="button" id="btnHistPkgApply42" class="primary">${escXml(t('Apply to Plate', 'この版に適用'))}</button>
+    </footer>`;
+
+  const q = (sel) => dlg.querySelector(sel);
+
+  const renderList = () => {
+    const nav = q('#histPkgList42');
+    nav.replaceChildren();
+    for (const col of HISTORICAL_PACKAGING_COLLECTIONS42) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hist42-nav-card';
+      btn.dataset.histCollection = col.id;
+      btn.setAttribute('aria-pressed', String(col.id === activeId));
+      const patch = buildHistoricalPackagingPatch42(col, s);
+      btn.innerHTML =
+        `<span class="hist42-nav-thumb">${labPreview({ ...s, ...patch.style })}</span>` +
+        `<span class="hist42-nav-text">` +
+          `<span class="hist42-era-tag">${escXml(col.num)} · ${escXml(t(col.eraEn, col.eraJa))}</span>` +
+          `<strong>${escXml(t(col.en, col.ja))}</strong>` +
+          `<small>${escXml(t(col.ja, col.en))}</small>` +
+        `</span>`;
+      btn.onclick = () => {
+        activeId = col.id;
+        compareBefore = false;
+        q('#chkHistPkgBefore42').checked = false;
+        renderList();
+        renderStageArea();
+      };
+      nav.append(btn);
+    }
+  };
+
+  const renderStageArea = () => {
+    const col = getHistoricalPackagingCollection42(activeId);
+    q('#histPkgSurfaceTabs42')
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hsurf === activeSurface)));
+
+    q('#histPkgPreview42').innerHTML = renderHistoricalPackagingPreview42(col, s, activeSurface, compareBefore);
+    q('#histPkgInfo42').innerHTML = `
+      <div class="hist42-info-head">
+        <strong>${escXml(t(col.en, col.ja))}</strong>
+        <span lang="ja">${escXml(t(col.ja, col.en))}</span>
+        <span class="hist42-era-tag">${escXml(t(col.eraEn, col.eraJa))}</span>
+      </div>
+      <p>${escXml(t(col.descEn, col.descJa))}</p>
+      <small class="hist42-ndl-note">${escXml(t(col.ndlRefEn, col.ndlRefJa))} · docs/HISTORICAL_PACKAGING_SOURCES.md</small>`;
+  };
+
+  q('#histPkgSurfaceTabs42').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => {
+      activeSurface = b.dataset.hsurf;
+      renderStageArea();
+    };
+  });
+  q('#chkHistPkgBefore42').onchange = (e) => {
+    compareBefore = e.target.checked;
+    renderStageArea();
+  };
+  dlg.querySelectorAll('[data-hscope]').forEach((chk) => {
+    chk.onchange = () => {
+      scope[chk.dataset.hscope] = chk.checked;
+      const any = Object.values(scope).some(Boolean);
+      q('#btnHistPkgApply42').disabled = !any;
+      q('#btnHistPkgApplyAll42').disabled = !any;
+    };
+  });
+
+  const doApply = (all) => {
+    applyHistoricalPackagingCollection42(activeId, { ...scope, all });
+    dlg.close();
+    if (typeof opts.onApplied === 'function') opts.onApplied(activeId);
+  };
+  q('#btnHistPkgApply42').onclick = () => doApply(false);
+  q('#btnHistPkgApplyAll42').onclick = () => doApply(true);
+  q('#btnHistPkgCancel42').onclick = q('#btnCloseHistPkg42').onclick = () => dlg.close();
+  dlg.onclick = (e) => {
+    if (e.target === dlg) dlg.close();
+  };
+  dlg.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dlg.close();
+    }
+  };
+  dlg.onclose = () => {
+    dlg.remove();
+    if (opts.triggerEl && opts.triggerEl.isConnected && typeof opts.triggerEl.focus === 'function') {
+      opts.triggerEl.focus({ preventScroll: true });
+    }
+  };
+
+  document.body.append(dlg);
+  dlg.showModal();
+  renderList();
+  renderStageArea();
+  q('#btnCloseHistPkg42').focus({ preventScroll: true });
+}
+window.openHistoricalPackagingModal42 = openHistoricalPackagingModal42;

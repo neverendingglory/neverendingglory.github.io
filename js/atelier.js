@@ -3498,6 +3498,40 @@ function installLabShell(open, dlg) {
     );
     box.append(layerBar);
 
+    // Compact collapsible Commercial Print Guide (v42.41 — read-only educational previews)
+    const eduDet = document.createElement('details');
+    eduDet.id = 'prodPrintEduCard41';
+    eduDet.className = 'prod-edu-card41';
+    eduDet.innerHTML =
+      `<summary>${escXml(pickEnJa('Print Guide · 印刷の仕組み (10)', '印刷の仕組みガイド (10項目)'))}</summary>` +
+      `<div class="prod-edu-body41">` +
+        `<p class="prod-edu-intro41">${escXml(pickEnJa(
+          'Visual prepress demos on your active seal. Previews are approximate and never alter your production settings.',
+          '現在のシールを使って白版・塗り足し・カット線などを視覚的に確認できます（設定は変更されません）。'
+        ))}</p>` +
+        `<div class="prod-edu-chips41">` +
+          [
+            ['bleed-trim', 'Bleed & Trim', '塗り足し'],
+            ['safe-area', 'Safe Area', '安全領域'],
+            ['white-underbase', 'White Ink', '白版'],
+            ['choke', 'Choke', 'チョーク'],
+            ['foil-knockout', 'Foil Knockout', '箔抜き'],
+            ['cut-contour', 'CutContour', 'カット線'],
+            ['registration', 'Registration', '版ズレ'],
+            ['transparent-opaque', 'Opaque vs Clear', '透過・不透明'],
+          ]
+            .map(([tid, en, ja]) => `<button type="button" class="prod-edu-chip41" data-edu-topic="${tid}">${escXml(pickEnJa(en, ja))}</button>`)
+            .join('') +
+        `</div>` +
+        `<button type="button" id="btnOpenPrintGuide41" class="prod-edu-open41">${escXml(pickEnJa('Open Interactive Print Guide (10) →', '印刷ガイドを開く（全10項目）→'))}</button>` +
+      `</div>`;
+    eduDet.querySelectorAll('[data-edu-topic]').forEach((btn) => {
+      btn.onclick = () => window.openPrintEducationStudio41?.(btn.dataset.eduTopic, btn);
+    });
+    const eduOpenBtn = eduDet.querySelector('#btnOpenPrintGuide41');
+    if (eduOpenBtn) eduOpenBtn.onclick = () => window.openPrintEducationStudio41?.('bleed-trim', eduOpenBtn);
+    box.append(eduDet);
+
     // Quick Paper Usage & Print Cost Estimator with live currency & plate reactivity (v40.65)
     const costDet = document.createElement('details');
     costDet.id = 'prodCostEstimator';
@@ -5263,10 +5297,13 @@ Hanko|落款・はんこ|印章產生器|印章生成器|도장 생성기|สร
 );
 const labOrigTextMap = new WeakMap();
 function translateLabDom() {
+  if (typeof _applyingPhraseBreaks4234 !== 'undefined' && _applyingPhraseBreaks4234) return;
   const idx = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
-  for (const el of document.querySelectorAll(
+  const targets = document.querySelectorAll(
     '#pressLab,#compactToolsBar,#btnLabSearch,#explore,#workspaceTabs,#panDesk,#selWorkspace,#btnLayers,#btnExpandStage,#btnToggleHandles,#mobileSheetHandle,#btnStageViewMenu'
-  )) {
+  );
+  for (const el of targets) {
+    if (typeof stripNaturalPhraseBreaks4234 === 'function') stripNaturalPhraseBreaks4234(el);
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
@@ -5278,6 +5315,9 @@ function translateLabDom() {
       labOrigTextMap.set(n, key);
       if (word !== row[idx]) n.data = n.data.replace(word, row[idx]);
     }
+  }
+  if (typeof applyNaturalPhraseBreaks4234 === 'function' && ['ja', 'zh-TW', 'zh-CN', 'th'].includes(studioLang)) {
+    applyNaturalPhraseBreaks4234([labEl('pressLab'), labEl('compactToolsBar')]);
   }
 }
 function observeLabLocale(dlg) {
