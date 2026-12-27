@@ -57,12 +57,42 @@ function mountCreateSidebar(box, open) {
     return [...new Set([...clean,11,0,5])].slice(0,3);
   }
   let page128 = 0;
+  let colFilter42 = 'all';
+  const getFavCollections42 = () => {
+    const raw = readStudioPref('favCollections42', []);
+    return Array.isArray(raw)
+      ? [...new Set(raw.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < STUDIO_COLLECTIONS.length))]
+      : [];
+  };
+  const getRecentCollections42 = () => {
+    const raw = readStudioPref('recentCollections42', []);
+    return Array.isArray(raw)
+      ? [...new Set(raw.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < STUDIO_COLLECTIONS.length))]
+      : [];
+  };
+  const toggleFavCollection42 = (idx) => {
+    const cur = getFavCollections42();
+    const next = cur.includes(idx) ? cur.filter((x) => x !== idx) : [idx, ...cur].slice(0, 15);
+    writeStudioPref('favCollections42', next);
+    renderFeaturedLooks();
+  };
+  window.recordRecentCollection42 = (idx) => {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= STUDIO_COLLECTIONS.length) return;
+    const next = [idx, ...getRecentCollections42().filter((x) => x !== idx)].slice(0, 15);
+    writeStudioPref('recentCollections42', next);
+  };
+  const getFilteredCollectionList42 = () => {
+    if (colFilter42 === 'fav') return getFavCollections42();
+    if (colFilter42 === 'recent') return getRecentCollections42();
+    return [...new Set([...getFeaturedLooks(), ...STUDIO_COLLECTIONS.keys()])];
+  };
   const previous128 = labEl('prev128'), next128 = labEl('next128');
   function browse128(change) {
-    const pages = Math.ceil(STUDIO_COLLECTIONS.length/3);
-    page128 = (page128+change+pages)%pages;
+    const list = getFilteredCollectionList42();
+    const pages = Math.max(1, Math.ceil(list.length / 3));
+    page128 = (page128 + change + pages) % pages;
     labEl('featuredLooksPicker')?.classList.add('hidden');
-    labEl('btnEditFeaturedLooks')?.setAttribute('aria-expanded','false');
+    labEl('btnEditFeaturedLooks')?.setAttribute('aria-expanded', 'false');
     renderFeaturedLooks();
   }
   previous128.onclick = () => browse128(-1);
@@ -72,36 +102,99 @@ function mountCreateSidebar(box, open) {
     if (!host) return;
     const previous = [...host.children];
     const active = stickers[ui.activeIdx];
-    const ordered = [...new Set([...getFeaturedLooks(),...STUDIO_COLLECTIONS.keys()])];
-    const first = page128*3, end = Math.min(first+3,ordered.length);
-    labEl('range128').textContent = (first+1)+'–'+end+' / '+ordered.length;
-    while (host.children.length > end-first) host.lastElementChild.remove();
-    for (const i of ordered.slice(first,end)) {
+    const favs = new Set(getFavCollections42());
+    const ordered = getFilteredCollectionList42();
+    const pages = Math.max(1, Math.ceil(ordered.length / 3));
+    if (page128 >= pages) page128 = 0;
+    const first = page128 * 3;
+    const end = Math.min(first + 3, ordered.length);
+    const rangeEl = labEl('range128');
+    if (rangeEl) rangeEl.textContent = ordered.length ? (first + 1) + '–' + end + ' / ' + ordered.length : '0 / 0';
+    previous128.disabled = ordered.length <= 3;
+    next128.disabled = ordered.length <= 3;
+    const emptyNote = labEl('collectionFilterEmpty42');
+    if (emptyNote) {
+      emptyNote.hidden = ordered.length > 0;
+      emptyNote.textContent = colFilter42 === 'fav'
+        ? pickLocaleLabel([
+            'Star any collection card to save favourites here.',
+            'お気に入りに追加するには☆をクリックしてください。',
+            '點擊收藏卡片上的☆即可加入最愛。',
+            '点击合集卡片上的☆即可加入收藏。',
+            '컬렉션 카드의 ☆를 눌러 즐겨찾기에 저장하세요.',
+            'กดดาว ☆ บนการ์ดเพื่อบันทึกเป็นรายการโปรด',
+          ])
+        : pickLocaleLabel([
+            'Apply any collection to see recently used styles here.',
+            'スタイルを適用すると履歴に表示されます。',
+            '套用任一合集後即可在此查看最近使用的樣式。',
+            '应用任意合集后即可在此查看最近使用的样式。',
+            '컬렉션을 적용하면 최근 사용한 스타일이 여기에 표시됩니다.',
+            'เลือกใช้คอลเลกชันเพื่อดูสไตล์ที่ใช้ล่าสุดที่นี่',
+          ]);
+    }
+    const filterBar = labEl('collectionFilterBar42');
+    if (filterBar) {
+      filterBar.querySelectorAll('[data-col-filter]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.colFilter === colFilter42));
+      });
+    }
+    while (host.children.length > end - first) host.lastElementChild.remove();
+    for (const i of ordered.slice(first, end)) {
       const [ja, en] = STUDIO_COLLECTIONS[i];
       const patch = buildCollectionTheme(i, active);
       const previewModel = { ...active, ...effectiveLook(active, patch) };
-      const button = makeLabButton('', () => {
-        // Preserve any typing still waiting for its own undo entry.
-        if (historyDebounceTimer !== null) commitHistoryNow();
-        writeStudioPref('lastTheme', i);
-        applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
-      });
+      const isFav = favs.has(i);
       const isActiveLook =
         active &&
         active.borderStyle === patch.style.borderStyle &&
         String(active.col1 || '').toLowerCase() === String(patch.style.col1 || '').toLowerCase();
+      const applyOrStar = (e) => {
+        if (e && e.target && e.target.closest('.look-fav42')) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavCollection42(i);
+          return;
+        }
+        // Preserve any typing still waiting for its own undo entry.
+        if (historyDebounceTimer !== null) commitHistoryNow();
+        writeStudioPref('lastTheme', i);
+        window.recordRecentCollection42?.(i);
+        applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
+      };
+      const button = makeLabButton('', applyOrStar);
       button.dataset.look = i;
       button.setAttribute('aria-pressed', String(!!isActiveLook));
-      button.title = 'Apply ' + en + ' (' + ja + ')';
+      button.title = pickEnJa('Apply ' + en + ' (' + ja + ')', ja + '（' + en + '）を適用');
       const miniSvg = renderStickerSVG(previewModel, 'featthumb-' + i + '-' + (++pressSequence) + '-', {
         includeBackdrop: true,
         includeArt: true,
       });
-      button.innerHTML = '<div class="featured-mini-svg" aria-hidden="true">' + miniSvg + '</div><span>' + escXml(pickEnJa(en, ja)) + '</span>';
+      const primaryName = pickEnJa(en, ja);
+      const secondaryName = pickEnJa(ja, en);
+      const secondaryLang = studioLang === 'ja' ? 'en' : 'ja';
+      const favTitle = isFav
+        ? pickEnJa('Remove from favourite collections', 'お気に入りから外す')
+        : pickEnJa('Save to favourite collections', 'お気に入りに追加');
+      const onCardKeydown = (e) => {
+        if (e.target && e.target.closest('.look-fav42') && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavCollection42(i);
+        }
+      };
+      button.onkeydown = onCardKeydown;
+      button.innerHTML =
+        '<div class="featured-mini-svg">' + miniSvg +
+        '<i class="look-fav42' + (isFav ? ' is-fav' : '') + '" role="button" tabindex="0" aria-pressed="' + String(isFav) + '" aria-label="' + escXml(favTitle) + '" data-fav-look="' + i + '" title="' + escXml(favTitle) + '">' + (isFav ? '★' : '☆') + '</i>' +
+        '</div>' +
+        '<span class="look-label42"><b class="look-primary42">' + escXml(primaryName) + '</b><em class="look-sub42" lang="' + secondaryLang + '">' + escXml(secondaryName) + '</em></span>';
       const old = previous.shift();
       // Keep keyboard focus and pointer targets stable while refreshing artwork.
       if (old && old.dataset.look === button.dataset.look) {
         old.innerHTML = button.innerHTML;
+        old.onclick = applyOrStar;
+        old.onkeydown = onCardKeydown;
         old.setAttribute('aria-pressed', String(!!isActiveLook));
       } else if (old) old.replaceWith(button);
       else host.append(button);
@@ -124,7 +217,7 @@ function mountCreateSidebar(box, open) {
     editFeat.setAttribute('aria-controls',picker.id);
     editFeat.setAttribute('aria-expanded','false');
     editFeat.onclick = () => {
-      if (page128) { page128=0; renderFeaturedLooks(); }
+      if (colFilter42 !== 'all' || page128) { colFilter42 = 'all'; page128 = 0; renderFeaturedLooks(); }
       const nowHidden = picker.classList.toggle('hidden');
       editFeat.setAttribute('aria-expanded',String(!nowHidden));
       if (nowHidden) return;
@@ -150,6 +243,36 @@ function mountCreateSidebar(box, open) {
         picker.append(sel);
       });
     };
+  }
+  if (!labEl('collectionFilterBar42') && labEl('featuredLooksGrid')) {
+    const filterBar = document.createElement('div');
+    filterBar.id = 'collectionFilterBar42';
+    filterBar.className = 'col-filter-bar42';
+    filterBar.setAttribute('role', 'group');
+    filterBar.setAttribute('aria-label', pickEnJa('Collection filter', 'コレクション絞り込み'));
+    for (const [key, labels] of [
+      ['all', ['All (15)', 'すべて (15)', '全部 (15)', '全部 (15)', '전체 (15)', 'ทั้งหมด (15)']],
+      ['fav', ['★ Favourites', '★ お気に入り', '★ 最愛', '★ 收藏', '★ 즐겨찾기', '★ โปรด']],
+      ['recent', ['Recent', '最近', '最近', '最近', '최근', 'ล่าสุด']],
+    ]) {
+      const fb = document.createElement('button');
+      fb.type = 'button';
+      fb.dataset.colFilter = key;
+      fb.setAttribute('aria-pressed', String(key === 'all'));
+      fb.textContent = pickLocaleLabel(labels);
+      fb.onclick = () => {
+        colFilter42 = key;
+        page128 = 0;
+        renderFeaturedLooks();
+      };
+      filterBar.append(fb);
+    }
+    labEl('featuredLooksGrid').before(filterBar);
+    const emptyNote = document.createElement('p');
+    emptyNote.id = 'collectionFilterEmpty42';
+    emptyNote.className = 'col-filter-empty42';
+    emptyNote.hidden = true;
+    labEl('featuredLooksGrid').after(emptyNote);
   }
   let refreshTimer;
   let lastSignature;
@@ -889,6 +1012,18 @@ function mountCreateSidebar(box, open) {
     delete box.teardownCreateSteps;
   };
   window.localizeCreateExtras = () => {
+    const fbar = labEl('collectionFilterBar42');
+    if (fbar) {
+      const fMap = {
+        all: pickLocaleLabel(['All (15)', 'すべて (15)', '全部 (15)', '全部 (15)', '전체 (15)', 'ทั้งหมด (15)']),
+        fav: pickLocaleLabel(['★ Favourites', '★ お気に入り', '★ 最愛', '★ 收藏', '★ 즐겨찾기', '★ โปรด']),
+        recent: pickLocaleLabel(['Recent', '最近', '最近', '最近', '최근', 'ล่าสุด']),
+      };
+      fbar.querySelectorAll('[data-col-filter]').forEach((b) => {
+        if (fMap[b.dataset.colFilter]) b.textContent = fMap[b.dataset.colFilter];
+      });
+      if (colFilter42 !== 'all') renderFeaturedLooks();
+    }
     if (!jumps.isConnected) return;
     tour.querySelector('p').textContent = pickLocaleLabel([
       'Try a collection, foil or border on the current seal. Choose Character to change the artwork or name. Add an optional QR code in Details, then download in Finish.',

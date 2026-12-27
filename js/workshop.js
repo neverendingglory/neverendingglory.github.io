@@ -705,7 +705,7 @@ function pressVariationGroups(s, foilOnly = false) {
   const borderOpts = labOptions('sBorderStyle');
   const holoOpts = labOptions('sHoloStyle').filter((o) => !['reverse', 'cosmos', 'oil', 'custom21'].includes(o.value));
   const texOpts = labOptions('sHoloTexture');
-  // Shuffle Style picks a fresh foil. Lab studies retain their mixed stock choices.
+  // Pick a fresh foil stock when foilOnly is enabled (Shuffle Style and Lab Variations).
   const stocks = foilOnly
     ? holoOpts.filter(o => o.value && ![s.holoStyle, 'omamori38', 'blackprism38'].includes(o.value))
     : holoOpts;
@@ -1411,7 +1411,7 @@ function installWorkshop() {
     if (tab === 'Rarity') return renderRarityPanel(area, s);
     if (tab === 'Variations') {
       items = Array.from({ length: 24 }, (_, i) => {
-        const groups = pressVariationGroups(s);
+        const groups = pressVariationGroups(s, true);
         const style = {};
         for (const [k, patch] of Object.entries(groups)) {
           if (!pressLocks.has(k) && !(s.lockStock23 && ['Foil', 'Background'].includes(k))) {

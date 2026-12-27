@@ -544,11 +544,13 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     ? `holo-3d-card holo-style-${escXml(stickerObj.holoStyle || 'prism')}${ui.holo3dTilt ? ' holo-tilt-on' : ''}${ui.autoShimmer ? ' is-shimmering' : ''}`
     : '';
   const bgCls = getStickerBackdropClass(stickerObj.backdrop);
+  const isCreateWs42 = document.body.dataset.workspace === 'Create';
+  const showBleed42 = !!ui.stickerBleed && !isCreateWs42;
   const svg = renderStickerSVG(stickerObj, idPrefix, {
     includeBackdrop: !isHolo,
-    includeGuides,
+    includeGuides: includeGuides && !isCreateWs42,
     includeArt: true,
-    includeBleed: !!ui.stickerBleed,
+    includeBleed: showBleed42,
   });
   const underHtml = isHolo ? buildHoloUnderHtml(stickerObj, `${idPrefix}foil-`) : '';
   let overHtml = isHolo ? buildHoloOverHtml() : '';
@@ -591,7 +593,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const combinedStyle = `${sizeStyle}${cssClip}`;
   const styleAttr = combinedStyle ? `style="${combinedStyle}"` : '';
   let bleedHtml = '';
-  if (ui.stickerBleed) {
+  if (showBleed42) {
     const mm = getStickerMm();
     const insetPct = ((2 / (mm + 4)) * 100).toFixed(2);
     bleedHtml = `<div class="pointer-events-none absolute inset-0 z-[25]" aria-hidden="true">
@@ -780,8 +782,14 @@ function renderStageNowBody() {
   syncStageRulerScale(scale);
   syncCardBackOverlapWarningUI();
 
+  const prevView42 = mount.dataset.view;
   mount.dataset.view = ui.mode;
   mount.style.transform = '';
+  if (prevView42 && prevView42 !== ui.mode) {
+    mount.classList.remove('view-enter42');
+    void mount.offsetWidth;
+    mount.classList.add('view-enter42');
+  }
   sub.textContent = `${s.badgePrefix || ''} ${s.badgeNum || ''} · ${s.titleText || ''}`;
   const proofSlug = document.getElementById('deskProofSlug');
   if (proofSlug) {

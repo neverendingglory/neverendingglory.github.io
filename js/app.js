@@ -507,6 +507,10 @@ function syncModeUI() {
   if (ofBar) {
     ofBar.classList.toggle('hidden', !isOfudaMode);
     ofBar.classList.toggle('flex', isOfudaMode);
+    const curOfuda = card.ofudaLayout || 'fuin';
+    ofBar.querySelectorAll('.ofuda-layout-pill').forEach((pill) => {
+      pill.setAttribute('aria-pressed', String(pill.dataset.ofudaLayout === curOfuda));
+    });
   }
   const hcBar = document.getElementById('headerCardQuickBar90');
   if (hcBar) {
@@ -1564,7 +1568,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.02`,
+      `Haku Press Studio v42.06`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

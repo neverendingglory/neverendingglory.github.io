@@ -339,6 +339,7 @@ const I18N_ID_MAP = {
   lblHeaderQuick90: ['Header:', 'ヘッダー:', '吊卡:', '吊卡:', '헤더:', 'หัวการ์ด:'],
   btnQuickHeaderEdit90: ['Header Studio', 'ヘッダー工房', '吊卡工作室', '吊卡工作室', '헤더 스튜디오', 'สตูดิโอหัวการ์ด'],
   btnOpenPresent79: ['Present', 'プレゼン', '展示模式', '展示模式', '프레젠테이션', 'นำเสนอ'],
+  btnCollectorDisplay42: ['Display', '鑑賞', '鑑賞', '鉴赏', '감상', 'แสดง'],
   btnPresentShowcase79: ['Showcase', 'ショーケース', '展示台', '展示台', '쇼케이스', 'โชว์เคส'],
   btnStudioOpenTypo75: [
     'Typography Studio · 書体スタジオ',
@@ -3065,8 +3066,31 @@ function applyStudioLanguage() {
     ];
     filter.setAttribute('aria-label', filter.placeholder);
   }
-  for (const tile of document.querySelectorAll('#featuredLooksGrid button'))
-    tile.lastElementChild.textContent = STUDIO_COLLECTIONS[+tile.dataset.look][idx === 1 ? 0 : 1];
+  const colDispBtn = document.getElementById('btnCollectorDisplay42');
+  if (colDispBtn) {
+    colDispBtn.title = [
+      "Toggle collector's display framing on the desk",
+      'コレクション鑑賞モードを切替',
+      '切換收藏鑑賞模式',
+      '切换收藏鉴赏模式',
+      '컬렉터 감상 모드 전환',
+      'สลับโหมดจัดแสดงสะสม',
+    ][idx];
+  }
+  for (const tile of document.querySelectorAll('#featuredLooksGrid button')) {
+    const pair = STUDIO_COLLECTIONS[+tile.dataset.look];
+    if (!pair) continue;
+    const [ja, en] = pair;
+    const pEl = tile.querySelector('.look-primary42');
+    const sEl = tile.querySelector('.look-sub42');
+    if (pEl && sEl) {
+      pEl.textContent = idx === 1 ? ja : en;
+      sEl.textContent = idx === 1 ? en : ja;
+      sEl.lang = idx === 1 ? 'en' : 'ja';
+    } else if (tile.lastElementChild) {
+      tile.lastElementChild.textContent = idx === 1 ? ja : en;
+    }
+  }
   document.title = LANG_TITLES[studioLang] || LANG_TITLES.en;
 
   const langSel = document.getElementById('selStudioLang');

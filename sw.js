@@ -2,7 +2,7 @@
 
 // Install one consistent editor version. Leave other apps on the same origin alone.
 const prefix = 'haku-press-' + self.registration.scope + '-';
-const version = prefix + '42.02';
+const version = prefix + '42.06';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);

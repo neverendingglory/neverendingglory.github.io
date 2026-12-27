@@ -395,7 +395,14 @@ function applyStylePatch(patch, all = false, separate = false) {
   }
   restoreProjectVectors(stickers, card);
   storeStyleEntry('recent', patch);
+  if (typeof window.recordRecentCollection42 === 'function' && patch && patch.name) {
+    const colIdx = STUDIO_COLLECTIONS.findIndex(([jp, en]) => jp + ' · ' + en === patch.name || en === patch.name);
+    if (colIdx >= 0) window.recordRecentCollection42(colIdx);
+  }
   labSave(patch.name);
+  if (typeof playHankoStamp77 === 'function') {
+    playHankoStamp77('印', patch && patch.name ? patch.name : '');
+  }
 }
 function btnSurpriseStyle() {
   const prev = readStudioPref('lastTheme', -1);

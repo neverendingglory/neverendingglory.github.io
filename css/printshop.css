@@ -17,7 +17,6 @@ body[data-theme] {
   --hp-rule: color-mix(in srgb,var(--hp-gilt) 49%,var(--line));
   --hp-accent: color-mix(in srgb,var(--red) 9%,var(--sheet));
   --hp-fibre: repeating-linear-gradient(7deg,transparent 0 4px,#95643006 4px 5px);
-  --hp-waves: radial-gradient(circle at 50% 100%,transparent 3px,currentColor 3.4px 3.9px,transparent 4.3px 7px,currentColor 7.4px 8px,transparent 8.4px) 0 0/17px 9px repeat-x;
 }
 body[data-theme=washi] {
   --ink:#24211d;--sheet:#fffcf5;--paper:#f8f5ec;--wash:#eee7d7;
@@ -48,7 +47,7 @@ body[data-theme] .studio-dialog-seal,
 body[data-theme] #studioSidebar #compactToolsBar .productionTitle64::before,
 body[data-theme] #pressLab .pressHeading64::before {
   display:inline-grid;place-items:center;vertical-align:middle;flex:none;
-  box-sizing:border-box;width:26px;height:26px;line-height:1;font:700 16px/1 'Yu Mincho',serif;
+  box-sizing:border-box;width:26px;height:26px;font:700 16px/1 'Yu Mincho',serif;
   background:var(--hp-stamp)!important;color:var(--hp-stamp-text)!important;
   border:1px solid var(--hp-stamp);border-radius:2px;
   outline:1px solid #fff5daaa;outline-offset:-3px;transform:rotate(-3deg);
@@ -71,15 +70,6 @@ body[data-theme] #pressLab .pressHeading64 {
   display:flex;align-items:center;gap:var(--hp-gap);color:var(--ink);text-transform:none;
   font:700 17px/1.28 var(--hp-title);letter-spacing:.008em;
 }
-#studioSidebar #compactToolsBar .prod-group-lbl::before {
-  content:attr(data-chapter);display:grid;place-items:center;width:19px;height:19px;
-  border:1px solid currentColor;border-radius:2px;font:700 11px/1 serif;color:var(--red);
-}
-#studioSidebar #compactToolsBar .prod-group-lbl::after,
-#pressLab .pressHeading64::after, #pressLab .roomBar63 h2::after {
-  content:'';flex:1;min-width:16px;height:9px;color:var(--hp-rule);
-  background:var(--hp-waves);border-bottom:1px solid currentColor;
-}
 #studioSidebar #compactToolsBar .prod-group {gap:var(--hp-gap);margin-top:12px}
 body[data-theme] #studioSidebar #compactToolsBar .prod-group-grid button {
   border-radius:var(--hp-radius);font:600 12px/1.32 var(--hp-ui);min-height:38px;
@@ -90,12 +80,8 @@ body[data-theme] #studioSidebar #compactToolsBar .prod-group-grid button {
 #studioSidebar #compactToolsBar .prod-spec-row {gap:8px;font:500 12px/1.5 var(--hp-ui)}
 #studioSidebar #compactToolsBar .prod-spec-row strong {text-align:right;overflow-wrap:anywhere}
 #studioSidebar #compactToolsBar .prod-primary-btn {grid-column:1/-1}
-body[data-theme] #studioSidebar .folio-card {
-  border:1px solid var(--line);border-radius:var(--hp-radius);background-color:var(--sheet);
-  box-shadow:0 1px 2px #291d1008;
-}
 body[data-theme] #studioSidebar .folio-bar {
-  border-bottom:1px solid var(--line);padding-bottom:5px;
+  padding-bottom:5px;
 }
 #studioSidebar .folio-card .folio-collapse-btn .folio-head {
   font:700 16px/1.24 var(--hp-title);letter-spacing:0;color:var(--ink);
@@ -554,9 +540,6 @@ body[data-theme] .folio-modal > div {
 body[data-theme] #studioSidebar {
   border-right: 1px solid var(--hp-brass-rule);
 }
-body[data-theme] #studioSidebar .folio-card {
-  border-color: var(--hp-brass-hair);
-}
 body[data-theme] #studioSidebar .folio-card:focus-within {
   border-color: var(--hp-brass-rule);
 }
@@ -565,12 +548,6 @@ body[data-theme] #studioSidebar .folio-bar {
 }
 body[data-theme] #pressHeader {
   border-bottom: 1px solid var(--hp-brass-rule);
-}
-body[data-theme] #stageStatusRail {
-  border-top: 1px solid var(--hp-brass-rule);
-}
-body[data-theme] #pressLab .rooms63 article {
-  border-color: var(--hp-brass-hair);
 }
 body[data-theme] #pressLab .rooms63 h3 {
   font: 700 19px/1.2 var(--hp-title);
@@ -617,36 +594,12 @@ body[data-theme] {
   --hp-focus-ring: 0 0 0 2px var(--sheet), 0 0 0 4px var(--red);
 }
 body[data-theme='shiro'] {
-  --hp-well: #f1f4f8;
-  --hp-well-shadow: inset 0 1px 2px rgba(25, 28, 32, 0.06);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 body[data-theme='sumi'] {
-  --hp-primary-bg: #b83b2c;
-  --hp-primary-hover: #cc4636;
-  --hp-primary-text: #fff9ef;
-  --hp-danger: #9e1f2b;
-  --hp-danger-hover: #b62836;
-  --hp-danger-text: #fff9f2;
-  --hp-well: #191816;
-  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.42);
-  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 55%, var(--line));
-  --hp-slider-fill: var(--red);
-  --hp-slider-thumb: var(--red);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e4d7be' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 body[data-theme='aizome'] {
-  --hp-primary-bg: #b63b2d;
-  --hp-primary-hover: #ca4637;
-  --hp-primary-text: #fff9ef;
-  --hp-danger: #9e1f2b;
-  --hp-danger-hover: #b62836;
-  --hp-danger-text: #fff9f2;
-  --hp-well: #0e1a2c;
-  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 58%, var(--line));
-  --hp-slider-fill: var(--red);
-  --hp-slider-thumb: var(--red);
   --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e8d8b5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
@@ -951,15 +904,10 @@ body[data-theme] :is(#pressHeader, #studioSidebar, #pressLab, #exportWizard94, #
 
 /* 10. Tooltip (Sumi background with ivory lettering) */
 body[data-theme] .jp-tooltip91 {
-  background-color: #1c1916 !important;
-  color: #faf4e6 !important;
-  border: 1px solid #b59656 !important;
-  border-left: 3px solid var(--hp-stamp) !important;
   border-radius: var(--hp-radius) !important;
   padding: 6px 10px !important;
   font: 500 12px/1.4 var(--hp-ui) !important;
   letter-spacing: 0.01em;
-  box-shadow: 0 8px 22px rgba(14, 10, 6, 0.38) !important;
 }
 
 /* 11. Unified keyboard focus indicators across all interactive controls */
@@ -2667,8 +2615,6 @@ body[data-theme] #pressLab #labNavRail nav button.has-tool-icon::before {
   gap: 6px;
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
   padding: 0;
   margin: 0;
   border: 0;
@@ -2730,6 +2676,9 @@ body[data-theme] #pressLab .lab-fav-header-btn76 {
 }
 body[data-theme] #pressLab .lab-fav-header-btn76[aria-pressed='true'] {
   color: var(--red) !important;
+}
+body[data-theme] #pressLab .lab-fav-header-btn76[hidden] {
+  display: none !important;
 }
 
 /* Quiet tool description context banner at the top of each open studio */
@@ -6186,14 +6135,11 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   }
 
   /* 3. Stage zoom/fit bar: prevent "Pan-" truncation & tighten horizontal padding */
-  #stagePresentBar71,
-  #stageFooter,
-  .stage-zoom-bar {
+  #stagePresentBar71 {
     gap: 4px !important;
     padding-inline: 6px !important;
   }
-  #stagePresentBar71 button,
-  .stage-zoom-bar button {
+  #stagePresentBar71 button {
     padding-inline: 6px !important;
     font-size: 11px !important;
     white-space: nowrap;
@@ -6393,4 +6339,344 @@ body[data-theme].is-lab-page #pressLab > header::after {
 }
 body[data-theme='sumi'].is-lab-page #pressLab > header::after {
   color: color-mix(in srgb, var(--hp-brass-rule) 34%, var(--sheet));
+}
+
+/* ==========================================================================
+   v42.04 — Collection Catalogue, Contextual Toolbar, Navigation Refinement,
+   Japanese Visual Identity & Canvas Presentation
+   ========================================================================== */
+
+/* 1. Collection browser redesign (Japanese sticker catalogue feel in Create) */
+body[data-theme] #compactToolsBar #collectionFilterBar42 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+body[data-theme] #compactToolsBar #collectionFilterBar42 button {
+  flex: 1 1 0;
+  min-height: 27px;
+  padding: 3px 6px;
+  font: 600 11px/1.2 var(--hp-ui);
+  background: var(--sheet);
+  color: var(--muted);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  white-space: nowrap;
+}
+body[data-theme] #compactToolsBar #collectionFilterBar42 button:hover {
+  color: var(--ink);
+  border-color: var(--hp-brass-rule);
+}
+body[data-theme] #compactToolsBar #collectionFilterBar42 button[aria-pressed='true'] {
+  background: var(--hp-accent);
+  color: var(--red);
+  border-color: var(--red);
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+body[data-theme] #compactToolsBar #collectionFilterEmpty42 {
+  margin: 6px 0 4px;
+  padding: 10px 8px;
+  text-align: center;
+  font: 500 11.5px/1.4 var(--hp-ui);
+  color: var(--muted);
+  background: var(--sheet);
+  border: 1px dashed var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid {
+  gap: 8px;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] {
+  position: relative;
+  padding: 0 !important;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  background-image: var(--hp-fibre);
+  border-radius: 4px !important;
+  box-shadow: 0 2px 6px rgba(24, 17, 11, 0.08);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .featured-mini-svg {
+  position: relative;
+  border-radius: 3px 3px 0 0;
+  background: var(--paper);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42 {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--sheet) 88%, transparent);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look]:hover .look-fav42,
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42.is-fav {
+  opacity: 1;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look][aria-pressed='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1.5px var(--red), 0 6px 14px rgba(184, 50, 36, 0.16);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look][aria-pressed='true']::before {
+  content: '選';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  font: 700 10px/1 var(--hp-title);
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  border-radius: 2px;
+  outline: 1px solid rgba(255, 245, 218, 0.65);
+  outline-offset: -2px;
+  transform: rotate(-4deg);
+  box-shadow: 0 1px 3px rgba(24, 17, 11, 0.25);
+  pointer-events: none;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] span.look-label42 {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 4px 6px;
+  text-align: center;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-primary42 {
+  display: block;
+  font: 700 10.5px/1.2 var(--hp-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-sub42 {
+  display: block;
+  font: 500 9.5px/1.15 var(--hp-title);
+  font-style: normal;
+  opacity: 0.78;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look][aria-pressed='true'] span.look-label42 {
+  background: var(--red);
+  color: var(--on-red);
+  border-top-color: var(--red);
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look][aria-pressed='true'] .look-sub42 {
+  opacity: 0.92;
+}
+
+/* 2. Contextual editing toolbar (#quick88) quick actions & color swatches */
+body[data-theme] #quick88 .fields88 input[type='color'] {
+  width: 34px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+  cursor: pointer;
+}
+body[data-theme] #quick88 .quick-actions42 {
+  display: flex;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #quick88 .quick-actions42 button {
+  flex: 1 1 0;
+  min-height: 28px;
+  padding: 4px 8px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+}
+body[data-theme] #quick88 .quick-actions42 button:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+}
+body[data-theme] #quick88 .quick-actions42 button[aria-pressed='true'] {
+  background: var(--hp-accent);
+  color: var(--red);
+  border-color: var(--red);
+}
+@media (max-width: 700px) {
+  body[data-theme] #quick88 {
+    max-height: 56dvh;
+    overflow-y: auto;
+  }
+}
+
+/* 3. Navigation refinement — grouped formats, unmistakable active workspace,
+   clear editing vs exporting separation & consistent Header/Ofuda pills */
+body[data-theme] #pressHeader #workspaceTabs button[aria-pressed='true'] {
+  background: var(--hp-accent);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--red), inset 0 0 0 1px color-mix(in srgb, var(--red) 32%, transparent);
+}
+body[data-theme] #pressHeader #workspaceTabs button[aria-pressed='true']::before {
+  background: var(--hp-stamp);
+  box-shadow: 0 0 0 1px rgba(255, 245, 218, 0.55);
+}
+body[data-theme] #pressHeader #headerActions #btnSaveJson {
+  position: relative;
+  margin-inline-start: 10px;
+}
+body[data-theme] #pressHeader #headerActions #btnSaveJson::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--hp-brass-rule);
+  pointer-events: none;
+}
+body[data-theme] #pressHeader #headerActions :is(#btnMainUndo, #btnMainRedo, #btnHeaderMenu, #selStudioLang) {
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='seal']:not([data-secondary90='1']),
+body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='card']:not([data-secondary90='1']),
+body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='packaging']:not([data-secondary90='1']):first-of-type {
+  position: relative;
+}
+body[data-theme] #pressHeader #headerViewModes .mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
+  border-color: var(--hp-brass-rule);
+  color: var(--ink);
+}
+body[data-theme] #stageSurfaceBar :is(#headerCardQuickBar90 .hc-view-pill90, #ofudaQuickBar .ofuda-layout-pill)[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+
+/* 4. Japanese visual identity — Minchō vs Gothic hierarchy & restrained brass */
+body[data-theme] #compactToolsBar .create-intro h3,
+body[data-theme] #compactToolsBar .create-step-title85,
+body[data-theme] #pressHeader #mastheadBrandTitle {
+  font-family: var(--hp-title);
+  letter-spacing: 0.02em;
+}
+body[data-theme] #compactToolsBar label.create-field-lbl {
+  font-family: var(--hp-ui);
+  letter-spacing: 0.01em;
+}
+
+/* 5. Canvas presentation — Hide rulers & print guides in Create, refined paper edges,
+   Collector's Display mode, cleaner Full Kit presentation & smooth view transitions */
+body[data-theme][data-workspace='Create'] #stageRulerTop,
+body[data-theme][data-workspace='Create'] #stageRulerLeft,
+body[data-theme][data-workspace='Create'] #deskProofSlug {
+  display: none !important;
+}
+body[data-theme][data-workspace='Create'] .desk-tonbo {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+body[data-theme] #previewMount .specimen-mount {
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 244, 0.42);
+}
+body[data-theme='sumi'] #previewMount .specimen-mount,
+body[data-theme='aizome'] #previewMount .specimen-mount {
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.14);
+}
+body[data-theme] #previewMount[data-view='kit'] {
+  gap: 28px 40px;
+  padding: 24px 32px;
+}
+body[data-theme] #stageBenchGroup #btnCollectorDisplay42 {
+  padding: 2px 7px;
+  border-radius: var(--hp-radius);
+  font: 600 10.5px/1.2 var(--hp-ui);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+}
+body[data-theme] #stageBenchGroup #btnCollectorDisplay42:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+body[data-theme] #stageBenchGroup #btnCollectorDisplay42[aria-pressed='true'] {
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  border-color: var(--hp-stamp);
+}
+body[data-theme].is-collector-display42 :is(#stageRulerTop, #stageRulerLeft, #deskProofSlug, .desk-tonbo) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+body[data-theme].is-collector-display42 main.workbench-desk {
+  background-image: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--hp-gilt) 10%, transparent) 0%, transparent 62%), var(--hp-fibre);
+}
+body[data-theme].is-collector-display42 #previewMount .specimen-mount {
+  filter:
+    drop-shadow(0 2px 3px rgba(18, 13, 8, 0.28))
+    drop-shadow(0 14px 28px rgba(18, 13, 8, 0.22))
+    drop-shadow(0 28px 54px rgba(18, 13, 8, 0.18));
+}
+@keyframes hpViewEnter42 {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+body[data-theme] #previewMount.view-enter42 {
+  animation: hpViewEnter42 var(--hp-dur-panel, 180ms) var(--hp-ease, ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] #previewMount.view-enter42 {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   v42.05 — [hidden] sweep, Design Lab Home ghost-box fix & v42.04 polish
+   ========================================================================== */
+body[data-theme] #pressLab #labNavRail .lab-nav-group[hidden],
+body[data-theme] #pressLab #selLabPlate[hidden],
+body[data-theme] #projectsModal #projectFolderBar[hidden],
+body[data-theme] .art-pal-chip[hidden],
+body[data-theme] #compactToolsBar #collectionFilterEmpty42[hidden],
+body[data-theme] .stage-present-bar71 button[hidden],
+#toast[hidden] {
+  display: none !important;
+}
+body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+body[data-theme] #quick88 .quick-actions42 button {
+  margin-left: 0 !important;
+}
+body[data-theme='sumi'] #quick88 .quick-actions42 button[aria-pressed='true'],
+body[data-theme='aizome'] #quick88 .quick-actions42 button[aria-pressed='true'] {
+  background: var(--hp-primary-bg);
+  color: var(--hp-primary-text);
+  border-color: var(--hp-primary-bg);
 }

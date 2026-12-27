@@ -111,9 +111,6 @@ body.theme-sumi-night .art-edit-handle {
     padding: 5px 10px;
     font-size: 12.5px;
   }
-  #pressLab > section {
-    padding: 12px 16px;
-  }
   /* Keep Layers & Artwork previews sized to fit the viewport without vertical clipping */
   .layerStudio {
     grid-template-columns: minmax(260px, min(520px, 60dvh)) minmax(280px, 1fr);
@@ -189,8 +186,8 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   position:fixed;inset:auto 9px var(--view-bottom) auto; margin:0;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
   width:min(308px,94vw);max-height:48dvh;overflow:auto;padding:10px;
-  border:1px solid var(--line);background:var(--sheet);color:var(--ink);
-  box-shadow:0 9px 30px #20181030;border-radius:12px;
+  background:var(--sheet);color:var(--ink);
+  
 }
 #stageStatusRail #stageBenchGroup:popover-open :is(button,select) {
   font:600 12px system-ui;max-width:none;width:100%;height:40px;
@@ -244,9 +241,6 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #studioSidebar .gallery-filter-results button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--red); }
 #studioSidebar .gallery-filter-results button[aria-pressed=true]::after { content:'✓'; position:absolute; top:2px; right:2px; border-radius:50%; background:#902a20; color:white; width:17px; line-height:17px; }
 #studioSidebar .gallery-filter-results button[hidden], #pressHeader #menuExportPopover button[hidden], #pressLab .lab-nav-group[hidden] { display:none!important; }
-#studioSidebar .folio-card { border-radius:8px; border:1px solid var(--line); }
-#studioSidebar .folio-card:focus-within { border-color:var(--red); }
-#studioSidebar .folio-collapse-btn { text-align:left; }
 #pressLab .lab-nav-group, #pressHeader #menuExportPopover strong {
   display:block; font:700 11px/1.45 system-ui; letter-spacing:.055em; color:var(--red); padding:10px 10px 4px;
 }
@@ -260,10 +254,9 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #studioSidebar #sumFontGallery, #studioSidebar #sumBorderGallery, #studioSidebar #sumPatternGallery { min-height:32px; align-items:center; }
 
 /* Create and comparison controls */
-#studioSidebar #createStepNav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:4px 0 10px; }
-#studioSidebar #compactToolsBar #createStepNav button { min-height:34px; padding:4px 1px; font:650 12px/1.15 system-ui; color:var(--red); border:1px solid var(--line); background:var(--wash); border-radius:5px; }
+#studioSidebar #createStepNav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));   }
 #studioSidebar #createStepNav button:is(:hover,:focus-visible) { outline:2px solid var(--red); }
-#studioSidebar #compactToolsBar .create-intro h3::before { content:'箔'; display:inline-block; background:#912c20; color:#fff7df; border:3px double #e8af86; font:700 18px/25px serif; width:25px; text-align:center; margin-right:8px; vertical-align:2px; transform:rotate(-3deg); }
+#studioSidebar #compactToolsBar .create-intro h3::before { content:'箔';       text-align:center; margin-right:8px;   }
 #compactToolsBar .quick-look-row:has(#createPaletteSwatches) { flex-direction:column; align-items:stretch; }
 #studioSidebar #createPaletteSwatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
 #studioSidebar #compactToolsBar #createPaletteSwatches button.quick-look-swatch { width:100%!important; height:auto!important; min-height:51px!important; border-radius:5px!important; overflow:hidden; display:flex; flex-direction:column; white-space:normal; color:var(--ink); background:var(--sheet); font:600 11px/1.25 system-ui; gap:3px; justify-content:flex-start; align-items:center; padding-bottom:4px!important; }
@@ -289,7 +282,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 }
 
 /* Project proofs and artwork placement */
-#projectsModal > div { max-width: 940px; min-width:0; }
+#projectsModal > div {  min-width:0; }
 #projectsModal input { min-width:0; }
 #projectLibraryToolbar { display:flex; align-items:center; gap:5px; padding:9px 12px 0; }
 #projectLibraryToolbar button, #projectLibraryToolbar select, .project-proof-nav button {
@@ -298,20 +291,15 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 }
 #projectLibraryToolbar select { margin-left:auto; }
 #projectLibraryToolbar button[aria-pressed=true] { color:var(--sheet); background:var(--ink); }
-#projectsList .project-card-grid { grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr)); gap:12px; }
-#projectsList .project-card { flex-direction:column; min-width:0; border-radius:8px; padding:10px; }
-#projectsList .project-thumb { width:100%; height:auto; aspect-ratio:1; padding:10px; border-radius:5px; background:radial-gradient(var(--sheet),var(--wash)); }
+#projectsList .project-card {  min-width:0;   }
+#projectsList .project-thumb { width:100%; height:auto; aspect-ratio:1; padding:10px;  background:radial-gradient(var(--sheet),var(--wash)); }
 .project-thumb img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 4px #1c150f38); }
 .project-proof-nav { display:flex; align-items:center; gap:5px; margin-top:6px; }
 .project-proof-nav button { width:32px; padding:2px 0; flex:none; font-size:20px; }
 .project-proof-nav button:disabled { opacity:.45; }
 .project-proof-nav output { text-align:center; font:600 12px/1.4 system-ui; color:var(--ink); flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-#projectsList.btnProjectsListView .project-card-grid { grid-template-columns:1fr; }
-#projectsList.btnProjectsListView .project-card { flex-direction:row; align-items:center; }
-#projectsList.btnProjectsListView .project-proof-wrap { width:82px; flex:none; }
-#projectsList.btnProjectsListView .project-thumb { padding:3px; }
 #projectsList.btnProjectsListView .project-proof-nav { display:none; }
-#projectsList .project-card button[data-pact] { min-height:30px; font-size:12px; }
+#projectsList .project-card button[data-pact] { min-height:30px;  }
 #projectsList .project-card button[data-pact=del] { margin-left:auto; }
 @media(max-width:560px) {
  #projectsModal { padding:6px; }
@@ -352,7 +340,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #preflightModal > div { max-width:710px; }
 #preflightReviewToolbar { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--line); gap:8px; }
 #preflightReviewToolbar select,#preflightReviewToolbar button,.preflight-review-line button { border:1px solid var(--line); background:var(--sheet); color:var(--ink); font:600 13px system-ui; padding:7px 10px; border-radius:5px; min-width:0; }
-.preflight-review-line { display:flex; align-items:center; background:var(--sheet); padding:10px; gap:10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); }
+.preflight-review-line { display:flex; align-items:center; background:var(--sheet); padding:10px; gap:10px; border:1px solid var(--line);  color:var(--ink); }
 .preflight-review-line span { flex:1; overflow-wrap:anywhere; min-width:0; font:500 13px/1.5 system-ui; }
 .preflight-review-line strong { font:700 10px system-ui; color:var(--muted); }
 .preflight-review-line[data-level=error] strong { color:var(--red); }
@@ -377,7 +365,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #preflightBatchBar button, #preflightRecheckBar button {font:600 13px system-ui;padding:7px;border-radius:5px;color:var(--ink);border:1px solid var(--line);background:var(--sheet)}
 #preflightBatchBar #btnBatchApplyFixes, #preflightRecheckBar button:first-child {color:var(--sheet);background:var(--red);border-color:var(--red)}
 #preflightBatchBar button:disabled {opacity:.5}
-.batch-fix-proposal {padding:10px;border-radius:8px;background:var(--sheet);border:1px solid var(--line);overflow-wrap:anywhere}
+.batch-fix-proposal {padding:10px;background:var(--sheet);border:1px solid var(--line);overflow-wrap:anywhere}
 .batch-fix-proposal:has(:checked) {border-color:var(--red)}
 .batch-fix-proposal > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;margin:8px auto;max-width:500px}
 .batch-fix-proposal figure {margin:0}
@@ -390,17 +378,17 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 /* Art inspector and collection proofs */
 .studio-section-nav, #headSizeQuickBar {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
-  padding:4px;border:1px solid var(--line);background:var(--sheet);border-radius:10px;
+  padding:4px;border:1px solid var(--line);background:var(--sheet);
 }
 .studio-section-nav {grid-template-columns:repeat(var(--cols),minmax(0,1fr));position:sticky;top:0;z-index:6;box-shadow:0 3px 6px #29170812}
 .studio-section-nav button, #headSizeQuickBar button {
   font:600 12px/1.2 system-ui;color:var(--ink);min-height:30px;
-  border:1px solid transparent;border-radius:6px;overflow-wrap:anywhere;
+  border:1px solid transparent;overflow-wrap:anywhere;
 }
 .studio-section-nav button:hover, #headSizeQuickBar button:hover {border-color:var(--red)}
 .studio-section-nav button[aria-current="location"], #headSizeQuickBar button:active {background:var(--red);color:var(--sheet)}
 .studio-section-nav button:disabled {opacity:.45}
-#headPlacementCard {padding:10px;border-radius:9px}
+#headPlacementCard {padding:10px;}
 #headPlacementCard input[type=range] {height:24px;accent-color:var(--red)}
 #headPlacementCard button {min-height:28px}
 #headSizeQuickBar button {font-variant-numeric:tabular-nums;background:var(--wash)}
@@ -409,7 +397,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #pressLab .collection-proof button[hidden] {display:none!important}
 .collection-split-compare {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3%;
-  padding:0 3% 3%;margin:10px 0;background:#211e1b;border-radius:9px;
+  padding:0 3% 3%;margin:10px 0;background:#211e1b;
 }
 .collection-split-compare figure {margin:0;min-width:0}
 .collection-split-compare figcaption {padding:8px;text-align:center;color:#f7dfac;font:600 13px system-ui}
@@ -427,7 +415,6 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #lblLabPath {color:#e9cb91;min-width:0}
 #pressLab > header {flex-wrap:nowrap}
 #pressLab > header > strong, #pressLab #btnLabBack, #pressLab #labClose {flex:none}
-#pressLab #labNavRail .lab-nav-group {display:flex;align-items:center;gap:8px}
 #labNavRail .lab-nav-group::after {content:'';height:1px;flex:1;background:currentColor;opacity:.25}
 #pressLab #labNavRail button[aria-pressed=true] {box-shadow:inset 3px 0 var(--red)}
 @media(max-width:760px) {
@@ -452,7 +439,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   padding:7px 8px;line-height:1.25;overflow-wrap:anywhere;
 }
 #pressLab #labNavRail nav .has-tool-icon::before {margin:0;width:17px;height:17px}
-#pressLab #labNavRail .lab-nav-group {padding:14px 8px 6px;letter-spacing:.07em}
+#pressLab #labNavRail .lab-nav-group {padding:14px 8px 6px;}
 #pressLab #labNavRail nav .has-tool-icon[aria-pressed=true]::before {background:#ffe2a1}
 #pressLab #labNavRail {background:var(--sheet);border-color:var(--line)}
 #pressLab #inpLabFilter {min-height:36px;border-color:var(--line)}
@@ -460,22 +447,16 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 body.theme-sumi-night #pressLab #labNavRail nav button:hover:not([aria-pressed=true]) {background:var(--wash);color:var(--red)}
 #studioSidebar #createStepNav {
   position:sticky;top:var(--stage-offset,0);z-index:8;gap:3px;padding:5px;
-  background:var(--sheet);border:1px solid var(--line);border-radius:10px;
+  background:var(--sheet);border:1px solid var(--line);
   box-shadow:0 3px 7px #2e160e12;margin:0 0 4px;
 }
 #studioSidebar #compactToolsBar #createStepNav button {
-  display:flex;align-items:center;justify-content:center;gap:5px;
-  color:var(--ink);background:transparent;border-color:transparent;
-  font-size:12px;min-width:0;overflow-wrap:anywhere;min-height:36px;
+  display:flex;align-items:center;justify-content:center;
+  
+  min-width:0;overflow-wrap:anywhere;
 }
 #studioSidebar #compactToolsBar #createStepNav button::before {margin:0}
-#studioSidebar #compactToolsBar #createStepNav button[aria-current=step] {
-  background:var(--red);color:var(--sheet);border-color:var(--red);
-}
 #studioSidebar #compactToolsBar #createStepNav button[aria-current=step]::before {background:var(--sheet)}
-#studioSidebar #compactToolsBar > label:not(.create-field-lbl) {
-  padding:12px 0 4px;font-size:14px;line-height:1.35;
-}
 #studioSidebar #compactToolsBar > label:not(.create-field-lbl)::before {
   content:"";height:16px;width:4px;flex:none;background:var(--red);border-radius:2px;
 }
@@ -505,7 +486,7 @@ body.theme-sumi-night #pressLab #labNavRail nav button:hover:not([aria-pressed=t
 #btnChooseStarter span:last-child {display:flex;flex:none}
 #btnChooseStarter svg {width:36px;height:36px;margin-left:-4px}
 #starterGalleryDialog {width:min(950px,96vw);max-width:none;max-height:94dvh;margin:auto;padding:0;
-  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:13px;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);
   box-shadow:0 18px 60px #130c0670;font:500 14px/1.4 system-ui;overflow:hidden}
 #starterGalleryDialog[open] {display:flex;flex-direction:column}
 #starterGalleryDialog::backdrop {background:#140f09a6}
@@ -513,7 +494,7 @@ body.theme-sumi-night #pressLab #labNavRail nav button:hover:not([aria-pressed=t
 #starterGalleryDialog header {background:#202421;color:#fff5e4}
 #starterGalleryDialog h2 {font:700 21px Georgia,serif;margin:0;flex:1}
 #starterGalleryDialog h3 {font:700 15px system-ui;margin:0 0 8px}
-#starterGalleryDialog button {border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--sheet);padding:8px 12px;font:650 13px system-ui;min-width:0;overflow-wrap:anywhere}
+#starterGalleryDialog button {border:1px solid var(--line);color:var(--ink);background:var(--sheet);padding:8px 12px;font:650 13px system-ui;min-width:0;overflow-wrap:anywhere}
 #starterGalleryDialog button:disabled {opacity:.5;cursor:default}
 #starterGalleryDialog button:focus-visible,#starterGalleryDialog button:enabled:hover,#btnChooseStarter:hover {outline:2px solid var(--red);outline-offset:1px}
 #starterGalleryDialog #btnStarterClose {color:#fff5e4;background:transparent;border-color:#797568;font:22px/1 system-ui;padding:6px 10px}
@@ -521,7 +502,7 @@ body.theme-sumi-night #pressLab #labNavRail nav button:hover:not([aria-pressed=t
 #starterGalleryDialog #btnStarterReset {margin-right:auto}
 #starterGalleryDialog #btnStarterApply {background:var(--red);color:var(--sheet);border-color:var(--red);min-width:92px}
 .starter-dialog-body {display:grid;grid-template-columns:42% minmax(0,1fr);gap:20px;overflow:auto;padding:20px;align-items:start}
-.starterProofBox {background:#25211f;border-radius:9px;color:#f9d699;padding:15px;align-self:center;min-width:0}
+.starterProofBox {background:#25211f;color:#f9d699;padding:15px;align-self:center;min-width:0}
 .starterProofBox p {text-align:center;margin:12px 0 0;overflow-wrap:anywhere}
 #starterProofBox,#starterStocksGrid button>span:first-child {background:repeating-conic-gradient(#eee5d5 0 25%,#fff9ea 0 50%) 0 0/16px 16px}
 #starterGalleryDialog :is(img,svg) {width:100%;height:auto;aspect-ratio:1;object-fit:contain;display:block}
@@ -567,11 +548,6 @@ body[data-theme='aizome'] #pressLab #labNavRail button[aria-pressed='true'] {
 body[data-theme='aizome'] #pressLab #labNavRail nav .has-tool-icon[aria-pressed='true']::before {
   background: var(--red);
 }
-body[data-theme='shiro'] #pressLab header,
-body[data-theme='shiro'] #starterGalleryDialog header {
-  background: #191c20;
-  color: #ffffff;
-}
 body[data-theme='shiro'] .starterProofBox,
 body[data-theme='shiro'] .collection-split-compare {
   background: #23272f;
@@ -588,7 +564,6 @@ body[data-theme='shiro'] .collection-split-compare {
   gap: 10px;
   max-width: calc(100vw - 24px);
   padding: 9px 14px;
-  border-radius: 8px;
   border: 1px solid var(--red);
   background: var(--sheet);
   color: var(--ink);
@@ -626,7 +601,6 @@ body[data-theme='shiro'] .collection-split-compare {
   border-top: 1px dashed var(--line);
 }
 .proj-tpl-lbl {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
@@ -782,10 +756,8 @@ body,
 
 /* 2. Sleeker Header Chrome & Floating Frosted Stage Surface Pill */
 #headerTopBar {
-  min-height: 50px;
   padding: 0 16px;
   gap: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .headerBrandMark > div:first-child {
   width: 30px;
@@ -796,19 +768,10 @@ body,
 }
 #mastheadBrandTitle {
   font-size: 19px;
-  letter-spacing: 0.01em;
-}
-#workspaceTabs {
-  padding: 3px;
-  gap: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 #workspaceTabs button {
-  height: 30px;
-  padding: 0 14px;
   font-size: 12.5px;
   letter-spacing: 0.01em;
-  transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), box-shadow 150ms var(--ease-craft);
 }
 #headerActions > button,
 #headerActions > select {
@@ -816,7 +779,6 @@ body,
   transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), border-color 150ms var(--ease-craft);
 }
 #headerModeStrip {
-  min-height: 40px;
   gap: 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -825,10 +787,8 @@ body,
   gap: 5px;
 }
 #headerModeStrip button {
-  height: 29px;
   padding: 0 9px;
   font-size: 11.5px;
-  transition: background-color 150ms var(--ease-craft), color 150ms var(--ease-craft), border-color 150ms var(--ease-craft);
 }
 #headerModeStrip .mode-btn[aria-pressed='true'] {
   box-shadow: 0 1px 2px rgba(20, 15, 10, 0.18);
@@ -883,8 +843,6 @@ body,
   padding: 0 !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  filter: drop-shadow(0 2px 4px rgba(25, 18, 12, 0.18)) drop-shadow(0 16px 32px rgba(25, 18, 12, 0.22));
-  transition: filter 180ms var(--ease-craft), transform 180ms var(--ease-craft);
 }
 body.theme-sumi-night #previewMount .specimen-mount,
 body[data-theme='aizome'] #previewMount .specimen-mount {
@@ -892,9 +850,6 @@ body[data-theme='aizome'] #previewMount .specimen-mount {
 }
 #previewMount .specimen-mount:has(.holo-3d-card:hover) {
   filter: drop-shadow(0 4px 8px rgba(25, 18, 12, 0.22)) drop-shadow(0 22px 40px rgba(25, 18, 12, 0.28));
-}
-.holo-3d-card:is(:hover, .is-shimmering) {
-  box-shadow: 0 0 0 1px rgba(255, 245, 220, 0.22);
 }
 #previewMount > div > span.font-serif {
   font-family: var(--font-mono);
@@ -958,9 +913,6 @@ body[data-theme='aizome'] main.workbench-desk.desk-yakisugi {
 
 /* 4. Calmer Sidebar Cards & Cleaner Series Strip */
 #studioSidebar .folio-card {
-  background-color: var(--sheet);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(29, 27, 24, 0.04);
   transition: border-color 150ms var(--ease-craft), box-shadow 150ms var(--ease-craft);
 }
 #studioSidebar .folio-card:hover {
@@ -971,9 +923,6 @@ body[data-theme='aizome'] main.workbench-desk.desk-yakisugi {
 }
 #studioSidebar #seriesStrip button:hover {
   transform: translateY(-1px);
-}
-#studioSidebar #seriesStrip button.bg-sumi {
-  box-shadow: 0 0 0 1px var(--red);
 }
 
 /* 5. Tactile Form Controls: Filled Vernier Sliders, Custom Select Chevrons, Swatches */
@@ -1112,9 +1061,6 @@ body[data-theme='aizome'] #preflightModal > div {
    ========================================================================== */
 
 /* 1. Segmented visual grouping across the 8 view modes */
-#headerViewModes {
-  align-items: center;
-}
 #headerViewModes button.mode-btn {
   position: relative;
 }
@@ -1477,9 +1423,6 @@ body[data-theme='aizome'] ::-webkit-scrollbar-thumb:hover {
   border-top: 1px solid var(--line);
 }
 #studioSidebar #compactToolsBar #btnDownloadSticker {
-  background: var(--red);
-  color: var(--sheet);
-  border: 1px solid var(--red);
   font-weight: 650;
   box-shadow: 0 2px 6px rgba(25, 18, 12, 0.14);
   transition: filter 140ms var(--ease-craft), transform 140ms var(--ease-craft);
@@ -1503,7 +1446,6 @@ body[data-theme='aizome'] #studioSidebar #compactToolsBar #createStepNav button[
 #stageStatusRail {
   padding: 5px 12px;
   background: var(--paper);
-  border-top: 1px solid var(--line);
 }
 #stageZoomGroup {
   background: var(--sheet);
@@ -1541,14 +1483,9 @@ body[data-theme='aizome'] #studioSidebar #compactToolsBar #createStepNav button[
 #pressLab {
   background: var(--paper, #fbf8f1);
   color: var(--ink, #282722);
-  border: 1px solid var(--line, #cec1ad);
 }
 #pressLab p {
   color: var(--muted, #675643);
-}
-#pressLab .labActions {
-  background: var(--paper, #f7f1e5);
-  border-bottom: 1px solid var(--line, #c6b796);
 }
 #pressLab .labRow {
   border-bottom-color: var(--line, #d4c4a9);
@@ -1728,13 +1665,10 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 
 .stage-context-menu {
   padding: 5px;
-  border-radius: var(--rad-md, 4px);
-  border: 1px solid var(--surface-pill-border, var(--line));
   background: var(--surface-pill-bg, var(--sheet));
   color: var(--ink, #1d1b18);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 12px 30px rgba(20, 15, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .stage-context-menu button {
   font-family: var(--font-ui);
@@ -1997,10 +1931,8 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 /* 3. Frosted header popovers (#menuFilesPopover & #menuExportPopover) */
 #pressHeader .header-popover {
   background: var(--surface-pill-bg, var(--sheet));
-  border: 1px solid var(--surface-pill-border, var(--line));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 14px 36px rgba(18, 14, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   padding: 6px;
 }
 #pressHeader .header-popover > strong {
@@ -2257,7 +2189,6 @@ body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions :is(#btnMa
 }
 body[data-theme='shiro'] #headerTopBar {
   background: #ffffff;
-  border-bottom-color: #dde2ea;
 }
 body[data-theme='shiro'] #workspaceTabs {
   background: #f2f4f8;
@@ -2315,12 +2246,8 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
     z-index: 6;
     writing-mode: vertical-rl;
     text-orientation: upright;
-    font-family: var(--font-serif);
-    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.24em;
     color: var(--ink, #1d1b18);
-    opacity: 0.26;
     user-select: none;
   }
   .desk-yakisugi #deskProofSlug,
@@ -2337,11 +2264,8 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
   .desk-tonbo {
     display: block;
     position: absolute;
-    width: 18px;
-    height: 18px;
     z-index: 5;
     color: var(--ink, #1d1b18);
-    opacity: 0.22;
   }
   .desk-yakisugi .desk-tonbo,
   .desk-cutting-mat .desk-tonbo {
@@ -2640,7 +2564,6 @@ body.is-lab-page main.workbench-desk {
 }
 #studioSidebar #compactToolsBar .prod-group-grid button {
   padding: 8px 6px;
-  font-size: 12px;
   text-align: center;
 }
 #studioSidebar #compactToolsBar .prod-group-grid button.prod-primary-btn {

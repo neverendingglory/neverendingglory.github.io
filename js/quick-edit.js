@@ -67,27 +67,27 @@ function initQuickEdit88() {
   function open({part,anchor,seal,mode}) {
     const t=pickEnJa;
     const groups={
-      name:['名',t('Character name','キャラクター名'),'text',['sTitleText','sTitleFont','sTitleSize','sTitleY']],
+      name:['名',t('Character name','キャラクター名'),'text',['sTitleText','sTitleFont','sTitleSize','sCol1','sArch']],
       badge:['番',t('Seal number','シール番号'),'text',['sBadgeNum','sBadgePrefix','sBadgeFont']],
-      crest:['印',t('Crest & stamp','紋・印'),'text',['sCrestMode','sKanjiText','sCrestShape']],
-      frame:['枠',t('Border','飾り枠'),'border',['sBorderStyle','sBorderW','sBorderFill']],
-      art:['絵',t('Artwork','原画'),'colors',['sArtScale','sArtRot','sArtX','sArtY']],
+      crest:['印',t('Hanko & crest','落款・紋'),'text',['sCrestMode','sKanjiText','sCrestShape','sKanjiThick','sAccent']],
+      frame:['枠',t('Border','飾り枠'),'border',['sBorderStyle','sBorderW','sBorderFill','sCol1']],
+      art:['絵',t('Character','キャラクター'),'colors',['sArtScale','sArtX','sArtY','sArtRot']],
       paper:['紙',t('Background','背景'),'colors',['sHoloStyle','sHoloTexture']],
-      qr:['連',t('QR code','QRコード'),'back',['cQrUrl','cQrStyle','cQrSize','cQrCaption']],
+      qr:['連',t('QR code','QRコード'),'back',['cQrUrl','cQrSize','cQrPad','cQrStyle']],
       logo:['印',t('Left logo','左のロゴ'),'front',['cLogoLScale']],
       logoRight:['印',t('Right logo','右のロゴ'),'front',['cLogoRScale']],
       rear:['裏',t('Card back','台紙裏面'),'back',['cBackTitle','cBackEmblem','cHeadSize']],
       brand:['店',t('Business name','屋号'),'front',['cBrandLeft','cHeadFont','cHeadSize']]
     };
     const names={
-      sTitleText:['Name','名前'],sTitleFont:['Font','書体'],sTitleSize:['Size','大きさ'],sTitleY:['Height','縦位置'],
+      sTitleText:['Name','名前'],sTitleFont:['Font','書体'],sTitleSize:['Size','大きさ'],sCol1:['Colour','色'],sArch:['Curve','湾曲'],sTitleY:['Height','縦位置'],
       sBadgeNum:['Number','番号'],sBadgePrefix:['Prefix','接頭辞'],sBadgeFont:['Font','書体'],
-      sCrestMode:['Type','種類'],sKanjiText:['Text','文字'],sCrestShape:['Shape','形'],
-      sBorderStyle:['Pattern','模様'],sBorderW:['Width','幅'],sBorderFill:['Fill','塗り'],
-      sArtScale:['Scale','拡大率'],sArtRot:['Angle','角度'],sArtX:['Across','横位置'],sArtY:['Down','縦位置'],
-      sHoloStyle:['Foil','ホロ'],sHoloTexture:['Texture','質感'],
+      sCrestMode:['Type','種類'],sKanjiText:['Symbol','文字'],sCrestShape:['Shape','形'],sKanjiThick:['Size','太さ'],sAccent:['Colour','色'],
+      sBorderStyle:['Pattern','模様'],sBorderW:['Thickness','幅'],sBorderFill:['Finish','塗り'],
+      sArtScale:['Scale','拡大率'],sArtRot:['Angle','角度'],sArtX:['X pos','横位置'],sArtY:['Y pos','縦位置'],
+      sHoloStyle:['Foil','箔'],sHoloTexture:['Texture','質感'],
       cLogoLScale:['Scale','拡大率'],cLogoRScale:['Scale','拡大率'],
-      cQrUrl:['URL','URL'],cQrStyle:['Style','スタイル'],cQrSize:['Size','大きさ'],cQrCaption:['Caption','説明'],
+      cQrUrl:['URL','URL'],cQrStyle:['Style','スタイル'],cQrSize:['Size','大きさ'],cQrPad:['Position','余白位置'],cQrCaption:['Caption','説明'],
       cBackTitle:['Heading','見出し'],cBackEmblem:['Emblem','紋'],cBrandLeft:['Name','屋号'],cHeadFont:['Font','書体'],cHeadSize:['Size','大きさ']
     };
     const [mark,title,tab,fields]=groups[part];
@@ -120,7 +120,7 @@ function initQuickEdit88() {
         const disabled=part==='art' && seal.artLocked;
         el.disabled=!!disabled;
         el.closest('label').hidden=(part==='paper' && seal.backdrop!=='holo') ||
-          (id==='sKanjiText' && seal.crestMode!=='kanji');
+          ((id==='sKanjiText' || id==='sKanjiThick') && seal.crestMode!=='kanji');
         if(el.type==='range'){
           syncRangeTrack(el);
           const value=labEl(id.replace(/^[sc]/,m=>m==='c'?'vC':'v'));
@@ -129,6 +129,24 @@ function initQuickEdit88() {
       }
       for(const b of body.querySelectorAll('[data-stock]'))
         b.setAttribute('aria-pressed',String(b.dataset.stock===seal.backdrop));
+      const brightWrap=body.querySelector('.quick-bright42');
+      if(brightWrap){
+        brightWrap.hidden=seal.backdrop!=='holo';
+        const br=brightWrap.querySelector('input');
+        if(br){
+          const val=typeof resolveFoilCentreLift==='function'
+            ? resolveFoilCentreLift(seal.holoStyle||'prism', seal.foilLift38)
+            : Number(seal.foilLift38 ?? 18);
+          br.value=String(val);
+          syncRangeTrack(br);
+          if(br.nextElementSibling) br.nextElementSibling.textContent=val+'%';
+        }
+      }
+      const flipBtn=body.querySelector('[data-quick-act="flip"]');
+      if(flipBtn){
+        flipBtn.disabled=!!seal.artLocked;
+        flipBtn.setAttribute('aria-pressed',String(!!seal.artFlipX));
+      }
     }
     if(part==='paper'){
       const row=document.createElement('div');row.className='stock88';body.append(row);
@@ -175,6 +193,42 @@ function initQuickEdit88() {
       label.append(el);
       if(el.type==='range')label.append(document.createElement('output'));
       body.append(label);
+    }
+    if(part==='paper'){
+      const bLbl=document.createElement('label');
+      bLbl.className='quick-bright42';
+      bLbl.textContent=t('Brightness','明るさ');
+      const br=document.createElement('input');
+      br.type='range';br.min='0';br.max='50';br.step='1';
+      br.dataset.control='foilLift38';
+      br.setAttribute('aria-label',t('Brightness','明るさ'));
+      const out=document.createElement('output');
+      br.addEventListener('input',()=>{
+        if(stickers[ui.activeIdx]!==seal || ui.mode!==mode)return close();
+        seal.foilLift38=Number(br.value);
+        out.textContent=br.value+'%';
+        syncRangeTrack(br);
+        renderStage();
+        scheduleAutosave();
+      });
+      br.addEventListener('change',()=>{commitHistoryNow();});
+      bLbl.append(br,out);
+      body.append(bLbl);
+    }
+    if(part==='art'){
+      const acts=document.createElement('div');
+      acts.className='quick-actions42';
+      const flipB=action(acts,t('⇄ Flip','⇄ 反転'),()=>{
+        labEl('btnFlipHeadX')?.click();
+        sync();
+      });
+      flipB.dataset.quickAct='flip';
+      const repB=action(acts,t('Replace','差替'),()=>{
+        close();
+        (labEl('btnCreateUpload') || labEl('inpArtFile'))?.click();
+      });
+      repB.dataset.quickAct='replace';
+      body.append(acts);
     }
     if(part==='art'){
       const lock=action(foot,'',()=>{labEl('btnLockArtwork').click();setLock();sync()});

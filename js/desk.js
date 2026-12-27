@@ -115,6 +115,30 @@ function installDeskChrome() {
   if (openPresBtn79) {
     openPresBtn79.onclick = () => { if (typeof openPresentationMode79 === 'function') openPresentationMode79(); };
   }
+  const benchGrp = labEl('stageBenchGroup');
+  if (benchGrp && !labEl('btnCollectorDisplay42')) {
+    const colDisp = document.createElement('button');
+    colDisp.id = 'btnCollectorDisplay42';
+    colDisp.type = 'button';
+    colDisp.setAttribute('aria-pressed', 'false');
+    colDisp.textContent = pickLocaleLabel(['Display', '鑑賞', '鑑賞', '鉴赏', '감상', 'แสดง']);
+    colDisp.title = pickLocaleLabel([
+      "Toggle collector's display framing on the desk",
+      'コレクション鑑賞モードを切替',
+      '切換收藏鑑賞模式',
+      '切换收藏鉴赏模式',
+      '컬렉터 감상 모드 전환',
+      'สลับโหมดจัดแสดงสะสม',
+    ]);
+    colDisp.onclick = () => {
+      const on = page.classList.toggle('is-collector-display42');
+      colDisp.setAttribute('aria-pressed', String(on));
+      applyFitZoom();
+    };
+    const focusRef = labEl('btnFocusStage');
+    if (focusRef) focusRef.before(colDisp);
+    else benchGrp.append(colDisp);
+  }
 
   function setFocus(on) {
     page.classList.toggle('is-stage-focused', on);

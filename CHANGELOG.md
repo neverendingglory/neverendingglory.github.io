@@ -1,3 +1,23 @@
+## 42.06
+- **CSS deduplication pass**: Pruned 512 superseded declarations (65 completely dead rules) across all six stylesheets (-17,916 bytes / -17.5 KB) without changing computed styles.
+- Removed duplicate `@keyframes hakuValPulse` from `css/tokens-base.css` (retaining the theme-aware definition in `css/foils-studio.css`) and cleaned up orphaned mobile-fullscreen / `#stageFooter` rules in `css/layout-chrome.css` and `css/printshop.css`.
+- Set default `data-theme="washi"` on `<html>` and `<body>` in `index.html` to eliminate pre-JS theme flash.
+
+## 42.05
+- Fixed the blank ghost box next to **Home** in Design Lab by adding `body[data-theme] #pressLab .lab-fav-header-btn76[hidden] { display: none !important; }` and completed a `[hidden]` guard sweep in `css/printshop.css` (`#projectFolderBar`, `.art-pal-chip`, `#selLabPlate`, `#collectionFilterEmpty42`, `.lab-nav-group`, `.stage-present-bar71 button`, `#toast`).
+- Preserved bilingual Japanese + English labels on `#featuredLooksGrid` collection cards during live language switches in `js/i18n.js`, added 6-language localization for `#btnCollectorDisplay42`, `#collectionFilterBar42`, and `#collectionFilterEmpty42` (`js/i18n.js`, `js/desk.js`, `js/create.js`).
+- Added keyboard accessibility (`role="button"`, `tabindex="0"`, `Enter`/`Space`, `:focus-visible`) to the collection card star toggles in `js/create.js` and fixed pressed button alignment/contrast inside `#quick88 .quick-actions42` across all four themes.
+
+## 42.04
+- **Collection browser redesign**: Added `#collectionFilterBar42` (`All`, `Favourites`, `Recent`) and per-card star toggles in `js/create.js`, larger edge-to-edge live previews using the active character, bilingual Japanese + English labels, and a vermilion hanko `選` selection badge in `css/printshop.css`.
+- **Contextual editing toolbar**: Expanded `#quick88` in `js/quick-edit.js` with Flip and Replace actions for Character, Colour and Curvature for Name, Colour for Border, live foil Brightness (`foilLift38`) for Background, Size and Colour for Hanko, and Position/quiet-zone (`cQrPad`) for QR code.
+- **Navigation refinement**: Added antique brass editing/exporting separation in `#headerActions`, stronger vermilion hanko active workspace styling, refined product family grouping, and consistent `aria-pressed`, auto-fit, and auto-centre behaviour across Header and Ofuda quick bars (`js/app.js`, `js/events-card.js`).
+- **Japanese visual identity**: Added subtle hanko ink-stamp feedback (`playHankoStamp77('印')`) on `applyStylePatch` in `js/collections.js`, refined Minchō/Gothic typography hierarchy, and kept chrome accents restrained.
+- **Canvas presentation**: Hid unnecessary rulers, proof slug, and bleed/crop guides in Create (`js/stage.js`, `css/printshop.css`), added paper-edge highlights and soft shadows, added an optional Collector's Display toggle (`#btnCollectorDisplay42` in `js/desk.js`), improved Full Kit spacing, and added smooth `prefers-reduced-motion`-safe product view transitions.
+
+## 42.03
+- Updated Design Lab **Variations** (including **Roll 24**) in `js/workshop.js` to call `pressVariationGroups(s, true)` so every rolled study gets a random foil stock (`backdrop: 'holo'`) instead of plain white or transparent backdrops.
+
 ## 42.02
 - Aligned Design Lab's sub-header (`#pressLab > header`) to `var(--paper)` with the top hairline rule, `var(--sheet)`-backed asanoha crosshatch (`background: var(--hp-pat-asanoha)`), and bottom brass rule matching Create, Studio, and Production, while hiding `#pressHeader::after` on `body.is-lab-page`.
 

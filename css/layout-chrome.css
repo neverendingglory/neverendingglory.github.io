@@ -218,7 +218,6 @@ body {
     bottom: 0;
     z-index: 60;
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-    background: var(--sheet, #fffdf8);
     border-top: 1px solid var(--line, #ded6c7);
     box-shadow: 0 -4px 16px rgba(20, 16, 12, 0.14);
   }
@@ -230,7 +229,6 @@ body {
     gap: 1px;
     min-height: 44px;
     border: 0;
-    border-radius: 4px;
     background: transparent;
     color: var(--muted, #645f55);
     font-size: 15px;
@@ -244,47 +242,6 @@ body {
   .mobile-bottom-nav button[aria-pressed='true'] {
     color: var(--red, #9e3023);
     background: var(--wash, #f4e9d6);
-  }
-
-  /* Fullscreen mobile artwork preview */
-  body.is-mobile-fullscreen {
-    padding-bottom: 0;
-    overflow: hidden;
-  }
-  body.is-mobile-fullscreen #pressHeader,
-  body.is-mobile-fullscreen #studioSidebar,
-  body.is-mobile-fullscreen #mobileBottomNav {
-    display: none !important;
-  }
-  body.is-mobile-fullscreen main.workbench-desk {
-    position: fixed !important;
-    inset: 0 !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    z-index: 70;
-    border: 0 !important;
-  }
-  .mobile-fullscreen-bar:not(.hidden) {
-    display: flex;
-    gap: 8px;
-    position: fixed;
-    right: 12px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    z-index: 80;
-  }
-  .mobile-fullscreen-bar button {
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--line, #cbb994);
-    background: var(--sheet, #fffdf8);
-    color: var(--ink, #1d1b18);
-    font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  }
-  #btnMobileFsExit {
-    border-color: var(--red, #9e3023);
-    color: var(--red, #9e3023);
   }
 
   /* Touch-friendly quick colour picker bar */
@@ -367,11 +324,9 @@ body {
 .autosave-status-pill {
   margin-left: 6px;
   padding: 1px 6px;
-  border-radius: 999px;
   border: 1px solid var(--line, #ded6c7);
   background: var(--paper, #faf7ef);
   color: var(--muted, #645f55);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -449,7 +404,6 @@ body {
   display: block;
 }
 .project-thumb-empty {
-  font-family: Georgia, serif;
   font-size: 22px;
   font-weight: 700;
   color: var(--red, #9e3023);
@@ -478,7 +432,6 @@ body {
   width: 220px;
   height: 220px;
   padding: 16px;
-  border-radius: 4px;
   border: 1px solid var(--line, #ded6c7);
   background: var(--sheet, #fffdf8);
   display: flex;
@@ -497,7 +450,6 @@ body {
 }
 .hanko-lab-form h3 {
   margin: 0;
-  font-family: Georgia, serif;
   font-size: 18px;
 }
 .hanko-lab-form p {

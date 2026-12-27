@@ -375,7 +375,15 @@ function initCardEvents() {
       card.ofudaLayout = b.dataset.ofudaLayout || 'fuin';
       commitHistoryNow();
       syncAllControls();
-      renderStage();
+      document.querySelectorAll('#ofudaQuickBar .ofuda-layout-pill').forEach((p) => {
+        p.setAttribute('aria-pressed', String(p.dataset.ofudaLayout === card.ofudaLayout));
+      });
+      if (ui.mode === 'ofuda') {
+        applyFitZoom();
+        if (typeof scheduleAutoCenter90 === 'function') scheduleAutoCenter90(false);
+      } else {
+        renderStage();
+      }
     });
   });
   document.getElementById('btnQuickOfudaEdit')?.addEventListener('click', () => {

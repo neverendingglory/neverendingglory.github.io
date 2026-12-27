@@ -40,11 +40,11 @@ body[data-theme='washi']:not(.theme-sumi-night) {
 #studioSidebar #compactToolsBar #createPager62 button[hidden],
 #studioSidebar #compactToolsBar #summary62[hidden] {display:none!important}
 #studioSidebar #compactToolsBar #createStepNav {
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:5px;
-  box-shadow:0 2px 4px #3425130a;gap:2px;padding:3px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  box-shadow:0 2px 4px #3425130a;
 }
 #studioSidebar #compactToolsBar #createStepNav button {
-  font:600 12px/1.2 var(--hp-ui);padding:5px 1px;gap:3px;min-height:38px;border-radius:3px;
+  gap:3px;
 }
 #studioSidebar #compactToolsBar #createStepNav button:not([aria-current=step]) {
   background:transparent;border:0;color:var(--muted);
@@ -74,10 +74,10 @@ body[data-theme='washi']:not(.theme-sumi-night) {
 #pressLab .rooms63 h2 {font:700 34px/1.15 var(--hp-serif);margin:0 auto 0 0;color:var(--ink)}
 #pressLab .rooms63 article {
   display:flex;flex-direction:column;overflow:hidden;min-width:0;background:var(--sheet);
-  border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 4px #2a19100a;padding:0;
+  padding:0;
 }
 #pressLab .rooms63 article[hidden] {display:none}
-#pressLab .rooms63 h3 {font:700 21px/1.15 var(--hp-serif);margin:14px 14px 8px;color:var(--ink)}
+#pressLab .rooms63 h3 {margin:14px 14px 8px;color:var(--ink)}
 #pressLab .rooms63 .roomArt63 {
   position:relative;display:grid;place-items:center;width:100%;height:clamp(96px,8vw,138px);
   background-color:var(--room-ink);background-image:repeating-radial-gradient(circle at 100% 100%,transparent 0 7px,#ffffff0c 7px 8px);
