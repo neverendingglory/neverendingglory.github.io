@@ -88,7 +88,24 @@ function applyFoilEditor48(idPrefix, baseSvg, stickerObj) {
 }
 
 function buildStickerBackdropSVG(idPrefix, backdrop, col1, holoStyle, stickerObj) {
-  const rawBackdrop = buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, stickerObj);
+  let rawBackdrop = buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, stickerObj);
+  const styleKey = holoStyle || 'prism';
+  if (
+    backdrop === 'holo' &&
+    rawBackdrop &&
+    stickerObj &&
+    stickerObj.foilLift38 != null &&
+    !Object.hasOwn(FOIL_STOCK_NAMES, styleKey)
+  ) {
+    const liftVal = clampNumber(stickerObj.foilLift38, 0, 100, 20);
+    if (liftVal > 20) {
+      const op = (((liftVal - 20) / 80) * 0.85).toFixed(3);
+      rawBackdrop = `<g id="${idPrefix}backdrop-bright"><defs><radialGradient id="${idPrefix}lift42" cx=".5" cy=".54" r=".52"><stop stop-color="#fffdf3"/><stop offset=".45" stop-color="#fffdf3" stop-opacity=".9"/><stop offset="1" stop-color="#fffdf3" stop-opacity="0"/></radialGradient></defs>${rawBackdrop}<rect width="1000" height="1000" fill="url(#${idPrefix}lift42)" opacity="${op}"/></g>`;
+    } else if (liftVal < 20) {
+      const op = (((20 - liftVal) / 20) * 0.42).toFixed(3);
+      rawBackdrop = `<g id="${idPrefix}backdrop-bright">${rawBackdrop}<rect width="1000" height="1000" fill="#0c0d11" opacity="${op}"/></g>`;
+    }
+  }
   if (backdrop === 'holo' && stickerObj && stickerObj.foilEditor48 && stickerObj.foilEditor48.enabled) {
     return applyFoilEditor48(idPrefix, rawBackdrop, stickerObj);
   }

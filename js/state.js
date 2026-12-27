@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.10';
+const STUDIO_VERSION = '42.12';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -598,6 +598,7 @@ const STYLE_SHARE_SCHEMA_KEYS = Array.from(
     'backdrop',
     'holoStyle',
     'holoTexture',
+    'foilLift38',
     ...STYLE_PRESET_KEYS,
   ])
 );
@@ -1406,6 +1407,7 @@ function makeSticker(o) {
     backdrop: 'holo',
     holoStyle: 'star38',
     holoTexture: 'diamond',
+    foilLift38: null,
     centerFillMode: 'none',
     centerFillCol: '#111114',
     centerFillOp: 85,

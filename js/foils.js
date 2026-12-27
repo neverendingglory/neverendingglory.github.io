@@ -44,7 +44,8 @@ function resolveFoilCentreLift(key, value) {
     emboss38: 24,
     omamori38: 8,
   };
-  return value == null ? defaults[key] : clampNumber(value, 0, 100, defaults[key]);
+  const fallback = Object.hasOwn(defaults, key) ? defaults[key] : 20;
+  return value == null ? fallback : clampNumber(value, 0, 100, fallback);
 }
 function renderFoilStockSvg(prefix, key, value) {
   const id = prefix + 'stock38',

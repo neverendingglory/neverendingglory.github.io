@@ -2,7 +2,6 @@
 body.theme-sumi-night .hanko-preview-box,
 body.theme-sumi-night .project-card,
 body.theme-sumi-night .create-quick-look,
-body.theme-sumi-night .mobile-bottom-nav,
 body.theme-sumi-night .mobile-sheet-handle,
 body.theme-sumi-night .touch-colour-bar {
   background: var(--sheet);
@@ -43,7 +42,6 @@ body.theme-sumi-night .art-edit-handle {
 .recent-materials-tray.hidden,
 .stage-context-menu.hidden,
 .gallery-zoom-tip.hidden,
-.mobile-fullscreen-bar.hidden,
 .touch-colour-bar.hidden {
   display: none !important;
 }
@@ -326,7 +324,6 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
  .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under::after { opacity:.58; }
  .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under:is(.stock-gold,.stock-silver)::after { filter:saturate(0); }
 }
-.project-card-meta { font:500 11px/1.5 system-ui; color:var(--muted); overflow-wrap:anywhere; margin-top:3px; }
 #projectsModal .project-modal-tabs { flex-shrink:0; }
 #projectsList .project-card button[data-pact] { padding:4px 6px; font-size:11px; }
 @media(max-width:560px) {
@@ -456,7 +453,6 @@ body.theme-sumi-night #pressLab #labNavRail nav button:hover:not([aria-pressed=t
   min-width:0;overflow-wrap:anywhere;
 }
 #studioSidebar #compactToolsBar #createStepNav button::before {margin:0}
-#studioSidebar #compactToolsBar #createStepNav button[aria-current=step]::before {background:var(--sheet)}
 #studioSidebar #compactToolsBar > label:not(.create-field-lbl)::before {
   content:"";height:16px;width:4px;flex:none;background:var(--red);border-radius:2px;
 }
@@ -1428,7 +1424,6 @@ body[data-theme='aizome'] ::-webkit-scrollbar-thumb:hover {
   transition: filter 140ms var(--ease-craft), transform 140ms var(--ease-craft);
 }
 #studioSidebar #compactToolsBar #btnDownloadSticker:hover {
-  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 body[data-theme='aizome'] #studioSidebar #compactToolsBar #btnDownloadSticker,
@@ -1755,38 +1750,6 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
   font-family: var(--font-ui);
 }
 
-/* 3. Mobile & tablet craft polish */
-@media (max-width: 1023px) {
-  .mobile-bottom-nav {
-    background: var(--surface-pill-bg, var(--sheet));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top-color: var(--line, #ded6c7);
-  }
-  .mobile-bottom-nav button {
-    position: relative;
-    font-family: var(--font-ui);
-    border-radius: var(--rad-sm, 2px);
-    transition: background-color 130ms var(--ease-craft), color 130ms var(--ease-craft);
-  }
-  .mobile-bottom-nav button[aria-pressed='true']::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 22%;
-    right: 22%;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--red, #9e3023);
-  }
-  .mobile-fullscreen-bar button {
-    border-radius: var(--rad-md, 4px);
-    background: var(--surface-pill-bg, var(--sheet));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    font-family: var(--font-ui);
-  }
-}
 @media (max-width: 420px) {
   .swatch-hex-btn {
     display: none !important;

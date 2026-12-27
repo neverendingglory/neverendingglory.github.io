@@ -2,12 +2,8 @@
 body {
   --hp-serif: 'Cormorant Garamond','Noto Serif JP',Georgia,serif;
   --hp-ui: 'IBM Plex Sans','Noto Sans JP',system-ui,sans-serif;
-  --hp-gilt: #ac8344;
   --hp-edge: color-mix(in srgb,var(--line) 78%,var(--ink));
   --hp-accent: color-mix(in srgb,var(--red) 12%,var(--sheet));
-}
-body[data-theme='washi']:not(.theme-sumi-night) {
-  --paper:#f8f5ec; --ink:#24211d; --red:#a63224; --wash:#eee7d7;
 }
 #pressHeader, #compactToolsBar, #pressLab {font-family:var(--hp-ui)}
 :is(#pressHeader,#compactToolsBar,#pressLab) button {
@@ -55,7 +51,7 @@ body[data-theme='washi']:not(.theme-sumi-night) {
 #createPager62 {display:flex;gap:8px;margin-top:6px;padding:10px 0;border-top:1px solid var(--line)}
 #studioSidebar #compactToolsBar #createPager62 button {min-height:40px;border-radius:4px;width:auto;padding:6px 15px}
 #studioSidebar #compactToolsBar #createPager62 button:last-child {
-  flex:1;background:var(--red);color:var(--sheet);border-color:var(--red);
+  flex:1;
 }
 #moreFinish62 {border:1px solid var(--line);padding:10px;border-radius:4px}
 #moreFinish62 summary {cursor:pointer;color:var(--red);font-weight:600}

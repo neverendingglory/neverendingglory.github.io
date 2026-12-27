@@ -95,12 +95,6 @@ body {
 }
 
 /* Print-ink flat button states */
-.ink-btn {
-  background-color: #faf6ee;
-  color: #1d1b18;
-  border: 1px solid #b5a384;
-  border-radius: 2px;
-}
 .ink-btn:hover {
   background-color: #efe7d8;
   border-color: #1d1b18;
@@ -113,12 +107,6 @@ body {
 }
 .ink-btn-sumi:hover {
   background-color: #36322c;
-}
-.ink-btn-oxblood {
-  background-color: #8b2320;
-  color: #faf6ee;
-  border: 1px solid #6d1917;
-  border-radius: 2px;
 }
 .ink-btn-oxblood:hover {
   background-color: #6d1917;
@@ -958,9 +946,6 @@ body.theme-sumi-night .ink-btn-oxblood:hover {
 body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-sheet {
   background-color: #24211d !important;
 }
-body.theme-sumi-night .bg-washi-panel\/95 {
-  background-color: rgba(29, 27, 24, 0.96) !important;
-}
 body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground,
 body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground\/75,
 body.theme-sumi-night:where(:not([data-theme='aizome'])) .bg-washi-ground\/90 {
@@ -1079,30 +1064,6 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
   user-select: none !important;
 }
 
-/* Horizontal swipeable toolbars on mobile without ugly scrollbars */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-@media (max-width: 1023px) {
-  .mobile-compact-bar > *,
-  .mobile-compact-bar button,
-  .mobile-compact-bar label,
-  .mobile-compact-bar select {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .mobile-compact-bar .ink-btn,
-  .mobile-compact-bar .ink-btn-sumi,
-  .mobile-compact-bar .ink-btn-oxblood {
-    min-height: 26px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-  }
-}
 /* Design Lab */
 #pressLab {
   margin: auto;
@@ -1160,7 +1121,6 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
   border: 1px solid #bfad91;
   font-size: 13px;
   padding: 7px 11px;
-  border-radius: 3px;
   font-weight: 600;
 }
 #pressLab button:hover:not(:disabled),
@@ -2497,7 +2457,6 @@ main.workbench-desk {
 }
 #previewMount:is([data-view='kit'], [data-view='spread']) {
   padding: 0;
-  gap: 20px;
 }
 #previewMount:is([data-view='kit'], [data-view='spread']) > div {
   width: min-content;
@@ -2518,9 +2477,6 @@ main.workbench-desk {
   cursor: grabbing !important;
 }
 @media (max-width: 1023px) {
-  #previewMount:is([data-view='kit'], [data-view='spread']) {
-    gap: 8px;
-  }
   #previewMount:is([data-view='kit'], [data-view='spread']) > div > span {
     font-size: 9px;
     letter-spacing: 0;
@@ -2541,23 +2497,7 @@ main.workbench-desk {
 
 /* Editor chrome */
 body {
-  --sheet: #fffdf8;
-  --paper: #faf7ef;
-  --line: #ded6c7;
-  --ink: #282722;
-  --muted: #645f55;
-  --red: #9e3023;
-  --wash: #f4e9d6;
   --inspector: 356px;
-}
-body.theme-sumi-night {
-  --sheet: #272624;
-  --paper: #201f1d;
-  --line: #464540;
-  --ink: #f6efdf;
-  --muted: #cdc3af;
-  --red: #ffad91;
-  --wash: #463931;
 }
 #pressHeader,
 #studioSidebar,
@@ -2685,7 +2625,6 @@ body.theme-sumi-night {
   letter-spacing: 0;
   height: 32px;
   flex: none;
-  border-radius: 6px;
 }
 #headerModeStrip button:hover,
 #stageStatusRail button:hover,
@@ -2777,7 +2716,6 @@ body[data-workspace]
 }
 #stageSurfaceBar select {
   max-width: 150px;
-  border-color: var(--line);
 }
 #stageStatusRail {
   order: 5;
@@ -3014,7 +2952,6 @@ body.is-resizing-sidebar {
 }
 #studioSidebar :is(#cardTabsNav, #stickerTabsNav) {
   background: var(--paper);
-  gap: 3px;
   border-color: var(--line);
 }
 #studioSidebar :is(.ctab-btn, .stab-btn, #btnSideSticker, #btnSideCard) {
@@ -3025,10 +2962,6 @@ body.is-resizing-sidebar {
 }
 #studioSidebar :is(input, select, button):not([type='range']) {
   border-radius: 5px;
-}
-#studioSidebar :is(input, select):focus-visible {
-  outline: 2px solid #bb8128;
-  outline-offset: 1px;
 }
 @media (max-width: 1220px) {
   #headerTopBar {
@@ -3625,11 +3558,6 @@ body[data-workspace='Create'] #pinnedToolsBar {
   padding: 6px 10px;
   flex-shrink: 0;
 }
-html.dark .pinned-bar,
-body.dark-mode .pinned-bar,
-.sumi-night .pinned-bar {
-  background: rgba(28, 25, 22, 0.65);
-}
 .pinned-row {
   display: flex;
   align-items: center;
@@ -3705,8 +3633,6 @@ body.dark-mode .pinned-bar,
 
 /* Visually distinct destructive actions */
 .btn-danger {
-  color: #9b1c1c !important;
-  border-color: rgba(155, 28, 28, 0.38) !important;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 .btn-danger:hover {

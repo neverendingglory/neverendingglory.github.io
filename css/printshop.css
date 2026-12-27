@@ -9,22 +9,11 @@ body[data-theme] {
   --hp-gap: calc(var(--hp-step)*2);
   --hp-pad: calc(var(--hp-step)*4);
   --hp-radius: 4px;
-  --hp-gilt: #a68a50;
   --hp-success: #526c42;
-  --hp-stamp: #a63224;
-  --hp-stamp-text: #fff9e9;
   --hp-edge: color-mix(in srgb,var(--line) 76%,var(--ink));
   --hp-rule: color-mix(in srgb,var(--hp-gilt) 49%,var(--line));
   --hp-accent: color-mix(in srgb,var(--red) 9%,var(--sheet));
-  --hp-fibre: repeating-linear-gradient(7deg,transparent 0 4px,#95643006 4px 5px);
 }
-body[data-theme=washi] {
-  --ink:#24211d;--sheet:#fffcf5;--paper:#f8f5ec;--wash:#eee7d7;
-  --line:#dcd3c1;--muted:#675e50;--red:#a63224;
-}
-body[data-theme=shiro] {--hp-gilt:#978768;--hp-fibre:none;--hp-stamp:#ab3029}
-body[data-theme=sumi] {--hp-success:#b7d39e;--hp-gilt:#c5a879;--hp-fibre:none}
-body[data-theme=aizome] {--hp-success:#abd8b5;--hp-gilt:#e0b868;--hp-fibre:none}
 body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99) {
   accent-color:var(--red);
 }
@@ -39,7 +28,7 @@ body[data-theme] :is(#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxSt
 body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab) :is(input,textarea)::placeholder {
   color:var(--muted);opacity:1;
 }
-body[data-theme] #compactToolsBar {background-color:var(--sheet);background-image:var(--hp-fibre)}
+body[data-theme] #compactToolsBar {background-color:var(--sheet);}
 body[data-theme] #mastheadBrandTitle {font-family:var(--hp-title);letter-spacing:.012em}
 body[data-theme] #pressHeader .headerBrandMark > div:first-child,
 body[data-theme] #studioSidebar #compactToolsBar .create-intro h3::before,
@@ -56,8 +45,8 @@ body[data-theme] #pressLab .pressHeading64::before {
 #studioSidebar #compactToolsBar .productionTitle64::before {content:'印';margin-right:8px}
 #pressLab .pressHeading64::before {content:attr(data-seal)}
 body[data-theme] #studioSidebar #seriesStrip button.bg-sumi {
-  background:var(--hp-accent)!important;color:var(--ink)!important;
-  border:1px solid var(--red)!important;box-shadow:inset 0 0 0 1px var(--red);
+  background:var(--hp-accent)!important;
+  
 }
 body[data-theme] #studioSidebar #seriesStrip button.bg-sumi::before {
   color:var(--red);opacity:1;font:700 13px/1 serif;margin-right:1px;
@@ -314,7 +303,6 @@ body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
 #exportWizard94 header {background-image:var(--hp-fibre);border-color:var(--hp-rule)}
 #exportWizard94 header strong {font:700 24px/1.1 var(--hp-title)}
 #exportWizard94 header small {font:500 12px var(--hp-mono);overflow-wrap:anywhere}
-#exportWizard94 :is(button,input,select):focus-visible {outline:2px solid var(--red);outline-offset:2px}
 #exportWizard94 .wiz-dest-card94 {
   display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 8px;
   padding:14px!important;align-content:center;min-height:88px;
@@ -412,10 +400,9 @@ body[data-theme] #pressLab .roomBar63 h2::after {
   content: '';
   flex: 1;
   min-width: 18px;
-  height: 9px;
-  color: var(--hp-brass-rule);
-  background: var(--hp-pat-seigaiha);
-  border-bottom: 1px solid var(--hp-brass-hair);
+  height: 1px;
+  background: var(--hp-brass-rule);
+  opacity: 0.55;
 }
 body[data-theme] #pressLab #labNavRail .lab-nav-group {
   display: flex;
@@ -580,14 +567,9 @@ body[data-theme] {
   --hp-ctrl-h-sm: 28px;
   --hp-ctrl-pad: 6px 12px;
   --hp-ctrl-pad-sm: 4px 9px;
-  --hp-primary-bg: var(--hp-stamp);
-  --hp-primary-hover: color-mix(in srgb, var(--hp-stamp) 84%, #1a0c0a);
-  --hp-primary-text: var(--hp-stamp-text);
   --hp-danger: #7f1720;
   --hp-danger-hover: #641017;
   --hp-danger-text: #fff9f2;
-  --hp-well: #efe8d8;
-  --hp-well-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.09);
   --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 62%, var(--line));
   --hp-slider-fill: var(--hp-stamp);
   --hp-slider-thumb: var(--hp-stamp);
@@ -703,14 +685,6 @@ body[data-theme] :is(.btn-danger, .hp-btn-danger, .tpl58-del, .cc56-del-btn):hov
 }
 
 /* 5. Disabled control (Muted ink, non-interactive) */
-body[data-theme] :is(#pressHeader, #studioSidebar, #stageSurfaceBar, #stageStatusRail, #pressLab, #exportWizard94, #studio42, #ofudaStudioModal, #boxStudioModal99, .folio-modal)
-  :is(button, input, select, textarea):is(:disabled, [aria-disabled='true']) {
-  opacity: 0.52 !important;
-  color: var(--muted) !important;
-  border-color: var(--line) !important;
-  cursor: not-allowed !important;
-  box-shadow: none !important;
-}
 
 /* 6. Toggle (Traditional Japanese shoji-latch switch styling) */
 body[data-theme] :is(
@@ -995,7 +969,6 @@ body[data-theme] #previewMount[data-view='spread'] .specimen-col71 {
 body[data-theme] #previewMount .plate-caption71 {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 2px 8px 2px 3px;
   border-radius: 3px;
   border: 1px solid color-mix(in srgb, var(--hp-brass-rule) 55%, transparent);
@@ -4092,10 +4065,10 @@ body[data-theme] :is(
 body[data-theme] #sidebarResizer {
   cursor: col-resize;
 }
-body[data-theme] #stageScroll.is-pan-mode {
+body[data-theme] #stageScroll.hand-tool {
   cursor: grab;
 }
-body[data-theme] #stageScroll.is-pan-mode:active {
+body[data-theme] #stageScroll.hand-tool:active {
   cursor: grabbing;
 }
 

@@ -427,24 +427,33 @@ async function convertSvgTextToOutlines(svgStr) {
     const textEls = Array.from(svgEl.querySelectorAll('text'));
     if (!textEls.length) return svgStr;
 
-    // Pre-collect all characters per font family across the full fallback stack
-    const charsByFamily = new Map();
-    const weightByFamily = new Map();
+    // Pre-collect all characters per (font family, weight) across the full fallback stack
+    const normWt = (w) => {
+      const s = String(w || '').trim().toLowerCase();
+      if (!s || s === 'normal') return '400';
+      if (s === 'bold') return '700';
+      const n = parseInt(s, 10);
+      return Number.isFinite(n) ? String(n) : '';
+    };
+    const charsByKey = new Map();
     for (const tEl of textEls) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
       const stack = parseSvgFontStack(getInheritedSvgAttr(tEl, 'font-family') || '');
-      const wt = getInheritedSvgAttr(tEl, 'font-weight') || '';
+      const wt = normWt(getInheritedSvgAttr(tEl, 'font-weight'));
       for (const fam of stack) {
-        charsByFamily.set(fam, (charsByFamily.get(fam) || '') + rawText);
-        if (wt && !weightByFamily.has(fam)) weightByFamily.set(fam, wt);
+        const key = `${fam}|${wt}`;
+        charsByKey.set(key, (charsByKey.get(key) || '') + rawText);
       }
     }
 
     const fontMap = new Map();
-    for (const [cleanFam, chars] of charsByFamily.entries()) {
-      const slices = await loadOpentypeFontSlices(cleanFam, chars, weightByFamily.get(cleanFam));
-      if (slices && slices.length) fontMap.set(cleanFam, slices);
+    for (const [key, chars] of charsByKey.entries()) {
+      const sep = key.lastIndexOf('|');
+      const cleanFam = key.slice(0, sep);
+      const wt = key.slice(sep + 1);
+      const slices = await loadOpentypeFontSlices(cleanFam, chars, wt);
+      if (slices && slices.length) fontMap.set(key, slices);
     }
 
     const curveCache = new Map();
@@ -474,9 +483,10 @@ async function convertSvgTextToOutlines(svgStr) {
       const fSize = parseFloat(getInheritedSvgAttr(tEl, 'font-size') || '16');
       if (!stack.length || !fSize || isNaN(fSize)) continue;
 
+      const wt = normWt(getInheritedSvgAttr(tEl, 'font-weight'));
       const stackFonts = [];
       for (const fam of stack) {
-        const slices = fontMap.get(fam);
+        const slices = fontMap.get(`${fam}|${wt}`);
         if (slices && slices.length) stackFonts.push(...slices);
       }
       if (!stackFonts.length) continue;

@@ -151,7 +151,7 @@ function initQuickEdit88() {
     if(part==='paper'){
       const row=document.createElement('div');row.className='stock88';body.append(row);
       for(const pill of document.querySelectorAll('#stickerBackdropBar .bg-pill[data-bg]')){
-        const b=action(row,pill.textContent.trim(),()=>{pill.click();sync()});
+        const b=action(row,pill.textContent.trim(),()=>{pill.click();window.syncCreatePane?.();window.scheduleFeaturedLooksRefresh?.();sync()});
         b.dataset.stock=pill.dataset.bg;
       }
     }
@@ -185,9 +185,13 @@ function initQuickEdit88() {
         if(id==='sTitleText'){
           const title=labEl('simpleTitle20');
           if(title)title.value=el.value;
+        }
+        if(['sTitleText','sKanjiText','sBadgeNum','cBrandLeft','cQrUrl','cQrStyle','sHoloStyle','sHoloTexture','sBorderStyle','sBorderFill','sBorderW','sCol1','sAccent','sTitleFont','sCrestMode','sCrestShape'].includes(id)){
+          window.syncCreatePane?.();
+        }
+        if(['sTitleText','sKanjiText','sBorderStyle','sBorderFill','sCol1','sAccent','sHoloStyle','sHoloTexture','sTitleFont','sCrestMode','sCrestShape'].includes(id)){
           window.scheduleFeaturedLooksRefresh?.();
         }
-        if(['sTitleText','sKanjiText','sBadgeNum','cBrandLeft','cQrUrl','cQrStyle','sHoloStyle'].includes(id))window.syncCreatePane?.();
         sync();
       });
       label.append(el);
@@ -199,7 +203,7 @@ function initQuickEdit88() {
       bLbl.className='quick-bright42';
       bLbl.textContent=t('Brightness','明るさ');
       const br=document.createElement('input');
-      br.type='range';br.min='0';br.max='50';br.step='1';
+      br.type='range';br.min='0';br.max='100';br.step='1';
       br.dataset.control='foilLift38';
       br.setAttribute('aria-label',t('Brightness','明るさ'));
       const out=document.createElement('output');
@@ -211,7 +215,7 @@ function initQuickEdit88() {
         renderStage();
         scheduleAutosave();
       });
-      br.addEventListener('change',()=>{commitHistoryNow();});
+      br.addEventListener('change',()=>{commitHistoryNow();window.scheduleFeaturedLooksRefresh?.();});
       bLbl.append(br,out);
       body.append(bLbl);
     }
@@ -220,6 +224,7 @@ function initQuickEdit88() {
       acts.className='quick-actions42';
       const flipB=action(acts,t('⇄ Flip','⇄ 反転'),()=>{
         labEl('btnFlipHeadX')?.click();
+        window.scheduleFeaturedLooksRefresh?.();
         sync();
       });
       flipB.dataset.quickAct='flip';
