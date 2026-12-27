@@ -1,3 +1,6 @@
+## 42.01
+- Enforced single-line horizontal layout (`flex-wrap: nowrap; overflow-x: auto`) on `#pressLab .lab-breadcrumb76` in `css/printshop.css` so Design Lab breadcrumbs never stack vertically.
+
 ## 42.00
 - Fixed the Design Lab breadcrumb inheriting vertical sidebar styles. The path scrolls horizontally on narrow screens. Tightened the Borders filters, actions and thumbnail grid.
 

@@ -2662,11 +2662,13 @@ body[data-theme] #pressLab #labNavRail nav button.has-tool-icon::before {
 #pressLab .lab-breadcrumb76 {
   display: inline-flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 0;
   margin: 0;
   border: 0;
@@ -2675,6 +2677,9 @@ body[data-theme] #pressLab #labNavRail nav button.has-tool-icon::before {
   color: var(--muted);
   overflow-x: auto;
   scrollbar-width: thin;
+}
+#pressLab .lab-breadcrumb76::-webkit-scrollbar {
+  display: none;
 }
 #pressLab .lab-breadcrumb76:empty {
   display: none;
