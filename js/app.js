@@ -74,6 +74,18 @@ function centerDesk() {
   sc.scrollTop = Math.max(0, Math.round((canvas.offsetHeight - sc.clientHeight) / 2));
 }
 
+let _autoCenterRaf90 = 0;
+function scheduleAutoCenter90(refit = false) {
+  if (_autoCenterRaf90) cancelAnimationFrame(_autoCenterRaf90);
+  _autoCenterRaf90 = requestAnimationFrame(() => {
+    _autoCenterRaf90 = requestAnimationFrame(() => {
+      _autoCenterRaf90 = 0;
+      if (refit && ui.autoFit) applyFitZoom();
+      else if (ui.autoFit || ui.actualZoom) centerDesk();
+    });
+  });
+}
+
 // auto-fit math. uses real clientHeight on mobile so tall cards & ofuda strips fit without clipping
 function applyFitZoom() {
   const sc = document.getElementById('stageScroll');
@@ -479,8 +491,9 @@ function syncModeUI() {
   const isStickerMode = ui.mode === 'sticker';
   const isStickerBackMode = ui.mode === 'sticker-back';
   const isOfudaMode = ui.mode === 'ofuda';
+  const isHeaderMode = ui.mode === 'header-card';
   const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
-  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode || isOfudaMode;
+  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode || isOfudaMode || isHeaderMode;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);
@@ -494,6 +507,15 @@ function syncModeUI() {
   if (ofBar) {
     ofBar.classList.toggle('hidden', !isOfudaMode);
     ofBar.classList.toggle('flex', isOfudaMode);
+  }
+  const hcBar = document.getElementById('headerCardQuickBar90');
+  if (hcBar) {
+    hcBar.classList.toggle('hidden', !isHeaderMode);
+    hcBar.classList.toggle('flex', isHeaderMode);
+    const curHcView = ui.headerView || (ui.headerFolded ? 'folded-front' : 'flat');
+    hcBar.querySelectorAll('.hc-view-pill90').forEach((pill) => {
+      pill.setAttribute('aria-pressed', String(pill.dataset.hcView90 === curHcView));
+    });
   }
   const surfaceBar = document.getElementById('stageSurfaceBar');
   if (surfaceBar) surfaceBar.hidden = !hasSurfaceBar;
@@ -514,6 +536,10 @@ function syncModeUI() {
   document.getElementById('stickerTabsNav').classList.toggle('hidden', editCard);
   document.getElementById('stickerTabsNav').classList.toggle('grid', !editCard);
   document.getElementById('stickerPanes').classList.toggle('hidden', editCard);
+  if (typeof window.syncStudioCategoryBanner88 === 'function') window.syncStudioCategoryBanner88();
+  if (typeof syncSelectedProductHighlight71 === 'function') {
+    syncSelectedProductHighlight71(document.getElementById('previewMount'));
+  }
 }
 
 // wake everything up. like pulling a fresh unpainted blank straight out of the copper mold.
@@ -729,7 +755,7 @@ function init() {
     sideToggleBtn.addEventListener('click', () => {
       ui.sidebarCollapsed = !ui.sidebarCollapsed;
       applySidebarCollapsedUI();
-      requestAnimationFrame(() => (ui.autoFit ? applyFitZoom() : syncStageRulerScale(ui.zoom / 100)));
+      if (ui.autoFit) scheduleAutoCenter90(true); else requestAnimationFrame(() => syncStageRulerScale(ui.zoom / 100));
     });
   }
 
@@ -1298,6 +1324,7 @@ function init() {
         }
       }
       applyFitZoom();
+      scheduleAutoCenter90(false);
       // Internal clicks switch the canvas without reopening an editor.
       if (event.isTrusted && nextMode === 'header-card') openHeader42();
       if (event.isTrusted && nextMode === 'ofuda') openOfudaStudio();
@@ -1316,9 +1343,9 @@ function init() {
     if (typeof syncSelectedProductHighlight71 === 'function') syncSelectedProductHighlight71(document.getElementById('previewMount'));
   });
 
-  // Sidebar tab switchers (Card & Sticker)
+  // Sidebar tab switchers (Card & Sticker) — synced with Studio banner, stage highlight & single-face card views
   document.querySelectorAll('.ctab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (ev) => {
       const target = btn.dataset.ctab;
       document.querySelectorAll('.ctab-btn').forEach((b) => {
         const on = b.dataset.ctab === target;
@@ -1329,6 +1356,26 @@ function init() {
       document
         .querySelectorAll('.ctab-pane')
         .forEach((p) => p.classList.toggle('hidden', p.id !== `ctab-${target}`));
+      if (target === 'back') ui.selectedProduct71 = 'card-back';
+      else if (target === 'front' || target === 'style') ui.selectedProduct71 = 'card-front';
+      if (ev && ev.isTrusted) {
+        if (target === 'back' && ui.mode === 'card-front') {
+          ui.mode = 'card-back';
+          syncModeUI();
+          applyFitZoom();
+          return;
+        }
+        if (target === 'front' && ui.mode === 'card-back') {
+          ui.mode = 'card-front';
+          syncModeUI();
+          applyFitZoom();
+          return;
+        }
+      }
+      if (typeof window.syncStudioCategoryBanner88 === 'function') window.syncStudioCategoryBanner88();
+      if (typeof syncSelectedProductHighlight71 === 'function') {
+        syncSelectedProductHighlight71(document.getElementById('previewMount'));
+      }
     });
   });
 
@@ -1344,6 +1391,11 @@ function init() {
       document
         .querySelectorAll('.stab-pane')
         .forEach((p) => p.classList.toggle('hidden', p.id !== `stab-${target}`));
+      ui.selectedProduct71 = 'sticker';
+      if (typeof window.syncStudioCategoryBanner88 === 'function') window.syncStudioCategoryBanner88();
+      if (typeof syncSelectedProductHighlight71 === 'function') {
+        syncSelectedProductHighlight71(document.getElementById('previewMount'));
+      }
     });
   });
 
@@ -1512,7 +1564,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v41.89`,
+      `Haku Press Studio v41.90`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

@@ -5952,3 +5952,79 @@ html[lang^='ja'] :is(p, small, .room-desc76, .zukan-det-bio87, .alib89-empty) {
     gap: 8px;
   }
 }
+
+/* === v41.90 — Product Navigation (grouping, secondary views, auto-centring & sidebar sync) === */
+
+/* Subtle brass hairline separators between the 4 product families (Kit | Seal | Card | Packaging) */
+body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker'],
+body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front'],
+body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card'] {
+  position: relative;
+  margin-left: 7px;
+}
+body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker']::before,
+body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front']::before,
+body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card']::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--hp-brass-rule);
+  pointer-events: none;
+}
+
+/* Connected styling for secondary product views (Seal back, Card back, Card Front & Back) */
+body[data-theme] #headerViewModes button.mode-btn[data-secondary90='1']:not([aria-pressed='true']) {
+  background: var(--paper);
+  border-color: var(--hp-brass-rule);
+  color: var(--ink);
+  border-style: dashed;
+}
+body[data-theme] #headerViewModes button.mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--hp-brass-rule));
+}
+
+/* Header Card secondary view quick bar inside #stageSurfaceBar */
+body[data-theme] #headerCardQuickBar90 .hc-view-pill90 {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--sheet);
+  color: var(--muted);
+  font: 600 10.5px/1.2 var(--hp-ui);
+}
+body[data-theme] #headerCardQuickBar90 .hc-view-pill90:hover {
+  border-color: var(--red);
+  color: var(--ink);
+}
+body[data-theme] #headerCardQuickBar90 .hc-view-pill90[aria-pressed='true'] {
+  background: var(--hp-accent);
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+/* Clickable plate captions for direct product-to-sidebar sync */
+body[data-theme] #previewMount .plate-caption71.is-clickable-caption90 {
+  cursor: pointer;
+}
+body[data-theme] #previewMount .plate-caption71.is-clickable-caption90:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+@media (max-width: 1200px) {
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker'],
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front'],
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card'] {
+    margin-left: 4px;
+  }
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker']::before,
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front']::before,
+  body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card']::before {
+    left: -2.5px;
+  }
+}

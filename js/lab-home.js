@@ -1,22 +1,47 @@
 'use strict';
 
 // Keep the original buttons and data-mode values for hotkeys and saved projects.
+const PRODUCT_FAMILY_MAP90 = {
+  kit: 'kit',
+  sticker: 'seal',
+  'sticker-back': 'seal',
+  'card-front': 'card',
+  'card-back': 'card',
+  spread: 'card',
+  'header-card': 'packaging',
+  ofuda: 'packaging',
+};
+const SECONDARY_PRODUCT_MODES90 = new Set(['sticker-back', 'card-back', 'spread']);
+
 function syncProductFamily() {
   const strip = document.getElementById('headerViewModes');
   if (!strip) return;
-  const cardView = ['card-front','card-back','spread'].includes(ui.mode);
-  const sealView = ['sticker','sticker-back'].includes(ui.mode);
-  strip.dataset.family = cardView ? 'card' : sealView ? 'seal' : 'other';
+  const family = PRODUCT_FAMILY_MAP90[ui.mode] || 'kit';
+  const cardView = family === 'card';
+  strip.dataset.family = family;
+
+  strip.querySelectorAll('.mode-btn').forEach((btn) => {
+    const m = btn.dataset.mode || '';
+    const f = PRODUCT_FAMILY_MAP90[m] || 'kit';
+    btn.dataset.pfamily90 = f;
+    if (SECONDARY_PRODUCT_MODES90.has(m)) btn.dataset.secondary90 = '1';
+    btn.dataset.familyActive90 = String(f === family);
+  });
+
   const front = document.getElementById('btnModeCardFront');
-  front.textContent = pickLocaleLabel(cardView ?
-    ['Card front','台紙表','卡片正面','卡片正面','카드 앞면','หน้าการ์ด'] :
-    ['Card','台紙','卡片','卡片','카드','การ์ด']);
+  if (front) {
+    front.textContent = pickLocaleLabel(cardView ?
+      ['Card front','台紙表','卡片正面','卡片正面','카드 앞면','หน้าการ์ด'] :
+      ['Card','台紙','卡片','卡片','카드','การ์ด']);
+  }
   const back = document.getElementById('btnModeStickerBack');
-  back.textContent = pickLocaleLabel(['Seal back','シール裏','貼紙背面','贴纸背面','씰 뒷면','หลังสติกเกอร์']);
-  const active = strip.querySelector('[data-mode="'+ui.mode+'"]');
+  if (back) {
+    back.textContent = pickLocaleLabel(['Seal back','シール裏','貼紙背面','贴纸背面','씰 뒷면','หลังสติกเกอร์']);
+  }
+  const active = strip.querySelector('[data-mode="' + ui.mode + '"]');
   if (active && strip.clientWidth) {
     const r = active.getBoundingClientRect(), v = strip.getBoundingClientRect();
-    if (r.x < v.x || r.right > v.right) strip.scrollLeft += r.x-v.x-(v.width-r.width)/2;
+    if (r.x < v.x || r.right > v.right) strip.scrollLeft += r.x - v.x - (v.width - r.width) / 2;
   }
 }
 

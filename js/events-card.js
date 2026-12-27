@@ -395,9 +395,22 @@ function initCardEvents() {
     ui.headerView = mode;
     ui.headerFolded = mode !== 'flat';
     syncAllControls();
-    if (ui.mode === 'header-card') applyFitZoom();
-    else renderStage();
+    document.querySelectorAll('#headerCardQuickBar90 .hc-view-pill90').forEach((p) => {
+      p.setAttribute('aria-pressed', String(p.dataset.hcView90 === mode));
+    });
+    if (ui.mode === 'header-card') {
+      applyFitZoom();
+      if (typeof scheduleAutoCenter90 === 'function') scheduleAutoCenter90(false);
+    } else {
+      renderStage();
+    }
   };
+  document.querySelectorAll('#headerCardQuickBar90 .hc-view-pill90').forEach((b) => {
+    b.addEventListener('click', () => setHeaderView(b.dataset.hcView90 || 'flat'));
+  });
+  document.getElementById('btnQuickHeaderEdit90')?.addEventListener('click', () => {
+    if (typeof openHeader42 === 'function') openHeader42();
+  });
   const bFlat = document.getElementById('btnHcViewFlat');
   const bFront = document.getElementById('btnHcViewFront');
   const bBack = document.getElementById('btnHcViewBack');

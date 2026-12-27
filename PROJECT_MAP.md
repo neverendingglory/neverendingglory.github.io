@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Verified against **v41.89**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.90**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Characters uses the existing full-screen Design Lab shell and the IndexedDB-backed Character Library (`loadCharacterLibrary86`, `upsertCharacterLibraryItem86`, `deleteCharacterLibraryItem86`, `buildCharacterLibraryBackupJson86`, `importCharacterLibraryBackup86`, `applyCharacterLibraryItemToSeal86` in `js/atelier.js`). See `openCharacters84` and `renderCharacters84` in `js/workshop.js`, `characterPresets84`, `builder20` and workspace tab handling in `js/atelier.js`, and `importCharacter84` in `js/events-media.js`. The underlying desk stays mounted. The Monster Encyclopaedia (`MONSTER_ENCYCLOPAEDIA_DATA87`, `buildMonsterEncyclopaediaEntries87` in `js/atelier.js`, `#zukan87` in `js/workshop.js`) presents numbered portraits, classifications, biographies, and filtering for both archive and saved characters. Run `tests/characters4184.py`, `tests/charlib4186.py`, `tests/encyclopaedia4187.py`, `tests/creator495.py`, `tests/starter415.py` and `tests/audit4180.py`.
 
@@ -24,7 +24,7 @@ Follow `DESIGN.md` at the repo root and use `css/printshop.css` for shared inter
 ## Current navigation
 
 - In Create, `selectStep` in `js/create.js` organises the workflow into **Character**, **Design**, **Details**, and **Finish** (`#createStepNav` buttons 1–4) with Design Lab styling. Controls stay mounted; duplicated Design shortcuts live inside `#moreDesign85`, studio logo upload lives in Details, and secondary mockups/layout/history/preflight checks live inside `#moreFinish62`. Test with `tests/create4185.py` and `tests/create4128.py`.
-- `syncProductFamily` in `js/lab-home.js` updates the product bar. Select Seal before Seal back or Card before Back and Both sides. The editor keeps its original mode IDs. Create uses the View popover for the desk controls.
+- `syncProductFamily` in `js/lab-home.js` groups `#headerViewModes` into 4 families (`kit`, `seal`, `card`, `packaging`) with hairline dividers and secondary view pills (`#btnModeStickerBack`, `#btnModeCardBack`, `#btnModeSpread`, plus `#headerCardQuickBar90` in `#stageSurfaceBar`). `scheduleAutoCenter90` in `js/app.js` keeps views centred on mode/sidebar transitions, and `syncModeUI` + `.ctab-btn`/`.stab-btn` + clickable `.plate-caption71` captions keep the Studio Category Banner, specimen highlights, and single-face card previews synchronised. Test with `tests/productnav4190.py`, `tests/navigation4127.py`, and `tests/canvas4130.py`.
 - `renderLabHome63` in `js/lab-home.js` links to the existing tool IDs in `js/workshop.js` with `LAB_TOOL_DESCRIPTIONS76`, larger inline SVG icons (`getLabToolIconSvg76`), and Favourite/Recent shelves (`getFavLabTools76`, `toggleFavLabTool76`, `getRecentLabTools76`). Design Lab keeps interactive breadcrumbs (`#lblLabPath`), tool context banners (`#labToolContext76`), consistent Apply/Cancel/Reset controls, and editing-position return (`_syncWorkspaceAfterLabClose` in `js/atelier.js`). Test with `python tests/workspace4163.py` and `python tests/lab4176.py`.
 
 ## Find the right file
@@ -70,7 +70,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 | Change | Candidate tests under `tests/` |
 |---|---|
-| Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `inspector4129.py`, `studio4188.py`, `presets4173.py`, `assetlib4189.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
+| Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `productnav4190.py`, `inspector4129.py`, `studio4188.py`, `presets4173.py`, `assetlib4189.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `layers4182.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
 | Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |

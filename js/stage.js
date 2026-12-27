@@ -649,6 +649,27 @@ function bindProductSelect71(mount) {
         ui.selectedProduct71 = kind;
         syncSelectedProductHighlight71(mount);
       });
+      const cap = m.closest('.specimen-col71')?.querySelector('.plate-caption71');
+      if (cap && !cap.dataset.syncBound90) {
+        cap.dataset.syncBound90 = '1';
+        cap.classList.add('is-clickable-caption90');
+        cap.title = pickEnJa('Click to focus this product in the sidebar', 'クリックしてこの製品の編集パネルを表示');
+        cap.addEventListener('click', () => {
+          const kind = m.dataset.productKind;
+          if (!kind) return;
+          ui.selectedProduct71 = kind;
+          if (kind === 'sticker') {
+            ui.sidebarPanel = 'sticker';
+            syncModeUI();
+          } else if (kind === 'card-front' || kind === 'card-back') {
+            ui.sidebarPanel = 'card';
+            syncModeUI();
+            const ctab = document.querySelector(`.ctab-btn[data-ctab="${kind === 'card-back' ? 'back' : 'front'}"]`);
+            if (ctab && !ctab.classList.contains('border-oxblood')) ctab.click();
+          }
+          syncSelectedProductHighlight71(mount);
+        });
+      }
     });
   }
   syncSelectedProductHighlight71(mount);

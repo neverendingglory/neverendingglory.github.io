@@ -1,3 +1,12 @@
+## 41.90
+- **Product Navigation** (`js/lab-home.js`, `js/app.js`, `js/events-card.js`, `js/stage.js`, `index.html`, `css/printshop.css`, `js/i18n.js`):
+  - Grouped `#headerViewModes` visually into 4 clear product families (`kit`, `seal`, `card`, `packaging`) with subtle brass hairline dividers (`data-pfamily90`, `data-secondary90`) while preserving exact mode IDs and keyboard roving focus.
+  - Added a dedicated **Header Card secondary views bar** (`#headerCardQuickBar90`: `Flat`, `Folded Front`, `Folded Back`, `3D Bagged`, and `Header Studio`) inside `#stageSurfaceBar` when inspecting Header Cards.
+  - Added `scheduleAutoCenter90()` in `js/app.js` so switching product modes, secondary views, or toggling `#btnToggleSidebar` settles and centres cleanly without disrupting manual pan/zoom.
+  - Tightened bidirectional sidebar synchronisation: `syncModeUI()` now refreshes `#studioCategoryBanner88` and `#previewMount` specimen highlights; clicking `Front`/`Back` Studio tabs flips single-face card previews automatically; and clicking a specimen's `.plate-caption71` in Full Kit or Spread focuses its matching sidebar panel without affecting artwork dragging.
+- Added `.gitattributes` to standardize LF line endings (with CRLF for `*.bat`) and silence GitHub Desktop line-ending warnings.
+- Added regression test `tests/productnav4190.py`.
+
 ## 41.89
 - **Asset Library** (`openAssetLibrary89`, `loadSavedLogos89`, `saveLogoToLibrary89`, `deleteSavedLogo89` in `js/galleries.js`, wired into `index.html`, `js/desk.js`, `js/lab-home.js`, `js/create.js`, `js/i18n.js`, styled in `css/printshop.css`):
   - Built a unified 7-tab visual browser (`#assetLibrary89`) for **Artwork**, **Logos** (IndexedDB-backed reusable logo library with one-click Left/Right/Crest assignment), **Borders**, **Crests**, **Patterns**, **Palettes** (Dentōshoku, Japanese Combinations, Saved Custom, and Card Palettes), and **Materials** (Seal surfaces, holographic foils, Ura-Seal liners, and Ofuda paper stocks), complete with live search and synced `★` favourites.

@@ -332,6 +332,8 @@ const I18N_ID_MAP = {
     '+ สร้างใหม่',
   ],
   btnMenuAssetLib89: ['Asset Library…', '素材ライブラリ…', '素材庫…', '素材库…', '에셋 라이브러리…', 'คลังสื่อ…'],
+  lblHeaderQuick90: ['Header:', 'ヘッダー:', '吊卡:', '吊卡:', '헤더:', 'หัวการ์ด:'],
+  btnQuickHeaderEdit90: ['Header Studio', 'ヘッダー工房', '吊卡工作室', '吊卡工作室', '헤더 스튜디오', 'สตูดิโอหัวการ์ด'],
   btnOpenPresent79: ['Present', 'プレゼン', '展示模式', '展示模式', '프레젠테이션', 'นำเสนอ'],
   btnPresentShowcase79: ['Showcase', 'ショーケース', '展示台', '展示台', '쇼케이스', 'โชว์เคส'],
   btnStudioOpenTypo75: [
