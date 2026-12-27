@@ -1,6 +1,6 @@
 # Haku Press Studio
 
-**v41.94 workspace guide** — Open Create and choose Art, Design, Details or Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v41.95 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
 
 Open **Design Lab → Character Workshop → Character library** to browse. For a new design, choose **Character creator** in the workshop or open it directly from Create. You can still upload artwork directly in Create.
 

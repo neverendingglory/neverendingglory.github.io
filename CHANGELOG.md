@@ -1,3 +1,7 @@
+## 41.95
+- Create opens on Design. The active portrait links to Character, and Upload artwork is available in both steps.
+- Borders and Foil are directly accessible alongside the quick style controls. Updated the step numbers and guide in all six languages.
+
 ## 41.94
 - Moved Characters into Design Lab’s Character Workshop. The illustration opens the library and Character creator opens Builder directly.
 - Kept Create’s upload and creator shortcuts. Builder drafts follow the active seal across Lab tools.

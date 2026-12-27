@@ -17,6 +17,7 @@ with sync_playwright() as w:
         K=p.keyboard.press
         p.fill('#inpCreateJpName','首')
         for name,kana in [('KUBI','クビ'),('GAROBO','ガロボ'),('SHINRA','シンラ'),('KAIRA','カイラ')]:
+            p.click('#createStepNav button:nth-child(2)')
             p.fill('#simpleTitle20',name)
             assert p.get_attribute('#kanaSuggestion','data-kana')==kana
             assert p.input_value('#inpCreateJpName')=='首'

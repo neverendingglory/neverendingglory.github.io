@@ -17,9 +17,10 @@ with sync_playwright() as w:
         p.set_default_timeout(13000)
         if entry!='index.html':p.set_viewport_size(dict(width=390,height=850))
         C=p.click
+        p.click('#createStepNav button:nth-child(2)')
         assert p.locator('#btnCreateUpload').bounding_box()['y']==p.locator('#btnCreateCharacterCreator').bounding_box()['y']
         assert not p.is_visible('#createArtPalettes')
-        C('#createStepNav button:nth-child(2)')
+        C('#createStepNav button:first-child')
         def looks():
             return p.eval_on_selector_all('#featuredLooksGrid button','els=>els.map(el=>el.dataset.look)')
         initial=looks()

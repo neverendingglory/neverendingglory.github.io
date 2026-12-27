@@ -13,6 +13,7 @@ with sync_playwright() as w:
     p.context.set_offline(True)
     p.goto((root/'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
+    p.click('#createStepNav button:nth-child(2)')
     p.fill('#simpleTitle20', 'KAIRA')
     p.click('[data-workspace=Lab]')
     for key, launcher, field, slider, apply in [

@@ -1,4 +1,4 @@
-"""Verify v41.85: Simplified Create workflow (Character, Design, Details, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
+"""Verify v41.85: Simplified Create workflow (Design, Character, Details, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -20,23 +20,22 @@ with sync_playwright() as w:
     p.goto((root / 'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
 
-    # 1. Verify step names are Character, Design, Details, Finish with daiji seals
+    # 1. Verify step names are Design, Character, Details, Finish with daiji seals
     step_texts = p.eval_on_selector_all('#createStepNav button', 'bs => bs.map(b => b.textContent.trim())')
-    assert step_texts == ['1 Character', '2 Design', '3 Details', '4 Finish'], step_texts
+    assert step_texts == ['1 Design', '2 Character', '3 Details', '4 Finish'], step_texts
     kanji = p.eval_on_selector_all('#compactToolsBar > label[data-step-kanji]', 'ls => ls.map(l => l.dataset.stepKanji)')
     assert kanji == ['壱', '弐', '参', '肆'], kanji
 
-    # Step 0 (Character): Upload & Character Creator share top row, brand stays accessible, logo upload moved to Details
+    # Design opens with the current artwork and direct controls.
+    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_visible('#btnOpenFavourites')
+    assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
+    assert not p.is_visible('#simpleTitle20')
+    assert p.inner_text('#designArt95 span') == p.input_value('#simpleTitle20')
+    p.click('#designArt95 button:first-child')
+    # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, logo upload moved to Details
     assert p.locator('#btnCreateUpload').bounding_box()['y'] == p.locator('#btnCreateCharacterCreator').bounding_box()['y']
     assert p.is_visible('#simpleTitle20') and p.is_visible('#inpStudioBrand')
     assert not p.is_visible('#btnCreateUploadLogo')
-
-    # Step 1 (Design): Looks + quick surface/colours visible; duplicated Borders/Foil shortcuts tucked in #moreDesign85
-    p.click('#createStepNav button:nth-child(2)')
-    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_visible('#btnOpenFavourites')
-    assert p.is_visible('#moreDesign85') and not p.is_visible('#btnOpenBorders')
-    p.click('#moreDesign85 summary')
-    assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
 
     # Step 2 (Details): Seal No., Series name, Studio logo upload, QR & card back preview
     p.click('#createStepNav button:nth-child(3)')

@@ -15,7 +15,7 @@ with sync_playwright() as w:
   C('[data-workspace=Studio]');C('#btnAddCard');C('[data-workspace=Create]')
   C('#seriesStrip > :first-child')
   top=p.locator('#pressHeader').bounding_box()['y']
-  C('#createStepNav button:nth-child(2)')
+  C('#createStepNav button:first-child')
   if width>1024:assert p.locator('#pressHeader').bounding_box()['y']==top
   p.wait_for_function('document.querySelector("#featuredLooksGrid").getBoundingClientRect().bottom<innerHeight')
   C('#createPaletteSwatches button[aria-label^="Benikaba"]')

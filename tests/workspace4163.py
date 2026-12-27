@@ -15,9 +15,9 @@ with sync_playwright() as w:
         p.goto((root/"index.html").as_uri())
         p.wait_for_selector("#previewMount svg")
         click = p.click
-        p.fill("#simpleTitle20", "KAIRA")
-        click("#createPager62 button:last-child")
         assert p.is_visible("#featuredLooksGrid") and not p.is_visible("#simpleTitle20")
+        click("#createPager62 button:last-child")
+        p.fill("#simpleTitle20", "KAIRA")
         click("#createPager62 button:last-child")
         p.fill("#inpCreateBadgeNum", "07")
         click("#previewBack62")

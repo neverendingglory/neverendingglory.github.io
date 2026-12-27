@@ -25,7 +25,7 @@ with sync_playwright() as w:
               document.querySelector('#compactToolsBar').scrollTop,
               document.querySelector('#createStepNav [aria-current=step]')?.textContent,
               !!document.querySelector('#cardPanes').offsetWidth]""")
-        C('#createStepNav button:nth-child(2)')
+        C('#createStepNav button:first-child')
         initial=menu()
         assert initial[0:2]==['Create','Create'] and initial[5]>0,initial
         for path in [('Header',),('Ofuda',),('Header','Ofuda')]:

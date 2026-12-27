@@ -2,7 +2,19 @@
 
 function mountCreateSidebar(box, open) {
   box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　自作シール工房</small><div class="create-intro-row"><h3>Make a seal</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Prism Seal, Full Kit, Bag Header, Projects)">Start…</button></div>
- <details id="createGuide"><summary>Quick guide</summary><p>Choose a character, pick a look in Design, add card details and QR in Details, then download in Finish.</p></details></div>
+ <details id="createGuide"><summary>Quick guide</summary><p>Try a style, personalise your character, add card details and download in Finish.</p></details></div>
+ <label><span class="create-step-title85">Design</span></label>
+ <div id="featuredLooksGrid"></div>
+ <div class="previewBar128"><button type="button" id="prev128">‹</button>
+ <output id="range128" aria-live="polite"></output><button type="button" id="next128">›</button></div>
+ <div class="create-quick-look">
+  <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
+  <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
+  <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
+  <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
+ </div>
+ <button id="btnBrowseCollections">Browse all 15 collections</button>
+ <div class="create-design-actions85"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
@@ -21,18 +33,6 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
  <div class="brand-row128"><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button><small id="brandHint128"></small></div>
- <label><span class="create-step-title85">Design</span></label>
- <div id="featuredLooksGrid"></div>
- <div class="previewBar128"><button type="button" id="prev128">‹</button>
- <output id="range128" aria-live="polite"></output><button type="button" id="next128">›</button></div>
- <div class="create-quick-look">
-  <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
-  <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
-  <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
- </div>
- <button id="btnBrowseCollections">Browse all 15 collections</button>
- <div class="create-design-actions85"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
- <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
  <label for="inpCreateQrUrl"><span class="create-step-title85">Details</span> <em data-card-scope class="scope-badge scope-series">Series</em></label>
  <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
  <div class="create-qr-row">
@@ -644,8 +644,8 @@ function mountCreateSidebar(box, open) {
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
   const steps = [
-    ['btnCreateUpload',['Character','キャラクター','角色','角色','캐릭터','ตัวละคร']],
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
+    ['btnCreateUpload',['Character','キャラクター','角色','角色','캐릭터','ตัวละคร']],
     ['inpCreateQrUrl',['Details','詳細','詳細','详情','세부정보','รายละเอียด']],
     ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
   ];
@@ -657,7 +657,7 @@ function mountCreateSidebar(box, open) {
     cell.parentElement.classList.add('singleField62');
     detailsRow.append(cell);
   }
-  // Move secondary studio logo upload from Character into Details to declutter step 1
+  // Move secondary studio logo upload from Character into Details to group card controls
   const brandLogoRow = box.querySelector('.brand-row128');
   headings[2].after(detailsRow);
   if (brandLogoRow) detailsRow.after(brandLogoRow);
@@ -678,20 +678,6 @@ function mountCreateSidebar(box, open) {
     if (index >= 0) child.dataset.createPanel = index;
   }
 
-  // Tuck duplicated Design Lab shortcuts (Borders / Foil) into a quiet disclosure in Design
-  const moreDesign = document.createElement('details');
-  moreDesign.id = 'moreDesign85';
-  moreDesign.className = 'create-more-box85';
-  moreDesign.dataset.createPanel = 1;
-  const moreDesignSum = document.createElement('summary');
-  moreDesign.append(moreDesignSum);
-  const moreDesignRow = labEl('createMoreDesignRow85');
-  if (moreDesignRow) {
-    moreDesignRow.removeAttribute('data-create-panel');
-    moreDesign.append(moreDesignRow);
-  }
-  headings[2].before(moreDesign);
-
   // Consolidate secondary mockups, preflight, layout check & history inside #moreFinish62
   const advanced = document.createElement('details');
   advanced.id = 'moreFinish62';
@@ -710,6 +696,13 @@ function mountCreateSidebar(box, open) {
   box.append(advanced);
   const summary = document.createElement('div');
   summary.id = 'summary62';
+  const artBar = document.createElement('div');
+  artBar.id = 'designArt95';
+  artBar.dataset.createPanel = '0';
+  artBar.innerHTML = '<button type="button"><img alt=""><span></span></button><button type="button"></button>';
+  const [editArt, uploadArt] = artBar.children;
+  editArt.onclick = () => selectStep(1, true);
+  uploadArt.onclick = () => labEl('btnCreateUpload').click();
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
@@ -724,12 +717,20 @@ function mountCreateSidebar(box, open) {
     summary.textContent = [s?.titleText,card.brandLeft,getStickerMm()+' mm'].filter(Boolean).join('  ·  ');
     previewBack.textContent = pickLocaleLabel(['Preview card back','台紙の裏面を見る','預覽卡背','预览卡背','카드 뒷면 보기','ดูหลังการ์ด']);
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
+    const name = s?.titleText || labels[1];
+    const src = s && getStickerArtUrl(s);
+    const thumb = editArt.firstElementChild;
+    thumb.hidden = !src;
+    if (src && thumb.getAttribute('src') !== src) thumb.src = src;
+    editArt.lastElementChild.textContent = name;
+    editArt.title = labels[1] + ' · ' + name;
+    editArt.setAttribute('aria-label', editArt.title);
+    uploadArt.textContent = pickLocaleLabel(['Upload artwork','原画を追加','上傳圖片','上传图片','그림 업로드','อัปโหลดภาพ']);
     previous.hidden = !selected;
     next.hidden = selected === 3;
     previous.textContent = selected ? '← '+labels[selected-1] : '';
     next.textContent = selected < 3 ? labels[selected+1]+' →' : '';
     more.textContent = pickLocaleLabel(['Mockups, layout & print checks','モックアップ・配置・印刷確認','樣品・版面與印刷檢查','样品・布局与印刷检查','목업·배치·인쇄 확인','แบบจำลอง เค้าโครง และตรวจพิมพ์']);
-    moreDesignSum.textContent = pickLocaleLabel(['More design tools','その他のデザインツール','更多設計工具','更多设计工具','추가 디자인 도구','เครื่องมือออกแบบเพิ่มเติม']);
     headings.forEach((h, i) => {
       const span = h.querySelector('.create-step-title85');
       if (span && labels[i]) span.textContent = labels[i];
@@ -755,11 +756,11 @@ function mountCreateSidebar(box, open) {
   }
   steps.forEach((_,i)=>{
     const jump = makeLabButton('',()=>selectStep(i,true));
-    applyToolIcon(jump,['Builder','Colourways','QR','Save'][i]);
+    applyToolIcon(jump,['Colourways','Builder','QR','Save'][i]);
     jump.type = 'button';
     jumps.append(jump);
   });
-  tour.closest('.create-intro').after(jumps,summary);
+  tour.closest('.create-intro').after(jumps,summary,artBar);
   box.append(footer);
   box.revealControl66 = el => {
     const det = el.closest('details');
@@ -788,12 +789,12 @@ function mountCreateSidebar(box, open) {
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
     tour.querySelector('p').textContent = pickLocaleLabel([
-      'Upload artwork, build a character or try a sample. Name your seal, then choose a look in Design. Add an optional QR code in Details. Open Finish to download.',
-      '原画をアップロードするか、キャラを作成するか、見本を選びます。名前を入力し、スタイルの矢印で見本を切り替えます。画像を選んで適用し、必要ならQRを追加して保存します。',
-      '上傳圖片、建立角色或試用範例。輸入名稱後，用箭頭瀏覽風格，點選縮圖套用。可選擇加入 QR 碼，然後儲存。',
-      '上传图片、创建角色或试用示例。输入名称后，用箭头浏览风格，点击缩略图应用。可选择添加二维码，然后保存。',
-      '그림을 올리거나 캐릭터를 만들거나 샘플을 선택하세요. 이름을 입력하고 화살표로 스타일을 살펴보세요. 미리보기를 눌러 적용한 뒤 필요하면 QR을 추가하고 저장하세요.',
-      'อัปโหลดภาพ สร้างตัวละคร หรือลองตัวอย่าง ตั้งชื่อแล้วใช้ลูกศรดูสไตล์ กดภาพเพื่อใช้ เพิ่ม QR ได้ตามต้องการ แล้วบันทึก'
+      'Try a collection, foil or border on the current seal. Choose Character to change the artwork or name. Add an optional QR code in Details, then download in Finish.',
+      '今のシールでコレクションや箔、飾り枠を試せます。「キャラクター」で原画と名前を変更し、「詳細」で必要に応じてQRコードを追加します。「仕上げ」でダウンロードできます。',
+      '先試試系列風格、箔紙與邊框。在「角色」更換圖片或名稱，在「詳細」選擇是否加入 QR 碼，最後到「完成」下載。',
+      '先试试系列风格、箔纸和边框。在「角色」更换图片或名称，在「详情」选择是否添加二维码，最后到「完成」下载。',
+      '스타일과 포일, 테두리를 먼저 시험해 보세요. 캐릭터에서 그림과 이름을 바꾸고 세부정보에서 QR 코드를 추가한 후 마무리에서 다운로드하세요.',
+      'ลองเลือกสไตล์ ฟอยล์ หรือกรอบ เปลี่ยนภาพและชื่อในตัวละคร เพิ่ม QR ในรายละเอียดได้ตามต้องการ แล้วดาวน์โหลดในเสร็จสิ้น'
     ]);
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));

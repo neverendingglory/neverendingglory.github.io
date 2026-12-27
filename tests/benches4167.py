@@ -15,6 +15,7 @@ with sync_playwright() as w:
         page.context.set_offline(True)
         page.set_default_timeout(15000)
         page.goto((root/'index.html').as_uri())
+        page.click("#createStepNav button:nth-child(2)")
         page.click('#btnCreateCharacterCreator')
         page.click('.starters67')
         assert page.locator('[data-archetype]:visible').count() == 13

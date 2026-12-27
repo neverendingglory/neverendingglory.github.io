@@ -11,9 +11,10 @@ with sync_playwright() as w:
         errors=[]
         p.on('pageerror',lambda err:errors.append(str(err)))
         p.goto((root/path).as_uri())
+        p.click('#createStepNav button:nth-child(2)')
         p.fill('#simpleTitle20','KAIRA')
         p.wait_for_function("Array.from(document.querySelectorAll('.featured-mini-svg')).filter(e=>e.innerHTML.includes('KAIRA')).length===3")
-        p.click('#createStepNav button:nth-child(2)');p.click('#btnBrowseCollections')
+        p.click('#createStepNav button:first-child');p.click('#btnBrowseCollections')
         q=p.locator('#inpCollectionSearch')
         q.fill('zzz')
         assert not p.is_visible('#btnApplyCollection')

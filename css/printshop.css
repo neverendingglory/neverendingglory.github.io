@@ -4958,7 +4958,7 @@ body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 button {
   border-radius: var(--hp-radius);
 }
 
-/* Consistent quiet disclosure boxes (#moreDesign85 and #moreFinish62) */
+/* Consistent quiet disclosure boxes (#moreFinish62) */
 body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 {
   border: 1px solid var(--hp-brass-hair);
   border-radius: var(--hp-radius);
@@ -6142,3 +6142,24 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
     height: auto;
   }
 }
+
+/* Create · current artwork and direct upload */
+#studioSidebar #compactToolsBar #designArt95:not(.step-away62) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+#compactToolsBar #designArt95 button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 10px;
+}
+#compactToolsBar #designArt95 button:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+#designArt95 img { width: 30px; height: 30px; object-fit: contain; }
+#designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#designArt95 button:first-child::after { content: '›'; margin-inline-start: auto; }

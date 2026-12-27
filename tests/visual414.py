@@ -21,7 +21,7 @@ with sync_playwright() as w:
    assert E('createStepNav.scrollWidth<=createStepNav.clientWidth+1 && [...createStepNav.children].every(b=>b.scrollWidth<=b.clientWidth+1)'),(width,lang)
    assert E('document.documentElement.scrollWidth<=innerWidth'),(width,lang)
   E("btnToggleTheme.click()")
-  for i,target in [(2,'#featuredLooksGrid'),(3,'#inpCreateQrUrl'),(4,'#btnDownloadSticker'),(1,'#btnCreateUpload')]:
+  for i,target in [(1,'#featuredLooksGrid'),(3,'#inpCreateQrUrl'),(4,'#btnDownloadSticker'),(2,'#btnCreateUpload')]:
    btn=p.locator('#createStepNav button').nth(i-1)
    btn.press('Enter')
    p.wait_for_timeout(160)
@@ -31,7 +31,7 @@ with sync_playwright() as w:
      const nav=createStepNav.getBoundingClientRect();
      return nav.top>=-1 && rect.top>=nav.bottom-1 && rect.bottom<=innerHeight+1;
    }""",target),(width,i)
-  C('#createStepNav button:nth-child(2)');C('#btnBrowseCollections')
+  C('#createStepNav button:first-child');C('#btnBrowseCollections')
   assert E("""()=>{
     const icons=Array.from(document.querySelectorAll('#labNavRail nav [data-panel]'),b=>b.style.getPropertyValue('--tool-icon'));
     return icons.length===34 && new Set(icons).size===34 && !icons.includes('');

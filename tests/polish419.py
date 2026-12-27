@@ -18,6 +18,7 @@ with sync_playwright() as w:
         p.goto(test_url(root / entry))
 
         # 1. Starter gallery opens, populates all 8 head options, and closes cleanly
+        p.click("#createStepNav button:nth-child(2)")
         p.click('#btnChooseStarter')
         assert p.locator('#starterHeadsGrid button').count() == 8
         assert p.is_disabled('#btnStarterBuilder')

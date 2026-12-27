@@ -44,6 +44,7 @@ with sync_playwright() as w:
         assert ok_svg
 
         # 2. Open Character Creator directly from Create mode -> verify starter label & visual thumbnails
+        p.click('#createStepNav button:nth-child(2)')
         assert 'characters & foils' in p.inner_text('#btnChooseStarter').lower()
         p.click('#btnCreateCharacterCreator')
         p.wait_for_selector('#ccThumbGrid95 .cc95-thumb-btn')

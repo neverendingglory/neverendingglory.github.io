@@ -18,6 +18,7 @@ with sync_playwright() as w:
    before=E(state)
    assets=E("Object.keys(artAssets)")
    others=E("JSON.stringify([stickers.slice(1),sharedCard])")
+  p.click('#createStepNav button:nth-child(2)')
   old=p.input_value('#simpleTitle20')
   C('#btnChooseStarter')
   assert p.locator('#starterHeadsGrid button').count()==8

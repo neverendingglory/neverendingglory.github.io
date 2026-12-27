@@ -16,6 +16,7 @@ with sync_playwright() as w:
         p.set_default_timeout(12000)
         p.goto((root / entry).as_uri())
         p.wait_for_selector('#previewMount svg')
+        p.click("#createStepNav button:nth-child(2)")
         p.evaluate('document.fonts.ready')
         for width in [1440, 1366, 1280, 1024, 768, 390, 320, 1640]:
             p.set_viewport_size({'width':width, 'height':830})

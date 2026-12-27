@@ -21,7 +21,7 @@ with sync_playwright() as w:
   p.fill('#versionName89','First run');C('#snap21')
   saved='#snapshotList section:first-of-type '
   p.wait_for_selector(saved+'.proof89 img')
-  C('#labClose');original=p.input_value('#simpleTitle20');p.fill('#simpleTitle20','CHANGED')
+  C('#labClose');C('#createStepNav button:nth-child(2)');original=p.input_value('#simpleTitle20');p.fill('#simpleTitle20','CHANGED')
   if entry=='index.html':
    p.evaluate("""async()=>{const data=buildSerializedStudioPayload();for(let i=0;i<10;i++){data.stickers[0].titleText='V'+i;await saveStudioSnapshot(data,activeProjectId,true)}}""")
   C('#btnLayers');C('[data-panel=History]')
