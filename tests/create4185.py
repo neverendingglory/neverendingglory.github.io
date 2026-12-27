@@ -31,6 +31,26 @@ with sync_playwright() as w:
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
     assert not p.is_visible('#simpleTitle20')
     assert p.inner_text('#designArt95 span') == p.input_value('#simpleTitle20')
+    # Every stock is browsable without applying. Click, shuffle and undo follow the selection.
+    chips = p.locator('#foilSamples97 [data-stock]:visible')
+    start = p.input_value('#selCreateFoil')
+    before = p.evaluate('JSON.stringify(stickers[ui.activeIdx])')
+    stocks = p.locator('#selCreateFoil option').evaluate_all('opts=>opts.map(o=>o.value)')
+    seen = set()
+    for _ in range((len(stocks)+3)//4):
+        seen.update(chips.evaluate_all('bs=>bs.map(b=>b.dataset.stock)'))
+        assert chips.evaluate_all('bs=>bs.every(b=>b.title && b.querySelector("svg").getBoundingClientRect().width>=b.clientWidth-1)')
+        p.click('#foilSamples97 button:last-child')
+    assert seen == set(stocks) and before == p.evaluate('JSON.stringify(stickers[ui.activeIdx])')
+    p.click('#foilSamples97 button:first-child')
+    stock = chips.first.get_attribute('data-stock')
+    chips.first.click()
+    assert stock != start and p.input_value('#selCreateFoil') == stock
+    p.click('#btnShuffleStyle')
+    chosen = p.locator('#foilSamples97 [aria-pressed=true]')
+    assert chosen.get_attribute('data-stock') == p.input_value('#selCreateFoil') != stock
+    p.click('#btnMainUndo')
+    assert chosen.get_attribute('data-stock') == stock
     p.click('#designArt95 button:first-child')
     # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, logo upload moved to Details
     assert p.locator('#btnCreateUpload').bounding_box()['y'] == p.locator('#btnCreateCharacterCreator').bounding_box()['y']

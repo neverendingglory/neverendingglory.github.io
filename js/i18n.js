@@ -65,7 +65,11 @@ const I18N_ID_MAP = {
     '단축키',
     'แป้นพิมพ์ลัด',
   ],
-  btnSeriesMenu: ['Manage', '管理', '管理', '管理', '관리', 'จัดการ'],
+  btnSeriesMenu: ['Series', 'シリーズ', '系列', '系列', '시리즈', 'ชุด'],
+  toggleLayers98: ['Layers', 'レイヤー', '圖層', '图层', '레이어', 'เลเยอร์'],
+  layerTitle98: ['Title', 'タイトル', '標題', '标题', '제목', 'ชื่อ'],
+  layerArt98: ['Artwork', '原画', '原畫', '原画', '그림', 'ภาพ'],
+  layerBorder98: ['Border', '飾り枠', '邊框', '边框', '테두리', 'กรอบ'],
   btnHeaderMenu: ['Menu', 'メニュー', '選單', '菜单', '메뉴', 'เมนู'],
   btnHeaderExport: ['Export', '書き出し', '匯出', '导出', '내보내기', 'ส่งออก'],
   btnFocusStage: ['Focus', '集中表示', '專注', '专注', '집중', 'โฟกัส'],
@@ -3045,6 +3049,12 @@ function applyStudioLanguage() {
   window._syncArtLockButton?.();
   window.localizeLabGroups?.();
   window.localizeCreateExtras?.();
+  const addPlate98 = document.getElementById('addPlate98');
+  if (addPlate98) {
+    addPlate98.title = I18N_ID_MAP.btnAddCard[idx];
+    addPlate98.setAttribute('aria-label', addPlate98.title);
+    document.getElementById('toggleLayers98').title = I18N_ID_MAP.toggleLayers98[idx];
+  }
   window.localizeProjectLibrary?.();
   translateLabDom();
   window.refreshLabHome63?.();

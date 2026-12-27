@@ -25,9 +25,11 @@ with sync_playwright() as w:
     assert p.get_attribute('body', 'data-series-count') == '1'
     assert not p.is_visible('#seriesStripWrap91')
 
-    # 2. Switch to Studio -> Series Plates bar is visible; add a 2nd seal; return to Create -> minimal switcher visible, Add/Dup/Compare hidden
+    # 2. Switch to Studio -> Series menu is available without a strip; add a 2nd seal; return to Create -> minimal switcher visible, Add/Dup/Compare hidden
     p.click('[data-workspace="Studio"]')
-    assert p.is_visible('#seriesStripWrap91') and p.is_visible('#btnAddCard')
+    assert not p.is_visible('#seriesStripWrap91') and p.is_visible('#btnSeriesMenu')
+    p.click('#btnSeriesMenu')
+    assert p.is_visible('#btnAddCard') and p.is_visible('#btnDupCard')
     p.click('#btnAddCard')
     assert p.get_attribute('body', 'data-series-count') == '2'
     p.click('[data-workspace="Create"]')

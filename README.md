@@ -1,6 +1,6 @@
 # Haku Press Studio
 
-**v41.95 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v41.98 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
 
 Open **Design Lab → Character Workshop → Character library** to browse. For a new design, choose **Character creator** in the workshop or open it directly from Create. You can still upload artwork directly in Create.
 
@@ -28,7 +28,7 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 ## Finding your way around
 
 - Choose **Create**, **Studio**, **Production**, or **Design Lab** in the top bar. **Menu** opens projects, artwork imports, keyboard shortcuts, diagnostics, and themes. **Export** offers separate seal, ura-seal back, card, header, and ofuda downloads plus the complete release ZIP. Use **Save JSON** for an editable project.
-- Drag the desktop sidebar divider or focus it with the keyboard and use the arrow keys. Double-click it to restore the default width. **Manage** in Studio and Production contains series operations, including the 5-column batch plate importer.
+- Drag the desktop sidebar divider or focus it with the keyboard and use the arrow keys. Double-click it to restore the default width. **Series** in Studio and Production lets you add, duplicate and manage plates, including batch imports. With two or more plates, use Compare in Series or choose a thumbnail in the sidebar. The + button beside the thumbnails adds another plate.
 - **Focus** hides the editor, rulers, and print guides for a clean preview. Select it again or press Escape to return. **Fit** adjusts to the available space and **1:1** previews true physical millimeter scale.
 - The three tiles in Create apply a look immediately to the active seal and its backing card. Use **Undo** to go back.
 - Select **Browse borders** under Studio's seal border selector, **Browse card frames** under the backing card frame selector, or **Browse patterns** under the card pattern selector. **Preview local fonts** shows your title in bundled and imported fonts.
@@ -52,7 +52,7 @@ Drag the desk or a backing card to pan. Turn on **Pan** to drag anywhere, includ
 ## Workspaces
 
 - **Create** opens on a first visit. Use the quick guide, save a favourite style, launch Header Studio or Ofuda & Senjafuda, or export a full kit.
-- **Studio** exposes individual seal, backing card, header, and ofuda controls. **Search** finds controls across editing panels, Design Lab tools, and collections.
+- **Studio** exposes individual seal, backing card, header, and ofuda controls. Open the layers icon beside the editing targets for Title, Artwork, Border and the full Layers editor. Variations sits beside Shuffle Style. Use the magnifying glass or Ctrl/⌘ K to search from Studio or Production.
 - **Production** opens pre-flight checks (including bleed, QR scan, ura-seal overflow, and ofuda fold clearance), gang-run press sheets, ICC proofing, cut paths, cost estimates, and release packaging.
 - **Design Lab** houses the 15 collections, cel-shaded Yōkai builder, Light Table (with Front ↔ Back flip), Product Mockups (including blind-box + ofuda), and custom Hanko generator.
 
@@ -66,7 +66,7 @@ The 15 studio designs cover Shōwa horror, Yōkai scroll, Jigoku, Gokuraku, Edo 
 
 Use **Before** and **After** to inspect a design. For a seal with an independent card, **Apply to plate** keeps the change local. A locked seal surface keeps its stock. **Favourites** holds up to 60 styles, borders, title fonts, and foils; **Recent** keeps the last 12 unique treatments.
 
-**Shuffle Style** changes the active seal and both faces of the shared card in Seal and Full Kit views. In card views it changes only the card. **Design Lab → Variations → Backing card** locks card settings for the session. One Undo restores the previous design.
+**Shuffle Style** picks a different foil for the active seal in Seal and Full Kit views. Full Kit also changes both card faces. Surface, Background and Foil locks still apply. To use Clear, White or Black, select it manually in Create → Design. In card views it changes only the card. **Design Lab → Variations → Backing card** locks card settings for the session. One Undo restores the previous design.
 
 ## Run and publish
 

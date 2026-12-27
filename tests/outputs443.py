@@ -15,8 +15,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto((root/file).as_uri())
         click=page.click
-        click('#btnAddCard')
-        click('#btnComparePair')
+        click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnAddCard')
+        click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnComparePair')
         click('#btnExitCompare')
         click('#lblStickerModeBtn');click('#btnModeStickerBack')
         click('.ura-stock-pill[data-ura-stock="sky"]')

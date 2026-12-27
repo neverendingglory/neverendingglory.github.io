@@ -86,6 +86,7 @@
     <div id="headerLabGroup" role="group" aria-label="Editing tools"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
 <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers" title="Manage seal layers, extra motifs &amp; depth order">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
+    <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" title="Batch import, sync cards &amp; manage series plates">Series</button>
     <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" type="button" class="hidden lg:inline-flex items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi" title="View prism seal alongside 63×88 mm backing card front &amp; back">
           Full Kit (Seal + Card)
         </button>
@@ -164,6 +165,10 @@
 <button id="btnSharePng" type="button" class="hidden ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Share active plate PNG to Photos or apps">Share PNG</button>
   </div>
   <div popover id="menuSeriesPopover" class="header-popover">
+    <strong id="lblSeriesPlates" class="menu-sec-lbl">Series</strong>
+    <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi" title="Add a new plate to the series">+ Add</button>
+    <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Duplicate the active plate">Dup</button>
+    <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnComparePair" title="Compare two series plates side-by-side">Compare</button>
             <button id="btnRenumberCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Sequentially renumber plates 01, 02, 03… (drag plates to reorder)">01..N</button>
             <button id="btnSyncAllCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Copy active border, font &amp; layout geometry to every card while keeping each card's colors, number &amp; head">Sync Style</button>
             <button id="btnBatchImport" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-oxblood" title="Batch import series plates from pasted text or CSV">Batch</button>
@@ -179,26 +184,24 @@
 
       <!-- Active Sticker Series Strip -->
       <div id="seriesStripWrap91" class="px-2.5 py-2 border-b border-brass-rule bg-washi-ground/75 shrink-0">
-        <div class="flex items-center justify-between mb-1.5 gap-1 overflow-x-auto no-scrollbar mobile-compact-bar">
-          <span id="lblSeriesPlates" class="hidden sm:inline font-serif text-[11px] font-bold uppercase tracking-[0.1em] text-sumi-soft truncate">Series Plates</span>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi" title="Add a new plate to the series">+ Add</button>
-            <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" title="Batch import, sync cards &amp; manage series plates">Manage</button>
-            <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Duplicate the active plate">Dup</button>
-            <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnComparePair" title="Compare two series plates side-by-side">Compare</button>
-          </div>
-        </div>
+        <button id="addPlate98" type="button" title="Add plate" aria-label="Add plate">+</button>
         <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
       </div>
 
       <!-- Editor target switcher (sticker vs card) -->
-      <div class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
+      <div id="editTargets98" class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
         <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi" title="Switch inspector to seal border, lettering, colours &amp; export">
           <span id="lblSideStickerBtn">Edit 48×48 Seal</span>
         </button>
         <button id="btnSideCard" class="py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Switch inspector to backing card, header card &amp; Ofuda settings">
           Edit 63×88 Backing Card
         </button>
+        <button type="button" id="toggleLayers98" aria-controls="layerDrawer98" aria-expanded="false" title="Layers">Layers</button>
+        <div id="layerDrawer98" hidden>
+          <button type="button" id="layerTitle98">Title</button>
+          <button type="button" id="layerArt98">Artwork</button>
+          <button type="button" id="layerBorder98">Border</button>
+        </div>
       </div>
 
       <!-- Card & header tabs -->

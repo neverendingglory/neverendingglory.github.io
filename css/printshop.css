@@ -6123,11 +6123,6 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
     white-space: nowrap;
   }
 
-  /* 4. Production workspace: hide redundant Series Plates strip on mobile (matches Create) */
-  body[data-workspace='Production'] #seriesStripWrap91 {
-    display: none !important;
-  }
-
   /* 5. Create intro row: keep Start… and Quick guide aligned cleanly */
   #studioSidebar #compactToolsBar .create-intro-row {
     flex-wrap: wrap;
@@ -6163,3 +6158,127 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
 #designArt95 img { width: 30px; height: 30px; object-fit: contain; }
 #designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #designArt95 button:first-child::after { content: '›'; margin-inline-start: auto; }
+
+#foilSamples97 {
+  display: grid;
+  grid-template-columns: 30px repeat(4, minmax(0, 1fr)) 30px;
+  gap: 5px;
+  padding: 2px 0;
+}
+#studioSidebar #compactToolsBar #foilSamples97 button {
+  position: relative;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 19px;
+}
+#foilSamples97 button:last-child { grid-column: -2; }
+#studioSidebar #compactToolsBar #foilSamples97 button > svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
+#foilSamples97 button[aria-pressed=true]::after {
+  content: '✓';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  background: #972f22;
+  color: white;
+  border: 1px solid white;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  font: bold 12px/15px sans-serif;
+}
+
+/* Contextual desk tools and series controls */
+body:is([data-workspace=Studio],[data-workspace=Production]) #headerLabGroup,
+body[data-workspace=Production] #headerModeStrip #explore,
+body[data-workspace=Create] #addPlate98,
+body[data-series-count="1"] :is(#seriesStrip,#addPlate98),
+body[data-series-count="1"] #seriesStripWrap91:not(:has(#preflightRecheckBar:not([hidden]))) {
+  display: none !important;
+}
+#headerModeStrip #btnSeriesMenu {
+  order: 0;
+  flex: none;
+  margin-inline-start: 8px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+body[data-workspace=Create] #headerModeStrip #btnSeriesMenu { display: none; }
+#pressHeader #headerActions #btnLabSearch {
+  flex: none;
+  font-size: 0 !important;
+  width: 32px;
+  padding: 0 !important;
+}
+#pressHeader #headerActions #btnLabSearch::before {
+  display: inline-block;
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+body:not([data-workspace=Create]) #seriesStripWrap91 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 8px;
+}
+#preflightRecheckBar { flex-basis: 100%; order: -1; }
+#seriesStripWrap91 #seriesStrip { min-width: 0; flex: 1; padding-bottom: 0; }
+#addPlate98 {
+  order: 1;
+  width: 34px;
+  height: 34px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  color: var(--red);
+  font-size: 20px;
+}
+#studioSidebar #editTargets98 { grid-template-columns: 1fr 1fr auto; }
+#studioSidebar #editTargets98 :is(#toggleLayers98,#layerDrawer98 button) {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--ink);
+  padding: 5px 6px;
+  font: 600 11px/1.3 var(--hp-ui);
+}
+#studioSidebar #editTargets98 #toggleLayers98[aria-expanded=true] {
+  color: var(--on-red);
+  background: var(--red);
+}
+#layerDrawer98:not([hidden]) {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: 4px;
+}
+@media(max-width:1023px) {
+  body:not([data-workspace=Create]) #headerModeStrip #btnSeriesMenu { margin-inline-end: auto; }
+  body:not([data-workspace=Create]) #headerModeStrip #explore { font-size: 0; padding-inline: 7px; }
+  body:not([data-workspace=Create]) #headerModeStrip #explore::before { display:inline-block; margin: 0; }
+}
+#studioSidebar #editTargets98 #toggleLayers98 {
+  font-size: 0 !important;
+  width: 34px;
+  min-height: 32px;
+}
+#toggleLayers98::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--chrome-ico) center/contain no-repeat;
+}
+body[data-series-count="1"] #menuSeriesPopover #btnComparePair { display:none; }
+#pressHeader #menuSeriesPopover { overflow-y:auto; max-height:calc(100dvh - 150px); }
+#menuSeriesPopover #btnRenumberCards { border-top: 1px solid var(--line); }
+/* The kanji font gallery needs its own line at narrow inspector widths. */
+#studioSidebar #boxKanji > div:has(#sKanjiFont) { flex-wrap: wrap; }
+#studioSidebar #sKanjiFont { min-width: 0; }
+#studioSidebar #boxKanji .visual-gallery { flex: 1 0 100%; min-width: 0; max-width: 100%; }
+#studioSidebar #boxKanji .visual-gallery > summary { flex-wrap: wrap; }

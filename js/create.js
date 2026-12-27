@@ -10,6 +10,7 @@ function mountCreateSidebar(box, open) {
  <div class="create-quick-look">
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
   <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
+  <div id="foilSamples97" role="group"></div>
   <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
   <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
@@ -414,6 +415,63 @@ function mountCreateSidebar(box, open) {
     commitHistoryNow();
   };
 
+  // Four samples at a time, drawn with the stage renderer. Browsing never edits a seal.
+  const foilSamples = labEl('foilSamples97');
+  const pageSize = 4;
+  let stockPage = 0, currentStock = '', sampleSignature = '';
+  function pageButton(delta) {
+    const button = makeLabButton(delta < 0 ? '‹' : '›', () => {
+      const pages = Math.ceil(foilQuick.options.length / pageSize);
+      stockPage = (stockPage + delta + pages) % pages;
+      syncSamples(stickers[ui.activeIdx]);
+    });
+    button.type = 'button';
+    foilSamples.append(button);
+    return button;
+  }
+  const prevStock = pageButton(-1);
+  const chips = Array.from({ length: pageSize }, () => {
+    const chip = makeLabButton('', () => {
+      foilQuick.value = chip.dataset.stock;
+      foilQuick.onchange();
+    });
+    chip.type = 'button';
+    foilSamples.append(chip);
+    return chip;
+  });
+  const nextStock = pageButton(1);
+  function syncSamples(s) {
+    const options = foilQuick.options;
+    if (!options.length) return;
+    const key = [ui.activeIdx, s.backdrop, s.holoStyle].join('/');
+    if (key !== currentStock) {
+      stockPage = Math.floor(Math.max(0, foilQuick.selectedIndex) / pageSize);
+      currentStock = key;
+    }
+    const signature = JSON.stringify([stockPage, studioLang, s.col1, s.foilTint30, s.foilLift38, options.length]);
+    if (sampleSignature !== signature) {
+      prevStock.title = pickLocaleLabel(['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า']);
+      nextStock.title = pickLocaleLabel(['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']);
+      for (const arrow of [prevStock, nextStock]) arrow.setAttribute('aria-label', arrow.title);
+      foilSamples.setAttribute('aria-label', foilQuick.previousElementSibling.textContent + ' · ' + (stockPage + 1) + '/' + Math.ceil(options.length / pageSize));
+      chips.forEach((chip, i) => {
+        const opt = options[stockPage * pageSize + i];
+        chip.hidden = !opt;
+        if (!opt) return;
+        chip.dataset.stock = opt.value;
+        chip.title = opt.textContent;
+        chip.setAttribute('aria-label', chip.title);
+        const model = { holoStyle: opt.value, col1: s.col1, foilTint30: s.foilTint30, foilLift38: s.foilLift38 };
+        chip.innerHTML = buildFoilSampleSvg97(model, 'quickFoil97-' + i + '-');
+        chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        chip.firstElementChild.setAttribute('aria-hidden', 'true');
+      });
+      sampleSignature = signature;
+    }
+    for (const chip of chips)
+      chip.setAttribute('aria-pressed', String(s.backdrop === 'holo' && chip.dataset.stock === s.holoStyle));
+  }
+
   // Quick Dentōshoku colour palette swatches
   const palBox = labEl('createPaletteSwatches');
   for (const sw of DENTOSHOKU_SWATCHES) {
@@ -620,6 +678,7 @@ function mountCreateSidebar(box, open) {
     if (foilQuick) {
       if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
       foilQuick.value = s.holoStyle || 'prism';
+      syncSamples(s);
     }
     syncInks(s);
     for (const b of bgBox.children) {

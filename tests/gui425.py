@@ -19,7 +19,7 @@ with sync_playwright() as w:
 
         # Seed 4 extra plates so the 5-plate stage filmstrip renders
         for _ in range(4):
-            p.click('#btnAddCard')
+            p.click('[data-workspace=Studio]');p.click('#btnSeriesMenu');p.click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnAddCard')
 
         # 1. Verify floating desktop stage plate filmstrip renders & switches active plate
         assert p.is_visible('#stagePlateFilmstrip')

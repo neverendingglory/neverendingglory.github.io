@@ -361,7 +361,7 @@ function initPinnedTools() {
     'Releases',
     'History',
   ];
-  const DEFAULT_PINS = ['Collections', 'Foil', 'Layers', 'Layout check'];
+  const DEFAULT_PINS = ['Collections', 'Foil', 'Layout check'];
 
   const bar = document.createElement('div');
   bar.id = 'pinnedToolsBar';

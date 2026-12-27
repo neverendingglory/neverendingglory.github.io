@@ -1,3 +1,14 @@
+## 41.98
+- Studio and Production now use a Series menu. The thumbnail strip appears for multiple plates and keeps the + action beside the thumbnails.
+- Moved Search into the header. Studio has a collapsible layer inspector and a Variations shortcut beside Shuffle Style. Production omits both shortcuts.
+- Existing pinned tools and the Create utility row are preserved.
+
+## 41.97
+- Create → Design now previews four foil stocks at a time using the stage's base foil renderer. Browse with the arrows and select a swatch to apply. The dropdown remains available.
+
+## 41.96
+- Shuffle Style now chooses a different random foil for unlocked seals in Full Kit and Seal. Manual backgrounds, surface locks, card-only views and Design Lab studies keep their existing behaviour.
+
 ## 41.95
 - Create opens on Design. The active portrait links to Character, and Upload artwork is available in both steps.
 - Borders and Foil are directly accessible alongside the quick style controls. Updated the step numbers and guide in all six languages.

@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
             p.on("pageerror",lambda e:errors.append(e))
             C,E=p.click,p.evaluate
         p.goto((Path(__file__).resolve().parents[1]/mode).as_uri())
-        C('#btnAddCard')
+        C('[data-workspace=Studio]');C('#btnSeriesMenu');C('#btnAddCard');C('[data-workspace=Create]')
         C('#btnLayers');C('[data-panel="Rarity"]')
         assert p.locator('.labGrid article').count()==7
         p.select_option('#team37','2')

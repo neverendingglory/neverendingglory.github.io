@@ -33,7 +33,10 @@ with sync_playwright() as w:
         assert p.is_visible('#studioSidebar')
 
         # 3. 48x48 Seal mode button exits Compare mode back to Single
+        p.click('[data-workspace=Studio]')
+        p.click('#btnSeriesMenu')
         p.click('#btnAddCard')
+        p.click('#btnSeriesMenu')
         p.click('#btnComparePair')
         assert p.evaluate('ui.stickerCompare === true')
         p.click('#lblStickerModeBtn')

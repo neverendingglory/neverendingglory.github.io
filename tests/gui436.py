@@ -18,8 +18,8 @@ with sync_playwright() as w:
         p.goto(test_url(root / entry))
 
         # 1. Add 2 plates so the Design Lab plate switcher can jump to plate index 2
-        p.click('#btnAddCard')
-        p.click('#btnAddCard')
+        p.click('[data-workspace=Studio]');p.click('#btnSeriesMenu');p.click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnAddCard')
+        p.click('[data-workspace=Studio]');p.click('#btnSeriesMenu');p.click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnAddCard')
         p.click('#workspaceTabs [data-workspace="Lab"]')
         assert p.is_visible('#selLabPlate')
         p.select_option('#selLabPlate', '2')

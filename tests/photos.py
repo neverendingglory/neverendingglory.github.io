@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert ids[0] and ids[1] and ids[0]!=ids[1]
     C('#btnMainUndo');assert E('!stickers.some(s=>s.photo27)')
     C('#btnMainRedo');assert E('stickers.map(s=>s.photo27)')==ids
-    C('#btnDupCard');assert E('stickers.at(-1).photo27')==ids[0]
+    C('[data-workspace=Studio]');C('#btnSeriesMenu');C('#btnDupCard');C('[data-workspace=Create]');assert E('stickers.at(-1).photo27')==ids[0]
     studio()
     C('#seriesBagRows>div:last-child button')
     assert E('!stickers.at(-1).photo27&&stickers[0].photo27')

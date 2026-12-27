@@ -700,12 +700,16 @@ function renderVinylSimulatorPanel(area, s) {
   redraw();
 }
 
-function pressVariationGroups(s) {
+function pressVariationGroups(s, foilOnly = false) {
   const sw = pickRand(DENTOSHOKU_SWATCHES);
   const borderOpts = labOptions('sBorderStyle');
   const holoOpts = labOptions('sHoloStyle').filter((o) => !['reverse', 'cosmos', 'oil', 'custom21'].includes(o.value));
   const texOpts = labOptions('sHoloTexture');
-  const bd = pickRand(['holo', 'holo', 'transparent', 'white']);
+  // Shuffle Style picks a fresh foil. Lab studies retain their mixed stock choices.
+  const stocks = foilOnly
+    ? holoOpts.filter(o => o.value && ![s.holoStyle, 'omamori38', 'blackprism38'].includes(o.value))
+    : holoOpts;
+  const bd = foilOnly ? 'holo' : pickRand(['holo', 'holo', 'transparent', 'white']);
   const usePat = bd === 'holo' && Math.random() < 0.45;
   return {
     Border: {
@@ -728,7 +732,7 @@ function pressVariationGroups(s) {
     },
     Palette: { col1: sw.col1, col2: sw.col2, accent: sw.accent, gold: sw.gold, colourway: sw.name },
     Foil: {
-      holoStyle: holoOpts.length ? pickRand(holoOpts).value : s.holoStyle,
+      holoStyle: stocks.length ? pickRand(stocks).value : s.holoStyle,
       holoTexture: texOpts.length ? pickRand(texOpts).value : s.holoTexture,
     },
     Background: {
@@ -745,7 +749,7 @@ function pressVariationGroups(s) {
 }
 function pressVariation(s) {
   const style = {};
-  const groups = pressVariationGroups(s);
+  const groups = pressVariationGroups(s, true);
   for (const [key, patch] of Object.entries(groups))
     if (!pressLocks.has(key) && !(s.lockStock23 && ['Foil', 'Background'].includes(key)))
       Object.assign(style, patch);

@@ -17,7 +17,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as tmp:
   C('#btnHeaderMenu');C('#btnProjects');C('#projectTemplatesBar button[data-ptpl="wave"]');C('#studioDialogOk')
   p.wait_for_selector('#projectsModal',state='hidden')
   if file=='index.html':
-   C('#btnComparePair')
+   C('[data-workspace=Studio]');C('#btnSeriesMenu');C('#btnComparePair');C('[data-workspace=Create]')
    p.wait_for_selector('#selComparePlate')
    p.evaluate('window.prev408=stickers.map(s=>s.artRawAssetId)')
    for sel,idx in [('.compare-column:nth-child(2)',1),('[data-gidx="3"]',3)]:

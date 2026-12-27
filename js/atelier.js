@@ -3223,6 +3223,36 @@ function installLabShell(open, dlg) {
   const pref = readStudioPref('workspace', 'Create');
   mode.value = ['Create', 'Studio', 'Production'].includes(pref) ? pref : 'Create';
   labEl('btnLabSearch').onclick = () => open('Search');
+  const layerDrawer = labEl('layerDrawer98');
+  const layerToggle = labEl('toggleLayers98');
+  function expandLayers98(show) {
+    layerDrawer.hidden = !show;
+    layerToggle.setAttribute('aria-expanded', String(show));
+  }
+  layerToggle.onclick = () => expandLayers98(layerDrawer.hidden);
+  layerDrawer.onkeydown = e => {
+    if (e.key === 'Escape') {
+      expandLayers98(false);
+      layerToggle.focus();
+      e.stopPropagation();
+    }
+  };
+  for (const [id, tab, field] of [
+    ['layerTitle98','text','sTitleText'], ['layerArt98','colors','sArtScale'],
+    ['layerBorder98','border','sBorderStyle']
+  ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
+  labEl('addPlate98').onclick = () => labEl('btnAddCard').click();
+  function arrangeTools98() {
+    const search = labEl('btnLabSearch'), layers = labEl('btnLayers'), variations = labEl('explore');
+    if (mode.value === 'Create') {
+      labEl('headerLabGroup').append(search, layers, variations);
+    } else {
+      labEl('btnHeaderMenu').before(search);
+      labEl('btnShuffleStyle').before(variations);
+      layerDrawer.append(layers);
+    }
+    if (mode.value !== 'Studio') expandLayers98(false);
+  }
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
   let lastDeskWorkspace = mode.value;
   const deskScroll = new Map();
@@ -3394,6 +3424,7 @@ function installLabShell(open, dlg) {
     box.replaceChildren();
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
+    arrangeTools98();
     writeStudioPref('workspace', mode.value);
     if (mode.value === 'Studio') return;
     if (mode.value === 'Create') {

@@ -12,7 +12,7 @@ with sync_playwright() as w:
   p.set_default_timeout(8000)
   p.goto((root/path).as_uri())
   C=p.click
-  C('[data-workspace=Studio]');C('#btnAddCard');C('[data-workspace=Create]')
+  C('[data-workspace=Studio]');C('#btnSeriesMenu');C('#btnAddCard');C('[data-workspace=Create]')
   C('#seriesStrip > :first-child')
   top=p.locator('#pressHeader').bounding_box()['y']
   C('#createStepNav button:first-child')
@@ -25,7 +25,7 @@ with sync_playwright() as w:
   if os.getenv('PREVIEW'):p.screenshot(path='/tmp/pal407-'+str(width)+'.png')
   if width==1440:
    p.evaluate("""()=>{sharedCard.brandLeft='ALPHA';stickers[1].cardOverride=structuredClone(sharedCard);stickers[1].cardOverride.brandLeft='BETA';syncAllControls()}""")
-  C('#btnComparePair')
+  C('[data-workspace=Studio]');C('#btnSeriesMenu');C('#btnComparePair')
   assert not p.is_visible('#touchColourBar')
   p.select_option('#selComparePlate','1')
   for face in ['0','1','2']:

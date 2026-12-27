@@ -12,6 +12,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  C,E=p.click,p.evaluate
  p.set_default_timeout(16000)
  for mode in ['index.html','prism_seal_studio_bundled.html']:
+  if not (Path(__file__).resolve().parents[1]/mode).exists(): continue
   if mode!="index.html":
    p=b.new_page(viewport={"width":1350,"height":950})
    p.context.set_offline(True)
@@ -36,6 +37,24 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    prior=E(fields);C('#btnShuffleStyle');assert prior==E(fields)
    print(mode,'passed')
    continue
+  E('''() => {
+    const seal = structuredClone(stickers[ui.activeIdx]);
+    for (const mode of ['kit', 'sticker']) {
+      for (const bg of ['transparent', 'black', 'white', 'holo']) {
+        seal.backdrop = bg;
+        for (let i = 0; i < 40; i++) {
+          const patch = pressContextShuffle(mode, seal).plateStyle;
+          if (patch.backdrop !== 'holo' || !patch.holoStyle ||
+              [seal.holoStyle, 'custom21', 'omamori38', 'blackprism38'].includes(patch.holoStyle))
+            throw Error('Unexpected stock: ' + JSON.stringify(patch));
+          Object.assign(seal, patch);
+        }
+      }
+    }
+    seal.lockStock23 = true;
+    const locked = pressContextShuffle('kit', seal).plateStyle;
+    if ('backdrop' in locked || 'holoStyle' in locked) throw Error('Stock lock ignored');
+  }''')
   pair="""()=>[renderCardFrontSVG('proofF-',{showSleeve:false}),renderCardBackSVG('proofB-',{})]"""
   E("""()=>{card.previewSleeve=false;commitHistoryNow();syncAllControls();renderStageNow()}""")
   E("window.preShuffle=JSON.stringify([stickers,card]);window.both="+pair+";window.oldPair=both()")

@@ -405,10 +405,8 @@ function renderStage() {
   });
 }
 
-function buildHoloUnderHtml(stickerObj, idPrefix) {
-  const tex = stickerObj.holoTexture || 'diamond';
-  const texLayer = tex !== 'none' ? `<div class="holo-micro-pattern holo-tex-${escXml(tex)}"></div>` : '';
-  const foilSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%" class="absolute inset-0">
+function buildFoilSampleSvg97(stickerObj, idPrefix) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%" class="absolute inset-0">
     <defs>
       <linearGradient id="${idPrefix}holoSheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.22"/><stop offset="38%" stop-color="#ffeb8c" stop-opacity="0.10"/><stop offset="68%" stop-color="#78fff5" stop-opacity="0.16"/><stop offset="100%" stop-color="#fff" stop-opacity="0.20"/></linearGradient>
       <linearGradient id="${idPrefix}rainbowGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="22%" stop-color="#ffd166"/><stop offset="45%" stop-color="#06d6a0"/><stop offset="68%" stop-color="#118ab2"/><stop offset="88%" stop-color="#9b5de5"/><stop offset="100%" stop-color="#ff4d6d"/></linearGradient>
@@ -417,6 +415,11 @@ function buildHoloUnderHtml(stickerObj, idPrefix) {
     </defs>
     ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle, stickerObj)}
   </svg>`;
+}
+function buildHoloUnderHtml(stickerObj, idPrefix) {
+  const tex = stickerObj.holoTexture || 'diamond';
+  const texLayer = tex !== 'none' ? `<div class="holo-micro-pattern holo-tex-${escXml(tex)}"></div>` : '';
+  const foilSvg = buildFoilSampleSvg97(stickerObj, idPrefix);
   return `<div class="holo-fx-under stock-${escXml(stickerObj.holoStyle || 'prism')}" aria-hidden="true">
     ${foilSvg}
     <div class="holo-refraction holo-refraction-1"></div>

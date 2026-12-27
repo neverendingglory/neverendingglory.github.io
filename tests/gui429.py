@@ -18,7 +18,7 @@ with sync_playwright() as w:
         p.goto(test_url(root / entry))
 
         # Seed a second plate so the floating desktop stage filmstrip renders
-        p.click('#btnAddCard')
+        p.click('[data-workspace=Studio]');p.click('#btnSeriesMenu');p.click('[data-workspace=Studio]');click('#btnSeriesMenu');click('#btnAddCard')
 
         # 1. Verify desktop stage filmstrip buttons are draggable
         assert p.evaluate("document.querySelector('#stagePlateFilmstrip button[data-fidx]')?.draggable === true")
