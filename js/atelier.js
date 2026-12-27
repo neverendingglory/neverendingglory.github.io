@@ -733,7 +733,7 @@ function buildMonsterEncyclopaediaEntries87() {
   return entries;
 }
 
-function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.activeIdx], opts = {}) {
+async function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.activeIdx], opts = {}) {
   if (!item || !seal) return false;
   if (seal.artLocked) {
     toast(pickEnJa('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。'));
