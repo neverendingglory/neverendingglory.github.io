@@ -40,10 +40,13 @@ Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, ne
 ## 4. Depth, Borders & Shapes
 - **Depth via hairlines and tone, not heavy shadows:** Separate UI regions with `1px solid var(--hp-brass-hair)` / `--hp-brass-rule` and tonal shifts between `--paper` and `--sheet`. Shadows belong only on floating dialogs, popovers, and artwork specimens on the proofing desk.
 - **Architectural sharpness:** Use `2px–4px` corner radius (`--hp-radius`). Avoid rounded SaaS pill shapes except where explicitly used for tiny filter tags.
-- **Japanese visual grammar:**
-  - Single-character vermilion *hanko* seals (`.pressHeading64[data-seal]`) on major studio headers.
-  - Formal *daiji* numerals (`壱・弐・参・肆…`) for ordered steps and plate captions.
-  - Subtle traditional patterns (`--hp-pat-seigaiha`, `--hp-pat-asanoha`, `--hp-pat-shippo`) only in thin divider bands—never behind text or inside generated print SVGs.
+- **Japanese ornament roles (chrome only — never on artwork, exports, or print masks):**
+  - **Hanko (`--hp-stamp`, `--hp-hanko-*`):** Identity seals on workspace/studio/modal headers and confirmation stamps (toast `済`, save confirmation, pre-flight `可`/`要`).
+  - **Brass hairlines (`--hp-brass-hair`, `--hp-brass-rule`, `.double-rule-*`):** Structural separation across sidebars, panels, section headings, and modal frames.
+  - **Asanoha (`--hp-pat-asanoha`):** Thin horizontal trim reserved strictly for major workspace divisions (`#pressHeader::after` and Design Lab's `#pressLab > header::after`).
+  - **Seigaiha (`--hp-pat-seigaiha`) & Shippō (`--hp-pat-shippo`):** Occasional decorative accents on ceremonial dialog headers (Start Screen, Pre-Flight) and collector/packaging headers—never behind dense controls or headings.
+  - **Paper fibres (`--hp-fibre`):** Subtle background texture on chrome sheets only, explicitly disabled on all artwork mounts and preview canvases.
+  - **Daiji numerals (`壱・弐・参・肆…`):** Ordered steps, inspector chapters, and plate captions.
 
 ## 5. Components & Microcopy
 - **Buttons:** Flat print-ink feel. Short verb-phrase labels (`Apply to seal`, `Save preset`, `Export PNG`). Never stack multi-line descriptions inside compact navigation or tool buttons—put descriptions in hover tooltips or the opened tool's header.
