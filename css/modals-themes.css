@@ -80,6 +80,7 @@ body[data-workspace='Create'] #stageSurfaceBar:not(:has(#stickerViewToggle:not(.
 #studio42 :is(header,footer,nav){display:flex;align-items:center;gap:7px;padding:12px;background:var(--sheet)}
 #studio42 header{border-bottom:1px solid var(--line)}
 #studio42 footer{border-top:1px solid var(--line)}
+#studio42 footer.top42 :is(#undo42,#redo44){order:-1}
 #studio42 header strong{font:700 21px Georgia,serif}
 #studio42 :is(header,footer) span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #studio42 button,#studio42 input,#studio42 select,#studio42 textarea {background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;max-width:100%;font:inherit}

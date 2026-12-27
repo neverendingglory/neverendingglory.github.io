@@ -932,22 +932,12 @@ function init() {
           'Clone Colourway'
         );
         if (nextCw && nextCw.trim()) {
-          const copy = await duplicateSavedProject(pid);
-          if (copy) {
-            const cwClean = nextCw.trim();
-            await renameSavedProject(copy.id, `${copy.name.replace(/\s*\(Copy\)$/i, '')} — ${cwClean}`);
-            const ok = await loadSavedProjectById(copy.id);
-            if (ok) {
-              card.hcColorway = cwClean;
-              stickers.forEach((st) => { st.colourway = cwClean; });
-              await saveCurrentAsNamedProject(`${copy.name.replace(/\s*\(Copy\)$/i, '')} — ${cwClean}`, copy.id);
-              syncAllControls();
-              renderStage();
-              await renderProjectsModalList();
-              if (projModal) projModal.classList.add('hidden');
-              toast(`Cloned release as "${cwClean}"`);
-            }
-          }
+          const cwClean = nextCw.trim();
+          const copy = await cloneColourwayProject(cwClean, pid).catch(() => null);
+          if (!copy) return toast('Could not clone colourway. Check the project and browser storage.');
+          await renderProjectsModalList();
+          if (projModal) projModal.classList.add('hidden');
+          toast(`Cloned release as "${cwClean}"`);
         }
       } else if (act === 'del') {
         if (!(await studioConfirm('Delete this saved project and its named versions from this browser?', 'Delete Project'))) return;
@@ -1460,13 +1450,10 @@ function init() {
       'New Colourway'
     );
     if (!nextCw || !nextCw.trim()) return;
-    if (historyDebounceTimer !== null) commitHistoryNow();
     const cwClean = nextCw.trim();
-    card.hcColorway = cwClean;
-    stickers.forEach((st) => { st.colourway = cwClean; });
-    commitHistoryNow();
     const baseName = (card.brandLeft || stickers[0]?.titleText || 'Release').trim();
-    const rec = await saveCurrentAsNamedProject(`${baseName} — ${cwClean}`);
+    const rec = await cloneColourwayProject(cwClean).catch(() => null);
+    if (!rec) return toast('Could not clone colourway. Check the project and browser storage.');
     if (rec && typeof setProjectFolder === 'function') {
       setProjectFolder(rec.id, baseName.slice(0, 20));
     }
@@ -1568,7 +1555,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.12`,
+      `Haku Press Studio v42.15`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1626,8 +1613,8 @@ function init() {
     } else if (target === 'kit') {
       document.getElementById('btnModeKit')?.click();
     } else if (target === 'header') {
-      if (typeof openHeaderStudio === 'function') openHeaderStudio();
-      else document.getElementById('btnModeHeader')?.click();
+      document.getElementById('btnModeHeader')?.click();
+      openHeader42();
     } else if (target === 'ofuda') {
       if (typeof openOfudaStudio === 'function') openOfudaStudio();
       else document.getElementById('btnModeOfuda')?.click();

@@ -1,3 +1,14 @@
+## 42.15
+- Clone a detached colourway from the current design or a saved project, including independent backing cards. Save the copy and its index entry together.
+- Open Header Studio from the start screen and preserve the current palette when undoing master style sync.
+- Added offline regression coverage in tests/release4215.py.
+
+## 42.14
+- Use independent backing-card and packaging bleed settings in the coordinated release ZIP.
+
+## 42.13
+- Stage project imports before replacing artwork, reject missing assets and restore empty head libraries and artwork across Undo and Redo.
+
 ## 42.12
 - **Second CSS consolidation & dead-code pass**: Normalized attribute-quote matching, expanded `:is(...)` overrides, and pruned 4-theme-covered legacy variable blocks across all six stylesheets — removing 112 superseded declarations (19 dead rules) plus orphaned legacy `.mobile-bottom-nav`, `.mobile-fullscreen-bar`, `.mobile-compact-bar`, `.no-scrollbar`, `.project-card-meta`, `.bg-washi-panel/95`, `body.dark-mode`, and `.lab-card` selectors (-7,125 bytes / -7.0 KB total).
 - Fixed `#stageScroll.is-pan-mode` cursor selector typo in `css/printshop.css` to target the active `#stageScroll.hand-tool` class.

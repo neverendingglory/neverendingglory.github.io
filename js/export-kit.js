@@ -782,6 +782,10 @@ function renderPrinterSpecSheetSVG() {
   </svg>`;
 }
 
+function releaseKitBleed() {
+  return { cardBleed: document.getElementById('chkCardBleed').checked, packBleed: !!ui.packBleed };
+}
+
 async function exportCompleteReleaseKit() {
   await ensureLib('JSZip', 'vendor/jszip.min.js');
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
@@ -790,8 +794,7 @@ async function exportCompleteReleaseKit() {
   const stMm = getStickerMm();
   const stickerRes = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
   const cardDpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
-  const cardBleed = document.getElementById('chkCardBleed').checked;
-  const packBleed = !!ui.packBleed;
+  const { cardBleed, packBleed } = releaseKitBleed();
   const paperKey =
     (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
   const studioSlug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
@@ -1787,7 +1790,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.12',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.15',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),
@@ -1828,7 +1831,7 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
   const stMm = getStickerMm();
   const stBleed = !!ui.stickerBleed;
   const stOutMm = stBleed ? stMm + 4 : stMm;
-  const cardBleed = !!ui.cardBleed;
+  const { cardBleed, packBleed } = releaseKitBleed();
   const cardW = cardBleed ? '69mm' : '63mm';
   const cardH = cardBleed ? '94mm' : '88mm';
   const hcDims = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
@@ -1880,23 +1883,23 @@ async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = 
           forVectorExport: true,
         });
       } else if (item.key === 'header-card' && typeof makeHeaderCardSvg === 'function') {
-        const hcW = cardBleed ? hcDims.w + 6 : hcDims.w;
-        const hcH = cardBleed ? hcDims.h + 6 : hcDims.h;
+        const hcW = packBleed ? hcDims.w + 6 : hcDims.w;
+        const hcH = packBleed ? hcDims.h + 6 : hcDims.h;
         svgOut = await makeHeaderCardSvg('suite50hc-', {
           includeGuides: false,
-          includeBleed: cardBleed,
-          includeCropMarks: cardBleed && ui.cropMarks,
+          includeBleed: packBleed,
+          includeCropMarks: packBleed && ui.cropMarks,
           widthAttr: `${hcW}mm`,
           heightAttr: `${hcH}mm`,
           forVectorExport: true,
         });
       } else if (item.key === 'ofuda' && typeof makeOfudaStripSvg === 'function') {
-        const ofW = cardBleed ? ofDims.w + 6 : ofDims.w;
-        const ofH = cardBleed ? ofDims.h + 6 : ofDims.h;
+        const ofW = packBleed ? ofDims.w + 6 : ofDims.w;
+        const ofH = packBleed ? ofDims.h + 6 : ofDims.h;
         svgOut = await makeOfudaStripSvg('suite50of-', {
           includeGuides: false,
-          includeBleed: cardBleed,
-          includeCropMarks: cardBleed && ui.cropMarks,
+          includeBleed: packBleed,
+          includeCropMarks: packBleed && ui.cropMarks,
           widthAttr: `${ofW}mm`,
           heightAttr: `${ofH}mm`,
           forVectorExport: true,

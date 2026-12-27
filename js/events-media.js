@@ -8,7 +8,10 @@ function loadProjectJsonFile(file) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      applyLoadedStudioState(data, { replaceAssets: true });
+      if (!applyLoadedStudioState(data, { replaceAssets: true })) {
+        toast('Invalid project or missing artwork. Current project unchanged.');
+        return;
+      }
       commitHistoryNow();
       syncAllControls();
       loadActiveFonts().then(renderStage);

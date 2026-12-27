@@ -714,7 +714,7 @@ function openHeader42() {
   dlg.id = 'studio42';
   dlg.setAttribute('aria-label', headerName42());
   dlg.innerHTML =
-    '<header><strong></strong><span></span><button id="done42"></button></header><div class="grid42"><div class="left42"><nav></nav><div id="art42" tabindex="0"></div><output id="sizes42"></output><div id="errors42" role="status"></div></div><div class="right42"><nav></nav><div id="controls42"></div></div></div><footer><button id="undo42">↶</button><button id="redo44">↷</button><span></span><button id="proof42"></button><button id="zip42"></button></footer>';
+    '<header><strong></strong><span></span><button id="done42"></button></header><div class="grid42"><div class="left42"><nav></nav><div id="art42" tabindex="0"></div><output id="sizes42"></output><div id="errors42" role="status"></div></div><div class="right42"><nav></nav><div id="controls42"></div></div></div><footer class="top42"><span role="status"></span><button id="undo42">↶</button><button id="redo44">↷</button><button id="proof42"></button><button id="zip42"></button></footer>';
   document.body.append(dlg);
   const q = (sel) => dlg.querySelector(sel);
   q('strong').textContent = headerName42();
@@ -1541,6 +1541,9 @@ function openHeader42() {
         if (s.borderStyle && document.querySelector(`#cPattern option[value="${s.borderStyle}"]`)) {
           patch.pattern = s.borderStyle;
         }
+        // Capture live inspector edits before replacing the whole kit palette.
+        if (historyDebounceTimer !== null) commitHistoryNow();
+        lastHistorySnapshot = captureStudioSnapshot();
         change(patch, false, false);
         syncAllControls();
         renderStage();

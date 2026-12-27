@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.12';
+const STUDIO_VERSION = '42.15';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -135,15 +135,18 @@ function collectAssetIdsFromList(targetSet, list, fields) {
   }
 }
 
-function getReferencedArtAssets() {
+function projectAssetIds(heads, plates, back) {
   const used = new Set();
-  collectAssetIdsFromList(used, headLibrary, HEAD_ASSET_FIELDS);
-  collectAssetIdsFromList(used, stickers, STICKER_ASSET_FIELDS);
-  collectAssetIdsFromObject(used, sharedCard || card, CARD_ASSET_FIELDS);
+  collectAssetIdsFromList(used, heads, HEAD_ASSET_FIELDS);
+  collectAssetIdsFromList(used, plates, STICKER_ASSET_FIELDS);
+  collectAssetIdsFromObject(used, back, CARD_ASSET_FIELDS);
+  for (const st of plates) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
+  return used;
+}
+
+function getReferencedArtAssets() {
+  const used = projectAssetIds(headLibrary, stickers, sharedCard || card);
   collectAssetIdsFromObject(used, card, CARD_ASSET_FIELDS);
-  for (const st of stickers) {
-    if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
-  }
   const out = {};
   used.forEach((id) => {
     if (artAssets[id]) out[id] = artAssets[id];
@@ -174,28 +177,10 @@ function getArtAssetsStats() {
 
 // garbage collector for old head uploads, like clearing out shipping boxes before your partner notices
 function pruneUnusedArtAssets() {
-  const used = new Set();
-  collectAssetIdsFromList(used, headLibrary, HEAD_ASSET_FIELDS);
-  collectAssetIdsFromList(used, stickers, STICKER_ASSET_FIELDS);
-  collectAssetIdsFromObject(used, sharedCard || card, CARD_ASSET_FIELDS);
+  // Each history entry owns its referenced strings, even if an imported
+  // project reuses the same asset ID for different image data.
+  const used = projectAssetIds(headLibrary, stickers, sharedCard || card);
   collectAssetIdsFromObject(used, card, CARD_ASSET_FIELDS);
-  for (const st of stickers) {
-    if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
-  }
-  const scanSnap = (snap) => {
-    if (!snap) return;
-    collectAssetIdsFromList(used, snap.stickers, STICKER_ASSET_FIELDS);
-    collectAssetIdsFromList(used, snap.headLibrary, HEAD_ASSET_FIELDS);
-    collectAssetIdsFromObject(used, snap.card, CARD_ASSET_FIELDS);
-    if (Array.isArray(snap.stickers)) {
-      for (const st of snap.stickers) {
-        if (st && st.cardOverride) collectAssetIdsFromObject(used, st.cardOverride, CARD_ASSET_FIELDS);
-      }
-    }
-  };
-  historyPast.forEach(scanSnap);
-  historyFuture.forEach(scanSnap);
-  scanSnap(lastHistorySnapshot);
   Object.keys(artAssets).forEach((id) => {
     if (!used.has(id)) delete artAssets[id];
   });
@@ -436,33 +421,60 @@ function buildSerializedStudioPayload() {
   };
 }
 
-function applyLoadedStudioState(saved, opts) {
-  if (!saved || typeof saved !== 'object') return false;
-  const replaceAssets = !!(opts && opts.replaceAssets);
-  if (replaceAssets) artAssets = {};
-  if (saved.artAssets && typeof saved.artAssets === 'object') {
-    Object.keys(saved.artAssets).forEach((id) => {
-      if (typeof saved.artAssets[id] === 'string') artAssets[id] = saved.artAssets[id];
-    });
-  }
-  if (Array.isArray(saved.customFonts) && saved.customFonts.length) {
-    restoreCustomFontsFromPayload(saved.customFonts);
-  }
-  if (Array.isArray(saved.headLibrary) && saved.headLibrary.length) {
-    headLibrary = saved.headLibrary.map(normalizeHeadSlot);
-  }
-  if (Array.isArray(saved.stickers) && saved.stickers.length) {
-    stickers = saved.stickers.map((x) => makeSticker(x));
-  }
-  if (saved.card) {
-    sharedCard = normalizeCardState({
-      ...Object.fromEntries(Object.entries(sharedCard || card).filter(([key])=>!/^hc(.*42$|Pos)/.test(key))),
+function prepareStudioProject(saved, replaceAssets) {
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const known = makeSticker({});
+  if (!record(saved) || !Array.isArray(saved.stickers) || !saved.stickers.length ||
+      !saved.stickers.every(st => record(st) && Object.keys(st).some(key => Object.hasOwn(known, key) || key === 'artDataUrl') &&
+        (st.titleText == null || typeof st.titleText === 'string') &&
+        (st.cardOverride == null || record(st.cardOverride))) ||
+      (saved.card != null && !record(saved.card)) ||
+      (saved.stylePresets != null && (!Array.isArray(saved.stylePresets) || !saved.stylePresets.every(record))) ||
+      (saved.exportPrefs != null && !record(saved.exportPrefs)) ||
+      (saved.headLibrary != null && (!Array.isArray(saved.headLibrary) || !saved.headLibrary.every(record))) ||
+      (saved.artAssets != null && (!record(saved.artAssets) ||
+        !Object.values(saved.artAssets).every(value => typeof value === 'string'))) ||
+      (saved.activeIdx != null && !Number.isInteger(saved.activeIdx))) return null;
+
+  // Legacy normalizers register inline images synchronously. Isolate their writes
+  // until every plate, head and card has been prepared successfully.
+  const previous = artAssets;
+  try {
+    artAssets = { ...(replaceAssets ? {} : previous), ...saved.artAssets };
+    const heads = saved.headLibrary ? saved.headLibrary.map(normalizeHeadSlot) : replaceAssets ? [] : headLibrary;
+    const plates = saved.stickers.map(makeSticker);
+    const base = replaceAssets ? createDefaultCard() : sharedCard || card;
+    const back = saved.card ? normalizeCardState({
+      ...Object.fromEntries(Object.entries(base).filter(([key]) => !/^hc(.*42$|Pos)/.test(key))),
       bagPhoto25: null,
       bagPhotoBack25: null,
       bag25: null,
       ...saved.card,
       fitPocket24: saved.card.fitPocket24 === true,
-    });
+    }) : base;
+    if (replaceAssets) {
+      const ids = projectAssetIds(heads, plates, back);
+      for (const id of ids) if (!Object.hasOwn(artAssets, id) || !artAssets[id]) return null;
+    }
+    return { heads, plates, back, assets: artAssets };
+  } catch {
+    return null;
+  } finally {
+    artAssets = previous;
+  }
+}
+
+function applyLoadedStudioState(saved, opts) {
+  const replaceAssets = !!opts?.replaceAssets;
+  const prepared = prepareStudioProject(saved, replaceAssets);
+  if (!prepared) return false;
+  if (replaceAssets && historyDebounceTimer !== null) commitHistoryNow();
+  artAssets = prepared.assets;
+  headLibrary = prepared.heads;
+  stickers = prepared.plates;
+  sharedCard = prepared.back;
+  if (Array.isArray(saved.customFonts) && saved.customFonts.length) {
+    restoreCustomFontsFromPayload(saved.customFonts);
   }
   if (Array.isArray(saved.stylePresets)) {
     if (saved.stylePresets.length || replaceAssets) {
@@ -775,7 +787,7 @@ async function loadSavedProjectById(id) {
   await persistStudioState();
   const saved = await idbGetKey(id);
   if (!saved) return false;
-  applyLoadedStudioState(saved, { replaceAssets: true });
+  if (!applyLoadedStudioState(saved, { replaceAssets: true })) return false;
   await idbPutKey('autosave', buildSerializedStudioPayload());
   setActiveProjectId(id);
   clearStyleUrlHash();
@@ -801,6 +813,49 @@ async function renameSavedProject(id, newName) {
   target.updatedAt = Date.now();
   await idbPutKey('projects_index', list);
   return true;
+}
+
+// Build a detached colourway so a failed write cannot recolour the source.
+async function cloneColourwayProject(colourway, sourceId = null) {
+  const cw = colourway.trim();
+  if (!cw) return null;
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  const current = !sourceId || sourceId === activeProjectId;
+  const data = current ? buildSerializedStudioPayload() : await idbGetKey(sourceId);
+  if (!data?.card || !prepareStudioProject(data, true)) return null;
+  const base = data.card.brandLeft || data.stickers[0].titleText || 'Release';
+  data.card.hcColorway = cw;
+  for (const plate of data.stickers) {
+    plate.colourway = cw;
+    if (plate.cardOverride) plate.cardOverride.hcColorway = cw;
+  }
+  const id = 'proj_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  const now = Date.now();
+  const db = await openStudioDB();
+  let meta;
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('state', 'readwrite');
+      const store = tx.objectStore('state');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error || new Error('Colourway save cancelled'));
+      const request = store.get('projects_index');
+      request.onsuccess = () => {
+        const list = request.result || [];
+        const source = sourceId && list.find(item => item.id === sourceId);
+        meta = {
+          id, name: (source?.name || base) + ' — ' + cw, studioName: data.card.brandLeft || 'Studio',
+          plateCount: data.stickers.length, stickerNames: data.stickers.map(st => String(st.titleText || '')),
+          updatedAt: now, openedAt: now,
+        };
+        store.add(data, id);
+        store.put([meta, ...list], 'projects_index');
+      };
+    });
+  } finally {
+    db.close();
+  }
+  return await loadSavedProjectById(id) ? meta : null;
 }
 
 async function duplicateSavedProject(id) {
@@ -1614,6 +1669,8 @@ let historyDebounceTimer = null;
 
 function captureStudioSnapshot() {
   return {
+    // Keep references to immutable strings, including across project swaps.
+    artAssets: getReferencedArtAssets(),
     exportTransparent: ui.exportTransparent,
     exportArt: ui.exportArt,
     stickerMm: getStickerMm(),
@@ -1658,7 +1715,8 @@ function scheduleHistoryCommit() {
 function restoreSnapshot(snap) {
   if (!snap) return;
   for (const k of ['exportTransparent', 'exportArt', 'stickerMm']) if (k in snap) ui[k] = snap[k];
-  if (Array.isArray(snap.headLibrary) && snap.headLibrary.length) {
+  if (snap.artAssets) artAssets = { ...snap.artAssets };
+  if (Array.isArray(snap.headLibrary)) {
     headLibrary = snap.headLibrary.map((h) => ({ ...h }));
   }
   stickers = structuredClone(snap.stickers);
