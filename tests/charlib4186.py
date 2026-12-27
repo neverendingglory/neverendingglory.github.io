@@ -21,7 +21,8 @@ with sync_playwright() as w:
     p.wait_for_selector('#previewMount svg')
 
     # 1. Open Characters -> verify 13 built-in presets, library toolbar, and folder bar
-    p.click('button[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.wait_for_selector('.tiles84 img')
     assert p.locator('.tiles84 img').count() == 13
     assert p.is_visible('#charLibToolbar86') and p.is_visible('#charFolderBar86')
@@ -67,7 +68,8 @@ with sync_playwright() as w:
     p.click('#upload84 button')
     p.wait_for_selector('#pressLab', state='hidden')
 
-    p.click('button[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.click('#charLibToolbar86 [data-cscope86="uploaded"]')
     assert p.locator('.tiles84 strong').all_text_contents() == ['Haku Mascot']
 

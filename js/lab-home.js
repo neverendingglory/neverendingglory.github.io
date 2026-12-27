@@ -70,6 +70,7 @@ const LAB_TOOL_DESCRIPTIONS76 = {
   'Light table': ['Inspect translucency, gloss & white mask', '透過光・光沢・白版の検品ライトボックス'],
   Rarity: ['Chase tiers, foil upgrades & wave sets', 'レア度展開とシークレット構成'],
   Artwork: ['Import, clean, trace & foreground breakout', '原画の取込・切り抜き・枠飛び出し'],
+  'Character library': ['Browse saved characters, explore the monster encyclopaedia or upload artwork', '保存したキャラクター・妖怪図鑑・原画の追加'],
   Builder: ['Mix-and-match yōkai & kaiju character creator', 'パーツ組合せ妖怪・怪獣キャラ作成'],
   Vectors: ['Edit individual SVG fills, strokes & scale', 'ベクター図形の色・線幅・配置を編集'],
   Cuts: ['Custom contour die-cut paths & margins', '輪郭ダイカット線と余白の設定'],
@@ -116,9 +117,9 @@ function toggleFavLabTool76(key) {
 function renderLabHome63(area, nav, open) {
   const groups = [
     ['原画','Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
-      'Builder|Artwork|Vectors|Layers|Cuts','#943724','#f7c274',
+      'Character library|Builder|Artwork|Vectors|Layers|Cuts','#943724','#f7c274',
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
-      'Build creatures, clean art, edit vectors & custom die-cuts', '妖怪キャラ作成・原画切り抜き・ベクター・型抜き'],
+      'Browse characters, build monsters and prepare artwork', '妖怪キャラ作成・原画切り抜き・ベクター・型抜き'],
     ['装飾','Borders & seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
       'Borders|Crests|Hanko|Kit themes','#203f52','#eacb84',
       '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>',

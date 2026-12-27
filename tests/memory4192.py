@@ -34,11 +34,13 @@ with sync_playwright() as w:
     p.fill('#inpStudioFilter88', '')
 
     # 2. Characters filter persists across closing and reopening Characters
-    p.click('[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.wait_for_selector('.filter84 input')
     p.fill('.filter84 input', 'Oni')
     p.click('#labClose')
-    p.click('[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     assert p.input_value('.filter84 input') == 'Oni'
     p.fill('.filter84 input', '')
     p.click('#labClose')

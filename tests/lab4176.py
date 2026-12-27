@@ -1,4 +1,4 @@
-"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 34 tools intact, larger custom line icons, favourite & recently used tool shelves, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
+"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 35 tools intact, larger custom line icons, favourite & recently used tool shelves, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -28,7 +28,7 @@ with sync_playwright() as w:
     p.click('[data-workspace="Lab"]')
     p.wait_for_selector('.rooms63 article')
 
-    # 1. Verify exact 8 studio cards & 34 tool links contract + larger SVG icons + descriptions
+    # 1. Verify exact 8 studio cards & 35 tool links contract + larger SVG icons + descriptions
     home_ok = p.evaluate("""() => {
         const articles = document.querySelectorAll('.rooms63 article');
         const nav = [...document.querySelectorAll('#labNavRail nav button')].map(b => b.dataset.panel);
@@ -37,9 +37,9 @@ with sync_playwright() as w:
         const descs = document.querySelectorAll('.rooms63 .room-desc76').length;
         return {
             eightStudios: articles.length === 8,
-            all34Mapped: nav.length === 34 && links.length === 34 && nav.slice().sort().join() === links.slice().sort().join(),
-            hasLineIcons: svgs >= 34,
-            hasDescriptions: descs === 8 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 34,
+            all35Mapped: nav.length === 35 && links.length === 35 && nav.slice().sort().join() === links.slice().sort().join(),
+            hasLineIcons: svgs >= 35,
+            hasDescriptions: descs === 8 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 35,
             cleanToolButtons: document.querySelectorAll('.rooms63 .lab-tool-card-btn76 small').length === 0,
         };
     }""")

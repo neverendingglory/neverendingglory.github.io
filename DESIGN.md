@@ -54,7 +54,7 @@ Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, ne
 ## 6. Do's and Don'ts
 **Do**
 - Keep the proofing stage visually dominant; collapse secondary controls under clear disclosures.
-- Use Design Lab's card/header rhythm as the visual reference for Create, Characters, Studio, and Production.
+- Use Design Lab's card/header rhythm as the visual reference for Create, Studio, and Production. Keep the Character Workshop in Design Lab with direct artwork upload and creator shortcuts in Create.
 - Test English and Japanese in narrow sidebars (`390px`) and desktop (`1440px`) across all four themes.
 
 **Don't**

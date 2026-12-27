@@ -731,6 +731,19 @@ function buildMonsterEncyclopaediaEntries87() {
   return entries;
 }
 
+function ensurePartModel(obj) {
+  Object.keys(MONSTER_PARTS).forEach((key) => {
+    obj[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
+    obj[key].n = Math.max(0, Math.min(MONSTER_PARTS[key].length - 1, Number(obj[key].n) || 0));
+    obj[key].x = Number(obj[key].x) || 0;
+    obj[key].y = Number(obj[key].y) || 0;
+    obj[key].scale = Number(obj[key].scale) || 100;
+    obj[key].rot = Number(obj[key].rot) || 0;
+    obj[key].hue = Number(obj[key].hue) || 0;
+    obj[key].sat = Number(obj[key].sat) || 0;
+    obj[key].flipX = !!obj[key].flipX;
+  });
+}
 async function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.activeIdx], opts = {}) {
   if (!item || !seal) return false;
   if (seal.artLocked) {
@@ -1650,22 +1663,13 @@ function characterPresets84() {
   ];
 }
 
+// Retain uncommitted character edits only for this plate and its current artwork.
+const characterDrafts94 = new WeakMap();
 function builder20(area, s) {
-  const d = structuredClone(s.builder20 || { colours: ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'] });
+  const draft94 = characterDrafts94.get(s);
+  const resume94 = draft94 && draft94.source === s.artRawAssetId && draft94.recipe === s.builder20;
+  const d = structuredClone((resume94 && draft94.model) || s.builder20 || { colours: ['#d93829', '#1e1624', '#fff1cc', '#f5b82e'] });
   const keys = Object.keys(MONSTER_PARTS);
-  const ensurePartModel = (obj) => {
-    keys.forEach((key) => {
-      obj[key] ??= { n: 0, x: 0, y: 0, scale: 100, rot: 0, hue: 0, sat: 0 };
-      obj[key].n = Math.max(0, Math.min(MONSTER_PARTS[key].length - 1, Number(obj[key].n) || 0));
-      obj[key].x = Number(obj[key].x) || 0;
-      obj[key].y = Number(obj[key].y) || 0;
-      obj[key].scale = Number(obj[key].scale) || 100;
-      obj[key].rot = Number(obj[key].rot) || 0;
-      obj[key].hue = Number(obj[key].hue) || 0;
-      obj[key].sat = Number(obj[key].sat) || 0;
-      obj[key].flipX = !!obj[key].flipX;
-    });
-  };
   ensurePartModel(d);
   let defaultModel = structuredClone(d);
 
@@ -2285,7 +2289,11 @@ function builder20(area, s) {
         .replace(' x="-500" y="-500"', ''),
       pressName(s, ui.activeIdx) + '_character'
     );
-  labEl('useMonster20').onclick = () => applyCustomArt(s, buildMonsterSvg(d), d);
+  characterDrafts94.set(s, {source:s.artRawAssetId, recipe:s.builder20, model:d});
+  labEl('useMonster20').onclick = () => {
+    applyCustomArt(s, buildMonsterSvg(d), d);
+    characterDrafts94.delete(s);
+  };
 
   // Character Creator Undo/Redo, Saved Custom Characters, Recipe JSON & 4-Variant Batch (v41.56)
   const ccHist56 = [structuredClone(d)];
@@ -3271,13 +3279,8 @@ function installLabShell(open, dlg) {
   };
   for (const button of tabs)
     button.onclick = () => {
-      if (button.dataset.workspace === 'Characters') {
-        if (dlg.open && dlg.classList.contains('characters84')) dlg.close();
-        else window.openCharacters84();
-        return;
-      }
       if (button.dataset.workspace === 'Lab') {
-        if (dlg.open && !dlg.classList.contains('characters84')) {
+        if (dlg.open) {
           dlg.close();
         } else {
           open('Home');
@@ -3385,7 +3388,7 @@ function installLabShell(open, dlg) {
     for (const button of tabs)
       button.setAttribute(
         'aria-pressed',
-        String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('characters84')?'Characters':'Lab') : mode.value))
+        String(button.dataset.workspace === (dlg.open ? 'Lab' : mode.value))
       );
     box.teardownCreateSteps?.();
     box.replaceChildren();
@@ -5028,7 +5031,7 @@ const LAB_I18N_WORDS = new Map(
   `Layers|レイヤー|圖層|图层|레이어|เลเยอร์
 History|履歴|歷史|历史|기록|ประวัติ
 ← Back to Desk|← 編集に戻る|← 返回編輯|← 返回编辑|← 편집으로|← กลับไปแก้ไข
-Characters|キャラクター|角色|角色|캐릭터|ตัวละคร
+Character library|キャラクター庫|角色庫|角色库|캐릭터 보관함|คลังตัวละคร
 Design Lab|デザインラボ|設計工房|设计工坊|디자인 랩|ห้องออกแบบ
 Variations|バリエーション|變化|变化|변형|รูปแบบ
 Borders|枠|框線|边框|테두리|กรอบ

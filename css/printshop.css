@@ -4791,12 +4791,7 @@ body[data-theme] #pressLab .run83-stepper input {
 }
 
 /* 41.84 — Character gallery and shared editor */
-#pressLab:not(.characters84) #characterTitle84,
-#pressLab.characters84 :is(#labNavRail,#labMobileMenu),
-#pressLab.characters84 > header > :not(#characterTitle84,#labClose),
 #pressLab .folio84 [hidden] {display:none!important}
-#pressLab.characters84 > section {grid-column:1/-1;min-width:0}
-#pressLab.characters84 #characterTitle84 {display:block;font:700 22px var(--hp-title)}
 #pressLab .folio84 {max-width:1150px;margin:auto;color:var(--ink);font:500 14px/1.45 var(--hp-ui)}
 #pressLab .bar84,#pressLab .filter84 {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 #pressLab .bar84 {padding-bottom:12px;border-bottom:3px double var(--hp-rule)}
@@ -4829,9 +4824,6 @@ body[data-theme] #pressLab .run83-stepper input {
   #pressLab .bar84 {gap:4px}
   #pressLab .folio84 .bar84 button {flex:1;padding:5px;font-size:12px}
   #pressLab .bar84 span {width:100%;text-align:center}
-}
-@media(min-width:640px) {
-  html:not([lang^=ja]):not([lang^=zh]) #workspaceTabs [data-workspace=Characters]::after {content:'図鑑'}
 }
 @media(max-width:1100px) {
   #pressHeader #workspaceTabs button[data-workspace]::after {display:none!important}

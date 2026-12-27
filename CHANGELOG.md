@@ -1,3 +1,8 @@
+## 41.94
+- Moved Characters into Design Lab’s Character Workshop. The illustration opens the library and Character creator opens Builder directly.
+- Kept Create’s upload and creator shortcuts. Builder drafts follow the active seal across Lab tools.
+- Shared character part validation between Builder and the encyclopaedia and captured the desk position before opening Design Lab.
+
 ## 41.93
 - **Visual Audit** (`css/printshop.css`, `tests/visual4193.py`):
   - Replaced the `XXXXX` text-pattern leakage on Create's `label[data-step-kanji]::after` divider with a clean hairline brass rule.

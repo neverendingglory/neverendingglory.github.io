@@ -1,8 +1,10 @@
 # Haku Press Studio
 
-**v41.84 workspace guide** — Open Create and choose Art, Design, Details or Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v41.94 workspace guide** — Open Create and choose Art, Design, Details or Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
 
-In **Characters**, search the 13 starters by English or Japanese name or choose **Saved only** to reopen your own presets. Pick a portrait to edit it in Builder. Switching between Gallery, Builder and Upload keeps the current draft open. Use **Save Preset** before leaving to keep it in this browser. **Apply to seal** replaces the active artwork. Upload previews support PNG, JPEG, WebP and outlined SVG.
+Open **Design Lab → Character Workshop → Character library** to browse. For a new design, choose **Character creator** in the workshop or open it directly from Create. You can still upload artwork directly in Create.
+
+In the library, search the 13 starters by English or Japanese name or choose **Saved only** to reopen your own presets. Pick a portrait to edit it in Builder. You can visit other Design Lab tools and return to your Builder draft on the same seal. Use **Save Preset** before leaving to keep it in this browser. **Apply to seal** replaces the active artwork. Upload previews support PNG, JPEG, WebP and outlined SVG.
 
 On desktop, click a design element in Studio to reveal its settings in the sidebar. In Create, click to edit in place and choose **More** for additional controls. Drag the artwork to move it.
 

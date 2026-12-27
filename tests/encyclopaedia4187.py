@@ -20,7 +20,8 @@ with sync_playwright() as w:
     p.goto((root / 'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
 
-    p.click('button[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.wait_for_selector('[data-room84="zukan"]')
     p.click('[data-room84="zukan"]')
     p.wait_for_selector('#zukanGrid87 .zukan-card87')
@@ -56,7 +57,8 @@ with sync_playwright() as w:
     }""")
     assert applied_ok, 'Expected Encyclopaedia Apply to set title and ura-seal bio'
 
-    p.click('button[data-workspace="Characters"]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.click('[data-room84="zukan"]')
     for width in (1440, 390):
         p.set_viewport_size({'width': width, 'height': 900})

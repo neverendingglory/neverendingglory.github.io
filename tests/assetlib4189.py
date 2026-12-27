@@ -1,4 +1,4 @@
-"""Verify v41.89: Unified Asset Library (artwork, logos, borders, crests, patterns, palettes, materials), DESIGN.md CJK rules, and Characters tab Japanese sublabel (図鑑) matching all other workspace tabs across desktop & mobile viewports and all 4 themes."""
+"""Verify v41.89: Unified Asset Library (artwork, logos, borders, crests, patterns, palettes, materials), DESIGN.md CJK rules, and four workspace tabs across desktop & mobile viewports and all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -21,11 +21,11 @@ with sync_playwright() as w:
     p.goto((root / 'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
 
-    # 1. Verify Characters tab shows Japanese sublabel '図鑑' matching Create/Studio/Production/Lab at 1366px & 1440px
+    # 1. Verify four tabs for Create/Studio/Production/Lab at 1366px & 1440px
     for width in (1366, 1440):
         p.set_viewport_size({'width': width, 'height': 900})
         kanji_ok = p.evaluate("""() => {
-            const tabs = ['Create', 'Characters', 'Studio', 'Production', 'Lab'];
+            const tabs = ['Create', 'Studio', 'Production', 'Lab'];
             const afters = Object.fromEntries(tabs.map(k => {
                 const el = document.querySelector(`#workspaceTabs [data-workspace="${k}"]`);
                 return [k, getComputedStyle(el, '::after').content];
@@ -33,7 +33,7 @@ with sync_playwright() as w:
             const noOverflow = [...document.querySelectorAll('#workspaceTabs button, #workspaceTabs, #pressHeader')].every(e => e.scrollWidth <= e.clientWidth + 2);
             return { afters, noOverflow };
         }""")
-        assert '図鑑' in kanji_ok['afters']['Characters'] and kanji_ok['noOverflow'], (width, kanji_ok)
+        assert p.locator('#workspaceTabs button').count() == 4 and kanji_ok['noOverflow'], (width, kanji_ok)
 
     # 2. Open Asset Library from Studio banner -> verify all 7 tabs render live visual assets
     p.click('[data-workspace="Studio"]')
@@ -73,10 +73,10 @@ with sync_playwright() as w:
     p.click('#btnAssetLibClose89')
     p.wait_for_selector('#assetLibrary89', state='detached')
 
-    # 5. Verify Design Lab Home still preserves exact 34 [data-tool] contract
+    # 5. Verify Design Lab Home still preserves exact 35 [data-tool] contract
     p.click('[data-workspace="Lab"]')
     p.wait_for_selector('#btnLabHomeAssetLib89')
-    assert p.locator('.rooms63 [data-tool]:not(.roomArt63)').count() == 34
+    assert p.locator('.rooms63 [data-tool]:not(.roomArt63)').count() == 35
     p.click('#labClose')
 
     assert not errors, errors

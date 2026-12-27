@@ -911,7 +911,6 @@ function installWorkshop() {
   };
   dlg.onclose = () => {
     if (dlg.open) return;
-    dlg.classList.remove('characters84');
     document.body.classList.remove('is-lab-page');
     if (!dlg.open) dlg.querySelector('section').replaceChildren();
     if (typeof window._syncWorkspaceAfterLabClose === 'function') {
@@ -919,10 +918,6 @@ function installWorkshop() {
     }
   };
   labEl('labClose').onclick = () => dlg.close();
-  const characterTitle = document.createElement('strong');
-  characterTitle.id = 'characterTitle84';
-  characterTitle.textContent = 'Characters';
-  labEl('labClose').before(characterTitle);
   const tabs = [
     'Variations',
     'Collections',
@@ -946,8 +941,9 @@ function installWorkshop() {
     'Compare foils',
     'Light table',
     'Rarity',
-    'Artwork',
+    'Character library',
     'Builder',
+    'Artwork',
     'Vectors',
     'Cuts',
     'Bag Studio',
@@ -999,7 +995,7 @@ function installWorkshop() {
     Layers:['Layout','レイアウト','排版','排版','레이아웃','จัดวาง'],
     Borders:['Decoration','装飾','裝飾','装饰','장식','ตกแต่ง'],
     Colourways:['Colour & foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์'],
-    Artwork:['Artwork','原画','圖稿','图稿','원화','ภาพต้นฉบับ'],
+    'Character library':['Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร'],
     'Bag Studio':['Packaging & print','包装と印刷','包裝與印刷','包装与印刷','포장 및 인쇄','บรรจุภัณฑ์และพิมพ์'],
     History:['Project','プロジェクト','專案','项目','프로젝트','โครงการ'],
   };
@@ -1236,36 +1232,17 @@ function installWorkshop() {
     }
   };
   window.openBag42=()=>open('Bag Studio');
-  window.openCharacters84 = (initial='gallery') => {
-    if (!dlg.open) {
-      dlg.show();
-      document.body.classList.add('is-lab-page');
-      window._syncWorkspaceForLabOpen();
-    }
-    dlg.classList.add('characters84');
-    labNavHistory.length = 0;
-    menu.selectedIndex = -1;
-    nav.querySelectorAll('[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'));
-    area.classList.remove('is-home63');
-    for (const btn of labEl('workspaceTabs').querySelectorAll('button'))
-      btn.setAttribute('aria-pressed', String(btn.dataset.workspace==='Characters'));
-    renderCharacters84(area,stickers[ui.activeIdx],initial);
-  };
-  function open(tab, returning = false, query = '') {
-    if (dlg.classList.contains('characters84')) {
-      dlg.classList.remove('characters84');
-      area.replaceChildren();
-      for (const btn of labEl('workspaceTabs').querySelectorAll('button'))
-        btn.setAttribute('aria-pressed', String(btn.dataset.workspace==='Lab'));
-    }
+  const characterPanel = room => room === 'builder' ? 'Builder' : 'Character library';
+  window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
+  function open(tab, returning = false, query = '', room = null) {
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
-      dlg.show();
-      document.body.classList.add('is-lab-page');
       if (typeof window._syncWorkspaceForLabOpen === 'function') {
         window._syncWorkspaceForLabOpen();
       }
+      dlg.show();
+      document.body.classList.add('is-lab-page');
     } else if (!returning && previous && previous !== tab) {
       labNavHistory.push({tab:previous, query:labEl('inpFinderQuery')?.value || ''});
       if (labNavHistory.length > 32) labNavHistory.shift();
@@ -1326,6 +1303,9 @@ function installWorkshop() {
       renderLabHome63(area, nav, open);
       return;
     }
+    // Keep the character editor mounted when switching its internal views.
+    area.querySelector('#labToolContext76')?.remove();
+    if (tab !== 'Builder' && tab !== 'Character library') area.querySelector('.characters94')?.remove();
     // Mount quiet tool context strip after panel renders (deferred microtask so panel replaceChildren finishes)
     queueMicrotask(() => {
       if (!dlg.open || menu.value !== tab || area.classList.contains('is-home63')) return;
@@ -1340,7 +1320,10 @@ function installWorkshop() {
         iconHtml +
         '<div class="lab-tool-context-text76"><strong>' + escXml(toolLabel) + '</strong><span>' + escXml(desc) + '</span></div>' +
         '<button type="button" class="lab-ctx-cancel76" title="' + escXml(pickEnJa('Discard & return to previous editing position', '破棄して元の編集位置へ戻る')) + '">' + escXml(pickEnJa('Cancel', 'キャンセル')) + '</button>';
-      ctxBar.querySelector('.lab-ctx-cancel76').onclick = () => dlg.close();
+      ctxBar.querySelector('.lab-ctx-cancel76').onclick = () => {
+        if (tab === 'Builder' || tab === 'Character library') characterDrafts94.delete(s);
+        dlg.close();
+      };
       area.prepend(ctxBar);
     });
     if (tab === 'Search') return renderStudioFinder(area, open, query);
@@ -1368,7 +1351,23 @@ function installWorkshop() {
         .catch(showLabError);
     if (tab === 'Hanko') return renderHankoGenerator(area);
     if (tab === 'History') return renderHistoryPanel(area).catch(showLabError);
-    if (tab === 'Builder') return builder20(area, s);
+    if (tab === 'Builder' || tab === 'Character library') {
+      const nextRoom = room || (tab === 'Builder' ? 'builder' : 'gallery');
+      let host = area.querySelector('.characters94');
+      if (host && host.plate94 === s) {
+        host.show94(nextRoom);
+        return;
+      }
+      host = document.createElement('div');
+      host.className = 'characters94';
+      host.plate94 = s;
+      area.replaceChildren(host);
+      host.show94 = renderCharacters84(host, s, nextRoom, selected => {
+        if (host.isConnected && menu.value !== characterPanel(selected))
+          open(characterPanel(selected), true, '', selected);
+      });
+      return;
+    }
     if (tab === 'Vectors') return renderVectorPanel(area, s);
     if (tab === 'Cuts') return renderCutPanel(area, s);
     if (tab === 'Releases') return renderReleasePanel(area, s);
@@ -2871,6 +2870,7 @@ const TOOL_ICON_PATHS = {
   'Light table':'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
   Rarity:'M12 3a8 8 0 1 0 7 12c-2 1-5 0-5-3s2-4 2-6a4 4 0 0 0-4-3zM11 8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 1 1 0-2.4',
   Artwork:'M4 4h16M4 20h16M6 4v16h12V4M8 15l3-4 2 2 2-3 3 5M14 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  'Character library':'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
   Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
@@ -2895,7 +2895,8 @@ function applyToolIcon(button, key) {
 }
 
 // Character desk shares the Design Lab shell, editor and upload pipeline.
-function renderCharacters84(area, seal, initial) {
+function renderCharacters84(area, seal, initial, onRoom) {
+  const viewport = area.parentElement;
   const t = pickEnJa;
   area.innerHTML = `<div class="folio84">
     <div class="bar84" role="group" aria-label="${t('Character tools','キャラクターツール')}">
@@ -2997,10 +2998,10 @@ function renderCharacters84(area, seal, initial) {
     charMem92.zukanSearch = zSearchInit92 ? zSearchInit92.value : '';
     charMem92.zukanSource = zSrcInit92 ? zSrcInit92.value : 'all';
     charMem92.zukanClass = zukanClass87;
-    charMem92.scrollTop = area.scrollTop || 0;
+    charMem92.scrollTop = viewport.scrollTop;
     window.saveWorkspaceMemory92?.();
   };
-  area.addEventListener('scroll', () => { charMem92.scrollTop = area.scrollTop || 0; }, { passive: true });
+
 
   q('.bar84 span').textContent = [seal.badgeNum, seal.titleText].filter(Boolean).join(' · ');
 
@@ -3035,7 +3036,8 @@ function renderCharacters84(area, seal, initial) {
         if (zukan.isConnected && !zukan.hidden) renderZukan87();
       });
     }
-    area.scrollTop = 0;
+    viewport.scrollTop = 0;
+    onRoom(room);
   }
   for (const b of buttons) b.onclick = () => show(b.dataset.room84);
 
@@ -3187,6 +3189,7 @@ function renderCharacters84(area, seal, initial) {
       fb.textContent = item.label;
       fb.onclick = () => {
         activeFolder86 = item.key;
+        syncCharMem92();
         populate();
       };
       folderBar.append(fb);
@@ -3206,6 +3209,7 @@ function renderCharacters84(area, seal, initial) {
       if (next && next.trim()) {
         const added = addCharLibFolder86(next.trim());
         activeFolder86 = added;
+        syncCharMem92();
         populate();
         toast(t(`Created folder "${added}"`, `フォルダ「${added}」を作成しました`));
       }
@@ -3757,4 +3761,7 @@ function renderCharacters84(area, seal, initial) {
   if (q('#selZukanSource87')) q('#selZukanSource87').onchange = () => { syncCharMem92(); renderZukan87(); };
 
   show(initial);
+  return room => {
+    if (q('[data-room84][aria-pressed=true]')?.dataset.room84 !== room) show(room);
+  };
 }

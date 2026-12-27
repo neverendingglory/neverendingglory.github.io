@@ -627,7 +627,7 @@ function initStageViewTools() {
   group.addEventListener('click',e=>{
     if(e.target.closest('button')&&group.matches(':popover-open'))group.hidePopover();
   });
-  new ResizeObserver(adapt).observe(rail);
+  new ResizeObserver(() => requestAnimationFrame(adapt)).observe(rail);
   new MutationObserver(adapt).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
   adapt();
 }

@@ -14,7 +14,8 @@ with sync_playwright() as w:
     p.wait_for_selector('#previewMount svg')
     c=p.click
     original=p.evaluate('[ui.activeIdx,getStickerArtUrl(stickers[ui.activeIdx])]')
-    c('button[data-workspace=Characters]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.wait_for_selector('.tiles84 button')
     assert p.locator('.tiles84 img').count()==13
     for width in (390,768,1024,1366,1440,1920):
@@ -40,10 +41,14 @@ with sync_playwright() as w:
     c('[data-room84=gallery]')
     c('[data-room84=builder]')
     assert p.get_attribute('#btnCcChibiToggle95','aria-pressed')=='true'
+    c('#labHome63')
+    c('.rooms63 .lab-tool-card-btn76[data-tool="Builder"]')
+    assert p.get_attribute('#btnCcChibiToggle95','aria-pressed')=='true'
     c('#useMonster20')
     p.wait_for_timeout(400)
     assert p.evaluate('!!stickers[ui.activeIdx].builder20')
-    c('button[data-workspace=Characters]')
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     c('[data-room84=upload]')
     before=p.evaluate('getStickerArtUrl(stickers[ui.activeIdx])')
     p.set_input_files('#upload84 input',root/'icon-192.png')
@@ -52,12 +57,12 @@ with sync_playwright() as w:
     c('#upload84 button')
     p.wait_for_selector('#pressLab',state='hidden')
     assert before!=p.evaluate('getStickerArtUrl(stickers[ui.activeIdx])')
-    c('button[data-workspace=Characters]')
-    c('button[data-workspace=Lab]')
-    p.wait_for_selector('#labHome63')
-    p.locator('#pressLab button[data-panel=Builder]').first.click()
+    p.click('#workspaceTabs [data-workspace=Lab]')
+    p.click('.rooms63 .roomArt63[data-tool="Character library"]')
+    c('#labHome63')
+    c('.rooms63 .lab-tool-card-btn76[data-tool="Builder"]')
     p.wait_for_selector('#ccThumbGrid95 button')
-    c('button[data-workspace=Characters]')
+    c('[data-room84=gallery]')
     p.wait_for_selector('#gallery84')
     c('button[data-workspace=Studio]')
     p.wait_for_selector('#pressLab',state='hidden')
