@@ -284,14 +284,19 @@ async function makeStickerBackSvg(idx, idPrefix, opts) {
     showPeelSlit: false,
     stockKey: ui.stickerBackStock || 'washi',
     ...(opts || {}),
+    ...(opts && opts.forVectorExport ? { includeCutContour: ui.cutContour } : {}),
   };
-  const raw = renderStickerBackSVG(s, idPrefix, merged);
-  const specs = [
-    ...getStickerFontSpecs(s),
-    { family: 'Yuji Boku', list: KANJI_FONTS, text: `${s.tategakiText || '怪獣標本'}裏書検箔${card?.rakkanText || ''}${s.jpName29 || ''}` },
-    { family: 'Dela Gothic One', list: TITLE_FONTS, text: `${s.titleText || ''}怪獣界のウワサ標本諸元解説非売品` },
-  ];
-  return await injectEmbeddedFontsIntoSvg(raw, specs);
+  let out = renderStickerBackSVG(s, idPrefix, merged);
+  if (ui.outlineText && opts && opts.forVectorExport) out = await convertSvgTextToOutlines(out);
+  if (/<text[\s>]/i.test(out)) {
+    const specs = [
+      ...getStickerFontSpecs(s),
+      { family: 'Yuji Boku', list: KANJI_FONTS, text: `${s.tategakiText || '怪獣標本'}裏書検箔${card?.rakkanText || ''}${s.jpName29 || ''}` },
+      { family: 'Dela Gothic One', list: TITLE_FONTS, text: `${s.titleText || ''}怪獣界のウワサ標本諸元解説非売品` },
+    ];
+    out = await injectEmbeddedFontsIntoSvg(out, specs);
+  }
+  return out;
 }
 
 async function makeStickerBackPng(idx, res, includeBleedOpt) {
@@ -558,9 +563,7 @@ async function makeWhiteUnderbaseCanvas(
 async function makeWhiteUnderbasePng(idx, res, chokeMm, includeBleedOpt) {
   const includeBleed = typeof includeBleedOpt === 'boolean' ? includeBleedOpt : !!ui.stickerBleed;
   const canvas = await makeWhiteUnderbaseCanvas(idx, res, chokeMm, null, includeBleed);
-  return await new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('White mask blob failed'))), 'image/png');
-  });
+  return await canvasToPngBlobSafe(canvas);
 }
 
 async function makeWhiteUnderbaseSvg(idx, res, chokeMm, layersOpt, includeBleedOpt) {

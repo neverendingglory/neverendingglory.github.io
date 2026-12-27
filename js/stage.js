@@ -328,6 +328,14 @@ function startAutoShimmerLoop() {
       }
       return;
     }
+    if (
+      document.hidden ||
+      document.body.classList.contains('is-lab-page') ||
+      document.querySelector('#presentMode79[open]')
+    ) {
+      _shimmerRaf = requestAnimationFrame(tick);
+      return;
+    }
     const phase = (t % 3600) / 3600;
     const nx = 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
     const ny = 0.5 + 0.5 * Math.cos(phase * Math.PI * 2);
@@ -528,6 +536,7 @@ function getStickerBackdropClass(backdrop) {
   return 'bg-black';
 }
 
+const _shineMaskCache42 = new Map();
 function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const {
     sizeStyle = '',
@@ -557,20 +566,30 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   if (isHolo && ui.whiteMaskLayers) {
     const shiny = Object.fromEntries(Object.entries(normalizeWhiteMaskLayers(ui.whiteMaskLayers)).map(([k, lv]) => [k, lv < 100]));
     if (Object.values(shiny).some(Boolean) || objects21(stickerObj).some((o) => !o.white)) {
-      const alpha = renderStickerSVG(stickerObj, 'shine20-', {
-        includeBackdrop: false,
-        includeArt: true,
-        includeBleed: !!ui.stickerBleed,
-        layers: { ...shiny, foilPreview: true },
-        widthAttr: 900,
-        heightAttr: 900,
-      });
-      const mask = svgToDataUrl(alpha).replaceAll("'", '%27');
+      const cacheKey = JSON.stringify([stickerObj, showBleed42, shiny, getStickerMm()], (_k, v) =>
+        typeof v === 'string' && v.length > 256 ? v.length + ':' + v.slice(0, 32) + v.slice(-16) : v
+      );
+      let mask = _shineMaskCache42.get(cacheKey);
+      if (!mask) {
+        const alpha = renderStickerSVG(stickerObj, 'shine20-', {
+          includeBackdrop: false,
+          includeArt: true,
+          includeBleed: showBleed42,
+          layers: { ...shiny, foilPreview: true },
+          widthAttr: 900,
+          heightAttr: 900,
+        });
+        mask = svgToDataUrl(alpha).replaceAll("'", '%27');
+        if (_shineMaskCache42.size >= 16) {
+          _shineMaskCache42.delete(_shineMaskCache42.keys().next().value);
+        }
+        _shineMaskCache42.set(cacheKey, mask);
+      }
       overHtml += '<div class="foil-reflect-on" style="mask-image:url(&quot;' + mask + '&quot;)"></div>';
     }
   }
   const dcShape = stickerObj.dieCutShape || 'square';
-  const cssClip = !ui.stickerBleed
+  const cssClip = !showBleed42
     ? isCustomCut(dcShape)
       ? getCustomCutClipPath(dcShape)
       : dcShape === 'circle'
@@ -589,7 +608,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
               ? 'border-radius:2.5%;'
               : ''
     : '';
-  const borderCls = !ui.stickerBleed && dcShape !== 'square' ? '' : 'border border-brass-hair';
+  const borderCls = !showBleed42 && dcShape !== 'square' ? '' : 'border border-brass-hair';
   const combinedStyle = `${sizeStyle}${cssClip}`;
   const styleAttr = combinedStyle ? `style="${combinedStyle}"` : '';
   let bleedHtml = '';

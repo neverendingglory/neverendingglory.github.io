@@ -25,12 +25,18 @@ function ensureLib(globalName, src) {
 
 // qr matrix helper (uses cdn qrcode-generator, falls back to a tiny hash grid offline)
 // if someone opens this on a flight to tokyo for wonder festival with no wifi, fallback matrix still draws
+const _qrMatrixCache42 = new Map();
 function getQrMatrix(text, ecc) {
   const level = ecc || 'M';
+  const payload = text || 'https://example.com';
+  const cacheKey = `${level}|${payload}`;
+  if (typeof qrcode === 'function' && _qrMatrixCache42.has(cacheKey)) {
+    return _qrMatrixCache42.get(cacheKey);
+  }
   try {
     if (typeof qrcode === 'function') {
       const qr = qrcode(0, level);
-      qr.addData(text || 'https://example.com');
+      qr.addData(payload);
       qr.make();
       const n = qr.getModuleCount();
       const mat = [];
@@ -39,6 +45,10 @@ function getQrMatrix(text, ecc) {
         for (let c = 0; c < n; c++) row.push(qr.isDark(r, c));
         mat.push(row);
       }
+      if (_qrMatrixCache42.size >= 64) {
+        _qrMatrixCache42.delete(_qrMatrixCache42.keys().next().value);
+      }
+      _qrMatrixCache42.set(cacheKey, mat);
       return mat;
     }
   } catch (err) {

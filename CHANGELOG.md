@@ -1,3 +1,16 @@
+## 42.09
+- Fixed **Plate II / Plate III** caption text clipping above backing cards in Full Kit and Spread views by allowing `#previewMount .plate-caption71` and `.plate-title71` to wrap cleanly inside the column width in `css/printshop.css` (overriding the legacy `nowrap` + `overflow: hidden` rule from `css/tokens-base.css`).
+- Replaced the open-topped asanoha crosshatch stub on Production sidebar headings (`.prod-group-lbl::after`) with a clean 1px antique brass hairline rule matching Create's chapter headings.
+
+## 42.08
+- **Create bleed/clip consistency (`js/stage.js`, `js/atelier.js`)**: Aligned `shine20` foil preview mask, die-cut `clip-path`, and hairline border with `showBleed42` so Create never misaligns foil masks or drops die-cut shapes when `ui.stickerBleed` is enabled, and triggered stage/ruler refresh when crossing between Create and Studio/Production.
+- **Runtime & render performance (`js/catalog.js`, `js/stage.js`, `js/ui-sync.js`, `js/create.js`)**: Memoized `getQrMatrix` (64-entry cache) and `shine20` foil preview mask encoding (16-entry cache), paused `startAutoShimmerLoop` DOM mutations when tabs are hidden or Design Lab / Presentation Mode is open, skipped redundant DOM teardown/listener rebinding in `renderSeriesStrip` and `renderStagePlateFilmstrip` when unchanged, and avoided serializing full inline data URLs in `scheduleFeaturedLooksRefresh`.
+
+## 42.07
+- **Prepress vector outlining fixes (`js/export-outlines.js`)**: Fixed quote-stripping order on multi-font SVG `font-family` stacks (`parseSvgFontStack`), wired multi-slice local WOFF loading (`loadOpentypeFontSlices` via `matchFontFaceSlices`) for offline CJK outlining (`Dela Gothic One`, `Yuji Boku`), resolved glyphs across fallback stacks without emitting `.notdef` tofu boxes, preserved extra stroke/opacity/clip/mask attributes, and applied `dy` on straight text.
+- **Seal back vector export parity (`js/svg-sticker.js`, `js/export-print.js`, `js/events-export.js`, `js/export-kit.js`)**: Added `includeCutContour` (`#CutContour`) to `renderStickerBackSVG`, added `convertSvgTextToOutlines` and `forVectorExport` handling to `makeStickerBackSvg`, and enabled `forVectorExport: true` for standalone Seal Back SVG, Seals ZIP, and Complete Release Kit ZIP exports.
+- **Export hardening**: Switched `makeWhiteUnderbasePng` to `canvasToPngBlobSafe` and updated the coordinated release manifest fallback version in `js/export-kit.js` from `'41.50'` to `'42.07'`.
+
 ## 42.06
 - **CSS deduplication pass**: Pruned 512 superseded declarations (65 completely dead rules) across all six stylesheets (-17,916 bytes / -17.5 KB) without changing computed styles.
 - Removed duplicate `@keyframes hakuValPulse` from `css/tokens-base.css` (retaining the theme-aware definition in `css/foils-studio.css`) and cleaned up orphaned mobile-fullscreen / `#stageFooter` rules in `css/layout-chrome.css` and `css/printshop.css`.

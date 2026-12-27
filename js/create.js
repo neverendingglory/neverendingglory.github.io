@@ -282,10 +282,12 @@ function mountCreateSidebar(box, open) {
   labEl('btnBrowseCollections').before(collectionsRow);
   collectionsRow.append(catalogueButton87('createCatalogue', () => openLooks87()), labEl('btnBrowseCollections'));
   window.scheduleFeaturedLooksRefresh = () => {
-    if (!grid.isConnected) return;
+    if (!grid.isConnected || document.body.classList.contains('is-lab-page')) return;
     const active = stickers[ui.activeIdx];
     if (!active) return;
-    const signature = JSON.stringify([studioLang,ui.activeIdx,active]);
+    const signature = JSON.stringify([studioLang, ui.activeIdx, active], (_k, v) =>
+      typeof v === 'string' && v.length > 256 ? v.length + ':' + v.slice(0, 32) + v.slice(-16) : v
+    );
     clearTimeout(refreshTimer);
     if (lastSignature === signature) return;
     refreshTimer = setTimeout(() => {

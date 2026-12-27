@@ -124,9 +124,23 @@ function populateFontDropdowns() {
 
 let _dragSeriesIdx = null;
 // drag plates to reorder your lineup (standard, gid, marbled, chase, secret rare, etc.)
+let _lastSeriesStripSig42 = '';
+let _lastFilmstripSig42 = '';
 function renderSeriesStrip() {
   document.body.dataset.seriesCount = String(stickers.length);
   const el = document.getElementById('seriesStrip');
+  const sig = stickers
+    .map((item, i) => {
+      const art = getStickerArtUrl(item) || '';
+      const artKey = art.length > 96 ? art.length + ':' + art.slice(0, 24) + art.slice(-16) : art;
+      return `${i === ui.activeIdx ? 1 : 0}|${item.col1 || ''}|${item.badgeNum || ''}|${item.titleText || ''}|${item.cardOverride ? 1 : 0}|${artKey}`;
+    })
+    .join('\n');
+  if (el && el.children.length === stickers.length && sig === _lastSeriesStripSig42) {
+    renderStagePlateFilmstrip();
+    return;
+  }
+  _lastSeriesStripSig42 = sig;
   const last = el.querySelector('.bg-sumi')?.dataset.sidx;
   el.innerHTML = stickers
     .map((item, i) => {
@@ -203,6 +217,15 @@ function renderStagePlateFilmstrip() {
     ui.mode === 'ofuda';
   bar.hidden = hide;
   if (hide) return;
+  const filmSig = stickers
+    .map((item, i) => {
+      const art = getStickerArtUrl(item) || '';
+      const artKey = art.length > 96 ? art.length + ':' + art.slice(0, 24) + art.slice(-16) : art;
+      return `${i === ui.activeIdx ? 1 : 0}|${item.col1 || ''}|${item.gold || ''}|${item.badgeNum || ''}|${item.titleText || ''}|${item.cardOverride ? 1 : 0}|${artKey}`;
+    })
+    .join('\n');
+  if (bar.children.length === stickers.length + 1 && filmSig === _lastFilmstripSig42) return;
+  _lastFilmstripSig42 = filmSig;
   bar.innerHTML =
     stickers
       .map((item, i) => {

@@ -3422,10 +3422,17 @@ function installLabShell(open, dlg) {
       );
     box.teardownCreateSteps?.();
     box.replaceChildren();
+    const prevWorkspace42 = document.body.dataset.workspace;
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
     arrangeTools98();
     writeStudioPref('workspace', mode.value);
+    if (prevWorkspace42 && prevWorkspace42 !== mode.value && (prevWorkspace42 === 'Create' || mode.value === 'Create')) {
+      if (ui.stickerBleed || ui.stickerGuides) renderStage();
+      if (mode.value !== 'Create' && ui.showRulers && typeof syncStageRulerScale === 'function') {
+        requestAnimationFrame(() => syncStageRulerScale(ui.zoom / 100));
+      }
+    }
     if (mode.value === 'Studio') return;
     if (mode.value === 'Create') {
       mountCreateSidebar(box, open);

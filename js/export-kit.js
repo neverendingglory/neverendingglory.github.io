@@ -835,6 +835,7 @@ async function exportCompleteReleaseKit() {
           includeCropMarks: stBleed && ui.cropMarks,
           widthAttr: `${stOutMm}mm`,
           heightAttr: `${stOutMm}mm`,
+          forVectorExport: true,
         })
       );
     }
@@ -1786,7 +1787,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '41.50',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.07',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),

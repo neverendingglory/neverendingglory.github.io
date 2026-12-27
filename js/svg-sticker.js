@@ -1785,6 +1785,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     includeBleed = false,
     includeGuides = false,
     includeCropMarks = false,
+    includeCutContour = false,
     showPeelSlit = false,
     stockKey = (typeof ui !== 'undefined' && ui.stickerBackStock) || 'washi',
     widthAttr = '100%',
@@ -2048,6 +2049,9 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   const guides = includeGuides
     ? `<rect x="38" y="38" width="924" height="924" fill="none" stroke="#00a8e8" stroke-width="3" stroke-dasharray="12 10"/>`
     : '';
+  const cutContour = includeCutContour
+    ? `<g id="CutContour" fill="none" stroke="#EC008C" stroke-width="1.5">${getDieCutPathData(c, 0.5)}</g>`
+    : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbMin.toFixed(2)} ${vbMin.toFixed(2)} ${vbSpan.toFixed(2)} ${vbSpan.toFixed(2)}" width="${widthAttr}" height="${heightAttr}">
     <title>${stMm}×${stMm}mm URA-SEAL · 裏書</title>
@@ -2126,6 +2130,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
     ${peelSlitMarkup}
     ${guides}
+    ${cutContour}
     ${cropMarks}
   </svg>`;
 }

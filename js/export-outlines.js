@@ -3,7 +3,34 @@
 // converts svg text (including arched textpaths) into raw vector outlines via opentype.js
 // lazy-loads wawoff2 for cjk fonts so printers never email back asking for missing fonts
 const _opentypeFontCache = new Map();
+const _opentypeSliceCache = new Map();
 let _wawoff2Promise = null;
+
+function parseSvgFontStack(familyStr) {
+  return String(familyStr || '')
+    .split(',')
+    .map((part) => part.trim().replace(/^['"]|['"]$/g, '').trim())
+    .filter((f) => f && !/^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-sans-serif|ui-serif|ui-monospace)$/i.test(f));
+}
+
+async function loadOpentypeSliceUrl(url) {
+  if (!url) return null;
+  if (_opentypeSliceCache.has(url)) return _opentypeSliceCache.get(url);
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      _opentypeSliceCache.set(url, null);
+      return null;
+    }
+    const parsed = await parseOpentypeBuffer(await resp.arrayBuffer());
+    _opentypeSliceCache.set(url, parsed || null);
+    return parsed || null;
+  } catch (err) {
+    console.warn('opentype.js slice load skipped for', url, err);
+    _opentypeSliceCache.set(url, null);
+    return null;
+  }
+}
 
 function isWoff2Buffer(buf) {
   if (!buf || buf.byteLength < 4) return false;
@@ -83,13 +110,40 @@ async function parseOpentypeBuffer(arrayBuf) {
   return opentype.parse(buf);
 }
 
+async function loadOpentypeFontSlices(familyName, sampleText, desiredWeight) {
+  await ensureLib('opentype', 'vendor/opentype.min.js');
+  if (typeof opentype === 'undefined') return [];
+  const cleanFam = parseSvgFontStack(familyName)[0] || '';
+  if (!cleanFam) return [];
+
+  const text = sampleText || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  // Prefer local bundled WOFF slices (covers single-file Latin & multi-slice CJK fonts completely offline)
+  if (typeof matchFontFaceSlices === 'function' && typeof localFontFaces !== 'undefined' && localFontFaces[cleanFam]) {
+    let rows = matchFontFaceSlices(cleanFam, text);
+    if (desiredWeight && rows.length > 1) {
+      const wtNum = parseInt(desiredWeight, 10);
+      const exactWt = rows.filter(([w]) => w === wtNum);
+      if (exactWt.length) rows = exactWt;
+    }
+    const loaded = [];
+    const seenUrls = new Set();
+    for (const [, url] of rows) {
+      if (!url || seenUrls.has(url)) continue;
+      seenUrls.add(url);
+      const f = await loadOpentypeSliceUrl(url);
+      if (f) loaded.push(f);
+    }
+    if (loaded.length) return loaded;
+  }
+
+  const single = await loadOpentypeFont(cleanFam, text);
+  return single ? [single] : [];
+}
+
 async function loadOpentypeFont(familyName, sampleText) {
   await ensureLib('opentype', 'vendor/opentype.min.js');
   if (typeof opentype === 'undefined') return null;
-  const cleanFam = (familyName || '')
-    .replace(/^['"]|['"]$/g, '')
-    .split(',')[0]
-    .trim();
+  const cleanFam = parseSvgFontStack(familyName)[0] || '';
   if (!cleanFam) return null;
 
   const fontObj = findFont(cleanFam);
@@ -103,8 +157,7 @@ async function loadOpentypeFont(familyName, sampleText) {
   try {
     let parsed = null;
     if (isLocal) {
-      const resp = await fetch(fontObj.dataUrl);
-      if (resp.ok) parsed = await parseOpentypeBuffer(await resp.arrayBuffer());
+      parsed = await loadOpentypeSliceUrl(fontObj.dataUrl);
     } else if (navigator.onLine && fontObj && fontObj.url) {
       // Request subsetted font for the exact characters on this plate (ensures CJK & Latin glyphs are in one file)
       let cssResp = await fetch(
@@ -140,6 +193,76 @@ async function loadOpentypeFont(familyName, sampleText) {
     _opentypeFontCache.set(cacheKey, null);
     return null;
   }
+}
+
+function resolveGlyphRuns(fontList, rawText) {
+  const fonts = Array.isArray(fontList) ? fontList.filter(Boolean) : fontList ? [fontList] : [];
+  if (!fonts.length) return null;
+  const chars = Array.from(rawText || '');
+  const items = [];
+  for (const ch of chars) {
+    let chosenFont = null;
+    let chosenGlyph = null;
+    for (const f of fonts) {
+      const idx = typeof f.charToGlyphIndex === 'function' ? f.charToGlyphIndex(ch) : 0;
+      if (idx > 0) {
+        chosenFont = f;
+        chosenGlyph = f.glyphs.get(idx);
+        break;
+      }
+    }
+    if (!chosenGlyph) {
+      if (/\s/.test(ch)) {
+        chosenFont = fonts[0];
+        chosenGlyph = chosenFont.charToGlyph(ch);
+      } else {
+        // Avoid turning unsupported symbols into .notdef tofu boxes
+        return null;
+      }
+    }
+    items.push({ font: chosenFont, glyph: chosenGlyph, ch });
+  }
+  return items;
+}
+
+function buildStraightGlyphsPathData(items, startX, y, fSize, track) {
+  const fmt = (n) => +n.toFixed(3);
+  let curX = startX;
+  let out = '';
+  for (let i = 0; i < items.length; i++) {
+    const { font, glyph } = items[i];
+    const scale = fSize / font.unitsPerEm;
+    const gPath = glyph.getPath(curX, y, fSize);
+    for (const cmd of gPath.commands) {
+      if (cmd.type === 'M') out += `M${fmt(cmd.x)} ${fmt(cmd.y)}`;
+      else if (cmd.type === 'L') out += `L${fmt(cmd.x)} ${fmt(cmd.y)}`;
+      else if (cmd.type === 'Q') out += `Q${fmt(cmd.x1)} ${fmt(cmd.y1)} ${fmt(cmd.x)} ${fmt(cmd.y)}`;
+      else if (cmd.type === 'C') out += `C${fmt(cmd.x1)} ${fmt(cmd.y1)} ${fmt(cmd.x2)} ${fmt(cmd.y2)} ${fmt(cmd.x)} ${fmt(cmd.y)}`;
+      else if (cmd.type === 'Z') out += 'Z';
+    }
+    const adv = (glyph.advanceWidth || 0) * scale;
+    const kern =
+      i < items.length - 1 && items[i + 1].font === font
+        ? font.getKerningValue(glyph, items[i + 1].glyph) * scale
+        : 0;
+    curX += adv + kern + (i < items.length - 1 ? track : 0);
+  }
+  return out;
+}
+
+function measureGlyphRunsWidth(items, fSize, track) {
+  let totalW = 0;
+  for (let i = 0; i < items.length; i++) {
+    const { font, glyph } = items[i];
+    const scale = fSize / font.unitsPerEm;
+    const adv = (glyph.advanceWidth || 0) * scale;
+    const kern =
+      i < items.length - 1 && items[i + 1].font === font
+        ? font.getKerningValue(glyph, items[i + 1].glyph) * scale
+        : 0;
+    totalW += adv + kern + (i < items.length - 1 ? track : 0);
+  }
+  return totalW;
 }
 
 function getInheritedSvgAttr(el, attr) {
@@ -215,7 +338,7 @@ function parseQuadBezierPath(dStr) {
 }
 
 function buildCurvedGlyphsPathData(
-  font,
+  fontOrList,
   rawText,
   fSize,
   track,
@@ -225,17 +348,22 @@ function buildCurvedGlyphsPathData(
   dyList,
   rotList
 ) {
-  const glyphs = font.stringToGlyphs(rawText);
-  if (!glyphs.length) return '';
-  const scale = fSize / font.unitsPerEm;
+  const items = resolveGlyphRuns(fontOrList, rawText);
+  if (!items || !items.length) return '';
+  const glyphs = items.map((it) => it.glyph);
 
   const widths = [];
   const steps = [];
   let totalW = 0;
-  for (let i = 0; i < glyphs.length; i++) {
-    const adv = (glyphs[i].advanceWidth || 0) * scale;
-    const kern = i < glyphs.length - 1 ? font.getKerningValue(glyphs[i], glyphs[i + 1]) * scale : 0;
-    const step = adv + kern + (i < glyphs.length - 1 ? track : 0);
+  for (let i = 0; i < items.length; i++) {
+    const { font, glyph } = items[i];
+    const scale = fSize / font.unitsPerEm;
+    const adv = (glyph.advanceWidth || 0) * scale;
+    const kern =
+      i < items.length - 1 && items[i + 1].font === font
+        ? font.getKerningValue(glyph, items[i + 1].glyph) * scale
+        : 0;
+    const step = adv + kern + (i < items.length - 1 ? track : 0);
     widths.push(adv);
     steps.push(step);
     totalW += step;
@@ -299,52 +427,59 @@ async function convertSvgTextToOutlines(svgStr) {
     const textEls = Array.from(svgEl.querySelectorAll('text'));
     if (!textEls.length) return svgStr;
 
-    // Pre-collect all characters per font family so each Google Font is fetched once
+    // Pre-collect all characters per font family across the full fallback stack
     const charsByFamily = new Map();
+    const weightByFamily = new Map();
     for (const tEl of textEls) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
-      const fam = getInheritedSvgAttr(tEl, 'font-family') || '';
-      const cleanFam = fam
-        .replace(/^['"]|['"]$/g, '')
-        .split(',')[0]
-        .trim();
-      if (!cleanFam) continue;
-      charsByFamily.set(cleanFam, (charsByFamily.get(cleanFam) || '') + rawText);
+      const stack = parseSvgFontStack(getInheritedSvgAttr(tEl, 'font-family') || '');
+      const wt = getInheritedSvgAttr(tEl, 'font-weight') || '';
+      for (const fam of stack) {
+        charsByFamily.set(fam, (charsByFamily.get(fam) || '') + rawText);
+        if (wt && !weightByFamily.has(fam)) weightByFamily.set(fam, wt);
+      }
     }
 
     const fontMap = new Map();
     for (const [cleanFam, chars] of charsByFamily.entries()) {
-      const f = await loadOpentypeFont(cleanFam, chars);
-      if (f) fontMap.set(cleanFam, f);
+      const slices = await loadOpentypeFontSlices(cleanFam, chars, weightByFamily.get(cleanFam));
+      if (slices && slices.length) fontMap.set(cleanFam, slices);
     }
 
     const curveCache = new Map();
     const copyAttrs = [
       'fill',
+      'fill-opacity',
       'stroke',
+      'stroke-opacity',
       'stroke-width',
       'stroke-linejoin',
+      'stroke-linecap',
+      'stroke-miterlimit',
+      'stroke-dasharray',
       'paint-order',
       'opacity',
       'transform',
       'filter',
+      'clip-path',
+      'mask',
     ];
 
     for (const tEl of textEls) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
 
-      const fam = getInheritedSvgAttr(tEl, 'font-family') || '';
-      const cleanFam = fam
-        .replace(/^['"]|['"]$/g, '')
-        .split(',')[0]
-        .trim();
+      const stack = parseSvgFontStack(getInheritedSvgAttr(tEl, 'font-family') || '');
       const fSize = parseFloat(getInheritedSvgAttr(tEl, 'font-size') || '16');
-      if (!cleanFam || !fSize || isNaN(fSize)) continue;
+      if (!stack.length || !fSize || isNaN(fSize)) continue;
 
-      const font = fontMap.get(cleanFam);
-      if (!font) continue;
+      const stackFonts = [];
+      for (const fam of stack) {
+        const slices = fontMap.get(fam);
+        if (slices && slices.length) stackFonts.push(...slices);
+      }
+      if (!stackFonts.length) continue;
 
       const track = parseFloat(getInheritedSvgAttr(tEl, 'letter-spacing') || '0') || 0;
       const tpEl = tEl.querySelector('textPath');
@@ -376,7 +511,7 @@ async function convertSvgTextToOutlines(svgStr) {
           .filter(Boolean)
           .map(Number);
         dStr = buildCurvedGlyphsPathData(
-          font,
+          stackFonts,
           rawText,
           fSize,
           track,
@@ -387,14 +522,21 @@ async function convertSvgTextToOutlines(svgStr) {
           rotList
         );
       } else {
+        const items = resolveGlyphRuns(stackFonts, rawText);
+        if (!items || !items.length) continue;
+
         const anchor = getInheritedSvgAttr(tEl, 'text-anchor') || 'start';
         const baseline = getInheritedSvgAttr(tEl, 'dominant-baseline') || 'alphabetic';
         const origX = parseFloat(tEl.getAttribute('x') || '0') || 0;
         let x = origX;
         let y = parseFloat(tEl.getAttribute('y') || '0') || 0;
+        const rawDy = (tEl.getAttribute('dy') || '').trim().split(/[\s,]+/)[0];
+        if (rawDy) {
+          const dyNum = parseFloat(rawDy);
+          if (!isNaN(dyNum)) y += rawDy.endsWith('em') ? dyNum * fSize : dyNum;
+        }
 
-        const otOpts = track ? { letterSpacing: track / fSize } : {};
-        const advW = font.getAdvanceWidth(rawText, fSize, otOpts);
+        const advW = measureGlyphRunsWidth(items, fSize, track);
         if (anchor === 'middle') x -= advW / 2;
         else if (anchor === 'end') x -= advW;
 
@@ -405,13 +547,13 @@ async function convertSvgTextToOutlines(svgStr) {
         }
 
         if (baseline === 'central' || baseline === 'middle') {
-          const asc = (font.ascender / font.unitsPerEm) * fSize;
-          const desc = (font.descender / font.unitsPerEm) * fSize;
+          const refFont = items[0].font;
+          const asc = (refFont.ascender / refFont.unitsPerEm) * fSize;
+          const desc = (refFont.descender / refFont.unitsPerEm) * fSize;
           y += (asc + desc) * 0.36;
         }
 
-        const pathObj = font.getPath(rawText, x, y, fSize, otOpts);
-        dStr = pathObj.toPathData(3);
+        dStr = buildStraightGlyphsPathData(items, x, y, fSize, track);
       }
 
       if (!dStr) continue;

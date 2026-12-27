@@ -502,6 +502,7 @@ function initExportEvents() {
       includeCropMarks: !!ui.stickerBleed && ui.cropMarks,
       widthAttr: `${outMm}mm`,
       heightAttr: `${outMm}mm`,
+      forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_SealBack_${stMm}mm.svg`);
     toast('Downloaded Seal Back SVG');
@@ -562,6 +563,7 @@ function initExportEvents() {
             includeCropMarks: bleed && ui.cropMarks,
             widthAttr: `${outMm}mm`,
             heightAttr: `${outMm}mm`,
+            forVectorExport: true,
           })
         );
       }
