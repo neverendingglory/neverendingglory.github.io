@@ -1,10 +1,4 @@
 /* Haku editor chrome only. Artwork retains its own type and print colours. */
-body {
-  --hp-serif: 'Cormorant Garamond','Noto Serif JP',Georgia,serif;
-  --hp-ui: 'IBM Plex Sans','Noto Sans JP',system-ui,sans-serif;
-  --hp-edge: color-mix(in srgb,var(--line) 78%,var(--ink));
-  --hp-accent: color-mix(in srgb,var(--red) 12%,var(--sheet));
-}
 #pressHeader, #compactToolsBar, #pressLab {font-family:var(--hp-ui)}
 :is(#pressHeader,#compactToolsBar,#pressLab) button {
   transition:background-color .14s,color .14s,border-color .14s;
@@ -61,7 +55,7 @@ body {
   font:600 13px var(--hp-ui);flex:none;border-radius:3px;
 }
 #pressLab #labHome63:is(:hover,[aria-pressed=true]) {background:#f7eccf;color:#34251c}
-#pressLab > section.is-home63 {background:var(--paper);color:var(--ink);min-width:0;padding:clamp(12px,2.2vw,36px)!important}
+#pressLab > section.is-home63 {background:var(--paper);color:var(--ink);min-width:0;padding:clamp(12px,2.2vw,36px)}
 .rooms63 {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.25vw,22px);
   max-width:1380px;margin:auto;align-content:start;

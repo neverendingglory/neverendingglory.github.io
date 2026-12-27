@@ -25,7 +25,7 @@ def main():
         for name in files:
             src=ROOT/name
             if src.is_dir():
-                shutil.copytree(src,stage/name,ignore=shutil.ignore_patterns('.*','__pycache__','*.map'))
+                shutil.copytree(src,stage/name,ignore=shutil.ignore_patterns('.*','__pycache__','*.map','b64'))
             else:
                 shutil.copy2(src,stage/name)
         (stage/'.nojekyll').touch()

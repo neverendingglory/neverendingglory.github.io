@@ -9,8 +9,8 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background-color: #efe7d8;
-  color: #1d1b18;
+  background-color: var(--paper);
+  color: var(--ink);
 }
 @media (max-width: 1023px) {
   html,
@@ -85,13 +85,13 @@ body {
 
 /* Double brass hairline divider */
 .double-rule-b {
-  border-bottom: 3px double #9e7f40;
+  border-bottom: 3px double var(--hp-gilt);
 }
 .double-rule-t {
-  border-top: 3px double #9e7f40;
+  border-top: 3px double var(--hp-gilt);
 }
 .double-rule-r {
-  border-right: 3px double #9e7f40;
+  border-right: 3px double var(--hp-gilt);
 }
 
 /* Print-ink flat button states */
@@ -1066,9 +1066,6 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
 
 /* Design Lab */
 #pressLab {
-  margin: auto;
-  width: min(1140px, 96vw);
-  height: min(870px, 94dvh);
   font:
     14px/1.45 system-ui,
     sans-serif;
@@ -3266,9 +3263,6 @@ body.is-resizing-sidebar {
   min-height: 0;
 }
 @media (min-width: 761px) {
-  #pressLab[open] {
-    width: min(1270px, 96vw);
-  }
   #pressLab header {
     grid-column: 1/-1;
   }
@@ -3634,11 +3628,6 @@ body[data-workspace='Create'] #pinnedToolsBar {
 /* Visually distinct destructive actions */
 .btn-danger {
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.btn-danger:hover {
-  background-color: rgba(155, 28, 28, 0.12) !important;
-  border-color: #9b1c1c !important;
-  color: #7f1d1d !important;
 }
 
 /* Tactile value feedback pulse on slider changes */
@@ -4115,7 +4104,6 @@ body[data-theme='aizome'] .ink-btn-oxblood:hover {
 }
 body[data-theme='aizome'] .text-oxblood { color: #e0b868; }
 body[data-theme='aizome'] .text-brass-dark { color: #8eb2db; }
-body[data-theme='aizome'] #headerTopBar { background: #0c1726; }
 
 /* 3. Consistent dark-mode coverage across EVERY panel (Sumi & Aizome) */
 body.theme-sumi-night .pinned-bar {
@@ -4195,14 +4183,6 @@ body.theme-sumi-night .featured-looks-picker {
   background: var(--paper);
   border-color: var(--line);
 }
-body.theme-sumi-night .btn-danger {
-  color: #ff9f9f !important;
-  border-color: rgba(255, 130, 130, 0.45) !important;
-}
-body.theme-sumi-night .btn-danger:hover {
-  background-color: rgba(255, 110, 110, 0.16) !important;
-  border-color: #ff8f8f !important;
-}
 
 /* Redesigned theme-aware toast notification */
 
@@ -4211,8 +4191,8 @@ body.theme-sumi-night .btn-danger:hover {
   margin: 4px 0;
   padding: 6px;
   border-radius: 3px;
-  border: 1px solid var(--line, #d6c8ad);
-  background: var(--paper, #faf7ef);
+  border: 1px solid var(--line);
+  background: var(--paper);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -4222,7 +4202,7 @@ body.theme-sumi-night .btn-danger:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--muted, #645f55);
+  color: var(--muted);
 }
 .theme-picker-grid {
   display: grid;
@@ -4247,8 +4227,8 @@ body.theme-sumi-night .btn-danger:hover {
 }
 .theme-picker-chip[aria-pressed='true'],
 .theme-picker-chip:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
+  border-color: var(--red);
+  color: var(--red);
 }
 .appearance-row {
   display: flex;
@@ -4256,7 +4236,7 @@ body.theme-sumi-night .btn-danger:hover {
   justify-content: space-between;
   gap: 6px;
   font-size: 10px;
-  color: var(--muted, #645f55);
+  color: var(--muted);
 }
 .appearance-seg {
   display: inline-flex;
@@ -4267,15 +4247,15 @@ body.theme-sumi-night .btn-danger:hover {
   font-size: 10px;
   font-weight: 600;
   border-radius: 2px;
-  border: 1px solid var(--line, #cbb994);
-  background: var(--sheet, #fffdf8);
-  color: var(--ink, #282722);
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink);
   cursor: pointer;
 }
 .appearance-seg button[aria-pressed='true'] {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 
 /* Interface density modes */

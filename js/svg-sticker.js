@@ -1966,7 +1966,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     bodySection = `
       <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
       <rect x="86" y="392" width="276" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
-      <text x="224" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">標本諸元 · SPECIMEN</text>
+      <text x="224" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', 'Dela Gothic One', 'Yuji Boku', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">標本諸元 · SPECIMEN</text>
 
       <!-- Upper zukan measurements -->
       <line x1="68" y1="530" x2="932" y2="530" stroke="${ink}" stroke-width="2"/>
@@ -1974,27 +1974,27 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       <line x1="644" y1="424" x2="644" y2="656" stroke="${rule}" stroke-width="2"/>
 
       <g text-anchor="middle">
-        <text x="212" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">身長 · HT</text>
+        <text x="212" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">身長 · HT</text>
         <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="38" font-weight="700" fill="${ink}">${escXml(String(effHeight).slice(0, 12))}</text>
 
-        <text x="500" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">体重 · WT</text>
+        <text x="500" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">体重 · WT</text>
         <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="36" font-weight="700" fill="${ink}">${escXml(String(effWeight).slice(0, 12))}</text>
 
-        <text x="788" y="454" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" fill="${inkSoft}">出現地 · ORIGIN</text>
-        <text x="788" y="498" font-family="'IBM Plex Sans', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(effOrigin).slice(0, 14))}</text>
+        <text x="788" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">出現地 · ORIGIN</text>
+        <text x="788" y="498" font-family="'IBM Plex Sans', 'Dela Gothic One', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(effOrigin).slice(0, 14))}</text>
       </g>
 
       <!-- Lower square ink-pip ratings -->
       <g>
-        <text x="92" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">攻撃 PWR</text>
+        <text x="92" y="566" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="19" font-weight="700" fill="${inkSoft}">攻撃 PWR</text>
         <text x="332" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${stamp}">${pwr}</text>
         ${buildPips(pwr, 92, 594, stamp)}
 
-        <text x="380" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">防御 DEF</text>
+        <text x="380" y="566" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="19" font-weight="700" fill="${inkSoft}">防御 DEF</text>
         <text x="620" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${ink}">${def}</text>
         ${buildPips(def, 380, 594, ink)}
 
-        <text x="668" y="566" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="700" fill="${inkSoft}">敏捷 SPD</text>
+        <text x="668" y="566" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="19" font-weight="700" fill="${inkSoft}">敏捷 SPD</text>
         <text x="908" y="566" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="26" font-weight="700" fill="${ink}">${spd}</text>
         ${buildPips(spd, 668, 594, ink)}
       </g>`;
@@ -2010,12 +2010,12 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     bodySection = `
       <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
       <rect x="86" y="392" width="256" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
-      <text x="214" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">解説 · FIELD NOTES</text>
+      <text x="214" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', 'Dela Gothic One', 'Yuji Boku', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">解説 · FIELD NOTES</text>
       ${guideLines}
       ${loreLines
         .map(
           (ln, i) =>
-            `<text x="98" y="${474 + i * 44}" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="27" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+            `<text x="98" y="${474 + i * 44}" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="27" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
         )
         .join('')}`;
   }
@@ -2104,7 +2104,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     <line x1="68" y1="150" x2="932" y2="150" stroke="${ink}" stroke-width="3"/>
 
     <!-- Zone 2: Character Identity + Monochrome Ink Cameo + Vertical Tategaki Column -->
-    <text x="72" y="182" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="600" letter-spacing="2" fill="${inkSoft}">SPECIMEN · 標本名称</text>
+    <text x="72" y="182" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" letter-spacing="2" fill="${inkSoft}">SPECIMEN · 標本名称</text>
     <text x="72" y="256" font-family="${titleFontFam}" font-size="${titleSize}" font-weight="700" letter-spacing="2" fill="${ink}">${escXml(titleStr.slice(0, 18))}</text>
     ${
       jpSub
@@ -2112,7 +2112,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
         : `<text x="72" y="312" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="600" letter-spacing="1" fill="${stamp}">${escXml(colourwayStr.toUpperCase().slice(0, 24))}</text>`
     }
     <line x1="72" y1="340" x2="626" y2="340" stroke="${rule}" stroke-width="2"/>
-    <text x="72" y="370" font-family="'IBM Plex Mono', monospace" font-size="19" font-weight="600" fill="${inkSoft}">${escXml((c && c.kanjiText) || '箔')} · ${stMm}㎜角 · ${escXml(borderMotif.toUpperCase())}</text>
+    <text x="72" y="370" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="19" font-weight="600" fill="${inkSoft}">${escXml((c && c.kanjiText) || '箔')} · ${stMm}㎜角 · ${escXml(borderMotif.toUpperCase())}</text>
 
     <!-- Monochrome Offset Cameo Frame -->
     <rect x="650" y="166" width="204" height="196" fill="${paperWell}" stroke="${ink}" stroke-width="3"/>
@@ -2134,14 +2134,14 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     ${rumorLines
       .map(
         (ln, i) =>
-          `<text x="500" y="${rumorLines.length === 1 ? 736 : 724 + i * 32}" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Sans', 'Noto Sans JP', sans-serif" font-size="24" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+          `<text x="500" y="${rumorLines.length === 1 ? 736 : 724 + i * 32}" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="24" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
       )
       .join('')}
 
     <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
     <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
     <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>
-    <text x="72" y="886" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="600" fill="${inkSoft}">非売品 · ${stMm}㎜角 URA-SEAL · ${escXml(st.label.toUpperCase())}</text>
+    <text x="72" y="886" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="20" font-weight="600" fill="${inkSoft}">非売品 · ${stMm}㎜角 URA-SEAL · ${escXml(st.label.toUpperCase())}</text>
     ${kenMarkup}
     ${hankoMarkup}
 

@@ -86,7 +86,7 @@ body.theme-sumi-night .art-edit-handle {
   aspect-ratio: 1;
   border-radius: 3px;
   overflow: hidden;
-  background: var(--paper, #faf7ef);
+  background: var(--paper);
 }
 #featuredLooksGrid .featured-mini-svg svg {
   width: 100%;
@@ -100,11 +100,6 @@ body.theme-sumi-night .art-edit-handle {
 
 /* Design Lab fit-to-screen layout */
 @media (min-width: 761px) {
-  #pressLab[open] {
-    height: min(92dvh, 860px);
-    max-height: 94dvh;
-    overflow: hidden;
-  }
   #pressLab nav button {
     padding: 5px 10px;
     font-size: 12.5px;
@@ -152,12 +147,12 @@ body.theme-sumi-night .art-edit-handle {
 
 /* Fix pale unreadable caption inside #ornamentSwatch (was inheriting header small color) */
 #pressLab #ornamentSwatch {
-  border: 1px solid var(--line, #ded3c0);
+  border: 1px solid var(--line);
   border-radius: 4px;
-  color: var(--ink, #282722);
+  color: var(--ink);
 }
 #pressLab #ornamentSwatch small {
-  color: var(--muted, #5c4b3b) !important;
+  color: var(--muted) !important;
   opacity: 1 !important;
   font-size: 11px;
 }
@@ -172,9 +167,9 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 /* Backing card scope toggle */
 #btnCardScopeShared[aria-pressed='true'],
 #btnCardScopeIndependent[aria-pressed='true'] {
-  border-color: var(--red, #9e3023) !important;
-  color: var(--red, #9e3023) !important;
-  background: var(--wash, #f4e9d6) !important;
+  border-color: var(--red) !important;
+  color: var(--red) !important;
+  background: var(--wash) !important;
 }
 
 /* View controls use the desktop rail or a short touch menu, never two nav bars. */
@@ -616,48 +611,12 @@ body[data-theme='shiro'] .collection-split-compare {
    - Sculpted dark-theme top rim highlights & quiet micro-transitions
    ========================================================================== */
 
-:root {
-  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-serif: 'Cormorant Garamond', 'Shippori Mincho', Georgia, serif;
-  --rad-sm: 2px;
-  --rad-md: 4px;
-  --rad-lg: 8px;
-  --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
-  --track-empty: rgba(158, 127, 64, 0.34);
-  --surface-pill-bg: rgba(250, 246, 238, 0.86);
-  --surface-pill-border: rgba(158, 127, 64, 0.36);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235a5042' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
-}
-
-body.theme-sumi-night {
-  --track-empty: rgba(212, 185, 130, 0.24);
-  --surface-pill-bg: rgba(26, 27, 25, 0.84);
-  --surface-pill-border: rgba(212, 185, 130, 0.28);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23d4c5a9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
-}
-
-body[data-theme='aizome'] {
-  --track-empty: rgba(142, 178, 219, 0.28);
-  --surface-pill-bg: rgba(19, 34, 56, 0.86);
-  --surface-pill-border: rgba(142, 178, 219, 0.32);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a9c0dc' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
-}
-
-body[data-theme='shiro'] {
-  --track-empty: rgba(25, 28, 32, 0.16);
-  --surface-pill-bg: rgba(255, 255, 255, 0.88);
-  --surface-pill-border: rgba(25, 28, 32, 0.14);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%234a525e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
-}
-
 /* 1. Unified Typography & 3-Step Radius Scale */
 body,
 #pressHeader,
 #studioSidebar,
 #stageStatusRail,
 #stageSurfaceBar,
-#pressLab,
 #starterGalleryDialog,
 #projectsModal,
 #preflightModal {
@@ -927,10 +886,10 @@ input[type='range'] {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    var(--red, #9e3023) 0%,
-    var(--red, #9e3023) var(--range-pct, 50%),
-    var(--track-empty, rgba(158, 127, 64, 0.34)) var(--range-pct, 50%),
-    var(--track-empty, rgba(158, 127, 64, 0.34)) 100%
+    var(--red) 0%,
+    var(--red) var(--range-pct, 50%),
+    var(--track-empty) var(--range-pct, 50%),
+    var(--track-empty) 100%
   );
   cursor: pointer;
 }
@@ -938,26 +897,26 @@ input[type='range']::-webkit-slider-thumb {
   width: 11px;
   height: 15px;
   border-radius: 2px;
-  background: var(--ink, #1d1b18);
-  border: 1.5px solid var(--sheet, #faf6ee);
-  box-shadow: 0 0 0 1px var(--red, #9e3023), 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--ink);
+  border: 1.5px solid var(--sheet);
+  box-shadow: 0 0 0 1px var(--red), 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
 }
 input[type='range']::-webkit-slider-thumb:hover {
-  background: var(--red, #9e3023);
+  background: var(--red);
   transform: scale(1.12);
 }
 input[type='range']::-moz-range-thumb {
   width: 11px;
   height: 15px;
   border-radius: 2px;
-  background: var(--ink, #1d1b18);
-  border: 1.5px solid var(--sheet, #faf6ee);
-  box-shadow: 0 0 0 1px var(--red, #9e3023), 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--ink);
+  border: 1.5px solid var(--sheet);
+  box-shadow: 0 0 0 1px var(--red), 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
 }
 input[type='range']::-moz-range-thumb:hover {
-  background: var(--red, #9e3023);
+  background: var(--red);
   transform: scale(1.12);
 }
 
@@ -983,7 +942,7 @@ input[type='color'] {
   transition: transform 120ms var(--ease-craft), box-shadow 120ms var(--ease-craft);
 }
 input[type='color']::-webkit-color-swatch {
-  border: 1px solid var(--line, #9e7f40);
+  border: 1px solid var(--line);
   border-radius: var(--rad-sm);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
@@ -995,14 +954,12 @@ input[type='color']:hover {
 body.theme-sumi-night #studioSidebar .folio-card,
 body.theme-sumi-night #pressHeader .header-popover,
 body.theme-sumi-night #stageSurfaceBar,
-body.theme-sumi-night #pressLab,
 body.theme-sumi-night #starterGalleryDialog,
 body.theme-sumi-night #projectsModal > div,
 body.theme-sumi-night #preflightModal > div,
 body[data-theme='aizome'] #studioSidebar .folio-card,
 body[data-theme='aizome'] #pressHeader .header-popover,
 body[data-theme='aizome'] #stageSurfaceBar,
-body[data-theme='aizome'] #pressLab,
 body[data-theme='aizome'] #starterGalleryDialog,
 body[data-theme='aizome'] #projectsModal > div,
 body[data-theme='aizome'] #preflightModal > div {
@@ -1068,8 +1025,8 @@ body[data-theme='aizome'] #preflightModal > div {
 .folio-swatch {
   gap: 8px;
   min-height: 30px;
-  background-color: var(--paper, #f5efe3);
-  border-color: var(--line, #d8ccb5);
+  background-color: var(--paper);
+  border-color: var(--line);
   transition: border-color 140ms var(--ease-craft), background-color 140ms var(--ease-craft);
 }
 .folio-swatch:hover {
@@ -1084,7 +1041,7 @@ body[data-theme='aizome'] #preflightModal > div {
 .swatch-hex-btn {
   border: 1px solid transparent !important;
   background: transparent !important;
-  color: var(--muted, #61594d) !important;
+  color: var(--muted) !important;
   font-family: var(--font-mono) !important;
   font-size: 9.5px !important;
   font-weight: 600 !important;
@@ -1238,16 +1195,6 @@ body[data-theme='aizome'] #stagePlateFilmstrip {
    - Polished Create mode look tiles, button contrast & stage status rail
    ========================================================================== */
 
-:root {
-  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23faf6ee' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
-}
-body[data-theme='aizome'] {
-  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230e1a2b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
-}
-body[data-theme='shiro'] {
-  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
-}
-
 /* 1. True theme-native millimeter rulers (replace invert filter hack) */
 body.theme-sumi-night #stageRulerTop,
 body.theme-sumi-night #stageRulerLeft {
@@ -1342,27 +1289,27 @@ input[type='checkbox'].folio-chk {
   min-height: 14px;
   flex: none;
   margin: 0;
-  border-radius: var(--rad-sm, 2px);
-  border: 1.5px solid var(--line, #b5a384);
-  background-color: var(--sheet, #faf6ee);
+  border-radius: var(--rad-sm);
+  border: 1.5px solid var(--line);
+  background-color: var(--sheet);
   cursor: pointer;
   display: inline-grid;
   place-content: center;
   transition: background-color 120ms var(--ease-craft), border-color 120ms var(--ease-craft), box-shadow 120ms var(--ease-craft);
 }
 input[type='checkbox'].folio-chk:hover {
-  border-color: var(--red, #9e3023);
+  border-color: var(--red);
 }
 input[type='checkbox'].folio-chk:checked {
-  background-color: var(--red, #9e3023);
-  border-color: var(--red, #9e3023);
+  background-color: var(--red);
+  border-color: var(--red);
   background-image: var(--chk-tick);
   background-repeat: no-repeat;
   background-position: center;
   background-size: 10px 10px;
 }
 input[type='checkbox'].folio-chk:focus-visible {
-  outline: 2px solid var(--red, #9e3023);
+  outline: 2px solid var(--red);
   outline-offset: 1px;
 }
 input[type='checkbox'].folio-chk:disabled {
@@ -1371,9 +1318,9 @@ input[type='checkbox'].folio-chk:disabled {
 }
 
 .folio-subbox {
-  background-color: var(--paper, #f5efe3);
-  border: 1px solid var(--line, #d8ccb5);
-  border-radius: var(--rad-md, 4px);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--rad-md);
 }
 
 /* 3. Theme-native scrollbars for Shiro & Aizome */
@@ -1476,22 +1423,22 @@ body[data-theme='aizome'] #studioSidebar #compactToolsBar #createStepNav button[
 
 /* 2. Theme-native Design Lab (#pressLab) interior surfaces across all 4 themes */
 #pressLab {
-  background: var(--paper, #fbf8f1);
-  color: var(--ink, #282722);
+  background: var(--paper);
+  color: var(--ink);
 }
 #pressLab p {
-  color: var(--muted, #675643);
+  color: var(--muted);
 }
 #pressLab .labRow {
-  border-bottom-color: var(--line, #d4c4a9);
-  color: var(--ink, #282722);
+  border-bottom-color: var(--line);
+  color: var(--ink);
 }
 #pressLab .labGrid .selected {
-  outline: 2.5px solid var(--red, #902b20);
+  outline: 2.5px solid var(--red);
   outline-offset: 1px;
 }
 #pressLab .labPin {
-  color: var(--red, #852019);
+  color: var(--red);
 }
 #pressLab .labGrid article button:first-child {
   background: var(--sheet);
@@ -1531,7 +1478,7 @@ body[data-theme='aizome'] #pressLab nav button:hover:not(:disabled):not([aria-pr
 }
 body[data-theme='aizome'] #pressLab button.primary {
   background: var(--red);
-  color: #0e1a2b;
+  color: var(--on-red);
   border-color: var(--red);
   font-weight: 700;
 }
@@ -1541,11 +1488,11 @@ body[data-theme='aizome'] #pressLab button.primary {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
-  border-radius: var(--rad-sm, 2px);
-  border: 1px solid var(--line, #c7b89c);
+  border-radius: var(--rad-sm);
+  border: 1px solid var(--line);
   border-bottom-width: 2px;
-  background: var(--sheet, #faf6ee);
-  color: var(--red, #8b2320);
+  background: var(--sheet);
+  color: var(--red);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1582,7 +1529,7 @@ body[data-theme='aizome'] .plate-indep-dot {
 }
 body[data-theme='aizome'] #artEditorModal .ed-tool.bg-sumi {
   background-color: var(--red);
-  color: #0e1a2b;
+  color: var(--on-red);
 }
 body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
   background-color: #191c20;
@@ -1611,40 +1558,40 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 
 /* 1. Direct canvas editing: theme-native selection box, handles, rotation stem & frosted context menu */
 .desk-tool-btn {
-  border-color: var(--line, #cbb994);
-  background: var(--sheet, #faf6ee);
-  color: var(--ink, #1d1b18);
+  border-color: var(--line);
+  background: var(--sheet);
+  color: var(--ink);
   font-family: var(--font-ui);
 }
 .desk-tool-btn:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
+  border-color: var(--red);
+  color: var(--red);
 }
 .desk-tool-btn[aria-pressed='true'] {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 
 .art-selection-box {
-  border: 1.5px dashed color-mix(in srgb, var(--red, #9e3023) 72%, transparent);
-  border-radius: var(--rad-sm, 2px);
+  border: 1.5px dashed color-mix(in srgb, var(--red) 72%, transparent);
+  border-radius: var(--rad-sm);
 }
 .art-edit-handle {
-  border-color: var(--red, #9e3023);
-  background: var(--sheet, #faf6ee);
+  border-color: var(--red);
+  background: var(--sheet);
   transition: transform 110ms var(--ease-craft), background-color 110ms var(--ease-craft);
 }
 .art-edit-handle:hover {
   transform: scale(1.18);
-  background: var(--red, #9e3023);
+  background: var(--red);
 }
 .art-h-rot {
-  color: var(--red, #9e3023);
+  color: var(--red);
 }
 .art-h-rot:hover {
   transform: translateX(-50%) scale(1.12);
-  color: var(--sheet, #faf6ee);
+  color: var(--sheet);
 }
 .art-h-rot::after {
   content: '';
@@ -1654,64 +1601,64 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
   width: 1.5px;
   height: 7px;
   transform: translateX(-50%);
-  background: color-mix(in srgb, var(--red, #9e3023) 72%, transparent);
+  background: color-mix(in srgb, var(--red) 72%, transparent);
   pointer-events: none;
 }
 
 .stage-context-menu {
   padding: 5px;
-  background: var(--surface-pill-bg, var(--sheet));
-  color: var(--ink, #1d1b18);
+  background: var(--surface-pill-bg);
+  color: var(--ink);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .stage-context-menu button {
   font-family: var(--font-ui);
-  border-radius: var(--rad-sm, 2px);
+  border-radius: var(--rad-sm);
   transition: background-color 110ms var(--ease-craft), color 110ms var(--ease-craft);
 }
 .stage-context-menu button:hover {
-  background: var(--wash, #f4e9d6);
-  color: var(--red, #9e3023);
+  background: var(--wash);
+  color: var(--red);
 }
 
 /* 2. Visual galleries, recent trays & hover zoom card unified onto theme tokens */
 .collection-mini-svg,
 .gallery-zoom-art {
-  background: var(--paper, #f2eadb);
-  border: 1px solid var(--line, #d8ccb5);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 .featured-edit-btn {
-  border-color: var(--line, #cbb994);
+  border-color: var(--line);
   font-family: var(--font-ui);
   transition: border-color 120ms var(--ease-craft), color 120ms var(--ease-craft), background-color 120ms var(--ease-craft);
 }
 .featured-edit-btn:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 .featured-looks-picker {
-  border-color: var(--line, #cbb994);
-  border-radius: var(--rad-md, 4px);
-  background: var(--paper, #f5efe3);
+  border-color: var(--line);
+  border-radius: var(--rad-md);
+  background: var(--paper);
 }
 .gallery-size-btn {
   font-family: var(--font-mono);
-  border-color: var(--line, #cbb994);
+  border-color: var(--line);
 }
 .gallery-size-btn[aria-pressed='true'],
 .gallery-size-btn:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 .visual-strip button,
 .palette-visual-card,
 .recent-foil-chip {
-  border-color: var(--line, #cbb994);
-  background: var(--sheet, #faf6ee);
-  color: var(--ink, #1d1b18);
+  border-color: var(--line);
+  background: var(--sheet);
+  color: var(--ink);
   font-family: var(--font-ui);
   transition: border-color 130ms var(--ease-craft), background-color 130ms var(--ease-craft), color 130ms var(--ease-craft), transform 130ms var(--ease-craft);
 }
@@ -1720,28 +1667,28 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 .palette-visual-card[aria-pressed='true'],
 .palette-visual-card:hover,
 .recent-foil-chip:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 .recent-materials-tray {
-  border-top-color: var(--line, #d8ccb5);
+  border-top-color: var(--line);
 }
 .recent-materials-row {
-  color: var(--muted, #6e6558);
+  color: var(--muted);
 }
 .recent-colour-dot {
-  border-color: var(--line, #9e7f40);
+  border-color: var(--line);
   transition: transform 110ms var(--ease-craft);
 }
 .recent-colour-dot:hover {
   transform: scale(1.15);
 }
 .gallery-zoom-tip {
-  border-radius: var(--rad-md, 4px);
-  border: 1px solid var(--red, #9e3023);
-  background: var(--surface-pill-bg, var(--sheet));
-  color: var(--ink, #1d1b18);
+  border-radius: var(--rad-md);
+  border: 1px solid var(--red);
+  background: var(--surface-pill-bg);
+  color: var(--ink);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 12px 28px rgba(20, 15, 10, 0.26);
@@ -1758,14 +1705,14 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 
 /* 4. Project dashboard & Hanko studio refinement */
 .autosave-status-pill {
-  border-radius: var(--rad-sm, 2px);
+  border-radius: var(--rad-sm);
   font-family: var(--font-mono);
 }
 .project-card {
   transition: transform 140ms var(--ease-craft), border-color 140ms var(--ease-craft), box-shadow 140ms var(--ease-craft);
 }
 .project-card:hover {
-  border-color: var(--red, #9e3023);
+  border-color: var(--red);
   box-shadow: 0 6px 16px rgba(20, 15, 10, 0.12);
 }
 .project-thumb-empty,
@@ -1773,7 +1720,7 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
   font-family: var(--font-serif);
 }
 .hanko-preview-box {
-  border-radius: var(--rad-md, 4px);
+  border-radius: var(--rad-md);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(20, 15, 10, 0.08);
 }
 
@@ -1797,93 +1744,93 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 /* 1. Inspector core typography & form primitives onto theme tokens */
 .folio-head,
 .folio-head-sumi {
-  border-bottom-color: var(--line, #d8ccb5);
+  border-bottom-color: var(--line);
 }
 .folio-head {
-  color: var(--red, #8b2320);
+  color: var(--red);
 }
 .folio-head-sumi {
-  color: var(--ink, #1d1b18);
+  color: var(--ink);
 }
 .folio-field,
 .folio-field-sm {
-  background-color: var(--paper, #f5efe3);
-  border: 1px solid var(--line, #c7b89c);
-  color: var(--ink, #1d1b18);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-family: var(--font-ui);
   transition: border-color 130ms var(--ease-craft), background-color 130ms var(--ease-craft), box-shadow 130ms var(--ease-craft);
 }
 .folio-field:focus,
 .folio-field-sm:focus {
-  border-color: var(--red, #8b2320);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red, #8b2320) 18%, transparent);
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 18%, transparent);
 }
 .folio-range-row {
-  color: var(--muted, #61594d);
+  color: var(--muted);
   font-family: var(--font-ui);
   font-weight: 500;
 }
 .folio-val {
   font-family: var(--font-mono);
-  color: var(--red, #8b2320);
+  color: var(--red);
   font-variant-numeric: tabular-nums;
 }
 .folio-check {
-  color: var(--ink, #1d1b18);
+  color: var(--ink);
   font-family: var(--font-ui);
 }
 
 /* 2. Pinned tools bar & section reset icons onto theme tokens */
 .pinned-bar {
-  background: var(--paper, #f5efe3);
-  border-bottom: 1px solid var(--line, #d6c8ad);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
 .pinned-lbl {
   font-family: var(--font-mono);
-  color: var(--muted, #756b5e);
+  color: var(--muted);
 }
 .pinned-chip {
-  border-color: var(--line, #cbb994);
-  background: var(--sheet, #faf6ee);
-  color: var(--ink, #1d1b18);
+  border-color: var(--line);
+  background: var(--sheet);
+  color: var(--ink);
   font-family: var(--font-ui);
 }
 .pinned-chip:hover {
-  border-color: var(--red, #9e3023);
-  color: var(--red, #9e3023);
-  background: var(--wash, #f4e9d6);
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--wash);
 }
 .pinned-edit-btn {
-  border-color: var(--line, #cbb994);
-  color: var(--muted, #756b5e);
+  border-color: var(--line);
+  color: var(--muted);
   font-family: var(--font-ui);
 }
 .pinned-edit-btn:hover,
 .pinned-edit-btn[aria-expanded='true'] {
-  color: var(--red, #9e3023);
-  border-color: var(--red, #9e3023);
+  color: var(--red);
+  border-color: var(--red);
 }
 .pinned-picker {
-  border-top-color: var(--line, #d6c8ad);
+  border-top-color: var(--line);
 }
 .pinned-opt {
-  color: var(--ink, #1d1b18);
+  color: var(--ink);
   font-family: var(--font-ui);
 }
 .pinned-opt input {
-  accent-color: var(--red, #9e3023);
+  accent-color: var(--red);
 }
 .folio-reset-btn {
-  color: var(--muted, #786f62);
+  color: var(--muted);
 }
 .folio-reset-btn:hover {
-  color: var(--red, #9e3023);
-  border-color: color-mix(in srgb, var(--red, #9e3023) 45%, transparent);
-  background: var(--wash, #f4e9d6);
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--wash);
 }
 @keyframes hakuValPulse {
   0% {
-    color: var(--red, #9e3023);
+    color: var(--red);
     transform: scale(1.08);
   }
   100% {
@@ -1893,7 +1840,7 @@ body[data-theme='shiro'] #artEditorModal .ed-tool.bg-sumi {
 
 /* 3. Frosted header popovers (#menuFilesPopover & #menuExportPopover) */
 #pressHeader .header-popover {
-  background: var(--surface-pill-bg, var(--sheet));
+  background: var(--surface-pill-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   padding: 6px;
@@ -1935,9 +1882,9 @@ body[data-theme='aizome'] #pressHeader .header-popover #btnQuickExport {
 
 /* 4. Frosted theme-native #toast with mobile bottom-nav clearance */
 #toast {
-  background: var(--surface-pill-bg, var(--sheet)) !important;
+  background: var(--surface-pill-bg) !important;
   color: var(--ink) !important;
-  border: 1px solid var(--surface-pill-border, var(--line)) !important;
+  border: 1px solid var(--surface-pill-border) !important;
   border-left: 3px solid var(--red) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1961,7 +1908,7 @@ body[data-theme='aizome'] #pressHeader .header-popover #btnQuickExport {
 
 /* 5. Head library grid, empty-stage drop prompt & filmstrip drag cues */
 #headLibraryGrid button[data-hslot] {
-  border-radius: var(--rad-md, 4px) !important;
+  border-radius: var(--rad-md) !important;
   transition: transform 130ms var(--ease-craft), border-color 130ms var(--ease-craft), box-shadow 130ms var(--ease-craft);
 }
 #headLibraryGrid button[data-hslot]:hover {
@@ -1970,10 +1917,10 @@ body[data-theme='aizome'] #pressHeader .header-popover #btnQuickExport {
   box-shadow: 0 4px 10px rgba(20, 15, 10, 0.14);
 }
 .btn-drop-head-prompt {
-  background: var(--surface-pill-bg, var(--sheet)) !important;
+  background: var(--surface-pill-bg) !important;
   color: var(--ink) !important;
   border: 1.5px dashed var(--red) !important;
-  border-radius: var(--rad-md, 4px) !important;
+  border-radius: var(--rad-md) !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px rgba(20, 15, 10, 0.18) !important;
@@ -2002,10 +1949,10 @@ body[data-theme='aizome'] .btn-drop-head-prompt:hover {
 
 /* 1. Active tab underlines & oxblood utility classes mapped to var(--red) */
 .border-oxblood {
-  border-color: var(--red, #8b2320) !important;
+  border-color: var(--red) !important;
 }
 body[data-theme='shiro'] .text-oxblood {
-  color: var(--red, #b52820);
+  color: var(--red);
 }
 body[data-theme='shiro'] .bg-sumi,
 body[data-theme='shiro'] .ink-btn-sumi {
@@ -2017,7 +1964,7 @@ body[data-theme='shiro'] .ink-btn-sumi:hover {
   background-color: #2d323a;
 }
 body[data-theme='shiro'] .ink-btn-oxblood {
-  background-color: var(--red, #b52820);
+  background-color: var(--red);
   color: #ffffff;
   border-color: #941f18;
 }
@@ -2087,20 +2034,12 @@ body[data-theme='aizome'] .ink-btn-sumi:hover {
    - Traditional dark-green Japanese Cutting Mat desk surface
    ========================================================================== */
 
-/* 1. Warm Washi toward vermilion shuiro stamp ink & quieter warm-stone rules */
-:root {
-  --red: #b83224;
-  --line: #d4cab8;
-}
-
-/* Light paper header for Washi & Shiro (Sumi & Aizome stay dark) */
+/* Light paper header accents for Washi & Shiro */
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerTopBar {
-  background: var(--sheet, #faf6ee);
-  color: var(--ink, #1d1b18);
-  border-bottom: 1px solid var(--line, #d4cab8);
+  color: var(--ink);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #mastheadBrandTitle {
-  color: var(--ink, #1d1b18);
+  color: var(--ink);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) .headerBrandMark > div:first-child {
   background: #c83728;
@@ -2109,35 +2048,35 @@ body:not(.theme-sumi-night):not([data-theme='aizome']) .headerBrandMark > div:fi
   box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.35), 0 1px 4px rgba(160, 38, 25, 0.22);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs {
-  background: var(--paper, #f1eadc);
-  border: 1px solid var(--line, #d4cab8);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > button,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > select {
-  color: var(--muted, #5c5347);
+  color: var(--muted);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button[aria-pressed='true'] {
-  background: var(--sheet, #ffffff);
-  color: var(--ink, #1d1b18);
-  box-shadow: 0 1px 3px rgba(29, 27, 24, 0.1), inset 0 -2px 0 var(--red, #b83224);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(29, 27, 24, 0.1), inset 0 -2px 0 var(--red);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #workspaceTabs button:not([aria-pressed='true']):hover,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > button:hover,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions > select:hover {
-  color: var(--ink, #1d1b18);
-  background: var(--wash, #ece3d2);
+  color: var(--ink);
+  background: var(--wash);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #selStudioLang {
   color-scheme: light;
-  color: var(--red, #b83224);
-  border: 1px solid var(--line, #d4cab8);
-  background: var(--paper, #f1eadc);
+  color: var(--red);
+  border: 1px solid var(--line);
+  background: var(--paper);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnSaveJson {
-  border: 1px solid var(--line, #d4cab8);
-  background: var(--paper, #f1eadc);
-  color: var(--ink, #1d1b18);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnHeaderExport {
   background: #c83728;
@@ -2148,10 +2087,7 @@ body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions #btnHeader
   color: #fffaf0;
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #headerActions :is(#btnMainUndo, #btnMainRedo)::before {
-  background-color: var(--ink, #1d1b18);
-}
-body[data-theme='shiro'] #headerTopBar {
-  background: #ffffff;
+  background-color: var(--ink);
 }
 body[data-theme='shiro'] #workspaceTabs {
   background: #f2f4f8;
@@ -2175,7 +2111,7 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
   }
   html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[aria-pressed='true']::after {
     opacity: 0.78;
-    color: var(--red, #b83224);
+    color: var(--red);
   }
   html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Create']::after {
     content: '制作';
@@ -2185,11 +2121,6 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
   }
   html:not([lang^='ja']):not([lang^='zh']) #workspaceTabs button[data-workspace='Production']::after {
     content: '入稿';
-  }
-  body.theme-sumi-night #workspaceTabs button[aria-pressed='true']::after,
-  body[data-theme='aizome'] #workspaceTabs button[aria-pressed='true']::after {
-    color: #2c2318;
-    opacity: 0.72;
   }
 }
 
@@ -2210,7 +2141,7 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
     writing-mode: vertical-rl;
     text-orientation: upright;
     font-weight: 600;
-    color: var(--ink, #1d1b18);
+    color: var(--ink);
     user-select: none;
   }
   .desk-yakisugi #deskProofSlug,
@@ -2228,7 +2159,7 @@ body[data-theme='shiro'] #headerActions #selStudioLang {
     display: block;
     position: absolute;
     z-index: 5;
-    color: var(--ink, #1d1b18);
+    color: var(--ink);
   }
   .desk-yakisugi .desk-tonbo,
   .desk-cutting-mat .desk-tonbo {
@@ -2308,23 +2239,23 @@ body[data-theme='aizome'] main.workbench-desk.desk-cutting-mat {
 
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab header,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog header {
-  background: var(--sheet, #faf6ee);
-  color: var(--ink, #1d1b18);
-  border-bottom: 1px solid var(--line, #d4cab8);
+  background: var(--sheet);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #labClose,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #btnLabBack,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog #btnStarterClose {
-  background: var(--paper, #f1eadc);
-  color: var(--ink, #1d1b18);
-  border: 1px solid var(--line, #d4cab8);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #labClose:hover,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab #btnLabBack:hover,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #starterGalleryDialog #btnStarterClose:hover {
-  background: var(--wash, #ece3d2);
-  border-color: var(--red, #b83224);
-  color: var(--red, #b83224);
+  background: var(--wash);
+  border-color: var(--red);
+  color: var(--red);
 }
 body[data-theme='shiro'] #pressLab header,
 body[data-theme='shiro'] #starterGalleryDialog header {
@@ -2333,7 +2264,7 @@ body[data-theme='shiro'] #starterGalleryDialog header {
   border-bottom: 1px solid #d9dfe7;
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab nav button[aria-pressed='true'] {
-  background: var(--red, #b83224);
+  background: var(--red);
   color: #fffaf0;
 }
 #pwaUpdateBanner {
@@ -2353,7 +2284,7 @@ body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab nav button[aria
 }
 body:not(.theme-sumi-night):not([data-theme='aizome']) #pressLab header small,
 body:not(.theme-sumi-night):not([data-theme='aizome']) #lblLabPath {
-  color: var(--muted, #5c5347);
+  color: var(--muted);
 }
 body[data-theme='aizome'] #lblLabPath,
 body[data-theme='aizome'] #pressLab header small {
@@ -2374,13 +2305,13 @@ body[data-theme='shiro'] #starterStocksGrid button > span:first-child {
 
 /* 3. Active collection highlight on Create featured look tiles */
 #studioSidebar #featuredLooksGrid button[data-look][aria-pressed='true'] {
-  border-color: var(--red, #b83224);
-  box-shadow: 0 0 0 1px var(--red, #b83224), 0 4px 12px rgba(25, 18, 12, 0.14);
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red), 0 4px 12px rgba(25, 18, 12, 0.14);
 }
 #studioSidebar #featuredLooksGrid button[data-look][aria-pressed='true'] span {
-  background: var(--wash, #f4e9d6);
-  color: var(--red, #b83224);
-  border-top-color: color-mix(in srgb, var(--red, #b83224) 35%, var(--line, #d4cab8));
+  background: var(--wash);
+  color: var(--red);
+  border-top-color: color-mix(in srgb, var(--red) 35%, var(--line));
 }
 
 /* ==========================================================================
@@ -2406,46 +2337,47 @@ body.is-lab-page main.workbench-desk {
 
 /* Full-bleed page layout for #pressLab[open] */
 #pressLab[open] {
-  position: relative !important;
-  inset: auto !important;
-  width: 100% !important;
-  max-width: none !important;
-  height: 100% !important;
-  max-height: none !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   animation: none !important;
 }
 
 /* Streamlined sub-header bar inside full-page Design Lab */
 #pressLab > header {
-  padding: 8px 18px !important;
+  padding: 8px 18px;
   min-height: 44px;
 }
 #pressLab > header > strong {
-  font-size: 16px !important;
+  font-size: 16px;
 }
 #pressLab > header > small {
-  display: none !important;
+  display: none;
 }
 #pressLab #labClose {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  padding: 5px 11px !important;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
 }
 
 @media (min-width: 761px) {
   #pressLab[open] {
-    display: grid !important;
-    grid-template-columns: 204px minmax(0, 1fr) !important;
-    grid-template-rows: auto minmax(0, 1fr) !important;
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
   }
   #pressLab > section {
-    padding: 4px 28px 32px !important;
+    padding: 4px 28px 32px;
   }
 }
 
@@ -2454,7 +2386,7 @@ body.is-lab-page main.workbench-desk {
     overflow: hidden;
   }
   #pressLab[open] {
-    min-height: calc(100dvh - 108px) !important;
+    min-height: calc(100dvh - 108px);
   }
 }
 
@@ -2474,9 +2406,9 @@ body.is-lab-page main.workbench-desk {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  background-color: var(--paper, #f1eadc);
-  color: var(--ink, #1d1b18);
-  border: 1px solid var(--line, #d4cab8);
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 #pressLab #selLabPlate:not([hidden]) + #labClose {
   margin-left: 4px;
@@ -2488,9 +2420,9 @@ body.is-lab-page main.workbench-desk {
   flex-direction: column;
   gap: 5px;
   padding: 10px 12px;
-  background: var(--paper, #f1eadc);
-  border: 1px solid var(--line, #d4cab8);
-  border-radius: var(--rad-md, 4px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--rad-md);
 }
 .prod-spec-row {
   display: flex;
@@ -2498,13 +2430,13 @@ body.is-lab-page main.workbench-desk {
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  color: var(--muted, #5c5347);
+  color: var(--muted);
 }
 .prod-spec-row strong {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--ink, #1d1b18);
+  color: var(--ink);
 }
 .prod-group {
   display: flex;
@@ -2518,7 +2450,7 @@ body.is-lab-page main.workbench-desk {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted, #5c5347);
+  color: var(--muted);
 }
 .prod-group-grid {
   display: grid;
@@ -2530,9 +2462,9 @@ body.is-lab-page main.workbench-desk {
   text-align: center;
 }
 #studioSidebar #compactToolsBar .prod-group-grid button.prod-primary-btn {
-  background: var(--red, #b83224);
-  color: var(--sheet, #fffaf0);
-  border-color: var(--red, #b83224);
+  background: var(--red);
+  color: var(--sheet);
+  border-color: var(--red);
   font-weight: 650;
 }
 body[data-theme='aizome'] #studioSidebar #compactToolsBar .prod-group-grid button.prod-primary-btn {
@@ -2541,12 +2473,12 @@ body[data-theme='aizome'] #studioSidebar #compactToolsBar .prod-group-grid butto
 
 /* 3. Calmer 1px theme-native modal shells for all 5 legacy modals */
 :is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) > div {
-  border: 1px solid var(--line, #d4cab8) !important;
+  border: 1px solid var(--line) !important;
   box-shadow: 0 20px 54px rgba(18, 14, 10, 0.28) !important;
 }
 :is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) .double-rule-b {
-  border-bottom: 1px solid var(--line, #d4cab8) !important;
+  border-bottom: 1px solid var(--line) !important;
 }
 :is(#artEditorModal, #preflightModal, #batchImportModal, #shortcutsModal, #projectsModal) .double-rule-t {
-  border-top: 1px solid var(--line, #d4cab8) !important;
+  border-top: 1px solid var(--line) !important;
 }

@@ -1,7 +1,7 @@
 'use strict';
 
-// converts svg text (including arched textpaths) into raw vector outlines via opentype.js
-// lazy-loads wawoff2 for cjk fonts so printers never email back asking for missing fonts
+// converts svg text (including arched, wave, and circular-arc textPaths) into raw vector outlines via opentype.js
+// uses local bundled WOFF slices offline (via fetch on HTTP, data URL decoding in standalone bundle, and lazy script loaders on file://)
 const _opentypeFontCache = new Map();
 const _opentypeSliceCache = new Map();
 let _wawoff2Promise = null;
@@ -10,19 +10,47 @@ function parseSvgFontStack(familyStr) {
   return String(familyStr || '')
     .split(',')
     .map((part) => part.trim().replace(/^['"]|['"]$/g, '').trim())
-    .filter((f) => f && !/^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-sans-serif|ui-serif|ui-monospace)$/i.test(f));
+    .filter(
+      (f) =>
+        f &&
+        !/^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-sans-serif|ui-serif|ui-monospace)$/i.test(f)
+    );
+}
+
+function normalizeSvgFontWeight(w) {
+  const s = String(w || '').trim().toLowerCase();
+  if (!s || s === 'normal') return 400;
+  if (s === 'bold') return 700;
+  const n = parseInt(s, 10);
+  return Number.isFinite(n) ? n : 400;
+}
+
+function parseSvgLetterSpacing(raw, fSize) {
+  if (!raw) return 0;
+  const s = String(raw).trim().toLowerCase();
+  if (!s || s === 'normal') return 0;
+  const n = parseFloat(s);
+  if (!Number.isFinite(n)) return 0;
+  if (s.endsWith('em')) return n * fSize;
+  return n;
 }
 
 async function loadOpentypeSliceUrl(url) {
   if (!url) return null;
   if (_opentypeSliceCache.has(url)) return _opentypeSliceCache.get(url);
   try {
-    const resp = await fetch(url);
-    if (!resp.ok) {
+    let buf = null;
+    if (typeof loadLocalFontBytes === 'function') {
+      buf = await loadLocalFontBytes(url);
+    } else {
+      const resp = await fetch(url);
+      if (resp.ok) buf = await resp.arrayBuffer();
+    }
+    if (!buf) {
       _opentypeSliceCache.set(url, null);
       return null;
     }
-    const parsed = await parseOpentypeBuffer(await resp.arrayBuffer());
+    const parsed = await parseOpentypeBuffer(buf);
     _opentypeSliceCache.set(url, parsed || null);
     return parsed || null;
   } catch (err) {
@@ -54,6 +82,9 @@ function ensureWawoff2Loaded() {
     return Promise.resolve(window.Module);
   }
   if (_wawoff2Promise) return _wawoff2Promise;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return Promise.resolve(null);
+  }
 
   _wawoff2Promise = new Promise(async (resolve) => {
     let settled = false;
@@ -117,13 +148,37 @@ async function loadOpentypeFontSlices(familyName, sampleText, desiredWeight) {
   if (!cleanFam) return [];
 
   const text = sampleText || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  // Prefer user-uploaded LOCAL_FONTS first if exact match
+  if (typeof LOCAL_FONTS !== 'undefined' && Array.isArray(LOCAL_FONTS)) {
+    const uploaded = LOCAL_FONTS.find((f) => f && f.family === cleanFam && f.dataUrl);
+    if (uploaded) {
+      const parsed = await loadOpentypeSliceUrl(uploaded.dataUrl);
+      if (parsed) return [parsed];
+    }
+  }
   // Prefer local bundled WOFF slices (covers single-file Latin & multi-slice CJK fonts completely offline)
-  if (typeof matchFontFaceSlices === 'function' && typeof localFontFaces !== 'undefined' && localFontFaces[cleanFam]) {
+  if (
+    typeof matchFontFaceSlices === 'function' &&
+    typeof localFontFaces !== 'undefined' &&
+    Object.hasOwn(localFontFaces, cleanFam)
+  ) {
     let rows = matchFontFaceSlices(cleanFam, text);
-    if (desiredWeight && rows.length > 1) {
-      const wtNum = parseInt(desiredWeight, 10);
-      const exactWt = rows.filter(([w]) => w === wtNum);
-      if (exactWt.length) rows = exactWt;
+    if (rows.length > 1) {
+      const wtNum = normalizeSvgFontWeight(desiredWeight);
+      const availWeights = Array.from(new Set(rows.map(([w]) => w)));
+      if (availWeights.length > 1) {
+        let bestWt = availWeights[0];
+        let bestDist = Math.abs(bestWt - wtNum);
+        for (const w of availWeights) {
+          const d = Math.abs(w - wtNum);
+          if (d < bestDist || (d === bestDist && w > bestWt)) {
+            bestWt = w;
+            bestDist = d;
+          }
+        }
+        const matched = rows.filter(([w]) => w === bestWt);
+        if (matched.length) rows = matched;
+      }
     }
     const loaded = [];
     const seenUrls = new Set();
@@ -216,7 +271,7 @@ function resolveGlyphRuns(fontList, rawText) {
         chosenFont = fonts[0];
         chosenGlyph = chosenFont.charToGlyph(ch);
       } else {
-        // Avoid turning unsupported symbols into .notdef tofu boxes
+        // Never emit .notdef tofu boxes or silently substitute an unrelated font
         return null;
       }
     }
@@ -237,7 +292,8 @@ function buildStraightGlyphsPathData(items, startX, y, fSize, track) {
       if (cmd.type === 'M') out += `M${fmt(cmd.x)} ${fmt(cmd.y)}`;
       else if (cmd.type === 'L') out += `L${fmt(cmd.x)} ${fmt(cmd.y)}`;
       else if (cmd.type === 'Q') out += `Q${fmt(cmd.x1)} ${fmt(cmd.y1)} ${fmt(cmd.x)} ${fmt(cmd.y)}`;
-      else if (cmd.type === 'C') out += `C${fmt(cmd.x1)} ${fmt(cmd.y1)} ${fmt(cmd.x2)} ${fmt(cmd.y2)} ${fmt(cmd.x)} ${fmt(cmd.y)}`;
+      else if (cmd.type === 'C')
+        out += `C${fmt(cmd.x1)} ${fmt(cmd.y1)} ${fmt(cmd.x2)} ${fmt(cmd.y2)} ${fmt(cmd.x)} ${fmt(cmd.y)}`;
       else if (cmd.type === 'Z') out += 'Z';
     }
     const adv = (glyph.advanceWidth || 0) * scale;
@@ -276,37 +332,26 @@ function getInheritedSvgAttr(el, attr) {
   return null;
 }
 
-// quadratic bezier sampling for arched sticker titles. high school trig finally paid off.
-function parseQuadBezierPath(dStr) {
-  const m = /M\s*([-\d.]+)[,\s]+([-\d.]+)\s*Q\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)/i.exec(
-    dStr || ''
-  );
-  if (!m) return null;
-  const p0 = { x: parseFloat(m[1]), y: parseFloat(m[2]) };
-  const p1 = { x: parseFloat(m[3]), y: parseFloat(m[4]) };
-  const p2 = { x: parseFloat(m[5]), y: parseFloat(m[6]) };
+function computeBaselineDy(font, fSize, baseline) {
+  if (!font || !baseline || baseline === 'alphabetic' || baseline === 'auto') return 0;
+  const asc = (font.ascender / font.unitsPerEm) * fSize;
+  const desc = (font.descender / font.unitsPerEm) * fSize;
+  if (baseline === 'central' || baseline === 'middle') return (asc + desc) * 0.36;
+  if (baseline === 'hanging' || baseline === 'text-before-edge') return asc * 0.85;
+  return 0;
+}
 
-  const evalPt = (t) => {
-    const mt = 1 - t;
-    return {
-      x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
-      y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
-    };
-  };
-  const evalTan = (t) => ({
-    x: 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
-    y: 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y),
-  });
-
-  const N = 200;
+function buildCurveSamplerFromEvaluators(evalPt, evalTan, N = 200) {
   const cumLen = new Float64Array(N + 1);
-  let prev = p0;
+  let prev = evalPt(0);
   for (let i = 1; i <= N; i++) {
     const cur = evalPt(i / N);
     cumLen[i] = cumLen[i - 1] + Math.hypot(cur.x - prev.x, cur.y - prev.y);
     prev = cur;
   }
   const totalLen = cumLen[N];
+  const p0 = evalPt(0);
+  const pEnd = evalPt(1);
 
   const sampleAt = (s) => {
     if (s <= 0) {
@@ -318,10 +363,10 @@ function parseQuadBezierPath(dStr) {
       const tan = evalTan(1);
       const mag = Math.hypot(tan.x, tan.y) || 1;
       const ex = s - totalLen;
-      return { x: p2.x + (tan.x / mag) * ex, y: p2.y + (tan.y / mag) * ex, angle: Math.atan2(tan.y, tan.x) };
+      return { x: pEnd.x + (tan.x / mag) * ex, y: pEnd.y + (tan.y / mag) * ex, angle: Math.atan2(tan.y, tan.x) };
     }
-    let lo = 0,
-      hi = N;
+    let lo = 0;
+    let hi = N;
     while (lo < hi - 1) {
       const mid = (lo + hi) >> 1;
       if (cumLen[mid] <= s) lo = mid;
@@ -333,8 +378,158 @@ function parseQuadBezierPath(dStr) {
     const tan = evalTan(t);
     return { x: pt.x, y: pt.y, angle: Math.atan2(tan.y, tan.x) };
   };
-
   return { totalLen, sampleAt };
+}
+
+// Supports quadratic Bezier (M..Q..), cubic Bezier (M..C..), elliptical arc (M..A..), and straight segment (M..L..)
+function parseSvgCurvePath(dStr) {
+  const s = (dStr || '').trim();
+  if (!s) return null;
+
+  // 1. Quadratic Bezier: M x0,y0 Q x1,y1 x2,y2
+  const mq = /^M\s*([-\d.]+)[,\s]+([-\d.]+)\s*Q\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)$/i.exec(
+    s
+  );
+  if (mq) {
+    const p0 = { x: parseFloat(mq[1]), y: parseFloat(mq[2]) };
+    const p1 = { x: parseFloat(mq[3]), y: parseFloat(mq[4]) };
+    const p2 = { x: parseFloat(mq[5]), y: parseFloat(mq[6]) };
+    return buildCurveSamplerFromEvaluators(
+      (t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+          y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+        };
+      },
+      (t) => ({
+        x: 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+        y: 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y),
+      })
+    );
+  }
+
+  // 2. Cubic Bezier: M x0,y0 C x1,y1 x2,y2 x3,y3
+  const mc =
+    /^M\s*([-\d.]+)[,\s]+([-\d.]+)\s*C\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)$/i.exec(
+      s
+    );
+  if (mc) {
+    const p0 = { x: parseFloat(mc[1]), y: parseFloat(mc[2]) };
+    const p1 = { x: parseFloat(mc[3]), y: parseFloat(mc[4]) };
+    const p2 = { x: parseFloat(mc[5]), y: parseFloat(mc[6]) };
+    const p3 = { x: parseFloat(mc[7]), y: parseFloat(mc[8]) };
+    return buildCurveSamplerFromEvaluators(
+      (t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+          y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y,
+        };
+      },
+      (t) => {
+        const mt = 1 - t;
+        return {
+          x: 3 * mt * mt * (p1.x - p0.x) + 6 * mt * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+          y: 3 * mt * mt * (p1.y - p0.y) + 6 * mt * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+        };
+      }
+    );
+  }
+
+  // 3. Elliptical Arc (SVG F.6.5 endpoint-to-center parameterization): M x1,y1 A rx,ry rot largeArc,sweep x2,y2
+  const ma =
+    /^M\s*([-\d.]+)[,\s]+([-\d.]+)\s*A\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([01])[,\s]+([01])[,\s]+([-\d.]+)[,\s]+([-\d.]+)$/i.exec(
+      s
+    );
+  if (ma) {
+    const x1 = parseFloat(ma[1]);
+    const y1 = parseFloat(ma[2]);
+    let rx = Math.abs(parseFloat(ma[3]));
+    let ry = Math.abs(parseFloat(ma[4]));
+    const phi = (parseFloat(ma[5]) * Math.PI) / 180;
+    const fA = parseInt(ma[6], 10);
+    const fS = parseInt(ma[7], 10);
+    const x2 = parseFloat(ma[8]);
+    const y2 = parseFloat(ma[9]);
+    if (rx === 0 || ry === 0 || (x1 === x2 && y1 === y2)) return null;
+
+    const cosP = Math.cos(phi);
+    const sinP = Math.sin(phi);
+    const dx2 = (x1 - x2) / 2;
+    const dy2 = (y1 - y2) / 2;
+    const x1p = cosP * dx2 + sinP * dy2;
+    const y1p = -sinP * dx2 + cosP * dy2;
+
+    const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+    if (lambda > 1) {
+      const sq = Math.sqrt(lambda);
+      rx *= sq;
+      ry *= sq;
+    }
+
+    const num = Math.max(0, rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p);
+    const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p || 1;
+    const coef = (fA === fS ? -1 : 1) * Math.sqrt(num / den);
+    const cxp = (coef * (rx * y1p)) / ry;
+    const cyp = (coef * (-ry * x1p)) / rx;
+    const cx = cosP * cxp - sinP * cyp + (x1 + x2) / 2;
+    const cy = sinP * cxp + cosP * cyp + (y1 + y2) / 2;
+
+    const vecAng = (ux, uy, vx, vy) => {
+      const dot = ux * vx + uy * vy;
+      const len = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
+      const c = Math.max(-1, Math.min(1, dot / len));
+      return (ux * vy - uy * vx < 0 ? -1 : 1) * Math.acos(c);
+    };
+    const ux = (x1p - cxp) / rx;
+    const uy = (y1p - cyp) / ry;
+    const vx = (-x1p - cxp) / rx;
+    const vy = (-y1p - cyp) / ry;
+    const theta1 = vecAng(1, 0, ux, uy);
+    let dTheta = vecAng(ux, uy, vx, vy);
+    if (!fS && dTheta > 0) dTheta -= Math.PI * 2;
+    if (fS && dTheta < 0) dTheta += Math.PI * 2;
+
+    return buildCurveSamplerFromEvaluators(
+      (t) => {
+        const th = theta1 + dTheta * t;
+        const cT = Math.cos(th);
+        const sT = Math.sin(th);
+        return {
+          x: cx + cosP * rx * cT - sinP * ry * sT,
+          y: cy + sinP * rx * cT + cosP * ry * sT,
+        };
+      },
+      (t) => {
+        const th = theta1 + dTheta * t;
+        const cT = Math.cos(th);
+        const sT = Math.sin(th);
+        return {
+          x: (-cosP * rx * sT - sinP * ry * cT) * dTheta,
+          y: (-sinP * rx * sT + cosP * ry * cT) * dTheta,
+        };
+      }
+    );
+  }
+
+  // 4. Straight line segment: M x0,y0 L x1,y1
+  const ml = /^M\s*([-\d.]+)[,\s]+([-\d.]+)\s*L\s*([-\d.]+)[,\s]+([-\d.]+)$/i.exec(s);
+  if (ml) {
+    const p0 = { x: parseFloat(ml[1]), y: parseFloat(ml[2]) };
+    const p1 = { x: parseFloat(ml[3]), y: parseFloat(ml[4]) };
+    return buildCurveSamplerFromEvaluators(
+      (t) => ({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t }),
+      () => ({ x: p1.x - p0.x, y: p1.y - p0.y }),
+      16
+    );
+  }
+
+  return null;
+}
+
+function parseQuadBezierPath(dStr) {
+  return parseSvgCurvePath(dStr);
 }
 
 function buildCurvedGlyphsPathData(
@@ -346,11 +541,13 @@ function buildCurvedGlyphsPathData(
   startOffsetStr,
   anchor,
   dyList,
-  rotList
+  rotList,
+  baseline
 ) {
   const items = resolveGlyphRuns(fontOrList, rawText);
   if (!items || !items.length) return '';
   const glyphs = items.map((it) => it.glyph);
+  const baseDy = computeBaselineDy(items[0].font, fSize, baseline);
 
   const widths = [];
   const steps = [];
@@ -380,7 +577,7 @@ function buildCurvedGlyphsPathData(
 
   const fmt = (n) => +n.toFixed(2);
   let out = '';
-  let cumDy = 0;
+  let cumDy = baseDy;
 
   for (let i = 0; i < glyphs.length; i++) {
     if (i < dyList.length) cumDy += dyList[i];
@@ -414,6 +611,52 @@ function buildCurvedGlyphsPathData(
   return out;
 }
 
+function diagnoseUnoutlinedSvgText(doc) {
+  const warnings = [];
+  if (!doc) return warnings;
+  const seen = new Set();
+  const textEls = Array.from(doc.getElementsByTagNameNS('*', 'text')).filter((el) => (el.textContent || '').trim());
+  for (const tEl of textEls) {
+    const rawText = (tEl.textContent || '').trim();
+    const stack = parseSvgFontStack(getInheritedSvgAttr(tEl, 'font-family') || '');
+    const tpEl = tEl.querySelector('textPath');
+    if (tpEl) {
+      const href = tpEl.getAttribute('href') || tpEl.getAttribute('xlink:href') || '';
+      const refId = href.replace(/^#/, '');
+      const refPath = refId ? doc.getElementById(refId) : null;
+      if (!refPath || !parseSvgCurvePath(refPath.getAttribute('d'))) {
+        const msg = `Unsupported textPath geometry for "${rawText.slice(0, 24)}"`;
+        if (!seen.has(msg)) {
+          seen.add(msg);
+          warnings.push(msg);
+        }
+        continue;
+      }
+    }
+    if (!stack.length) {
+      const msg = `Generic or missing font-family for "${rawText.slice(0, 24)}"`;
+      if (!seen.has(msg)) {
+        seen.add(msg);
+        warnings.push(msg);
+      }
+      continue;
+    }
+    const hasLocal = stack.some(
+      (fam) =>
+        (typeof localFontFaces !== 'undefined' && Object.hasOwn(localFontFaces, fam)) ||
+        (typeof LOCAL_FONTS !== 'undefined' && Array.isArray(LOCAL_FONTS) && LOCAL_FONTS.some((f) => f && f.family === fam))
+    );
+    const msg = hasLocal
+      ? `Unresolved glyph(s) in ${stack.join(', ')} for "${rawText.slice(0, 24)}"`
+      : `Font not bundled offline: ${stack.join(', ')}`;
+    if (!seen.has(msg)) {
+      seen.add(msg);
+      warnings.push(msg);
+    }
+  }
+  return warnings;
+}
+
 async function convertSvgTextToOutlines(svgStr) {
   if (!ui.outlineText || typeof DOMParser === 'undefined') return svgStr;
   await ensureLib('opentype', 'vendor/opentype.min.js');
@@ -427,20 +670,13 @@ async function convertSvgTextToOutlines(svgStr) {
     const textEls = Array.from(svgEl.querySelectorAll('text'));
     if (!textEls.length) return svgStr;
 
-    // Pre-collect all characters per (font family, weight) across the full fallback stack
-    const normWt = (w) => {
-      const s = String(w || '').trim().toLowerCase();
-      if (!s || s === 'normal') return '400';
-      if (s === 'bold') return '700';
-      const n = parseInt(s, 10);
-      return Number.isFinite(n) ? String(n) : '';
-    };
+    // Pre-collect all characters per (font family, weight) across the full declared fallback stack
     const charsByKey = new Map();
     for (const tEl of textEls) {
       const rawText = (tEl.textContent || '').trim();
       if (!rawText) continue;
       const stack = parseSvgFontStack(getInheritedSvgAttr(tEl, 'font-family') || '');
-      const wt = normWt(getInheritedSvgAttr(tEl, 'font-weight'));
+      const wt = String(normalizeSvgFontWeight(getInheritedSvgAttr(tEl, 'font-weight')));
       for (const fam of stack) {
         const key = `${fam}|${wt}`;
         charsByKey.set(key, (charsByKey.get(key) || '') + rawText);
@@ -458,6 +694,8 @@ async function convertSvgTextToOutlines(svgStr) {
 
     const curveCache = new Map();
     const copyAttrs = [
+      'id',
+      'class',
       'fill',
       'fill-opacity',
       'stroke',
@@ -483,7 +721,7 @@ async function convertSvgTextToOutlines(svgStr) {
       const fSize = parseFloat(getInheritedSvgAttr(tEl, 'font-size') || '16');
       if (!stack.length || !fSize || isNaN(fSize)) continue;
 
-      const wt = normWt(getInheritedSvgAttr(tEl, 'font-weight'));
+      const wt = String(normalizeSvgFontWeight(getInheritedSvgAttr(tEl, 'font-weight')));
       const stackFonts = [];
       for (const fam of stack) {
         const slices = fontMap.get(`${fam}|${wt}`);
@@ -491,7 +729,8 @@ async function convertSvgTextToOutlines(svgStr) {
       }
       if (!stackFonts.length) continue;
 
-      const track = parseFloat(getInheritedSvgAttr(tEl, 'letter-spacing') || '0') || 0;
+      const track = parseSvgLetterSpacing(getInheritedSvgAttr(tEl, 'letter-spacing'), fSize);
+      const baseline = getInheritedSvgAttr(tEl, 'dominant-baseline') || 'alphabetic';
       const tpEl = tEl.querySelector('textPath');
       let dStr = '';
       let extraTransform = '';
@@ -503,7 +742,7 @@ async function convertSvgTextToOutlines(svgStr) {
         let curve = curveCache.get(refId);
         if (curve === undefined) {
           const refPath = doc.getElementById(refId);
-          curve = refPath ? parseQuadBezierPath(refPath.getAttribute('d')) : null;
+          curve = refPath ? parseSvgCurvePath(refPath.getAttribute('d')) : null;
           curveCache.set(refId, curve);
         }
         if (!curve) continue;
@@ -529,14 +768,14 @@ async function convertSvgTextToOutlines(svgStr) {
           startOffset,
           tpAnchor,
           dyList,
-          rotList
+          rotList,
+          baseline
         );
       } else {
         const items = resolveGlyphRuns(stackFonts, rawText);
         if (!items || !items.length) continue;
 
         const anchor = getInheritedSvgAttr(tEl, 'text-anchor') || 'start';
-        const baseline = getInheritedSvgAttr(tEl, 'dominant-baseline') || 'alphabetic';
         const origX = parseFloat(tEl.getAttribute('x') || '0') || 0;
         let x = origX;
         let y = parseFloat(tEl.getAttribute('y') || '0') || 0;
@@ -556,13 +795,7 @@ async function convertSvgTextToOutlines(svgStr) {
           extraTransform = `translate(${origX.toFixed(2)},0) scale(${sx},1) translate(${(-origX).toFixed(2)},0)`;
         }
 
-        if (baseline === 'central' || baseline === 'middle') {
-          const refFont = items[0].font;
-          const asc = (refFont.ascender / refFont.unitsPerEm) * fSize;
-          const desc = (refFont.descender / refFont.unitsPerEm) * fSize;
-          y += (asc + desc) * 0.36;
-        }
-
+        y += computeBaselineDy(items[0].font, fSize, baseline);
         dStr = buildStraightGlyphsPathData(items, x, y, fSize, track);
       }
 

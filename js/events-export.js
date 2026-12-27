@@ -115,6 +115,14 @@ function applyPrintShopPreset(key) {
   toast(`Applied ${p.name} print specs`);
 }
 
+function notifyStandaloneSvgExport(svgStr, okMsg) {
+  if (ui.outlineText && /<text[\s>]/i.test(svgStr || '')) {
+    toast(okMsg + ' (warning: some text remained live — check fonts/glyphs)');
+    return;
+  }
+  toast(okMsg);
+}
+
 function initExportEvents() {
   const bPs1 = document.getElementById('btnApplyPrintShop1');
   if (bPs1)
@@ -455,7 +463,7 @@ function initExportEvents() {
       new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
       `${s.titleText}_${s.badgeNum}_${tag}.svg`
     );
-    toast(`Downloaded ${tag} SVG`);
+    notifyStandaloneSvgExport(svg, `Downloaded ${tag} SVG`);
   });
 
   const psdCmykEl = document.getElementById('chkPsdCmyk');
@@ -512,7 +520,7 @@ function initExportEvents() {
       forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_SealBack_${stMm}mm.svg`);
-    toast('Downloaded Seal Back SVG');
+    notifyStandaloneSvgExport(svg, 'Downloaded Seal Back SVG');
   });
   bindExportClick('btnExpWhiteMaskSvg', 'Generating…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
@@ -615,7 +623,7 @@ function initExportEvents() {
       forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_Card_Front_${tag}.svg`);
-    toast('Downloaded Card Front SVG');
+    notifyStandaloneSvgExport(svg, 'Downloaded Card Front SVG');
   });
 
   bindExportClick('btnExpBackSvg', 'Building…', async () => {
@@ -633,7 +641,7 @@ function initExportEvents() {
       forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_Card_Back_${tag}.svg`);
-    toast('Downloaded Card Back SVG');
+    notifyStandaloneSvgExport(svg, 'Downloaded Card Back SVG');
   });
 
   bindExportClick('btnExpFrontPsd', 'Building…', async () => {
@@ -840,7 +848,7 @@ function initExportEvents() {
       forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_HeaderCard_${tag}.svg`);
-    toast('Downloaded Header Card SVG');
+    notifyStandaloneSvgExport(svg, 'Downloaded Header Card SVG');
   };
   const doExportHeaderPdf = async () => {
     const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
@@ -1027,7 +1035,7 @@ function initExportEvents() {
       forVectorExport: true,
     });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_OfudaStrip_${tag}.svg`);
-    toast('Downloaded Ofuda Strip SVG');
+    notifyStandaloneSvgExport(svg, 'Downloaded Ofuda Strip SVG');
   });
 
   bindExportClick('btnExpReleaseKit1', 'Building Kit…', exportCompleteReleaseKit);

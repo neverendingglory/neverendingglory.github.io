@@ -638,7 +638,7 @@ function buildCardHeaderSVG(cols, centerY, isBack, s = stickers[ui.activeIdx]) {
     const hasL = !!logoL;
     const hasR = !!logoR;
     if (!hasL && !hasR) {
-      return `<g id="card-header"><text x="34.5" y="${centerY}" font-family="Inter, sans-serif" font-size="2.5" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">Upload Logo in Front &amp; Art Tab</text></g>`;
+      return `<g id="card-header"><text x="34.5" y="${centerY}" font-family="'IBM Plex Sans', 'Dela Gothic One', sans-serif" font-size="2.5" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">Upload Logo in Front &amp; Art Tab</text></g>`;
     }
     if (hasL && !hasR) {
       const w = Math.min(47, 36 * card.logoLeftScale);
@@ -2169,7 +2169,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       const priceTxt = escXml((card.barcodePrice || '').trim());
       return `<g${wornFilterAttr}>${frame}
         <text x="7.5" y="${(topSafe + 2.4).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="start" dominant-baseline="central"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
-        <text x="7.5" y="${(topSafe + 7.2).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.textCol}" text-anchor="start"${fAge.textLengthAttr}>${escXml(ageStr)}</text>
+        <text x="7.5" y="${(topSafe + 7.2).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.textCol}" text-anchor="start"${fAge.textLengthAttr}>${escXml(ageStr)}</text>
         <text x="7.5" y="${(botSafe - 4.2).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="600" font-size="${fCopy.fontSize}" fill="${bCols.textCol}" opacity="0.88" text-anchor="start"${fCopy.textLengthAttr}>${escXml(copyStr)}</text>
         <text x="7.5" y="${(botSafe - 1.0).toFixed(2)}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="${fMat.fontSize}" fill="${bCols.gold}" opacity="0.88" text-anchor="start"${fMat.textLengthAttr}>${escXml(matStr)}</text>
         <g id="${idPrefix}hc-retail-barcode">
@@ -2185,7 +2185,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const fBrand = fitSvgTextToWidth(`${fBrandStr}  ·  ${copyStr}`, 2.4, boxW, 0.2, 1.35, 'Montserrat', 700);
     const boxY = +(topSafe + 4.4).toFixed(2);
     const boxH = +Math.max(1, botSafe - boxY - (matStr?3.8:0)).toFixed(2);
-    const fAge = fitSvgTextToWidth((ageStr?'⚠ '+ageStr:''), 1.85, boxW - 3.6, 0.08, 1.15, 'Noto Sans JP', 700);
+    const fAge = fitSvgTextToWidth(ageStr, 1.85, boxW - 6.8, 0.08, 1.15, 'Montserrat', 700);
     const bodyFs = boxH >= 14 ? 1.55 : 1.35;
 
     const bodyLines = flow42(cautionBody,boxW-4,bodyFs);
@@ -2197,7 +2197,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const bodySvg = bodyLines
       .map(
         (ln, idx) =>
-          `<text x="${(boxX + 2.0).toFixed(2)}" y="${(bodyStartY + idx * bodyLineH).toFixed(2)}" font-family="'Noto Sans JP', Inter, sans-serif" font-weight="400" font-size="${bodyFs}" fill="${bCols.textCol}" opacity="0.92">${escXml(ln)}</text>`
+          `<text x="${(boxX + 2.0).toFixed(2)}" y="${(bodyStartY + idx * bodyLineH).toFixed(2)}" font-family="'Noto Sans JP', 'IBM Plex Sans', 'Dela Gothic One', sans-serif" font-weight="400" font-size="${bodyFs}" fill="${bCols.textCol}" opacity="0.92">${escXml(ln)}</text>`
       )
       .join('');
     const fMat = fitSvgTextToWidth(matStr, 1.75, boxW, 0.16, 1.2, 'IBM Plex Mono', 600);
@@ -2206,7 +2206,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
       <text x="${contentCx}" y="${(topSafe + 1.8).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(`${fBrandStr}  ·  ${copyStr}`)}</text>
       <g id="${idPrefix}hc-caution-box">
         <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="0.6" fill="${backTheme === 'washi' || backTheme === 'white' ? 'rgba(29,27,24,0.05)' : 'rgba(0,0,0,0.22)'}" stroke="${bCols.gold}" stroke-width="0.3"/>
-        <text x="${contentCx}" y="${(boxY + 2.6).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fAge.tracking}"${fAge.textLengthAttr}>${escXml((ageStr?'⚠ '+ageStr:''))}</text>
+        ${ageStr ? `<g transform="translate(${(boxX + 2.2).toFixed(2)},${(boxY + 1.55).toFixed(2)})" aria-hidden="true"><path d="M1.15,0.05 L2.25,2.05 L0.05,2.05 Z" fill="none" stroke="${bCols.gold}" stroke-width="0.24" stroke-linejoin="round"/><line x1="1.15" y1="0.72" x2="1.15" y2="1.38" stroke="${bCols.gold}" stroke-width="0.22" stroke-linecap="round"/><circle cx="1.15" cy="1.74" r="0.14" fill="${bCols.gold}"/></g><text x="${(contentCx + 1.1).toFixed(2)}" y="${(boxY + 2.6).toFixed(2)}" font-family="'Noto Sans JP', Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fAge.fontSize}" fill="${bCols.gold}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fAge.tracking}"${fAge.textLengthAttr}>${escXml(ageStr)}</text>` : ''}
         <line opacity="${ageStr ? .55 : 0}" x1="${(boxX + 1.8).toFixed(2)}" y1="${(boxY + 4.2).toFixed(2)}" x2="${(boxX + boxW - 1.8).toFixed(2)}" y2="${(boxY + 4.2).toFixed(2)}" stroke="${bCols.gold}" stroke-width="0.18"/>
         ${bodySvg}
       </g>
@@ -2935,11 +2935,11 @@ function renderTuckBoxDielineSVG(idPrefix, opts = {}) {
   const frontPanelSvg = `
     <g id="${idPrefix}panel-front">
       <rect x="${(xFront + 3.2).toFixed(2)}" y="${(yBody + 3.2).toFixed(2)}" width="${(W - 6.4).toFixed(2)}" height="${(H - 6.4).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.55"/>
-      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 10.5).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(4.6, W * 0.052).toFixed(2)}" fill="${th.accent}" text-anchor="middle" letter-spacing="0.45">${escXml(brandStr)}</text>
-      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 19.5).toFixed(2)}" font-family="'${tFont.family}', sans-serif" font-weight="${tFont.weight}" font-size="${frontTitleFs.toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.3">${escXml(titleStr)}</text>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 10.5).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(4.6, W * 0.052).toFixed(2)}" fill="${th.accent}" text-anchor="middle" letter-spacing="0.45">${escXml(brandStr)}</text>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + 19.5).toFixed(2)}" font-family="'${tFont.family}', 'Dela Gothic One', sans-serif" font-weight="${tFont.weight}" font-size="${frontTitleFs.toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.3">${escXml(titleStr)}</text>
       ${frontCenterSvg}
       <rect x="${(xFront + fPad).toFixed(2)}" y="${(yBody + H - 14.5).toFixed(2)}" width="${(W - fPad * 2).toFixed(2)}" height="8.5" rx="1.2" fill="${th.accent}"/>
-      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + H - 10.2).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="3.4" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central" letter-spacing="0.35">${escXml(badgeStr)} · ${escXml(jpStr.slice(0, 8))}</text>
+      <text x="${(xFront + W / 2).toFixed(2)}" y="${(yBody + H - 10.2).toFixed(2)}" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="3.4" font-weight="700" fill="#fffaf0" text-anchor="middle" dominant-baseline="central" letter-spacing="0.35">${escXml(badgeStr)} · ${escXml(jpStr.slice(0, 8))}</text>
     </g>`;
 
   // Side panels (Left & Right) — Vertical Japanese tategaki spine + vermilion hanko stamp
@@ -2980,16 +2980,16 @@ function renderTuckBoxDielineSVG(idPrefix, opts = {}) {
   const backPanelSvg = `
     <g id="${idPrefix}panel-back">
       <rect x="${(xBack + 3.2).toFixed(2)}" y="${(yBody + 3.2).toFixed(2)}" width="${(W - 6.4).toFixed(2)}" height="${(H - 6.4).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.5"/>
-      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 11).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(5, W * 0.056).toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.4">${escXml(brandStr)}</text>
+      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 11).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(5, W * 0.056).toFixed(2)}" fill="${th.ink}" text-anchor="middle" letter-spacing="0.4">${escXml(brandStr)}</text>
       <line x1="${(xBack + 8).toFixed(2)}" y1="${(yBody + 14.5).toFixed(2)}" x2="${(xBack + W - 8).toFixed(2)}" y2="${(yBody + 14.5).toFixed(2)}" stroke="${th.gold}" stroke-width="0.4"/>
       ${bLines
         .map(
           (ln, i) =>
-            `<text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 21 + i * 4.4).toFixed(2)}" font-family="'IBM Plex Sans', sans-serif" font-size="2.9" fill="${th.ink}" text-anchor="middle" opacity="0.88">${escXml(ln)}</text>`
+            `<text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + 21 + i * 4.4).toFixed(2)}" font-family="'IBM Plex Sans', 'Dela Gothic One', sans-serif" font-size="2.9" fill="${th.ink}" text-anchor="middle" opacity="0.88">${escXml(ln)}</text>`
         )
         .join('')}
       ${backQrSvg}
-      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + H - 6.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.4" fill="${th.ink}" text-anchor="middle" opacity="0.72">${escXml((card.footerText || brandStr).slice(0, 36))}</text>
+      <text x="${(xBack + W / 2).toFixed(2)}" y="${(yBody + H - 6.5).toFixed(2)}" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="2.4" fill="${th.ink}" text-anchor="middle" opacity="0.72">${escXml((card.footerText || brandStr).slice(0, 36))}</text>
     </g>`;
 
   // Top Lid (xBack, yTopLid, W, D) + optional Ofuda Sealing Strip alignment zone
@@ -2998,13 +2998,13 @@ function renderTuckBoxDielineSVG(idPrefix, opts = {}) {
   const ofTopZone =
     card.boxOfudaGuide99 !== false && includeGuides
       ? `<rect x="${(xBack + (W - ofStripW) / 2).toFixed(2)}" y="${(yTopLid + 2).toFixed(2)}" width="${ofStripW.toFixed(2)}" height="${(D - 4).toFixed(2)}" fill="rgba(200,55,40,0.08)" stroke="#c83728" stroke-width="0.35" stroke-dasharray="1.8,1.2"/>
-         <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + 6.5).toFixed(2)}" font-family="'IBM Plex Mono', monospace" font-size="2.3" font-weight="700" fill="#c83728" text-anchor="middle">OFUDA ZONE (${od.w}mm)</text>`
+         <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + 6.5).toFixed(2)}" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="2.3" font-weight="700" fill="#c83728" text-anchor="middle">OFUDA ZONE (${od.w}mm)</text>`
       : '';
   const topLidSvg = `
     <g id="${idPrefix}panel-top">
       <rect x="${(xBack + 3.5).toFixed(2)}" y="${(yTopLid + 3.5).toFixed(2)}" width="${(W - 7).toFixed(2)}" height="${(D - 7).toFixed(2)}" fill="none" stroke="${th.gold}" stroke-width="0.45"/>
       <g transform="rotate(180 ${(xBack + W / 2).toFixed(2)} ${(yTopLid + D / 2).toFixed(2)})">
-        <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + D / 2 - 4).toFixed(2)}" font-family="'${hFont.family}', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(6.2, W * 0.068).toFixed(2)}" fill="${th.ink}" text-anchor="middle">${escXml(brandStr)}</text>
+        <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + D / 2 - 4).toFixed(2)}" font-family="'${hFont.family}', 'Dela Gothic One', sans-serif" font-weight="${hFont.weight}" font-size="${Math.min(6.2, W * 0.068).toFixed(2)}" fill="${th.ink}" text-anchor="middle">${escXml(brandStr)}</text>
         <text x="${(xBack + W / 2).toFixed(2)}" y="${(yTopLid + D / 2 + 5.5).toFixed(2)}" font-family="'${kFont.family}', serif" font-size="6.8" font-weight="700" fill="${th.accent}" text-anchor="middle">${escXml(kanjiGlyph)}</text>
       </g>
       ${ofTopZone}

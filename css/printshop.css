@@ -1,25 +1,295 @@
-/* Haku Press interface. Keep these rules out of the stage and generated SVGs.
-   The old palette names remain aliases for tools that use them directly. */
+/* Haku Press Studio — Canonical Japanese Design Tokens (DESIGN.md authority).
+   Keep these tokens strictly for interface chrome; never apply to artwork or print SVGs. */
+html[data-theme],
 body[data-theme] {
-  --hp-title: 'Cormorant Garamond','Shippori Mincho','Yu Mincho',Georgia,serif;
-  --hp-mono: 'IBM Plex Mono',ui-monospace,monospace;
+  /* Typography */
+  --hp-title: 'Cormorant Garamond', 'Shippori Mincho', 'Yu Mincho', Georgia, serif;
   --hp-serif: var(--hp-title);
-  --hp-ui: 'IBM Plex Sans','Noto Sans JP','Yu Gothic',system-ui,sans-serif;
-  --hp-step: 4px;
-  --hp-gap: calc(var(--hp-step)*2);
-  --hp-pad: calc(var(--hp-step)*4);
+  --hp-ui: 'IBM Plex Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif;
+  --hp-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Spacing scale (4 / 8 / 12 / 16 / 24 / 32px) */
+  --hp-space-1: 4px;
+  --hp-space-2: 8px;
+  --hp-space-3: 12px;
+  --hp-space-4: 16px;
+  --hp-space-6: 24px;
+  --hp-space-8: 32px;
+  --hp-step: var(--hp-space-1);
+  --hp-gap: var(--hp-space-2);
+  --hp-pad: var(--hp-space-4);
+
+  /* Architectural corner radius scale */
+  --hp-radius-xs: 2px;
+  --hp-radius-sm: 3px;
   --hp-radius: 4px;
+  --hp-radius-md: 6px;
+  --hp-radius-lg: 8px;
+
+  /* Control heights & padding */
+  --hp-ctrl-h-xs: 24px;
+  --hp-ctrl-h-sm: 28px;
+  --hp-ctrl-h-md: 32px;
+  --hp-ctrl-h: 34px;
+  --hp-ctrl-h-lg: 40px;
+  --hp-ctrl-pad: 6px 12px;
+  --hp-ctrl-pad-sm: 4px 9px;
+
+  /* Elevation & focus */
+  --hp-elev-1: 0 1px 2px rgba(26, 18, 10, 0.08);
+  --hp-elev-2: 0 8px 20px rgba(24, 16, 10, 0.14);
+  --hp-elev-3: 0 18px 42px rgba(18, 14, 10, 0.28);
+  --hp-elev-toast: 0 10px 26px rgba(18, 14, 10, 0.28);
+  --hp-focus-ring: 0 0 0 2px var(--sheet), 0 0 0 4px var(--red);
+
+  /* Semantic roles & derived borders */
   --hp-success: #526c42;
-  --hp-edge: color-mix(in srgb,var(--line) 76%,var(--ink));
-  --hp-rule: color-mix(in srgb,var(--hp-gilt) 49%,var(--line));
-  --hp-accent: color-mix(in srgb,var(--red) 9%,var(--sheet));
+  --hp-danger: #7f1720;
+  --hp-danger-hover: #641017;
+  --hp-danger-text: #fff9f2;
+  --hp-edge: color-mix(in srgb, var(--line) 76%, var(--ink));
+  --hp-rule: color-mix(in srgb, var(--hp-gilt) 49%, var(--line));
+  --hp-accent: color-mix(in srgb, var(--red) 9%, var(--sheet));
+  --hp-brass-hair: color-mix(in srgb, var(--hp-gilt) 34%, var(--line));
+  --hp-brass-rule: color-mix(in srgb, var(--hp-gilt) 56%, var(--line));
+  --hp-brass-strong: color-mix(in srgb, var(--hp-gilt) 80%, var(--ink));
+  --hp-brass-double: inset 0 -1px 0 var(--hp-brass-hair), 0 1px 0 var(--hp-brass-rule);
+
+  /* Interactive controls */
+  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 62%, var(--line));
+  --hp-slider-fill: var(--hp-stamp);
+  --hp-slider-thumb: var(--hp-stamp);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%235a4b38' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Traditional Japanese divider patterns (chrome only) */
+  --hp-pat-seigaiha: radial-gradient(circle at 50% 100%, transparent 3.1px, currentColor 3.4px 4px, transparent 4.3px 7.1px, currentColor 7.4px 8px, transparent 8.3px) 0 0 / 18px 9px repeat-x;
+  --hp-pat-asanoha: linear-gradient(30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x,
+    linear-gradient(-30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x;
+  --hp-pat-shippo: radial-gradient(circle at 0 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x,
+    radial-gradient(circle at 100% 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x;
+  --hp-waves: var(--hp-pat-seigaiha);
+
+  /* Motion durations (zeroed under prefers-reduced-motion) */
+  --hp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hp-dur-hover: 120ms;
+  --hp-dur-tab: 160ms;
+  --hp-dur-panel: 180ms;
+  --hp-dur-modal: 200ms;
+  --hp-dur-thumb: 120ms;
+  --hp-dur-save: 250ms;
+  --hp-dur-stamp: 220ms;
+
+  /* Compatibility aliases for earlier stylesheets */
+  --font-ui: var(--hp-ui);
+  --font-mono: var(--hp-mono);
+  --font-serif: var(--hp-title);
+  --rad-sm: var(--hp-radius-xs);
+  --rad-md: var(--hp-radius);
+  --rad-lg: var(--hp-radius-lg);
+  --ease-craft: var(--hp-ease);
+  --control-height: var(--hp-ctrl-h-md);
+  --control-radius: var(--hp-radius-sm);
+  --control-pad: var(--hp-space-2);
+  --brass-accent: #9e7f40;
+  --accent: var(--red);
+  --track-empty: rgba(158, 127, 64, 0.34);
+  --surface-pill-bg: rgba(250, 246, 238, 0.86);
+  --surface-pill-border: rgba(158, 127, 64, 0.36);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235a5042' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23faf6ee' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+}
+
+/* Independent four-theme token definitions: Washi, Shiro, Sumi, Aizome */
+html[data-theme='washi'],
+body[data-theme='washi'] {
+  color-scheme: light;
+  --paper: #f6f0e4;
+  --sheet: #fffdf7;
+  --wash: #ece3d0;
+  --line: #d8ccb5;
+  --ink: #231f1a;
+  --muted: #625748;
+  --red: #a63224;
+  --on-red: #fff9ef;
+  --hp-gilt: #a4864b;
+  --hp-stamp: #a63224;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #a63224;
+  --hp-primary-hover: #8b281c;
+  --hp-primary-text: #fff9ef;
+  --hp-well: #eee6d4;
+  --hp-well-shadow: inset 0 1px 2px rgba(35, 31, 26, 0.09);
+  --hp-masthead-bg: #fdf9f0;
+  --hp-masthead-border: var(--hp-brass-hair);
+  --hp-disabled-bg: #efe8da;
+  --hp-disabled-ink: #6e6253;
+  --hp-disabled-border: #d5c9b3;
+  --hp-backdrop: rgba(30, 22, 14, 0.48);
+  --hp-tooltip-bg: #1c1916;
+  --hp-tooltip-ink: #faf4e6;
+  --hp-tooltip-border: #a4864b;
+  --hp-fibre:
+    repeating-linear-gradient(6deg, transparent 0 5px, rgba(149, 100, 48, 0.024) 5px 6px),
+    repeating-linear-gradient(-84deg, transparent 0 9px, rgba(149, 100, 48, 0.014) 9px 10px);
+}
+
+html[data-theme='shiro'],
+body[data-theme='shiro'] {
+  color-scheme: light;
+  --paper: #f6f7f9;
+  --sheet: #ffffff;
+  --wash: #ebeff5;
+  --line: #d4dce6;
+  --ink: #171b22;
+  --muted: #525d6d;
+  --red: #b52820;
+  --on-red: #ffffff;
+  --hp-gilt: #8b816e;
+  --hp-stamp: #b52820;
+  --hp-stamp-text: #ffffff;
+  --hp-primary-bg: #b52820;
+  --hp-primary-hover: #962019;
+  --hp-primary-text: #ffffff;
+  --hp-well: #eef1f6;
+  --hp-well-shadow: inset 0 1px 2px rgba(23, 27, 34, 0.06);
+  --hp-masthead-bg: #ffffff;
+  --hp-masthead-border: var(--line);
+  --hp-disabled-bg: #f0f2f5;
+  --hp-disabled-ink: #5c6675;
+  --hp-disabled-border: #d4dce6;
+  --hp-backdrop: rgba(15, 22, 34, 0.44);
+  --hp-tooltip-bg: #1a202a;
+  --hp-tooltip-ink: #f8fafc;
+  --hp-tooltip-border: #637083;
+  --hp-fibre: repeating-linear-gradient(0deg, transparent 0 6px, rgba(30, 41, 59, 0.012) 6px 7px);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --track-empty: rgba(25, 28, 32, 0.16);
+  --surface-pill-bg: rgba(255, 255, 255, 0.88);
+  --surface-pill-border: rgba(25, 28, 32, 0.14);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%234a525e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+}
+
+html[data-theme='sumi'],
+body[data-theme='sumi'] {
+  color-scheme: dark;
+  --paper: #181715;
+  --sheet: #23211e;
+  --wash: #312d28;
+  --line: #433e36;
+  --ink: #f6efe0;
+  --muted: #c9bfa9;
+  --red: #e0ba6c;
+  --on-red: #171512;
+  --hp-gilt: #d6b46c;
+  --hp-success: #a9d18e;
+  --hp-stamp: #b83a2b;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #b83a2b;
+  --hp-primary-hover: #ce4535;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #a82330;
+  --hp-danger-hover: #c02b3a;
+  --hp-danger-text: #fff9f2;
+  --hp-accent: color-mix(in srgb, var(--red) 15%, var(--sheet));
+  --hp-edge: color-mix(in srgb, var(--line) 72%, var(--hp-gilt));
+  --hp-rule: color-mix(in srgb, var(--hp-gilt) 44%, var(--line));
+  --hp-brass-hair: color-mix(in srgb, var(--hp-gilt) 28%, var(--line));
+  --hp-brass-rule: color-mix(in srgb, var(--hp-gilt) 52%, var(--line));
+  --hp-brass-strong: #e4c580;
+  --hp-well: #121110;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --hp-canvas-bg: #141311;
+  --hp-masthead-bg: #141311;
+  --hp-masthead-border: var(--hp-brass-hair);
+  --hp-elev-1: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --hp-elev-2: 0 8px 22px rgba(0, 0, 0, 0.44);
+  --hp-elev-3: 0 18px 44px rgba(0, 0, 0, 0.56);
+  --hp-elev-toast: 0 12px 30px rgba(0, 0, 0, 0.55);
+  --hp-disabled-bg: #1c1a18;
+  --hp-disabled-ink: #a39a88;
+  --hp-disabled-border: #38332c;
+  --hp-backdrop: rgba(8, 7, 6, 0.74);
+  --hp-tooltip-bg: #11100e;
+  --hp-tooltip-ink: #f7f0e2;
+  --hp-tooltip-border: #d6b46c;
+  --hp-slider-track: #524a3c;
+  --hp-slider-fill: var(--red);
+  --hp-slider-thumb: var(--hp-stamp);
+  --hp-fibre: repeating-linear-gradient(8deg, transparent 0 6px, rgba(224, 198, 146, 0.022) 6px 7px);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e4d7be' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --brass-accent: #8e7238;
+  --accent: #ffad91;
+  --track-empty: rgba(212, 185, 130, 0.24);
+  --surface-pill-bg: rgba(26, 27, 25, 0.84);
+  --surface-pill-border: rgba(212, 185, 130, 0.28);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23d4c5a9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  background-color: var(--hp-canvas-bg);
+  color: var(--ink);
+}
+
+html[data-theme='aizome'],
+body[data-theme='aizome'] {
+  color-scheme: dark;
+  --paper: #0d1829;
+  --sheet: #15253d;
+  --wash: #1f3454;
+  --line: #2d476c;
+  --ink: #f4eee0;
+  --muted: #b3c7e0;
+  --red: #dfc07b;
+  --on-red: #0d1829;
+  --hp-gilt: #c9a864;
+  --hp-success: #9bd6b0;
+  --hp-stamp: #b83b2e;
+  --hp-stamp-text: #fff9ef;
+  --hp-primary-bg: #b83b2e;
+  --hp-primary-hover: #ce4637;
+  --hp-primary-text: #fff9ef;
+  --hp-danger: #a82330;
+  --hp-danger-hover: #c02b3a;
+  --hp-danger-text: #fff9f2;
+  --hp-accent: color-mix(in srgb, var(--red) 15%, var(--sheet));
+  --hp-edge: color-mix(in srgb, var(--line) 70%, var(--hp-gilt));
+  --hp-rule: color-mix(in srgb, var(--hp-gilt) 44%, var(--line));
+  --hp-brass-hair: color-mix(in srgb, var(--hp-gilt) 26%, var(--line));
+  --hp-brass-rule: color-mix(in srgb, var(--hp-gilt) 52%, var(--line));
+  --hp-brass-strong: #e4c887;
+  --hp-well: #091220;
+  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.58);
+  --hp-canvas-bg: #0a1422;
+  --hp-masthead-bg: #091322;
+  --hp-masthead-border: var(--hp-brass-hair);
+  --hp-elev-1: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --hp-elev-2: 0 8px 22px rgba(0, 0, 0, 0.48);
+  --hp-elev-3: 0 18px 44px rgba(0, 0, 0, 0.6);
+  --hp-elev-toast: 0 12px 30px rgba(0, 0, 0, 0.58);
+  --hp-disabled-bg: #101d30;
+  --hp-disabled-ink: #8ea6c4;
+  --hp-disabled-border: #253b5a;
+  --hp-backdrop: rgba(5, 11, 21, 0.78);
+  --hp-tooltip-bg: #08111e;
+  --hp-tooltip-ink: #f4eee0;
+  --hp-tooltip-border: #c9a864;
+  --hp-slider-track: #344d70;
+  --hp-slider-fill: var(--red);
+  --hp-slider-thumb: var(--hp-stamp);
+  --hp-fibre:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(162, 196, 236, 0.022) 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(224, 184, 104, 0.014) 7px 8px);
+  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e8d8b5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --brass-accent: #6c8eb8;
+  --accent: #e0b868;
+  --track-empty: rgba(142, 178, 219, 0.28);
+  --surface-pill-bg: rgba(19, 34, 56, 0.86);
+  --surface-pill-border: rgba(142, 178, 219, 0.32);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a9c0dc' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  --chk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230e1a2b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.2l2.4 2.4 4.8-5.1'/%3E%3C/svg%3E");
+  background-color: var(--hp-canvas-bg);
+  color: var(--ink);
 }
 body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99) {
   accent-color:var(--red);
-}
-body[data-theme] :is(#pressHeader,#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99)
-  :is(button,input,summary,select,textarea):focus-visible {
-  outline:2px solid var(--red)!important;outline-offset:2px;
 }
 body[data-theme] :is(#studioSidebar,#pressLab,#studio42,#ofudaStudioModal,#boxStudioModal99)
   :is(input[type=number],.lab-row output,.prod-spec-row strong,.album59-page-lbl,.folio-val) {
@@ -44,10 +314,6 @@ body[data-theme] #pressLab .pressHeading64::before {
 }
 #studioSidebar #compactToolsBar .productionTitle64::before {content:'印';margin-right:8px}
 #pressLab .pressHeading64::before {content:attr(data-seal)}
-body[data-theme] #studioSidebar #seriesStrip button.bg-sumi {
-  background:var(--hp-accent)!important;
-  
-}
 body[data-theme] #studioSidebar #seriesStrip button.bg-sumi::before {
   color:var(--red);opacity:1;font:700 13px/1 serif;margin-right:1px;
 }
@@ -122,13 +388,6 @@ body[data-theme] #pressLab .coord-suite-head50 strong {
 #pressLab .lab-tools-col > h3 {border-bottom:1px solid var(--hp-rule);padding-bottom:10px}
 #pressLab .album59-preview {background-color:var(--wash);border-radius:var(--hp-radius)}
 #pressLab .album59-preview > svg {box-shadow:1px 4px 12px #1c161025}
-body[data-theme] #pressLab :is(.labActions,.labTools,.album59-controls,.tpl58-wrap) button.primary:not(:disabled),
-body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateUpload,#btnDownloadSticker,.prod-primary-btn,#createPager62 button:last-child),
-body[data-theme] #studioSidebar #compactToolsBar #createStepNav button[aria-current=step] {
-  color:var(--sheet)!important;background:var(--red)!important;border-color:var(--red)!important;
-}
-body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateUpload,#btnDownloadSticker,.prod-primary-btn,#createPager62 button:last-child):hover,
-body[data-theme] #pressLab button.primary:hover:not(:disabled) {filter:brightness(.94)}
 body[data-theme] #stageStatusRail .autosave-status-pill:not(.is-autosaving,.is-autosave-error) {color:var(--hp-success)}
 @media(max-width:760px){
   #pressLab .roomBar63 h2 {flex-basis:100%!important}
@@ -336,36 +595,6 @@ body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
    unified vermilion stamp headings, consistent daiji chapter numbering,
    standardised brass rules, and subtle paper textures across all 4 themes.
    Strictly isolated to interface chrome — never applied to artwork previews or dense controls. */
-body[data-theme] {
-  --hp-brass-hair: color-mix(in srgb, var(--hp-gilt) 34%, var(--line));
-  --hp-brass-rule: color-mix(in srgb, var(--hp-gilt) 56%, var(--line));
-  --hp-brass-strong: color-mix(in srgb, var(--hp-gilt) 80%, var(--ink));
-  --hp-brass-double: inset 0 -1px 0 var(--hp-brass-hair), 0 1px 0 var(--hp-brass-rule);
-  --hp-pat-seigaiha: radial-gradient(circle at 50% 100%, transparent 3.1px, currentColor 3.4px 4px, transparent 4.3px 7.1px, currentColor 7.4px 8px, transparent 8.3px) 0 0 / 18px 9px repeat-x;
-  --hp-pat-asanoha: linear-gradient(30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x,
-    linear-gradient(-30deg, transparent 46%, currentColor 47% 53%, transparent 54%) 0 0 / 16px 8px repeat-x;
-  --hp-pat-shippo: radial-gradient(circle at 0 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x,
-    radial-gradient(circle at 100% 50%, transparent 5.2px, currentColor 5.5px 6.1px, transparent 6.4px) 0 0 / 14px 8px repeat-x;
-  --hp-waves: var(--hp-pat-seigaiha);
-}
-
-/* Subtle, consistent handmade paper grain per theme (chrome sheets only) */
-body[data-theme='washi'] {
-  --hp-fibre:
-    repeating-linear-gradient(6deg, transparent 0 5px, rgba(149, 100, 48, 0.024) 5px 6px),
-    repeating-linear-gradient(-84deg, transparent 0 9px, rgba(149, 100, 48, 0.014) 9px 10px);
-}
-body[data-theme='shiro'] {
-  --hp-fibre: repeating-linear-gradient(0deg, transparent 0 6px, rgba(30, 41, 59, 0.012) 6px 7px);
-}
-body[data-theme='sumi'] {
-  --hp-fibre: repeating-linear-gradient(8deg, transparent 0 6px, rgba(224, 198, 146, 0.022) 6px 7px);
-}
-body[data-theme='aizome'] {
-  --hp-fibre:
-    repeating-linear-gradient(0deg, transparent 0 5px, rgba(162, 196, 236, 0.022) 5px 6px),
-    repeating-linear-gradient(90deg, transparent 0 7px, rgba(224, 184, 104, 0.014) 7px 8px);
-}
 
 /* Apply subtle paper texture consistently to chrome containers, never to preview canvases */
 body[data-theme] :is(#pressHeader, #studioSidebar, #compactToolsBar, #pressLab > header, #exportWizard94 > header),
@@ -562,29 +791,6 @@ body[data-theme] #studioSidebar .folio-card label:not(.folio-head) {
    Primary, Secondary, Selected, Destructive, Disabled, Japanese Switch Toggle,
    Fine Brass + Vermilion Slider, Paper Dropdown with Chevron, Recessed Washi Input,
    and Sumi-Ivory Tooltip. */
-body[data-theme] {
-  --hp-ctrl-h: 34px;
-  --hp-ctrl-h-sm: 28px;
-  --hp-ctrl-pad: 6px 12px;
-  --hp-ctrl-pad-sm: 4px 9px;
-  --hp-danger: #7f1720;
-  --hp-danger-hover: #641017;
-  --hp-danger-text: #fff9f2;
-  --hp-slider-track: color-mix(in srgb, var(--hp-gilt) 62%, var(--line));
-  --hp-slider-fill: var(--hp-stamp);
-  --hp-slider-thumb: var(--hp-stamp);
-  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%235a4b38' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --hp-focus-ring: 0 0 0 2px var(--sheet), 0 0 0 4px var(--red);
-}
-body[data-theme='shiro'] {
-  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-body[data-theme='sumi'] {
-  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e4d7be' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-body[data-theme='aizome'] {
-  --hp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' fill='none' stroke='%23e8d8b5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
 
 /* 1. Secondary action (Ivory with brass border) */
 body[data-theme] :is(.ink-btn, .hp-btn-secondary, .tpl58-file-btn),
@@ -1602,9 +1808,9 @@ body[data-theme] #projectsList .proj-card-actions72 {
   padding-top: 4px;
 }
 body[data-theme] #projectsList .proj-card-actions72 button {
-  min-height: 28px !important;
-  padding: 3px 8px !important;
-  font-size: 11px !important;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 11px;
 }
 .proj-empty72 {
   padding: 28px 16px;
@@ -1717,8 +1923,8 @@ body[data-theme] .visual-gallery > .gallery-filter-box {
   margin: 0 0 7px;
 }
 body[data-theme] .gallery-cat-bar73 .gallery-cat-pill73 {
-  min-height: 24px !important;
-  padding: 2px 7px !important;
+  min-height: 24px;
+  padding: 2px 7px;
   border-radius: 3px;
   border: 1px solid var(--hp-brass-hair);
   background: var(--sheet);
@@ -2014,9 +2220,9 @@ body[data-theme] #pressLab .jpcol74-slot-btn {
   white-space: nowrap;
 }
 body[data-theme] #pressLab .jpcol74-saved-row button {
-  min-height: 24px !important;
-  padding: 2px 6px !important;
-  font-size: 10.5px !important;
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 10.5px;
 }
 
 .jpcol74-browser-col {
@@ -2160,9 +2366,9 @@ body[data-theme] #pressLab .jpcol74-swatch {
 }
 body[data-theme] #pressLab .jpcol74-combo-actions button {
   flex: 1;
-  min-height: 28px !important;
-  padding: 3px 7px !important;
-  font-size: 11px !important;
+  min-height: 28px;
+  padding: 3px 7px;
+  font-size: 11px;
 }
 
 .jpcol74-extract-result {
@@ -2466,9 +2672,9 @@ body[data-theme] #pressLab .typo75-treat-card {
   gap: 5px;
 }
 body[data-theme] #pressLab .typo75-cat-pill {
-  min-height: 26px !important;
-  padding: 3px 8px !important;
-  font-size: 11px !important;
+  min-height: 26px;
+  padding: 3px 8px;
+  font-size: 11px;
 }
 .typo75-font-grid {
   display: grid;
@@ -2738,9 +2944,9 @@ body[data-theme] #pressLab .lab-fav-header-btn76[hidden] {
   color: var(--muted);
 }
 body[data-theme] #pressLab .lab-ctx-cancel76 {
-  min-height: 30px !important;
-  padding: 4px 10px !important;
-  font-size: 12px !important;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
   flex: none;
 }
 
@@ -2918,16 +3124,6 @@ body[data-theme] #pressLab .labActions #labChoice {
    Modal opening (200ms), Thumbnail selection (120ms), Successful save (250ms),
    Hanko stamp confirmation (220ms). Strictly kept away from artwork editing
    and fully disabled under prefers-reduced-motion: reduce. */
-body[data-theme] {
-  --hp-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --hp-dur-hover: 120ms;
-  --hp-dur-tab: 160ms;
-  --hp-dur-panel: 180ms;
-  --hp-dur-modal: 200ms;
-  --hp-dur-thumb: 120ms;
-  --hp-dur-save: 250ms;
-  --hp-dur-stamp: 220ms;
-}
 
 /* Non-blocking vermilion hanko stamp confirmation badge */
 .hanko-stamp-confirm77 {
@@ -3178,149 +3374,6 @@ body[data-theme] {
    Comprehensive dark-theme contrast coverage across every modal, dialog,
    popover, dropdown, tooltip, input field, and disabled state. */
 
-/* 1. Independent theme token architecture */
-html[data-theme='washi'],
-body[data-theme='washi'] {
-  color-scheme: light;
-  --paper: #f6f0e4;
-  --sheet: #fffdf7;
-  --wash: #ece3d0;
-  --line: #d8ccb5;
-  --ink: #231f1a;
-  --muted: #625748;
-  --red: #a63224;
-  --on-red: #fff9ef;
-  --hp-gilt: #a4864b;
-  --hp-stamp: #a63224;
-  --hp-stamp-text: #fff9ef;
-  --hp-primary-bg: #a63224;
-  --hp-primary-hover: #8b281c;
-  --hp-primary-text: #fff9ef;
-  --hp-well: #eee6d4;
-  --hp-well-shadow: inset 0 1px 2px rgba(35, 31, 26, 0.09);
-  --hp-disabled-bg: #efe8da;
-  --hp-disabled-ink: #6e6253;
-  --hp-disabled-border: #d5c9b3;
-  --hp-backdrop: rgba(30, 22, 14, 0.48);
-  --hp-tooltip-bg: #1c1916;
-  --hp-tooltip-ink: #faf4e6;
-  --hp-tooltip-border: #a4864b;
-}
-
-html[data-theme='shiro'],
-body[data-theme='shiro'] {
-  color-scheme: light;
-  --paper: #f6f7f9;
-  --sheet: #ffffff;
-  --wash: #ebeff5;
-  --line: #d4dce6;
-  --ink: #171b22;
-  --muted: #525d6d;
-  --red: #b52820;
-  --on-red: #ffffff;
-  --hp-gilt: #8b816e;
-  --hp-stamp: #b52820;
-  --hp-stamp-text: #ffffff;
-  --hp-primary-bg: #b52820;
-  --hp-primary-hover: #962019;
-  --hp-primary-text: #ffffff;
-  --hp-well: #eef1f6;
-  --hp-well-shadow: inset 0 1px 2px rgba(23, 27, 34, 0.06);
-  --hp-disabled-bg: #f0f2f5;
-  --hp-disabled-ink: #5c6675;
-  --hp-disabled-border: #d4dce6;
-  --hp-backdrop: rgba(15, 22, 34, 0.44);
-  --hp-tooltip-bg: #1a202a;
-  --hp-tooltip-ink: #f8fafc;
-  --hp-tooltip-border: #637083;
-}
-
-html[data-theme='sumi'],
-body[data-theme='sumi'] {
-  color-scheme: dark;
-  --paper: #181715;
-  --sheet: #23211e;
-  --wash: #312d28;
-  --line: #433e36;
-  --ink: #f6efe0;
-  --muted: #c9bfa9;
-  --red: #e0ba6c;
-  --on-red: #171512;
-  --hp-gilt: #d6b46c;
-  --hp-success: #a9d18e;
-  --hp-stamp: #b83a2b;
-  --hp-stamp-text: #fff9ef;
-  --hp-primary-bg: #b83a2b;
-  --hp-primary-hover: #ce4535;
-  --hp-primary-text: #fff9ef;
-  --hp-danger: #a82330;
-  --hp-danger-hover: #c02b3a;
-  --hp-danger-text: #fff9f2;
-  --hp-accent: color-mix(in srgb, #e0ba6c 15%, #23211e);
-  --hp-edge: color-mix(in srgb, #433e36 72%, #d6b46c);
-  --hp-rule: color-mix(in srgb, #d6b46c 44%, #433e36);
-  --hp-brass-hair: color-mix(in srgb, #d6b46c 28%, #433e36);
-  --hp-brass-rule: color-mix(in srgb, #d6b46c 52%, #433e36);
-  --hp-brass-strong: #e4c580;
-  --hp-well: #121110;
-  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-  --hp-disabled-bg: #1c1a18;
-  --hp-disabled-ink: #a39a88;
-  --hp-disabled-border: #38332c;
-  --hp-backdrop: rgba(8, 7, 6, 0.74);
-  --hp-tooltip-bg: #11100e;
-  --hp-tooltip-ink: #f7f0e2;
-  --hp-tooltip-border: #d6b46c;
-  --hp-slider-track: #524a3c;
-  --hp-slider-fill: #e0ba6c;
-  --hp-slider-thumb: #b83a2b;
-  background-color: #141311;
-  color: #f6efe0;
-}
-
-html[data-theme='aizome'],
-body[data-theme='aizome'] {
-  color-scheme: dark;
-  --paper: #0d1829;
-  --sheet: #15253d;
-  --wash: #1f3454;
-  --line: #2d476c;
-  --ink: #f4eee0;
-  --muted: #b3c7e0;
-  --red: #dfc07b;
-  --on-red: #0d1829;
-  --hp-gilt: #c9a864;
-  --hp-success: #9bd6b0;
-  --hp-stamp: #b83b2e;
-  --hp-stamp-text: #fff9ef;
-  --hp-primary-bg: #b83b2e;
-  --hp-primary-hover: #ce4637;
-  --hp-primary-text: #fff9ef;
-  --hp-danger: #a82330;
-  --hp-danger-hover: #c02b3a;
-  --hp-danger-text: #fff9f2;
-  --hp-accent: color-mix(in srgb, #dfc07b 15%, #15253d);
-  --hp-edge: color-mix(in srgb, #2d476c 70%, #c9a864);
-  --hp-rule: color-mix(in srgb, #c9a864 44%, #2d476c);
-  --hp-brass-hair: color-mix(in srgb, #c9a864 26%, #2d476c);
-  --hp-brass-rule: color-mix(in srgb, #c9a864 52%, #2d476c);
-  --hp-brass-strong: #e4c887;
-  --hp-well: #091220;
-  --hp-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.58);
-  --hp-disabled-bg: #101d30;
-  --hp-disabled-ink: #8ea6c4;
-  --hp-disabled-border: #253b5a;
-  --hp-backdrop: rgba(5, 11, 21, 0.78);
-  --hp-tooltip-bg: #08111e;
-  --hp-tooltip-ink: #f4eee0;
-  --hp-tooltip-border: #c9a864;
-  --hp-slider-track: #344d70;
-  --hp-slider-fill: #dfc07b;
-  --hp-slider-thumb: #b83b2e;
-  background-color: #0a1422;
-  color: #f4eee0;
-}
-
 /* 2. Native & styled dropdowns (<select>, <option>, <optgroup>) across dark & light themes */
 body[data-theme] select option,
 body[data-theme] select optgroup {
@@ -3545,22 +3598,10 @@ body[data-theme='aizome'] .header-popover button:hover:not(:disabled) {
   border-color: var(--hp-brass-strong);
 }
 
-/* Distinct masthead accents per theme */
-body[data-theme='sumi'] #headerTopBar {
-  background-color: #141311;
-  border-bottom: 1px solid var(--hp-brass-hair);
-}
-body[data-theme='aizome'] #headerTopBar {
-  background-color: #091322;
-  border-bottom: 1px solid var(--hp-brass-hair);
-}
-body[data-theme='shiro'] #headerTopBar {
-  background-color: #ffffff;
-  border-bottom: 1px solid var(--line);
-}
-body[data-theme='washi'] #headerTopBar {
-  background-color: #fdf9f0;
-  border-bottom: 1px solid var(--hp-brass-hair);
+/* Distinct masthead accents per theme (via semantic tokens) */
+body[data-theme] #headerTopBar {
+  background-color: var(--hp-masthead-bg);
+  border-bottom: 1px solid var(--hp-masthead-border);
 }
 
 /* Distinct Sumi & Aizome toast & hanko confirmation contrast */
@@ -3570,7 +3611,7 @@ body[data-theme='aizome'] #toast {
   color: var(--ink);
   border: 1px solid var(--hp-brass-rule);
   border-left: 3px solid var(--hp-stamp);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--hp-elev-toast);
 }
 
 /* Theme picker active state in Menu popover */
@@ -3739,12 +3780,12 @@ body[data-theme] .theme-picker-chip[aria-pressed='true'] {
   box-shadow: inset 0 0 0 1px var(--p79-accent);
 }
 #presentMode79 button.primary {
-  background: var(--hp-primary-bg) !important;
-  color: var(--hp-primary-text) !important;
-  border-color: var(--hp-primary-bg) !important;
+  background: var(--hp-primary-bg);
+  color: var(--hp-primary-text);
+  border-color: var(--hp-primary-bg);
 }
 #presentMode79 button.primary:hover:not(:disabled) {
-  background: var(--hp-primary-hover) !important;
+  background: var(--hp-primary-hover);
 }
 #presentMode79 select {
   min-height: 32px;
@@ -3772,18 +3813,18 @@ body[data-theme] .theme-picker-chip[aria-pressed='true'] {
   overflow: auto;
   padding: 20px 64px;
 }
-.pres79-char-nav {
+#presentMode79 .pres79-char-nav {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 6;
   width: 44px;
   height: 54px;
-  padding: 0 !important;
+  padding: 0;
   display: grid;
   place-items: center;
-  font: 600 28px/1 var(--hp-title) !important;
-  background: var(--p79-chrome) !important;
+  font: 600 28px/1 var(--hp-title);
+  background: var(--p79-chrome);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 .pres79-char-nav[hidden] {
@@ -4003,10 +4044,10 @@ body[data-theme] .theme-picker-chip[aria-pressed='true'] {
   .pres79-stage-wrap {
     padding: 14px 44px;
   }
-  .pres79-char-nav {
+  #presentMode79 .pres79-char-nav {
     width: 34px;
     height: 44px;
-    font-size: 22px !important;
+    font-size: 22px;
   }
   .pres79-prev {
     left: 6px;
@@ -4423,9 +4464,9 @@ body[data-theme] .gallery-empty73[hidden] {
   gap: 4px;
 }
 body[data-theme] #pressLab .layer-hist-btns82 button {
-  min-height: 28px !important;
-  padding: 3px 8px !important;
-  font-size: 11px !important;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 11px;
 }
 .layer-tip82 {
   margin: 6px 0 8px !important;
@@ -4439,8 +4480,8 @@ body[data-theme] #pressLab #layerOrderList .layer-drag-btn92 {
   align-items: center;
   gap: 6px;
   width: 100%;
-  padding: 5px 8px !important;
-  min-height: 30px !important;
+  padding: 5px 8px;
+  min-height: 30px;
   text-align: left;
 }
 .layer-row-dot82 {
@@ -4498,9 +4539,9 @@ body[data-theme] #pressLab #layerOrderList .layer-drag-btn92 {
   color: var(--muted);
 }
 body[data-theme] #pressLab .layer-group-ops82 button {
-  min-height: 24px !important;
-  padding: 2px 7px !important;
-  font-size: 10.5px !important;
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: 10.5px;
 }
 .layer-arrange-bar82 {
   display: flex;
@@ -4513,10 +4554,10 @@ body[data-theme] #pressLab .layer-group-ops82 button {
   background: var(--paper);
 }
 body[data-theme] #pressLab .layer-arrange-bar82 button {
-  min-height: 26px !important;
+  min-height: 26px;
   min-width: 28px;
-  padding: 2px 6px !important;
-  font-size: 11px !important;
+  padding: 2px 6px;
+  font-size: 11px;
 }
 .layer-style-row82 {
   display: flex;
@@ -4579,9 +4620,9 @@ body[data-theme] #pressLab .layer-arrange-bar82 button {
   gap: 5px;
 }
 body[data-theme] #pressLab .run83-quick-bar button {
-  min-height: 28px !important;
-  padding: 3px 9px !important;
-  font-size: 11.5px !important;
+  min-height: 28px;
+  padding: 3px 9px;
+  font-size: 11.5px;
 }
 .run83-layout {
   display: grid;
@@ -4612,8 +4653,8 @@ body[data-theme] #pressLab .run83-quick-bar button {
   color: var(--ink);
 }
 body[data-theme] #pressLab .run83-sheet-pager button {
-  min-height: 28px !important;
-  padding: 2px 10px !important;
+  min-height: 28px;
+  padding: 2px 10px;
 }
 .run83-sheet-preview {
   background: var(--wash);
@@ -4758,13 +4799,13 @@ body[data-theme] #pressLab .run83-sheet-pager button {
 }
 body[data-theme] #pressLab .run83-stepper .run83-step-btn {
   width: 28px;
-  min-height: 30px !important;
-  padding: 0 !important;
-  font-size: 14px !important;
+  min-height: 30px;
+  padding: 0;
+  font-size: 14px;
 }
 body[data-theme] #pressLab .run83-stepper input {
   width: 66px;
-  min-height: 30px !important;
+  min-height: 30px;
   text-align: center;
   font-family: var(--hp-mono);
   font-weight: 700;
@@ -5020,11 +5061,11 @@ body[data-theme] #studioSidebar #compactToolsBar #summary62 {
 #pressLab .lib-actions86 {
   margin-left: auto;
 }
-#pressLab .lib-bar86 button,
-#pressLab .lib-bar86 select {
-  min-height: 30px !important;
-  padding: 4px 9px !important;
-  font-size: 11.5px !important;
+body[data-theme] #pressLab .lib-bar86 button,
+body[data-theme] #pressLab .lib-bar86 select {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 11.5px;
 }
 #pressLab .char-folder-bar86 {
   display: flex;
@@ -5042,10 +5083,10 @@ body[data-theme] #studioSidebar #compactToolsBar #summary62 {
   color: var(--muted);
   margin-right: 2px;
 }
-#pressLab .char-folder-bar86 .folder-pill {
-  min-height: 26px !important;
-  padding: 3px 9px !important;
-  font-size: 11px !important;
+body[data-theme] #pressLab .char-folder-bar86 .folder-pill {
+  min-height: 26px;
+  padding: 3px 9px;
+  font-size: 11px;
 }
 
 /* Saved tile wrapper with non-button overlay actions so .tiles84 button matches 1:1 with characters */
@@ -5232,10 +5273,10 @@ body[data-theme] #studioSidebar #compactToolsBar #summary62 {
   gap: 5px;
   margin-bottom: 12px;
 }
-#pressLab .zukan-pill87 {
-  min-height: 28px !important;
-  padding: 3px 9px !important;
-  font-size: 11.5px !important;
+body[data-theme] #pressLab .zukan-pill87 {
+  min-height: 28px;
+  padding: 3px 9px;
+  font-size: 11.5px;
 }
 #pressLab .zukan-pill87[aria-pressed='true'] {
   background: var(--hp-stamp) !important;
@@ -5658,7 +5699,7 @@ html[lang^='ja'] :is(p, small, .room-desc76, .zukan-det-bio87, .alib89-empty) {
   flex-direction: column;
 }
 #assetLibrary89::backdrop {
-  background: var(--hp-backdrop, rgba(22, 16, 10, 0.54));
+  background: var(--hp-backdrop);
   backdrop-filter: blur(4px);
 }
 .alib89-head {
@@ -5789,12 +5830,12 @@ html[lang^='ja'] :is(p, small, .room-desc76, .zukan-det-bio87, .alib89-empty) {
   box-shadow: inset 0 0 0 1px var(--red);
 }
 #assetLibrary89 button.primary {
-  background: var(--hp-primary-bg) !important;
-  color: var(--hp-primary-text) !important;
-  border-color: var(--hp-primary-bg) !important;
+  background: var(--hp-primary-bg);
+  color: var(--hp-primary-text);
+  border-color: var(--hp-primary-bg);
 }
 #assetLibrary89 button.primary:hover:not(:disabled) {
-  background: var(--hp-primary-hover) !important;
+  background: var(--hp-primary-hover);
 }
 
 .alib89-body {
@@ -6176,9 +6217,9 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   position: absolute;
   right: 2px;
   bottom: 2px;
-  background: #972f22;
-  color: white;
-  border: 1px solid white;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  border: 1px solid var(--hp-stamp-text);
   border-radius: 50%;
   width: 17px;
   height: 17px;
@@ -6292,8 +6333,8 @@ body[data-theme].is-lab-page #pressLab > header {
   background: var(--paper);
   color: var(--ink);
   min-height: 47px;
-  padding-top: 5px !important;
-  padding-bottom: 12px !important;
+  padding-top: 5px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--hp-brass-rule);
 }
 body[data-theme].is-lab-page #pressLab > header::after {
@@ -6620,7 +6661,7 @@ body[data-theme].is-collector-display42 #previewMount .specimen-mount {
   }
 }
 body[data-theme] #previewMount.view-enter42 {
-  animation: hpViewEnter42 var(--hp-dur-panel, 180ms) var(--hp-ease, ease-out) both;
+  animation: hpViewEnter42 var(--hp-dur-panel) var(--hp-ease) both;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-theme] #previewMount.view-enter42 {

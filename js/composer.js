@@ -958,26 +958,116 @@ function buildFontFaceCss(family, text) {
     )
     .join('\n');
 }
+const _fontSliceScriptPromises = new Map();
+function decodeBase64ToArrayBuffer(b64) {
+  if (!b64) return null;
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function loadLocalFontScriptBase64(url) {
+  if (!url || !/^fonts\/[^/]+\.woff$/i.test(url)) return Promise.resolve(null);
+  if (typeof window !== 'undefined' && window.__hakuFontB64 && window.__hakuFontB64[url]) {
+    return Promise.resolve(window.__hakuFontB64[url]);
+  }
+  if (_fontSliceScriptPromises.has(url)) return _fontSliceScriptPromises.get(url);
+  const scriptSrc = url.replace(/^fonts\//i, 'fonts/b64/').replace(/\.woff$/i, '.js');
+  const p = new Promise((resolve) => {
+    if (typeof document === 'undefined') return resolve(null);
+    const sc = document.createElement('script');
+    sc.src = scriptSrc;
+    sc.async = true;
+    sc.onload = () => resolve((window.__hakuFontB64 && window.__hakuFontB64[url]) || null);
+    sc.onerror = () => resolve(null);
+    document.head.appendChild(sc);
+  });
+  _fontSliceScriptPromises.set(url, p);
+  return p;
+}
+async function loadLocalFontBase64(url) {
+  if (!url) return null;
+  if (url.startsWith('data:')) {
+    const idx = url.indexOf(',');
+    if (idx === -1) return null;
+    const meta = url.slice(0, idx);
+    const payload = url.slice(idx + 1);
+    return /;base64/i.test(meta) ? payload : null;
+  }
+  if (fontSliceDataCache.has(url)) {
+    const cached = fontSliceDataCache.get(url);
+    const idx = cached.indexOf(',');
+    return idx !== -1 ? cached.slice(idx + 1) : null;
+  }
+  if (typeof window !== 'undefined' && window.__hakuFontB64 && window.__hakuFontB64[url]) {
+    const b64 = window.__hakuFontB64[url];
+    fontSliceDataCache.set(url, 'data:font/woff;base64,' + b64);
+    return b64;
+  }
+  const isFileProto = typeof location !== 'undefined' && location.protocol === 'file:';
+  if (!isFileProto) {
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const b64 = arrayBufferToBase64(await resp.arrayBuffer());
+        fontSliceDataCache.set(url, 'data:font/woff;base64,' + b64);
+        return b64;
+      }
+    } catch (err) {
+      console.warn('[js/composer.js]', err);
+    }
+  }
+  const scriptB64 = await loadLocalFontScriptBase64(url);
+  if (scriptB64) {
+    fontSliceDataCache.set(url, 'data:font/woff;base64,' + scriptB64);
+    return scriptB64;
+  }
+  return null;
+}
+async function loadLocalFontBytes(url) {
+  if (!url) return null;
+  if (url.startsWith('data:')) {
+    const idx = url.indexOf(',');
+    if (idx === -1) return null;
+    const meta = url.slice(0, idx);
+    const payload = url.slice(idx + 1);
+    if (/;base64/i.test(meta)) return decodeBase64ToArrayBuffer(payload);
+    try {
+      const resp = await fetch(url);
+      return resp.ok ? await resp.arrayBuffer() : null;
+    } catch {
+      return null;
+    }
+  }
+  if (fontSliceDataCache.has(url)) {
+    const cached = fontSliceDataCache.get(url);
+    const idx = cached.indexOf(',');
+    if (idx !== -1) return decodeBase64ToArrayBuffer(cached.slice(idx + 1));
+  }
+  const isFileProto = typeof location !== 'undefined' && location.protocol === 'file:';
+  if (!isFileProto) {
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) return await resp.arrayBuffer();
+    } catch (err) {
+      console.warn('[js/composer.js]', err);
+    }
+  }
+  const b64 = await loadLocalFontScriptBase64(url);
+  if (b64) {
+    fontSliceDataCache.set(url, 'data:font/woff;base64,' + b64);
+    return decodeBase64ToArrayBuffer(b64);
+  }
+  return null;
+}
 async function resolveFontFaceCss(family, text) {
   const rows = matchFontFaceSlices(family, text);
   const rules = [];
   for (const [weight, url, range] of rows) {
     let srcUrl = url;
     if (url && !url.startsWith('data:')) {
-      if (fontSliceDataCache.has(url)) {
-        srcUrl = fontSliceDataCache.get(url);
-      } else {
-        try {
-          const resp = await fetch(url);
-          if (resp.ok) {
-            const buf = await resp.arrayBuffer();
-            srcUrl = 'data:font/woff;base64,' + arrayBufferToBase64(buf);
-            fontSliceDataCache.set(url, srcUrl);
-          }
-        } catch (err) {
-          console.warn('[js/composer.js]', err);
-        }
-      }
+      const b64 = await loadLocalFontBase64(url);
+      if (b64) srcUrl = 'data:font/woff;base64,' + b64;
     }
     rules.push(
       `@font-face{font-family:'${family}';font-weight:${weight};src:url('${srcUrl}') format('woff');${range ? 'unicode-range:' + range + ';' : ''}}`
