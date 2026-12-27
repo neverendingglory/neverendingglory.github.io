@@ -1,3 +1,6 @@
+## 41.100
+- Fixed `.plate-caption71` / `.plate-title71` overflow clipping in Spread view (`css/printshop.css`) so long plate captions stay inside their column with ellipsis instead of slicing mid-glyph.
+
 ## 41.99
 - Browse all 28 border patterns in Create → Design. The four swatches use the seal’s current gold and accent inks. Applying a pattern turns plain rails into a patterned band and keeps custom corners.
 - Shared paging, selection and keyboard controls with Foil stock. The full Borders tool remains available.

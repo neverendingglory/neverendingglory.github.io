@@ -1046,6 +1046,9 @@ body[data-theme] #previewMount[data-view='spread'] .specimen-col71 {
 body[data-theme] #previewMount .plate-caption71 {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   gap: 6px;
   padding: 2px 8px 2px 3px;
   border-radius: 3px;
@@ -1061,6 +1064,15 @@ body[data-theme] #previewMount .plate-caption71 {
   color: var(--ink);
   opacity: 0.92;
   transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+body[data-theme] #previewMount .plate-num71 {
+  flex: none;
+}
+body[data-theme] #previewMount .plate-title71 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 body[data-theme] .plate-num71 {
   display: inline-grid;
