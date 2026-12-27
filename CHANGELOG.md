@@ -1,3 +1,7 @@
+## 41.99
+- Browse all 28 border patterns in Create → Design. The four swatches use the seal’s current gold and accent inks. Applying a pattern turns plain rails into a patterned band and keeps custom corners.
+- Shared paging, selection and keyboard controls with Foil stock. The full Borders tool remains available.
+
 ## 41.98
 - Studio and Production now use a Series menu. The thumbnail strip appears for multiple plates and keeps the + action beside the thumbnails.
 - Moved Search into the header. Studio has a collapsible layer inspector and a Variations shortcut beside Shuffle Style. Production omits both shortcuts.

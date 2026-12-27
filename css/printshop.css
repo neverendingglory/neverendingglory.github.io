@@ -6159,13 +6159,13 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
 #designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #designArt95 button:first-child::after { content: '›'; margin-inline-start: auto; }
 
-#foilSamples97 {
+:is(#foilSamples97,#borderSamples99) {
   display: grid;
   grid-template-columns: 30px repeat(4, minmax(0, 1fr)) 30px;
   gap: 5px;
   padding: 2px 0;
 }
-#studioSidebar #compactToolsBar #foilSamples97 button {
+#studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99) button {
   position: relative;
   min-width: 0;
   min-height: 38px;
@@ -6173,9 +6173,9 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   overflow: hidden;
   font-size: 19px;
 }
-#foilSamples97 button:last-child { grid-column: -2; }
-#studioSidebar #compactToolsBar #foilSamples97 button > svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
-#foilSamples97 button[aria-pressed=true]::after {
+:is(#foilSamples97,#borderSamples99) button:last-child { grid-column: -2; }
+#studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99) button > svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
+:is(#foilSamples97,#borderSamples99) button[aria-pressed=true]::after {
   content: '✓';
   position: absolute;
   right: 2px;

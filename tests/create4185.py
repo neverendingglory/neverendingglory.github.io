@@ -31,6 +31,38 @@ with sync_playwright() as w:
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
     assert not p.is_visible('#simpleTitle20')
     assert p.inner_text('#designArt95 span') == p.input_value('#simpleTitle20')
+    # The complete border catalogue is available without opening the Lab.
+    p.evaluate("""() => {
+        Object.assign(stickers[ui.activeIdx], {layoutMode:'rails',cornerStyle:'asanoha'});
+        syncAllControls(); commitHistoryNow();
+    }""")
+    active = 'stickers[ui.activeIdx]'
+    before = p.evaluate(active)
+    border = '#selCreateBorder99'
+    keys = p.locator('#sBorderStyle option').evaluate_all('os=>os.map(o=>o.value)')
+    assert len(keys) == 28
+    seen = set()
+    for _ in range(7):
+        chips = p.locator('#borderSamples99 button[data-border]')
+        assert chips.count() == 4
+        assert chips.evaluate_all('bs=>bs.every(b=>b.title && b.querySelector("pattern"))')
+        seen.update(chips.evaluate_all('bs=>bs.map(b=>b.dataset.border)'))
+        p.click('#borderSamples99 button:last-child')
+    assert seen == set(keys) and p.evaluate(active) == before
+    p.click('#borderSamples99 button:first-child')
+    target = chips.first.get_attribute('data-border')
+    chips.first.click()
+    assert not p.is_visible('#pressLab')
+    assert p.input_value(border) == p.input_value('#sBorderStyle') == target
+    assert p.evaluate(active) == dict(before,borderStyle=target,layoutMode='band')
+    p.click('#btnMainUndo')
+    assert p.evaluate(active) == before
+    p.select_option(border,'seigaiha')
+    assert p.locator('#borderSamples99 [aria-pressed=true]').get_attribute('data-border') == 'seigaiha'
+    p.select_option('#selStudioLang','ja')
+    assert '青海波' in p.inner_text('#selCreateBorder99 option:checked')
+    p.select_option('#selStudioLang','en')
+    print('Borders passed',flush=True)
     # Every stock is browsable without applying. Click, shuffle and undo follow the selection.
     chips = p.locator('#foilSamples97 [data-stock]:visible')
     start = p.input_value('#selCreateFoil')
