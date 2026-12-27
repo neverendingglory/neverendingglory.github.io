@@ -1,3 +1,6 @@
+## 42.02
+- Aligned Design Lab's sub-header (`#pressLab > header`) to `var(--paper)` with the top hairline rule, `var(--sheet)`-backed asanoha crosshatch (`background: var(--hp-pat-asanoha)`), and bottom brass rule matching Create, Studio, and Production, while hiding `#pressHeader::after` on `body.is-lab-page`.
+
 ## 42.01
 - Enforced single-line horizontal layout (`flex-wrap: nowrap; overflow-x: auto`) on `#pressLab .lab-breadcrumb76` in `css/printshop.css` so Design Lab breadcrumbs never stack vertically.
 

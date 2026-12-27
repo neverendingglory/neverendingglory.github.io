@@ -6358,3 +6358,39 @@ body[data-series-count="1"] #menuSeriesPopover #btnComparePair { display:none; }
 #studioSidebar #sKanjiFont { min-width: 0; }
 #studioSidebar #boxKanji .visual-gallery { flex: 1 0 100%; min-width: 0; max-width: 100%; }
 #studioSidebar #boxKanji .visual-gallery > summary { flex-wrap: wrap; }
+
+/* v42.02 — Align Design Lab header bar and asanoha strip with Create / Studio / Production */
+body[data-theme].is-lab-page #pressHeader {
+  border-bottom: 0;
+}
+body[data-theme].is-lab-page #pressHeader::after {
+  content: none !important;
+  display: none !important;
+}
+body[data-theme].is-lab-page #pressLab > header {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 47px;
+  padding-top: 5px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--hp-brass-rule);
+}
+body[data-theme].is-lab-page #pressLab > header::after {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  color: color-mix(in srgb, var(--hp-brass-rule) 42%, var(--sheet));
+  background: var(--hp-pat-asanoha);
+  background-color: var(--sheet);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid color-mix(in srgb, var(--hp-brass-hair) 42%, var(--sheet));
+  pointer-events: none;
+}
+body[data-theme='sumi'].is-lab-page #pressLab > header::after {
+  color: color-mix(in srgb, var(--hp-brass-rule) 34%, var(--sheet));
+}
