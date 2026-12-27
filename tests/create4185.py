@@ -1,0 +1,70 @@
+"""Verify v41.85: Simplified Create workflow (Character, Design, Details, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import os
+import sys
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+import check_studio
+
+check_studio.run_checks(root)
+
+with sync_playwright() as w:
+    b = w.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    p = b.new_page()
+    p.context.set_offline(True)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.set_default_timeout(12000)
+    p.goto((root / 'index.html').as_uri())
+    p.wait_for_selector('#previewMount svg')
+
+    # 1. Verify step names are Character, Design, Details, Finish with daiji seals
+    step_texts = p.eval_on_selector_all('#createStepNav button', 'bs => bs.map(b => b.textContent.trim())')
+    assert step_texts == ['1 Character', '2 Design', '3 Details', '4 Finish'], step_texts
+    kanji = p.eval_on_selector_all('#compactToolsBar > label[data-step-kanji]', 'ls => ls.map(l => l.dataset.stepKanji)')
+    assert kanji == ['壱', '弐', '参', '肆'], kanji
+
+    # Step 0 (Character): Upload & Character Creator share top row, brand stays accessible, logo upload moved to Details
+    assert p.locator('#btnCreateUpload').bounding_box()['y'] == p.locator('#btnCreateCharacterCreator').bounding_box()['y']
+    assert p.is_visible('#simpleTitle20') and p.is_visible('#inpStudioBrand')
+    assert not p.is_visible('#btnCreateUploadLogo')
+
+    # Step 1 (Design): Looks + quick surface/colours visible; duplicated Borders/Foil shortcuts tucked in #moreDesign85
+    p.click('#createStepNav button:nth-child(2)')
+    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_visible('#btnOpenFavourites')
+    assert p.is_visible('#moreDesign85') and not p.is_visible('#btnOpenBorders')
+    p.click('#moreDesign85 summary')
+    assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
+
+    # Step 2 (Details): Seal No., Series name, Studio logo upload, QR & card back preview
+    p.click('#createStepNav button:nth-child(3)')
+    assert p.is_visible('#inpCreateBadgeNum') and p.is_visible('#inpCreateSeriesName')
+    assert p.is_visible('#btnCreateUploadLogo') and p.is_visible('#inpCreateQrUrl') and p.is_visible('#previewBack62')
+
+    # Step 3 (Finish): Primary downloads + 3-up packaging row visible; Layout check, History & Mockups tucked in #moreFinish62
+    p.click('#createStepNav button:nth-child(4)')
+    assert p.is_visible('#btnDownloadSticker') and p.is_visible('#btnCreateReleaseKit')
+    assert p.is_visible('#btnCreateOfuda') and p.is_visible('#btnCreateBox99')
+    assert not p.is_visible('#btnCheckLayout') and not p.is_visible('#btnOpenHistory')
+    p.click('#moreFinish62 summary')
+    assert p.is_visible('#btnCheckLayout') and p.is_visible('#btnOpenHistory') and p.is_visible('#btnCreatePreflight')
+
+    # 2. Verify Japanese translations for all 4 steps
+    p.select_option('#selStudioLang', 'ja')
+    ja_steps = p.eval_on_selector_all('#createStepNav button', 'bs => bs.map(b => b.textContent.trim())')
+    assert any('キャラクター' in s for s in ja_steps) and any('デザイン' in s for s in ja_steps), ja_steps
+    p.select_option('#selStudioLang', 'en')
+
+    # 3. Verify desktop (1440) and mobile (390) layouts across all 4 themes with zero sidebar overflow
+    p.click('#createStepNav button:first-child')
+    for width in (1440, 390):
+        p.set_viewport_size({'width': width, 'height': 900})
+        for theme in ('washi', 'shiro', 'sumi', 'aizome'):
+            p.evaluate('t => setStudioTheme(t)', theme)
+            assert p.eval_on_selector('#compactToolsBar', 's => s.scrollWidth <= s.clientWidth + 2'), (width, theme)
+        print(width, 'create4185 passed', flush=True)
+
+    assert not errors, errors
+    b.close()

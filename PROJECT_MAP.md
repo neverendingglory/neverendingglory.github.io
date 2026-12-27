@@ -1,8 +1,8 @@
 # Haku Press Studio — project map
 
-Verified against **v41.84**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Verified against **v41.88**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
-Characters uses the existing full-screen Design Lab shell. See `openCharacters84` and `renderCharacters84` in `js/workshop.js`, `characterPresets84`, `builder20` and workspace tab handling in `js/atelier.js`, and `importCharacter84` in `js/events-media.js`. The underlying desk stays mounted. Run `tests/characters4184.py`, `tests/creator495.py`, `tests/starter415.py` and `tests/audit4180.py`.
+Characters uses the existing full-screen Design Lab shell and the IndexedDB-backed Character Library (`loadCharacterLibrary86`, `upsertCharacterLibraryItem86`, `deleteCharacterLibraryItem86`, `buildCharacterLibraryBackupJson86`, `importCharacterLibraryBackup86`, `applyCharacterLibraryItemToSeal86` in `js/atelier.js`). See `openCharacters84` and `renderCharacters84` in `js/workshop.js`, `characterPresets84`, `builder20` and workspace tab handling in `js/atelier.js`, and `importCharacter84` in `js/events-media.js`. The underlying desk stays mounted. The Monster Encyclopaedia (`MONSTER_ENCYCLOPAEDIA_DATA87`, `buildMonsterEncyclopaediaEntries87` in `js/atelier.js`, `#zukan87` in `js/workshop.js`) presents numbered portraits, classifications, biographies, and filtering for both archive and saved characters. Run `tests/characters4184.py`, `tests/charlib4186.py`, `tests/encyclopaedia4187.py`, `tests/creator495.py`, `tests/starter415.py` and `tests/audit4180.py`.
 
 Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `direct-edit.js` for sidebar navigation and `create.js` for step visibility. Keep selection separate from project history. Run `tests/context4166.py`, `tests/quick488.py` and `tests/direct449.py` after routing changes.
 
@@ -22,7 +22,7 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 
 ## Current navigation
 
-- In Create, `selectStep` in `js/create.js` shows one panel at a time. Controls stay mounted. Use `#createStepNav button:nth-child(2)` for Design, 3 for Details and 4 for Finish. Expand `#moreFinish62` before accessing mockups or the series check.
+- In Create, `selectStep` in `js/create.js` organises the workflow into **Character**, **Design**, **Details**, and **Finish** (`#createStepNav` buttons 1–4) with Design Lab styling. Controls stay mounted; duplicated Design shortcuts live inside `#moreDesign85`, studio logo upload lives in Details, and secondary mockups/layout/history/preflight checks live inside `#moreFinish62`. Test with `tests/create4185.py` and `tests/create4128.py`.
 - `syncProductFamily` in `js/lab-home.js` updates the product bar. Select Seal before Seal back or Card before Back and Both sides. The editor keeps its original mode IDs. Create uses the View popover for the desk controls.
 - `renderLabHome63` in `js/lab-home.js` links to the existing tool IDs in `js/workshop.js` with `LAB_TOOL_DESCRIPTIONS76`, larger inline SVG icons (`getLabToolIconSvg76`), and Favourite/Recent shelves (`getFavLabTools76`, `toggleFavLabTool76`, `getRecentLabTools76`). Design Lab keeps interactive breadcrumbs (`#lblLabPath`), tool context banners (`#labToolContext76`), consistent Apply/Cancel/Reset controls, and editing-position return (`_syncWorkspaceAfterLabClose` in `js/atelier.js`). Test with `python tests/workspace4163.py` and `python tests/lab4176.py`.
 
@@ -32,7 +32,7 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 |---|---|---|
 | Create form, store name, starter looks | `create.js` → `mountCreateSidebar` | `starter-gallery.js`, `collections.js` |
 | Workspace, chrome, and product navigation | `app.js` → `init`, `syncModeUI` | `create.js` → `restoreSidebarTabs`, `shelf.js`, `catalogue.js` |
-| Inspector fields, exact values, sidebar width | `desk.js` → `installSidebarUx`, `installInspector129` | `tpl-sticker-panes.js`, `tpl-card-panes.js`, `tpl-modals.js` |
+| Inspector fields, exact values, sidebar width | `desk.js` → `installSidebarUx`, `installStudioRedesign88`, `installInspector129` | `tpl-sticker-panes.js`, `tpl-card-panes.js`, `tpl-modals.js` |
 | Zoom, Fit, pinch, pan | `app.js` → `updateZoom`, `applyFitZoom`, `centerDesk` | `stage.js` → `buildPlateCaptionHtml71`, `syncSelectedProductHighlight71`, `desk.js` → `#stagePresentBar71` |
 | Drag, snap, selection, inline edits | `stage.js` → `bindInteractiveStageFeatures` | `direct-edit.js`, `quick-edit.js`, `composer.js` → `renderLayersPanel`, `alignLayerObject82`, `distributeLayers82`, `snapLayerCoord82` |
 | Seal face, title, head, liner back | `svg-sticker.js` → `renderStickerSVG`, `renderStickerBackSVG` | `computeArchedTitleLayout`, `fitDefaultHead`, `computeProtectTitlePlan`, `applyProtectTitleFix`, `layout.js` |
@@ -41,7 +41,7 @@ Use `css/printshop.css` for shared interface styling. Keep the theme variables f
 | Bag mockup and staples | `bag.js` → `computeBagLayout`, `getStaplePositions` | `header.js` → `geometry42`, `hardware42` |
 | Japanese type, lettering, vertical text | `japanese.js` → `renderLetteringPanel`, `renderTypographyStudio75`, `analyzeTitleCollision75`, `autoFitStickerTitle75`, `svg-sticker.js` → `tategakiGlyphTransform` | `typefaces.js`, `fonts/`, `export-outlines.js` |
 | Foils, inks, patterns, crests | `foils.js`, `inks.js` → `openInkLibrary`, `renderJapaneseColourStudio74`, `applyJapanesePaletteToKit74`, `extractJapanesePaletteFromArt74`, `svg-patterns.js` | `pattern-names.js`, `textiles.js`, `crests.js`, `light.js` |
-| Character builder, uploads, cleanup | `atelier.js` → `buildMonsterSvg`, `events-media.js` | `art-engine.js` → `processHeadArt`, `photos.js`, `atelier.js` → `renderMockupPanel` (Sofubi Photo Studio) |
+| Character builder, uploads, cleanup | `atelier.js` → `buildMonsterSvg`, `loadCharacterLibrary86`, `upsertCharacterLibraryItem86`, `events-media.js` | `art-engine.js` → `processHeadArt`, `photos.js`, `atelier.js` → `renderMockupPanel` (Sofubi Photo Studio) |
 | Style collections and variations | **`collections.js`** → `buildCollectionTheme`, `renderTemplatesPanel58`, `encodeTemplateShareCode58` | `workshop.js` → `pressContextShuffle`, `pressVariation`, `pressCardVariation`, `renderVinylSimulatorPanel`, `renderFoilEditorPanel`, `renderVintagePrintPanel`, `galleries.js` |
 | Series, rarity, wall, CSV checklist | **`collection.js`** → `exportContactSheet`, `buildWaveSet`, `generateStickerAlbumPages59`, `renderStickerAlbumPanel59` | `ui-sync.js` → `renderSeriesStrip`, `project-hub.js` → `renderCollectionWall`, `buildCollectionChecklistCsv` |
 | Project JSON, autosave, undo, versions | `state.js` → `buildSerializedStudioPayload`, `applyLoadedStudioState` | `project-hub.js` → `getCustomProjectFolders72`, `addCustomProjectFolder72`, `app.js` → `renderProjectsModalList`, `versions.js`, `events-media.js` |
@@ -69,7 +69,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 | Change | Candidate tests under `tests/` |
 |---|---|
-| Create, navigation, identity, inspector | `create4128.py`, `navigation4127.py`, `inspector4129.py`, `presets4173.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
+| Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `inspector4129.py`, `studio4188.py`, `presets4173.py`, `colours4174.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `layers4182.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
 | Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `collision450.py`, `fit.py`, `protect4134.py` |
 | Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |

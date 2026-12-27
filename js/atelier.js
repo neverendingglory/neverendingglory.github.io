@@ -320,6 +320,465 @@ function saveCustomCharacters56(list) {
   } catch {}
 }
 
+// === v41.86 — Character Library (uploaded & generated characters, profiles, favourites, folders, backup) ===
+const CHAR_LIBRARY_DB_KEY86 = 'character_library_v86';
+const CHAR_CLASSIFICATIONS86 = [
+  ['Yōkai', '妖怪'],
+  ['Kaiju', '怪獣'],
+  ['Mecha', 'メカ'],
+  ['Shrine Spirit', '神霊'],
+  ['Hero', 'ヒーロー'],
+  ['Original', 'オリジナル'],
+];
+
+let _charLibCache86 = null;
+let _charLibHydrated86 = false;
+
+function normalizeCharEntry86(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = raw.kind === 'uploaded' || (raw.dataUrl && !raw.model) ? 'uploaded' : 'generated';
+  if (kind === 'generated' && (!raw.model || typeof raw.model !== 'object')) return null;
+  if (kind === 'uploaded' && (typeof raw.dataUrl !== 'string' || !raw.dataUrl.startsWith('data:'))) return null;
+  const name = String(raw.name || '').trim().slice(0, 40) || 'Untitled Character';
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags.map((x) => String(x || '').trim().slice(0, 20)).filter(Boolean).slice(0, 12)
+    : typeof raw.tags === 'string'
+      ? raw.tags.split(',').map((x) => x.trim().slice(0, 20)).filter(Boolean).slice(0, 12)
+      : [];
+  const now = Date.now();
+  return {
+    id: String(raw.id || `chr86_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`),
+    kind,
+    name,
+    jpName: String(raw.jpName || '').trim().slice(0, 24),
+    classification: String(raw.classification || 'Yōkai').trim().slice(0, 28) || 'Yōkai',
+    bio: String(raw.bio || '').trim().slice(0, 240),
+    tags,
+    folder: String(raw.folder || '').trim().slice(0, 24),
+    favourite: Boolean(raw.favourite),
+    model: kind === 'generated' ? structuredClone(raw.model) : null,
+    dataUrl: kind === 'uploaded' ? raw.dataUrl : '',
+    createdAt: Number(raw.createdAt || raw.savedAt) || now,
+    updatedAt: Number(raw.updatedAt || raw.savedAt) || now,
+  };
+}
+
+function getCharLibFolders86() {
+  const raw = typeof readStudioPref === 'function' ? readStudioPref('charLibFolders86', []) : [];
+  return Array.isArray(raw) ? raw.map((x) => String(x || '').trim().slice(0, 24)).filter(Boolean) : [];
+}
+
+function addCharLibFolder86(folderName) {
+  const clean = String(folderName || '').trim().slice(0, 24);
+  if (!clean) return '';
+  const list = getCharLibFolders86();
+  if (!list.includes(clean)) {
+    list.push(clean);
+    list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (typeof writeStudioPref === 'function') writeStudioPref('charLibFolders86', list);
+  }
+  return clean;
+}
+
+function mergeLegacyCustomChars86(baseList) {
+  const list = Array.isArray(baseList) ? baseList.map(normalizeCharEntry86).filter(Boolean) : [];
+  const legacy = loadCustomCharacters56();
+  for (const leg of legacy) {
+    const exists = list.some(
+      (item) => item.kind === 'generated' && item.name.toLowerCase() === String(leg.name || '').trim().toLowerCase()
+    );
+    if (!exists) {
+      const entry = normalizeCharEntry86({
+        id: 'chr86_leg_' + String(leg.savedAt || Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'generated',
+        name: leg.name,
+        model: leg.model,
+        createdAt: leg.savedAt,
+        updatedAt: leg.savedAt,
+      });
+      if (entry) list.push(entry);
+    }
+  }
+  return list;
+}
+
+function getCharacterLibrarySync86() {
+  if (!_charLibCache86) _charLibCache86 = mergeLegacyCustomChars86([]);
+  else _charLibCache86 = mergeLegacyCustomChars86(_charLibCache86);
+  return _charLibCache86;
+}
+
+async function loadCharacterLibrary86(force = false) {
+  if (_charLibHydrated86 && !force && _charLibCache86) {
+    return getCharacterLibrarySync86();
+  }
+  let stored = [];
+  try {
+    if (typeof idbGetKey === 'function') {
+      const raw = await idbGetKey(CHAR_LIBRARY_DB_KEY86);
+      if (Array.isArray(raw)) stored = raw;
+    }
+  } catch {}
+  _charLibCache86 = mergeLegacyCustomChars86(stored);
+  _charLibHydrated86 = true;
+  return _charLibCache86;
+}
+
+async function persistCharacterLibrary86(list) {
+  const clean = (Array.isArray(list) ? list : []).map(normalizeCharEntry86).filter(Boolean).slice(0, 120);
+  _charLibCache86 = clean;
+  _charLibHydrated86 = true;
+  // Mirror generated characters to legacy Builder storage for full backward compatibility
+  const genMirror = clean
+    .filter((x) => x.kind === 'generated' && x.model)
+    .map((x) => ({ name: x.name, model: x.model, savedAt: x.updatedAt }));
+  saveCustomCharacters56(genMirror);
+  for (const item of clean) {
+    if (item.folder) addCharLibFolder86(item.folder);
+  }
+  try {
+    if (typeof idbPutKey === 'function') {
+      await idbPutKey(CHAR_LIBRARY_DB_KEY86, clean);
+    }
+  } catch {}
+  return clean;
+}
+
+async function upsertCharacterLibraryItem86(rawItem) {
+  const list = await loadCharacterLibrary86();
+  const existingIdx = rawItem && rawItem.id ? list.findIndex((x) => x.id === rawItem.id) : -1;
+  const merged = normalizeCharEntry86({
+    ...(existingIdx >= 0 ? list[existingIdx] : {}),
+    ...rawItem,
+    updatedAt: Date.now(),
+  });
+  if (!merged) return null;
+  if (merged.folder) addCharLibFolder86(merged.folder);
+  const next =
+    existingIdx >= 0
+      ? list.map((x, i) => (i === existingIdx ? merged : x))
+      : [merged, ...list.filter((x) => !(x.kind === merged.kind && x.name.toLowerCase() === merged.name.toLowerCase()))];
+  await persistCharacterLibrary86(next);
+  return merged;
+}
+
+async function deleteCharacterLibraryItem86(id) {
+  const list = await loadCharacterLibrary86();
+  const next = list.filter((x) => x.id !== id);
+  await persistCharacterLibrary86(next);
+  return next;
+}
+
+function buildCharacterLibraryBackupJson86(listOpt) {
+  const characters = Array.isArray(listOpt) ? listOpt : getCharacterLibrarySync86();
+  return JSON.stringify(
+    {
+      format: 'haku-character-library-v1',
+      version: '41.86',
+      exportedAt: new Date().toISOString(),
+      folders: getCharLibFolders86(),
+      characters,
+    },
+    null,
+    2
+  );
+}
+
+async function importCharacterLibraryBackup86(jsonText) {
+  const parsed = JSON.parse(String(jsonText || '{}'));
+  const incoming = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed.characters)
+      ? parsed.characters
+      : [];
+  if (!incoming.length) throw new Error('No characters found in backup file.');
+  if (Array.isArray(parsed.folders)) {
+    for (const f of parsed.folders) addCharLibFolder86(f);
+  }
+  const current = await loadCharacterLibrary86();
+  const byId = new Map(current.map((c) => [c.id, c]));
+  let added = 0;
+  let updated = 0;
+  for (const raw of incoming) {
+    const entry = normalizeCharEntry86(raw);
+    if (!entry) continue;
+    if (entry.folder) addCharLibFolder86(entry.folder);
+    if (byId.has(entry.id)) updated++;
+    else added++;
+    byId.set(entry.id, entry);
+  }
+  const merged = [...byId.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  await persistCharacterLibrary86(merged);
+  return { added, updated, total: merged.length };
+}
+
+async 
+
+// === v41.87 — Monster Encyclopaedia (妖怪図鑑) ===
+const MONSTER_ENCYCLOPAEDIA_DATA87 = {
+  Oni: {
+    classification: 'Yōkai',
+    originEn: 'Mount Ōe',
+    originJa: '大江山',
+    rank: '極',
+    bioEn: 'A thunder-voiced mountain ogre crowned with lacquered horns, guarding iron gates and festival drums.',
+    bioJa: '漆黒の角を戴き、雷鳴の如き咆哮で山門と祭太鼓を守護する古の大鬼。',
+    traitsEn: ['Iron Club', 'Thunder Roar'],
+    traitsJa: ['金棒', '雷鳴咆哮'],
+  },
+  Tengu: {
+    classification: 'Shrine Spirit',
+    originEn: 'Kurama Peak',
+    originJa: '鞍馬山',
+    rank: '優',
+    bioEn: 'A proud cedar-forest guardian whose crimson mask and feather fan summon sudden mountain gales.',
+    bioJa: '朱色の面と羽団扇で深山の烈風を呼び起こす、誇り高き杉林の守護者。',
+    traitsEn: ['Gale Fan', 'Cloud Stride'],
+    traitsJa: ['羽団扇', '雲歩'],
+  },
+  Kitsune: {
+    classification: 'Shrine Spirit',
+    originEn: 'Inari Torii',
+    originJa: '稲荷社',
+    rank: '極',
+    bioEn: 'A clever fox spirit of harvest lanterns and foxfire, shifting between festival mask and mist.',
+    bioJa: '狐火と提灯の灯に紛れ、祭面と霧のあいだを自在に行き来する霊狐。',
+    traitsEn: ['Foxfire', 'Illusion Veil'],
+    traitsJa: ['狐火', '幻惑'],
+  },
+  Daruma: {
+    classification: 'Hero',
+    originEn: 'Takasaki Kiln',
+    originJa: '高崎工房',
+    rank: '良',
+    bioEn: 'An unyielding papier-mâché talisman whose fierce stare grants perseverance through seven falls.',
+    bioJa: '七転び八起きの気迫を宿し、鋭い眼差しで願掛けを叶える不屈の張子達磨。',
+    traitsEn: ['Unbreakable', 'Lucky Gaze'],
+    traitsJa: ['七転八起', '必勝祈願'],
+  },
+  Kappa: {
+    classification: 'Yōkai',
+    originEn: 'Sumida Shallows',
+    originJa: '隅田川',
+    rank: '良',
+    bioEn: 'A mischievous river imp with a water-filled dish crown, fond of sumo bouts and crisp cucumbers.',
+    bioJa: '頭の皿に水を湛え、相撲と胡瓜をこよなく愛する粋な川辺の妖怪。',
+    traitsEn: ['River Sumo', 'Water Crown'],
+    traitsJa: ['川相撲', '水の皿'],
+  },
+  Hannya: {
+    classification: 'Yōkai',
+    originEn: 'Noh Stage',
+    originJa: '能舞台',
+    rank: '秘',
+    bioEn: 'A gilded theatrical demon mask forged from fierce devotion, glowing beneath stage lantern light.',
+    bioJa: '烈しい執念と祈りから彫り出され、舞台の灯に金泥が輝く鬼女面。',
+    traitsEn: ['Gilded Fangs', 'Stage Echo'],
+    traitsJa: ['金泥牙', '舞台残響'],
+  },
+  'Ofuda Oni': {
+    classification: 'Yōkai',
+    originEn: 'Sealed Reliquary',
+    originJa: '封印堂',
+    rank: '秘',
+    bioEn: 'An ancient turquoise spirit bound by a vermilion shrine talisman that hums with prism energy.',
+    bioJa: '朱印の御札によって封じられながらも、箔の輝きと共に脈打つ青緑の古鬼。',
+    traitsEn: ['Shrine Seal', 'Prism Ward'],
+    traitsJa: ['封印札', 'プリズム結界'],
+  },
+  Bakeneko: {
+    classification: 'Yōkai',
+    originEn: 'Old Lantern Alley',
+    originJa: '古提灯横丁',
+    rank: '優',
+    bioEn: 'A golden-furred alley cat that danced past midnight and awakened as a twin-tailed trickster.',
+    bioJa: '真夜中の路地で踊り続け、二股の尾と妖力を得た金毛の化け猫。',
+    traitsEn: ['Night Dance', 'Ember Claws'],
+    traitsJa: ['夜踊り', '火爪'],
+  },
+  Shishimai: {
+    classification: 'Hero',
+    originEn: 'New Year Shrine',
+    originJa: '初詣境内',
+    rank: '優',
+    bioEn: 'A celebratory crimson lion dancer that snaps away misfortune with a clack of lacquered jaws.',
+    bioJa: '朱塗りの顎を打ち鳴らして厄を噛み砕き、福を招く祝祭の獅子舞。',
+    traitsEn: ['Ward Bite', 'Festival Beat'],
+    traitsJa: ['厄除け噛み', '祭囃子'],
+  },
+  'Mecha Kaiju': {
+    classification: 'Mecha',
+    originEn: 'Tokyo Bay Foundry',
+    originJa: '東京湾工廠',
+    rank: '極',
+    bioEn: 'A retro-steel vinyl colossus powered by a glowing neon visor and twin dorsal prism coils.',
+    bioJa: 'ネオンバイザーと背部のプリズム炉で起動する、昭和鋼鉄ソフビ怪獣。',
+    traitsEn: ['Prism Reactor', 'Steel Jaw'],
+    traitsJa: ['プリズム炉', '鋼鉄顎'],
+  },
+  'Karasu Tengu': {
+    classification: 'Shrine Spirit',
+    originEn: 'Cedar Ridge',
+    originJa: '黒杉尾根',
+    rank: '優',
+    bioEn: 'A jet-black crow-beaked martial master who patrols misty peaks at dusk.',
+    bioJa: '夕霧の尾根を駆ける漆黒の烏天狗。鋭い嘴と修験の技で山を守る。',
+    traitsEn: ['Obsidian Wings', 'Peak Patrol'],
+    traitsJa: ['黒翼', '修験剣'],
+  },
+  Gashadokuro: {
+    classification: 'Kaiju',
+    originEn: 'Midnight Moor',
+    originJa: '夜更けの野原',
+    rank: '秘',
+    bioEn: 'A towering ivory skull apparition heralded by a distant ringing chime in the dark.',
+    bioJa: '闇夜に響く鈴の音と共に現れる、白骨の巨大妖怪。圧倒的な存在感を放つ。',
+    traitsEn: ['Bone Rattler', 'Midnight Bell'],
+    traitsJa: ['巨大骸骨', '真夜中の鈴'],
+  },
+  'Kokeshi Spirit': {
+    classification: 'Original',
+    originEn: 'Tōhoku Lathe',
+    originJa: '東北木地工房',
+    rank: '良',
+    bioEn: 'A hand-turned wooden doll spirit painted in vermilion lacquer, carrying quiet hearth blessings.',
+    bioJa: '轆轤で挽かれ朱漆で彩られた木地の精霊。静かな温もりと幸運をもたらす。',
+    traitsEn: ['Lacquer Grain', 'Hearth Charm'],
+    traitsJa: ['朱漆木目', '家内安全'],
+  },
+};
+
+function formatZukanDaiji87(num) {
+  const d = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+  const n = Math.max(1, Number(num) || 1);
+  if (n <= 10) return '第' + d[n - 1] + '番';
+  if (n < 20) return '第拾' + d[n - 11] + '番';
+  return '第' + String(n).padStart(2, '0') + '番';
+}
+
+function buildMonsterEncyclopaediaEntries87() {
+  const presets = characterPresets84();
+  const entries = [];
+  presets.forEach(({ model, labels }, i) => {
+    const enName = labels[0] || `Character ${i + 1}`;
+    const jpName = labels[1] || enName;
+    const meta = MONSTER_ENCYCLOPAEDIA_DATA87[enName] || {
+      classification: 'Yōkai',
+      originEn: 'Haku Press Archive',
+      originJa: '箔プレス図録',
+      rank: '良',
+      bioEn: 'A classic Japanese sofubi & seal character from the Haku Press archive.',
+      bioJa: '箔プレス図録に収められた伝統的な自作シール・ソフビキャラクター。',
+      traitsEn: ['Classic Sculpt'],
+      traitsJa: ['定番造形'],
+    };
+    entries.push({
+      id: 'preset87_' + i,
+      num: i + 1,
+      numLabel: 'No.' + String(i + 1).padStart(2, '0'),
+      daiji: formatZukanDaiji87(i + 1),
+      source: 'builtin',
+      kind: 'generated',
+      presetIdx: i,
+      name: pickLocaleLabel(labels),
+      enName,
+      jpName,
+      classification: meta.classification,
+      originEn: meta.originEn,
+      originJa: meta.originJa,
+      rank: meta.rank,
+      bioEn: meta.bioEn,
+      bioJa: meta.bioJa,
+      traitsEn: meta.traitsEn,
+      traitsJa: meta.traitsJa,
+      tags: [...meta.traitsEn, ...meta.traitsJa, meta.classification],
+      folder: '',
+      favourite: false,
+      model,
+      dataUrl: '',
+      savedItem: null,
+    });
+  });
+
+  const saved = getCharacterLibrarySync86();
+  saved.forEach((item, idx) => {
+    const n = presets.length + idx + 1;
+    entries.push({
+      id: item.id,
+      num: n,
+      numLabel: 'No.' + String(n).padStart(2, '0'),
+      daiji: formatZukanDaiji87(n),
+      source: 'saved',
+      kind: item.kind,
+      presetIdx: null,
+      name: item.name,
+      enName: item.name,
+      jpName: item.jpName || item.name,
+      classification: item.classification || 'Original',
+      originEn: item.folder || 'Custom Library',
+      originJa: item.folder || 'マイライブラリ',
+      rank: item.favourite ? '秘' : '優',
+      bioEn: item.bio || 'Custom character saved in your local Haku Press Character Library.',
+      bioJa: item.bio || 'ローカルのキャラクターライブラリに保存されたオリジナルキャラクター。',
+      traitsEn: item.tags && item.tags.length ? item.tags : [item.kind === 'uploaded' ? 'Uploaded Art' : 'Custom Sculpt'],
+      traitsJa: item.tags && item.tags.length ? item.tags : [item.kind === 'uploaded' ? '読込原画' : 'カスタム造形'],
+      tags: [...(item.tags || []), item.classification || '', item.folder || ''],
+      folder: item.folder || '',
+      favourite: Boolean(item.favourite),
+      model: item.model,
+      dataUrl: item.dataUrl,
+      savedItem: item,
+    });
+  });
+  return entries;
+}
+
+function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.activeIdx], opts = {}) {
+  if (!item || !seal) return false;
+  if (seal.artLocked) {
+    toast(pickEnJa('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。'));
+    return false;
+  }
+  if (typeof historyDebounceTimer !== 'undefined' && historyDebounceTimer !== null) commitHistoryNow();
+  if (item.kind === 'generated' && item.model) {
+    const model = structuredClone(item.model);
+    ensurePartModel(model);
+    const data = pressVector(svgToDataUrl(buildMonsterSvg(model))).data;
+    applyBuilderHeadToSticker(seal, registerArtAsset(data), model);
+  } else if (item.kind === 'uploaded' && item.dataUrl) {
+    const d = isPressSvg(item.dataUrl) ? pressVector(item.dataUrl).data : item.dataUrl;
+    const rawId = registerArtAsset(d);
+    seal.artRawAssetId = rawId;
+    seal.artEditedAssetId = null;
+    seal.artLibraryId = null;
+    seal.builder20 = null;
+    seal.pressDepth = 'behind';
+    seal.pressMask = [];
+    seal.artBgMode = 'none';
+    seal.artAutoTrim = true;
+    if (isPressSvg(d)) pressResetVector(seal);
+    if (typeof processHeadArt === 'function') await processHeadArt(seal);
+    else seal.artCleanAssetId = rawId;
+    if (!seal.artLocked && typeof fitDefaultHead === 'function') fitDefaultHead(seal);
+  } else {
+    return false;
+  }
+  if (opts.applyProfile) {
+    if (item.name) seal.titleText = item.name.slice(0, 20);
+    if (item.jpName) {
+      seal.jpName29 = item.jpName.slice(0, 16);
+      seal.kanjiText = item.jpName.slice(0, 4);
+    }
+    if (item.bio) seal.uraLore = item.bio.slice(0, 180);
+  }
+  if (typeof commitHistoryNow === 'function') commitHistoryNow();
+  if (typeof syncAllControls === 'function') syncAllControls();
+  if (typeof loadActiveFonts === 'function') await loadActiveFonts();
+  if (typeof renderStage === 'function') renderStage();
+  if (typeof persistStudioState === 'function') persistStudioState();
+  return true;
+}
+
 function shadeHex20(hex, delta) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
   if (!m) return hex || '#221935';
@@ -1929,9 +2388,13 @@ function builder20(area, s) {
     const list = loadCustomCharacters56().filter((x) => x.name.toLowerCase() !== name.toLowerCase());
     list.unshift({ name, model: structuredClone(d), savedAt: Date.now() });
     saveCustomCharacters56(list);
+    if (typeof upsertCharacterLibraryItem86 === 'function') {
+      upsertCharacterLibraryItem86({ kind: 'generated', name, model: structuredClone(d) });
+    }
     if (inp) inp.value = '';
     renderSavedChars56();
     toast('Saved custom character "' + name + '"');
+    if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', pickEnJa('Saved', '保存済'));
   };
   labEl('ccCopyRecipe56').onclick = async () => {
     const json = JSON.stringify(d, null, 2);

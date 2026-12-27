@@ -4853,3 +4853,768 @@ body[data-theme] #pressLab .run83-stepper input {
   padding:5px 3px;gap:4px;border-color:var(--hp-edge);
 }
 #studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter svg {width:23px;height:23px;margin-left:-2px}
+
+/* === v41.85 — Simplify Create (Character, Design, Details, Finish) ===
+   Aligns Create with Design Lab's clean printshop styling, trims intro bloat,
+   adds traditional wave dividers to step headings, groups Design & Packaging
+   actions compactly, and keeps secondary tools inside quiet disclosures. */
+
+/* Compact, Design-Lab-styled Create masthead */
+body[data-theme] #studioSidebar #compactToolsBar .create-intro {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-intro > small {
+  font: 600 10px/1.2 var(--hp-mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-intro-row {
+  gap: 8px;
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {
+  font-size: 20px;
+}
+body[data-theme] #studioSidebar #compactToolsBar #createGuide {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+body[data-theme] #studioSidebar #compactToolsBar #createGuide summary {
+  font: 600 11.5px/1.3 var(--hp-ui);
+  color: var(--red);
+  cursor: pointer;
+}
+
+/* Segmented step navigator styled after Design Lab's brass-framed tabs */
+body[data-theme] #studioSidebar #compactToolsBar #createStepNav {
+  background: var(--paper);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  padding: 3px;
+  gap: 3px;
+}
+body[data-theme] #studioSidebar #compactToolsBar #createStepNav button {
+  min-height: 34px;
+  padding: 4px 3px;
+  font: 600 11.5px/1.15 var(--hp-ui);
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chapter headings match Design Lab (.pressHeading64) & Production (.prod-group-lbl) */
+body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji] {
+  border-top: 0;
+  padding: 4px 0 2px;
+  margin-top: 2px;
+  gap: 8px;
+}
+body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::after {
+  content: '';
+  flex: 1;
+  min-width: 14px;
+  height: 8px;
+  color: var(--hp-brass-rule);
+  background: var(--hp-pat-asanoha);
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji] .create-step-title85 {
+  flex: none;
+}
+
+/* Step 1 (Character): quiet secondary art-helper buttons below primary 3-up entry */
+body[data-theme] #studioSidebar #compactToolsBar .art-helpers85 button {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  background: var(--paper);
+  border-color: var(--hp-brass-hair);
+}
+
+/* Step 2 (Design): clean framed surface card + compact 2x2 style action grid */
+body[data-theme] #studioSidebar #compactToolsBar .create-quick-look {
+  padding: 9px 10px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 button {
+  min-height: 32px;
+  padding: 5px 8px;
+  font: 600 11.5px/1.2 var(--hp-ui);
+  border-radius: var(--hp-radius);
+}
+
+/* Step 4 (Finish): unified 3-column packaging strip */
+body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 button {
+  min-height: 36px;
+  padding: 5px 6px;
+  font: 600 11px/1.2 var(--hp-ui);
+  white-space: normal;
+  text-align: center;
+  border-radius: var(--hp-radius);
+}
+
+/* Consistent quiet disclosure boxes (#moreDesign85 and #moreFinish62) */
+body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 {
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+  padding: 8px 10px;
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 > summary {
+  cursor: pointer;
+  color: var(--red);
+  font: 600 12px/1.3 var(--hp-ui);
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-more-box85[open] > summary {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar #compactToolsBar .create-more-box85 .create-btn-row {
+  margin-top: 6px;
+}
+
+/* Compact summary line above active step */
+body[data-theme] #studioSidebar #compactToolsBar #summary62 {
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--hp-brass-hair);
+  font: 600 11px/1.35 var(--hp-mono);
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  body[data-theme] #studioSidebar #compactToolsBar #createStepNav button {
+    font-size: 10.5px;
+    padding: 4px 1px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* === v41.86 — Character Library (uploaded & generated characters, profiles, favourites, folders, backup) === */
+#pressLab .lib-bar86 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--sheet);
+}
+#pressLab .lib-scope86,
+#pressLab .lib-actions86 {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#pressLab .lib-actions86 {
+  margin-left: auto;
+}
+#pressLab .lib-bar86 button,
+#pressLab .lib-bar86 select {
+  min-height: 30px !important;
+  padding: 4px 9px !important;
+  font-size: 11.5px !important;
+}
+#pressLab .char-folder-bar86 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+  background: var(--paper);
+}
+.char-folder-lbl86 {
+  font: 700 11.5px/1 var(--hp-title);
+  color: var(--muted);
+  margin-right: 2px;
+}
+#pressLab .char-folder-bar86 .folder-pill {
+  min-height: 26px !important;
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+}
+
+/* Saved tile wrapper with non-button overlay actions so .tiles84 button matches 1:1 with characters */
+#pressLab .tiles84 .tile-wrap86 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#pressLab .tiles84 .tile-wrap86 > button {
+  flex: 1;
+}
+#pressLab .tiles84 .tile-wrap86.is-editing86 > button {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.tile-act86 {
+  position: absolute;
+  top: 7px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-rule);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+.tile-act86:hover {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+.tile-fav86 {
+  right: 7px;
+}
+.tile-fav86.is-fav {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--hp-accent);
+}
+.tile-edit86 {
+  left: 7px;
+  font-size: 12px;
+}
+
+/* Editable character profile drawer */
+.char-profile-drawer86 {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--hp-brass-rule);
+  border-left: 3px solid var(--hp-stamp);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+}
+.char-prof-head86 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.char-prof-head86 strong {
+  font: 700 15px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.char-prof-body86 {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.char-prof-thumb86 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.char-prof-thumb86 img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  padding: 8px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-hair);
+  background: radial-gradient(circle, var(--wash) 60%, var(--paper) 100%);
+}
+.char-prof-fav86,
+.char-prof-sync86,
+.upload-save-chk86 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px/1.3 var(--hp-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.char-prof-fields86 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.char-prof-fields86 > label,
+.char-prof-grid2 > label,
+.upload-profile86 > label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 600 11.5px/1.25 var(--hp-ui);
+  color: var(--muted);
+  text-align: left;
+  min-width: 0;
+}
+.char-prof-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.char-prof-actions86 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.char-prof-actions86 .btn-danger {
+  margin-left: auto;
+}
+
+/* Upload tab optional profile metadata */
+.upload-profile86 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.upload-save-chk86 {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 720px) {
+  #pressLab .lib-actions86 {
+    margin-left: 0;
+    width: 100%;
+  }
+  .char-prof-body86,
+  .char-prof-grid2,
+  .upload-profile86 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .char-prof-thumb86 img {
+    max-width: 150px;
+  }
+}
+
+/* === v41.87 — Monster Encyclopaedia (妖怪・怪獣図鑑) === */
+.zukan-bar87 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.zukan-bar87 input[type='search'] {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.zukan-bar87 output {
+  font: 600 11.5px/1 var(--hp-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.zukan-pills87 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#pressLab .zukan-pill87 {
+  min-height: 28px !important;
+  padding: 3px 9px !important;
+  font-size: 11.5px !important;
+}
+#pressLab .zukan-pill87[aria-pressed='true'] {
+  background: var(--hp-stamp) !important;
+  color: var(--hp-stamp-text) !important;
+  border-color: var(--hp-stamp) !important;
+}
+.zukan-grid87 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+#pressLab .zukan-card87 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 9px;
+  text-align: left;
+  white-space: normal;
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  box-shadow: 0 2px 6px rgba(20, 14, 8, 0.08);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+#pressLab .zukan-card87:is(:hover, .is-selected87) {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red), 0 6px 16px rgba(20, 14, 8, 0.14);
+}
+.zukan-card-top87 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zukan-no87 {
+  font: 700 11px/1 var(--hp-mono);
+  color: var(--red);
+}
+.zukan-daiji87 {
+  font: 700 10.5px/1 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  color: var(--muted);
+}
+.zukan-rank87 {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  font: 700 11px/1 'Shippori Mincho', 'Yu Mincho', serif;
+}
+.zukan-portrait87 {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  border-radius: 3px;
+  border: 1px solid var(--hp-brass-hair);
+  background: radial-gradient(circle, var(--wash) 58%, var(--paper) 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.zukan-portrait87 img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.zukan-card-body87 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.zukan-card-body87 strong {
+  font: 700 15px/1.2 var(--hp-title);
+  color: var(--ink);
+}
+.zukan-subrow87 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 600 11px/1.2 var(--hp-ui);
+  color: var(--muted);
+}
+.zukan-cls-badge87 {
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 10px/1.3 var(--hp-mono);
+  white-space: nowrap;
+}
+.zukan-bio-excerpt87 {
+  margin: 2px 0 0 !important;
+  font: 400 11.5px/1.4 var(--hp-ui) !important;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zukan-detail87 {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--hp-brass-rule);
+  border-left: 3px solid var(--hp-stamp);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+}
+.zukan-det-head87 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--hp-brass-hair);
+}
+.zukan-det-num87,
+.zukan-det-nav87 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zukan-det-num87 strong {
+  font: 700 14px/1 var(--hp-mono);
+  color: var(--red);
+}
+.zukan-det-body87 {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.zukan-det-portrait87 {
+  padding: 10px;
+  border-radius: var(--hp-radius);
+  border: 1px solid var(--hp-brass-rule);
+  background: radial-gradient(circle, var(--wash) 58%, var(--paper) 100%);
+}
+.zukan-det-portrait87 img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.zukan-det-info87 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.zukan-det-title87 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.zukan-det-title87 h4 {
+  margin: 0;
+  font: 700 22px/1.15 var(--hp-title);
+  color: var(--ink);
+}
+.zukan-det-title87 span {
+  font: 600 15px/1.2 'Shippori Mincho', 'Yu Mincho', var(--hp-title);
+  color: var(--red);
+}
+.zukan-det-meta87 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 500 12px/1.3 var(--hp-ui);
+  color: var(--muted);
+}
+.zukan-saved-badge87 {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--hp-accent);
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
+  font: 700 10px/1.3 var(--hp-mono);
+}
+.zukan-det-bio87 {
+  margin: 0 !important;
+  font: 400 13.5px/1.55 var(--hp-ui) !important;
+  color: var(--ink) !important;
+}
+.zukan-traits87 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.zukan-traits87 span {
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--hp-brass-hair);
+  background: var(--paper);
+  font: 600 11px/1.3 var(--hp-ui);
+  color: var(--ink);
+}
+.zukan-det-actions87 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.zukan-empty87 {
+  grid-column: 1 / -1;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--hp-brass-hair);
+  border-radius: var(--hp-radius);
+}
+@media (max-width: 720px) {
+  .zukan-det-body87 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zukan-det-portrait87 {
+    max-width: 170px;
+    margin: 0 auto;
+  }
+  .zukan-grid87 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* === v41.88 — Studio Redesign (Design Lab styling, illustrated categories, collapsible settings & clearer navigation) === */
+
+/* Illustrated category header banner inside Studio inspector */
+body[data-theme] #studioSidebar .studio-cat-banner88 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--hp-brass-rule);
+  border-top: 3px solid var(--studio-cat-ink, var(--hp-stamp));
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  box-shadow: 0 2px 8px rgba(24, 16, 10, 0.08);
+}
+.studio-cat-hero88 {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.studio-cat-art88 {
+  width: 74px;
+  height: 48px;
+  border-radius: 3px;
+  background: var(--studio-cat-ink, #203f52);
+  border: 1px solid rgba(255, 240, 200, 0.25);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.studio-cat-art88 svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.studio-cat-copy88 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.studio-cat-title-row88 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.studio-cat-seal88 {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--hp-stamp);
+  color: var(--hp-stamp-text);
+  font: 700 11px/1 'Shippori Mincho', 'Yu Mincho', serif;
+  flex: none;
+}
+.studio-cat-title-row88 strong {
+  font: 700 14px/1.2 var(--hp-title);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-cat-count88 {
+  margin-left: auto;
+  font: 600 10px/1 var(--hp-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.studio-cat-copy88 p {
+  margin: 0;
+  font: 400 11px/1.35 var(--hp-ui);
+  color: var(--muted);
+}
+.studio-cat-tools88 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar .studio-cat-tools88 input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+}
+body[data-theme] #studioSidebar .studio-cat-tools88 button {
+  min-height: 28px;
+  padding: 3px 8px;
+  font: 600 11px/1 var(--hp-ui);
+  flex: none;
+}
+
+/* Clearer navigation tabs adopting Design Lab's printshop tab aesthetics */
+body[data-theme] #studioSidebar :is(#stickerTabsNav, #cardTabsNav) {
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--hp-brass-rule);
+  gap: 2px;
+  padding: 3px 4px 0;
+}
+body[data-theme] #studioSidebar :is(.stab-btn, .ctab-btn) {
+  border-radius: 4px 4px 0 0;
+  border-top: 1px solid transparent;
+  border-inline: 1px solid transparent;
+  padding: 6px 2px 5px;
+  gap: 3px;
+}
+body[data-theme] #studioSidebar :is(.stab-btn, .ctab-btn).border-oxblood {
+  background-color: var(--sheet);
+  border-top-color: var(--hp-brass-rule);
+  border-inline-color: var(--hp-brass-rule);
+  border-bottom-color: var(--red);
+  color: var(--red);
+}
+
+/* Design Lab-inspired collapsible .folio-card framing */
+body[data-theme] #studioSidebar .folio-card {
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
+  background-color: var(--sheet);
+  background-image: var(--hp-fibre);
+  box-shadow: 0 1px 4px rgba(24, 16, 10, 0.06);
+}
+body[data-theme] #studioSidebar .folio-card.is-collapsed {
+  background-color: var(--paper);
+  background-image: none;
+  border-color: var(--hp-brass-hair);
+}
+body[data-theme] #studioSidebar .folio-card.studio-filter-hide88 {
+  display: none !important;
+}

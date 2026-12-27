@@ -2,13 +2,13 @@
 
 function mountCreateSidebar(box, open) {
   box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　自作シール工房</small><div class="create-intro-row"><h3>Make a seal</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Prism Seal, Full Kit, Bag Header, Projects)">Start…</button></div>
- <details id="createGuide"><summary>Quick guide</summary><p>Upload artwork, choose a look and export. Plate edits affect one seal. Series edits affect shared cards.</p></details></div>
- <label for="simpleTitle20">01　Artwork &amp; identity</label>
+ <details id="createGuide"><summary>Quick guide</summary><p>Choose a character, pick a look in Design, add card details and QR in Details, then download in Finish.</p></details></div>
+ <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
  <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
  </div>
- <div class="create-btn-row"><button id="btnCreateAutoFit" title="Auto-trim, center, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
+ <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
@@ -21,7 +21,7 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
  <div class="brand-row128"><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button><small id="brandHint128"></small></div>
- <label>02　Choose a look</label>
+ <label><span class="create-step-title85">Design</span></label>
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128">‹</button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128">›</button></div>
@@ -30,22 +30,22 @@ function mountCreateSidebar(box, open) {
   <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
   <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
- <button id="btnBrowseCollections">Browse all 15 collections</button><div class="create-btn-row"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button></div>
- <div class="create-btn-row"><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
- <div class="create-btn-row"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
- <label for="inpCreateQrUrl">03　Details &amp; QR <em data-card-scope class="scope-badge scope-series">Series</em></label>
+ <button id="btnBrowseCollections">Browse all 15 collections</button>
+ <div class="create-design-actions85"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">★ Save style</button><button id="btnOpenFavourites">Favourites</button><button id="btnOpenRecent">Recent</button></div>
+ <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
+ <label for="inpCreateQrUrl"><span class="create-step-title85">Details</span> <em data-card-scope class="scope-badge scope-series">Series</em></label>
  <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
  <div class="create-qr-row">
   <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
   <select id="selCreateQrStyle" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
  </div>
- <label>04　Save &amp; export</label>
+ <label><span class="create-step-title85">Finish</span></label>
  <button id="btnDownloadSticker">Download seal PNG</button>
  <button type="button" id="btnCreateSetMockup">Full set mockup · 1800 × 1200 PNG</button>
  <button type="button" id="btnCreateSocialMockup">Social mockup · 1200 × 1200 PNG</button>
  <button id="btnCreatePreflight" type="button">Check whole series</button>
  <output id="createKitSummary"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete prism seal + backing card + proof sheet release ZIP">Save complete seal &amp; card kit (.ZIP)</button>
- <div class="create-btn-row"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
+ <div class="create-btn-row" id="createFinishExtrasRow85"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
     const clean = Array.isArray(saved)
@@ -587,8 +587,9 @@ function mountCreateSidebar(box, open) {
   boxBtn.onclick = () => {
     if (typeof openBoxStudio99 === 'function') openBoxStudio99();
   };
-  packRow.append(hdrBtn, ofudaBtn);
-  labEl('btnCreateReleaseKit').before(packRow, boxBtn);
+  packRow.className = 'create-pack-grid85';
+  packRow.append(hdrBtn, ofudaBtn, boxBtn);
+  labEl('btnCreateReleaseKit').after(packRow);
   labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
 
   function syncScope128() {
@@ -643,10 +644,10 @@ function mountCreateSidebar(box, open) {
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
   const steps = [
-    ['btnCreateUpload',['Art','原画','圖稿','图稿','그림','ภาพ']],
+    ['btnCreateUpload',['Character','キャラクター','角色','角色','캐릭터','ตัวละคร']],
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
-    ['inpCreateQrUrl',['Details','詳細','QR','QR','QR','QR']],
-    ['btnDownloadSticker',['Finish','仕上げ','儲存','保存','저장','บันทึก']],
+    ['inpCreateQrUrl',['Details','詳細','詳細','详情','세부정보','รายละเอียด']],
+    ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const detailsRow = document.createElement('div');
@@ -656,11 +657,16 @@ function mountCreateSidebar(box, open) {
     cell.parentElement.classList.add('singleField62');
     detailsRow.append(cell);
   }
+  // Move secondary studio logo upload from Character into Details to declutter step 1
+  const brandLogoRow = box.querySelector('.brand-row128');
   headings[2].after(detailsRow);
+  if (brandLogoRow) detailsRow.after(brandLogoRow);
+
   const previewBack = makeLabButton('', () => labEl('btnModeCardBack').click());
   previewBack.type = 'button';
   previewBack.id = 'previewBack62';
   headings[3].before(previewBack);
+
   const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   // Keep existing inputs and listeners mounted. Direct-child selectors also
@@ -671,13 +677,35 @@ function mountCreateSidebar(box, open) {
     if (headings.includes(child)) index++;
     if (index >= 0) child.dataset.createPanel = index;
   }
+
+  // Tuck duplicated Design Lab shortcuts (Borders / Foil) into a quiet disclosure in Design
+  const moreDesign = document.createElement('details');
+  moreDesign.id = 'moreDesign85';
+  moreDesign.className = 'create-more-box85';
+  moreDesign.dataset.createPanel = 1;
+  const moreDesignSum = document.createElement('summary');
+  moreDesign.append(moreDesignSum);
+  const moreDesignRow = labEl('createMoreDesignRow85');
+  if (moreDesignRow) {
+    moreDesignRow.removeAttribute('data-create-panel');
+    moreDesign.append(moreDesignRow);
+  }
+  headings[2].before(moreDesign);
+
+  // Consolidate secondary mockups, preflight, layout check & history inside #moreFinish62
   const advanced = document.createElement('details');
   advanced.id = 'moreFinish62';
+  advanced.className = 'create-more-box85';
   advanced.dataset.createPanel = 3;
   const more = document.createElement('summary');
   advanced.append(more);
   for (const id of ['btnCreateSetMockup','btnCreateSocialMockup','btnCreatePreflight']) {
     advanced.append(labEl(id));
+  }
+  const finishExtrasRow = labEl('createFinishExtrasRow85');
+  if (finishExtrasRow) {
+    finishExtrasRow.removeAttribute('data-create-panel');
+    advanced.append(finishExtrasRow);
   }
   box.append(advanced);
   const summary = document.createElement('div');
@@ -700,7 +728,12 @@ function mountCreateSidebar(box, open) {
     next.hidden = selected === 3;
     previous.textContent = selected ? '← '+labels[selected-1] : '';
     next.textContent = selected < 3 ? labels[selected+1]+' →' : '';
-    more.textContent = pickLocaleLabel(['Mockups & print checks','モックアップと印刷確認','樣品與印刷檢查','样品与印刷检查','목업 및 인쇄 확인','แบบจำลองและตรวจพิมพ์']);
+    more.textContent = pickLocaleLabel(['Mockups, layout & print checks','モックアップ・配置・印刷確認','樣品・版面與印刷檢查','样品・布局与印刷检查','목업·배치·인쇄 확인','แบบจำลอง เค้าโครง และตรวจพิมพ์']);
+    moreDesignSum.textContent = pickLocaleLabel(['More design tools','その他のデザインツール','更多設計工具','更多设计工具','추가 디자인 도구','เครื่องมือออกแบบเพิ่มเติม']);
+    headings.forEach((h, i) => {
+      const span = h.querySelector('.create-step-title85');
+      if (span && labels[i]) span.textContent = labels[i];
+    });
     Array.from(jumps.children).forEach((b,i)=>{
       b.setAttribute('aria-current', i===selected ? 'step' : 'false');
       b.setAttribute('aria-label', (i+1)+' / 4 · '+labels[i]);
@@ -722,13 +755,15 @@ function mountCreateSidebar(box, open) {
   }
   steps.forEach((_,i)=>{
     const jump = makeLabButton('',()=>selectStep(i,true));
-    applyToolIcon(jump,['Artwork','Colourways','QR','Save'][i]);
+    applyToolIcon(jump,['Builder','Colourways','QR','Save'][i]);
     jump.type = 'button';
     jumps.append(jump);
   });
   tour.closest('.create-intro').after(jumps,summary);
   box.append(footer);
   box.revealControl66 = el => {
+    const det = el.closest('details');
+    if (det && box.contains(det)) det.open = true;
     const panel = el.closest('[data-create-panel]');
     if (panel && box.contains(panel) && Number(panel.dataset.createPanel) !== selected)
       selectStep(Number(panel.dataset.createPanel), false);

@@ -1,3 +1,32 @@
+## 41.88
+- **Studio Redesign** (`installStudioRedesign88` in `js/desk.js`, styled in `css/printshop.css`):
+  - Adopted Design Lab's printshop styling across `#studioSidebar`, framing `.folio-card` panels with brass hairlines, paper texture, and cleaner tab navigation (`#stickerTabsNav`, `#cardTabsNav`).
+  - Added an illustrated **Category Header Banner** (`#studioCategoryBanner88`) with two-ink mini-print SVGs, single-character Japanese seals (`枠・字・画・刷・装・表・裏・袋`), live open/total card counts, and bilingual EN/JA subtitles that update automatically across all 9 Seal and Backing Card tabs.
+  - Added one-click **Expand / Collapse All** controls (`#btnStudioExpandAll88`, `#btnStudioCollapseAll88`) persisted to `collapsedCards` and a live **Filter settings…** search input (`#inpStudioFilter88`) that filters and auto-expands matching setting cards in the active Studio tab.
+- Added regression test `tests/studio4188.py`.
+
+## 41.87
+- **Monster Encyclopaedia (妖怪図鑑)** (`MONSTER_ENCYCLOPAEDIA_DATA87`, `buildMonsterEncyclopaediaEntries87` in `js/atelier.js`, `#zukan87` in `js/workshop.js`, styled in `css/printshop.css`):
+  - Added a dedicated **Encyclopaedia / 妖怪図鑑** tab inside Characters displaying an illustrated Japanese character catalogue with numbered portraits (`No.01`–`No.13`+ with *daiji* folio badges `第壱番`–`第拾参番`), rarity rank seals, classifications, origins, and bilingual EN/JA biographies for all 13 built-in characters plus all saved Character Library entries.
+  - Added live search across numbers, names, Japanese names, origins, traits, and biographies, classification filter pills (`All`, `Yōkai`, `Kaiju`, `Mecha`, `Shrine Spirit`, `Hero`, `Original`), and source filtering (`All Entries`, `Archive`, `My Saved`).
+  - Added an interactive **Specimen Folio Sheet** (`#zukanDetail87`) with Previous/Next stepping, full biography & traits, **Apply to Seal (with Bio)** (populating seal artwork, name, Japanese name, and ura-seal lore in one click), and direct links to Builder or Profile editing.
+- Added regression test `tests/encyclopaedia4187.py`.
+
+## 41.86
+- **Character Library** (`js/atelier.js`, `js/workshop.js`, `css/printshop.css`):
+  - Added an IndexedDB-backed Character Library (`CHAR_LIBRARY_DB_KEY86`) storing both **generated Builder characters** (synced with legacy `#ccSaveCustom56` presets) and **uploaded artwork** (`PNG`, `JPEG`, `WebP`, `SVG`), plus one-click **+ Save Active** and **+ Add File** saving.
+  - Added editable **Character Profiles** (`#charProfileDrawer86`) with Name, Japanese name, Classification, custom Folder, Tags, Biography / Ura-Seal Lore, Favourite star, Duplicate, Delete, and **Apply to Seal** (optionally syncing title, Japanese name, and ura-seal lore).
+  - Added **Favourites** toggles (`★`/`☆`) on saved character cards, persistent **Folders** (`#charFolderBar86`, `+ New Folder`), scope filters (`All`, `★ Favourites`, `Generated`, `Uploaded`), sorting (`Recently edited`, `Favourites first`, `Name A–Z`), and full-text search across names, Japanese names, tags, folders, and biographies.
+  - Added portable **Backup .JSON** export (`buildCharacterLibraryBackupJson86`) and **Restore…** import (`importCharacterLibraryBackup86`) with hanko stamp confirmation.
+- Added regression test `tests/charlib4186.py`.
+
+## 41.85
+- **Simplify Create** (`js/create.js`, `css/printshop.css`, `js/i18n.js`):
+  - Reorganised the 4 Create steps into **Character**, **Design**, **Details**, and **Finish** across all 6 interface languages with clean *daiji* chapter seals (`壱`–`肆`), Asanoha dividers, and Design-Lab-inspired framing.
+  - Reduced clutter and duplicated controls while keeping every existing control ID mounted: tightened `.create-intro`, relocated secondary studio logo upload (`.brand-row128`) into **Details**, consolidated Design style shortcuts into a compact 2×2 grid (`.create-design-actions85`) with Borders/Foil tucked inside `#moreDesign85`, unified Packaging Studios into a single 3-column strip (`.create-pack-grid85`) in **Finish**, and folded duplicated Layout Check and History buttons into `#moreFinish62`.
+  - Updated `box.revealControl66` to automatically expand disclosures when jumping from canvas selection.
+- Added regression test `tests/create4185.py`.
+
 ## 41.84
 - Added Characters between Create and Studio with searchable portraits, saved presets, the existing Builder and upload previews. Applying artwork returns to the active desk.
 - Compact Create shortcuts now share a single row. Design Lab retains its existing Builder and Artwork tools.

@@ -250,6 +250,7 @@ function registerVisualGallery(id, label) {
 // Collapsible sections, per-section resets, pinned tools, and tactile feedback
 function installSidebarUx() {
   initCollapsibleCards();
+  installStudioRedesign88();
   installArtSectionNav();
   initPinnedTools();
   initDestructiveAndFeedback();
@@ -1317,4 +1318,231 @@ function exactValue129(range,readout) {
   dialog.showModal();
   input.focus();
   input.select();
+}
+
+// === v41.88 — Studio Redesign (Design Lab styling, illustrated category banners, collapsible controls & quick filter) ===
+const STUDIO_CATEGORY_META88 = {
+  'stab-border': {
+    seal: '枠',
+    ink: '#203f52',
+    gold: '#eacb84',
+    en: 'Seal Border & Frame',
+    ja: 'シール枠・形状',
+    subEn: 'Die-cut silhouette, traditional patterns & corner ornaments',
+    subJa: '型抜き形状・和柄フレーム・角飾り',
+    art: '<rect x="16" y="10" width="68" height="44" rx="4"/><rect x="23" y="16" width="54" height="32" rx="2"/><circle cx="23" cy="16" r="3"/><circle cx="77" cy="16" r="3"/><circle cx="23" cy="48" r="3"/><circle cx="77" cy="48" r="3"/>',
+  },
+  'stab-text': {
+    seal: '字',
+    ink: '#415c43',
+    gold: '#f5d595',
+    en: 'Typography & Crests',
+    ja: '文字組み・紋章',
+    subEn: 'Arched title, Japanese lettering, badge number & Kamon crest',
+    subJa: 'アーチ文字・和文表記・番号バッジ・家紋',
+    art: '<path d="M22 44 Q50 14 78 44"/><path d="M34 30h32M50 18v28"/><circle cx="26" cy="22" r="7"/>',
+  },
+  'stab-colors': {
+    seal: '画',
+    ink: '#943724',
+    gold: '#f7c274',
+    en: 'Artwork, Foil & Inks',
+    ja: '原画・箔・配色',
+    subEn: 'Character art cleanup, Dentōshoku pigments & foil knockout',
+    subJa: '原画切り抜き・日本の伝統色・ホロ箔抜き',
+    art: '<circle cx="44" cy="32" r="18"/><path d="M36 28l5 3-5 3M52 28l-5 3 5 3M38 40q6 4 12 0"/><circle cx="72" cy="22" r="6"/><circle cx="76" cy="40" r="8"/>',
+  },
+  'stab-export': {
+    seal: '刷',
+    ink: '#753537',
+    gold: '#f7d396',
+    en: 'Seal Print & Export',
+    ja: 'シール書き出し',
+    subEn: 'Press-ready PNG, vector SVG, Spot White mask & CMYK PSD',
+    subJa: '印刷用PNG・SVG・白版マスク・CMYK PSD',
+    art: '<rect x="26" y="12" width="48" height="22" rx="2"/><rect x="20" y="26" width="60" height="24" rx="2"/><path d="M32 38h36M32 44h24"/>',
+  },
+  'ctab-style': {
+    seal: '装',
+    ink: '#583952',
+    gold: '#f0bb95',
+    en: 'Card Palette & Stock',
+    ja: '台紙配色・地紋',
+    subEn: 'Backing card colourways, Japanese patterns, frames & paper grain',
+    subJa: '台紙パレット・和柄地紋・額縁・和紙質感',
+    art: '<rect x="22" y="10" width="24" height="44" rx="2"/><rect x="42" y="12" width="24" height="44" rx="2" transform="rotate(8 54 34)"/><circle cx="74" cy="24" r="7"/>',
+  },
+  'ctab-front': {
+    seal: '表',
+    ink: '#295959',
+    gold: '#efda9f',
+    en: 'Card Front & Pocket',
+    ja: '台紙表面・ポケット',
+    subEn: 'Studio header, logos, sleeve preview & 48mm seal pocket',
+    subJa: 'ブランドヘッダー・ロゴ・スリーブ・シール枠',
+    art: '<rect x="28" y="8" width="44" height="48" rx="3"/><path d="M34 16h32"/><rect x="37" y="23" width="26" height="26" rx="2"/>',
+  },
+  'ctab-back': {
+    seal: '裏',
+    ink: '#413d56',
+    gold: '#f0c697',
+    en: 'Card Back, Lore & QR',
+    ja: '台紙裏面・解説・QR',
+    subEn: 'Credits table, ura-seal biography, QR code & edition stamp',
+    subJa: 'クレジット・キャラクター解説・QRコード・印',
+    art: '<rect x="28" y="8" width="44" height="48" rx="3"/><path d="M35 18h30M35 25h30M35 32h18"/><rect x="52" y="36" width="13" height="13"/>',
+  },
+  'ctab-header': {
+    seal: '袋',
+    ink: '#87512a',
+    gold: '#ffe1a1',
+    en: 'Header Card & Ofuda',
+    ja: 'ヘッダー・御札帯',
+    subEn: 'Folded sofubi bag headers, die-cut silhouettes & Ofuda strips',
+    subJa: 'ソフビ袋ヘッダー・型抜き・封印御札ストリップ',
+    art: '<rect x="16" y="12" width="46" height="22" rx="2"/><path d="M33 18h12"/><rect x="24" y="34" width="30" height="20"/><rect x="70" y="10" width="14" height="44" rx="1"/>',
+  },
+  'ctab-cexport': {
+    seal: '刷',
+    ink: '#753537',
+    gold: '#f7d396',
+    en: 'Card & Packaging Export',
+    ja: '台紙・包装書き出し',
+    subEn: 'Front/back PDFs, gang-run sheets, header dielines & release ZIP',
+    subJa: '表裏PDF・面付けシート・ヘッダー展開図・ZIP',
+    art: '<rect x="22" y="10" width="36" height="44" rx="2"/><path d="M62 20h16v24H62"/><path d="M30 24h20M30 32h20M30 40h14"/>',
+  },
+};
+
+function installStudioRedesign88() {
+  const scrollBody = labEl('cardPanes')?.parentElement;
+  if (!scrollBody || labEl('studioCategoryBanner88')) return;
+
+  const banner = document.createElement('section');
+  banner.id = 'studioCategoryBanner88';
+  banner.className = 'studio-cat-banner88';
+  banner.setAttribute('aria-label', 'Studio section overview');
+  banner.innerHTML =
+    '<div class="studio-cat-hero88">' +
+      '<div class="studio-cat-art88" aria-hidden="true"></div>' +
+      '<div class="studio-cat-copy88">' +
+        '<div class="studio-cat-title-row88"><span class="studio-cat-seal88" lang="ja" aria-hidden="true">枠</span><strong id="studioCatTitle88"></strong><span id="studioCatCount88" class="studio-cat-count88"></span></div>' +
+        '<p id="studioCatSub88"></p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="studio-cat-tools88">' +
+      '<input type="search" id="inpStudioFilter88" placeholder="Filter settings…" aria-label="Filter Studio settings">' +
+      '<button type="button" id="btnStudioExpandAll88" title="Expand all setting groups in this tab">Expand</button>' +
+      '<button type="button" id="btnStudioCollapseAll88" title="Collapse all setting groups in this tab">Collapse</button>' +
+    '</div>';
+
+  scrollBody.prepend(banner);
+
+  const filterInp = labEl('inpStudioFilter88');
+  const expandBtn = labEl('btnStudioExpandAll88');
+  const collapseBtn = labEl('btnStudioCollapseAll88');
+
+  const getActivePane88 = () => {
+    const isCard = ui.sidebarPanel === 'card';
+    const host = labEl(isCard ? 'cardPanes' : 'stickerPanes');
+    if (!host) return null;
+    return host.querySelector(isCard ? '.ctab-pane:not(.hidden)' : '.stab-pane:not(.hidden)');
+  };
+
+  const applyStudioFilter88 = () => {
+    const pane = getActivePane88();
+    if (!pane) return;
+    const term = String(filterInp?.value || '').trim().toLowerCase();
+    const cards = [...pane.querySelectorAll(':scope > .folio-card')];
+    let shown = 0;
+    for (const c of cards) {
+      const match = !term || c.textContent.toLowerCase().includes(term);
+      c.classList.toggle('studio-filter-hide88', !match);
+      if (match) {
+        shown++;
+        if (term && c.classList.contains('is-collapsed')) {
+          c.classList.remove('is-collapsed');
+          c.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', 'true');
+        }
+      }
+    }
+    const openCount = cards.filter((c) => !c.classList.contains('studio-filter-hide88') && !c.classList.contains('is-collapsed')).length;
+    const cntEl = labEl('studioCatCount88');
+    if (cntEl) cntEl.textContent = `${openCount}/${shown}`;
+  };
+
+  const syncStudioCategoryBanner88 = () => {
+    const pane = getActivePane88();
+    if (!pane) return;
+    const meta = STUDIO_CATEGORY_META88[pane.id] || STUDIO_CATEGORY_META88['stab-border'];
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+    banner.dataset.activePane = pane.id;
+    banner.style.setProperty('--studio-cat-ink', meta.ink);
+    const sealEl = banner.querySelector('.studio-cat-seal88');
+    if (sealEl) sealEl.textContent = meta.seal;
+    const titleEl = labEl('studioCatTitle88');
+    if (titleEl) titleEl.textContent = ja ? meta.ja : meta.en;
+    const subEl = labEl('studioCatSub88');
+    if (subEl) subEl.textContent = ja ? meta.subJa : meta.subEn;
+    const artEl = banner.querySelector('.studio-cat-art88');
+    if (artEl) {
+      artEl.innerHTML =
+        `<svg viewBox="0 0 100 64" fill="none" stroke="${meta.gold}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">` +
+        `<circle cx="50" cy="32" r="27" fill="${meta.gold}" fill-opacity="0.12" stroke="none"/>` +
+        meta.art +
+        '</svg>';
+    }
+    if (filterInp) {
+      filterInp.placeholder = ja ? '設定を検索…' : 'Filter settings…';
+      filterInp.setAttribute('aria-label', filterInp.placeholder);
+    }
+    if (expandBtn) expandBtn.textContent = ja ? '全開' : 'Expand';
+    if (collapseBtn) collapseBtn.textContent = ja ? '全閉' : 'Collapse';
+    applyStudioFilter88();
+  };
+  window.syncStudioCategoryBanner88 = syncStudioCategoryBanner88;
+
+  const setAllCardsCollapsed88 = (collapse) => {
+    const pane = getActivePane88();
+    if (!pane) return;
+    const latest = readStudioPref('collapsedCards', {});
+    pane.querySelectorAll(':scope > .folio-card').forEach((cardEl) => {
+      cardEl.classList.toggle('is-collapsed', collapse);
+      cardEl.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', String(!collapse));
+      const slug = cardEl.dataset.cardKey;
+      if (slug) {
+        if (collapse) latest[slug] = 1;
+        else delete latest[slug];
+      }
+    });
+    writeStudioPref('collapsedCards', latest);
+    applyStudioFilter88();
+  };
+
+  if (expandBtn) expandBtn.onclick = () => setAllCardsCollapsed88(false);
+  if (collapseBtn) collapseBtn.onclick = () => setAllCardsCollapsed88(true);
+  if (filterInp) {
+    filterInp.oninput = applyStudioFilter88;
+    filterInp.onkeydown = (e) => {
+      if (e.key === 'Escape' && filterInp.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        filterInp.value = '';
+        applyStudioFilter88();
+      }
+    };
+  }
+
+  // Keep banner synced when switching tabs, Seal/Card target, or toggling individual cards
+  document.querySelectorAll('#stickerTabsNav .stab-btn, #cardTabsNav .ctab-btn, #btnSideSticker, #btnSideCard').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (filterInp && filterInp.value) filterInp.value = '';
+      requestAnimationFrame(syncStudioCategoryBanner88);
+    });
+  });
+  scrollBody.addEventListener('click', (e) => {
+    if (e.target.closest('.folio-collapse-btn')) requestAnimationFrame(applyStudioFilter88);
+  });
+
+  syncStudioCategoryBanner88();
 }

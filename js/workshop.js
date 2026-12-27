@@ -2899,135 +2899,839 @@ function renderCharacters84(area, seal, initial) {
   const t = pickEnJa;
   area.innerHTML = `<div class="folio84">
     <div class="bar84" role="group" aria-label="${t('Character tools','キャラクターツール')}">
-      <button data-room84="gallery">${t('Gallery','図鑑')}</button>
+      <button data-room84="gallery">${t('Library','キャラクター庫')}</button>
+      <button data-room84="zukan">${t('Encyclopaedia','妖怪図鑑')}</button>
       <button data-room84="builder">${t('Builder','作成')}</button>
       <button data-room84="upload">${t('Upload artwork','原画を追加')}</button>
       <span></span>
     </div>
     <div id="gallery84">
-      <h3 class="pressHeading64" data-seal="絵">${t('Character gallery','キャラクター図鑑')}</h3>
-      <div class="filter84"><input type="search" placeholder="${t('Search characters','キャラクターを検索')}" aria-label="${t('Search characters','キャラクターを検索')}">
+      <h3 class="pressHeading64" data-seal="絵">${t('Character library','キャラクターライブラリ')}</h3>
+      <div class="filter84"><input type="search" placeholder="${t('Search name, Japanese, tags, bio or folder…','名前・和名・タグ・設定・フォルダを検索…')}" aria-label="${t('Search characters','キャラクターを検索')}">
       <button type="button" aria-pressed="false">${t('Saved only','保存済みのみ')}</button></div>
+      <div id="charLibToolbar86" class="lib-bar86">
+        <div class="lib-scope86" role="group" aria-label="${t('Filter character source','種類で絞り込み')}">
+          <button type="button" data-cscope86="all" aria-pressed="true">${t('All','すべて')}</button>
+          <button type="button" data-cscope86="fav" aria-pressed="false">${t('★ Favourites','★ お気に入り')}</button>
+          <button type="button" data-cscope86="generated" aria-pressed="false">${t('Generated','生成キャラ')}</button>
+          <button type="button" data-cscope86="uploaded" aria-pressed="false">${t('Uploaded','読込画像')}</button>
+        </div>
+        <select id="selCharSort86" aria-label="${t('Sort characters','並び替え')}">
+          <option value="recent">${t('Recently edited','更新順')}</option>
+          <option value="fav">${t('Favourites first','お気に入り優先')}</option>
+          <option value="name">${t('Name A–Z','名前順')}</option>
+        </select>
+        <div class="lib-actions86">
+          <button type="button" id="btnCharSaveActive86" title="${t('Save the active seal’s character artwork and name into your Character Library','現在のシールの原画と名前をライブラリに保存')}">${t('+ Save Active','+ 現在を保存')}</button>
+          <button type="button" id="btnCharQuickUpload86" title="${t('Save an uploaded PNG, JPEG, WebP or SVG directly to your Character Library','画像ファイルを直接ライブラリに保存')}">${t('+ Add File','+ 画像保存')}</button>
+          <button type="button" id="btnCharBackupExp86" title="${t('Download all saved characters, profiles & folders as a portable .JSON backup','全キャラクター・プロフィールを .JSON でバックアップ')}">${t('Backup .JSON','バックアップ')}</button>
+          <button type="button" id="btnCharBackupImp86" title="${t('Restore or merge characters from a .JSON backup file','バックアップ .JSON から復元・統合')}">${t('Restore…','復元…')}</button>
+          <input type="file" id="inpCharQuickUpload86" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          <input type="file" id="inpCharBackup86" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div id="charFolderBar86" class="char-folder-bar86"></div>
+      <section id="charProfileDrawer86" class="char-profile-drawer86" hidden aria-label="${t('Character profile editor','キャラクタープロフィール編集')}"></section>
       <p role="status"></p><div class="tiles84"></div>
+    </div>
+    <div id="zukan87" hidden>
+      <h3 class="pressHeading64" data-seal="鑑">${t('Monster Encyclopaedia','妖怪・怪獣図鑑')}</h3>
+      <div class="zukan-bar87">
+        <input type="search" id="inpZukanSearch87" placeholder="${t('Search number, name, Japanese, biography or origin…','番号・名前・和名・解説・出身地を検索…')}" aria-label="${t('Search encyclopaedia','図鑑を検索')}">
+        <select id="selZukanSource87" aria-label="${t('Filter source','収録元')}">
+          <option value="all">${t('All Entries','全収録')}</option>
+          <option value="builtin">${t('Archive (13)','公式図録 (13)')}</option>
+          <option value="saved">${t('My Saved','保存済みのみ')}</option>
+        </select>
+        <output id="outZukanCount87" aria-live="polite"></output>
+      </div>
+      <div id="zukanClassPills87" class="zukan-pills87" role="group" aria-label="${t('Filter by classification','分類フィルター')}"></div>
+      <section id="zukanDetail87" class="zukan-detail87" hidden aria-label="${t('Character encyclopaedia entry','図鑑詳細シート')}"></section>
+      <div id="zukanGrid87" class="zukan-grid87"></div>
     </div>
     <div id="builder84" hidden></div>
     <div id="upload84" hidden>
       <h3 class="pressHeading64" data-seal="画">${t('Upload artwork','原画を追加')}</h3>
       <label class="drop84"><img alt="" hidden><strong>${t('Drop a character here or choose a file','ここに画像をドロップ、またはファイルを選択')}</strong>
       <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+      <div class="upload-profile86">
+        <label>${t('Character name','キャラクター名')} <input type="text" id="uploadName86" maxlength="40" placeholder="${t('e.g. Kubi Oni','例：首鬼')}"></label>
+        <label>${t('Japanese name','和名（任意）')} <input type="text" id="uploadJpName86" maxlength="24" placeholder="${t('e.g. 首鬼','例：首鬼')}"></label>
+        <label>${t('Folder','フォルダ')} <input type="text" id="uploadFolder86" maxlength="24" placeholder="${t('e.g. Wave 1','例：第1弾')}"></label>
+      </div>
+      <label class="upload-save-chk86"><input type="checkbox" id="chkSaveUploadLib86" checked> ${t('Also save to Character Library','キャラクターライブラリにも保存する')}</label>
       <p role="status">${t('PNG, JPEG, WebP or SVG. Preview before replacing the active artwork.','PNG・JPEG・WebP・SVG。適用前に原画を確認できます。')}</p>
       <button type="button" class="primary" disabled>${t('Apply to seal','シールに適用')}</button>
     </div></div>`;
-  const q = sel=>area.querySelector(sel);
-  const gallery=q('#gallery84'), builder=q('#builder84'), upload=q('#upload84');
-  const filter=q('.filter84 input'), savedOnly=q('.filter84 button');
-  const buttons=area.querySelectorAll('[data-room84]');
-  const presets=characterPresets84();
-  let edit, file, sequence=0, busy=false;
-  q('.bar84 span').textContent = [seal.badgeNum,seal.titleText].filter(Boolean).join(' · ');
+
+  const q = (sel) => area.querySelector(sel);
+  const gallery = q('#gallery84'),
+    zukan = q('#zukan87'),
+    builder = q('#builder84'),
+    upload = q('#upload84');
+  const filter = q('.filter84 input'),
+    savedOnly = q('.filter84 button');
+  const folderBar = q('#charFolderBar86'),
+    profileDrawer = q('#charProfileDrawer86'),
+    sortSel = q('#selCharSort86');
+  const buttons = area.querySelectorAll('[data-room84]');
+  const presets = characterPresets84();
+  let edit, file, previewDataUrl = '', sequence = 0, busy = false;
+  let activeScope86 = 'all';
+  let activeFolder86 = '';
+  let activeProfileId86 = '';
+
+  q('.bar84 span').textContent = [seal.badgeNum, seal.titleText].filter(Boolean).join(' · ');
+
+  let zukanClass87 = 'all';
+  let zukanSelectedId87 = '';
   function show(room) {
     if (busy) return;
-    gallery.hidden=room!=='gallery';
-    builder.hidden=room!=='builder';
-    upload.hidden=room!=='upload';
-    for (const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.room84===room));
+    gallery.hidden = room !== 'gallery';
+    if (zukan) zukan.hidden = room !== 'zukan';
+    builder.hidden = room !== 'builder';
+    upload.hidden = room !== 'upload';
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.room84 === room));
     if (!builder.hidden && !edit) {
-      edit=builder20(builder,seal);
-      const use=q('#useMonster20');
-      const applyModel=use.onclick;
-      use.onclick=()=>{
-        if (seal!==stickers[ui.activeIdx]) return;
-        if (seal.artLocked) return toast(t('Unlock the artwork on the desk first.','編集画面で原画のロックを解除してください。'));
+      edit = builder20(builder, seal);
+      const use = q('#useMonster20');
+      const applyModel = use.onclick;
+      use.onclick = () => {
+        if (seal !== stickers[ui.activeIdx]) return;
+        if (seal.artLocked) return toast(t('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。'));
         applyModel();
       };
     }
-    if (!gallery.hidden) populate();
-    area.scrollTop=0;
+    if (!gallery.hidden) {
+      populate();
+      loadCharacterLibrary86().then(() => {
+        if (gallery.isConnected && !gallery.hidden) populate();
+      });
+    }
+    if (zukan && !zukan.hidden) {
+      renderZukan87();
+      loadCharacterLibrary86().then(() => {
+        if (zukan.isConnected && !zukan.hidden) renderZukan87();
+      });
+    }
+    area.scrollTop = 0;
   }
-  for(const b of buttons) b.onclick=()=>show(b.dataset.room84);
-  function populate() {
-    const tiles=q('.tiles84');
-    tiles.replaceChildren();
-    const needle=filter.value.trim().toLowerCase();
-    const saved=loadCustomCharacters56();
-    const only=savedOnly.getAttribute('aria-pressed')==='true';
-    function add(model, title, subtitle, index, aliases='') {
-      if (![title,subtitle,aliases].join(' ').toLowerCase().includes(needle)) return;
-      const tile=document.createElement('button');
-      const img=document.createElement('img');
-      img.alt='';
-      img.loading='lazy';
-      img.src=svgToDataUrl(buildMonsterSvg(model));
-      const name=document.createElement('strong'), note=document.createElement('span');
-      name.textContent=title;
-      note.textContent=subtitle;
-      tile.append(img,name,note);
-      tile.onclick=()=>{
+  for (const b of buttons) b.onclick = () => show(b.dataset.room84);
+
+  function renderProfileDrawer86(item) {
+    if (!profileDrawer) return;
+    if (!item) {
+      activeProfileId86 = '';
+      profileDrawer.hidden = true;
+      profileDrawer.replaceChildren();
+      return;
+    }
+    activeProfileId86 = item.id;
+    const thumbSrc = item.kind === 'uploaded' ? item.dataUrl : svgToDataUrl(buildMonsterSvg(item.model));
+    const folderList = getCharLibFolders86();
+    profileDrawer.hidden = false;
+    profileDrawer.innerHTML = `
+      <div class="char-prof-head86">
+        <strong>${escXml(t('Character Profile', 'キャラクタープロフィール'))} · ${escXml(item.kind === 'uploaded' ? t('Uploaded', '読込画像') : t('Generated', '生成キャラ'))}</strong>
+        <button type="button" id="btnCloseCharProf86" aria-label="${escXml(t('Close profile', '閉じる'))}">×</button>
+      </div>
+      <div class="char-prof-body86">
+        <div class="char-prof-thumb86">
+          <img src="${escXml(thumbSrc)}" alt="${escXml(item.name)}">
+          <label class="char-prof-fav86"><input type="checkbox" id="chkProfFav86"${item.favourite ? ' checked' : ''}> ${escXml(t('★ Favourite', '★ お気に入り'))}</label>
+        </div>
+        <div class="char-prof-fields86">
+          <div class="char-prof-grid2">
+            <label>${escXml(t('Name', 'キャラクター名'))} <input type="text" id="inpProfName86" maxlength="40" value="${escXml(item.name)}"></label>
+            <label>${escXml(t('Japanese name', '和名'))} <input type="text" id="inpProfJp86" maxlength="24" value="${escXml(item.jpName || '')}"></label>
+          </div>
+          <div class="char-prof-grid2">
+            <label>${escXml(t('Classification', '分類'))}
+              <select id="selProfClass86">
+                ${CHAR_CLASSIFICATIONS86.map(([en, ja]) => `<option value="${escXml(en)}"${(item.classification || 'Yōkai') === en ? ' selected' : ''}>${escXml(t(en, ja))}</option>`).join('')}
+              </select>
+            </label>
+            <label>${escXml(t('Folder', 'フォルダ'))}
+              <input type="text" id="inpProfFolder86" list="charFolderDatalist86" maxlength="24" value="${escXml(item.folder || '')}" placeholder="${escXml(t('e.g. Wave 1', '例：第1弾'))}">
+              <datalist id="charFolderDatalist86">${folderList.map((f) => `<option value="${escXml(f)}">`).join('')}</datalist>
+            </label>
+          </div>
+          <label>${escXml(t('Tags (comma-separated)', 'タグ（カンマ区切り）'))} <input type="text" id="inpProfTags86" maxlength="100" value="${escXml((item.tags || []).join(', '))}" placeholder="${escXml(t('e.g. oni, chase, gold', '例：鬼, シークレット, 金'))}"></label>
+          <label>${escXml(t('Biography / Ura-Seal Lore', '設定・裏面解説'))} <textarea id="txtProfBio86" rows="2" maxlength="240" placeholder="${escXml(t('Short backstory printed on ura-seal back…', 'シール裏面に載せる解説や設定…'))}">${escXml(item.bio || '')}</textarea></label>
+          <label class="char-prof-sync86"><input type="checkbox" id="chkProfApplyMeta86" checked> ${escXml(t('Also apply name, Japanese name & lore when applying to seal', 'シール適用時に名前・和名・解説も反映'))}</label>
+          <div class="char-prof-actions86">
+            <button type="button" id="btnProfSave86">${escXml(t('Save Profile', 'プロフィール保存'))}</button>
+            <button type="button" id="btnProfApplySeal86" class="primary">${escXml(t('Apply to Seal', 'シールに適用'))}</button>
+            ${item.kind === 'generated' ? `<button type="button" id="btnProfEditBuilder86">${escXml(t('Edit in Builder', 'ビルダーで編集'))}</button>` : ''}
+            <button type="button" id="btnProfDup86">${escXml(t('Duplicate', '複製'))}</button>
+            <button type="button" id="btnProfDel86" class="btn-danger">${escXml(t('Delete', '削除'))}</button>
+          </div>
+        </div>
+      </div>`;
+
+    const readProfileForm = () => ({
+      ...item,
+      name: q('#inpProfName86').value.trim() || item.name,
+      jpName: q('#inpProfJp86').value.trim(),
+      classification: q('#selProfClass86').value,
+      folder: q('#inpProfFolder86').value.trim(),
+      tags: q('#inpProfTags86').value.split(',').map((x) => x.trim()).filter(Boolean),
+      bio: q('#txtProfBio86').value.trim(),
+      favourite: Boolean(q('#chkProfFav86').checked),
+    });
+
+    q('#btnCloseCharProf86').onclick = () => renderProfileDrawer86(null);
+    q('#btnProfSave86').onclick = async () => {
+      const savedItem = await upsertCharacterLibraryItem86(readProfileForm());
+      if (savedItem) {
+        renderProfileDrawer86(savedItem);
+        populate();
+        toast(t(`Saved profile "${savedItem.name}"`, `「${savedItem.name}」のプロフィールを保存しました`));
+        if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', t('Saved', '保存済'));
+      }
+    };
+    q('#btnProfApplySeal86').onclick = async () => {
+      const updated = await upsertCharacterLibraryItem86(readProfileForm());
+      const ok = await applyCharacterLibraryItemToSeal86(updated || item, stickers[ui.activeIdx], {
+        applyProfile: Boolean(q('#chkProfApplyMeta86')?.checked),
+      });
+      if (ok) {
+        toast(t(`Applied "${(updated || item).name}" to seal`, `「${(updated || item).name}」をシールに適用しました`));
+        if (typeof playHankoStamp77 === 'function') playHankoStamp77('済', t('Applied', '適用済'));
+        labEl('pressLab')?.close();
+      }
+    };
+    const editB = q('#btnProfEditBuilder86');
+    if (editB) {
+      editB.onclick = () => {
         show('builder');
-        edit(model,index);
-        labEl('ccCustomName56').value=index==null?title:'';
-        q('[data-room84="builder"]').focus({preventScroll:true});
+        edit(item.model, null);
+        labEl('ccCustomName56').value = item.name;
+        q('[data-room84="builder"]').focus({ preventScroll: true });
+      };
+    }
+    q('#btnProfDup86').onclick = async () => {
+      const form = readProfileForm();
+      const copy = await upsertCharacterLibraryItem86({
+        ...form,
+        id: undefined,
+        name: `${form.name} (Copy)`,
+      });
+      if (copy) {
+        renderProfileDrawer86(copy);
+        populate();
+        toast(t(`Duplicated "${copy.name}"`, `「${copy.name}」として複製しました`));
+      }
+    };
+    q('#btnProfDel86').onclick = async () => {
+      if (!(await studioConfirm(t(`Delete "${item.name}" from Character Library?`, `「${item.name}」をライブラリから削除しますか？`), t('Delete Character', 'キャラクター削除')))) return;
+      await deleteCharacterLibraryItem86(item.id);
+      renderProfileDrawer86(null);
+      populate();
+      toast(t('Deleted character from library', 'キャラクターを削除しました'));
+    };
+  }
+
+  function renderFolders86(savedList) {
+    if (!folderBar) return;
+    const customFolders = getCharLibFolders86();
+    const counts = new Map();
+    for (const f of customFolders) counts.set(f, 0);
+    let uncat = 0;
+    for (const item of savedList) {
+      if (item.folder) counts.set(item.folder, (counts.get(item.folder) || 0) + 1);
+      else uncat++;
+    }
+    const folderNames = [...counts.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (activeFolder86 && activeFolder86 !== '__uncat__' && !folderNames.includes(activeFolder86)) activeFolder86 = '';
+    if (activeFolder86 === '__uncat__' && !uncat) activeFolder86 = '';
+
+    folderBar.replaceChildren();
+    const lbl = document.createElement('span');
+    lbl.className = 'char-folder-lbl86';
+    lbl.textContent = t('Folders:', 'フォルダ:');
+    folderBar.append(lbl);
+
+    const pills = [
+      { key: '', label: `${t('All', 'すべて')} (${savedList.length})` },
+      ...folderNames.map((f) => ({ key: f, label: `${f} (${counts.get(f)})` })),
+      ...(uncat && folderNames.length ? [{ key: '__uncat__', label: `${t('Uncategorised', '未分類')} (${uncat})` }] : []),
+    ];
+    for (const item of pills) {
+      const fb = document.createElement('button');
+      fb.type = 'button';
+      fb.className = 'folder-pill';
+      fb.dataset.cfolder86 = item.key;
+      fb.setAttribute('aria-pressed', String(activeFolder86 === item.key));
+      fb.textContent = item.label;
+      fb.onclick = () => {
+        activeFolder86 = item.key;
+        populate();
+      };
+      folderBar.append(fb);
+    }
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.id = 'btnAddCharFolder86';
+    addBtn.className = 'folder-pill folder-pill-add72';
+    addBtn.textContent = t('+ New Folder', '+ フォルダ作成');
+    addBtn.onclick = async () => {
+      const next = await studioPrompt(
+        t('New character folder name (e.g. Wave 1, Kaiju, Custom):', '新しいキャラクターフォルダ名:'),
+        '',
+        t('Create Character Folder', 'フォルダ作成')
+      );
+      if (next && next.trim()) {
+        const added = addCharLibFolder86(next.trim());
+        activeFolder86 = added;
+        populate();
+        toast(t(`Created folder "${added}"`, `フォルダ「${added}」を作成しました`));
+      }
+    };
+    folderBar.append(addBtn);
+  }
+
+  function populate() {
+    const tiles = q('.tiles84');
+    tiles.replaceChildren();
+    const needle = filter.value.trim().toLowerCase();
+    const saved = getCharacterLibrarySync86().slice();
+    const onlySaved = savedOnly.getAttribute('aria-pressed') === 'true' || activeScope86 !== 'all' || Boolean(activeFolder86);
+
+    const sortMode = sortSel ? sortSel.value : 'recent';
+    saved.sort((a, b) => {
+      if (sortMode === 'fav') return Number(b.favourite) - Number(a.favourite) || (b.updatedAt - a.updatedAt);
+      if (sortMode === 'name') return a.name.localeCompare(b.name, undefined, { numeric: true });
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+
+    renderFolders86(saved);
+
+    // Sync scope pill counts
+    q('#charLibToolbar86')?.querySelectorAll('[data-cscope86]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.cscope86 === activeScope86));
+    });
+
+    const filteredSaved = saved.filter((item) => {
+      if (activeScope86 === 'fav' && !item.favourite) return false;
+      if (activeScope86 === 'generated' && item.kind !== 'generated') return false;
+      if (activeScope86 === 'uploaded' && item.kind !== 'uploaded') return false;
+      if (activeFolder86 === '__uncat__' && item.folder) return false;
+      if (activeFolder86 && activeFolder86 !== '__uncat__' && item.folder !== activeFolder86) return false;
+      const hay = [item.name, item.jpName, item.classification, item.folder, item.bio, ...(item.tags || []), item.kind].join(' ').toLowerCase();
+      return !needle || hay.includes(needle);
+    });
+
+    function addSavedTile(item) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tile-wrap86' + (item.favourite ? ' is-fav86' : '') + (activeProfileId86 === item.id ? ' is-editing86' : '');
+      wrap.dataset.charId86 = item.id;
+
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = item.kind === 'uploaded' ? item.dataUrl : svgToDataUrl(buildMonsterSvg(item.model));
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+      const metaParts = [
+        item.jpName || (item.kind === 'uploaded' ? t('Uploaded', '読込画像') : t('Saved', '保存済み')),
+        item.folder || item.classification,
+      ].filter(Boolean);
+      const note = document.createElement('span');
+      note.textContent = metaParts.join(' · ');
+      tile.append(img, name, note);
+      tile.onclick = () => {
+        if (item.kind === 'generated' && item.model) {
+          show('builder');
+          edit(item.model, null);
+          labEl('ccCustomName56').value = item.name;
+          q('[data-room84="builder"]').focus({ preventScroll: true });
+        } else {
+          renderProfileDrawer86(item);
+        }
+      };
+
+      const star = document.createElement('span');
+      star.className = 'tile-act86 tile-fav86' + (item.favourite ? ' is-fav' : '');
+      star.setAttribute('role', 'button');
+      star.tabIndex = 0;
+      star.setAttribute('aria-pressed', String(item.favourite));
+      star.title = item.favourite ? t('Remove favourite', 'お気に入り解除') : t('Add favourite', 'お気に入り登録');
+      star.textContent = item.favourite ? '★' : '☆';
+      const doStar = async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const upd = await upsertCharacterLibraryItem86({ ...item, favourite: !item.favourite });
+        if (upd && activeProfileId86 === item.id) renderProfileDrawer86(upd);
+        populate();
+      };
+      star.onclick = doStar;
+      star.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') doStar(ev); };
+
+      const editBadge = document.createElement('span');
+      editBadge.className = 'tile-act86 tile-edit86';
+      editBadge.setAttribute('role', 'button');
+      editBadge.tabIndex = 0;
+      editBadge.title = t('Edit character profile, folder & apply', 'プロフィール・フォルダ編集と適用');
+      editBadge.textContent = '✎';
+      const doEdit = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        renderProfileDrawer86(item);
+      };
+      editBadge.onclick = doEdit;
+      editBadge.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') doEdit(ev); };
+
+      wrap.append(tile, star, editBadge);
+      tiles.append(wrap);
+    }
+
+    function addPresetTile(model, title, subtitle, index, aliases = '') {
+      if (![title, subtitle, aliases].join(' ').toLowerCase().includes(needle)) return;
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = svgToDataUrl(buildMonsterSvg(model));
+      const name = document.createElement('strong'),
+        note = document.createElement('span');
+      name.textContent = title;
+      note.textContent = subtitle;
+      tile.append(img, name, note);
+      tile.onclick = () => {
+        show('builder');
+        edit(model, index);
+        labEl('ccCustomName56').value = '';
+        q('[data-room84="builder"]').focus({ preventScroll: true });
       };
       tiles.append(tile);
     }
-    saved.forEach(item=>add(item.model,item.name,t('Saved','保存済み')));
-    if (!only) presets.forEach(({model,labels},i)=>add(model,pickLocaleLabel(labels),
-      String(i+1).padStart(2,'0')+' · '+t(labels[1],labels[0]),i,labels.join(' ')));
-    q('#gallery84 p').textContent=tiles.childElementCount?
-      t('Choose a character to edit. Apply to seal when ready.','キャラクターを選んで編集し、シールに適用してください。'):
-      only&&!saved.length?t('Use Save Preset in Builder to add a character here.','作成画面でプリセットを保存してください。'):
-      t('No matching characters.','該当するキャラクターはありません。');
+
+    filteredSaved.forEach(addSavedTile);
+    if (!onlySaved) {
+      presets.forEach(({ model, labels }, i) =>
+        addPresetTile(model, pickLocaleLabel(labels), String(i + 1).padStart(2, '0') + ' · ' + t(labels[1], labels[0]), i, labels.join(' '))
+      );
+    }
+
+    q('#gallery84 p').textContent = tiles.childElementCount
+      ? t('Choose a character to edit, or click ✎ on saved characters to edit profiles, folders & apply.', 'キャラクターを選んで編集するか、保存済みカードの✎でプロフィール編集・適用ができます。')
+      : onlySaved && !saved.length
+        ? t('Save a character in Builder, upload artwork, or click + Save Active above.', '作成画面でプリセット保存、原画アップロード、または上の「+ 現在を保存」から登録できます。')
+        : t('No matching characters.', '該当するキャラクターはありません。');
   }
-  filter.oninput=populate;
-  savedOnly.onclick=()=>{
-    savedOnly.setAttribute('aria-pressed',String(savedOnly.getAttribute('aria-pressed')!=='true'));
+
+  filter.oninput = populate;
+  savedOnly.onclick = () => {
+    savedOnly.setAttribute('aria-pressed', String(savedOnly.getAttribute('aria-pressed') !== 'true'));
     populate();
   };
-  const drop=q('.drop84'), input=q('.drop84 input'), img=q('.drop84 img');
-  const apply=q('#upload84 button'), status=q('#upload84 p');
-  async function preview(candidate) {
-    if (!candidate || busy) return;
-    const id=++sequence;
-    apply.disabled=true;
-    file=null;
-    img.hidden=true;
-    status.textContent=t('Reading artwork…','読み込み中…');
-    try {
-      if (!/\.(png|jpe?g|webp|svg)$/i.test(candidate.name)) throw Error();
-      const data=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(reader.result);
-        reader.onerror=reject;
-        reader.readAsDataURL(candidate);
+  if (sortSel) sortSel.onchange = populate;
+  q('#charLibToolbar86')?.querySelectorAll('[data-cscope86]').forEach((b) => {
+    b.onclick = () => {
+      activeScope86 = b.dataset.cscope86 || 'all';
+      populate();
+    };
+  });
+
+  // Save Active Seal Character directly into Character Library
+  q('#btnCharSaveActive86').onclick = async () => {
+    const st = stickers[ui.activeIdx];
+    if (!st) return;
+    const baseName = (st.titleText || '').trim() || `Seal ${st.badgeNum || ui.activeIdx + 1}`;
+    const jpName = (st.jpName29 || st.kanjiText || '').trim();
+    const bio = (st.uraLore || '').trim();
+    let savedItem = null;
+    if (st.builder20) {
+      savedItem = await upsertCharacterLibraryItem86({
+        kind: 'generated',
+        name: baseName,
+        jpName,
+        bio,
+        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
+        model: structuredClone(st.builder20),
       });
-      if (id!==sequence) return;
-      img.src=isPressSvg(data)||/\.svg$/i.test(candidate.name)?pressVector(data).data:data;
-      await img.decode();
-      if (id!==sequence) return;
-      img.hidden=false;
-      status.textContent=candidate.name+' · '+img.naturalWidth+' × '+img.naturalHeight;
-      file=candidate;
-      apply.disabled=false;
-    } catch {
-      if (id===sequence) status.textContent=t('Choose a valid PNG, JPEG, WebP or outlined SVG.','PNG・JPEG・WebP・アウトライン化したSVGを選択してください。');
+    } else {
+      const url = typeof getStickerArtUrl === 'function' ? getStickerArtUrl(st) : '';
+      if (!url) {
+        toast(t('Upload artwork or build a character on the active seal first.', '現在のシールに原画または生成キャラを設定してください。'));
+        return;
+      }
+      savedItem = await upsertCharacterLibraryItem86({
+        kind: 'uploaded',
+        name: baseName,
+        jpName,
+        bio,
+        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
+        dataUrl: url,
+      });
     }
-  }
-  input.onchange=()=>preview(input.files[0]);
-  drop.ondragover=e=>{e.preventDefault();e.stopPropagation();};
-  drop.ondrop=e=>{e.preventDefault();e.stopPropagation();input.value='';preview(e.dataTransfer.files[0]);};
-  apply.onclick=async()=>{
-    if (!file || busy || stickers[ui.activeIdx]!==seal) return;
-    if (seal.artLocked) {
-      status.textContent=t('Unlock the artwork on the desk first.','編集画面で原画のロックを解除してください。');
-      return;
-    }
-    busy=input.disabled=apply.disabled=true;
-    try {
-      if (await window.importCharacter84(file) && upload.isConnected) labEl('pressLab').close();
-      else status.textContent=t('Could not import artwork.','原画を読み込めませんでした。');
-    } finally {
-      busy=input.disabled=apply.disabled=false;
+    if (savedItem) {
+      renderProfileDrawer86(savedItem);
+      populate();
+      toast(t(`Saved "${savedItem.name}" to Character Library`, `「${savedItem.name}」をライブラリに保存しました`));
+      if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', t('Saved', '保存済'));
     }
   };
+
+  // Direct quick upload to Character Library
+  const quickUpInp = q('#inpCharQuickUpload86');
+  q('#btnCharQuickUpload86').onclick = () => quickUpInp.click();
+  quickUpInp.onchange = async () => {
+    const f = quickUpInp.files && quickUpInp.files[0];
+    quickUpInp.value = '';
+    if (!f) return;
+    try {
+      const rawData = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(rd.result);
+        rd.onerror = reject;
+        rd.readAsDataURL(f);
+      });
+      const finalUrl = isPressSvg(rawData) || /\.svg$/i.test(f.name)
+        ? pressVector(rawData).data
+        : typeof capRasterDataUrl === 'function'
+          ? (await capRasterDataUrl(rawData, 1024)).dataUrl
+          : rawData;
+      const baseName = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Uploaded Character';
+      const entry = await upsertCharacterLibraryItem86({
+        kind: 'uploaded',
+        name: baseName,
+        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
+        dataUrl: finalUrl,
+      });
+      if (entry) {
+        renderProfileDrawer86(entry);
+        populate();
+        toast(t(`Added "${entry.name}" to Character Library`, `「${entry.name}」をライブラリに追加しました`));
+        if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', t('Saved', '保存済'));
+      }
+    } catch {
+      toast(t('Could not read that image file.', '画像ファイルを読み込めませんでした。'));
+    }
+  };
+
+  // Backup Export & Import
+  q('#btnCharBackupExp86').onclick = async () => {
+    const list = await loadCharacterLibrary86();
+    const json = buildCharacterLibraryBackupJson86(list);
+    downloadBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), 'Haku_Character_Library_Backup.json');
+    toast(t(`Exported ${list.length} character(s) backup JSON`, `${list.length}体のバックアップJSONを書き出しました`));
+    if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', t('Backup Saved', 'バックアップ済'));
+  };
+  const backupInp = q('#inpCharBackup86');
+  q('#btnCharBackupImp86').onclick = () => backupInp.click();
+  backupInp.onchange = async () => {
+    const f = backupInp.files && backupInp.files[0];
+    backupInp.value = '';
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const res = await importCharacterLibraryBackup86(text);
+      populate();
+      toast(t(`Restored ${res.added} new & ${res.updated} updated character(s)`, `${res.added}件を追加・${res.updated}件を更新しました`));
+      if (typeof playHankoStamp77 === 'function') playHankoStamp77('済', t('Restored', '復元完了'));
+    } catch (err) {
+      toast((err && err.message) || t('Invalid character backup JSON.', '無効なバックアップJSONです。'));
+    }
+  };
+
+  // Upload tab (preserves strict single #upload84 button contract for characters4184.py)
+  const drop = q('.drop84'),
+    input = q('.drop84 input'),
+    img = q('.drop84 img');
+  const apply = q('#upload84 button'),
+    status = q('#upload84 p');
+  async function preview(candidate) {
+    if (!candidate || busy) return;
+    const id = ++sequence;
+    apply.disabled = true;
+    file = null;
+    previewDataUrl = '';
+    img.hidden = true;
+    status.textContent = t('Reading artwork…', '読み込み中…');
+    try {
+      if (!/\.(png|jpe?g|webp|svg)$/i.test(candidate.name)) throw Error();
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(candidate);
+      });
+      if (id !== sequence) return;
+      const readyUrl = isPressSvg(data) || /\.svg$/i.test(candidate.name) ? pressVector(data).data : data;
+      img.src = readyUrl;
+      await img.decode();
+      if (id !== sequence) return;
+      img.hidden = false;
+      previewDataUrl = readyUrl;
+      const nameInp = q('#uploadName86');
+      if (nameInp && !nameInp.value.trim()) {
+        nameInp.value = candidate.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 40);
+      }
+      status.textContent = candidate.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight;
+      file = candidate;
+      apply.disabled = false;
+    } catch {
+      if (id === sequence)
+        status.textContent = t('Choose a valid PNG, JPEG, WebP or outlined SVG.', 'PNG・JPEG・WebP・アウトライン化したSVGを選択してください。');
+    }
+  }
+  input.onchange = () => preview(input.files[0]);
+  drop.ondragover = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  drop.ondrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    input.value = '';
+    preview(e.dataTransfer.files[0]);
+  };
+  apply.onclick = async () => {
+    if (!file || busy || stickers[ui.activeIdx] !== seal) return;
+    if (seal.artLocked) {
+      status.textContent = t('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。');
+      return;
+    }
+    busy = input.disabled = apply.disabled = true;
+    try {
+      const saveToLib = Boolean(q('#chkSaveUploadLib86')?.checked);
+      const upName = (q('#uploadName86')?.value || '').trim() || file.name.replace(/\.[^.]+$/, '');
+      const upJp = (q('#uploadJpName86')?.value || '').trim();
+      const upFolder = (q('#uploadFolder86')?.value || '').trim();
+      const ok = await window.importCharacter84(file);
+      if (ok) {
+        if (saveToLib && previewDataUrl) {
+          const libUrl = isPressSvg(previewDataUrl)
+            ? previewDataUrl
+            : typeof capRasterDataUrl === 'function'
+              ? (await capRasterDataUrl(previewDataUrl, 1024)).dataUrl
+              : previewDataUrl;
+          await upsertCharacterLibraryItem86({
+            kind: 'uploaded',
+            name: upName,
+            jpName: upJp,
+            folder: upFolder,
+            dataUrl: libUrl,
+          });
+        }
+        if (upload.isConnected) labEl('pressLab').close();
+      } else {
+        status.textContent = t('Could not import artwork.', '原画を読み込めませんでした。');
+      }
+    } finally {
+      busy = input.disabled = apply.disabled = false;
+    }
+  };
+
+  // Monster Encyclopaedia (v41.87)
+  function renderZukanDetail87(entry, visibleList) {
+    const host = q('#zukanDetail87');
+    if (!host) return;
+    if (!entry) {
+      zukanSelectedId87 = '';
+      host.hidden = true;
+      host.replaceChildren();
+      return;
+    }
+    zukanSelectedId87 = entry.id;
+    const idx = visibleList.findIndex((e) => e.id === entry.id);
+    const thumbSrc = entry.kind === 'uploaded' ? entry.dataUrl : svgToDataUrl(buildMonsterSvg(entry.model));
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+    const bioTxt = ja ? entry.bioJa : entry.bioEn;
+    const originTxt = ja ? entry.originJa : entry.originEn;
+    const traits = ja ? entry.traitsJa : entry.traitsEn;
+    const clsPair = CHAR_CLASSIFICATIONS86.find(([en]) => en === entry.classification);
+    const clsLabel = clsPair ? t(clsPair[0], clsPair[1]) : entry.classification;
+
+    host.hidden = false;
+    host.innerHTML = `
+      <div class="zukan-det-head87">
+        <div class="zukan-det-num87">
+          <span class="plate-num71" lang="ja">${escXml(entry.daiji)}</span>
+          <strong>${escXml(entry.numLabel)}</strong>
+          <span class="zukan-rank87" lang="ja" title="${escXml(t('Archive rarity rank', '図鑑ランク'))}">${escXml(entry.rank)}</span>
+        </div>
+        <div class="zukan-det-nav87">
+          <button type="button" id="btnZukanPrev87"${idx <= 0 ? ' disabled' : ''}>◀ ${escXml(t('Prev', '前'))}</button>
+          <button type="button" id="btnZukanNext87"${idx < 0 || idx >= visibleList.length - 1 ? ' disabled' : ''}>${escXml(t('Next', '次'))} ▶</button>
+          <button type="button" id="btnZukanClose87" aria-label="${escXml(t('Close entry', '閉じる'))}">×</button>
+        </div>
+      </div>
+      <div class="zukan-det-body87">
+        <div class="zukan-det-portrait87">
+          <img src="${escXml(thumbSrc)}" alt="${escXml(entry.name)}">
+        </div>
+        <div class="zukan-det-info87">
+          <div class="zukan-det-title87">
+            <h4>${escXml(entry.name)}</h4>
+            <span lang="ja">${escXml(entry.jpName)}</span>
+          </div>
+          <div class="zukan-det-meta87">
+            <span class="zukan-cls-badge87">${escXml(clsLabel)}</span>
+            <span class="zukan-origin87">${escXml(t('Origin', '出身'))}: ${escXml(originTxt)}</span>
+            ${entry.source === 'saved' ? `<span class="zukan-saved-badge87">${escXml(t('Saved', '保存済'))}</span>` : ''}
+          </div>
+          <p class="zukan-det-bio87">${escXml(bioTxt)}</p>
+          <div class="zukan-traits87">${traits.map((tr) => `<span>${escXml(tr)}</span>`).join('')}</div>
+          <div class="zukan-det-actions87">
+            <button type="button" id="btnZukanApply87" class="primary">${escXml(t('Apply to Seal (with Bio)', '解説付きでシールに適用'))}</button>
+            ${entry.kind === 'generated' ? `<button type="button" id="btnZukanEdit87">${escXml(t('Open in Builder', 'ビルダーで編集'))}</button>` : ''}
+            ${entry.savedItem ? `<button type="button" id="btnZukanProfile87">${escXml(t('Edit Profile', 'プロフィール編集'))}</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+
+    q('#btnZukanClose87').onclick = () => {
+      renderZukanDetail87(null, visibleList);
+      q('#zukanGrid87')?.querySelectorAll('.is-selected87').forEach((el) => el.classList.remove('is-selected87'));
+    };
+    q('#btnZukanPrev87').onclick = () => {
+      if (idx > 0) {
+        renderZukanDetail87(visibleList[idx - 1], visibleList);
+        syncZukanSelected87();
+      }
+    };
+    q('#btnZukanNext87').onclick = () => {
+      if (idx >= 0 && idx < visibleList.length - 1) {
+        renderZukanDetail87(visibleList[idx + 1], visibleList);
+        syncZukanSelected87();
+      }
+    };
+    q('#btnZukanApply87').onclick = async () => {
+      const targetItem = entry.savedItem || {
+        kind: 'generated',
+        name: entry.enName,
+        jpName: entry.jpName,
+        bio: bioTxt,
+        model: entry.model,
+      };
+      const ok = await applyCharacterLibraryItemToSeal86(targetItem, stickers[ui.activeIdx], { applyProfile: true });
+      if (ok) {
+        toast(t(`Applied ${entry.numLabel} ${entry.name} to seal`, `${entry.numLabel}「${entry.name}」をシールに適用しました`));
+        if (typeof playHankoStamp77 === 'function') playHankoStamp77('鑑', t('Applied', '適用済'));
+        labEl('pressLab')?.close();
+      }
+    };
+    const editBtn = q('#btnZukanEdit87');
+    if (editBtn) {
+      editBtn.onclick = () => {
+        show('builder');
+        edit(entry.model, entry.presetIdx);
+        labEl('ccCustomName56').value = entry.savedItem ? entry.name : '';
+        q('[data-room84="builder"]').focus({ preventScroll: true });
+      };
+    }
+    const profBtn = q('#btnZukanProfile87');
+    if (profBtn && entry.savedItem) {
+      profBtn.onclick = () => {
+        show('gallery');
+        renderProfileDrawer86(entry.savedItem);
+      };
+    }
+  }
+
+  function syncZukanSelected87() {
+    q('#zukanGrid87')?.querySelectorAll('.zukan-card87').forEach((cardEl) => {
+      cardEl.classList.toggle('is-selected87', cardEl.dataset.zukanId87 === zukanSelectedId87);
+    });
+  }
+
+  function renderZukan87() {
+    const grid = q('#zukanGrid87');
+    const pillsHost = q('#zukanClassPills87');
+    const out = q('#outZukanCount87');
+    if (!grid || !pillsHost) return;
+    const allEntries = buildMonsterEncyclopaediaEntries87();
+    const term = String(q('#inpZukanSearch87')?.value || '').trim().toLowerCase();
+    const srcFilter = q('#selZukanSource87')?.value || 'all';
+    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
+
+    pillsHost.replaceChildren();
+    const classItems = [
+      { id: 'all', label: `${t('All', 'すべて')} (${allEntries.length})` },
+      ...CHAR_CLASSIFICATIONS86.map(([en, jp]) => {
+        const cnt = allEntries.filter((e) => e.classification === en).length;
+        return { id: en, label: `${t(en, jp)} (${cnt})` };
+      }),
+    ];
+    for (const ci of classItems) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'zukan-pill87';
+      b.dataset.zclass87 = ci.id;
+      b.setAttribute('aria-pressed', String(zukanClass87 === ci.id));
+      b.textContent = ci.label;
+      b.onclick = () => {
+        zukanClass87 = ci.id;
+        renderZukan87();
+      };
+      pillsHost.append(b);
+    }
+
+    const visible = allEntries.filter((e) => {
+      if (srcFilter === 'builtin' && e.source !== 'builtin') return false;
+      if (srcFilter === 'saved' && e.source !== 'saved') return false;
+      if (zukanClass87 !== 'all' && e.classification !== zukanClass87) return false;
+      if (!term) return true;
+      const hay = [e.numLabel, e.daiji, e.name, e.enName, e.jpName, e.classification, e.originEn, e.originJa, e.bioEn, e.bioJa, ...(e.tags || [])].join(' ').toLowerCase();
+      return hay.includes(term);
+    });
+
+    if (out) out.textContent = `${visible.length} / ${allEntries.length}`;
+    grid.replaceChildren();
+
+    if (!visible.length) {
+      grid.innerHTML = `<p class="zukan-empty87">${escXml(t('No encyclopaedia entries match this filter.', '条件に一致する図鑑項目がありません。'))}</p>`;
+      renderZukanDetail87(null, visible);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const entry of visible) {
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.className = 'zukan-card87' + (entry.id === zukanSelectedId87 ? ' is-selected87' : '');
+      cardBtn.dataset.zukanId87 = entry.id;
+      cardBtn.dataset.zclass87 = entry.classification;
+      const thumbSrc = entry.kind === 'uploaded' ? entry.dataUrl : svgToDataUrl(buildMonsterSvg(entry.model));
+      const clsPair = CHAR_CLASSIFICATIONS86.find(([en]) => en === entry.classification);
+      const clsLabel = clsPair ? t(clsPair[0], clsPair[1]) : entry.classification;
+      const bioTxt = ja ? entry.bioJa : entry.bioEn;
+      cardBtn.innerHTML =
+        `<div class="zukan-card-top87">` +
+          `<span class="zukan-no87">${escXml(entry.numLabel)}</span>` +
+          `<span class="zukan-daiji87" lang="ja">${escXml(entry.daiji)}</span>` +
+          `<span class="zukan-rank87" lang="ja">${escXml(entry.rank)}</span>` +
+        `</div>` +
+        `<div class="zukan-portrait87"><img src="${escXml(thumbSrc)}" alt="" loading="lazy"></div>` +
+        `<div class="zukan-card-body87">` +
+          `<strong>${escXml(entry.name)}</strong>` +
+          `<div class="zukan-subrow87"><span lang="ja">${escXml(entry.jpName)}</span><span class="zukan-cls-badge87">${escXml(clsLabel)}</span></div>` +
+          `<p class="zukan-bio-excerpt87">${escXml(bioTxt)}</p>` +
+        `</div>`;
+      cardBtn.onclick = () => {
+        renderZukanDetail87(entry, visible);
+        syncZukanSelected87();
+        q('#zukanDetail87')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      frag.append(cardBtn);
+    }
+    grid.append(frag);
+
+    if (zukanSelectedId87) {
+      const stillThere = visible.find((e) => e.id === zukanSelectedId87);
+      renderZukanDetail87(stillThere || null, visible);
+    }
+  }
+
+  if (q('#inpZukanSearch87')) q('#inpZukanSearch87').oninput = renderZukan87;
+  if (q('#selZukanSource87')) q('#selZukanSource87').onchange = renderZukan87;
+
   show(initial);
 }
