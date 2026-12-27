@@ -738,7 +738,11 @@ function renderStageNowBody() {
   const info = document.getElementById('stageInfo');
   const sub = document.getElementById('stageSubInfo');
   const s = stickers[ui.activeIdx];
-  const showMarks = !document.body.classList.contains('is-stage-focused');
+  const isCreateWs42 = document.body.dataset.workspace === 'Create';
+  const showMarks =
+    !document.body.classList.contains('is-stage-focused') &&
+    !document.body.classList.contains('is-collector-display42') &&
+    !isCreateWs42;
   const compactLabels = document.getElementById('stageScroll').clientWidth < 820;
   const locale = Math.max(0, STUDIO_LANGS.indexOf(studioLang));
   const shortLabel = [

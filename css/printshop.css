@@ -429,19 +429,21 @@ body[data-theme] #pressLab #labNavRail .lab-nav-group::after {
   content: '';
   flex: 1;
   min-width: 12px;
-  height: 7px;
-  color: var(--hp-brass-hair);
-  background: var(--hp-pat-shippo);
+  height: 1px;
+  background: var(--hp-brass-rule);
+  opacity: 0.55;
 }
 body[data-theme] #pressLab :is(.album59-controls, .tpl58-create-box, .coord-suite-head50)::before {
   content: '';
   display: block;
   width: 100%;
-  height: 6px;
-  margin-bottom: 2px;
-  color: var(--hp-brass-hair);
+  height: 8px;
+  margin-bottom: 4px;
+  color: var(--hp-brass-rule);
   background: var(--hp-pat-shippo);
-  opacity: 0.78;
+  border-top: 1px solid var(--hp-brass-hair);
+  border-bottom: 1px solid var(--hp-brass-hair);
+  opacity: 0.65;
 }
 body[data-theme] .folio-modal > div > div:first-child {
   position: relative;
@@ -6713,4 +6715,17 @@ body[data-theme] #previewMount .plate-caption71 .plate-title71 {
   white-space: normal;
   overflow-wrap: break-word;
   text-align: center;
+}
+
+/* ==========================================================================
+   v42.10 — Create bench cleanup & popover parity
+   ========================================================================== */
+body[data-theme][data-workspace='Create'] #btnToggleRulers {
+  display: none !important;
+}
+body[data-theme] #stageStatusRail #stageBenchGroup:popover-open #btnCollectorDisplay42 {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  font: 600 12px system-ui;
 }

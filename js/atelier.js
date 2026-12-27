@@ -3428,7 +3428,7 @@ function installLabShell(open, dlg) {
     arrangeTools98();
     writeStudioPref('workspace', mode.value);
     if (prevWorkspace42 && prevWorkspace42 !== mode.value && (prevWorkspace42 === 'Create' || mode.value === 'Create')) {
-      if (ui.stickerBleed || ui.stickerGuides) renderStage();
+      if (ui.stickerBleed || ui.stickerGuides || card.showGuides || ui.cropMarks) renderStage();
       if (mode.value !== 'Create' && ui.showRulers && typeof syncStageRulerScale === 'function') {
         requestAnimationFrame(() => syncStageRulerScale(ui.zoom / 100));
       }

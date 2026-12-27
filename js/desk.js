@@ -133,6 +133,7 @@ function installDeskChrome() {
     colDisp.onclick = () => {
       const on = page.classList.toggle('is-collector-display42');
       colDisp.setAttribute('aria-pressed', String(on));
+      renderStage();
       applyFitZoom();
     };
     const focusRef = labEl('btnFocusStage');
@@ -638,7 +639,7 @@ function initStageViewTools() {
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
   function adapt(){
-    const narrow=rail.clientWidth<830 || document.body.dataset.workspace === 'Create';
+    const narrow=rail.clientWidth<920 || document.body.dataset.workspace === 'Create';
     trigger.hidden=!narrow;
     if(narrow)group.setAttribute('popover','auto');
     else group.removeAttribute('popover');

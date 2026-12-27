@@ -164,6 +164,11 @@ def run_checks(root: Path) -> None:
             raise RuntimeError(f"sw.js version mismatch (expected {ver})")
         if f"Haku Press Studio v{ver}" not in app_txt:
             raise RuntimeError(f"js/app.js version mismatch (expected v{ver})")
+        state_path = root / "js/state.js"
+        if state_path.is_file():
+            state_txt = state_path.read_text(encoding="utf-8")
+            if f"STUDIO_VERSION = '{ver}'" not in state_txt:
+                raise RuntimeError(f"js/state.js STUDIO_VERSION mismatch (expected {ver})")
 
 
 def verify_bundle(bundle_path: Path) -> None:

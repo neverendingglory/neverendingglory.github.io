@@ -1787,7 +1787,7 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   ];
   const manifest = {
     generator: 'Haku Press Studio Coordinated Packaging Generator',
-    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.07',
+    version: typeof STUDIO_VERSION !== 'undefined' ? STUDIO_VERSION : '42.10',
     character: (s && s.titleText) || 'MONSTER',
     colourway: opts.colourway || (s && s.colourway) || (card && card.hcColorway) || '1ST EDITION',
     editionTotal: Math.max(1, Number(opts.editionTotal) || Number(s && s.printQty) || 50),
@@ -1797,16 +1797,121 @@ function generateCoordinatedReleaseSuite50(s = stickers[ui.activeIdx], opts = {}
   return { slug, items, checklistCsv, manifest };
 }
 
+async function finalizeCoordinatedSvg50(svgStr, s) {
+  let out = svgStr || '';
+  if (!out) return out;
+  if (ui.outlineText && typeof convertSvgTextToOutlines === 'function') {
+    out = await convertSvgTextToOutlines(out);
+  }
+  if (/<text[\s>]/i.test(out) && typeof injectEmbeddedFontsIntoSvg === 'function') {
+    const specs = [
+      ...(typeof getCardFontSpecs === 'function' ? getCardFontSpecs(s) : []),
+      ...(typeof getStickerFontSpecs === 'function' && s ? getStickerFontSpecs(s) : []),
+      { family: 'Cormorant Garamond', list: TITLE_FONTS, text: 'CERTIFICATE OF AUTHENTICITYCOLLECTOR CHECKLISTCHARACTER' },
+      { family: 'Anton', list: TITLE_FONTS, text: `${(s && s.titleText) || ''}MONSTER` },
+      { family: 'IBM Plex Mono', list: BADGE_FONTS, text: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ·:/-□# ' },
+      { family: 'IBM Plex Sans', list: TITLE_FONTS, text: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' },
+      { family: 'Yuji Boku', list: KANJI_FONTS, text: `認証限箔${(s && s.jpName29) || ''}` },
+    ];
+    out = await injectEmbeddedFontsIntoSvg(out, specs);
+  }
+  return out;
+}
+
 async function exportCoordinatedReleaseZip50(s = stickers[ui.activeIdx], opts = {}) {
   await ensureLib('JSZip', 'vendor/jszip.min.js');
   if (typeof JSZip === 'undefined') return toast('JSZip library unavailable');
   const suite = generateCoordinatedReleaseSuite50(s, opts);
+  const prevCard = opts.syncPackaging ? { ...card } : null;
+  if (opts.syncPackaging) syncCoordinatedPackaging50(s, opts);
+  const idx = Math.max(0, stickers.indexOf(s));
+  const stMm = getStickerMm();
+  const stBleed = !!ui.stickerBleed;
+  const stOutMm = stBleed ? stMm + 4 : stMm;
+  const cardBleed = !!ui.cardBleed;
+  const cardW = cardBleed ? '69mm' : '63mm';
+  const cardH = cardBleed ? '94mm' : '88mm';
+  const hcDims = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
+  const ofDims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+
   const zip = new JSZip();
   const usedPaths = new Set();
-  for (const item of suite.items) {
-    if (item.svg) zip.file(makeUniqueZipPath(usedPaths, item.filename), item.svg);
+  try {
+    for (const item of suite.items) {
+      let svgOut = item.svg;
+      if (item.key === 'sticker-front' && typeof makeStickerSvg === 'function') {
+        svgOut = await makeStickerSvg(idx, 'suite50sf-', {
+          includeBackdrop: !ui.exportTransparent,
+          includeGuides: false,
+          includeArt: ui.exportArt,
+          includeBleed: stBleed,
+          includeCropMarks: stBleed && ui.cropMarks,
+          widthAttr: `${stOutMm}mm`,
+          heightAttr: `${stOutMm}mm`,
+          forVectorExport: true,
+        });
+      } else if (item.key === 'sticker-back' && typeof makeStickerBackSvg === 'function') {
+        svgOut = await makeStickerBackSvg(idx, 'suite50sb-', {
+          includeBleed: stBleed,
+          includeGuides: false,
+          includeCropMarks: stBleed && ui.cropMarks,
+          widthAttr: `${stOutMm}mm`,
+          heightAttr: `${stOutMm}mm`,
+          forVectorExport: true,
+        });
+      } else if (item.key === 'card-front' && typeof makeCardSvg === 'function') {
+        svgOut = await makeCardSvg('front', 'suite50cf-', {
+          includeBleed: cardBleed,
+          includeGuides: false,
+          includeCropMarks: cardBleed && ui.cropMarks,
+          showSleeve: false,
+          widthAttr: cardW,
+          heightAttr: cardH,
+          forVectorExport: true,
+        });
+      } else if (item.key === 'card-back' && typeof makeCardSvg === 'function') {
+        svgOut = await makeCardSvg('back', 'suite50cb-', {
+          includeBleed: cardBleed,
+          includeGuides: false,
+          includeCropMarks: cardBleed && ui.cropMarks,
+          showSleeve: false,
+          widthAttr: cardW,
+          heightAttr: cardH,
+          forVectorExport: true,
+        });
+      } else if (item.key === 'header-card' && typeof makeHeaderCardSvg === 'function') {
+        const hcW = cardBleed ? hcDims.w + 6 : hcDims.w;
+        const hcH = cardBleed ? hcDims.h + 6 : hcDims.h;
+        svgOut = await makeHeaderCardSvg('suite50hc-', {
+          includeGuides: false,
+          includeBleed: cardBleed,
+          includeCropMarks: cardBleed && ui.cropMarks,
+          widthAttr: `${hcW}mm`,
+          heightAttr: `${hcH}mm`,
+          forVectorExport: true,
+        });
+      } else if (item.key === 'ofuda' && typeof makeOfudaStripSvg === 'function') {
+        const ofW = cardBleed ? ofDims.w + 6 : ofDims.w;
+        const ofH = cardBleed ? ofDims.h + 6 : ofDims.h;
+        svgOut = await makeOfudaStripSvg('suite50of-', {
+          includeGuides: false,
+          includeBleed: cardBleed,
+          includeCropMarks: cardBleed && ui.cropMarks,
+          widthAttr: `${ofW}mm`,
+          heightAttr: `${ofH}mm`,
+          forVectorExport: true,
+        });
+      } else if (svgOut) {
+        svgOut = await finalizeCoordinatedSvg50(svgOut, s);
+      }
+      if (svgOut) zip.file(makeUniqueZipPath(usedPaths, item.filename), svgOut);
+    }
+  } finally {
+    if (prevCard && !opts.commitSync) Object.assign(card, prevCard);
   }
   if (suite.checklistCsv) zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_collector_checklist.csv`), suite.checklistCsv);
+  suite.manifest.outlinedText = !!ui.outlineText;
+  suite.manifest.cutContour = !!ui.cutContour;
   zip.file(makeUniqueZipPath(usedPaths, `${suite.slug}_release_manifest.json`), JSON.stringify(suite.manifest, null, 2));
   const blob = await zip.generateAsync({ type: 'blob' });
   downloadBlob(blob, `${suite.slug}_coordinated_release_suite.zip`);
