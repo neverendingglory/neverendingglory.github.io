@@ -100,9 +100,11 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 ## Make your first seal
 
 1. Open **Create**, pick a Yōkai starter archetype, or select **Upload artwork**. A transparent PNG or SVG is a good starting point.
-2. Type the character name, optional Japanese/Kanji title, and studio name. Matching card titles, maker credit, and nameplates follow the studio name. Choose **Browse all 15 collections** to compare a treatment with your original, or try **Surprise me**.
-3. Switch to **Seal back**, **Front / Back**, **Header**, or **Ofuda** in the top view strip to customize the ura-seal liner copy, 18 backing card frames, folded sofubi bag header, or vertical talisman strip.
-4. Select **Download seal PNG** for a 2048 × 2048 export, or **Save complete seal & card kit (.ZIP)** for press-ready PNGs, SVGs, Spot White underbase masks, ura-seal backs, 1:1 scissor proof sheets, and `PRINTER_SPEC_SHEET.svg`.
+2. Choose **Seal** in the product bar for a larger view. In **Design**, try a collection or choose your own foil and border. Open **Foil & border settings** to adjust texture, width, pattern density and corners.
+3. In **Character**, use **Auto-fit art** or expand **Adjust artwork** to position, scale and rotate the image. Enter a character name and optional Japanese text. **Lettering** lets you change both fonts, the name size and the curve.
+4. Choose **Skip card details** to go straight to **Finish**. The seal PNG includes the selected background. The transparent PNG leaves out the simulated stock. Both include the artwork and export the front at 2048 x 2048 pixels without bleed.
+
+For matching packaging, use **Details** to add your studio name, series and QR code. **Save complete seal & card kit (.ZIP)** includes PNGs, SVGs, Spot White underbase masks, ura-seal backs, 1:1 proof sheets and the printer spec sheet.
 
 ![Create workspace showing the artwork controls, prism seal and both card faces](docs/create.png)
 

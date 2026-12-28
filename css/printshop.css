@@ -9964,3 +9964,42 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   body[data-theme] #ink86 aside {grid-template-columns:64px minmax(0,1fr)}
   body[data-theme] #ink86 #channels86 button {padding-inline:2px;overflow-wrap:anywhere}
 }
+
+/* Single-seal controls share the Studio field values. */
+#studioSidebar #compactToolsBar .seal-adjust {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+#studioSidebar #compactToolsBar .seal-adjust > summary {
+  display: list-item;
+  padding-block: 6px;
+}
+#studioSidebar #compactToolsBar .seal-adjust > label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 2px;
+  color: var(--ink);
+  font: 500 13px/1.4 var(--hp-ui);
+}
+#compactToolsBar .seal-adjust label span + span {
+  font-family: var(--hp-mono);
+  color: var(--red);
+}
+#studioSidebar #compactToolsBar .seal-adjust :is(input,select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  accent-color: var(--red);
+}
+#studioSidebar #compactToolsBar .seal-adjust > [hidden] { display: none; }
+#compactToolsBar #createPngInfo {
+  color: var(--muted);
+  text-align: center;
+  font: 12px/1.5 var(--hp-ui);
+}
+@media (pointer: coarse) {
+  #studioSidebar #compactToolsBar .seal-adjust :is(input,select,summary) { min-height: 44px; }
+}

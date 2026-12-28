@@ -9,6 +9,70 @@ list=async (s='button,input,select,summary')=>log(await p.locator(s).evaluateAll
 try{
 log('Chrome',b.version());
 const cases={
+single:async()=>{
+  const assert = require('node:assert/strict');
+  for (const [width,height] of [[390,844],[1366,768],[320,568]]) {
+    await open(width,height);
+    if(width===320) await L('#selStudioLang').selectOption('ja');
+    if(width<768) await click('#mobileSheetHandle');
+    const group = async id => {
+      const summary = 'details:has(> #create-'+id+') > summary';
+      await click(summary);
+      await L(summary).scrollIntoViewIfNeeded();
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+    };
+    await group('sBorderW');
+    await L('#create-sBorderW').press('End');
+    await wait(700);
+    assert.equal(await L('#sBorderW').inputValue(),'1.45');
+    if(width===390) {
+      await click('[data-workspace=Studio]:visible');
+      await click('[data-workspace=Create]:visible');
+      assert.equal(await L('#create-sBorderW').inputValue(),'1.45');
+      await group('sBorderW');
+      await L('#create-sBorderW').dblclick();
+      await wait(750);
+      assert.equal(await L('#create-sBorderW').inputValue(),'1');
+      await click('#btnMainUndo');
+      assert.equal(await L('#create-sBorderW').inputValue(),'1.45');
+    }
+    await L('#create-sHoloTexture').selectOption({index:1});
+    await shot('single-design');
+    await click('#createStepNav button:nth-child(2)');
+    const [fc]=await Promise.all([p.waitForEvent('filechooser'),click('#btnCreateUpload')]);
+    await fc.setFiles(path.resolve(__dirname,'../../icon-192.png'));
+    await wait(1100);
+    await group('sArtScale');
+    await L('#create-sArtRot').press('ArrowRight');
+    await wait(700);
+    assert.equal(await L('#sArtRot').inputValue(),await L('#create-sArtRot').inputValue());
+    await L('#simpleTitle20').fill('Haku');
+    await L('#inpCreateJpName').fill('ハク');
+    await group('sTitleFont');
+    await L('#create-sTitleFont').selectOption({index:1});
+    await L('#create-sTitleSize').press('ArrowRight');
+    await wait(800);
+    await shot('single-character');
+    await click('#finishSeal');
+    await shot('single-finish');
+    log(width,await L('#btnDownloadSticker').innerText());
+    if(width===320) continue;
+    for(const id of ['#btnDownloadSticker','#btnCreateTransparent']){
+      const [dl]=await Promise.all([p.waitForEvent('download',{timeout:30000}),click(id)]);
+      const result=await p.evaluate(async data=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const c=document.createElement('canvas');c.width=c.height=256;
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0,256,256);
+        return [img.width,img.height,ctx.getImageData(128,128,1,1).data[3],
+          ctx.getImageData(0,0,256,256).data.filter((v,i)=>i%4===3&&v===0).length];
+      },fs.readFileSync(await dl.path()).toString('base64'));
+      log(dl.suggestedFilename(),result);
+      assert.deepEqual(result.slice(0,3),[2048,2048,255]);
+      if(id==='#btnDownloadSticker') assert.ok(result[3]<1000);
+      else assert.ok(result[3]>1000);
+    }
+  }
+},
 labRegression:async()=>{
   const assert = require('node:assert/strict');
   for (const [width,height] of [[320,568],[390,844],[430,932],[768,1024]]) {

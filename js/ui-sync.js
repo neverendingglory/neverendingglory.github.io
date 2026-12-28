@@ -512,6 +512,8 @@ function syncDesignControls(id) {
   if (!id || CREATE_MIRRORS.has(id)) {
     window.syncCreatePane?.();
     window.scheduleFeaturedLooksRefresh?.();
+  } else {
+    labEl('compactToolsBar')?.syncSealAdjustments?.();
   }
   labEl('quick88')?.refreshFields?.();
 }

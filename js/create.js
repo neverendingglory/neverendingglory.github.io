@@ -45,6 +45,8 @@ function mountCreateSidebar(box, open) {
  </div>
  <label><span class="create-step-title85">Finish</span></label>
  <button id="btnDownloadSticker">Download seal PNG</button>
+ <button type="button" id="btnCreateTransparent"></button>
+ <small id="createPngInfo"></small>
  <button type="button" id="btnCreateSetMockup">Full set mockup · 1800 × 1200 PNG</button>
  <button type="button" id="btnCreateSocialMockup">Social mockup · 1200 × 1200 PNG</button>
  <button id="btnCreatePreflight" type="button">Check whole series</button>
@@ -831,10 +833,82 @@ function mountCreateSidebar(box, open) {
       pickLocaleLabel(['Only this card','この台紙のみ','僅此卡片','仅此卡片','이 카드만','เฉพาะการ์ดนี้']) :
       pickLocaleLabel(['Brand and logo apply to all shared cards.','ブランドとロゴは共通台紙に反映されます。','品牌與標誌套用於共用卡片。','品牌和标志应用于共享卡片。','브랜드와 로고는 공용 카드에 적용됩니다.','แบรนด์และโลโก้ใช้กับการ์ดที่แชร์ทั้งหมด']);
   }
+  // Share Studio's ranges, font lists, render handlers and undo history.
+  const adjustments = [];
+  const adjustmentLabels = [];
+  function addAdjustments(anchor, heading, fields) {
+    const group = document.createElement('details');
+    group.className = 'create-more-box85 seal-adjust';
+    const caption = document.createElement('summary');
+    group.append(caption);
+    adjustmentLabels.push([caption, heading]);
+    for (const [id, labels, unit = ''] of fields) {
+      const source = labEl(id);
+      const select = source.tagName === 'SELECT';
+      const field = document.createElement(select ? 'select' : 'input');
+      field.id = 'create-' + id;
+      const label = document.createElement('label');
+      label.htmlFor = field.id;
+      const text = document.createElement('span');
+      label.append(text);
+      adjustmentLabels.push([text, labels]);
+      const value = document.createElement('span');
+      if (!select) {
+        field.type = 'range';
+        for (const key of ['min','max','step']) field[key] = source[key];
+        // Create is remounted on workspace changes. Studio owns the reset value.
+        field.addEventListener('dblclick', e => {
+          e.stopImmediatePropagation();
+          source.dispatchEvent(new MouseEvent('dblclick'));
+        });
+        label.append(value);
+      }
+      const event = select ? 'change' : 'input';
+      field.addEventListener(event, () => {
+        source.value = field.value;
+        source.dispatchEvent(new Event(event, { bubbles: true }));
+        value.textContent = source.value + unit;
+      });
+      group.append(label, field);
+      adjustments.push(() => {
+        if (id === 'sHoloTexture') {
+          field.hidden = label.hidden = stickers[ui.activeIdx].backdrop !== 'holo';
+        }
+        if (select && (field.options.length !== source.options.length ||
+            field.dataset.lang !== studioLang || field.options[field.selectedIndex]?.value !== source.value)) {
+          field.replaceChildren(...Array.from(source.children, el => el.cloneNode(true)));
+          field.dataset.lang = studioLang;
+        }
+        if (field.value !== source.value) field.value = source.value;
+        if (!select && value.textContent !== field.value + unit) value.textContent = field.value + unit;
+      });
+    }
+    anchor.after(group);
+  }
+  addAdjustments(labEl('createMoreDesignRow85'), ['Foil & border settings','箔と枠の調整','箔與邊框設定','箔与边框设置','박 및 테두리 설정','ตั้งค่าฟอยล์และกรอบ'], [
+    ['sHoloTexture',['Foil texture','箔の質感','箔紋理','箔纹理','박 질감','พื้นผิวฟอยล์']],
+    ['sBorderW',['Border width','枠の太さ','邊框寬度','边框宽度','테두리 너비','ความกว้างกรอบ'],'×'],
+    ['sPatternDens',['Pattern density','模様の密度','圖案密度','图案密度','패턴 밀도','ความหนาแน่นลาย'],'×'],
+    ['sCornerScale',['Corner size','角飾りのサイズ','角飾大小','角饰大小','모서리 크기','ขนาดมุม'],'×'],
+  ]);
+  addAdjustments(labEl('createArtPalettes'), ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
+    ['sArtScale',['Size','サイズ','大小','大小','크기','ขนาด'],'%'],
+    ['sArtX',['Horizontal position','左右位置','水平位置','水平位置','가로 위치','ตำแหน่งแนวนอน']],
+    ['sArtY',['Vertical position','上下位置','垂直位置','垂直位置','세로 위치','ตำแหน่งแนวตั้ง']],
+    ['sArtRot',['Rotation','回転','旋轉','旋转','회전','หมุน'],'°'],
+  ]);
+  addAdjustments(suggestion, ['Lettering','文字の調整','文字設定','文字设置','글자 설정','ตัวอักษร'], [
+    ['sTitleFont',['Name font','名前の書体','名稱字型','名称字体','이름 글꼴','แบบอักษรชื่อ']],
+    ['sTitleSize',['Name size','名前のサイズ','名稱大小','名称大小','이름 크기','ขนาดชื่อ']],
+    ['sArch',['Curve','アーチ','弧度','弧度','곡률','ความโค้ง']],
+    ['sKanjiFont',['Japanese font','日本語の書体','日文字型','日文字体','일본어 글꼴','แบบอักษรญี่ปุ่น']],
+  ]);
+  box.syncSealAdjustments = () => adjustments.forEach(sync => sync());
   window.syncCreatePane = () => {
     if (!business.isConnected) return;
     const s = stickers[ui.activeIdx];
     if (!s) return;
+    box.syncSealAdjustments();
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.querySelector('#summary62')) describeStep();
@@ -942,6 +1016,11 @@ function mountCreateSidebar(box, open) {
   editArt.onclick = () => selectStep(1, true);
   uploadArt.onclick = () => labEl('btnCreateUpload').click();
   const footer = document.createElement('div');
+  const finishSeal = makeLabButton('', () => selectStep(3, true));
+  finishSeal.type = 'button';
+  finishSeal.id = 'finishSeal';
+  finishSeal.dataset.createPanel = '1';
+  headings[2].before(finishSeal);
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
   const next = makeLabButton('', () => selectStep(selected+1, true));
@@ -1030,6 +1109,7 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
+    delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
     delete box.revealControl66;
@@ -1037,9 +1117,12 @@ function mountCreateSidebar(box, open) {
   };
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
-    labEl('btnDownloadSticker').textContent = pickLocaleLabel([
-      'Download seal PNG','シールPNGをダウンロード','下載貼紙 PNG','下载贴纸 PNG','스티커 PNG 다운로드','ดาวน์โหลดสติกเกอร์ PNG',
-    ]);
+    for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
+    box.syncSealAdjustments();
+    finishSeal.textContent = pickLocaleLabel(['Skip card details → Finish','カード設定を省いて仕上げへ','略過卡片設定 → 完成','跳过卡片设置 → 完成','카드 설정 건너뛰기 → 완료','ข้ามรายละเอียดการ์ด → เสร็จสิ้น']);
+    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent PNG · no background','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
+    labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Seal PNG · as previewed','シールPNGをダウンロード（プレビュー）','貼紙 PNG（預覽）','贴纸 PNG（预览）','씰 PNG · 미리보기','PNG สติกเกอร์ · ตามภาพตัวอย่าง']);
     labEl('btnCreateReleaseKit').textContent = pickLocaleLabel([
       'Save complete seal & card kit (.ZIP)','シールと台紙の一式を保存 (.ZIP)','儲存貼紙與背卡套件 (.ZIP)',
       '保存贴纸与背卡套件 (.ZIP)','스티커 및 뒷면 카드 세트 저장 (.ZIP)','บันทึกชุดสติกเกอร์และการ์ด (.ZIP)',
@@ -1080,15 +1163,16 @@ function mountCreateSidebar(box, open) {
   window.localizeCreateExtras();
   tour.open = readStudioPref('guide', false);
   tour.ontoggle = () => writeStudioPref('guide', tour.open);
-  labEl('btnDownloadSticker').onclick = async (e) => {
+  labEl('btnCreateTransparent').onclick = labEl('btnDownloadSticker').onclick = async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
       const i = ui.activeIdx,
         s = stickers[i],
         name = pressName(s, i);
-      const canvas = await renderStickerCanvas(s, 2048, true);
-      downloadCanvasPng(canvas, name + '_sticker');
+      const transparent = btn.id === 'btnCreateTransparent';
+      const blob = await makeStickerPng(i, 2048, false, transparent, true);
+      downloadBlob(blob, name + (transparent ? '_transparent.png' : '_sticker.png'));
     } catch (err) {
       showLabError(err);
     } finally {
