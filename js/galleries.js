@@ -1998,6 +1998,7 @@ function buildMaterialSpecimenRecords4235(bookKind, items, s) {
         note: ja ? meta.noteJa : meta.noteEn,
         searchBlob: (catCode + ' ' + key + ' ' + item.name + ' ' + meta.en + ' ' + meta.ja + ' ' + meta.cat).toLowerCase(),
         isCurrent: s.backdrop === 'holo' && (s.holoStyle || 'prism') === key,
+        detailZoom: 4,
         renderSpecimen: () =>
           typeof buildFoilSampleSvg97 === 'function'
             ? buildFoilSampleSvg97({ ...s, ...item.style }, 'sbf4235-' + ++pressSequence + '-')
@@ -2147,7 +2148,16 @@ function openMaterialSpecimenInspector4235(opts) {
     favBtn.setAttribute('aria-pressed', String(isFav));
     favBtn.title = isFav ? pickEnJa('Remove from favourites', 'お気に入りから外す') : pickEnJa('Add to favourites', 'お気に入りに追加');
 
-    q('.spec-insp-swatch4235').innerHTML = rec.renderSpecimen();
+    const swatch = q('.spec-insp-swatch4235');
+    swatch.innerHTML = rec.renderSpecimen();
+    // Crop only the isolated sample. Keep the catalogue and character at full scale.
+    const sample = swatch.querySelector(':scope > svg');
+    if (rec.detailZoom && sample?.hasAttribute('viewBox')) {
+      const { x, y, width, height } = sample.viewBox.baseVal;
+      const w = width / rec.detailZoom;
+      const h = height / rec.detailZoom;
+      sample.setAttribute('viewBox', [x + (width - w) / 2, y + (height - h) / 2, w, h].join(' '));
+    }
     const charStage = q('.spec-insp-char-stage4235');
     if (compareMode) {
       charStage.classList.add('is-split');

@@ -1004,6 +1004,7 @@ function installWorkshop() {
     History:['Project','プロジェクト','專案','项目','프로젝트','โครงการ'],
   };
   const labNavHistory = [];
+  let labHomeScrollY = 0;
   const back = document.createElement('button');
   back.type = 'button';
   back.id = 'btnLabBack';
@@ -1239,6 +1240,9 @@ function installWorkshop() {
   const characterPanel = room => room === 'builder' ? 'Builder' : 'Character library';
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
   function open(tab, returning = false, query = '', room = null) {
+    const wasHome = dlg.open && area.classList.contains('is-home63');
+    if (!dlg.open) labHomeScrollY = 0;
+    if (wasHome && tab !== 'Home') labHomeScrollY = window.scrollY;
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
@@ -1297,6 +1301,13 @@ function installWorkshop() {
       activeTool.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     area.scrollTop = 0;
+    // On narrow screens the document scrolls instead of the Lab panel.
+    if (wasHome !== (tab === 'Home')) {
+      requestAnimationFrame(() => {
+        if (!dlg.open || menu.value !== tab || getComputedStyle(dlg).position === 'fixed') return;
+        window.scrollTo({ top: tab === 'Home' ? labHomeScrollY : 0, behavior: 'instant' });
+      });
+    }
     const s = stickers[ui.activeIdx];
     home.setAttribute('aria-pressed', String(tab === 'Home'));
     area.classList.toggle('is-home63', tab === 'Home');
