@@ -256,8 +256,17 @@ function getCardFontSpecs(s = stickers[ui.activeIdx] || stickers[0]) {
     {
       family: card.headFont,
       list: TITLE_FONTS,
-      text: `${card.brandLeft || ''}${card.brandRight || ''}${card.backTitle || ''}${s?.titleText || ''}×`,
+      text: `${card.brandLeft || ''}${card.brandRight || ''}${card.backTitle || ''}${s?.titleText || ''}${card.hcName42 || ''}${card.hcMaker42 || ''}×`,
     },
+    ...(card.hcFont42 && card.hcFont42 !== card.headFont
+      ? [
+          {
+            family: card.hcFont42,
+            list: TITLE_FONTS,
+            text: `${card.hcName42 ?? s?.titleText ?? ''}${card.hcJP42 || ''}${card.hcMaker42 ?? card.brandLeft ?? ''}${card.hcSeries42 || ''}×`,
+          },
+        ]
+      : []),
     {
       family: s ? s.kanjiFont : 'Yuji Boku',
       list: KANJI_FONTS,

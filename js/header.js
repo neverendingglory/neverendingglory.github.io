@@ -11,6 +11,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'retro',
       hcShape: 'arched',
       hcTitleWarp: 'arch',
+      hcFont42: 'Alfa Slab One',
+      hcTitleStyle42: 'shadow',
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'sunburst',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'burst',
+      hcArtKeyline42: true,
       hcRisoMode: false,
       hcAgedCard: true,
       hcStampMode: 'front',
@@ -27,6 +34,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'scene',
       hcShape: 'notched',
       hcTitleWarp: 'wave',
+      hcFont42: 'Dela Gothic One',
+      hcTitleStyle42: 'keyline',
+      hcFrameStyle42: 'single',
+      hcGroundFx42: 'halftone',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
       hcRisoMode: true,
       hcAgedCard: true,
       hcStampMode: 'front',
@@ -43,6 +57,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'mark',
       hcShape: 'rect',
       hcTitleWarp: 'none',
+      hcFont42: 'Montserrat',
+      hcTitleStyle42: 'clean',
+      hcFrameStyle42: 'single',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
       hcRisoMode: false,
       hcAgedCard: false,
       hcStampMode: 'none',
@@ -57,6 +78,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'panoramic',
       hcShape: 'rect',
       hcTitleWarp: 'bulge',
+      hcFont42: 'Anton',
+      hcTitleStyle42: 'chrome',
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
       hcRisoMode: false,
       hcAgedCard: false,
       hcStampMode: 'none',
@@ -73,6 +101,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'variant',
       hcShape: 'kaiju-crest',
       hcTitleWarp: 'arch',
+      hcFont42: 'Dela Gothic One',
+      hcTitleStyle42: 'gold',
+      hcFrameStyle42: 'corners',
+      hcGroundFx42: 'sunburst',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'circle',
+      hcArtKeyline42: true,
       hcRisoMode: false,
       hcAgedCard: false,
       hcStampMode: 'front',
@@ -89,6 +124,13 @@ const HEADER_SHOWCASE_PRESETS = [
       hcDesign42: 'variant',
       hcShape: 'scalloped',
       hcTitleWarp: 'none',
+      hcFont42: 'Noto Serif JP',
+      hcTitleStyle42: 'keyline',
+      hcFrameStyle42: 'wagara',
+      hcGroundFx42: 'halftone',
+      hcTategakiBand42: 'right',
+      hcArtBadge42: 'arch',
+      hcArtKeyline42: false,
       hcRisoMode: true,
       hcAgedCard: false,
       hcStampMode: 'none',
@@ -104,6 +146,10 @@ function buildSafeHeaderShufflePatch(cur = card) {
   const designs = ['mark', 'scene', 'retro', 'variant', 'panoramic'];
   const shapes = ['rect', 'arched', 'scalloped', 'notched', 'kaiju-crest'];
   const warps = ['none', 'arch', 'wave', 'bulge'];
+  const titleStyles = ['auto', 'keyline', 'shadow', 'gold', 'chrome', 'sunset'];
+  const frameStyles = ['auto', 'single', 'double', 'wagara', 'corners'];
+  const groundFxList = ['none', 'sunburst', 'halftone', 'sashiko'];
+  const artBadges = ['none', 'circle', 'burst', 'arch'];
   const backThemes = ['match', 'washi', 'white', 'sumi'];
   const palettes = [
     { hcPaper42: null },
@@ -122,6 +168,11 @@ function buildSafeHeaderShufflePatch(cur = card) {
     hcDesign42: pickOther(designs, cur.hcDesign42),
     hcShape: pickOther(shapes, cur.hcShape),
     hcTitleWarp: warps[Math.floor(Math.random() * warps.length)],
+    hcTitleStyle42: titleStyles[Math.floor(Math.random() * titleStyles.length)],
+    hcFrameStyle42: frameStyles[Math.floor(Math.random() * frameStyles.length)],
+    hcGroundFx42: groundFxList[Math.floor(Math.random() * groundFxList.length)],
+    hcArtBadge42: artBadges[Math.floor(Math.random() * artBadges.length)],
+    hcArtKeyline42: Math.random() < 0.45,
     hcRisoMode: Math.random() < 0.38,
     hcAgedCard: Math.random() < 0.35,
     hcBackTheme: backThemes[Math.floor(Math.random() * backThemes.length)],
@@ -286,7 +337,7 @@ function hardware42(g) {
 }
 function inks42(c, s) {
   const base = getCardColors(s);
-  if (c.hcDesign42 === 'mark')
+  if (c.hcDesign42 === 'mark' && !c.hcPaper42)
     return { baseBg: '#fffaf0', textCol: '#141414', gold: '#141414', accent: '#141414', patInk: '#141414' };
   if (!c.hcPaper42) return base;
   const hex = (v, f) => (/^#[0-9a-f]{6}$/i.test(v) ? v : f);
@@ -322,21 +373,34 @@ function flow42(raw, width, fs) {
   }
   return lines;
 }
-function text42(str, x, y, w, fs, colour, align = 'middle', bold = 700) {
+function text42(str, x, y, w, fs, colour, align = 'middle', bold = 700, fontFam = null) {
   if (!str) return '';
-  const f = fitSvgTextToWidth(str, fs, w, 0, Math.min(fs, 1.6), 'Noto Sans JP', bold);
-  return `<text x="${x}" y="${y}" text-anchor="${align}" font-family="Noto Sans JP, sans-serif" font-size="${f.fontSize}" font-weight="${bold}" fill="${colour}" dominant-baseline="central"${f.textLengthAttr}>${escXml(String(str))}</text>`;
+  const clean = String(str);
+  const hasCjk = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(clean);
+  const fam = fontFam || (hasCjk ? 'Noto Sans JP' : 'IBM Plex Sans');
+  const stack =
+    fam === 'IBM Plex Mono'
+      ? `'IBM Plex Mono', 'Noto Sans JP', monospace`
+      : fam === 'Montserrat'
+        ? `'Montserrat', 'Dela Gothic One', 'Noto Sans JP', sans-serif`
+        : fam === 'IBM Plex Sans'
+          ? `'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif`
+          : `'${fam}', 'Dela Gothic One', 'Noto Sans JP', sans-serif`;
+  const f = fitSvgTextToWidth(clean, fs, w, 0, Math.min(fs, 1.6), fam, bold);
+  return `<text x="${x}" y="${y}" text-anchor="${align}" font-family="${stack}" font-size="${f.fontSize}" font-weight="${bold}" fill="${colour}" dominant-baseline="central"${f.textLengthAttr}>${escXml(clean)}</text>`;
 }
 function error42(x, y) {
   return text42('⚠  OVERFLOW', x, y, 30, 2.6, '#d34228');
 }
-function image42(url, x, y, w, h, crop = false) {
+function image42(url, x, y, w, h, crop = false, filterAttr = '') {
   if (!url || w <= 0 || h <= 0) return '';
-  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden"><image href="${escXml(url)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid ${crop ? 'slice' : 'meet'}"/></svg>`;
+  const pad = filterAttr ? Math.min(2.2, Math.min(w, h) * 0.1) : 0;
+  return `<svg x="${(x - pad).toFixed(2)}" y="${(y - pad).toFixed(2)}" width="${(w + pad * 2).toFixed(2)}" height="${(h + pad * 2).toFixed(2)}" overflow="hidden"><image href="${escXml(url)}" x="${pad.toFixed(2)}" y="${pad.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMid ${crop ? 'slice' : 'meet'}"${filterAttr}/></svg>`;
 }
-function front42(c, g, ink, art, name, maker, variant, issues) {
+function front42(c, g, ink, art, name, maker, variant, issues, idPrefix = 'f42-', hFontOpt = null, kFontOpt = null, artKeyAttr = '', tateTextOpt = '', bleedMm = 0) {
   const { w, h, top, bottom } = g,
     H = bottom - top,
+    b = Math.max(0, Number(bleedMm) || 0),
     mark = c.hcDesign42 === 'mark',
     retro = c.hcDesign42 === 'retro',
     panoramic = c.hcDesign42 === 'panoramic',
@@ -344,67 +408,99 @@ function front42(c, g, ink, art, name, maker, variant, issues) {
   const logo = getArtAsset(c.hcLogo42),
     right = c.hcAlign42 === 'right',
     gap = c.hcStampMode === 'front' ? 16 : 0;
-  const a = !mark && art && !scene ? Math.min(w * 0.41, H * 1.4) : 0;
-  const x = 6 + (right ? 0 : a),
-    width = w - 12 - a - gap,
+  const tateSide = c.hcTategakiBand42 || 'none';
+  const tateStr = (tateTextOpt || c.hcJP42 || name || '').trim();
+  const hasTate = tateSide !== 'none' && !!tateStr && H >= 12;
+  const leftPad = 6 + (hasTate && tateSide === 'left' ? 8.2 : 0);
+  const rightPad = 6 + gap + (hasTate && tateSide === 'right' ? 8.2 : 0);
+  const availW = Math.max(20, w - leftPad - rightPad);
+  const a = !mark && art && !scene ? Math.min(availW * 0.42, H * 1.4) : 0;
+  const x = leftPad + (right ? 0 : a),
+    width = Math.max(14, availW - a),
     cx = x + width / 2,
     y = top + H / 2;
   const pos = Math.max(-10, Math.min(10, Number(c.hcY42) || 0));
   const scale = Math.max(0.3, Math.min(1.8, Number(c.hcScale42) / 100 || 1));
+  const artDx = Math.max(-12, Math.min(12, Number(c.hcArtX42) || 0));
+  const artDy = Math.max(-12, Math.min(12, Number(c.hcArtY42) || 0));
   const jp = c.hcJP42 || '',
     title = !c.hcLang42 || c.hcLang42 === 'latin' ? name : jp || name;
   const secondary = c.hcLang42 === 'both' && jp ? name : '';
   const series = c.hcSeries42 || '';
+  const risoOn = !!c.hcRisoMode;
+  const warpMode = c.hcTitleWarp || 'none';
+  const titleStyle = c.hcTitleStyle42 && c.hcTitleStyle42 !== 'auto' ? c.hcTitleStyle42 : mark ? 'clean' : 'auto';
+  const shape = c.hcShape || 'rect';
+  const artFocusX = a ? (right ? w - rightPad - a / 2 : leftPad + a / 2) + artDx : cx;
+  const artFocusY = y + artDy;
   let svg = '';
-  if (scene && art) svg = image42(art, 0, 0, w, h, c.hcCrop42);
+  if (typeof buildHeaderGroundFxSVG === 'function') {
+    svg += buildHeaderGroundFxSVG(idPrefix, c.hcGroundFx42 || 'none', w, h, ink, artFocusX, artFocusY, c, b);
+  }
+  if (scene && art) svg += image42(art, -b + artDx, artDy, w + b * 2, h + b, c.hcCrop42, '');
+  if (panoramic) {
+    const panoY = top + H * 0.54;
+    svg += `<rect x="${-b}" y="0" width="${(w + b * 2).toFixed(2)}" height="${(top + 2).toFixed(2)}" fill="${ink.baseBg}" opacity=".92"/>`;
+    svg += `<rect x="${-b}" y="${panoY.toFixed(2)}" width="${(w + b * 2).toFixed(2)}" height="${(h + b - panoY).toFixed(2)}" fill="${ink.baseBg}" opacity=".94"/>`;
+    if (risoOn)
+      svg += `<line x1="${(3.4 - b).toFixed(2)}" y1="${(panoY + 0.45).toFixed(2)}" x2="${(w + b - 2.6).toFixed(2)}" y2="${(panoY + 0.45).toFixed(2)}" stroke="#00A6A6" stroke-width="0.45" opacity="0.45"/>`;
+    svg += `<line x1="${(3 - b).toFixed(2)}" y1="${panoY.toFixed(2)}" x2="${(w + b - 3).toFixed(2)}" y2="${panoY.toFixed(2)}" stroke="${ink.gold}" stroke-width="0.9"/>`;
+  } else if (scene) {
+    if (risoOn)
+      svg += `<rect x="4.4" y="${(top + H * 0.47 + 0.35).toFixed(2)}" width="${w - 8}" height="${(H * 0.53).toFixed(2)}" fill="none" stroke="#00A6A6" stroke-width="0.4" opacity="0.42"/>`;
+    svg += `<rect x="4" y="${(top + H * 0.47).toFixed(2)}" width="${w - 8}" height="${(H * 0.53).toFixed(2)}" fill="${ink.baseBg}" opacity=".92"/>`;
+  }
+  const defaultFrame = retro ? 'double' : 'none';
+  if (typeof buildHeaderFrameSVG === 'function') {
+    svg += buildHeaderFrameSVG(idPrefix, shape, w, h, ink, c.hcFrameStyle42 || 'auto', risoOn, c.pattern, defaultFrame);
+  } else if (retro) {
+    svg += `<path d="M2 2H${w - 2}V${h - 2}H2Z" fill="none" stroke="${ink.accent}" stroke-width="1.2"/>`;
+  }
   if (c.hcDesign42 === 'variant' && !c.hcBlank42 && variant) {
     const bw = Math.min(width * 0.65, 27);
     svg +=
       '<rect x="' +
-      (cx - bw / 2) +
+      (cx - bw / 2).toFixed(2) +
       '" y="' +
-      (bottom - H * 0.23) +
+      (bottom - H * 0.23).toFixed(2) +
       '" width="' +
-      bw +
+      bw.toFixed(2) +
       '" height="' +
-      H * 0.22 +
-      '" fill="' +
+      (H * 0.22).toFixed(2) +
+      '" rx="0.6" fill="' +
       ink.accent +
       '"/>';
-    svg += text42(variant, cx, bottom - H * 0.12, bw - 1, Math.min(3, H * 0.14), '#fff');
+    svg += text42(variant, cx, bottom - H * 0.12, bw - 1.4, Math.min(2.8, H * 0.135), '#faf4e6', 'middle', 600, 'IBM Plex Mono');
   }
-  if (panoramic) {
-    svg += `<rect x="0" y="0" width="${w}" height="${(top + 2).toFixed(2)}" fill="${ink.baseBg}" opacity=".92"/>`;
-    svg += `<rect x="0" y="${(top + H * 0.54).toFixed(2)}" width="${w}" height="${(h - (top + H * 0.54)).toFixed(2)}" fill="${ink.baseBg}" opacity=".94"/>`;
-    svg += `<line x1="3" y1="${(top + H * 0.54).toFixed(2)}" x2="${w - 3}" y2="${(top + H * 0.54).toFixed(2)}" stroke="${ink.gold}" stroke-width="0.9"/>`;
-  } else if (scene) {
-    svg += `<rect x="4" y="${top + H * 0.47}" width="${w - 8}" height="${H * 0.53}" fill="${ink.baseBg}" opacity=".92"/>`;
-  }
-  if (retro)
-    svg += `<path d="M2 2H${w - 2}V${h - 2}H2Z" fill="none" stroke="${ink.accent}" stroke-width="1.2"/>`;
   if (a) {
     const size = Math.min(a - 1, H) * scale;
-    const ax = right ? w - 6 - gap - a / 2 : 6 + a / 2;
+    const ax = (right ? w - rightPad - a / 2 : leftPad + a / 2) + artDx;
+    const ay = y + artDy;
     if (size > H + 0.1 || size > a) issues.push('art');
-    svg += image42(art, ax - size / 2, y - size / 2, size, size, c.hcCrop42);
+    if (typeof buildHeaderArtBadgeSVG === 'function') {
+      svg += buildHeaderArtBadgeSVG(idPrefix, c.hcArtBadge42 || 'none', ax, ay, size, ink);
+    }
+    svg += image42(art, ax - size / 2, ay - size / 2, size, size, c.hcCrop42, artKeyAttr);
   }
   const t = scene ? top + H * 0.47 : top,
     span = bottom - t;
   if (span < 9 || width < 14 || Math.abs(pos) > span * (c.hcDesign42 === 'variant' ? 0.04 : 0.085))
     issues.push('space');
   if (mark && logo) svg += image42(logo, x, t + span * 0.18, width, span * 0.62);
-  else
-    svg += text42(
-      mark ? maker : title,
-      cx,
-      t + span * 0.42 + pos,
-      width,
-      Math.min(12, span * (scene || c.hcDesign42 === 'variant' ? 0.31 : 0.38)),
-      ink.gold,
-      'middle',
-      900
-    );
-  svg += text42(series, cx, t + span * 0.08, width, Math.min(2.5, span * 0.13), ink.textCol);
+  else {
+    const mainStr = mark ? maker : title;
+    const titleFont =
+      typeof resolveHeaderTitleFont42 === 'function'
+        ? resolveHeaderTitleFont42(c, mainStr, hFontOpt)
+        : hFontOpt || findFont(c.hcFont42 || c.headFont || 'Anton', TITLE_FONTS);
+    const titleFs = Math.min(12, span * (scene || c.hcDesign42 === 'variant' ? 0.31 : 0.38));
+    const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
+    svg +=
+      typeof buildHeaderTitleSVG === 'function'
+        ? buildHeaderTitleSVG(`${idPrefix}f42`, mainStr, cx, titleY, width, titleFs, titleFont, ink, warpMode, risoOn, titleStyle)
+        : text42(mainStr, cx, titleY, width, titleFs, ink.gold, 'middle', 900, titleFont.family);
+  }
+  svg += text42(series, cx, t + span * 0.08, width, Math.min(2.5, span * 0.13), ink.textCol, 'middle', 600, 'IBM Plex Mono');
   const label = c.hcBlank42 || c.hcDesign42 === 'variant' ? '' : variant;
   const details = [secondary, mark ? '' : maker, label].filter(Boolean).join('  /  ');
   const band = c.hcBlank42 ? Math.min(23, width * 0.36) : 0;
@@ -414,11 +510,17 @@ function front42(c, g, ink, art, name, maker, variant, issues) {
     t + span * (c.hcDesign42 === 'variant' && label === '' && !c.hcBlank42 && variant ? 0.68 : 0.84),
     width - band,
     Math.min(2.6, span * 0.14),
-    ink.textCol
+    ink.textCol,
+    'middle',
+    700,
+    'Montserrat'
   );
   if (band)
     svg += `<rect x="${x + width - band}" y="${bottom - 4}" width="${band}" height="4" fill="white" stroke="${ink.gold}" stroke-width=".18"/>`;
   if (logo && !mark) svg += image42(logo, x, t, Math.min(9, width * 0.2), span * 0.18);
+  if (hasTate && typeof buildHeaderTategakiBandSVG === 'function') {
+    svg += buildHeaderTategakiBandSVG(idPrefix, tateSide, g, ink, tateStr, kFontOpt);
+  }
   return svg;
 }
 const block42 = [
@@ -439,36 +541,361 @@ function order42(c) {
     block42.includes(k)
   );
 }
-function blocks42(c, g, ink, qr, issues) {
+function headerSideInset42(shape) {
+  if (shape === 'notched' || shape === 'kaiju-crest') return 7.4;
+  if (shape === 'arched' || shape === 'scalloped') return 6.6;
+  return 6.0;
+}
+
+const BLOCK_MICRO_LABELS42 = {
+  Sculpt: ['SCULPT', '原型'],
+  Paint: ['PAINT', '彩色'],
+  Illustration: ['ILLUST', '作画'],
+  Manufacturer: ['MAKER', '製造'],
+  Contact: ['CONTACT', '連絡'],
+  Edition: ['EDITION', '版数'],
+  Origin: ['ORIGIN', '原産'],
+  Material: ['MATERIAL', '材質'],
+  AgeNote: ['AGE', '年齢'],
+  CautionBody: ['CAUTION', '注意'],
+};
+
+function trimHeaderEcologyText42(raw, ja) {
+  const clean = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const maxLen = ja ? 92 : 175;
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const stop = ja
+    ? Math.max(slice.lastIndexOf('。'), slice.lastIndexOf('！'), slice.lastIndexOf('？'))
+    : Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+  if (stop >= Math.floor(maxLen * 0.45)) return slice.slice(0, stop + 1).trim();
+  const sp = ja ? maxLen - 1 : slice.lastIndexOf(' ');
+  return (sp > 30 ? slice.slice(0, sp) : slice).trim().replace(/[,、;:]$/, '') + (ja ? '…' : '…');
+}
+
+function collectHeaderEcologyDraft42(st = stickers[ui.activeIdx], langOpt = null) {
+  const ja = langOpt ? langOpt === 'ja' : studioLang === 'ja';
+  const draft = { source: '', sourceLabel: '', story: '', origin: '', sculpt: '', paint: '', illustration: '' };
+  if (!st) return draft;
+
+  // 1. Active plate Field Guide / Monster Ecology profile
+  if (st.monsterProfile43 && typeof guideLibrary48 === 'function' && typeof ecologyFor59 === 'function' && typeof ecologyText60 === 'function') {
+    const profile = guideLibrary48(st.monsterProfile43);
+    if (profile) {
+      const baseTraits = typeof creatorTraits43 === 'function' ? creatorTraits43(st.builder20) : {};
+      const traits = {
+        ...(profile.observed || {}),
+        ...Object.fromEntries(Object.entries(baseTraits).filter(([, v]) => v)),
+        ...(profile.traits || {}),
+      };
+      const eco = ecologyFor59(traits, st.titleText, profile.ecology);
+      const txt = ecologyText60(traits, eco, profile.power, ja);
+      const firstPara = String(txt.body || '').split(/\n\s*\n/)[0] || txt.body || '';
+      draft.story = trimHeaderEcologyText42(firstPara, ja);
+      draft.origin = String(txt.site || txt.label || '').trim();
+      draft.source = 'field-guide';
+      draft.sourceLabel = ja
+        ? `フィールド図鑑・生態 (${txt.label || txt.site || ''})`
+        : `Field Guide ecology (${txt.label || txt.site || ''})`;
+    }
+  }
+
+  // 2. Saved Character Library record with ecology or biography
+  if (!draft.story && typeof getCharacterLibrarySync86 === 'function') {
+    const lib = getCharacterLibrarySync86();
+    const titleLow = String(st.titleText || '').trim().toLowerCase();
+    const match = lib.find(
+      (item) =>
+        item &&
+        ((titleLow && String(item.name || '').trim().toLowerCase() === titleLow) ||
+          (st.jpName29 && item.jpName && item.jpName === st.jpName29))
+    );
+    if (match) {
+      const savedEco = typeof savedEcology60 === 'function' ? savedEcology60(match) : null;
+      const acc = savedEco ? savedEco[ja ? 'ja' : 'en'] : null;
+      if (acc && acc.body) {
+        const firstPara = String(acc.body).split(/\n\s*\n/)[0] || acc.body;
+        draft.story = trimHeaderEcologyText42(firstPara, ja);
+        draft.origin = String(acc.site || acc.label || '').trim();
+        draft.source = 'library-ecology';
+        draft.sourceLabel = ja ? `保存済み生態 (${match.name})` : `Saved ecology (${match.name})`;
+      } else if (match.bio) {
+        draft.story = trimHeaderEcologyText42(match.bio, ja);
+        draft.origin = String(match.folder || '').trim();
+        draft.source = 'library-bio';
+        draft.sourceLabel = ja ? `キャラクター図鑑 (${match.name})` : `Character Library (${match.name})`;
+      }
+    }
+  }
+
+  // 3. Built-in Monster Encyclopaedia fallback for stock characters
+  if (!draft.story && typeof buildMonsterEncyclopaediaEntries87 === 'function') {
+    const entries = buildMonsterEncyclopaediaEntries87();
+    const titleLow = String(st.titleText || '').trim().toLowerCase();
+    const hit = entries.find(
+      (e) =>
+        e &&
+        ((titleLow && (String(e.name || '').trim().toLowerCase() === titleLow || String(e.enName || '').trim().toLowerCase() === titleLow)) ||
+          (st.jpName29 && e.jpName === st.jpName29))
+    );
+    if (hit) {
+      const bio = ja ? hit.bioJa || hit.bioEn : hit.bioEn || hit.bioJa;
+      if (bio) {
+        draft.story = trimHeaderEcologyText42(bio, ja);
+        draft.origin = String(ja ? hit.originJa || hit.originEn || '' : hit.originEn || hit.originJa || '').trim();
+        draft.source = 'encyclopaedia';
+        draft.sourceLabel = ja ? `妖怪図鑑 (${hit.jpName || hit.name})` : `Encyclopaedia (${hit.name})`;
+      }
+    }
+  }
+
+  // 4. Seal reverse lore / backing card story fallback
+  if (!draft.story) {
+    const fallbackLore = String(st.uraLore || st.uraRumor || card.backStory || '').trim();
+    if (fallbackLore) {
+      draft.story = trimHeaderEcologyText42(fallbackLore, ja);
+      draft.origin = String(st.uraOrigin || card.statOrigin || '').trim();
+      draft.source = 'seal-lore';
+      draft.sourceLabel = ja ? 'シール裏面テキスト' : 'Seal reverse notes';
+    }
+  }
+
+  if (!draft.origin && (st.uraOrigin || card.statOrigin)) {
+    draft.origin = String(st.uraOrigin || card.statOrigin || '').trim();
+  }
+
+  // Optional credit extraction from card.credits (never overwrites user fields)
+  for (const row of card.credits || []) {
+    const lbl = String(row.label || '').toLowerCase();
+    const val = String(row.linkedTitle20 ? st.titleText : row.value || '').trim();
+    if (!val) continue;
+    if (!draft.sculpt && /sculpt|原型/.test(lbl)) draft.sculpt = val;
+    else if (!draft.paint && /paint|彩色/.test(lbl)) draft.paint = val;
+    else if (!draft.illustration && /illust|art|作画|イラスト/.test(lbl)) draft.illustration = val;
+  }
+
+  return draft;
+}
+
+function blocks42(c, g, ink, qr, issues, opts = {}) {
   const { w, top, bottom } = g,
     H = bottom - top,
     art = getArtAsset(c.hcRear42),
-    reserve = art ? Math.min(26, w * 0.26) : 0;
-  const left = 6 + reserve,
-    width = w - 12 - qr - reserve - (c.hcStampMode === 'back' ? 16 : 0),
-    limit = bottom - (c.hcSign42 ? 6 : 0);
-  const rows = order42(c)
-    .map((k) =>
-      String(c['hc' + k + (['Material', 'AgeNote', 'CautionBody'].includes(k) ? '' : '42')] || '').trim()
-    )
-    .filter(Boolean);
-  let fs = 2.35,
-    lines;
-  for (; fs >= 1.59; fs -= 0.15) {
-    lines = flow42(rows.join('\n'), width, fs);
-    if (lines.length * fs * 1.36 <= limit - top) break;
-  }
-  if (width < 15 || fs < 1.59) {
+    sidePad = Number.isFinite(opts.sidePad) ? opts.sidePad : headerSideInset42(c.hcShape),
+    reserve = art ? Math.min(24, w * 0.25) : 0;
+  const left = +(sidePad + 0.6 + reserve).toFixed(2),
+    rightReserve = sidePad + 0.6 + qr + (c.hcStampMode === 'back' ? 16 : 0),
+    width = +(w - left - rightReserve).toFixed(2);
+  const styleMode = c.hcBackStyle42 === 'plain' ? 'plain' : 'ledger';
+  const showFooter = Boolean(c.hcSign42 || c.hcBackEdition42 || c.hcBackHanko42);
+  const footerH = showFooter ? 6.2 : 0;
+  const limit = +(bottom - footerH).toFixed(2);
+
+  const entries = order42(c)
+    .map((k) => ({
+      key: k,
+      val: String(c['hc' + k + (['Material', 'AgeNote', 'CautionBody'].includes(k) ? '' : '42')] || '').trim(),
+    }))
+    .filter((e) => e.val);
+
+  if (width < 15 || limit - top < 4) {
     issues.push('copy');
     return error42(w / 2, g.h / 2);
   }
-  let out = image42(art, 5, top, reserve - 1, H);
-  out += lines
-    .map((l, i) => text42(l, left, top + fs * (0.7 + 1.36 * i), width, fs, ink.textCol, 'start', 400))
-    .join('');
-  if (c.hcSign42)
-    out += `<rect x="${left}" y="${limit + 0.5}" width="${width}" height="5.5" fill="white" stroke="${ink.gold}" stroke-width=".18"/>`;
-  return out;
+
+  const artSvg = image42(art, +(sidePad - 0.4).toFixed(2), top, Math.max(0, reserve - 1.2), H);
+
+  const buildFooterSvg = () => {
+    if (!showFooter) return '';
+    let fSvg = '';
+    const fy = +(limit + 0.7).toFixed(2);
+    const fh = 5.1;
+    let availW = width;
+    const plate = opts.plate || stickers[ui.activeIdx] || stickers[0];
+    const kFont = opts.kFont || findFont((plate && plate.kanjiFont) || 'Yuji Boku', KANJI_FONTS);
+
+    if (c.hcBackHanko42 && availW >= 9) {
+      const hs = 5.1;
+      const hx = +(left + availW - hs).toFixed(2);
+      const customRak = typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
+      if (customRak) {
+        fSvg += `<image href="${customRak}" x="${hx}" y="${fy}" width="${hs}" height="${hs}" preserveAspectRatio="xMidYMid meet"/>`;
+      } else {
+        const glyph = escXml((c.rakkanText || (plate && plate.kanjiText) || '箔').trim().slice(0, 2));
+        fSvg += `<g id="${opts.idPrefix || ''}hc-back-hanko" transform="translate(${(hx + hs / 2).toFixed(2)},${(fy + hs / 2).toFixed(2)})">
+          <rect x="${(-hs / 2).toFixed(2)}" y="${(-hs / 2).toFixed(2)}" width="${hs}" height="${hs}" rx="0.4" fill="#A9261D" stroke="#7A1811" stroke-width="0.22"/>
+          <rect x="${(-hs / 2 + 0.5).toFixed(2)}" y="${(-hs / 2 + 0.5).toFixed(2)}" width="${(hs - 1).toFixed(2)}" height="${(hs - 1).toFixed(2)}" rx="0.2" fill="none" stroke="#FAF3E3" stroke-width="0.18"/>
+          <text x="0" y="0.15" font-family="'${kFont.family}', 'Yuji Boku', serif" font-weight="${kFont.weight}" font-size="2.9" fill="#FAF3E3" text-anchor="middle" dominant-baseline="central">${glyph}</text>
+        </g>`;
+      }
+      availW = +(availW - hs - 1.6).toFixed(2);
+    }
+
+    let curX = left;
+    if (c.hcBackEdition42 && availW >= 18) {
+      const edW = c.hcSign42 ? +Math.min(25, availW * 0.44).toFixed(2) : +Math.min(28, availW).toFixed(2);
+      const edTotal = escXml((c.editionTotal || '50').trim() || '50');
+      fSvg += `<g id="${opts.idPrefix || ''}hc-blk-edition">
+        <rect x="${curX}" y="${fy}" width="${edW}" height="${fh}" rx="0.4" fill="none" stroke="${ink.gold}" stroke-width="0.28"/>
+        <text x="${(curX + 1.6).toFixed(2)}" y="${(fy + fh * 0.54).toFixed(2)}" font-family="'IBM Plex Mono', 'Noto Sans JP', monospace" font-weight="700" font-size="1.55" fill="${ink.gold}" dominant-baseline="central">NO.</text>
+        <line x1="${(curX + 5.8).toFixed(2)}" y1="${(fy + fh * 0.72).toFixed(2)}" x2="${(curX + edW - 7.8).toFixed(2)}" y2="${(fy + fh * 0.72).toFixed(2)}" stroke="${ink.textCol}" stroke-width="0.22" opacity="0.72"/>
+        <text x="${(curX + edW - 1.4).toFixed(2)}" y="${(fy + fh * 0.54).toFixed(2)}" font-family="'IBM Plex Mono', 'Noto Sans JP', monospace" font-weight="700" font-size="1.6" fill="${ink.textCol}" text-anchor="end" dominant-baseline="central">/ ${edTotal}</text>
+      </g>`;
+      curX = +(curX + edW + 1.8).toFixed(2);
+      availW = +(availW - edW - 1.8).toFixed(2);
+    }
+
+    if (c.hcSign42 && availW >= 12) {
+      fSvg += `<g id="${opts.idPrefix || ''}hc-blk-sign">
+        <rect x="${curX}" y="${fy}" width="${availW.toFixed(2)}" height="${fh}" rx="0.35" fill="#ffffff" fill-opacity="0.92" stroke="${ink.gold}" stroke-width="0.22"/>
+        <text x="${(curX + 1.4).toFixed(2)}" y="${(fy + 1.35).toFixed(2)}" font-family="'IBM Plex Mono', 'Noto Sans JP', monospace" font-weight="600" font-size="1.1" fill="${ink.gold}" opacity="0.75">SIGN</text>
+      </g>`;
+    }
+    return fSvg;
+  };
+
+  if (styleMode === 'plain' || !entries.length) {
+    const rows = entries.map((e) => e.val);
+    let fs = 2.35,
+      lines = [];
+    for (; fs >= 1.45; fs -= 0.15) {
+      lines = flow42(rows.join('\n'), width, fs);
+      if (lines.length * fs * 1.36 <= limit - top) break;
+    }
+    if (fs < 1.45) {
+      issues.push('copy');
+      return error42(w / 2, g.h / 2);
+    }
+    const textSvg = lines
+      .map((l, i) => text42(l, left, top + fs * (0.7 + 1.36 * i), width, fs, ink.textCol, 'start', 400))
+      .join('');
+    return `<g data-hc-back-style="plain">${artSvg}${textSvg}${buildFooterSvg()}</g>`;
+  }
+
+  // Collector Ledger mode: micro-labels, smart 2-column pairing for short spec rows, and crisp hairline dividers
+  const microLabelFor = (key, val) => {
+    const pair = BLOCK_MICRO_LABELS42[key];
+    if (!pair) return '';
+    const isJa = /[\u3040-\u30ff\u3400-\u9fff]/.test(val) || studioLang === 'ja';
+    return isJa ? pair[1] : pair[0];
+  };
+
+  const buildLedgerPlan = (fs, compactPairs) => {
+    const lineH = fs * 1.38;
+    const lblFs = Math.max(1.2, fs * 0.72);
+    const items = [];
+    let y = top;
+    let prevWasStory = false;
+    let i = 0;
+    while (i < entries.length) {
+      const e = entries[i];
+      if (e.key === 'Story') {
+        const lines = flow42(e.val, width, fs);
+        items.push({ kind: 'story', y, lines, fs, lineH });
+        y += lines.length * lineH + 1.1;
+        prevWasStory = true;
+        i++;
+        continue;
+      }
+      if (prevWasStory) {
+        items.push({ kind: 'rule', y: y - 0.55 });
+        y += 0.65;
+        prevWasStory = false;
+      }
+      const next = entries[i + 1];
+      const lblA = microLabelFor(e.key, e.val);
+      const canPair =
+        compactPairs &&
+        width >= 46 &&
+        next &&
+        next.key !== 'Story' &&
+        next.key !== 'CautionBody' &&
+        e.key !== 'CautionBody' &&
+        e.val.length <= 22 &&
+        next.val.length <= 22;
+      if (canPair) {
+        const halfW = (width - 2.4) / 2;
+        const lblB = microLabelFor(next.key, next.val);
+        items.push({
+          kind: 'pair',
+          y,
+          fs,
+          lblFs,
+          lineH,
+          a: { lbl: lblA, val: e.val, x: left, w: halfW },
+          b: { lbl: lblB, val: next.val, x: left + halfW + 2.4, w: halfW },
+        });
+        y += lineH + 0.55;
+        i += 2;
+        continue;
+      }
+      const lblW = lblA ? Math.min(width * 0.28, Math.max(8.5, measureSvgTextWidth(lblA, 'IBM Plex Mono', 700, lblFs, 0.08) + 1.6)) : 0;
+      const valW = Math.max(10, width - lblW);
+      const lines = flow42(e.val, valW, fs);
+      items.push({ kind: 'spec', y, lbl: lblA, lblW, valW, lines, fs, lblFs, lineH, key: e.key });
+      y += lines.length * lineH + 0.55;
+      i++;
+    }
+    return { items, endY: y - 0.4, fs };
+  };
+
+  let best = null;
+  for (const compactPairs of [false, true]) {
+    for (let fs = 2.3; fs >= 1.45; fs = +(fs - 0.14).toFixed(2)) {
+      const plan = buildLedgerPlan(fs, compactPairs);
+      if (plan.endY <= limit) {
+        best = plan;
+        break;
+      }
+    }
+    if (best) break;
+  }
+
+  if (!best) {
+    issues.push('copy');
+    return error42(w / 2, g.h / 2);
+  }
+
+  let ledgerSvg = '';
+  for (let idx = 0; idx < best.items.length; idx++) {
+    const it = best.items[idx];
+    if (it.kind === 'rule') {
+      ledgerSvg += `<line x1="${left}" y1="${it.y.toFixed(2)}" x2="${(left + width).toFixed(2)}" y2="${it.y.toFixed(2)}" stroke="${ink.gold}" stroke-width="0.22" opacity="0.45"/>`;
+    } else if (it.kind === 'story') {
+      ledgerSvg += it.lines
+        .map((ln, li) => text42(ln, left, +(it.y + it.fs * 0.62 + li * it.lineH).toFixed(2), width, it.fs, ink.textCol, 'start', 400))
+        .join('');
+    } else if (it.kind === 'pair') {
+      const cy = +(it.y + it.fs * 0.62).toFixed(2);
+      for (const col of [it.a, it.b]) {
+        const lw = Math.min(col.w * 0.4, Math.max(7.2, measureSvgTextWidth(col.lbl, 'IBM Plex Mono', 700, it.lblFs, 0.06) + 1.3));
+        const lFam = /[\u3040-\u30ff\u3400-\u9fff]/.test(col.lbl) ? 'Noto Sans JP' : 'IBM Plex Mono';
+        ledgerSvg += text42(col.lbl, +col.x.toFixed(2), cy, lw - 0.6, it.lblFs, ink.gold, 'start', 700, lFam);
+        ledgerSvg += text42(col.val, +(col.x + lw).toFixed(2), cy, Math.max(6, col.w - lw), it.fs, ink.textCol, 'start', 500);
+      }
+      if (idx < best.items.length - 1) {
+        const ry = +(it.y + it.lineH + 0.22).toFixed(2);
+        ledgerSvg += `<line x1="${left}" y1="${ry}" x2="${(left + width).toFixed(2)}" y2="${ry}" stroke="${ink.gold}" stroke-width="0.14" opacity="0.24"/>`;
+      }
+    } else if (it.kind === 'spec') {
+      const firstCy = +(it.y + it.fs * 0.62).toFixed(2);
+      if (it.lbl) {
+        const lFam = /[\u3040-\u30ff\u3400-\u9fff]/.test(it.lbl) ? 'Noto Sans JP' : 'IBM Plex Mono';
+        ledgerSvg += text42(it.lbl, left, firstCy, it.lblW - 0.8, it.lblFs, ink.gold, 'start', 700, lFam);
+      }
+      const vx = +(left + it.lblW).toFixed(2);
+      ledgerSvg += it.lines
+        .map((ln, li) => text42(ln, vx, +(it.y + it.fs * 0.62 + li * it.lineH).toFixed(2), it.valW, it.fs, ink.textCol, 'start', it.key === 'AgeNote' ? 700 : 400))
+        .join('');
+      if (idx < best.items.length - 1) {
+        const ry = +(it.y + it.lines.length * it.lineH + 0.22).toFixed(2);
+        ledgerSvg += `<line x1="${left}" y1="${ry}" x2="${(left + width).toFixed(2)}" y2="${ry}" stroke="${ink.gold}" stroke-width="0.14" opacity="0.24"/>`;
+      }
+    }
+  }
+
+  return `<g data-hc-back-style="ledger">${artSvg}${ledgerSvg}${buildFooterSvg()}</g>`;
 }
 const say42 = (str) => pickLocaleLabel(str.split('|'));
 const faults42 = {
@@ -633,6 +1060,237 @@ function dieline42(proof = false) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w + 12}mm" height="${H + 32}mm" viewBox="-6 -9 ${w + 12} ${H + 32}"><rect x="-6" y="-9" width="${w + 12}" height="${H + 32}" fill="white"/>${a}${ops}${panoMarks}${hardware42(g)}
  <g font-family="sans-serif" font-size="2.5" fill="#191919"><text y="-4">BACK · 180° / FOLD AT ${h} mm</text><text y="${H + 4}">FRONT · ${w} × ${h} mm · BAG ${g.bag} mm</text><text y="${H + 9}">PROOF ONLY · PRINT 100%</text><path d="M0 ${H + 14}h50" stroke="black" stroke-width=".3"/><text y="${H + 19}">50 mm</text></g></svg>`;
 }
+
+// Commercial Spot Foil / Spot White Underbase monochrome vector plate (v42.70)
+// Pure #000000 hits on white preview ground matching trim (0 0 W H) or +3 mm bleed (-3 -3 W+6 H+6) 1:1.
+function renderHeaderSpotMaskSVG42(idPrefix = 'spot42-', opts = {}) {
+  const {
+    spotMode = card.hcSpotMode42 === 'white' ? 'white' : 'foil',
+    includeBleed = !!ui.packBleed,
+    includeGuides = false,
+    plate26 = null,
+    widthAttr = null,
+    heightAttr = null,
+  } = opts || {};
+
+  const s = plate26 || stickers[ui.activeIdx] || stickers[0];
+  const dims = getHeaderCardDims();
+  const W = dims.w;
+  const H = dims.h;
+  const halfH = H / 2;
+  const cx = W / 2;
+  const g = geometry42(card, dims);
+  const b = includeBleed ? 3 : 0;
+  const vb = includeBleed ? `-3 -3 ${W + 6} ${H + 6}` : `0 0 ${W} ${H}`;
+  const outW = widthAttr || `${W + b * 2}mm`;
+  const outH = heightAttr || `${H + b * 2}mm`;
+
+  const fTitleStr = (card.hcName42 ?? (s && s.titleText) ?? '').trim();
+  const fBrandStr = (card.hcMaker42 ?? card.brandLeft ?? '').trim();
+  const colorwayStr = (card.hcColorway || '').trim();
+  const shape = card.hcShape || 'rect';
+  const warpMode = card.hcTitleWarp || 'none';
+  const hFont =
+    typeof resolveHeaderTitleFont42 === 'function'
+      ? resolveHeaderTitleFont42(card, fTitleStr)
+      : findFont(card.hcFont42 || card.headFont || 'Anton', TITLE_FONTS);
+  const kFont = findFont((s && s.kanjiFont) || 'Yuji Boku', KANJI_FONTS);
+  const tateSide = card.hcTategakiBand42 || 'none';
+  const tateStr = (card.hcJP42 || (s && s.jpName29) || (s && s.tategakiText) || fTitleStr || '').trim();
+  const monoCols = { baseBg: 'none', gold: '#000000', accent: '#000000', textCol: '#000000', patInk: '#000000' };
+  const topSafe = g.top;
+  const botSafe = g.bottom;
+  const safeH = Math.max(1, botSafe - topSafe);
+  const safeMidY = +(topSafe + safeH / 2).toFixed(2);
+  const stampR = Math.min(7.4, safeH * 0.28);
+
+  const buildFrontSpot = (sideTag) => {
+    const pfx = `${idPrefix}${sideTag}`;
+    let out = '';
+    const hasStudioDesign = Boolean(card.hcDesign42);
+    const mark = card.hcDesign42 === 'mark';
+    const retro = card.hcDesign42 === 'retro';
+    const panoramic = card.hcDesign42 === 'panoramic';
+    const scene = card.hcDesign42 === 'scene' || panoramic;
+    const right = card.hcAlign42 === 'right';
+    const gap = card.hcStampMode === 'front' ? 16 : 0;
+    const hasTate = tateSide !== 'none' && !!tateStr && safeH >= 12;
+    const leftPad = 6 + (hasTate && tateSide === 'left' ? 8.2 : 0);
+    const rightPad = 6 + gap + (hasTate && tateSide === 'right' ? 8.2 : 0);
+    const availW = Math.max(20, W - leftPad - rightPad);
+    const artUrl =
+      card.hcSource42 === 'blank'
+        ? null
+        : card.hcSource42 === 'link'
+          ? getStickerArtUrl(s)
+          : card.hcSource42 === 'frozen'
+            ? getArtAsset(card.hcFrozen42)
+            : card.hcSource42 === 'custom'
+              ? getCardHeaderArtUrl()
+              : getCardHeaderArtUrl() || getStickerArtUrl(s);
+    const a = hasStudioDesign && !mark && artUrl && !scene ? Math.min(availW * 0.42, safeH * 1.4) : 0;
+    const x = leftPad + (right ? 0 : a);
+    const width = Math.max(14, availW - a);
+    const tcx = x + width / 2;
+    const pos = Math.max(-10, Math.min(10, Number(card.hcY42) || 0));
+    const artDx = Math.max(-12, Math.min(12, Number(card.hcArtX42) || 0));
+    const artDy = Math.max(-12, Math.min(12, Number(card.hcArtY42) || 0));
+
+    if (spotMode === 'white') {
+      // Spot White Underbase: opaque white hit zones behind artwork, readable bands & titles (0.25mm trap choke)
+      if (hasStudioDesign) {
+        if (panoramic) {
+          const panoY = topSafe + safeH * 0.54;
+          out += `<rect x="${-b}" y="0" width="${(W + b * 2).toFixed(2)}" height="${(topSafe + 2).toFixed(2)}" fill="#000000"/>`;
+          out += `<rect x="${-b}" y="${panoY.toFixed(2)}" width="${(W + b * 2).toFixed(2)}" height="${(halfH + b - panoY).toFixed(2)}" fill="#000000"/>`;
+        } else if (scene) {
+          out += `<rect x="4.25" y="${(topSafe + safeH * 0.47 + 0.25).toFixed(2)}" width="${(W - 8.5).toFixed(2)}" height="${Math.max(1, safeH * 0.53 - 0.5).toFixed(2)}" fill="#000000"/>`;
+        }
+        if (a) {
+          const scale = Math.max(0.3, Math.min(1.8, Number(card.hcScale42) / 100 || 1));
+          const sz = Math.max(2, Math.min(a - 1, safeH) * scale - 0.5);
+          const ax = (right ? W - rightPad - a / 2 : leftPad + a / 2) + artDx;
+          const ay = safeMidY + artDy;
+          out += `<rect x="${(ax - sz / 2).toFixed(2)}" y="${(ay - sz / 2).toFixed(2)}" width="${sz.toFixed(2)}" height="${sz.toFixed(2)}" rx="1.6" fill="#000000"/>`;
+        }
+        if (card.hcDesign42 === 'variant' && !card.hcBlank42 && colorwayStr) {
+          const bw = Math.min(width * 0.65, 27);
+          out += `<rect x="${(tcx - bw / 2).toFixed(2)}" y="${(botSafe - safeH * 0.23).toFixed(2)}" width="${bw.toFixed(2)}" height="${(safeH * 0.22).toFixed(2)}" rx="0.6" fill="#000000"/>`;
+        }
+        const t = scene ? topSafe + safeH * 0.47 : topSafe;
+        const span = botSafe - t;
+        const mainStr = mark ? fBrandStr : fTitleStr;
+        const titleFont = typeof resolveHeaderTitleFont42 === 'function' ? resolveHeaderTitleFont42(card, mainStr, hFont) : hFont;
+        const titleFs = Math.min(12, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38));
+        const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
+        if (mainStr && typeof buildHeaderTitleSVG === 'function') {
+          out += buildHeaderTitleSVG(`${pfx}sw`, mainStr, tcx, titleY, width, titleFs, titleFont, monoCols, warpMode, false, 'clean');
+        }
+      } else {
+        const lay = card.hcFrontLayout || 'left-art';
+        if (lay === 'split-banner') {
+          const artSz = Math.min(25, safeH * 0.96);
+          const bandY = +(topSafe + safeH * 0.14).toFixed(2);
+          const bandH = +(safeH * 0.48).toFixed(2);
+          out += `<rect x="6.25" y="${(bandY + 0.25).toFixed(2)}" width="${(W - artSz - 16.5).toFixed(2)}" height="${Math.max(1, bandH - 0.5).toFixed(2)}" rx="1.0" fill="#000000"/>`;
+          out += `<circle cx="${(W - 9 - artSz / 2 + artDx).toFixed(2)}" cy="${(safeMidY + artDy).toFixed(2)}" r="${Math.max(1, artSz * 0.46).toFixed(2)}" fill="#000000"/>`;
+        } else if (lay === 'left-art') {
+          const artSz = Math.min(26, safeH * 1.02);
+          out += `<rect x="${(7.75 + artDx).toFixed(2)}" y="${(safeMidY - artSz / 2 + 0.25 + artDy).toFixed(2)}" width="${(artSz - 0.5).toFixed(2)}" height="${(artSz - 0.5).toFixed(2)}" rx="1.6" fill="#000000"/>`;
+          const textLeft = 7.5 + artSz + 3;
+          const textW = Math.max(30, W - 12 - textLeft);
+          if (fTitleStr && typeof buildHeaderTitleSVG === 'function') {
+            out += buildHeaderTitleSVG(`${pfx}sw`, fTitleStr, +(textLeft + textW / 2).toFixed(2), +(topSafe + safeH * 0.4).toFixed(2), textW, Math.min(8.8, safeH * 0.37), hFont, monoCols, warpMode, false, 'clean');
+          }
+        } else if (fTitleStr && typeof buildHeaderTitleSVG === 'function') {
+          out += buildHeaderTitleSVG(`${pfx}sw`, fTitleStr, cx, +(g.punch ? topSafe + safeH * 0.42 : topSafe + safeH * 0.54).toFixed(2), W - 18, Math.min(10.2, safeH * 0.4), hFont, monoCols, warpMode, false, 'clean');
+        }
+      }
+      if (hasTate) {
+        const bx = tateSide === 'left' ? 4.4 : +(W - 11.8).toFixed(2);
+        out += `<rect x="${bx}" y="${(topSafe + 0.6).toFixed(2)}" width="7.4" height="${(safeH - 1.2).toFixed(2)}" rx="0.55" fill="#000000"/>`;
+      }
+      return out;
+    }
+
+    // Spot Foil Plate: pure #000000 vector foil hits on frame, title, badge, tategaki, and stamp
+    const defaultFrame = !hasStudioDesign || retro ? 'double' : 'none';
+    if (typeof buildHeaderFrameSVG === 'function') {
+      out += buildHeaderFrameSVG(`${pfx}fr`, shape, W, halfH, monoCols, card.hcFrameStyle42 || 'auto', false, card.pattern, defaultFrame);
+    }
+    if (a && typeof buildHeaderArtBadgeSVG === 'function') {
+      const scale = Math.max(0.3, Math.min(1.8, Number(card.hcScale42) / 100 || 1));
+      const sz = Math.min(a - 1, safeH) * scale;
+      const ax = (right ? W - rightPad - a / 2 : leftPad + a / 2) + artDx;
+      const ay = safeMidY + artDy;
+      out += buildHeaderArtBadgeSVG(`${pfx}bd`, card.hcArtBadge42 || 'none', ax, ay, sz, monoCols);
+    }
+    if (hasStudioDesign) {
+      const t = scene ? topSafe + safeH * 0.47 : topSafe;
+      const span = botSafe - t;
+      const mainStr = mark ? fBrandStr : fTitleStr;
+      const titleFont = typeof resolveHeaderTitleFont42 === 'function' ? resolveHeaderTitleFont42(card, mainStr, hFont) : hFont;
+      const titleFs = Math.min(12, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38));
+      const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
+      if (mainStr && typeof buildHeaderTitleSVG === 'function') {
+        out += buildHeaderTitleSVG(`${pfx}ft`, mainStr, tcx, titleY, width, titleFs, titleFont, monoCols, warpMode, false, 'clean');
+      }
+      if (panoramic) {
+        const panoY = topSafe + safeH * 0.54;
+        out += `<line x1="${(3 - b).toFixed(2)}" y1="${panoY.toFixed(2)}" x2="${(W + b - 3).toFixed(2)}" y2="${panoY.toFixed(2)}" stroke="#000000" stroke-width="0.9"/>`;
+      }
+    } else {
+      const lay = card.hcFrontLayout || 'left-art';
+      const titleX = lay === 'split-banner' ? +(7.5 + (W - Math.min(25, safeH * 0.96) - 20) / 2).toFixed(2) : lay === 'left-art' ? +(7.5 + Math.min(26, safeH * 1.02) + 3 + Math.max(30, W - 12 - (7.5 + Math.min(26, safeH * 1.02) + 3)) / 2).toFixed(2) : cx;
+      const titleW = lay === 'split-banner' ? W - Math.min(25, safeH * 0.96) - 24 : lay === 'left-art' ? Math.max(30, W - 12 - (7.5 + Math.min(26, safeH * 1.02) + 3)) : W - 18;
+      const titleY = lay === 'split-banner' ? +(topSafe + safeH * 0.38 + 0.3).toFixed(2) : lay === 'left-art' ? +(topSafe + safeH * 0.4).toFixed(2) : +(g.punch ? topSafe + safeH * 0.42 : topSafe + safeH * 0.54).toFixed(2);
+      const titleFs = lay === 'split-banner' ? Math.min(8.4, safeH * 0.32) : lay === 'left-art' ? Math.min(8.8, safeH * 0.37) : Math.min(10.2, safeH * 0.4);
+      if (fTitleStr && typeof buildHeaderTitleSVG === 'function') {
+        out += buildHeaderTitleSVG(`${pfx}ft`, fTitleStr, titleX, titleY, titleW, titleFs, hFont, monoCols, warpMode, false, 'clean');
+      }
+    }
+    if (hasTate && typeof buildHeaderTategakiBandSVG === 'function') {
+      out += buildHeaderTategakiBandSVG(`${pfx}tt`, tateSide, g, { ...monoCols, baseBg: 'none' }, tateStr, kFont);
+    }
+    if (card.hcStampMode === 'front' && typeof buildHeaderCollectorStampSVG === 'function') {
+      out += buildHeaderCollectorStampSVG(`${pfx}st`, W - stampR - 5.8, botSafe - stampR + 1.8, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#000000', kFont);
+    }
+    return out;
+  };
+
+  const buildBackSpot = () => {
+    const backLayout = card.hcBackLayout || 'caution';
+    if (backLayout === 'repeat') return buildFrontSpot('b');
+    const sidePad = typeof headerSideInset42 === 'function' ? headerSideInset42(shape) : 6.0;
+    let out = '';
+    if (spotMode === 'white') {
+      const boxX = +(sidePad + 0.6).toFixed(2);
+      const boxW = +Math.max(16, W - sidePad * 2 - 1.2).toFixed(2);
+      out += `<rect x="${boxX}" y="${topSafe.toFixed(2)}" width="${boxW}" height="${safeH.toFixed(2)}" rx="0.8" fill="#000000"/>`;
+      return out;
+    }
+    if (typeof buildHeaderFrameSVG === 'function') {
+      out += buildHeaderFrameSVG(`${idPrefix}bfr`, shape, W, halfH, monoCols, card.hcFrameStyle42 === 'none' ? 'none' : 'double', false, card.pattern, 'double');
+    }
+    if (card.hcStampMode === 'back' && typeof buildHeaderCollectorStampSVG === 'function') {
+      out += buildHeaderCollectorStampSVG(`${idPrefix}bst`, W - stampR - 6.0, topSafe + stampR - 0.5, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#000000', kFont);
+    }
+    if ((backLayout === 'edition' || (backLayout === 'blocks' && card.hcBackHanko42))) {
+      const hs = backLayout === 'edition' ? 7.6 : 5.1;
+      const hx = +(W - sidePad - hs - 1.4).toFixed(2);
+      const hy = +(botSafe - hs - 0.4).toFixed(2);
+      out += `<rect x="${hx}" y="${hy}" width="${hs}" height="${hs}" rx="0.4" fill="#000000"/>`;
+    }
+    return out;
+  };
+
+  const layerId = spotMode === 'white' ? 'SPOT_WHITE' : 'SPOT_FOIL';
+  const guideEl = includeGuides
+    ? `<g pointer-events="none" fill="none"><path d="${buildHeaderFlatSilhouetteD(shape, W, H)}" stroke="#ec008c" stroke-width="0.22" stroke-dasharray="1.8 1.2"/><line x1="0" y1="${halfH}" x2="${W}" y2="${halfH}" stroke="#009abc" stroke-width="0.22" stroke-dasharray="2 1"/></g>`
+    : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${outW}" height="${outH}">
+    <title>${spotMode === 'white' ? 'Spot White Underbase Plate' : 'Spot Foil Stamping Plate'} · ${escXml(fTitleStr || 'Header')}</title>
+    <rect x="${-b}" y="${-b}" width="${W + b * 2}" height="${H + b * 2}" fill="#ffffff"/>
+    <g id="${layerId}" data-spot-mode="${spotMode}">
+      <g id="${idPrefix}spot-back" transform="rotate(180 ${cx} ${halfH / 2})">${buildBackSpot()}</g>
+      <g id="${idPrefix}spot-front" transform="translate(0,${halfH})">${buildFrontSpot('f')}</g>
+    </g>
+    ${guideEl}
+  </svg>`;
+}
+
+async function makeHeaderSpotMaskSvg42(idPrefix = 'spot42-', opts = {}) {
+  let out = renderHeaderSpotMaskSVG42(idPrefix, opts);
+  if (ui.outlineText && typeof convertSvgTextToOutlines === 'function') {
+    out = await convertSvgTextToOutlines(out);
+  }
+  if (/<text[\s>]/i.test(out) && typeof injectEmbeddedFontsIntoSvg === 'function') {
+    out = await injectEmbeddedFontsIntoSvg(out, getCardFontSpecs(opts?.plate26));
+  }
+  return out;
+}
+
 async function headerZip42(zip, all, bleed) {
   const fallbackQty = stickers.some((s) => s.printQty != null) ? 0 : 1;
   const prev = ui.activeIdx,
@@ -657,6 +1315,20 @@ async function headerZip42(zip, all, bleed) {
       zip.file(base + '-art.svg', ui.outlineText ? await convertSvgTextToOutlines(art) : art);
       zip.file(base + '-finishing.svg', dieline42());
       zip.file(base + '-proof.svg', await injectEmbeddedFontsIntoSvg(dieline42(true), getCardFontSpecs(st)));
+      const spotMode = card.hcSpotMode42 === 'foil' || card.hcSpotMode42 === 'white' ? card.hcSpotMode42 : 'none';
+      let spotFilename = null;
+      if (spotMode !== 'none') {
+        spotFilename = `${base}-spot-${spotMode}.svg`;
+        const spotSvg = await makeHeaderSpotMaskSvg42('spz42-', {
+          spotMode,
+          includeBleed: bleed,
+          includeGuides: false,
+          plate26: st,
+          widthAttr: g.w + pad + 'mm',
+          heightAttr: 2 * g.h + pad + 'mm',
+        });
+        zip.file(spotFilename, spotSvg);
+      }
       items.push({
         plate: i + 1,
         badge: st.badgeNum,
@@ -669,6 +1341,7 @@ async function headerZip42(zip, all, bleed) {
           ? (st.printQty ?? fallbackQty)
           : stickers.reduce((sum, x) => sum + Number(x.printQty ?? fallbackQty), 0),
         filename: base + '-art.svg',
+        ...(spotFilename ? { spotMask: spotFilename, spotMode } : {}),
       });
     }
   } finally {
@@ -677,7 +1350,7 @@ async function headerZip42(zip, all, bleed) {
   zip.file('packaging/headers/manifest.json', JSON.stringify(items, null, 2));
   zip.file(
     'packaging/headers/README.txt',
-    'Print art only. Centre the trim-sized finishing SVG on the artwork. CUT = outer edge, SCORE = fold, PUNCH = hanger. Confirm spot names, stock and die with printer. Proof at 100%, verify 50 mm, fold and assemble on a filled bag. Verify all product claims, warnings, origin and printed codes.'
+    'Print art only. Centre the trim-sized finishing SVG on the artwork. CUT = outer edge, SCORE = fold, PUNCH = hanger. When included, *-spot-foil.svg (SPOT_FOIL) or *-spot-white.svg (SPOT_WHITE) is a pure 100% K monochrome vector separation registered to the artwork bleed/trim box. Confirm spot names, stock and die with printer. Proof at 100%, verify 50 mm, fold and assemble on a filled bag. Verify all product claims, warnings, origin and printed codes.'
   );
 }
 const headerName42 = () => say42('Header Studio|ヘッダー台紙|吊卡工作室|吊卡工作室|헤더 스튜디오|สตูดิโอหัวถุง');
@@ -785,21 +1458,46 @@ function openHeader42() {
   face.id='face44';
   ['folded-front','folded-back','flat'].forEach((mode,i)=>face.add(new Option(t(words[i]),mode)));
   face.add(new Option(t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), 'fold-check'));
-  const foldCheckBtn = btn(views, t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), () => { view = view === 'fold-check' ? 'folded-front' : 'fold-check'; zoomTo(1); paint(); });
+  face.add(new Option(t('Bag mockup|袋モック|袋裝模擬|袋装模拟|봉투 목업|จำลองถุง'), 'bag-mockup'));
+  face.add(new Option(t('Spot plate|箔・白版プレビュー|專色版預覽|专色版预览|별색 판 미리보기|พรีวิวเพลตสปอต'), 'spot-plate'));
+  let bagFlipped = false;
+  let nudgeActive = false;
+  let nudgeTarget = 'art';
+  const foldCheckBtn = btn(views, t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), () => {
+    nudgeActive = false;
+    view = view === 'fold-check' ? 'folded-front' : 'fold-check';
+    zoomTo(1);
+    paint();
+  });
   foldCheckBtn.id = 'btnCheckFolded42';
-  face.onchange=()=>{view=face.value;zoomTo(1);paint()};
+  const bagMockBtn = btn(views, t('Bag view|袋プレビュー|袋裝預覽|袋装预览|봉투 보기|มุมมองถุง'), () => {
+    nudgeActive = false;
+    view = view === 'bag-mockup' ? 'folded-front' : 'bag-mockup';
+    zoomTo(1);
+    paint();
+  });
+  bagMockBtn.id = 'btnBagMockup42';
+  const nudgeBtn = btn(views, t('Nudge|位置調整|拖曳微調|拖动微调|위치 이동|เลื่อนตำแหน่ง'), () => {
+    if (view !== 'folded-front') view = 'folded-front';
+    nudgeActive = !nudgeActive;
+    zoomTo(1);
+    paint();
+  });
+  nudgeBtn.id = 'btnNudgeHeader42';
+  nudgeBtn.title = t('Drag directly on the front preview to nudge artwork (X/Y) or title (Y)|表面プレビュー上で直接ドラッグして原画やタイトル位置を調整|在正面預覽直接拖曳以調整圖片或標題位置|在正面预览直接拖动以调整图片或标题位置|앞면 미리보기에서 드래그해 그림이나 제목 위치를 조정|ลากบนตัวอย่างด้านหน้าเพื่อขยับภาพหรือหัวเรื่อง');
+  face.onchange=()=>{nudgeActive=false;view=face.value;zoomTo(1);paint()};
   const zoomOut=nameControl(btn(views,'−',()=>zoomTo(zoom/1.5)),t('Zoom out|縮小|縮小|缩小|축소|ย่อ'));
   const reset=nameControl(btn(views,'',()=>zoomTo(1)),t('Fit preview|全体表示|符合視窗|适合窗口|화면 맞춤|พอดี'));
   reset.id='reset44';
   const zoomIn=nameControl(btn(views,'+',()=>zoomTo(zoom*1.5)),t('Zoom in|拡大|放大|放大|확대|ขยาย'));
   const bag=btn(views,t(words[3]),()=>{done();window.openBag42()});
   bag.dataset.mode='bag';
-  let zoom=1, dx=0, dy=0, drag=null;
+  let zoom=1, dx=0, dy=0, drag=null, nudgeDrag=null;
   nameControl(art,t('Zoom in to drag or use arrow keys. Double-click to zoom or fit.|拡大後にドラッグまたは矢印キーで移動。ダブルクリックで拡大・縮小。|放大後可拖曳或使用方向鍵。雙擊縮放。|放大后可拖动或使用方向键。双击缩放。|확대 후 드래그하거나 방향키를 사용하세요. 두 번 클릭하면 확대 또는 축소됩니다.|ขยายแล้วลากหรือใช้ปุ่มลูกศร ดับเบิลคลิกเพื่อซูม'));
   function position(){
     const svg=art.firstElementChild;
-    // The folded comparison is a pair of figures and live inputs, not a zoomable SVG.
-    const canZoom = svg instanceof SVGSVGElement && view !== 'fold-check';
+    // Simulation modes (fold-check & bag-mockup) use interactive figures rather than a zoomable SVG.
+    const canZoom = svg instanceof SVGSVGElement && view !== 'fold-check' && view !== 'bag-mockup';
     reset.disabled = !canZoom;
     if (!canZoom) {
       zoom = 1;
@@ -807,7 +1505,13 @@ function openHeader42() {
       reset.textContent = '100%';
       zoomOut.disabled = zoomIn.disabled = true;
       art.classList.remove('zoom44');
+      art.classList.remove('nudge42');
       return;
+    }
+    if (zoom > 1 && nudgeActive) {
+      nudgeActive = false;
+      nudgeBtn.setAttribute('aria-pressed', 'false');
+      q('#nudgeBar42')?.remove();
     }
     const box=svg.viewBox.baseVal;
     const k=Math.min(svg.clientWidth/box.width,svg.clientHeight/box.height)*zoom;
@@ -819,6 +1523,7 @@ function openHeader42() {
     zoomOut.disabled=zoom===1;
     zoomIn.disabled=zoom===6;
     art.classList.toggle('zoom44',zoom>1);
+    art.classList.toggle('nudge42', nudgeActive && zoom === 1 && view === 'folded-front');
   }
   function zoomTo(next){
     next=Math.min(6,Math.max(1,next));
@@ -826,19 +1531,82 @@ function openHeader42() {
   }
   const resize=new ResizeObserver(position);
   resize.observe(art);
-  art.ondblclick=()=>zoomTo(zoom===1?2.25:1);
+  art.ondblclick=e=>{
+    if (e.target && e.target.closest('#nudgeBar42,.bag-mockup42,.fold-check42')) return;
+    zoomTo(zoom===1?2.25:1);
+  };
+  function syncNudgeFields42() {
+    const setInp = (k, val) => {
+      const inp = area.querySelector(`[data-key="${k}"]`);
+      if (inp) inp.value = val;
+    };
+    setInp('hcArtX42', card.hcArtX42 ?? 0);
+    setInp('hcArtY42', card.hcArtY42 ?? 0);
+    setInp('hcY42', card.hcY42 ?? 0);
+  }
   art.onpointerdown=e=>{
-    if(zoom===1||e.button!==0||!e.isPrimary)return;
-    drag={id:e.pointerId,x:e.clientX-dx,y:e.clientY-dy};
-    art.setPointerCapture(e.pointerId);
+    if (e.button !== 0 || !e.isPrimary) return;
+    if (e.target && e.target.closest('#nudgeBar42,.bag-mockup42,.fold-check42')) return;
+    if (zoom > 1) {
+      drag={id:e.pointerId,x:e.clientX-dx,y:e.clientY-dy};
+      art.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (nudgeActive && view === 'folded-front') {
+      const svg = art.firstElementChild;
+      if (!(svg instanceof SVGSVGElement)) return;
+      const rect = svg.getBoundingClientRect();
+      const box = svg.viewBox.baseVal;
+      const scaleMmPerPx = box.width && rect.width ? Math.max(box.width / rect.width, box.height / rect.height) : 0.25;
+      nudgeDrag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        mmPerPx: scaleMmPerPx,
+        origArtX: Number(card.hcArtX42) || 0,
+        origArtY: Number(card.hcArtY42) || 0,
+        origTitleY: Number(card.hcY42) || 0,
+        moved: false,
+      };
+      art.setPointerCapture(e.pointerId);
+    }
   };
   art.onpointermove=e=>{
-    if(drag?.id!==e.pointerId)return;
-    dx=e.clientX-drag.x;dy=e.clientY-drag.y;position();
+    if (drag?.id === e.pointerId) {
+      dx=e.clientX-drag.x;dy=e.clientY-drag.y;position();
+      return;
+    }
+    if (nudgeDrag?.id === e.pointerId) {
+      const dMmX = (e.clientX - nudgeDrag.startX) * nudgeDrag.mmPerPx;
+      const dMmY = (e.clientY - nudgeDrag.startY) * nudgeDrag.mmPerPx;
+      if (Math.abs(dMmX) > 0.1 || Math.abs(dMmY) > 0.1) nudgeDrag.moved = true;
+      if (nudgeTarget === 'title') {
+        const nextY = +Math.max(-10, Math.min(10, Math.round((nudgeDrag.origTitleY + dMmY) * 4) / 4)).toFixed(2);
+        card.hcY42 = nextY;
+      } else {
+        card.hcArtX42 = +Math.max(-12, Math.min(12, Math.round((nudgeDrag.origArtX + dMmX) * 2) / 2)).toFixed(2);
+        card.hcArtY42 = +Math.max(-12, Math.min(12, Math.round((nudgeDrag.origArtY + dMmY) * 2) / 2)).toFixed(2);
+      }
+      syncNudgeFields42();
+      paint();
+    }
   };
-  art.onlostpointercapture=()=>{drag=null};
+  const endNudgeDrag = () => {
+    if (nudgeDrag) {
+      const didMove = nudgeDrag.moved;
+      nudgeDrag = null;
+      if (didMove) {
+        commitHistoryNow();
+        clearTimeout(tileTimer);
+        if (tab === 1) tileTimer = setTimeout(refreshTiles, 160);
+      }
+    }
+    drag = null;
+  };
+  art.onpointerup = endNudgeDrag;
+  art.onlostpointercapture = endNudgeDrag;
   art.onkeydown=e=>{
-    if (view === "fold-check") return;
+    if (view === "fold-check" || view === "bag-mockup") return;
     const move={ArrowUp:[0,30],ArrowDown:[0,-30],ArrowLeft:[30,0],ArrowRight:[-30,0]}[e.key];
     if(move){dx+=move[0];dy+=move[1];position()}
     else if(e.key==='+'||e.key==='=')zoomIn.click();
@@ -867,6 +1635,9 @@ function openHeader42() {
     }
     if (delayed) scheduleHistoryCommit();
     else commitHistoryNow();
+    if (Object.hasOwn(patch, 'hcFont42') && typeof loadActiveFonts === 'function') {
+      loadActiveFonts().then(() => { if (dlg.open) { paint(); if (tab === 1) refreshTiles(); } });
+    }
     if(rebuild)build();
     else {
       paint();
@@ -877,7 +1648,70 @@ function openHeader42() {
   function paint() {
     const g = geometry42();
     foldCheckBtn.setAttribute('aria-pressed', String(view === 'fold-check'));
-    if (view === 'fold-check') {
+    bagMockBtn.setAttribute('aria-pressed', String(view === 'bag-mockup'));
+    nudgeBtn.setAttribute('aria-pressed', String(nudgeActive && view === 'folded-front'));
+    nudgeBtn.disabled = view === 'fold-check' || view === 'bag-mockup' || view === 'spot-plate' || view === 'folded-back' || view === 'flat';
+    if (view === 'bag-mockup') {
+      const sideMode = bagFlipped ? 'folded-back' : 'folded-front';
+      const hdrSvg = renderHeaderCardSVG('bagm42-', { viewMode: sideMode, includeGuides: false });
+      const fin = card.hcBagFinish || 'clear';
+      const bagRatioPct = +Math.max(46, Math.min(100, (g.bag / g.w) * 100)).toFixed(1);
+      const stapleBotPct = +Math.max(4, Math.min(45, (g.edge / g.h) * 100)).toFixed(1);
+      const stapleWPct = +Math.max(4, Math.min(18, (g.crown / g.w) * 100)).toFixed(1);
+      const staplesHtml = g.positions
+        .map((px) => {
+          const leftPct = +Math.max(4, Math.min(96, (px / g.w) * 100 - stapleWPct / 2)).toFixed(1);
+          return `<span class="${bagFlipped ? 'hc-staple-back' : 'hc-staple-front'}" style="left:${leftPct}%;bottom:${stapleBotPct}%;width:${stapleWPct}%"></span>`;
+        })
+        .join('');
+      const bagArtUrl = getStickerArtUrl(st);
+      const finClass = fin === 'frosted' ? ' hc-poly-bag-frosted' : fin === 'tinted' ? ' hc-poly-bag-tinted' : '';
+      const bagFinLabels = {
+        clear: t('Clear|透明|透明|透明|투명|ใส'),
+        frosted: t('Frosted|半透明|霧面|磨砂|반투명|ฝ้า'),
+        tinted: t('Tinted|着色|染色|染色|틴트|สีชา'),
+      };
+      const finBtns = ['clear', 'frosted', 'tinted']
+        .map(
+          (k) =>
+            `<button type="button" data-bag-fin="${k}" aria-pressed="${String(fin === k)}">${escXml(bagFinLabels[k])}</button>`
+        )
+        .join('');
+      q('#art42').innerHTML =
+        `<div class="bag-mockup42">` +
+        `<div class="bag-mockup-bar42">` +
+        `<button type="button" id="btnFlipBag42">${escXml(bagFlipped ? t('Show front|表面を表示|顯示正面|显示正面|앞면 보기|แสดงด้านหน้า') : t('Flip to back|裏面を見る|翻至背面|翻至背面|뒷면 보기|พลิกดูด้านหลัง'))}</button>` +
+        `<div class="bag-fin-group42" role="group" aria-label="${escXml(t('Bag finish|袋の質感|袋身材質|袋身材质|봉투 질감|ผิวถุง'))}">${finBtns}</div>` +
+        `<button type="button" id="btnBagStudioJump42">${escXml(t('Full Bag Studio →|袋スタジオを開く →|開啟完整袋裝室 →|打开完整袋装室 →|전체 봉투 스튜디오 →|เปิดสตูดิโอถุง →'))}</button>` +
+        `</div>` +
+        `<div class="bag-mockup-stage42">` +
+        `<div class="bag-assembly42">` +
+        `<div class="bag-header-wrap42">${hdrSvg}${staplesHtml}</div>` +
+        `<div class="hc-poly-bag bag-body42${finClass}" style="width:${bagRatioPct}%">` +
+        `${bagArtUrl ? `<img class="bag-toy-ghost42" src="${escXml(bagArtUrl)}" alt="" />` : ''}` +
+        `</div>` +
+        `</div>` +
+        `</div>` +
+        `<div class="bag-mockup-meta42">${escXml(`${bagFlipped ? t(words[1]) : t(words[0])} · ${g.w}×${g.h} mm · ${t('Bag|袋|袋|袋|봉투|ถุง')} ${g.bag} mm · ${g.positions.length} ${t('staples|針|釘|钉|스테이플|ลวด')}`)}</div>` +
+        `</div>`;
+      const flipEl = q('#btnFlipBag42');
+      if (flipEl) flipEl.onclick = () => { bagFlipped = !bagFlipped; paint(); };
+      const jumpEl = q('#btnBagStudioJump42');
+      if (jumpEl) jumpEl.onclick = () => { done(); window.openBag42(); };
+      q('.bag-fin-group42')?.querySelectorAll('[data-bag-fin]').forEach((b) => {
+        b.onclick = () => change({ hcBagFinish: b.dataset.bagFin }, false);
+      });
+    } else if (view === 'spot-plate') {
+      const mode = card.hcSpotMode42 === 'white' ? 'white' : 'foil';
+      q('#art42').innerHTML = renderHeaderSpotMaskSVG42('spprev42-', {
+        spotMode: mode,
+        includeBleed: !!ui.packBleed,
+        includeGuides: true,
+        plate26: st,
+        widthAttr: '100%',
+        heightAttr: '100%',
+      });
+    } else if (view === 'fold-check') {
       const frontArt = renderHeaderCardSVG('foldf42-', { viewMode: 'folded-front', includeGuides: false });
       const backArt = renderHeaderCardSVG('foldb42-', { viewMode: 'folded-back', includeGuides: false });
       const flags = checkFoldCollisions42(card, g, st);
@@ -925,6 +1759,42 @@ function openHeader42() {
         viewMode: view,
         includeGuides: view === 'flat',
       });
+      if (nudgeActive && view === 'folded-front') {
+        const canTitle = Boolean(card.hcDesign42);
+        if (!canTitle && nudgeTarget === 'title') nudgeTarget = 'art';
+        const flags = checkFoldCollisions42(card, g, st);
+        const bar = document.createElement('div');
+        bar.id = 'nudgeBar42';
+        bar.className = 'nudge-bar42';
+        const ax = Number(card.hcArtX42) || 0;
+        const ay = Number(card.hcArtY42) || 0;
+        const ty = Number(card.hcY42) || 0;
+        const fmtMm = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+        const readout =
+          nudgeTarget === 'title'
+            ? `Title Y ${fmtMm(ty)} mm`
+            : `Art X ${fmtMm(ax)} · Y ${fmtMm(ay)} mm`;
+        bar.innerHTML =
+          `<button type="button" data-nudge-target="art" aria-pressed="${String(nudgeTarget === 'art')}">${escXml(t('Drag Art|原画を移動|拖曳圖片|拖动图片|그림 이동|ลากภาพ'))}</button>` +
+          `<button type="button" data-nudge-target="title" aria-pressed="${String(nudgeTarget === 'title')}"${canTitle ? '' : ' disabled'}>${escXml(t('Drag Title|タイトル上下|拖曳標題|拖动标题|제목 이동|ลากหัวเรื่อง'))}</button>` +
+          `<span class="nudge-coords42">${escXml(readout)}</span>` +
+          `${flags.length ? `<span class="nudge-warn42" title="${escXml(flags.map((f) => f.msg).join(' '))}">⚠ ${flags.length}</span>` : `<span class="nudge-ok42">✓</span>`}` +
+          `<button type="button" id="btnNudgeReset42">${escXml(t('Reset|戻す|重設|重置|초기화|รีเซ็ต'))}</button>`;
+        q('#art42').append(bar);
+        bar.querySelectorAll('[data-nudge-target]').forEach((b) => {
+          b.onclick = () => {
+            nudgeTarget = b.dataset.nudgeTarget;
+            paint();
+          };
+        });
+        const rst = q('#btnNudgeReset42');
+        if (rst) {
+          rst.onclick = () => {
+            change(nudgeTarget === 'title' ? { hcY42: 0 } : { hcArtX42: 0, hcArtY42: 0 }, false);
+            syncNudgeFields42();
+          };
+        }
+      }
     }
     face.value=view;
     position();
@@ -995,6 +1865,7 @@ function openHeader42() {
   function select(key, txt, values, def, handler) {
     const el = document.createElement('select');
     el.dataset.key = key;
+    el.name = key;
     label(txt).append(el);
     for (const [k, v] of Object.entries(values)) el.add(new Option(v, k));
     el.value = card[key] ?? def;
@@ -1028,6 +1899,43 @@ function openHeader42() {
       washi:'Cream washi|生成り和紙|米色和紙|米色和纸|미색 화지|วาชิสีครีม',
       white:'White|白|白色|白色|흰색|สีขาว',
       sumi:'Sumi black|墨黒|墨黑|墨黑|먹색|ดำหมึก'},
+    hcTitleWarp:{
+      none:'Straight|直線|直線|直线|직선|ตรง',
+      arch:'Shōwa arch|昭和アーチ|昭和拱形|昭和拱形|쇼와 아치|โค้งโชวะ',
+      wave:'Kaijū wave|怪獣ウェーブ|怪獸波浪|怪兽波浪|괴수 웨이브|คลื่นไคจู',
+      bulge:'70s bulge|70年代バルジ|70年代凸起|70年代凸起|70년대 볼록|นูนยุค 70'},
+    hcTitleStyle42:{
+      auto:'Auto (paper-aware)|自動（紙色に合わせる）|自動|自动|자동|อัตโนมัติ',
+      clean:'Clean ink|プレーン|純色|纯色|깔끔하게|หมึกเรียบ',
+      keyline:'Keyline outline|縁取り|描邊|描边|외곽선|เส้นขอบ',
+      shadow:'Shōwa shadow|昭和シャドウ|昭和陰影|昭和阴影|쇼와 그림자|เงาโชวะ',
+      gold:'Gold foil|金箔グラデ|金箔漸層|金箔渐变|금박|ฟอยล์ทอง',
+      chrome:'Tokusatsu chrome|特撮クロム|特攝鉻銀|特摄铬银|크롬|โครเมียม',
+      sunset:'Dagashiya sunset|昭和サンセット|夕陽漸層|夕阳渐变|선셋|ซันเซ็ต'},
+    hcFrameStyle42:{
+      auto:'Auto (layout default)|自動（標準）|自動|自动|자동|อัตโนมัติ',
+      none:'None (borderless)|枠なし|無邊框|无边框|테두리 없음|ไร้กรอบ',
+      single:'Single hairline|単線枠|單線框|单线框|단선 프레임|กรอบเส้นเดี่ยว',
+      double:'Double silhouette|二重輪郭枠|雙層輪廓框|双层轮廓框|이중 윤곽선|กรอบคู่ตามทรง',
+      wagara:'Wagara pattern band|和柄帯枠|和紋帶框|和纹带框|와가라 띠|กรอบลายญี่ปุ่น',
+      corners:'Corner medallions|四隅飾り枠|四角徽飾框|四角徽饰框|모서리 문장|กรอบมุมประดับ'},
+    hcGroundFx42:{
+      none:'None (plain stock)|なし（紙地のみ）|無|无|없음|ไม่มี',
+      sunburst:'70s sunburst|昭和集中線|復古放射光|复古放射光|선버스트|รัศมีโชวะ',
+      halftone:'Retro halftone|網点グラデ|網點漸層|网点渐变|하프톤|ฮาล์ฟโทน',
+      sashiko:'Sashiko cloth|刺し子布地|刺子繡布紋|刺子绣布纹|사시코 원단|ผ้าซาชิโกะ'},
+    hcTategakiBand42:{
+      none:'Off|なし|關閉|关闭|끄기|ปิด',
+      right:'Right vertical band|右端 縦書き帯|右側直排題簽|右侧竖排题签|오른쪽 세로띠|แถบแนวตั้งขวา',
+      left:'Left vertical band|左端 縦書き帯|左側直排題簽|左侧竖排题签|왼쪽 세로띠|แถบแนวตั้งซ้าย'},
+    hcArtBadge42:{
+      none:'None|なし|無|无|없음|ไม่มี',
+      circle:'Medallion ring|円形紋枠|圓形紋章框|圆形纹章框|원형 메달|วงกลมตรา',
+      burst:'Kaijū starburst|怪獣スターバースト|怪獸星芒|怪兽星芒|괴수 스타버스트|แฉกไคจู',
+      arch:'Shrine arch|鳥居アーチ|拱門窗框|拱门窗框|아치 창|ซุ้มโค้ง'},
+    hcBackStyle42:{
+      ledger:'Collector ledger (labeled)|標本台帳（項目見出し付）|典藏規格表（含標籤）|典藏规格表（含标签）|수집가 사양표|ตารางข้อมูลสะสม',
+      plain:'Plain text lines|プレーン文章|純文字行|纯文字行|일반 텍스트|ข้อความเรียบ'},
     hcStampMode:{none:'Off|なし|關閉|关闭|끄기|ปิด',front:words[0],back:words[1]}
   };
   function original(id){
@@ -1070,6 +1978,14 @@ function openHeader42() {
         b.querySelector('svg')?.remove();
         b.insertAdjacentHTML('afterbegin',renderHeaderCardSVG('thumb42'+design,{viewMode:'folded-front',includeGuides:false}));
       }finally{card=old}
+    }
+    for (const b of area.querySelectorAll('[data-classic-layout]')) {
+      const lay = b.dataset.classicLayout, old = card;
+      try {
+        card = { ...old, hcDesign42: '', hcFrontLayout: lay };
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML('afterbegin', renderHeaderCardSVG('thumb42c-' + lay, { viewMode: 'folded-front', includeGuides: false }));
+      } finally { card = old; }
     }
     for(const b of area.querySelectorAll('[data-showcase]')){
       const preset = HEADER_SHOWCASE_PRESETS.find((x) => x.id === b.dataset.showcase);
@@ -1214,7 +2130,7 @@ function openHeader42() {
       scGrid.before(catalogueButton87('headerCatalogue',()=>openPackaging87(scGrid,false)));
       const histHdrBtn = makeLabButton(
         t('Historical Packaging (6) →|歴史的パッケージ集 (6) →|歷史包裝系列 (6) →|历史包装系列 (6) →|역사 패키지 (6) →|แพ็กเกจญี่ปุ่น (6) →'),
-        () => window.openHistoricalPackagingModal42?.('meiji-hikifuda', { initialSurface: 'header', triggerEl: histHdrBtn, onApplied: () => draw() })
+        () => window.openHistoricalPackagingModal42?.('meiji-hikifuda', { initialSurface: 'header', triggerEl: histHdrBtn, onApplied: () => build() })
       );
       histHdrBtn.id = 'btnHeaderHistPackaging42';
       scGrid.before(histHdrBtn);
@@ -1231,8 +2147,9 @@ function openHeader42() {
         sb.setAttribute('aria-pressed', String(isMatch));
       }
 
-      add('h3', t('Front design|表面デザイン|正面設計|正面设计|앞면 디자인|แบบด้านหน้า'));
+      add('h3', t('Layout archetypes|レイアウト構成|版型構成|版型构成|레이아웃 유형|โครงสร้างเลย์เอาต์'));
       const gallery = add('div', '');
+      gallery.id = 'headerArchetypes42';
       gallery.className = 'tiles42';
       for (const [design, title] of Object.entries({
         mark: 'Maker mark|ロゴ|品牌|品牌|로고|โลโก้',
@@ -1244,18 +2161,13 @@ function openHeader42() {
         const b = btn(gallery, t(title), () => change({ hcDesign42: design }));
         b.dataset.design = design;
         b.setAttribute('aria-pressed', String(card.hcDesign42 === design));
-
+      }
+      for (const [lay, title] of Object.entries(labels44.hcFrontLayout)) {
+        const b = btn(gallery, t(title), () => change({ hcDesign42: '', hcFrontLayout: lay }));
+        b.dataset.classicLayout = lay;
+        b.setAttribute('aria-pressed', String(!card.hcDesign42 && (card.hcFrontLayout || 'left-art') === lay));
       }
       refreshTiles();
-      select(
-        'hcFrontLayout',
-        t('Classic layouts|従来の配置|經典版型|经典版型|기본 레이아웃|รูปแบบเดิม'),
-        { '-': '—', ...original('hcFrontLayout') },
-        'left-art',
-        (v) => {
-          if (v !== '-') change({ hcFrontLayout: v, hcDesign42: '' });
-        }
-      ).value = card.hcDesign42 ? '-' : card.hcFrontLayout;
       input('hcMaker42', t('Maker|メーカー名|品牌|品牌|제작자|ผู้ผลิต'), card.brandLeft);
       const link = t('Use sticker name|シール名を連動|使用貼紙名|使用贴纸名|스티커 이름|ใช้ชื่อสติกเกอร์');
       const linked = card.hcName42 == null;
@@ -1276,6 +2188,26 @@ function openHeader42() {
         file('hcLogo42', t('Logo|ロゴ|標誌|标志|로고|โลโก้'));
         tick('hcBlank42', t('Blank label area|ラベル余白|標籤留白|标签留白|라벨 여백|เว้นที่ฉลาก'));
       }
+      add('h3', t('Typography & finish|書体と仕上げ|字體與質感|字体与质感|서체와 마감|ตัวอักษรและผิวงาน'));
+      const fontMap42 = { '': t('Match card font|台紙書体と連動|連動背卡字體|联动背卡字体|카드 서체 연동|ตามฟอนต์การ์ด') };
+      for (const f of [...LOCAL_FONTS, ...TITLE_FONTS]) {
+        if (f && f.family && !Object.hasOwn(fontMap42, f.family)) fontMap42[f.family] = f.family;
+      }
+      if (card.hcFont42 && !Object.hasOwn(fontMap42, card.hcFont42)) fontMap42[card.hcFont42] = card.hcFont42;
+      select('hcFont42', t('Title font|タイトル書体|標題字體|标题字体|제목 서체|ฟอนต์หัวเรื่อง'), fontMap42, '');
+      select('hcTitleWarp', t('Title warp|文字ワープ|文字彎曲|文字弯曲|글자 왜곡|ดัดข้อความ'), original('hcTitleWarp'), 'none');
+      select(
+        'hcTitleStyle42',
+        t('Title treatment|タイトル装飾|標題裝飾|标题装饰|제목 장식|สไตล์หัวเรื่อง'),
+        Object.fromEntries(Object.entries(labels44.hcTitleStyle42).map(([k, v]) => [k, t(v)])),
+        'auto'
+      );
+      const optMap = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, t(v)]));
+      select('hcFrameStyle42', t('Inner frame|飾り枠|內框樣式|内框样式|내부 프레임|กรอบด้านใน'), optMap(labels44.hcFrameStyle42), 'auto');
+      select('hcGroundFx42', t('Background motif|背景表現|背景紋理|背景纹理|배경 효과|ลายพื้นหลัง'), optMap(labels44.hcGroundFx42), 'none');
+      select('hcTategakiBand42', t('Vertical Japanese band|縦書き題簽|直排日文題簽|竖排日文题签|세로 일본어 띠|แถบภาษาญี่ปุ่นแนวตั้ง'), optMap(labels44.hcTategakiBand42), 'none');
+      tick('hcRisoMode', t('Riso / halftone|リソ・網点|孔版網點|孔版网点|리소 / 망점|ริโซ / ฮาล์ฟโทน'));
+      tick('hcAgedCard', t('Aged cardstock|古紙質感|復古紙質|复古纸质|빈티지 종이|กระดาษวินเทจ'));
       input('hcColorway', t('Colourway|カラー名|配色名|配色名|색상명|ชื่อสี'));
       const cwRow = add('div', '');
       cwRow.id = 'colourwayChips42';
@@ -1299,6 +2231,12 @@ function openHeader42() {
       if (['retro', 'variant'].includes(card.hcDesign42)) {
         select('hcAlign42', t('Art side|原画位置|位置|位置|방향|ด้าน'), { left: '←', right: '→' }, 'left');
         num('hcScale42', t('Art scale (%)|イラスト倍率 (%)|插圖比例 (%)|插图比例 (%)|그림 크기 (%)|ขนาดภาพ (%)'), 100, 30, 180);
+      }
+      if (card.hcDesign42 !== 'mark') {
+        select('hcArtBadge42', t('Art backing badge|原画ベース枠|角色襯底框|角色衬底框|그림 배경 배지|กรอบรองภาพ'), optMap(labels44.hcArtBadge42), 'none');
+        tick('hcArtKeyline42', t('White die-cut outline|白フチ（抜型風）|白色貼紙外框|白色贴纸外框|흰색 칼선 테두리|ขอบตัดสีขาว'));
+        num('hcArtX42', t('Art offset X (mm)|原画 X 調整 (mm)|圖片水平偏移 (mm)|图片水平偏移 (mm)|그림 X 이동 (mm)|เลื่อนภาพ X (mm)'), 0, -12, 12, 0.5);
+        num('hcArtY42', t('Art offset Y (mm)|原画 Y 調整 (mm)|圖片垂直偏移 (mm)|图片垂直偏移 (mm)|그림 Y 이동 (mm)|เลื่อนภาพ Y (mm)'), 0, -12, 12, 0.5);
       }
       if (card.hcDesign42)
         tick('hcCrop42', t('Crop to fill|全面にトリミング|裁切填滿|裁切填满|채우기|ครอบภาพ'));
@@ -1377,8 +2315,70 @@ function openHeader42() {
       if (l !== 'repeat')
         select('hcBackTheme', t('Paper|用紙|紙|纸|용지|กระดาษ'), original('hcBackTheme'), 'match');
       if (l === 'blocks') {
+        const backStyleMap = Object.fromEntries(Object.entries(labels44.hcBackStyle42).map(([k, v]) => [k, t(v)]));
+        select('hcBackStyle42', t('Back typography|裏面スタイル|背面樣式|背面样式|뒷면 스타일|สไตล์ด้านหลัง'), backStyleMap, 'ledger');
         file('hcRear42', t('Back image|裏面の画像|背面圖|背面图|뒷면 그림|ภาพหลัง'));
         tick('hcSign42', t('Signature space|サイン欄|簽名欄|签名栏|서명란|ช่องลายเซ็น'));
+        tick('hcBackEdition42', t('Edition number box|限定番号枠 (NO. /)|限量編號欄|限量编号栏|한정 번호칸|ช่องหมายเลขรุ่น'));
+        if (card.hcBackEdition42) input('editionTotal', t('Edition size|限定数|版數|版数|한정 수량|จำนวนผลิต'));
+        tick('hcBackHanko42', t('Collector hanko seal|落款スタンプ|落款印章|落款印章|낙관 도장|ตราประทับ'));
+
+        // Opt-in Character Ecology & Field Guide Sync bar (never overwrites unless chosen)
+        const ecoBox = add('div', '');
+        ecoBox.id = 'headerEcologyBar42';
+        ecoBox.className = 'eco-sync-box42';
+        const ecoHead = add('div', '', ecoBox);
+        ecoHead.className = 'eco-sync-head42';
+        add('strong', t('Field Guide & Ecology|図鑑・生態データ連携|圖鑑與生態匯入|图鉴与生态导入|도감·생태 연동|ดึงข้อมูลชีวประวัติ'), ecoHead);
+        const ecoLang = document.createElement('select');
+        ecoLang.id = 'selEcologyLang42';
+        ecoLang.setAttribute('aria-label', t('Draft language|読込言語|語言|语言|언어|ภาษา'));
+        ecoLang.add(new Option('EN', 'en'));
+        ecoLang.add(new Option('日本語', 'ja'));
+        ecoLang.value = card.hcEcoLang42 || (studioLang === 'ja' ? 'ja' : 'en');
+        ecoHead.append(ecoLang);
+        const ecoHint = add('p', '', ecoBox);
+        ecoHint.id = 'outEcologyHint42';
+        ecoHint.className = 'eco-sync-hint42';
+        const ecoBtns = add('div', '', ecoBox);
+        ecoBtns.className = 'eco-sync-actions42';
+        const applyEco = (replaceStory) => {
+          const d = collectHeaderEcologyDraft42(st, ecoLang.value);
+          if (!d.story && !d.origin && !d.sculpt && !d.paint && !d.illustration) {
+            toast(t('No Field Guide or ecology notes found for this plate.|この版の図鑑・生態データが見つかりません。|找不到此版本的生態資料。|未找到此版本的生态资料。|이 판의 생태 자료가 없습니다.|ไม่พบข้อมูลชีวประวัติสำหรับแผ่นนี้'));
+            return;
+          }
+          const patch = { hcEcoLang42: ecoLang.value };
+          if (d.story && (replaceStory || !String(card.hcStory42 || '').trim())) patch.hcStory42 = d.story;
+          if (d.origin && !String(card.hcOrigin42 || '').trim()) patch.hcOrigin42 = d.origin;
+          if (d.sculpt && !String(card.hcSculpt42 || '').trim()) patch.hcSculpt42 = d.sculpt;
+          if (d.paint && !String(card.hcPaint42 || '').trim()) patch.hcPaint42 = d.paint;
+          if (d.illustration && !String(card.hcIllustration42 || '').trim()) patch.hcIllustration42 = d.illustration;
+          change(patch);
+          toast(
+            replaceStory
+              ? t('Applied ecology story to header back.|生態テキストを裏面に反映しました。|已套用生態故事至吊卡背面。|已将生态故事应用至吊卡背面。|생태 이야기를 뒷면에 적용했습니다.|นำเนื้อเรื่องชีวประวัติมาใช้แล้ว')
+              : t('Filled empty header back fields from ecology.|空欄の項目を生態データから補完しました。|已從生態資料填補空白欄位。|已从生态资料补全空白字段。|비어 있는 항목을 생태 자료로 채웠습니다.|เติมช่องว่างจากข้อมูลชีวประวัติแล้ว')
+          );
+        };
+        const btnFill = btn(ecoBtns, t('Fill empty fields|空欄のみ補完|僅補空白|仅补空白|빈칸만 채우기|เติมเฉพาะช่องว่าง'), () => applyEco(false));
+        btnFill.id = 'btnPullEcologyEmpty42';
+        const btnRep = btn(ecoBtns, t('Apply story draft|物語を上書き反映|套用故事草稿|应用故事草稿|이야기 덮어쓰기|ใช้ร่างเรื่องนี้'), () => applyEco(true));
+        btnRep.id = 'btnPullEcologyReplace42';
+        const syncEcoHint = () => {
+          const d = collectHeaderEcologyDraft42(st, ecoLang.value);
+          const hasAny = Boolean(d.story || d.origin || d.sculpt || d.paint || d.illustration);
+          btnFill.disabled = !hasAny;
+          btnRep.disabled = !d.story;
+          ecoHint.textContent = hasAny
+            ? `${d.sourceLabel}${d.story ? ' — ' + d.story.slice(0, 68) + (d.story.length > 68 ? '…' : '') : ''}`
+            : t('No saved Field Guide / ecology notes on this character yet.|このキャラクターの生態メモはまだ未登録です。|尚無此角色的生態資料。|暂无此角色的生态资料。|이 캐릭터의 생태 메모가 아직 없습니다.|ยังไม่มีข้อมูลชีวประวัติสำหรับตัวละครนี้');
+        };
+        ecoLang.onchange = () => {
+          card.hcEcoLang42 = ecoLang.value;
+          syncEcoHint();
+        };
+        syncEcoHint();
       }
       const order = order42(card);
       for (const [i, k] of order.entries()) {
@@ -1461,6 +2461,125 @@ function openHeader42() {
         done();
         labEl('btnPreflightCheck2').click();
       });
+
+      // Phase 5: Gang-Run Sheet PDF imposition inside Header Studio Print tab
+      const gangBox = add('div', '');
+      gangBox.id = 'headerGangBox42';
+      gangBox.className = 'prepress-box42';
+      add('strong', t('Gang-run sheet PDF|面付け印刷 PDF|拼版印刷 PDF|拼版印刷 PDF|갱런 시트 PDF|PDF จัดหน้าพิมพ์รวม'), gangBox);
+      const paperSel = document.createElement('select');
+      paperSel.id = 'selGangPaperHeader42';
+      paperSel.dataset.key = 'hcGangPaper42';
+      const paperWrap = add('label', t('Sheet size|用紙サイズ|紙張尺寸|纸张尺寸|용지 크기|ขนาดกระดาษ'), gangBox);
+      paperWrap.append(paperSel);
+      for (const [pk, lbl] of [
+        ['a4', 'A4 (210 × 297 mm)'],
+        ['letter', 'US Letter (215.9 × 279.4 mm)'],
+        ['a3', 'A3 (297 × 420 mm)'],
+      ]) {
+        paperSel.add(new Option(lbl, pk));
+      }
+      paperSel.value = card.hcGangPaper42 || ui.gangPaper || 'a4';
+      const gangOut = add('output', '', gangBox);
+      gangOut.id = 'outGangHeader42';
+      gangOut.className = 'prepress-meta42';
+      const updateGangMeta = () => {
+        const pk = paperSel.value || 'a4';
+        const spec = typeof getGangPaperSpec === 'function' ? getGangPaperSpec(pk) : { w: 210, h: 297, label: 'A4' };
+        const bleedMm = ui.packBleed ? 3 : 0;
+        const dw = g.w + bleedMm * 2;
+        const dh = g.h * 2 + bleedMm * 2;
+        const calc = (pw, ph) => {
+          const cols = Math.max(1, Math.floor((pw - 20 + 6) / (dw + 6)));
+          const rows = Math.max(1, Math.floor((ph - 20 + 6) / (dh + 6)));
+          return { cols, rows, total: cols * rows };
+        };
+        const pFit = calc(spec.w, spec.h);
+        const lFit = calc(spec.h, spec.w);
+        const best = lFit.total > pFit.total ? lFit : pFit;
+        gangOut.textContent = `${best.cols} × ${best.rows} = ${best.total} / ${spec.label} · 300 DPI${ui.packBleed ? ' · +3 mm bleed' : ''}`;
+      };
+      paperSel.onchange = () => {
+        card.hcGangPaper42 = paperSel.value;
+        ui.gangPaper = paperSel.value;
+        commitHistoryNow();
+        updateGangMeta();
+      };
+      updateGangMeta();
+      const gangBtn = btn(gangBox, t('Export gang-run PDF|面付け PDF を保存|匯出拼版 PDF|导出拼版 PDF|갱런 PDF 내보내기|ส่งออก PDF พิมพ์รวม'), async () => {
+        if (working) return;
+        const origTxt = gangBtn.textContent;
+        gangBtn.disabled = true;
+        gangBtn.textContent = t('Preparing…|作成中…|準備中…|准备中…|준비 중…|กำลังเตรียม…');
+        try {
+          requireHeader42(st);
+          await loadActiveFonts();
+          const pk = paperSel.value || 'a4';
+          const blob = await makeGangRunHeaderCardsPdfBlob(300, !!ui.packBleed, pk);
+          if (blob) {
+            downloadBlob(blob, `${pressName(st, ui.activeIdx)}_Header_GangRun_${pk.toUpperCase()}.pdf`);
+            toast(`Exported Gang-Run Header PDF (${pk.toUpperCase()})`);
+          }
+        } catch (e) {
+          await studioAlert(e.message || 'Gang-run export error', 'Header Studio');
+        } finally {
+          gangBtn.textContent = origTxt;
+          gangBtn.disabled = false;
+        }
+      });
+      gangBtn.id = 'btnExportGangHeader42';
+
+      // Phase 5: Spot Foil / Spot White Underbase monochrome vector plate controls
+      const spotBox = add('div', '');
+      spotBox.id = 'headerSpotBox42';
+      spotBox.className = 'prepress-box42';
+      add('strong', t('Spot foil & white underbase|箔押し・白版マスク|燙金與白墨底版|烫金与白墨底版|박·백색 별색 판|เพลตฟอยล์และรองพื้นขาว'), spotBox);
+      const spotSel = document.createElement('select');
+      spotSel.id = 'selSpotModeHeader42';
+      spotSel.dataset.key = 'hcSpotMode42';
+      const spotWrap = add('label', t('Spot separation|別版プレート|專色分離|专色分离|별색 분리|แยกสีพิเศษ'), spotBox);
+      spotWrap.append(spotSel);
+      for (const [sk, lbl] of [
+        ['none', t('Off (CMYK only)|なし（通常印刷）|關閉|关闭|끄기|ปิด')],
+        ['foil', t('Hot-stamp spot foil|箔押し版 (SPOT_FOIL)|燙金專色版|烫金专色版|박 인쇄판|เพลตปั๊มฟอยล์')],
+        ['white', t('Spot white underbase|白押さえ版 (SPOT_WHITE)|白墨底版|白墨底版|백색 언더베이스|เพลตรองพื้นขาว')],
+      ]) {
+        spotSel.add(new Option(lbl, sk));
+      }
+      spotSel.value = card.hcSpotMode42 || 'none';
+      const spotBtns = add('div', '', spotBox);
+      spotBtns.className = 'eco-sync-actions42';
+      const spotPrevBtn = btn(spotBtns, t('Preview plate|版をプレビュー|預覽專色版|预览专色版|판 미리보기|ดูตัวอย่างเพลต'), () => {
+        if ((card.hcSpotMode42 || 'none') === 'none') {
+          card.hcSpotMode42 = 'foil';
+          spotSel.value = 'foil';
+          commitHistoryNow();
+        }
+        view = view === 'spot-plate' ? 'flat' : 'spot-plate';
+        zoomTo(1);
+        paint();
+      });
+      spotPrevBtn.id = 'btnPreviewSpotHeader42';
+      const spotExpBtn = btn(spotBtns, t('Download plate (SVG)|別版 SVG を保存|下載專色 SVG|下载专色 SVG|별색 SVG 저장|ดาวน์โหลด SVG'), async () => {
+        const mode = card.hcSpotMode42 === 'white' ? 'white' : 'foil';
+        await loadActiveFonts();
+        const pad = ui.packBleed ? 6 : 0;
+        const svg = await makeHeaderSpotMaskSvg42('spexp42-', {
+          spotMode: mode,
+          includeBleed: !!ui.packBleed,
+          includeGuides: false,
+          plate26: st,
+          widthAttr: g.w + pad + 'mm',
+          heightAttr: g.h * 2 + pad + 'mm',
+        });
+        downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(st, ui.activeIdx)}_Header_Spot_${mode.toUpperCase()}.svg`);
+        toast(`Exported Header Spot ${mode === 'white' ? 'White Underbase' : 'Foil'} Plate (SVG)`);
+      });
+      spotExpBtn.id = 'btnExportSpotHeader42';
+      spotSel.onchange = () => {
+        change({ hcSpotMode42: spotSel.value }, false);
+        if (spotSel.value !== 'none' && view === 'spot-plate') paint();
+      };
       // Release Packaging Kit extras (v40.65): COA fields, yielding numbered edition ZIP (SVG/PNG/PDF), & Master Kit Sync
       add('h3', t('Release kit extras|限定版・証明書ツール|限定版與證書|限定版与证书|한정판·인증서|ชุดรุ่นพิเศษและใบรับรอง'));
       input('coaArtist42', t('COA artist name (optional)|証明書 作家名（任意）|證書作家名（選填）|证书作家名（选填）|인증서 작가명(선택)|ชื่อศิลปินในใบรับรอง'));
@@ -1508,8 +2627,9 @@ function openHeader42() {
             const numTag = `${String(n).padStart(padW, '0')}/${total}`;
             card.hcColorway = prevCw ? `${prevCw} · ${numTag}` : numTag;
             const rawSvg = renderHeaderCardSVG(`ed${n}-`, { includeBleed: !!ui.packBleed, includeGuides: false });
+            const outSvg = ui.outlineText && typeof convertSvgTextToOutlines === 'function' ? await convertSvgTextToOutlines(rawSvg) : rawSvg;
             const baseFile = `Header_${String(n).padStart(padW, '0')}_of_${total}`;
-            zip.file(`${baseFile}.svg`, rawSvg);
+            zip.file(`${baseFile}.svg`, outSvg);
             if (fmt === 'png' && typeof svgToPngBlob === 'function') {
               const wPx = Math.round((outWmm / 25.4) * 300);
               const hPx = Math.round((outHmm / 25.4) * 300);

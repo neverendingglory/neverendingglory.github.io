@@ -13,7 +13,7 @@ function mountCreateSidebar(box, open) {
   <div id="foilSamples97" role="group"></div>
   <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
   <div id="borderSamples99" role="group"></div>
-  <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenBorders">Borders</button><button id="btnOpenFoil">Foil</button></div>
+  <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenFoil">Foil</button><button id="btnOpenBorders">Borders</button></div>
   <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
  <button id="btnBrowseCollections">Browse all 15 collections</button>

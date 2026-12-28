@@ -1,3 +1,41 @@
+## 42.70
+- **Header Card Phase 5 — Prepress & Print Production Polish (`js/svg-card.js`, `js/header.js`, `js/state.js`, `css/modals-themes.css`)**:
+  - **True +3 mm full-bleed extension & fold-edge clipping**: Extended `scene` and `panoramic` artwork, panoramic title/footer panels, and `sunburst` / `halftone` / `sashiko` ground FX seamlessly into the `+3 mm` outer bleed (`left`, `right`, `bottom`) while clipping cleanly at the `y = 0` fold line (`hcGfxClip`) so radiating sunburst rays never spill across the fold onto the back half.
+  - **Spot Foil & Spot White Underbase monochrome vector plates (`renderHeaderSpotMaskSVG42`, `makeHeaderSpotMaskSvg42`, `hcSpotMode42`)**: Added press-ready pure `#000000` vector separations (`#SPOT_FOIL` for hot-stamped foil titles, frames, badges, tategaki bands & stamps; `#SPOT_WHITE` for opaque white underbase hits on metallic/holographic stock) registered 1:1 to flat trim or `+3 mm` bleed, with live **Spot plate** preview inside Header Studio, standalone SVG download, automatic offline text outlining (`convertSvgTextToOutlines()`), and automatic inclusion in `Header_print.zip` (`manifest.json` + `README.txt`) when enabled.
+  - **Direct Gang-Run Sheet PDF inside Header Studio Print tab (`#headerGangBox42`)**: Surfaced A4 / US Letter / A3 paper selection (`hcGangPaper42`), live imposition count (`cols × rows`), and direct 300 DPI Gang-Run Header PDF export (`makeGangRunHeaderCardsPdfBlob`), and wired `ui.outlineText` into numbered edition header ZIP exports.
+- Added Playwright regression test `tests/header_prepress4270.py`.
+
+## 42.69
+- **Header Card Phase 4 — Header Studio UX & Live Bag Context (`js/header.js`, `css/modals-themes.css`)**:
+  - **Unified Front layout picker (`#headerArchetypes42`)**: Consolidated the 5 Studio designs (`mark`, `scene`, `retro`, `variant`, `panoramic`) and the 3 Classic layouts (`left-art`, `centered`, `split-banner`) into one 8-tile live SVG thumbnail gallery beneath the 6 Curated Presets, replacing the redundant `Classic layouts` dropdown and fixing the Historical Packaging `onApplied` refresh callback.
+  - **Live Bag Mockup view (`#btnBagMockup42` / `view = 'bag-mockup'`)**: Added an inline sofubi bag simulation directly inside Header Studio's preview bar showing the folded, die-cut header card with live staple positions and hang hole atop a proportionally scaled clear, frosted, or tinted poly bag, with one-click Front/Back flip (`#btnFlipBag42`), bag finish switcher, and quick jump to Bag Studio.
+  - **Direct Drag-to-Nudge (`#btnNudgeHeader42` / `#nudgeBar42`)**: Added an opt-in direct-manipulation mode on the folded-front preview to drag character artwork (`hcArtX42`, `hcArtY42`) or title vertical offset (`hcY42`) in real time with live mm coordinate readout, fold-collision badge, instant Reset, and clean Undo/Redo commits—while preserving zoomed preview panning (`zoom > 1`).
+  - Updated `.left42 nav` responsive wrapping for compact mobile viewports (390 px) across all four themes.
+- Added Playwright regression test `tests/header_ux4269.py`.
+
+## 42.68
+- **Header Card Phase 3 — Structured Back Layouts & Ecology Sync (`js/header.js`, `js/svg-card.js`, `js/state.js`, `js/collections.js`, `css/modals-themes.css`)**:
+  - **Collector spec-sheet ledger (`hcBackStyle42`)**: Upgraded `blocks42()` (*Story & credits*) with a framed silhouette-matched collector ledger featuring localized EN/JA micro-labels (`SCULPT`/`原型`, `PAINT`/`彩色`, `ORIGIN`/`原産`, etc.), subtle hairline dividers, automatic two-column pairing for compact credit rows, and a `plain` option for minimal un-labeled prose.
+  - **Back footer accessories (`hcBackEdition42`, `hcBackHanko42`)**: Added optional numbered edition box (`NO. ____ / N`), labeled signature well (`SIGN`), and vermilion collector hanko seal along the bottom of `blocks` backs with automatic clearance from mini QR codes and stamps.
+  - **Opt-in Field Guide & Ecology sync (`collectHeaderEcologyDraft42`)**: Added a dedicated *Field Guide & Ecology* bar on Header Studio's Back tab with EN / 日本語 draft toggle, **Fill empty fields** (preserves all existing copy), and **Apply story draft** pulling from the active plate's Field Guide ecology, saved Character Library ecology, Encyclopaedia, or seal reverse notes.
+  - **Tighter narrow & die-cut back geometry (`headerSideInset42`)**: Applied shape-aware side margins across `blocks`, `edition`, `retail`, `caution`, and `minimal` backs plus width-aware QR, edition box, rakkan, and barcode scaling so narrow or `notched`/`kaiju-crest` headers stay clean and collision-free.
+- Added Playwright regression test `tests/header_back4268.py`.
+
+## 42.67
+- **Header Card Phase 2 — Authentic Sofubi Framing & Compositions (`js/svg-card.js`, `js/header.js`, `js/state.js`, `js/tpl-card-panes.js`, `js/ui-sync.js`, `js/events-card.js`, `js/collections.js`)**:
+  - **Silhouette-hugging inner frames (`hcFrameStyle42`)**: Added `buildHeaderInsetSilhouetteD()` and `buildHeaderFrameSVG()` supporting `auto`, `none`, `single`, `double`, `wagara` (traditional Cutler pattern rail bands), and `corners` (geometric corner medallions) that follow `rect`, `arched`, `scalloped`, `notched`, and `kaiju-crest` die-cuts cleanly on both front and back.
+  - **Sofubi background motifs (`hcGroundFx42`)**: Added `buildHeaderGroundFxSVG()` with `sunburst` (70s radiating rays centered on artwork), `halftone` (gradient Ben-Day dot screen), and `sashiko` (transparent stitched cloth threads via `buildSashikoPatternDef37`).
+  - **Vertical Japanese side-band (`hcTategakiBand42`)**: Added `buildHeaderTategakiBandSVG()` for left/right framed *tategaki* Japanese cartouches with automatic prolonged-vowel (`ー`) rotation and per-glyph `<text>` nodes compatible with offline vector outlining.
+  - **Artwork polish (`hcArtBadge42`, `hcArtKeyline42`, `hcArtX42`, `hcArtY42`)**: Added backing badges (`circle` medallion, `burst` kaijū starburst, `arch` shrine window), a crisp white die-cut sticker keyline SVG filter (`hcKeylineF`), and ±12 mm X/Y artwork nudge controls in Header Studio's Front tab and mirrored controls in the Studio sidebar.
+  - Enriched the 6 `HEADER_SHOWCASE_PRESETS`, `buildSafeHeaderShufflePatch()`, and the 6 `HISTORICAL_PACKAGING_COLLECTIONS42` headers with coordinated framing, ground, and badge defaults.
+- Added Playwright regression test `tests/header_framing4267.py`.
+
+## 42.66
+- **Header Card Phase 1 — Core Visual Parity (`js/header.js`, `js/svg-card.js`, `js/state.js`, `js/catalog.js`, `js/tpl-card-panes.js`, `js/ui-sync.js`, `js/events-card.js`, `js/collections.js`)**: Unified `front42()` with `buildHeaderTitleSVG()` and `resolveHeaderTitleFont42()` so all five Header Studio designs, six Showcase Presets, and six Historical Packaging Collections now render custom display fonts (`hcFont42` / `card.headFont`), Japanese auto-paired bundled typefaces, Shōwa title warps (`arch`, `wave`, `bulge`), Riso offset echoes (`hcRisoMode`), and aged ink filters (`hcAgedCard`).
+- **Luminance-aware header title treatments**: Added `hcTitleStyle42` (`auto`, `clean`, `keyline`, `shadow`, `gold`, `chrome`, `sunset`) with luminance-aware keyline/shadow contrast for light washi vs dark cardstock, fixed `inks42()` so custom `hcPaper42` palettes apply on `mark` headers, guaranteed unique SVG `<defs>` IDs on `repeat` backs, and surfaced Title Font, Title Warp, Title Treatment, Riso, and Aged controls directly in Header Studio's Front tab and Studio sidebar.
+- **Design Lab & Create UX polish (`css/printshop.css`, `js/create.js`)**: Fixed `#labQuickShelves76` (*Recently used studios* / *Favourite studios*) specificity so it aligns flush with `.rooms63` with restrained 11px uppercase headings and matching theme chips across all four themes, and ordered Create's `#createMoreDesignRow85` buttons **Foil** then **Borders** to match the controls directly above.
+- Added Playwright regression test `tests/header_parity4266.py`.
+
 ## 42.65
 - Add or revise ecology and bilingual biographies directly on saved Encyclopaedia entries. Saving updates the existing library record and refreshes filters without applying anything to the active seal.
 - Shared the ecology form with the Field Guide. The library classification and short notes remain separate.

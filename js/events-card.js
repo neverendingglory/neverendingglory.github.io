@@ -312,6 +312,13 @@ function initCardEvents() {
   bindCard('hcHoleType', 'hcHoleType');
   bindCard('hcShape', 'hcShape');
   bindCard('hcTitleWarp', 'hcTitleWarp');
+  bindCard('hcFont42', 'hcFont42', { reloadFonts: true });
+  bindCard('hcTitleStyle42', 'hcTitleStyle42');
+  bindCard('hcFrameStyle42', 'hcFrameStyle42');
+  bindCard('hcGroundFx42', 'hcGroundFx42');
+  bindCard('hcTategakiBand42', 'hcTategakiBand42');
+  bindCard('hcArtBadge42', 'hcArtBadge42');
+  bindCard('hcArtKeyline42', 'hcArtKeyline42');
   bindCard('hcRisoMode', 'hcRisoMode');
   bindCard('hcAgedCard', 'hcAgedCard');
   const hcStampSel = document.getElementById('hcStampMode');

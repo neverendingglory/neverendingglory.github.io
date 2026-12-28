@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.65';
+const STUDIO_VERSION = '42.70';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -206,6 +206,29 @@ function normalizeCardState(rawCard) {
   if (typeof next.hcShowBackQr !== 'boolean') next.hcShowBackQr = false;
   if (!next.hcShape) next.hcShape = 'rect';
   if (!next.hcTitleWarp) next.hcTitleWarp = 'none';
+  if (typeof next.hcFont42 !== 'string') next.hcFont42 = '';
+  const validHcStyles = ['auto', 'clean', 'keyline', 'shadow', 'gold', 'chrome', 'sunset'];
+  if (!validHcStyles.includes(next.hcTitleStyle42)) next.hcTitleStyle42 = 'auto';
+  const validHcFrames = ['auto', 'none', 'single', 'double', 'wagara', 'corners'];
+  if (!validHcFrames.includes(next.hcFrameStyle42)) next.hcFrameStyle42 = 'auto';
+  const validHcGrounds = ['none', 'sunburst', 'halftone', 'sashiko'];
+  if (!validHcGrounds.includes(next.hcGroundFx42)) next.hcGroundFx42 = 'none';
+  const validHcTate = ['none', 'right', 'left'];
+  if (!validHcTate.includes(next.hcTategakiBand42)) next.hcTategakiBand42 = 'none';
+  const validHcBadges = ['none', 'circle', 'burst', 'arch'];
+  if (!validHcBadges.includes(next.hcArtBadge42)) next.hcArtBadge42 = 'none';
+  if (typeof next.hcArtKeyline42 !== 'boolean') next.hcArtKeyline42 = false;
+  const clampHcOff = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? +Math.max(-12, Math.min(12, n)).toFixed(2) : 0;
+  };
+  next.hcArtX42 = clampHcOff(next.hcArtX42);
+  next.hcArtY42 = clampHcOff(next.hcArtY42);
+  if (!['ledger', 'plain'].includes(next.hcBackStyle42)) next.hcBackStyle42 = 'ledger';
+  if (typeof next.hcBackEdition42 !== 'boolean') next.hcBackEdition42 = false;
+  if (typeof next.hcBackHanko42 !== 'boolean') next.hcBackHanko42 = false;
+  if (!['none', 'foil', 'white'].includes(next.hcSpotMode42)) next.hcSpotMode42 = 'none';
+  if (!['a4', 'letter', 'a3'].includes(next.hcGangPaper42)) next.hcGangPaper42 = 'a4';
   if (typeof next.hcRisoMode !== 'boolean') next.hcRisoMode = false;
   if (typeof next.hcAgedCard !== 'boolean') next.hcAgedCard = false;
   if (!next.hcStampMode) next.hcStampMode = 'none';
@@ -1161,6 +1184,20 @@ function createDefaultCard(idObj) {
     hcShowBackQr: false,
     hcShape: 'rect',
     hcTitleWarp: 'none',
+    hcFont42: '',
+    hcTitleStyle42: 'auto',
+    hcFrameStyle42: 'auto',
+    hcGroundFx42: 'none',
+    hcTategakiBand42: 'none',
+    hcArtBadge42: 'none',
+    hcArtKeyline42: false,
+    hcArtX42: 0,
+    hcArtY42: 0,
+    hcBackStyle42: 'ledger',
+    hcBackEdition42: false,
+    hcBackHanko42: false,
+    hcSpotMode42: 'none',
+    hcGangPaper42: 'a4',
     hcRisoMode: false,
     hcAgedCard: false,
     hcStampMode: 'none',

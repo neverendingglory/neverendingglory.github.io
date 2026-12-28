@@ -479,6 +479,24 @@ const TPL_CARD_PANES = `
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Header Title Font</label>
+                  <select id="hcFont42" class="folio-field text-[11px]"></select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Title Treatment</label>
+                  <select id="hcTitleStyle42" class="folio-field text-[11px]">
+                    <option value="auto">Auto (Paper-Aware)</option>
+                    <option value="clean">Clean Ink</option>
+                    <option value="keyline">Keyline Outline</option>
+                    <option value="shadow">Showa Shadow</option>
+                    <option value="gold">Gold Foil</option>
+                    <option value="chrome">Tokusatsu Chrome</option>
+                    <option value="sunset">Dagashiya Sunset</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
                   <label class="text-[10px] text-sumi-soft block mb-0.5">Die-Cut Silhouette</label>
                   <select id="hcShape" class="folio-field text-[11px]" title="Exported directly onto the magenta CutContour RIP layer">
                     <option value="rect">Classic Rectangle</option>
@@ -503,6 +521,47 @@ const TPL_CARD_PANES = `
                 <input id="hcColorway" type="text" maxlength="20" class="folio-field font-mono text-[11px]" placeholder="1ST COLOR / GID / MARBLE" />
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Inner Frame</label>
+                  <select id="hcFrameStyle42" class="folio-field text-[11px]">
+                    <option value="auto">Auto (Layout)</option>
+                    <option value="none">None (Borderless)</option>
+                    <option value="single">Single Hairline</option>
+                    <option value="double">Double Silhouette</option>
+                    <option value="wagara">Wagara Band</option>
+                    <option value="corners">Corner Medallions</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Background Motif</label>
+                  <select id="hcGroundFx42" class="folio-field text-[11px]">
+                    <option value="none">Plain Stock</option>
+                    <option value="sunburst">70s Sunburst</option>
+                    <option value="halftone">Retro Halftone</option>
+                    <option value="sashiko">Sashiko Cloth</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Art Backing Badge</label>
+                  <select id="hcArtBadge42" class="folio-field text-[11px]">
+                    <option value="none">None</option>
+                    <option value="circle">Medallion Ring</option>
+                    <option value="burst">Kaiju Starburst</option>
+                    <option value="arch">Shrine Arch</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Vertical JP Band</label>
+                  <select id="hcTategakiBand42" class="folio-field text-[11px]">
+                    <option value="none">Off</option>
+                    <option value="right">Right Margin</option>
+                    <option value="left">Left Margin</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair">
                 <label class="folio-check" title="Simulate 2-color Risograph halftone dot screen &amp; subtle ink misregistration">
                   <input id="hcRisoMode" type="checkbox" class="folio-chk" />
                   Riso / Halftone
@@ -510,6 +569,10 @@ const TPL_CARD_PANES = `
                 <label class="folio-check" title="Pure SVG cardstock grain &amp; weathered vintage ink edges">
                   <input id="hcAgedCard" type="checkbox" class="folio-chk" />
                   Aged Cardstock
+                </label>
+                <label class="folio-check col-span-2" title="Add crisp white die-cut outline behind character artwork">
+                  <input id="hcArtKeyline42" type="checkbox" class="folio-chk" />
+                  White Die-Cut Art Outline
                 </label>
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair">

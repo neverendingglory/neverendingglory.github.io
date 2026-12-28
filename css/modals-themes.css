@@ -142,11 +142,14 @@ body[data-theme] #stickerTabsNav .border-oxblood { border-bottom-color: var(--re
 #studio42 :focus-visible {outline:2px solid var(--red);outline-offset:-2px}
 #studio42 nav {border-bottom:1px solid var(--line)}
 #studio42 nav :is(button,select) {min-height:36px}
-#studio42 .left42 nav {background:var(--paper);gap:4px}
+#studio42 .left42 nav {background:var(--paper);gap:4px;flex-wrap:wrap}
 #studio42 .left42 nav button {flex:0 0 36px;font-size:17px;padding:2px}
-#studio42 .left42 nav #face44 {font-weight:650;font-size:13px;max-width:130px;flex:1;padding:4px 6px}
+#studio42 .left42 nav #face44 {font-weight:650;font-size:12.5px;max-width:132px;flex:1 1 92px;padding:4px 6px}
+#studio42 .left42 nav :is(#btnCheckFolded42,#btnBagMockup42,#btnNudgeHeader42) {flex:0 1 auto;padding:4px 8px;font-size:12px;white-space:nowrap}
 #studio42 .left42 nav #reset44 {font:600 12px system-ui;flex-basis:52px}
-#studio42 .left42 nav [data-mode=bag] {margin-left:auto;flex:0 1 auto;padding:4px 9px;font-size:13px}
+#studio42 .left42 nav [data-mode=bag] {margin-left:auto;flex:0 1 auto;padding:4px 9px;font-size:12.5px;white-space:nowrap}
+#studio42 #art42.nudge42 {touch-action:none;cursor:move}
+#studio42 #art42.nudge42 > svg {outline:1.5px dashed var(--red);outline-offset:2px}
 #studio42 #sizes42 {background:var(--paper);border-top:1px solid var(--line);font:600 12px/1.5 system-ui}
 #studio42 #errors42:not(:empty){background:var(--paper);padding:4px}
 #studio42 #errors42 button{border-color:var(--red)}
@@ -167,7 +170,8 @@ body[data-theme] #stickerTabsNav .border-oxblood { border-bottom-color: var(--re
   #studio42 #scope42 {margin-left:auto}
   #studio42 header strong{max-width:42%;line-height:1.2}
   #studio42 :is(header,footer) :is(button,select){min-height:36px;padding:5px 7px;font-size:12px}
-  #studio42 .left42 nav [data-mode=bag]{font-size:12px;padding:4px 6px}
+  #studio42 .left42 nav :is(#btnCheckFolded42,#btnBagMockup42,#btnNudgeHeader42,[data-mode=bag]){font-size:11px;padding:4px 6px;min-height:32px}
+  #studio42 .left42 nav button{flex:0 0 32px;min-height:32px}
   #studio42 .right42 nav button{padding:7px 2px;font-size:12px}
   #studio42 #sizes42{font-size:10.5px;padding:4px}
   #studio42 footer span{visibility:hidden}
@@ -771,6 +775,182 @@ body[data-theme='aizome'] .era-filter-pill[aria-pressed='true'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin: 8px 0 6px;
+}
+.eco-sync-box42 {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--rad-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eco-sync-head42 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eco-sync-head42 strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.eco-sync-head42 select {
+  width: auto;
+  min-width: 66px;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.eco-sync-hint42 {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.eco-sync-actions42 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.eco-sync-actions42 button {
+  font-size: 11px;
+  padding: 5px 7px;
+}
+/* Phase 4: Header Studio live Bag Mockup & Direct Drag-to-Nudge bar */
+.bag-mockup42 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+}
+.bag-mockup-bar42 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+#studio42 .bag-mockup-bar42 button {
+  padding: 4px 9px;
+  font-size: 11.5px;
+  min-height: 30px;
+}
+.bag-fin-group42 {
+  display: inline-flex;
+  gap: 3px;
+}
+.bag-mockup-stage42 {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+}
+.bag-assembly42 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(320px, 86%);
+  max-width: 100%;
+}
+.bag-header-wrap42 {
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+.bag-header-wrap42 > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bag-body42 {
+  min-height: 150px;
+  aspect-ratio: 1 / 1.15;
+  max-height: 36vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12%;
+}
+.bag-toy-ghost42 {
+  max-width: 82%;
+  max-height: 82%;
+  object-fit: contain;
+  opacity: 0.9;
+  filter: drop-shadow(0 6px 10px rgba(24, 18, 12, 0.22));
+  pointer-events: none;
+}
+.bag-mockup-meta42 {
+  font: 600 11px/1.3 var(--hp-mono, monospace);
+  color: var(--muted);
+}
+.nudge-bar42 {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(20, 14, 8, 0.22);
+}
+#studio42 .nudge-bar42 button {
+  padding: 3px 8px;
+  font-size: 11px;
+  min-height: 26px;
+}
+.nudge-coords42 {
+  font: 600 11px/1.2 var(--hp-mono, monospace);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.nudge-ok42 {
+  font: 700 11px/1 system-ui;
+  color: #2f7d4d;
+}
+.nudge-warn42 {
+  font: 700 11px/1 system-ui;
+  color: var(--red);
+}
+/* Phase 5: Header Studio Prepress boxes (Gang-Run PDF & Spot Foil/White Plate) */
+.prepress-box42 {
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--rad-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.prepress-box42 > strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.prepress-meta42 {
+  font: 600 11px/1.35 var(--hp-mono, monospace);
+  color: var(--muted);
 }
 .toy-calc-grid label {
   display: flex;

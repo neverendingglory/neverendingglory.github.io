@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.65**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.70**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
 
@@ -106,7 +106,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 | Create, navigation, identity, inspector | `create4128.py`, `create4185.py`, `navigation4127.py`, `productnav4190.py`, `memory4192.py`, `visual4193.py`, `inspector4129.py`, `studio4188.py`, `contextual4191.py`, `presets4173.py`, `assetlib4189.py`, `colours4174.py`, `colour_atlas4236.py`, `identity4132.py`, `identity4169.py`, `controls4170.py`, `motion4177.py`, `themes4178.py`, `audit4180.py`, `japanese4141.py` |
 | Desk and direct editing | `workspace.py`, `desk.py`, `direct449.py`, `layers4182.py`, `canvas4130.py`, `workspace4171.py`, `present4179.py` |
 | Title, lettering, and head placement | `lettering451.py`, `typography4146.py`, `typography4175.py`, `lettering_studio4238.py`, `retro_fonts4239.py`, `collision450.py`, `fit.py`, `protect4134.py` |
-| Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `ofuda482.py`, `historical_packaging4242.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |
+| Packaging (header, ofuda, bag, box) | `header474.py`, `header4133.py`, `header_parity4266.py`, `header_framing4267.py`, `header_back4268.py`, `header_ux4269.py`, `header_prepress4270.py`, `ofuda482.py`, `historical_packaging4242.py`, `ofuda4131.py`, `bag456.py`, `box499.py` |
 | Series, wall, and storage | `collection.py`, `collection4135.py`, `projects458.py`, `library4172.py`, `recovery.py` |
 | Print, preflight, and exports | `preflight459.py`, `print_education4241.py`, `prepress4136.py`, `calibration4181.py`, `imposition4183.py`, `outputs443.py`, `production494.py`, `packaging4150.py` |
 

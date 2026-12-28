@@ -3174,29 +3174,34 @@ body[data-theme] #pressLab .rooms63 .lab-bar-tool76 {
 }
 
 /* Home page: Favourite & Recently Used studios shelves */
-.lab-quick-shelves76 {
+body[data-theme] #pressLab #labQuickShelves76 {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 10px;
+  gap: var(--hp-gap);
+  padding: 0;
+  margin-top: var(--hp-space-2);
+  overflow: visible;
+  flex: none;
 }
-.lab-quick-box76 {
+body[data-theme] #pressLab .lab-quick-box76 {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--hp-brass-rule);
+  border: 1px solid var(--hp-brass-hair);
   border-radius: var(--hp-radius);
   background-color: var(--sheet);
   background-image: var(--hp-fibre);
   min-width: 0;
 }
-.lab-quick-head76 {
-  font: 700 13px/1.2 var(--hp-title);
-  color: var(--red);
-  letter-spacing: 0.02em;
+body[data-theme] #pressLab .lab-quick-head76 {
+  font: 600 11px/1.3 var(--hp-ui);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.lab-quick-row76 {
+body[data-theme] #pressLab .lab-quick-row76 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -3205,11 +3210,20 @@ body[data-theme] #pressLab .lab-quick-chip76 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 9px;
-  min-height: 32px;
+  padding: 5px 10px;
+  min-height: 30px;
   font: 600 12px/1.2 var(--hp-ui);
   text-align: left;
   max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-hair);
+  border-radius: var(--hp-radius-sm);
+}
+body[data-theme] #pressLab .lab-quick-chip76:hover:not(:disabled) {
+  background: var(--hp-accent);
+  color: var(--red);
+  border-color: var(--red);
 }
 .lab-quick-star76 {
   font-style: normal;

@@ -120,6 +120,14 @@ function populateFontDropdowns() {
   populateSelect('sKanjiFont', allKanji, 'family', 'family');
   populateSelect('sBadgeFont', allBadge, 'family', 'family');
   populateSelect('cHeadFont', allTitle, 'family', 'family');
+  const hcFontEl = document.getElementById('hcFont42');
+  if (hcFontEl) {
+    const prev = hcFontEl.value;
+    hcFontEl.innerHTML =
+      `<option value="">${escXml(tUi('Match card font'))}</option>` +
+      allTitle.map((f) => `<option value="${escXml(f.family)}">${escXml(f.family)}</option>`).join('');
+    hcFontEl.value = prev;
+  }
 }
 
 let _dragSeriesIdx = null;
@@ -457,6 +465,9 @@ async function loadActiveFonts() {
     ),
     ensureFontLoaded(findFont(s.badgeFont, BADGE_FONTS), `${s.badgePrefix}${s.badgeNum}${s.plateText}`),
     ensureFontLoaded(findFont(card.headFont, TITLE_FONTS), `${card.brandLeft}${card.brandRight}`),
+    ...(card.hcFont42
+      ? [ensureFontLoaded(findFont(card.hcFont42, [...TITLE_FONTS, ...KANJI_FONTS]), `${card.hcName42 ?? s.titleText ?? ''}${card.hcJP42 || ''}${card.hcMaker42 ?? card.brandLeft ?? ''}`)]
+      : []),
     ensureFontLoaded(findFont('Montserrat', BADGE_FONTS), 'TOYSTUDIO01'),
   ]);
 }
@@ -692,6 +703,14 @@ function syncAllControls() {
   setVal('hcHoleType', card.hcHoleType || 'none');
   setVal('hcShape', card.hcShape || 'rect');
   setVal('hcTitleWarp', card.hcTitleWarp || 'none');
+  setVal('hcFont42', card.hcFont42 || '');
+  setVal('hcTitleStyle42', card.hcTitleStyle42 || 'auto');
+  setVal('hcFrameStyle42', card.hcFrameStyle42 || 'auto');
+  setVal('hcGroundFx42', card.hcGroundFx42 || 'none');
+  setVal('hcTategakiBand42', card.hcTategakiBand42 || 'none');
+  setVal('hcArtBadge42', card.hcArtBadge42 || 'none');
+  const hcArtKeyEl = document.getElementById('hcArtKeyline42');
+  if (hcArtKeyEl) hcArtKeyEl.checked = !!card.hcArtKeyline42;
   const hcRisoEl = document.getElementById('hcRisoMode');
   if (hcRisoEl) hcRisoEl.checked = !!card.hcRisoMode;
   const hcAgedEl = document.getElementById('hcAgedCard');
