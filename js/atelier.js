@@ -710,6 +710,7 @@ function buildMonsterEncyclopaediaEntries87() {
   const saved = getCharacterLibrarySync86();
   saved.forEach((item, idx) => {
     const n = presets.length + idx + 1;
+    const ecology=savedEcology60(item);
     entries.push({
       id: item.id,
       num: n,
@@ -722,8 +723,9 @@ function buildMonsterEncyclopaediaEntries87() {
       enName: item.name,
       jpName: item.jpName || item.name,
       classification: item.classification || 'Original',
-      originEn: item.folder || 'Custom Library',
-      originJa: item.folder || 'マイライブラリ',
+      ecology,
+      originEn: ecology?.en.label || item.folder || 'Custom Library',
+      originJa: ecology?.ja.label || item.folder || 'マイライブラリ',
       rank: item.favourite ? '秘' : '優',
       bioEn: item.bio || 'Custom character saved in your local Haku Press Character Library.',
       bioJa: item.bio || 'ローカルのキャラクターライブラリに保存されたオリジナルキャラクター。',
@@ -797,7 +799,7 @@ async function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.active
       seal.kanjiText = item.jpName.slice(0, 4);
     }
     if (profile48) {
-      seal.monsterProfile43 = { ...profile48, source:seal.artRawAssetId || seal.artCleanAssetId || '' };
+      seal.monsterProfile43 = { ...profile48, visualSource:guideVisualSource55(seal), source:seal.artRawAssetId || seal.artCleanAssetId || '' };
       Object.assign(seal, fields48);
     }
     if (item.bio) seal.uraLore = item.bio.slice(0, 180);

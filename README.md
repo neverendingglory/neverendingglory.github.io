@@ -1,6 +1,6 @@
 # Haku Press Studio
 
-**v42.52 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v42.65 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
 
 ### Historical packaging previews
 
@@ -10,22 +10,40 @@ In a multi-plate project, **Apply to Plate** gives the active plate its own pack
 
 ### Monster Field Guide
 
-Open **Seal → Seal Back → Edit Back Copy → Monster Field Guide**. Creator parts supply initial suggestions. For uploaded artwork, choose **Analyse artwork** to estimate colour and outline locally. A transparent cutout works best. A background, frame or lettering baked into the original image can affect estimates. Choose traits manually to correct them. **Ignore** suppresses an automatic suggestion.
+Open **Seal → Seal Back → Edit Back Copy → Monster Field Guide**. Creator parts supply initial suggestions. For an uploaded character, choose **Analyse artwork**. Use one figure on transparency or a plain, contrasting background. Haku measures the largest connected shape locally. It ignores small detached marks, which can include floating accessories. Use manual traits for body parts, materials and behaviour.
 
-Select English or Japanese and choose one of three fictional notes. Review the live seal-back proof before applying. **More suggestions** cycles through a finite writing library. **Save traits only** keeps your existing back. **Apply field notes** switches just this seal to lore mode and asks before overwriting its own text. Inherited card text remains on the card. Undo reverses the change. Saving the project preserves applied text and trait choices. If the artwork changes, review the profile before reusing it.
+**Artwork measurements** shows the sampled cutout and up to three colour groups. Percentages refer to the sampled figure and may not total 100%. Select a swatch to override the main colour. Mirror overlap compares the outline with its horizontal reflection. Internal edges measure abrupt colour changes inside the figure. Light range shows the gap between the 10th and 90th brightness percentiles on a 0–255 scale.
+
+**Ignore** suppresses an automatic trait. Manual choices take priority over Creator parts, which take priority over estimates. Rescanning preserves overrides. If no usable cutout is found, previous choices remain. Save traits or apply notes to keep the results. The temporary cutout never replaces your original artwork. Reanalyse after changing the artwork.
+
+Choose English or Japanese. **Observation** describes appearance, **Behaviour** draws on the class’s habits and **Ability** describes a special power. If you have not specified any physical details, the observation uses a class habit. **Signature ability** lists powers compatible with the current traits. For example, a many-eyed monster with circular jaws can use all-round vision or a circular bite. Removing a supporting trait returns an incompatible choice to Auto. The guide keeps your selected draft category when you change language or request more suggestions.
+
+Choose a draft. Review the live seal-back proof before applying. **More suggestions** cycles through a finite writing library. **Save traits only** keeps your existing back. **Apply field notes** switches just this seal to lore mode and asks before overwriting its own text. Inherited card text remains on the card. Undo reverses the change. Saving the project preserves applied text and trait choices. If the artwork changes, review the profile before reusing it.
 
 **Specimen stats** suggests fictional height, weight, power, defence and speed. Existing per-seal values stay in place unless you tick the replacement option. Values inherited from the shared backing card can be overridden on this seal. The printed sticker dimensions never change. The origin remains manual. **Apply stats** keeps the biography stored while showing stats on the back.
 
-**Rumour only** updates the strip without saving other edits or changing the back layout. Tick the replacement box for an existing rumour. In either of the other modes you can include a rumour with the selected notes or stats. Ability and weakness are reference details derived from the traits, not extra lines on the printed seal.
+**Rumour only** updates the strip without saving other edits or changing the back layout. Tick the replacement box for an existing rumour. In either of the other modes you can include a rumour with the selected notes or stats. Use **Another rumour** to cycle through seven alternatives based on the class, ability and weakness. Only the applied note and optional rumour add text to the printed layout. Save the profile separately if you want to keep a changed ability while using Rumour only.
+
+Open **Ecology & biography** in the Field Guide to choose a habitat, origin story and behaviour. The studio writes a three-paragraph account offline from these choices, the monster’s traits and its ability. Changing the habitat or behaviour also influences new short drafts.
+
+Switch **Field notes language** to edit English and Japanese separately (up to 1,200 characters each). Edited biographies stay fixed when you change traits. **Restore generated text** returns just the selected language to automatic writing. Choose **Save traits only** to keep the profile without changing printed notes or the short origin on the seal.
 
 Use **Design Lab → Character Workshop → Character library → Save Active** to copy a seal with its Field Guide profile into the library. Saved traits and applied per-seal settings travel with the library backup. View them in the character profile or Monster Encyclopaedia. Clear the profile checkbox when applying only the artwork.
+
+In the Monster Encyclopaedia, open a saved character with an ecology profile. Switch **Biography** between English and Japanese to read the account, habitat and origin without changing the studio language. **Download both languages (.txt)** saves both accounts, including behaviour, and any saved seal note in one UTF-8 text file. The note stays in its original language.
+
+To add a biography directly, open **Monster Encyclopaedia → Saved without ecology**, select a monster and choose **Add ecology**. Choose its Field Guide class, habitat, origin and behaviour. Preview or edit each language, then choose **Save ecology**. The entry leaves the missing list and appears under **Saved with ecology**. Use **Edit ecology** to revise it later. Cancel discards the draft.
+
+This updates the existing library character only. The Field Guide class controls the writing and stays separate from the library classification. Your active seal and printed notes stay unchanged.
+
+For a collection, choose **Saved with ecology** and narrow the list by search or classification. **Download biographies** combines the matching bilingual profiles in the order shown. The button count excludes archive entries and saved characters without ecology, even in **All Entries**. The button appears once you have a saved ecology profile. Choose **Saved without ecology** to find characters that still need one.
 
 #### Writing styles and series
 
 Choose **Writing style** to switch between Monster encyclopaedia, Retro sticker, Specimen report, Folklore, Quiet horror, Classified file and Toy catalogue. Each has English and Japanese phrases. The generator combines preset observations and fictional settings. Individual phrases can recur. Applied text is saved verbatim.
 
 1. Save any individual profile choices first. To protect an empty seal from future batches, tick **Exclude from series generation** and choose **Save traits only**.
-2. Choose the language and style for this run, then **Review series**. The active seal uses your current draft traits. Other seals use their saved or Creator traits. **Analyse eligible artwork** optionally samples colour and outline offline. Rows marked Generic have no usable traits.
+2. Choose the language and style for this run, then **Review series**. The active seal uses your current draft traits. Other seals use their saved or Creator traits. **Analyse eligible artwork** optionally samples colour, outline, symmetry, contrast and detail offline. Rows marked Generic have no usable traits.
 3. Matching titles and artwork (or matching Creator part choices) can share non-colour manual traits when the receiving plate lacks a choice. **Keep colourways independent** disables this. Newly generated characters with different Creator parts start with fresh individual back fields.
 4. Untick any rows to leave unchanged. **New suggestions** preserves your selection. **Apply selected notes** saves the reviewed notes and profiles in one undo step. It skips existing notes, inherited card lore, stats layouts, artwork locks, batch exclusions and stale saved profiles. A row without a unique draft is skipped. Rumours and stats remain unchanged. Back returns to the individual guide without editing the project.
 

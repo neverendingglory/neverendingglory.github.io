@@ -1,3 +1,45 @@
+## 42.65
+- Add or revise ecology and bilingual biographies directly on saved Encyclopaedia entries. Saving updates the existing library record and refreshes filters without applying anything to the active seal.
+- Shared the ecology form with the Field Guide. The library classification and short notes remain separate.
+
+## 42.64
+- Download matching saved ecology profiles together in one bilingual text file. The button shows how many profiles qualify.
+
+## 42.63
+- Filter saved monsters by presence or absence of ecology. Classification counts now reflect the current source and search.
+
+## 42.62
+- Download both biographies, origins, habitats and behaviours as a UTF-8 text file. Includes the saved short note once.
+
+## 42.61
+- Read saved ecology profiles in English or Japanese without switching the studio language. The reading choice carries across entries during the workshop session.
+
+## 42.60
+- Added independently editable English and Japanese Encyclopaedia biographies. Search saved characters by habitat, origin, behaviour or biography. The original printed note remains separate.
+- Added tests/ecology4260.py for offline editing, persistence, search and 12,096 short drafts.
+
+## 42.59
+- Added 36 habitats and 24 origin stories across 12 classes. Each class has four selectable behaviours. New drafts use the selected habitat and behaviour. Existing printed copy stays intact until you apply a draft.
+
+## 42.58
+- Added a Signature ability selector with compatible choices, automatic fallback, project and Character Library persistence. Expanded rumour rotation to seven options. Series drafts alternate their emphasis and respect each plate’s chosen ability.
+- Added tests/writing4258.py covering bilingual content, print fit, compatibility, backup, cancellation and saved settings.
+
+## 42.57
+- Expanded the reference library to 40 ability and weakness pairs with bilingual legends. Added specific powers for previously unmapped eyes, mouths, features, surfaces and silhouettes.
+
+## 42.56
+- Added 48 bilingual behaviours across 12 classes. Individual suggestions distinguish observation, behaviour and ability. The selected draft category persists during language and suggestion changes.
+
+## 42.55
+- Added a review panel with the sampled cutout, selectable colour groups and measurements. New estimates flow through single and series drafts, project saves, library profiles and the encyclopaedia. Detect cleaned asset changes for new profiles. Added offline artwork_analysis4255.py coverage.
+
+## 42.54
+- Estimate horizontal mirror balance, internal detail and brightness contrast. Added bilingual manual choices and field note sentences. Existing Creator data and artist overrides take priority.
+
+## 42.53
+- Analyse the largest connected shape locally on a canvas up to 192 pixels per side. Separate a plain border-connected background in the temporary sample. Reject ambiguous groups, very small subjects and busy opaque edges.
+
 ## 42.52
 - Historical packaging plate edits now isolate shared packaging in multi-plate projects. Series edits respect independent cards and their language. A separate opt-in controls project-wide liner stock in the gallery.
 - Added offline preview and Apply comparisons, shared card isolation and undo coverage in tests/packaging_scope4252.py. Updated the older gallery test to count top-level SVGs and use current history, Undo and Ofuda Studio APIs.

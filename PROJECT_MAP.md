@@ -1,8 +1,20 @@
 # Haku Press Studio — project map
 
-Updated for **v42.52**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.65**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
+
+The saved-entry editor in `js/guide-ecology.js` uses `editLibraryEcology65`, sharing fields and draft handling with the seal Field Guide. Save upserts the profile by library ID. Check `tests/collection4264.py` and `tests/ecology4260.py`.
+
+In `js/workshop.js`, `renderZukan87` filters by source and search before counting classifications. The collection download uses only visible entries with ecology. Run `tests/collection4264.py` for mixed libraries and bilingual downloads.
+
+The Encyclopaedia reading language is local to the workshop in `js/workshop.js`. The bilingual UTF-8 download uses `biographyText62` in `js/guide-ecology.js`. Both use the saved entry, independent of the active seal.
+
+Ecology and long biographies live in `js/guide-ecology.js`. Keep the class-specific indices stable in `monsterProfile43.ecology`. Optional en and ja overrides are separate from printed copy. `js/field-guide.js` mounts the editor, `js/atelier.js` builds saved entries and `js/workshop.js` searches and renders the Encyclopaedia. Run `tests/ecology4260.py` and `tests/encyclopaedia4187.py`.
+
+Field Guide writing uses `guideHabits56`, `guidePowerKeys58` and `fieldDrafts43` in `js/field-guide.js`. `monsterProfile43.power` is an optional trait key. Resolve against current traits before printing, batch generation or library display. Run `tests/writing4258.py` and the field guide checks.
+
+Artwork analysis in `js/field-guide.js` uses `guideMask53`, `analyseGuide55` and `measureArtwork43`. Use `staleGuide55` for both raw and cleaned asset checks. Run `tests/artwork_analysis4255.py` and the field guide scripts below.
 
 Seal Back → Edit Back Copy → Monster Field Guide uses `js/field-guide.js`, bound by `js/events-sticker.js`. The optional per-seal `monsterProfile43` stores overrides and estimates. `wrapSealBack43` in `js/svg-sticker.js` is shared by draft fitting and export. The proof uses `renderStickerBackSVG`. Profile and local back settings pass through `guideLibrary48` and `guideSealFields48` in `js/field-guide.js`, `normalizeCharEntry86` in `js/atelier.js` and Save Active in `js/workshop.js`. Series preview and commit use `planSeries49` and `reviewSeries49`. `guideFamily49` also distinguishes new Creator anatomy in `js/atelier.js`. `guideVoices50` supplies bilingual phrases. Check `tests/field_guide4250.py`, `tests/field_guide4248.py`, `tests/field_guide4245.py`, `tests/uraseal422.py` and `tests/uraseal440.py`.
 

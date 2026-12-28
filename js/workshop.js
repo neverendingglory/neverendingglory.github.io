@@ -3120,8 +3120,11 @@ function renderCharacters84(area, seal, initial, onRoom) {
           <option value="all">${t('All Entries','全収録')}</option>
           <option value="builtin">${t('Archive (13)','公式図録 (13)')}</option>
           <option value="saved">${t('My Saved','保存済みのみ')}</option>
+          <option value="profiles">${t('Saved with ecology','生態ありの保存済み')}</option>
+          <option value="missing">${t('Saved without ecology','生態なしの保存済み')}</option>
         </select>
         <output id="outZukanCount87" aria-live="polite"></output>
+        <button type="button" id="zukanCollection64" hidden disabled></button>
       </div>
       <div id="zukanClassPills87" class="zukan-pills87" role="group" aria-label="${t('Filter by classification','分類フィルター')}"></div>
       <section id="zukanDetail87" class="zukan-detail87" hidden aria-label="${t('Character encyclopaedia entry','図鑑詳細シート')}"></section>
@@ -3199,6 +3202,7 @@ function renderCharacters84(area, seal, initial, onRoom) {
 
   let zukanClass87 = charMem92.zukanClass || 'all';
   let zukanSelectedId87 = '';
+  let readingLanguage61 = null;
   function show(room) {
     if (busy) return;
     gallery.hidden = room !== 'gallery';
@@ -3566,7 +3570,7 @@ function renderCharacters84(area, seal, initial, onRoom) {
     const jpName = (st.jpName29 || st.kanjiText || '').trim();
     const bio = (st.uraLore || '').trim();
     const profile = guideLibrary48(st.monsterProfile43);
-    if (profile && st.monsterProfile43.source !== (st.artRawAssetId || st.artCleanAssetId || '')) profile.observed = {};
+    if (profile && staleGuide55(st,st.monsterProfile43)) profile.observed = {};
     const guideBack48 = profile ? guideSealFields48(st) : {};
     const kind = st.builder20 ? 'generated' : 'uploaded';
     const entries = await loadCharacterLibrary86();
@@ -3776,6 +3780,8 @@ function renderCharacters84(area, seal, initial, onRoom) {
     const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
     const bioTxt = ja ? entry.bioJa : entry.bioEn;
     const originTxt = ja ? entry.originJa : entry.originEn;
+    const language=readingLanguage61 || (ja?'ja':'en');
+    const account=entry.ecology?.[language];
     const traits = ja ? entry.traitsJa : entry.traitsEn;
     const clsPair = CHAR_CLASSIFICATIONS86.find(([en]) => en === entry.classification);
     const clsLabel = clsPair ? t(clsPair[0], clsPair[1]) : entry.classification;
@@ -3805,20 +3811,55 @@ function renderCharacters84(area, seal, initial, onRoom) {
           </div>
           <div class="zukan-det-meta87">
             <span class="zukan-cls-badge87">${escXml(clsLabel)}</span>
-            <span class="zukan-origin87">${escXml(t('Origin', '出身'))}: ${escXml(originTxt)}</span>
+            <span class="zukan-origin87">${escXml(t('Origin', '出身'))}: <span id="zukanOrigin61" lang="${account ? language : ja ? 'ja' : 'en'}">${escXml(account?.label || originTxt)}</span></span>
             ${entry.source === 'saved' ? `<span class="zukan-saved-badge87">${escXml(t('Saved', '保存済'))}</span>` : ''}
           </div>
-          <p class="zukan-det-bio87">${escXml(bioTxt)}</p>
+          ${account ? `<div class="zukan-account60">
+            <div class="zukan-det-actions87">
+              <label>${escXml(t('Biography','伝記'))}
+                <select id="zukanLanguage61" class="folio-field-sm">
+                  <option lang="en" value="en">English</option>
+                  <option lang="ja" value="ja">日本語</option>
+                </select>
+              </label>
+              <button type="button" id="zukanDownload62">${escXml(t('Download both languages (.txt)','両言語を保存 (.txt)'))}</button>
+            </div>
+            <strong>${escXml(t('Habitat','生息地'))} · <span id="zukanSite61"></span></strong>
+            <p class="zukan-det-bio87" id="zukanBody61"></p>
+          </div>` : ''}
+          ${!account || entry.savedItem?.bio ? `<p class="zukan-det-bio87">${account ? escXml(t('Seal notes','シール解説'))+' · ' : ''}${escXml(bioTxt)}</p>` : ''}
           ${entry.savedItem ? guideDetails48(entry.savedItem) : ''}
           <div class="zukan-traits87">${traits.map((tr) => `<span>${escXml(tr)}</span>`).join('')}</div>
           <div class="zukan-det-actions87">
             <button type="button" id="btnZukanApply87" class="primary">${escXml(t('Apply to Seal (with Bio)', '解説付きでシールに適用'))}</button>
             ${entry.kind === 'generated' ? `<button type="button" id="btnZukanEdit87">${escXml(t('Open in Builder', 'ビルダーで編集'))}</button>` : ''}
+            ${entry.savedItem ? `<button type="button" id="editEcology65">${account ? t('Edit ecology','生態を編集') : t('Add ecology','生態を追加')}</button>` : ''}
             ${entry.savedItem ? `<button type="button" id="btnZukanProfile87">${escXml(t('Edit Profile', 'プロフィール編集'))}</button>` : ''}
           </div>
         </div>
       </div>`;
 
+    if (account) {
+      const select=q('#zukanLanguage61');
+      const showAccount=code=>{
+        const data=entry.ecology[code];
+        for (const [id,value] of [['#zukanOrigin61',data.label],['#zukanSite61',data.site],['#zukanBody61',data.body]]) {
+          const el=q(id);
+          el.lang=code;
+          el.textContent=value;
+        }
+      };
+      select.value=language;
+      showAccount(language);
+      select.onchange=()=>{
+        readingLanguage61=select.value;
+        showAccount(readingLanguage61);
+      };
+      q('#zukanDownload62').onclick=()=>{
+        const file=new Blob([biographyText62(entry)],{type:'text/plain;charset=utf-8'});
+        downloadBlob(file,`Haku_Biography_${entry.numLabel}_EN_JA.txt`);
+      };
+    }
     q('#btnZukanClose87').onclick = () => {
       renderZukanDetail87(null, visibleList);
       q('#zukanGrid87')?.querySelectorAll('.is-selected87').forEach((el) => el.classList.remove('is-selected87'));
@@ -3859,6 +3900,14 @@ function renderCharacters84(area, seal, initial, onRoom) {
         q('[data-room84="builder"]').focus({ preventScroll: true });
       };
     }
+    if (entry.savedItem) q('#editEcology65').onclick=()=>{
+      editLibraryEcology65(entry.savedItem,language,code=>{
+        readingLanguage61=code;
+        renderZukan87();
+        toast(t('Ecology saved to Character Library','生態をライブラリに保存しました'));
+        (q('#editEcology65') || q('#selZukanSource87')).focus({preventScroll:true});
+      });
+    };
     const profBtn = q('#btnZukanProfile87');
     if (profBtn && entry.savedItem) {
       profBtn.onclick = () => {
@@ -3884,11 +3933,21 @@ function renderCharacters84(area, seal, initial, onRoom) {
     const srcFilter = q('#selZukanSource87')?.value || 'all';
     const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
 
+    const matches = allEntries.filter((e) => {
+      if (srcFilter === 'builtin' && e.source !== 'builtin') return false;
+      if (srcFilter === 'saved' && e.source !== 'saved') return false;
+      if (srcFilter === 'profiles' && !e.ecology) return false;
+      if (srcFilter === 'missing' && (e.source !== 'saved' || e.ecology)) return false;
+      if (!term) return true;
+      const hay = [e.numLabel, e.daiji, e.name, e.enName, e.jpName, e.classification, e.originEn, e.originJa, e.bioEn, e.bioJa, e.ecology?.en.site, e.ecology?.ja.site, e.ecology?.en.habit, e.ecology?.ja.habit, e.ecology?.en.body, e.ecology?.ja.body, ...(e.tags || [])].join(' ').toLowerCase();
+      return hay.includes(term);
+    });
+
     pillsHost.replaceChildren();
     const classItems = [
-      { id: 'all', label: `${t('All', 'すべて')} (${allEntries.length})` },
+      { id: 'all', label: `${t('All', 'すべて')} (${matches.length})` },
       ...CHAR_CLASSIFICATIONS86.map(([en, jp]) => {
-        const cnt = allEntries.filter((e) => e.classification === en).length;
+        const cnt = matches.filter((e) => e.classification === en).length;
         return { id: en, label: `${t(en, jp)} (${cnt})` };
       }),
     ];
@@ -3906,15 +3965,18 @@ function renderCharacters84(area, seal, initial, onRoom) {
       pillsHost.append(b);
     }
 
-    const visible = allEntries.filter((e) => {
-      if (srcFilter === 'builtin' && e.source !== 'builtin') return false;
-      if (srcFilter === 'saved' && e.source !== 'saved') return false;
-      if (zukanClass87 !== 'all' && e.classification !== zukanClass87) return false;
-      if (!term) return true;
-      const hay = [e.numLabel, e.daiji, e.name, e.enName, e.jpName, e.classification, e.originEn, e.originJa, e.bioEn, e.bioJa, ...(e.tags || [])].join(' ').toLowerCase();
-      return hay.includes(term);
-    });
-
+    const visible = matches.filter(e => zukanClass87 === 'all' || e.classification === zukanClass87);
+    const profiles = visible.filter(e => e.ecology);
+    const download = q('#zukanCollection64');
+    download.hidden = !allEntries.some(e => e.ecology);
+    download.disabled = !profiles.length;
+    download.textContent = t(`Download biographies (${profiles.length})`, `伝記を保存（${profiles.length}件）`);
+    download.title = t('Matching ecology profiles in English and Japanese (.txt)', '表示中の生態付き項目を英語と日本語で保存 (.txt)');
+    download.onclick = () => {
+      if (!profiles.length) return;
+      const text = profiles.map(biographyText62).join('\n\n');
+      downloadBlob(new Blob([text], {type:'text/plain;charset=utf-8'}), `Haku_Biographies_${profiles.length}_EN_JA.txt`);
+    };
     if (out) out.textContent = `${visible.length} / ${allEntries.length}`;
     grid.replaceChildren();
 
@@ -3934,7 +3996,7 @@ function renderCharacters84(area, seal, initial, onRoom) {
       const thumbSrc = entry.kind === 'uploaded' ? entry.dataUrl : svgToDataUrl(buildMonsterSvg(entry.model));
       const clsPair = CHAR_CLASSIFICATIONS86.find(([en]) => en === entry.classification);
       const clsLabel = clsPair ? t(clsPair[0], clsPair[1]) : entry.classification;
-      const bioTxt = ja ? entry.bioJa : entry.bioEn;
+      const bioTxt = entry.ecology?.[ja?'ja':'en']?.body || (ja ? entry.bioJa : entry.bioEn);
       cardBtn.innerHTML =
         `<div class="zukan-card-top87">` +
           `<span class="zukan-no87">${escXml(entry.numLabel)}</span>` +
