@@ -1,3 +1,11 @@
+## 42.71
+- **Mobile portrait stage & chrome tuning (`css/layout-chrome.css`, `css/printshop.css`, `js/app.js`)**:
+  - Raised `Create` portrait default stage height from `36dvh` to `44dvh` (`max(210px, 44dvh)`) while preserving the `expanded (24dvh) < balanced (44dvh) < compact (62dvh) < stage-expanded (78dvh)` sheet cycle.
+  - Slimmed the mobile `#stageSurfaceBar` (`Single / Compare 2 / All Grid`) to a compact ~28 px bar (`24px` buttons) and tightened `#stageStatusRail`, mobile header strips, `#mobileSheetHandle`, and `.create-intro` so the default seal renders noticeably larger (~50–55% on S23 Ultra / modern phones) while keeping `1 Design` and the first editor controls visible above the fold.
+  - Fixed the mobile `#stageZoomGroup #panDesk` (`Pan-`) text collision by cleanly enforcing icon-only sizing (`font-size: 0; width: 28px`) at `<= 640px` so the hand icon sits centered with clean separation from `−`.
+  - Tightened mobile `applyFitZoom()` horizontal/vertical cushion slightly (`pad: 16`, single-seal denominator `454`) for sharper stage utilization on phones.
+- Added Playwright regression test `tests/mobile_stage4271.py`.
+
 ## 42.70
 - **Header Card Phase 5 — Prepress & Print Production Polish (`js/svg-card.js`, `js/header.js`, `js/state.js`, `css/modals-themes.css`)**:
   - **True +3 mm full-bleed extension & fold-edge clipping**: Extended `scene` and `panoramic` artwork, panoramic title/footer panels, and `sunburst` / `halftone` / `sashiko` ground FX seamlessly into the `+3 mm` outer bleed (`left`, `right`, `bottom`) while clipping cleanly at the `y = 0` fold line (`hcGfxClip`) so radiating sunburst rays never spill across the fold onto the back half.

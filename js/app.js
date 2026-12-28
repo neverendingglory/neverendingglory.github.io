@@ -99,7 +99,7 @@ function applyFitZoom() {
   const isMobile = window.innerWidth < 1024;
   const mountStyle = getComputedStyle(document.getElementById('previewMount'));
   const verticalPad = parseFloat(mountStyle.paddingTop)+parseFloat(mountStyle.paddingBottom);
-  const pad = isMobile ? 24 : 48;
+  const pad = isMobile ? 16 : 48;
   const availW = Math.max(160, sc.clientWidth - pad);
   const availH = Math.max(110, sc.clientHeight - verticalPad);
   let fit = 1;
@@ -113,7 +113,8 @@ function applyFitZoom() {
       const rows = Math.max(1, Math.ceil(stickers.length / 2));
       fit = Math.min(availW / 592, availH / (rows * 308));
     } else {
-      fit = Math.min(availW / 460, availH / 460);
+      const boxDenom = isMobile ? 454 : 460;
+      fit = Math.min(availW / boxDenom, availH / boxDenom);
     }
   } else if (ui.mode === 'spread') {
     fit = Math.min((sc.clientWidth - (isMobile ? 56 : 112)) / 610, (availH - 34) / 420);
@@ -1573,7 +1574,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.70`,
+      `Haku Press Studio v42.71`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

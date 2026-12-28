@@ -151,9 +151,9 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     width: 100%;
-    padding: 7px 12px 5px;
+    padding: 4px 12px 3px;
     border: 0;
     border-bottom: 1px solid var(--line);
     background: var(--sheet);
@@ -182,11 +182,11 @@ body {
       height: var(--desk-size);
       max-height: var(--desk-size);
     }
-    body[data-workspace='Create'] main.workbench-desk { --desk-size: max(180px, 36dvh) }
+    body[data-workspace='Create'] main.workbench-desk { --desk-size: max(210px, 44dvh) }
     body[data-mobile-sheet='expanded'] main.workbench-desk { --desk-size: max(160px, 24dvh) }
     body[data-mobile-sheet='compact'] main.workbench-desk { --desk-size: 62dvh }
     body[data-mobile-sheet] main.workbench-desk.stage-expanded { --desk-size: 78dvh }
-    #mobileSheetHandle { min-height: var(--hp-ctrl-h-lg) }
+    #mobileSheetHandle { min-height: 32px }
   }
 
   /* Larger touch targets for buttons, tabs, and colour swatches */

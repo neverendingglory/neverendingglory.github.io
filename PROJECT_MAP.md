@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.70**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.71**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
 
@@ -52,7 +52,7 @@ Run `python3 tests/controls4229.py` for keyboard focus, overlay sizing, seal vie
 - `js/tpl-modals.js` defines the eight workbench dialogs. Existing commands toggle `.hidden`. The observer in `js/app.js` calls `showModal()` or `close()` and routes cancellation through the existing button. Design Lab remains a workspace.
 - `css/layout-chrome.css` owns the mobile desk height and grip. `initMobileSheetHandle` in `js/desk.js` selects the size. Keep the flex basis and height together so the tablet preview retains its space.
 - `js/app.js` tracks touches on the stable desk. A second finger cancels the initial edit before pinch zoom. The rollback handlers live in `js/stage.js`, `js/direct-edit.js` and `js/composer.js`. Only discrete plate switches flush the pending render synchronously.
-- Run `python3 tests/workbench4232.py` in Chromium for the mobile and dialog checks. Use `tests/productnav4190.py` for centring and `tests/library4172.py` for project favourites.
+- Run `python3 tests/workbench4232.py` and `python3 tests/mobile_stage4271.py` in Chromium for the mobile stage, proportions, and dialog checks. Use `tests/productnav4190.py` for centring and `tests/library4172.py` for project favourites.
 
 ## Current navigation
 

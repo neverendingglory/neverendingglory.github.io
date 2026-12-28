@@ -6490,7 +6490,7 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
     min-height: 30px;
   }
 
-  /* 3. Stage zoom/fit bar: prevent "Pan-" truncation & tighten horizontal padding */
+  /* 3. Stage zoom/fit bar: prevent "Pan-" collision & tighten horizontal padding */
   #stagePresentBar71 {
     gap: 4px !important;
     padding-inline: 6px !important;
@@ -6500,11 +6500,78 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
     font-size: 11px !important;
     white-space: nowrap;
   }
+  body[data-theme] #stageStatusRail {
+    min-height: 32px;
+    padding: 3px 6px;
+    gap: 4px 6px;
+  }
+  body[data-theme] #stageStatusRail #stageZoomGroup #panDesk {
+    font-size: 0;
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body[data-theme] #stageStatusRail #stageZoomGroup #panDesk::before {
+    margin: 0;
+  }
 
-  /* 5. Create intro row: keep Start… and Quick guide aligned cleanly */
+  /* 4. Slimmer Single / Compare 2 / All Grid strip & top chrome on portrait phones */
+  body[data-theme] #stageSurfaceBar {
+    min-height: 28px;
+    padding: 0;
+  }
+  body[data-theme] #stageSurfaceBar > div:not(.hidden) {
+    padding: 2px 6px;
+    gap: 3px;
+  }
+  body[data-theme] #stageSurfaceBar #stickerViewToggle:not(.hidden) {
+    width: 100%;
+    padding: 2px 6px;
+    gap: 3px;
+  }
+  body[data-theme] #stageSurfaceBar :is(button, select) {
+    min-height: 24px;
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  body[data-theme] #headerTopBar {
+    padding-block: 4px;
+    gap: 4px 5px;
+  }
+  body[data-theme] #headerModeStrip {
+    min-height: 0;
+  }
+  body[data-theme] #headerLabGroup {
+    padding-block: 2px;
+  }
+  body[data-theme] #headerViewModes {
+    padding-block: 2px;
+  }
+  body[data-theme] #headerModeStrip button {
+    min-height: 28px;
+    height: 28px;
+  }
+
+  /* 5. Create intro row: compact single-line masthead so 1 Design stays above the fold */
+  body[data-theme] #studioSidebar #compactToolsBar .create-intro {
+    padding-bottom: 4px;
+    gap: 3px;
+  }
   #studioSidebar #compactToolsBar .create-intro-row {
     flex-wrap: wrap;
     gap: 6px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #createGuide {
+    margin-top: 0;
   }
 }
 
