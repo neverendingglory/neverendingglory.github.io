@@ -353,7 +353,17 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   margin-bottom: 6px;
   font: 500 12px/1.35 var(--hp-ui);
 }
-#sealLightPosition { width: 100%; min-width: 0; margin: 0; accent-color: var(--red); }
+#sealLight #sealLightPosition {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  height: 24px;
+  background-size: 100% 4px;
+  background-position: center;
+  background-repeat: no-repeat;
+  accent-color: var(--red);
+}
+#sealLight #sealLightPosition:focus-visible { outline: 1px solid var(--red); }
 @media (pointer: coarse) {
   #sealLightPosition, #sealLightReset { min-height: 44px; }
 }
