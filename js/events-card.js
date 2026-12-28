@@ -318,6 +318,9 @@ function initCardEvents() {
   bindCard('hcGroundFx42', 'hcGroundFx42');
   bindCard('hcTategakiBand42', 'hcTategakiBand42');
   bindCard('hcArtBadge42', 'hcArtBadge42');
+  bindCard('hcFlashBadge42', 'hcFlashBadge42');
+  bindCard('hcStockFinish42', 'hcStockFinish42');
+  bindCard('hcPriceTag42', 'hcPriceTag42');
   bindCard('hcArtKeyline42', 'hcArtKeyline42');
   bindCard('hcRisoMode', 'hcRisoMode');
   bindCard('hcAgedCard', 'hcAgedCard');

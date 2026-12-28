@@ -431,10 +431,15 @@ const TPL_CARD_PANES = `
               <div>
                 <label class="text-[10.5px] text-sumi-soft block mb-0.5">Bag Width &amp; Flat Size Preset</label>
                 <select id="hcSize" class="folio-field font-mono text-[11px]">
+                  <option value="90x70">90×70mm (Mini Gacha · 35mm Folded)</option>
                   <option value="100x80">100×80mm (Mini · 40mm Folded)</option>
+                  <option value="110x80">110×80mm (Small Sofubi · 40mm Folded)</option>
                   <option value="120x90">120×90mm (45mm Folded)</option>
-                  <option value="122x100">122×100mm (50mm folded)</option><option value="140x100">140×100mm (Med · 50mm Folded)</option>
+                  <option value="122x100">122×100mm (50mm folded)</option>
+                  <option value="140x100">140×100mm (Med · 50mm Folded)</option>
+                  <option value="150x100">150×100mm (22cm Kaiju · 50mm Folded)</option>
                   <option value="160x110">160×110mm (Kaiju · 55mm Folded)</option>
+                  <option value="180x120">180×120mm (Jumbo DX · 60mm Folded)</option>
                   <option value="custom">Custom Dimensions (mm)…</option>
                 </select>
                 <div id="boxHcCustomSize" class="hidden grid grid-cols-2 gap-1.5 mt-1.5">
@@ -504,6 +509,10 @@ const TPL_CARD_PANES = `
                     <option value="scalloped">Scalloped Cloud Lip</option>
                     <option value="notched">Vintage Ticket-Notch</option>
                     <option value="kaiju-crest">Kaiju Crest (Die-Cut)</option>
+                    <option value="ema-gable">Shrine Gable (Ema)</option>
+                    <option value="torii-wing">Torii Wing</option>
+                    <option value="kumo-crest">Cloud Lip (Kumo)</option>
+                    <option value="pill-soft">Soft Pill (Rounded)</option>
                   </select>
                 </div>
                 <div>
@@ -514,6 +523,21 @@ const TPL_CARD_PANES = `
                     <option value="wave">Kaiju Wave</option>
                     <option value="bulge">70s Hero Bulge</option>
                   </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Corner Flash</label>
+                  <select id="hcFlashBadge42" class="folio-field text-[11px]">
+                    <option value="none">Off</option>
+                    <option value="burst">Starburst Flash</option>
+                    <option value="ribbon">Corner Ribbon</option>
+                    <option value="seal">Hanko Seal Tag</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Price Tag (optional)</label>
+                  <input id="hcPriceTag42" type="text" maxlength="16" class="folio-field font-mono text-[11px]" placeholder="¥3,500" />
                 </div>
               </div>
               <div>
@@ -577,6 +601,15 @@ const TPL_CARD_PANES = `
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brass-hair">
                 <div>
+                  <label class="text-[10px] text-sumi-soft block mb-0.5">Board Stock Preview</label>
+                  <select id="hcStockFinish42" class="folio-field text-[11px] mb-1.5">
+                    <option value="none">Digital Clean (Off)</option>
+                    <option value="washi">Warm Washi Paper</option>
+                    <option value="matte">Matte Coated 350gsm</option>
+                    <option value="kraft">Kraft Chipboard</option>
+                    <option value="silver-foil">Silver Foil Board</option>
+                    <option value="holo-prism">Holo Prism Board</option>
+                  </select>
                   <label class="text-[10px] text-sumi-soft block mb-0.5">3D Bag Finish</label>
                   <select id="hcBagFinish" class="folio-field text-[11px]">
                     <option value="clear">Clear Cello</option>
@@ -630,7 +663,7 @@ const TPL_CARD_PANES = `
                 <option value="caution">Maker / optional caution box</option>
                 <option value="edition">Edition Box + Rakkan &amp; Credits</option>
                 <option value="minimal">Minimal Indie (Emblem + ©)</option>
-                <option value="blocks">Story / Credits</option><option value="repeat">Repeat front</option><option value="retail">Retail Shop (Barcode + Caution)</option>
+                <option value="blocks">Story / Credits</option><option value="lineup">Series Checklist</option><option value="stats">Kaiju Stat Sheet</option><option value="bilingual">Bilingual Columns (EN / JA)</option><option value="repeat">Repeat front</option><option value="retail">Retail Shop (Barcode + Caution)</option>
                 </select>
                 <select id="hcBackTheme" class="folio-field text-[11px]" title="Use an independent clean cream or white stock for the Header Back while keeping a dark graphic Front">
                   <option value="match">Back: Match Front</option>

@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.76';
+const STUDIO_VERSION = '42.80';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -116,6 +116,7 @@ const CARD_ASSET_FIELDS = [
   'groundTexAssetId',
   'hcCustomArtAssetId',
   'hcLogo42',
+  'hcCollabLogo42',
   'hcFrozen42',
   'hcRear42',
 ];
@@ -229,6 +230,19 @@ function normalizeCardState(rawCard) {
   if (typeof next.hcBackHanko42 !== 'boolean') next.hcBackHanko42 = false;
   if (!['none', 'foil', 'white'].includes(next.hcSpotMode42)) next.hcSpotMode42 = 'none';
   if (!['a4', 'letter', 'a3'].includes(next.hcGangPaper42)) next.hcGangPaper42 = 'a4';
+  if (typeof next.hcTemplate42 !== 'string') next.hcTemplate42 = '';
+  if (!['none', 'burst', 'ribbon', 'seal'].includes(next.hcFlashBadge42)) next.hcFlashBadge42 = 'none';
+  if (typeof next.hcFlashText42 !== 'string') next.hcFlashText42 = 'NEW!';
+  if (typeof next.hcPriceTag42 !== 'string') next.hcPriceTag42 = '';
+  if (!['circle', 'lozenge'].includes(next.hcPriceStyle42)) next.hcPriceStyle42 = 'circle';
+  const rawTitleSc = Number(next.hcTitleScale42);
+  next.hcTitleScale42 = Number.isFinite(rawTitleSc) ? Math.round(Math.max(70, Math.min(130, rawTitleSc))) : 100;
+  if (typeof next.hcCollabMaker42 !== 'string') next.hcCollabMaker42 = '';
+  if (next.hcCollabLogo42 === undefined) next.hcCollabLogo42 = null;
+  if (typeof next.hcStoryEn42 !== 'string') next.hcStoryEn42 = '';
+  if (typeof next.hcStoryJa42 !== 'string') next.hcStoryJa42 = '';
+  const validHcStocks = ['none', 'washi', 'matte', 'kraft', 'silver-foil', 'holo-prism'];
+  if (!validHcStocks.includes(next.hcStockFinish42)) next.hcStockFinish42 = 'none';
   if (typeof next.hcRisoMode !== 'boolean') next.hcRisoMode = false;
   if (typeof next.hcAgedCard !== 'boolean') next.hcAgedCard = false;
   if (!next.hcStampMode) next.hcStampMode = 'none';
@@ -284,11 +298,15 @@ function getStickerMm() {
 }
 
 const HEADER_CARD_SIZES = {
+  '90x70': { w: 90, h: 70, label: '90×70mm (Mini Gacha · 35mm Folded)' },
   '100x80': { w: 100, h: 80, label: '100×80mm (Mini · 40mm Folded)' },
+  '110x80': { w: 110, h: 80, label: '110×80mm (Small Sofubi · 40mm Folded)' },
   '120x90': { w: 120, h: 90, label: '120×90mm (45mm folded)' },
-  '122x100': {w:122,h:100,label:'122×100mm (50mm folded)'},
+  '122x100': { w: 122, h: 100, label: '122×100mm (50mm folded)' },
   '140x100': { w: 140, h: 100, label: '140×100mm (Med · 50mm Folded)' },
+  '150x100': { w: 150, h: 100, label: '150×100mm (22cm Kaiju · 50mm Folded)' },
   '160x110': { w: 160, h: 110, label: '160×110mm (Kaiju · 55mm Folded)' },
+  '180x120': { w: 180, h: 120, label: '180×120mm (Jumbo DX · 60mm Folded)' },
 };
 
 function getHeaderCardDims() {
@@ -1198,6 +1216,17 @@ function createDefaultCard(idObj) {
     hcBackHanko42: false,
     hcSpotMode42: 'none',
     hcGangPaper42: 'a4',
+    hcTemplate42: '',
+    hcFlashBadge42: 'none',
+    hcFlashText42: 'NEW!',
+    hcPriceTag42: '',
+    hcPriceStyle42: 'circle',
+    hcTitleScale42: 100,
+    hcCollabMaker42: '',
+    hcCollabLogo42: null,
+    hcStoryEn42: '',
+    hcStoryJa42: '',
+    hcStockFinish42: 'none',
     hcRisoMode: false,
     hcAgedCard: false,
     hcStampMode: 'none',

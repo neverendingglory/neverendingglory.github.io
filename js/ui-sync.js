@@ -709,6 +709,9 @@ function syncAllControls() {
   setVal('hcGroundFx42', card.hcGroundFx42 || 'none');
   setVal('hcTategakiBand42', card.hcTategakiBand42 || 'none');
   setVal('hcArtBadge42', card.hcArtBadge42 || 'none');
+  setVal('hcFlashBadge42', card.hcFlashBadge42 || 'none');
+  setVal('hcStockFinish42', card.hcStockFinish42 || 'none');
+  setVal('hcPriceTag42', card.hcPriceTag42 || '');
   const hcArtKeyEl = document.getElementById('hcArtKeyline42');
   if (hcArtKeyEl) hcArtKeyEl.checked = !!card.hcArtKeyline42;
   const hcRisoEl = document.getElementById('hcRisoMode');

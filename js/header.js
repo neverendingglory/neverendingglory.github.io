@@ -144,7 +144,7 @@ const HEADER_SHOWCASE_PRESETS = [
 
 function buildSafeHeaderShufflePatch(cur = card) {
   const designs = ['mark', 'scene', 'retro', 'variant', 'panoramic'];
-  const shapes = ['rect', 'arched', 'scalloped', 'notched', 'kaiju-crest'];
+  const shapes = ['rect', 'arched', 'scalloped', 'notched', 'kaiju-crest', 'ema-gable', 'torii-wing', 'kumo-crest', 'pill-soft'];
   const warps = ['none', 'arch', 'wave', 'bulge'];
   const titleStyles = ['auto', 'keyline', 'shadow', 'gold', 'chrome', 'sunset'];
   const frameStyles = ['auto', 'single', 'double', 'wagara', 'corners'];
@@ -179,6 +179,358 @@ function buildSafeHeaderShufflePatch(cur = card) {
     ...pal,
   };
 }
+
+
+// Named Header Card Template Library (v42.77) — 10 curated Japanese sofubi & print templates
+// Styling-only patches: preserves physical dimensions, bag width, hang hole & staples.
+const HEADER_NAMED_TEMPLATES42 = [
+  {
+    id: 'showa-marquee',
+    group: 'showa',
+    label: 'Shōwa Marquee|昭和看板|昭和看板|昭和看板|쇼와 간판|ป้ายโชวะ',
+    patch: {
+      hcTemplate42: 'showa-marquee',
+      hcDesign42: 'retro',
+      hcShape: 'arched',
+      hcFont42: 'Alfa Slab One',
+      hcTitleWarp: 'arch',
+      hcTitleStyle42: 'shadow',
+      hcTitleScale42: 112,
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'sunburst',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'burst',
+      hcArtKeyline42: true,
+      hcFlashBadge42: 'burst',
+      hcFlashText42: 'NEW!',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#F5E7C4',
+      hcInk42: '#C92A22',
+      hcAccent42: '#1A2D4A',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'tokusatsu-mag',
+    group: 'showa',
+    label: 'Tokusatsu Magazine|特撮見出し|特攝雜誌|特摄杂志|특촬 잡지|นิตยสารโทคุซัทสึ',
+    patch: {
+      hcTemplate42: 'tokusatsu-mag',
+      hcDesign42: 'panoramic',
+      hcShape: 'kaiju-crest',
+      hcFont42: 'Dela Gothic One',
+      hcTitleWarp: 'bulge',
+      hcTitleStyle42: 'chrome',
+      hcTitleScale42: 110,
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'sunburst',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: true,
+      hcFlashBadge42: 'burst',
+      hcFlashText42: '限定',
+      hcPriceTag42: '¥4,800',
+      hcPriceStyle42: 'lozenge',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: '#141724',
+      hcInk42: '#F2C14E',
+      hcAccent42: '#D92E28',
+      hcBackTheme: 'sumi',
+    },
+  },
+  {
+    id: 'dagashiya-rack',
+    group: 'showa',
+    label: 'Dagashiya Rack|駄菓子屋台紙|雜貨店吊卡|杂货店吊卡|다가시야|แผงขนมโบราณ',
+    patch: {
+      hcTemplate42: 'dagashiya-rack',
+      hcDesign42: 'scene',
+      hcShape: 'notched',
+      hcFont42: 'Anton',
+      hcTitleWarp: 'wave',
+      hcTitleStyle42: 'sunset',
+      hcTitleScale42: 108,
+      hcFrameStyle42: 'single',
+      hcGroundFx42: 'halftone',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: true,
+      hcFlashBadge42: 'ribbon',
+      hcFlashText42: 'SOFUBI',
+      hcPriceTag42: '¥3,500',
+      hcPriceStyle42: 'circle',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#F7ECC4',
+      hcInk42: '#D93829',
+      hcAccent42: '#183066',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'kawaraban',
+    group: 'traditional',
+    label: 'Kawaraban Broadside|瓦版号外|瓦版號外|瓦版号外|가와라반|ใบปลิวเอโดะ',
+    patch: {
+      hcTemplate42: 'kawaraban',
+      hcDesign42: 'retro',
+      hcShape: 'rect',
+      hcFont42: 'Yuji Boku',
+      hcTitleWarp: 'none',
+      hcTitleStyle42: 'keyline',
+      hcTitleScale42: 105,
+      hcFrameStyle42: 'wagara',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'right',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
+      hcFlashBadge42: 'seal',
+      hcFlashText42: '号外',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#F2E7CF',
+      hcInk42: '#1C1917',
+      hcAccent42: '#A9261D',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'shrine-ema',
+    group: 'traditional',
+    label: 'Shrine Ema Plaque|絵馬奉納|神社繪馬|神社绘马|신사 에마|ป้ายศาลเจ้าเอมะ',
+    patch: {
+      hcTemplate42: 'shrine-ema',
+      hcDesign42: 'variant',
+      hcShape: 'ema-gable',
+      hcFont42: 'Noto Serif JP',
+      hcTitleWarp: 'arch',
+      hcTitleStyle42: 'gold',
+      hcTitleScale42: 100,
+      hcFrameStyle42: 'corners',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'right',
+      hcArtBadge42: 'arch',
+      hcArtKeyline42: false,
+      hcFlashBadge42: 'seal',
+      hcFlashText42: '奉納',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#EFE2C6',
+      hcInk42: '#7A2018',
+      hcAccent42: '#9E7F40',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'noren-curtain',
+    group: 'traditional',
+    label: 'Noren Curtain|暖簾印|暖簾印|暖帘印|노렌|ม่านโนเร็น',
+    patch: {
+      hcTemplate42: 'noren-curtain',
+      hcDesign42: 'mark',
+      hcShape: 'rect',
+      hcFont42: 'Yuji Boku',
+      hcTitleWarp: 'none',
+      hcTitleStyle42: 'clean',
+      hcTitleScale42: 104,
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'sashiko',
+      hcTategakiBand42: 'left',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
+      hcFlashBadge42: 'none',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: true,
+      hcStampMode: 'front',
+      hcPaper42: '#142B44',
+      hcInk42: '#F4EEE0',
+      hcAccent42: '#C9A864',
+      hcBackTheme: 'match',
+    },
+  },
+  {
+    id: 'wonfes-drop',
+    group: 'modern',
+    label: 'WonFes Drop|ワンフェス限定|展會限定|展会限定|원페스 드롭|รุ่นงานวันเฟส',
+    patch: {
+      hcTemplate42: 'wonfes-drop',
+      hcDesign42: 'variant',
+      hcShape: 'pill-soft',
+      hcFont42: 'Anton',
+      hcTitleWarp: 'none',
+      hcTitleStyle42: 'keyline',
+      hcTitleScale42: 108,
+      hcFrameStyle42: 'single',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'circle',
+      hcArtKeyline42: true,
+      hcFlashBadge42: 'ribbon',
+      hcFlashText42: '1ST RUN',
+      hcPriceTag42: '¥6,500',
+      hcPriceStyle42: 'lozenge',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: '#18181B',
+      hcInk42: '#F5EFE2',
+      hcAccent42: '#C83728',
+      hcBackTheme: 'sumi',
+    },
+  },
+  {
+    id: 'gallery-monograph',
+    group: 'modern',
+    label: 'Gallery Monograph|画廊標本|藝廊標本|画廊标本|갤러리 모노그래프|แกลเลอรี',
+    patch: {
+      hcTemplate42: 'gallery-monograph',
+      hcDesign42: 'mark',
+      hcShape: 'rect',
+      hcFont42: 'Cormorant Garamond',
+      hcTitleWarp: 'none',
+      hcTitleStyle42: 'clean',
+      hcTitleScale42: 96,
+      hcFrameStyle42: 'double',
+      hcGroundFx42: 'none',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'none',
+      hcArtKeyline42: false,
+      hcFlashBadge42: 'none',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'front',
+      hcPaper42: '#F6F0E4',
+      hcInk42: '#1D1B18',
+      hcAccent42: '#9E7F40',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'zine-riso',
+    group: 'modern',
+    label: 'Zine Risograph|リソ豆本|孔版小誌|孔版小志|리소 진|ริโซซีน',
+    patch: {
+      hcTemplate42: 'zine-riso',
+      hcDesign42: 'retro',
+      hcShape: 'notched',
+      hcFont42: 'Dela Gothic One',
+      hcTitleWarp: 'wave',
+      hcTitleStyle42: 'keyline',
+      hcTitleScale42: 102,
+      hcFrameStyle42: 'single',
+      hcGroundFx42: 'halftone',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'circle',
+      hcArtKeyline42: false,
+      hcFlashBadge42: 'burst',
+      hcFlashText42: 'GID',
+      hcPriceTag42: '',
+      hcRisoMode: true,
+      hcAgedCard: true,
+      hcStampMode: 'none',
+      hcPaper42: '#F2E9D5',
+      hcInk42: '#163554',
+      hcAccent42: '#D93829',
+      hcBackTheme: 'washi',
+    },
+  },
+  {
+    id: 'collab-split',
+    group: 'modern',
+    label: 'Collab Split|コラボ双頭|聯名雙標|联名双标|콜라보 스플릿|คอลแลบคู่',
+    patch: {
+      hcTemplate42: 'collab-split',
+      hcDesign42: '',
+      hcFrontLayout: 'split-banner',
+      hcShape: 'scalloped',
+      hcFont42: 'Montserrat',
+      hcTitleWarp: 'none',
+      hcTitleStyle42: 'gold',
+      hcTitleScale42: 104,
+      hcFrameStyle42: 'corners',
+      hcGroundFx42: 'halftone',
+      hcTategakiBand42: 'none',
+      hcArtBadge42: 'circle',
+      hcArtKeyline42: true,
+      hcFlashBadge42: 'ribbon',
+      hcFlashText42: 'COLLAB ×',
+      hcPriceTag42: '',
+      hcRisoMode: false,
+      hcAgedCard: false,
+      hcStampMode: 'none',
+      hcPaper42: '#1C1B22',
+      hcInk42: '#E8C56E',
+      hcAccent42: '#B8281D',
+      hcBackTheme: 'sumi',
+    },
+  },
+];
+
+const HEADER_FLASH_PRESETS42 = ['NEW!', '限定', 'GID', '1ST RUN', 'SOFUBI'];
+const HEADER_CUSTOM_TPL_KEYS42 = [
+  'hcDesign42',
+  'hcFrontLayout',
+  'hcShape',
+  'hcFont42',
+  'hcTitleWarp',
+  'hcTitleStyle42',
+  'hcTitleScale42',
+  'hcFrameStyle42',
+  'hcGroundFx42',
+  'hcTategakiBand42',
+  'hcArtBadge42',
+  'hcArtKeyline42',
+  'hcFlashBadge42',
+  'hcFlashText42',
+  'hcPriceStyle42',
+  'hcStockFinish42',
+  'hcRisoMode',
+  'hcAgedCard',
+  'hcStampMode',
+  'hcPaper42',
+  'hcInk42',
+  'hcAccent42',
+  'hcBackTheme',
+  'hcBackLayout',
+  'hcBackStyle42',
+];
+
+function getCustomHeaderTemplates42() {
+  const list = typeof readStudioPref === 'function' ? readStudioPref('customHeaderTemplates42', []) : [];
+  return Array.isArray(list) ? list.filter((it) => it && typeof it.id === 'string' && it.patch) : [];
+}
+
+function saveCustomHeaderTemplate42(rawName, c = card) {
+  const name = String(rawName || '').trim().slice(0, 32) || 'My Header';
+  const patch = {};
+  for (const k of HEADER_CUSTOM_TPL_KEYS42) {
+    if (c[k] !== undefined) patch[k] = c[k];
+  }
+  const id = 'cust-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5);
+  patch.hcTemplate42 = id;
+  const next = [{ id, name, patch }, ...getCustomHeaderTemplates42()].slice(0, 24);
+  if (typeof writeStudioPref === 'function') writeStudioPref('customHeaderTemplates42', next);
+  return { id, name, patch };
+}
+
+function deleteCustomHeaderTemplate42(id) {
+  const next = getCustomHeaderTemplates42().filter((it) => it.id !== id);
+  if (typeof writeStudioPref === 'function') writeStudioPref('customHeaderTemplates42', next);
+  return next;
+}
+
 
 const SOFUBI_COLOURWAY_PRESETS = [
   '1ST PAINTED',
@@ -302,11 +654,19 @@ function geometry42(c = card, d = getHeaderCardDims(), count = c.hcStapleCount ?
   const type = c.hcHoleType || 'none',
     path = (y) => buildHeaderHolePathD(type, w / 2, y, diameter);
   const top = Math.max(
-    c.hcShape === 'kaiju-crest' ? 7.2 : c.hcShape === 'arched' ? 6.6 : 5.4,
+    c.hcShape === 'kaiju-crest' || c.hcShape === 'ema-gable'
+      ? 7.2
+      : c.hcShape === 'arched' || c.hcShape === 'torii-wing'
+        ? 6.6
+        : 5.4,
     type === 'none' ? 0 : offset + (type === 'euro' ? 1.9 : diameter / 2) + 1.4
   );
   const bottom = h - Math.max(
-    c.hcShape === 'scalloped' ? 7.8 : c.hcShape === 'kaiju-crest' ? 7.4 : 6.6,
+    c.hcShape === 'scalloped' || c.hcShape === 'kumo-crest'
+      ? 8.0
+      : c.hcShape === 'kaiju-crest' || c.hcShape === 'pill-soft'
+        ? 7.4
+        : 6.6,
     positions.length ? edge + 2 : 0
   );
   return {
@@ -406,6 +766,9 @@ function front42(c, g, ink, art, name, maker, variant, issues, idPrefix = 'f42-'
     panoramic = c.hcDesign42 === 'panoramic',
     scene = c.hcDesign42 === 'scene' || panoramic;
   const logo = getArtAsset(c.hcLogo42),
+    collabLogo = getArtAsset(c.hcCollabLogo42),
+    collabMaker = String(c.hcCollabMaker42 || '').trim(),
+    hasCollab = Boolean(collabLogo || collabMaker),
     right = c.hcAlign42 === 'right',
     gap = c.hcStampMode === 'front' ? 16 : 0;
   const tateSide = c.hcTategakiBand42 || 'none';
@@ -486,14 +849,17 @@ function front42(c, g, ink, art, name, maker, variant, issues, idPrefix = 'f42-'
     span = bottom - t;
   if (span < 9 || width < 14 || Math.abs(pos) > span * (c.hcDesign42 === 'variant' ? 0.04 : 0.085))
     issues.push('space');
-  if (mark && logo) svg += image42(logo, x, t + span * 0.18, width, span * 0.62);
+  if (mark && hasCollab && typeof buildHeaderCollabLockupSVG42 === 'function') {
+    svg += buildHeaderCollabLockupSVG42(cx, t + span * 0.48 + pos, width, span * 0.56, ink, logo, maker, collabLogo, collabMaker);
+  } else if (mark && logo) svg += image42(logo, x, t + span * 0.18, width, span * 0.62);
   else {
     const mainStr = mark ? maker : title;
     const titleFont =
       typeof resolveHeaderTitleFont42 === 'function'
         ? resolveHeaderTitleFont42(c, mainStr, hFontOpt)
         : hFontOpt || findFont(c.hcFont42 || c.headFont || 'Anton', TITLE_FONTS);
-    const titleFs = Math.min(12, span * (scene || c.hcDesign42 === 'variant' ? 0.31 : 0.38));
+    const titleScaleMul = Math.max(0.7, Math.min(1.3, (Number(c.hcTitleScale42) || 100) / 100));
+    const titleFs = Math.min(14.5, span * (scene || c.hcDesign42 === 'variant' ? 0.31 : 0.38) * titleScaleMul);
     const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
     svg +=
       typeof buildHeaderTitleSVG === 'function'
@@ -502,22 +868,28 @@ function front42(c, g, ink, art, name, maker, variant, issues, idPrefix = 'f42-'
   }
   svg += text42(series, cx, t + span * 0.08, width, Math.min(2.5, span * 0.13), ink.textCol, 'middle', 600, 'IBM Plex Mono');
   const label = c.hcBlank42 || c.hcDesign42 === 'variant' ? '' : variant;
-  const details = [secondary, mark ? '' : maker, label].filter(Boolean).join('  /  ');
+  const makerPair = !mark && hasCollab && !collabLogo ? [maker, collabMaker].filter(Boolean).join(' × ') : mark ? '' : maker;
+  const details = [secondary, makerPair, label].filter(Boolean).join('  /  ');
   const band = c.hcBlank42 ? Math.min(23, width * 0.36) : 0;
-  svg += text42(
-    details,
-    cx - band / 2,
-    t + span * (c.hcDesign42 === 'variant' && label === '' && !c.hcBlank42 && variant ? 0.68 : 0.84),
-    width - band,
-    Math.min(2.6, span * 0.14),
-    ink.textCol,
-    'middle',
-    700,
-    'Montserrat'
-  );
+  const detY = t + span * (c.hcDesign42 === 'variant' && label === '' && !c.hcBlank42 && variant ? 0.68 : 0.84);
+  if (!mark && collabLogo && typeof buildHeaderCollabLockupSVG42 === 'function') {
+    svg += buildHeaderCollabLockupSVG42(cx - band / 2, detY, width - band, Math.min(4.6, span * 0.22), ink, logo, maker, collabLogo, collabMaker);
+  } else {
+    svg += text42(
+      details,
+      cx - band / 2,
+      detY,
+      width - band,
+      Math.min(2.6, span * 0.14),
+      ink.textCol,
+      'middle',
+      700,
+      'Montserrat'
+    );
+  }
   if (band)
     svg += `<rect x="${x + width - band}" y="${bottom - 4}" width="${band}" height="4" fill="white" stroke="${ink.gold}" stroke-width=".18"/>`;
-  if (logo && !mark) svg += image42(logo, x, t, Math.min(9, width * 0.2), span * 0.18);
+  if (logo && !mark && !collabLogo) svg += image42(logo, x, t, Math.min(9, width * 0.2), span * 0.18);
   if (hasTate && typeof buildHeaderTategakiBandSVG === 'function') {
     svg += buildHeaderTategakiBandSVG(idPrefix, tateSide, g, ink, tateStr, kFontOpt);
   }
@@ -542,8 +914,9 @@ function order42(c) {
   );
 }
 function headerSideInset42(shape) {
-  if (shape === 'notched' || shape === 'kaiju-crest') return 7.4;
-  if (shape === 'arched' || shape === 'scalloped') return 6.6;
+  if (shape === 'torii-wing') return 8.4;
+  if (shape === 'notched' || shape === 'kaiju-crest' || shape === 'pill-soft') return 7.4;
+  if (shape === 'arched' || shape === 'scalloped' || shape === 'ema-gable' || shape === 'kumo-crest') return 6.6;
   return 6.0;
 }
 
@@ -897,6 +1270,206 @@ function blocks42(c, g, ink, qr, issues, opts = {}) {
 
   return `<g data-hc-back-style="ledger">${artSvg}${ledgerSvg}${buildFooterSvg()}</g>`;
 }
+
+// Collector Back Layout 1: Series Checklist (auto-lists all plates in stickers[] with pen checkboxes, v42.79)
+function renderHeaderLineupBack42(c, g, ink, contentX, contentW, plate, opts = {}) {
+  const { top, bottom } = g;
+  const H = bottom - top;
+  if (contentW < 24 || H < 12) return error42(contentX + contentW / 2, top + H / 2);
+  const list = Array.isArray(stickers) && stickers.length ? stickers : [plate].filter(Boolean);
+  const headStr = String(c.hcSeries42 || c.backTitle || 'SERIES LINEUP').trim().toUpperCase();
+  const countStr = `${list.length} ${list.length === 1 ? 'FIGURE' : 'FIGURES'}`;
+  const headY = +(top + 1.4).toFixed(2);
+  const ruleY = +(top + 3.4).toFixed(2);
+  const footStr = [c.hcMaterial || '', c.hcCopyright || `© ${c.hcMaker42 ?? c.brandLeft ?? ''}`].map((v) => v.trim()).filter(Boolean).join('  ·  ');
+  const footReserve = footStr ? 3.2 : 0.6;
+  const bodyTop = ruleY + 1.2;
+  const bodyH = Math.max(4, bottom - footReserve - bodyTop);
+  const maxItems = Math.min(list.length, 12);
+  const cols = maxItems <= 4 || contentW < 52 ? 1 : maxItems <= 8 || contentW < 92 ? 2 : 3;
+  const rows = Math.ceil(maxItems / cols);
+  const colGap = 2.6;
+  const colW = (contentW - colGap * (cols - 1)) / cols;
+  const rowH = Math.min(4.6, bodyH / Math.max(1, rows));
+  const fs = +Math.max(1.45, Math.min(2.35, rowH * 0.54)).toFixed(2);
+  const boxSz = +Math.max(1.5, Math.min(2.3, fs * 0.92)).toFixed(2);
+
+  let out = `<g data-hc-back-layout="lineup">`;
+  out += text42(headStr, contentX, headY, contentW - 18, 2.1, ink.gold, 'start', 700, 'IBM Plex Mono');
+  out += text42(countStr, +(contentX + contentW).toFixed(2), headY, 17, 1.75, ink.accent, 'end', 700, 'IBM Plex Mono');
+  out += `<line x1="${contentX}" y1="${ruleY}" x2="${(contentX + contentW).toFixed(2)}" y2="${ruleY}" stroke="${ink.gold}" stroke-width="0.28" opacity="0.65"/>`;
+
+  for (let i = 0; i < maxItems; i++) {
+    const it = list[i];
+    const ci = Math.floor(i / rows);
+    const ri = i % rows;
+    const x = +(contentX + ci * (colW + colGap)).toFixed(2);
+    const cy = +(bodyTop + ri * rowH + rowH * 0.5).toFixed(2);
+    const isActive = it === plate;
+    const num = String(it.badgeNum || String(i + 1).padStart(2, '0')).trim();
+    const nm = String(it.titleText || `Figure ${i + 1}`).trim();
+    const labelTxt = `${num}  ${nm}`;
+    out += `<rect x="${x}" y="${(cy - boxSz / 2).toFixed(2)}" width="${boxSz}" height="${boxSz}" rx="0.28" fill="none" stroke="${isActive ? ink.accent : ink.gold}" stroke-width="${isActive ? '0.34' : '0.24'}"/>`;
+    if (isActive) {
+      out += `<circle cx="${(x + boxSz / 2).toFixed(2)}" cy="${cy}" r="${(boxSz * 0.22).toFixed(2)}" fill="${ink.accent}"/>`;
+    }
+    out += text42(labelTxt, +(x + boxSz + 1.2).toFixed(2), cy, Math.max(8, colW - boxSz - 1.4), fs, isActive ? ink.gold : ink.textCol, 'start', isActive ? 700 : 500);
+  }
+  if (list.length > maxItems) {
+    out += text42(`+${list.length - maxItems} MORE`, +(contentX + contentW).toFixed(2), +(bottom - footReserve - 0.8).toFixed(2), 18, 1.4, ink.gold, 'end', 600, 'IBM Plex Mono');
+  }
+  if (footStr) {
+    out += text42(footStr, +(contentX + contentW / 2).toFixed(2), +(bottom - 1.1).toFixed(2), contentW, 1.65, ink.gold, 'middle', 600, 'IBM Plex Mono');
+  }
+  out += `</g>`;
+  return out;
+}
+
+// Collector Back Layout 2: Kaiju Stat Sheet (pulls seal/card metrics & power/defense/speed bars, v42.79)
+function renderHeaderStatsBack42(c, g, ink, contentX, contentW, plate) {
+  const { top, bottom } = g;
+  const H = bottom - top;
+  if (contentW < 28 || H < 14) return error42(contentX + contentW / 2, top + H / 2);
+  const titleStr = String(c.hcName42 ?? (plate && plate.titleText) ?? 'MONSTER').trim();
+  const jpSub = String(c.hcJP42 || (plate && plate.jpName29) || '').trim();
+  const heightVal = String((plate && plate.uraHeight) || c.statHeight || '45m').trim();
+  const weightVal = String((plate && plate.uraWeight) || c.statWeight || '22,000t').trim();
+  const originVal = String((plate && plate.uraOrigin) || c.statOrigin || 'TOKYO BAY').trim();
+  const clampStat = (v, fb) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fb;
+  };
+  const pwr = clampStat(plate && plate.uraPower != null ? plate.uraPower : c.statPower, 85);
+  const def = clampStat(plate && plate.uraDefense != null ? plate.uraDefense : c.statDefense, 70);
+  const spd = clampStat(plate && plate.uraSpeed != null ? plate.uraSpeed : c.statSpeed, 60);
+
+  const headY = +(top + 1.6).toFixed(2);
+  const ruleY = +(top + 3.8).toFixed(2);
+  const footStr = [c.hcMaterial || '', c.hcCopyright || `© ${c.hcMaker42 ?? c.brandLeft ?? ''}`].map((v) => v.trim()).filter(Boolean).join('  ·  ');
+  const footReserve = footStr ? 3.0 : 0.6;
+  const bodyTop = ruleY + 1.3;
+  const bodyH = Math.max(6, bottom - footReserve - bodyTop);
+
+  const leftW = +(contentW * 0.44).toFixed(2);
+  const divX = +(contentX + leftW + 1.8).toFixed(2);
+  const rightX = +(divX + 1.8).toFixed(2);
+  const rightW = Math.max(14, +(contentX + contentW - rightX).toFixed(2));
+  const rowStep = bodyH / 3;
+
+  let out = `<g data-hc-back-layout="stats">`;
+  const headTitle = jpSub && jpSub !== titleStr ? `${titleStr}  ·  ${jpSub}` : titleStr;
+  out += text42(headTitle, contentX, headY, contentW - 22, 2.4, ink.gold, 'start', 700);
+  out += text42('DATA · 生態', +(contentX + contentW).toFixed(2), headY, 21, 1.65, ink.accent, 'end', 700, 'IBM Plex Mono');
+  out += `<line x1="${contentX}" y1="${ruleY}" x2="${(contentX + contentW).toFixed(2)}" y2="${ruleY}" stroke="${ink.gold}" stroke-width="0.3" opacity="0.7"/>`;
+  out += `<line x1="${divX}" y1="${(bodyTop - 0.3).toFixed(2)}" x2="${divX}" y2="${(bottom - footReserve - 0.3).toFixed(2)}" stroke="${ink.gold}" stroke-width="0.2" opacity="0.4"/>`;
+
+  const metrics = [
+    ['HEIGHT', heightVal],
+    ['WEIGHT', weightVal],
+    ['ORIGIN', originVal],
+  ];
+  metrics.forEach(([lbl, val], idx) => {
+    const cy = +(bodyTop + idx * rowStep + rowStep * 0.5).toFixed(2);
+    const lblW = Math.min(leftW * 0.42, 13.5);
+    out += text42(lbl, contentX, cy, lblW - 0.8, 1.55, ink.gold, 'start', 700, 'IBM Plex Mono');
+    out += text42(val, +(contentX + lblW).toFixed(2), cy, Math.max(6, leftW - lblW), 2.0, ink.textCol, 'start', 600);
+    if (idx < 2) {
+      const ly = +(bodyTop + (idx + 1) * rowStep).toFixed(2);
+      out += `<line x1="${contentX}" y1="${ly}" x2="${(contentX + leftW).toFixed(2)}" y2="${ly}" stroke="${ink.gold}" stroke-width="0.14" opacity="0.25"/>`;
+    }
+  });
+
+  const bars = [
+    ['PWR', pwr],
+    ['DEF', def],
+    ['SPD', spd],
+  ];
+  const barLblW = 7.4;
+  const barValW = 6.2;
+  const trackW = Math.max(8, rightW - barLblW - barValW - 1.2);
+  const trackH = +Math.max(1.5, Math.min(2.3, rowStep * 0.42)).toFixed(2);
+  bars.forEach(([lbl, val], idx) => {
+    const cy = +(bodyTop + idx * rowStep + rowStep * 0.5).toFixed(2);
+    const tx = +(rightX + barLblW).toFixed(2);
+    const ty = +(cy - trackH / 2).toFixed(2);
+    const fillW = +((trackW * val) / 100).toFixed(2);
+    out += text42(lbl, rightX, cy, barLblW - 0.6, 1.65, ink.gold, 'start', 700, 'IBM Plex Mono');
+    out += `<rect x="${tx}" y="${ty}" width="${trackW.toFixed(2)}" height="${trackH}" rx="0.35" fill="${ink.gold}" fill-opacity="0.18" stroke="${ink.gold}" stroke-width="0.2"/>`;
+    if (fillW > 0.2) {
+      out += `<rect x="${tx}" y="${ty}" width="${fillW}" height="${trackH}" rx="0.35" fill="${idx === 0 ? ink.accent : ink.gold}"/>`;
+    }
+    out += text42(String(val), +(rightX + rightW).toFixed(2), cy, barValW, 1.65, ink.textCol, 'end', 700, 'IBM Plex Mono');
+  });
+
+  if (footStr) {
+    out += text42(footStr, +(contentX + contentW / 2).toFixed(2), +(bottom - 1.0).toFixed(2), contentW, 1.6, ink.gold, 'middle', 600, 'IBM Plex Mono');
+  }
+  out += `</g>`;
+  return out;
+}
+
+// Collector Back Layout 3: Bilingual Columns (side-by-side EN left & JA right story + credits, v42.79)
+function renderHeaderBilingualBack42(c, g, ink, contentX, contentW, plate, issues) {
+  const { top, bottom } = g;
+  const H = bottom - top;
+  if (contentW < 30 || H < 14) {
+    if (issues) issues.push('copy');
+    return error42(contentX + contentW / 2, top + H / 2);
+  }
+  const fBrand = String(c.hcMaker42 ?? c.brandLeft ?? '').trim();
+  const titleStr = String(c.hcName42 ?? (plate && plate.titleText) ?? '').trim();
+  const jpTitle = String(c.hcJP42 || (plate && plate.jpName29) || '').trim();
+  const enRaw = String(c.hcStoryEn42 || (!/[\u3040-\u9fff]/.test(c.hcStory42 || '') ? c.hcStory42 || '' : '') || (plate && plate.uraLore && !/[\u3040-\u9fff]/.test(plate.uraLore) ? plate.uraLore : '')).trim();
+  const jaRaw = String(c.hcStoryJa42 || (/[\u3040-\u9fff]/.test(c.hcStory42 || '') ? c.hcStory42 || '' : '') || (plate && plate.uraLore && /[\u3040-\u9fff]/.test(plate.uraLore) ? plate.uraLore : '')).trim();
+
+  const headY = +(top + 1.4).toFixed(2);
+  const ruleY = +(top + 3.4).toFixed(2);
+  const footStr = [c.hcSculpt42 ? `SCULPT ${c.hcSculpt42}` : '', c.hcMaterial || '', c.hcCopyright || `© ${fBrand}`].map((v) => v.trim()).filter(Boolean).join('  ·  ');
+  const footReserve = footStr ? 3.0 : 0.6;
+  const colTop = ruleY + 3.0;
+  const colH = Math.max(4, bottom - footReserve - colTop);
+  const gap = 3.2;
+  const colW = +((contentW - gap) / 2).toFixed(2);
+  const leftX = +contentX.toFixed(2);
+  const midX = +(contentX + colW + gap / 2).toFixed(2);
+  const rightX = +(contentX + colW + gap).toFixed(2);
+
+  const fitCol = (txt) => {
+    if (!txt) return { fs: 1.9, lines: [] };
+    for (let fs = 2.1; fs >= 1.32; fs = +(fs - 0.13).toFixed(2)) {
+      const lines = flow42(txt, colW, fs);
+      if (lines.length * fs * 1.38 <= colH) return { fs, lines };
+    }
+    return null;
+  };
+  const enFit = fitCol(enRaw);
+  const jaFit = fitCol(jaRaw);
+  if (!enFit || !jaFit) {
+    if (issues) issues.push('copy');
+    return error42(contentX + contentW / 2, top + H / 2);
+  }
+
+  let out = `<g data-hc-back-layout="bilingual">`;
+  out += text42(titleStr || fBrand, leftX, headY, colW, 2.2, ink.gold, 'start', 700);
+  out += text42(jpTitle || fBrand, +(contentX + contentW).toFixed(2), headY, colW, 2.2, ink.gold, 'end', 700, 'Noto Sans JP');
+  out += `<line x1="${leftX}" y1="${ruleY}" x2="${(contentX + contentW).toFixed(2)}" y2="${ruleY}" stroke="${ink.gold}" stroke-width="0.28" opacity="0.65"/>`;
+  out += `<line x1="${midX}" y1="${(ruleY + 0.6).toFixed(2)}" x2="${midX}" y2="${(bottom - footReserve - 0.3).toFixed(2)}" stroke="${ink.gold}" stroke-width="0.18" opacity="0.38"/>`;
+  out += text42('ENGLISH', leftX, +(ruleY + 1.5).toFixed(2), colW, 1.35, ink.accent, 'start', 700, 'IBM Plex Mono');
+  out += text42('日本語', rightX, +(ruleY + 1.5).toFixed(2), colW, 1.35, ink.accent, 'start', 700, 'Noto Sans JP');
+
+  enFit.lines.forEach((ln, idx) => {
+    out += text42(ln, leftX, +(colTop + enFit.fs * (0.62 + idx * 1.38)).toFixed(2), colW, enFit.fs, ink.textCol, 'start', 400, 'IBM Plex Sans');
+  });
+  jaFit.lines.forEach((ln, idx) => {
+    out += text42(ln, rightX, +(colTop + jaFit.fs * (0.62 + idx * 1.38)).toFixed(2), colW, jaFit.fs, ink.textCol, 'start', 400, 'Noto Sans JP');
+  });
+  if (footStr) {
+    out += text42(footStr, +(contentX + contentW / 2).toFixed(2), +(bottom - 1.0).toFixed(2), contentW, 1.55, ink.gold, 'middle', 600, 'IBM Plex Mono');
+  }
+  out += `</g>`;
+  return out;
+}
+
 const say42 = (str) => pickLocaleLabel(str.split('|'));
 const faults42 = {
   copy: 'Back text overflows. Increase height or edit copy.|裏面の文章が収まりません。高さまたは文章を調整してください。|背面文字溢出|背面文字溢出|뒷면 글자 넘침|ข้อความด้านหลังล้น',
@@ -924,7 +1497,11 @@ function checkHeader42(s = stickers[ui.activeIdx]) {
   const minStapleX =
     c.hcShape === 'kaiju-crest'
       ? Math.max(9, Math.min(14, g.w * 0.14) * 0.55 + g.crown / 2)
-      : 9;
+      : c.hcShape === 'torii-wing'
+        ? Math.max(11.5, 3.2 + g.crown / 2 + 2)
+        : c.hcShape === 'pill-soft'
+          ? Math.max(10.5, Math.min(8.5, g.h * 0.22) + g.crown / 2)
+          : 9;
   if (
     g.positions.some(
       (x, i, a) =>
@@ -1161,7 +1738,8 @@ function renderHeaderSpotMaskSVG42(idPrefix = 'spot42-', opts = {}) {
         const span = botSafe - t;
         const mainStr = mark ? fBrandStr : fTitleStr;
         const titleFont = typeof resolveHeaderTitleFont42 === 'function' ? resolveHeaderTitleFont42(card, mainStr, hFont) : hFont;
-        const titleFs = Math.min(12, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38));
+        const titleScaleMul = Math.max(0.7, Math.min(1.3, (Number(card.hcTitleScale42) || 100) / 100));
+        const titleFs = Math.min(14.5, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38) * titleScaleMul);
         const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
         if (mainStr && typeof buildHeaderTitleSVG === 'function') {
           out += buildHeaderTitleSVG(`${pfx}sw`, mainStr, tcx, titleY, width, titleFs, titleFont, monoCols, warpMode, false, 'clean');
@@ -1210,7 +1788,8 @@ function renderHeaderSpotMaskSVG42(idPrefix = 'spot42-', opts = {}) {
       const span = botSafe - t;
       const mainStr = mark ? fBrandStr : fTitleStr;
       const titleFont = typeof resolveHeaderTitleFont42 === 'function' ? resolveHeaderTitleFont42(card, mainStr, hFont) : hFont;
-      const titleFs = Math.min(12, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38));
+      const titleScaleMul = Math.max(0.7, Math.min(1.3, (Number(card.hcTitleScale42) || 100) / 100));
+      const titleFs = Math.min(14.5, span * (scene || card.hcDesign42 === 'variant' ? 0.31 : 0.38) * titleScaleMul);
       const titleY = t + span * (warpMode === 'arch' ? 0.46 : 0.42) + pos;
       if (mainStr && typeof buildHeaderTitleSVG === 'function') {
         out += buildHeaderTitleSVG(`${pfx}ft`, mainStr, tcx, titleY, width, titleFs, titleFont, monoCols, warpMode, false, 'clean');
@@ -1231,6 +1810,9 @@ function renderHeaderSpotMaskSVG42(idPrefix = 'spot42-', opts = {}) {
     }
     if (hasTate && typeof buildHeaderTategakiBandSVG === 'function') {
       out += buildHeaderTategakiBandSVG(`${pfx}tt`, tateSide, g, { ...monoCols, baseBg: 'none' }, tateStr, kFont);
+    }
+    if (card.hcFlashBadge42 && card.hcFlashBadge42 !== 'none' && typeof buildHeaderFlashBadgeSVG === 'function') {
+      out += buildHeaderFlashBadgeSVG(`${pfx}fl`, card.hcFlashBadge42, card.hcFlashText42, g, monoCols, tateSide, card.hcStampMode === 'front');
     }
     if (card.hcStampMode === 'front' && typeof buildHeaderCollectorStampSVG === 'function') {
       out += buildHeaderCollectorStampSVG(`${pfx}st`, W - stampR - 5.8, botSafe - stampR + 1.8, stampR, card.hcStampTop, card.hcStampBottom, card.hcStampCenter, '#000000', kFont);
@@ -1309,6 +1891,7 @@ async function headerZip42(zip, all, bleed) {
         includeGuides: false,
         includeCropMarks: false,
         includeCutContour: false,
+        includeStockSim: false,
         widthAttr: g.w + pad + 'mm',
         heightAttr: 2 * g.h + pad + 'mm',
       });
@@ -1463,6 +2046,7 @@ function openHeader42() {
   let bagFlipped = false;
   let nudgeActive = false;
   let nudgeTarget = 'art';
+  let tplGroup42 = 'all';
   const foldCheckBtn = btn(views, t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), () => {
     nudgeActive = false;
     view = view === 'fold-check' ? 'folded-front' : 'fold-check';
@@ -1879,7 +2463,11 @@ function openHeader42() {
       arched:'Arched shoulders|アーチ肩|拱肩|拱肩|아치형|ไหล่โค้ง',
       scalloped:'Scalloped edge|波型|波浪邊|波浪边|물결형|ขอบหยัก',
       'kaiju-crest':'Kaiju crest|怪獣紋型|怪獸紋型|怪兽纹型|괴수 문장형|ทรงตราไคจู',
-      notched:'Ticket notch|切り欠き|票券切口|票券切口|티켓형|ขอบตั๋ว'},
+      notched:'Ticket notch|切り欠き|票券切口|票券切口|티켓형|ขอบตั๋ว',
+      'ema-gable':'Shrine gable|絵馬屋根型|繪馬屋簷型|绘马屋檐型|에마 지붕형|ทรงจั่วศาลเจ้า',
+      'torii-wing':'Torii wing|鳥居翼型|鳥居翼型|鸟居翼型|도리이 날개형|ทรงปีกโทริอิ',
+      'kumo-crest':'Cloud lip|瑞雲縁型|瑞雲邊緣|瑞云边缘|구름 가장자리|ขอบเมฆญี่ปุ่น',
+      'pill-soft':'Soft pill|丸角ソフト型|柔圓角型|柔圆角型|부드러운 라운드|มุมมนร่วมสมัย'},
     hcHoleType:{
       none:'No hole|穴なし|無孔|无孔|구멍 없음|ไม่เจาะรู',
       round:'Round hole|丸穴|圓孔|圆孔|원형 구멍|รูกลม',
@@ -1893,7 +2481,10 @@ function openHeader42() {
       edition:'Edition & credits|限定番号・クレジット|版號與名單|版号与名单|에디션 및 제작진|รุ่นและเครดิต',
       minimal:'Minimal|シンプル|簡約|简约|간결하게|เรียบง่าย',
       repeat:'Repeat front|表面と同じ|同正面|同正面|앞면과 동일|เหมือนด้านหน้า',
-      retail:'Retail barcode|販売用バーコード|零售條碼|零售条码|판매용 바코드|บาร์โค้ดขายปลีก'},
+      retail:'Retail barcode|販売用バーコード|零售條碼|零售条码|판매용 바코드|บาร์โค้ดขายปลีก',
+      lineup:'Series checklist|シリーズ一覧|系列清單|系列清单|시리즈 체크리스트|รายการสะสมทั้งชุด',
+      stats:'Kaijū stat sheet|怪獣データ|怪獸數據|怪兽数据|괴수 능력치|ข้อมูลพลังไคจู',
+      bilingual:'Bilingual columns (EN / JA)|日英二段組|雙語雙欄 (英/日)|双语双栏 (英/日)|한눈에 영/일 2단|สองภาษา (EN / JA)'},
     hcBackTheme:{
       match:'Match front|表面に合わせる|配合正面|匹配正面|앞면과 동일|ตามด้านหน้า',
       washi:'Cream washi|生成り和紙|米色和紙|米色和纸|미색 화지|วาชิสีครีม',
@@ -1936,6 +2527,21 @@ function openHeader42() {
     hcBackStyle42:{
       ledger:'Collector ledger (labeled)|標本台帳（項目見出し付）|典藏規格表（含標籤）|典藏规格表（含标签）|수집가 사양표|ตารางข้อมูลสะสม',
       plain:'Plain text lines|プレーン文章|純文字行|纯文字行|일반 텍스트|ข้อความเรียบ'},
+    hcFlashBadge42:{
+      none:'Off|なし|關閉|关闭|끄기|ปิด',
+      burst:'Starburst flash|ギザギザ星|星芒閃標|星芒闪标|스타버스트|แฉกดาว',
+      ribbon:'Corner ribbon|斜めリボン|斜角緞帶|斜角缎带|코너 리본|ริบบิ้นมุม',
+      seal:'Hanko seal tag|朱印タグ|朱印小章|朱印小章|도장 태그|ตราประทับ'},
+    hcPriceStyle42:{
+      circle:'Vintage circle|丸型プライス|圓形價標|圆形价标|원형 가격표|วงกลมราคา',
+      lozenge:'Pill lozenge|角丸帯|膠囊價標|胶囊价标|캡슐형|แถบราคา'},
+    hcStockFinish42:{
+      none:'Digital clean (off)|なし（フラット）|無材質模擬|无材质模拟|없음|ไม่จำลองผิว',
+      washi:'Warm Washi paper|温もり和紙|溫潤和紙|温润和纸|따뜻한 화지|กระดาษวาชิ',
+      matte:'Matte coated 350gsm|マットコート紙|霧面銅版紙|哑光铜版纸|무광 코팅지|กระดาษอาร์ตด้าน',
+      kraft:'Kraft chipboard|クラフト厚紙|牛皮厚卡|牛皮厚卡|크라프트 보드|กระดาษคราฟท์',
+      'silver-foil':'Silver foil board|銀ホイル台紙|銀箔卡紙|银箔卡纸|은박 보드|บอร์ดฟอยล์เงิน',
+      'holo-prism':'Holo prism board|ホロプリズム台紙|雷射稜鏡卡|镭射棱镜卡|홀로 프리즘|บอร์ดโฮโลแกรม'},
     hcStampMode:{none:'Off|なし|關閉|关闭|끄기|ปิด',front:words[0],back:words[1]}
   };
   function original(id){
@@ -1995,6 +2601,27 @@ function openHeader42() {
         card = { ...old, ...preset.patch };
         b.querySelector('svg')?.remove();
         b.insertAdjacentHTML('afterbegin', renderHeaderCardSVG('sc42' + preset.id, { viewMode: 'folded-front', includeGuides: false }));
+      } finally { card = old; }
+    }
+    for (const b of area.querySelectorAll('[data-named-tpl]')) {
+      const tpl = HEADER_NAMED_TEMPLATES42.find((x) => x.id === b.dataset.namedTpl);
+      if (!tpl) continue;
+      const old = card;
+      try {
+        card = { ...old, ...tpl.patch };
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML('afterbegin', renderHeaderCardSVG('nt42' + tpl.id, { viewMode: 'folded-front', includeGuides: false }));
+      } finally { card = old; }
+    }
+    const custList = getCustomHeaderTemplates42();
+    for (const b of area.querySelectorAll('[data-custom-tpl]')) {
+      const tpl = custList.find((x) => x.id === b.dataset.customTpl);
+      if (!tpl) continue;
+      const old = card;
+      try {
+        card = { ...old, ...tpl.patch };
+        b.querySelector('svg')?.remove();
+        b.insertAdjacentHTML('afterbegin', renderHeaderCardSVG('ct42' + tpl.id, { viewMode: 'folded-front', includeGuides: false }));
       } finally { card = old; }
     }
   }
@@ -2147,6 +2774,80 @@ function openHeader42() {
         sb.setAttribute('aria-pressed', String(isMatch));
       }
 
+      add('h3', t('Named templates (10)|テンプレート集 (10)|精選版型模板 (10)|精选版型模板 (10)|추천 템플릿 (10)|เทมเพลตแนะนำ (10)'));
+      const tplFilter = add('div', '');
+      tplFilter.id = 'headerTplFilter42';
+      tplFilter.className = 'cw-chips42';
+      for (const [gk, glbl] of [
+        ['all', 'All (10)|すべて (10)|全部 (10)|全部 (10)|전체 (10)|ทั้งหมด (10)'],
+        ['showa', 'Shōwa|昭和|昭和|昭和|쇼와|โชวะ'],
+        ['traditional', 'Traditional|伝統和風|傳統和風|传统和风|전통|ดั้งเดิม'],
+        ['modern', 'Indie & Gallery|現代・展示|現代與藝廊|现代与画廊|인디·갤러리|อินดี้'],
+      ]) {
+        const fb = btn(tplFilter, t(glbl), () => {
+          tplGroup42 = gk;
+          build();
+        });
+        fb.dataset.tplGroup = gk;
+        fb.setAttribute('aria-pressed', String(tplGroup42 === gk));
+      }
+      const tplGrid = add('div', '');
+      tplGrid.id = 'headerTemplates42';
+      tplGrid.className = 'tiles42 showcase-tiles42';
+      for (const tpl of HEADER_NAMED_TEMPLATES42) {
+        if (tplGroup42 !== 'all' && tpl.group !== tplGroup42) continue;
+        const tb = btn(tplGrid, t(tpl.label), () => {
+          change({ ...tpl.patch }, true, false);
+          toast(`Applied template: ${t(tpl.label)}`);
+        });
+        tb.dataset.namedTpl = tpl.id;
+        tb.setAttribute('aria-pressed', String(card.hcTemplate42 === tpl.id));
+      }
+
+      // Custom User Header Templates (save & reuse locally)
+      const custBox = add('div', '');
+      custBox.id = 'customHeaderTplBox42';
+      custBox.className = 'prepress-box42';
+      add('strong', t('My saved templates|保存したテンプレート|我的自訂模板|我的自定义模板|내 저장 템플릿|เทมเพลตที่บันทึกไว้'), custBox);
+      const saveRow = add('div', '', custBox);
+      saveRow.className = 'cust-tpl-save42';
+      const inpTplName = document.createElement('input');
+      inpTplName.id = 'inpCustomHeaderTplName42';
+      inpTplName.type = 'text';
+      inpTplName.maxLength = 32;
+      inpTplName.placeholder = t('Template name…|テンプレート名…|模板名稱…|模板名称…|템플릿 이름…|ชื่อเทมเพลต…');
+      saveRow.append(inpTplName);
+      const saveTplBtn = btn(saveRow, t('Save|保存|儲存|保存|저장|บันทึก'), () => {
+        const saved = saveCustomHeaderTemplate42(inpTplName.value || card.hcName42 || st.titleText || 'My Header', card);
+        inpTplName.value = '';
+        toast(`Saved header template: ${saved.name}`);
+        build();
+      });
+      saveTplBtn.id = 'btnSaveCustomHeaderTpl42';
+      const customTpls = getCustomHeaderTemplates42();
+      if (customTpls.length) {
+        const custGrid = add('div', '', custBox);
+        custGrid.id = 'customHeaderTemplates42';
+        custGrid.className = 'tiles42 showcase-tiles42';
+        for (const ct of customTpls) {
+          const wrap = add('div', '', custGrid);
+          wrap.className = 'cust-tpl-card42';
+          const tb = btn(wrap, ct.name, () => {
+            change({ ...ct.patch }, true, false);
+            toast(`Applied saved template: ${ct.name}`);
+          });
+          tb.dataset.customTpl = ct.id;
+          tb.setAttribute('aria-pressed', String(card.hcTemplate42 === ct.id));
+          const del = btn(wrap, '×', () => {
+            deleteCustomHeaderTemplate42(ct.id);
+            build();
+          });
+          del.className = 'cust-tpl-del42';
+          del.dataset.delCustomTpl = ct.id;
+          del.title = t('Delete template|テンプレートを削除|刪除模板|删除模板|템플릿 삭제|ลบเทมเพลต');
+        }
+      }
+
       add('h3', t('Layout archetypes|レイアウト構成|版型構成|版型构成|레이아웃 유형|โครงสร้างเลย์เอาต์'));
       const gallery = add('div', '');
       gallery.id = 'headerArchetypes42';
@@ -2169,6 +2870,8 @@ function openHeader42() {
       }
       refreshTiles();
       input('hcMaker42', t('Maker|メーカー名|品牌|品牌|제작자|ผู้ผลิต'), card.brandLeft);
+      input('hcCollabMaker42', t('Collab partner (×)|コラボ相手（×）|聯名夥伴（×）|联名伙伴（×）|콜라보 파트너 (×)|พันธมิตรคอลแลบ (×)'));
+      file('hcCollabLogo42', t('Collab logo (×)|コラボロゴ（×）|聯名標誌（×）|联名标志（×）|콜라보 로고 (×)|โลโก้คอลแลบ (×)'));
       const link = t('Use sticker name|シール名を連動|使用貼紙名|使用贴纸名|스티커 이름|ใช้ชื่อสติกเกอร์');
       const linked = card.hcName42 == null;
       select('nameLink42', link, linkChoices, linked ? 'yes' : 'no', (v) =>
@@ -2195,19 +2898,32 @@ function openHeader42() {
       }
       if (card.hcFont42 && !Object.hasOwn(fontMap42, card.hcFont42)) fontMap42[card.hcFont42] = card.hcFont42;
       select('hcFont42', t('Title font|タイトル書体|標題字體|标题字体|제목 서체|ฟอนต์หัวเรื่อง'), fontMap42, '');
-      select('hcTitleWarp', t('Title warp|文字ワープ|文字彎曲|文字弯曲|글자 왜곡|ดัดข้อความ'), original('hcTitleWarp'), 'none');
-      select(
-        'hcTitleStyle42',
-        t('Title treatment|タイトル装飾|標題裝飾|标题装饰|제목 장식|สไตล์หัวเรื่อง'),
-        Object.fromEntries(Object.entries(labels44.hcTitleStyle42).map(([k, v]) => [k, t(v)])),
-        'auto'
-      );
       const optMap = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, t(v)]));
+      num('hcTitleScale42', t('Title scale (%)|タイトル倍率 (%)|標題縮放 (%)|标题缩放 (%)|제목 크기 (%)|ขนาดหัวเรื่อง (%)'), 100, 70, 130, 5);
+      select('hcTitleWarp', t('Title warp|文字ワープ|文字彎曲|文字弯曲|글자 왜곡|ดัดข้อความ'), original('hcTitleWarp'), 'none');
+      select('hcTitleStyle42', t('Title treatment|タイトル装飾|標題裝飾|标题装饰|제목 장식|สไตล์หัวเรื่อง'), optMap(labels44.hcTitleStyle42), 'auto');
       select('hcFrameStyle42', t('Inner frame|飾り枠|內框樣式|内框样式|내부 프레임|กรอบด้านใน'), optMap(labels44.hcFrameStyle42), 'auto');
       select('hcGroundFx42', t('Background motif|背景表現|背景紋理|背景纹理|배경 효과|ลายพื้นหลัง'), optMap(labels44.hcGroundFx42), 'none');
       select('hcTategakiBand42', t('Vertical Japanese band|縦書き題簽|直排日文題簽|竖排日文题签|세로 일본어 띠|แถบภาษาญี่ปุ่นแนวตั้ง'), optMap(labels44.hcTategakiBand42), 'none');
+      select('hcStockFinish42', t('Board stock preview|台紙素材プレビュー|紙材預覽|纸材预览|용지 질감 미리보기|จำลองวัสดุกระดาษ'), optMap(labels44.hcStockFinish42), 'none');
       tick('hcRisoMode', t('Riso / halftone|リソ・網点|孔版網點|孔版网点|리소 / 망점|ริโซ / ฮาล์ฟโทน'));
       tick('hcAgedCard', t('Aged cardstock|古紙質感|復古紙質|复古纸质|빈티지 종이|กระดาษวินเทจ'));
+      add('h3', t('Packaging badges|販促バッジ・価格|包裝徽章與價標|包装徽章与价标|패키지 배지·가격|ป้ายและราคา'));
+      select('hcFlashBadge42', t('Corner flash|アイキャッチ|角標閃章|角标闪章|코너 플래시|ป้ายมุม'), optMap(labels44.hcFlashBadge42), 'none');
+      if (card.hcFlashBadge42 && card.hcFlashBadge42 !== 'none') {
+        input('hcFlashText42', t('Flash text|バッジ文字|徽章文字|徽章文字|배지 문구|ข้อความป้าย'), 'NEW!');
+        const flRow = add('div', '');
+        flRow.id = 'flashChips42';
+        flRow.className = 'cw-chips42';
+        for (const ft of HEADER_FLASH_PRESETS42) {
+          const b = btn(flRow, ft, () => change({ hcFlashText42: ft }));
+          b.setAttribute('aria-pressed', String((card.hcFlashText42 || '').toUpperCase() === ft.toUpperCase()));
+        }
+      }
+      input('hcPriceTag42', t('Price tag (optional)|価格表示（任意）|價標（選填）|价标（选填）|가격표 (선택)|ป้ายราคา (ไม่บังคับ)'));
+      if (String(card.hcPriceTag42 || '').trim()) {
+        select('hcPriceStyle42', t('Price style|価格枠|價標樣式|价标样式|가격표 모양|รูปแบบราคา'), optMap(labels44.hcPriceStyle42), 'circle');
+      }
       input('hcColorway', t('Colourway|カラー名|配色名|配色名|색상명|ชื่อสี'));
       const cwRow = add('div', '');
       cwRow.id = 'colourwayChips42';
@@ -2314,7 +3030,37 @@ function openHeader42() {
       );
       if (l !== 'repeat')
         select('hcBackTheme', t('Paper|用紙|紙|纸|용지|กระดาษ'), original('hcBackTheme'), 'match');
-      if (l === 'blocks') {
+      if (l === 'lineup') {
+        input('hcSeries42', t('Checklist heading|一覧見出し|清單標題|清单标题|체크리스트 제목|หัวข้อรายการ'), card.backTitle || 'SERIES LINEUP');
+      } else if (l === 'stats') {
+        input('statHeight', t('Height|身長|身高|身高|키|ความสูง'), '45m');
+        input('statWeight', t('Weight|体重|體重|体重|몸무게|น้ำหนัก'), '22,000t');
+        input('statOrigin', t('Origin|出身・出没地|出沒地|出没地|출몰지|ถิ่นกำเนิด'), 'TOKYO BAY');
+        num('statPower', t('Power (0–100)|攻撃力 (0–100)|攻擊力 (0–100)|攻击力 (0–100)|공격력 (0–100)|พลังโจมตี (0–100)'), 85, 0, 100, 1);
+        num('statDefense', t('Defense (0–100)|防御力 (0–100)|防禦力 (0–100)|防御力 (0–100)|방어력 (0–100)|พลังป้องกัน (0–100)'), 70, 0, 100, 1);
+        num('statSpeed', t('Speed (0–100)|俊敏さ (0–100)|敏捷度 (0–100)|敏捷度 (0–100)|속도 (0–100)|ความเร็ว (0–100)'), 60, 0, 100, 1);
+      } else if (l === 'bilingual') {
+        const biEcoBtn = btn(
+          area,
+          t('Pull EN + JA from Field Guide / Ecology|図鑑・生態から日英まとめて読込|從圖鑑匯入英日雙語|从图鉴导入英日双语|도감에서 영/일 가져오기|ดึงเรื่อง EN + JA จากชีวประวัติ'),
+          () => {
+            const enDraft = collectHeaderEcologyDraft42(st, 'en');
+            const jaDraft = collectHeaderEcologyDraft42(st, 'ja');
+            if (!enDraft.story && !jaDraft.story) {
+              toast(t('No Field Guide or ecology notes found for this plate.|この版の図鑑・生態データが見つかりません。|找不到生態資料。|未找到生态资料。|생태 자료가 없습니다.|ไม่พบข้อมูลชีวประวัติ'));
+              return;
+            }
+            const patch = {};
+            if (enDraft.story) patch.hcStoryEn42 = enDraft.story;
+            if (jaDraft.story) patch.hcStoryJa42 = jaDraft.story;
+            change(patch);
+            toast(t('Loaded English & Japanese ecology drafts.|日英の生態テキストを読み込みました。|已載入英日雙語草稿。|已载入英日双语草稿。|영/일 생태 초안을 불러왔습니다.|โหลดร่างสองภาษาแล้ว'));
+          }
+        );
+        biEcoBtn.id = 'btnPullBilingualEco42';
+        input('hcStoryEn42', t('English column|英文テキスト|英文欄|英文栏|영문 단락|คอลัมน์ภาษาอังกฤษ'), '', 'textarea');
+        input('hcStoryJa42', t('Japanese column|日本語テキスト|日文欄|日文栏|일본어 단락|คอลัมน์ภาษาญี่ปุ่น'), '', 'textarea');
+      } else if (l === 'blocks') {
         const backStyleMap = Object.fromEntries(Object.entries(labels44.hcBackStyle42).map(([k, v]) => [k, t(v)]));
         select('hcBackStyle42', t('Back typography|裏面スタイル|背面樣式|背面样式|뒷면 스타일|สไตล์ด้านหลัง'), backStyleMap, 'ledger');
         file('hcRear42', t('Back image|裏面の画像|背面圖|背面图|뒷면 그림|ภาพหลัง'));

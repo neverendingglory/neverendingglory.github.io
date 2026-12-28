@@ -1,3 +1,34 @@
+## 42.80
+- **Header Card Stock & Foil Board Simulation (`js/svg-card.js`, `js/header.js`, `js/state.js`, `js/tpl-card-panes.js`, `js/ui-sync.js`, `js/events-card.js`, `js/collections.js`)**:
+  - Added `hcStockFinish42` preview simulation (**Warm Washi**, **Matte Coated 350gsm**, **Kraft Chipboard**, **Silver Foil Board**, **Holo Prism Board**) rendered across folded, flat, bag-mockup, and thumbnail previews while automatically omitted (`includeStockSim: false`) from clean print-art SVGs in `Header_print.zip` so simulated stock textures never print onto physical foil or kraft boards.
+- **Expanded Real-World OPP Bag Sizes (`js/state.js`, `js/tpl-card-panes.js`)**:
+  - Added 4 standard sofubi header sizes to `HEADER_CARD_SIZES` and `#hcSize`: `90×70mm` (Mini Gacha), `110×80mm` (Small Sofubi), `150×100mm` (22cm Kaijū), and `180×120mm` (Jumbo DX).
+- **Save Custom Header Templates (`js/header.js`, `css/modals-themes.css`)**:
+  - Added local template saving (`#customHeaderTplBox42`) in Header Studio's Front tab with live SVG thumbnails, one-click apply (preserving physical bag size, hang hole, staples, and artwork), and delete, persisted offline via `readStudioPref` / `writeStudioPref`.
+- Added Playwright regression test `tests/header_stock_custom4280.py`.
+
+## 42.79
+- **Header Card Collector Back Layouts (3 new layouts) (`js/header.js`, `js/svg-card.js`, `js/state.js`, `js/tpl-card-panes.js`, `js/collections.js`)**:
+  - **Series Checklist (`lineup`)**: Auto-lists every plate in your active series (`stickers[]`, up to 12 in adaptive 1/2/3 columns) with pen-friendly collector checkboxes, badge numbers, figure names, active-plate marker, and figure count.
+  - **Kaijū Stat Sheet (`stats`)**: Displays Height, Weight, and Origin metrics alongside Power, Defense, and Speed segmented progress bars pulled from the active seal/card, with inline metric editors in Header Studio's Back tab.
+  - **Bilingual Columns (`bilingual`)**: Side-by-side English (left) and Japanese (right) columns (`hcStoryEn42`, `hcStoryJa42`) with a center hairline divider and a one-click **Pull EN + JA from Field Guide / Ecology** button (`#btnPullBilingualEco42`).
+- Added Playwright regression test `tests/header_backs4279.py`.
+
+## 42.78
+- **Header Card Die-Cut Silhouettes (4 new shapes) (`js/svg-card.js`, `js/header.js`, `js/tpl-card-panes.js`)**:
+  - Added **Shrine Gable (`ema-gable`)**, **Torii Wing (`torii-wing`)**, **Cloud Lip (`kumo-crest`)**, and **Soft Pill (`pill-soft`)** across folded previews (`buildHeaderHalfSilhouetteD`), mirrored flat-sheet `CUT` / `CutContour` RIP dielines (`buildHeaderFlatSilhouetteD`), geometrically inset inner frames (`buildHeaderInsetSilhouetteD` + `wagara` and `corners` framing), safe fold/staple geometry (`geometry42`, `headerSideInset42`, `checkHeader42`), and all 6 UI languages.
+  - Wired **Shrine Ema Plaque** to `ema-gable` and **WonFes Drop** to `pill-soft` in `HEADER_NAMED_TEMPLATES42`.
+- **Collab Split Dual-Logo & Partner Lockup (`js/svg-card.js`, `js/header.js`, `js/state.js`, `js/collections.js`)**:
+  - Added `hcCollabMaker42` (partner studio name) and `hcCollabLogo42` (dedicated second logo upload registered in project asset serialization) plus `buildHeaderCollabLockupSVG42()` rendering a crisp **Brand A × Brand B** lockup across both Studio designs (`mark`, `retro`, `variant`, `scene`, `panoramic`) and Classic layouts (`split-banner`, `centered`, `left-art`).
+- Added Playwright regression test `tests/header_shapes4278.py`.
+
+## 42.77
+- **Header Card Named Template Library (10) (`js/header.js`, `js/svg-card.js`, `js/state.js`, `js/tpl-card-panes.js`, `js/ui-sync.js`, `js/events-card.js`, `js/collections.js`)**:
+  - Added `HEADER_NAMED_TEMPLATES42` with 10 curated Japanese sofubi & print templates grouped by tradition (**Shōwa**: *Shōwa Marquee*, *Tokusatsu Magazine*, *Dagashiya Rack*; **Traditional**: *Kawaraban Broadside*, *Shrine Ema Plaque*, *Noren Curtain*; **Indie & Gallery**: *WonFes Drop*, *Gallery Monograph*, *Zine Risograph*, *Collab Split*), rendered with live SVG thumbnails and tradition filter pills inside Header Studio's Front tab without altering physical bag size, hang hole, or staples.
+  - **Packaging badges (`hcFlashBadge42`, `hcFlashText42`, `hcPriceTag42`, `hcPriceStyle42`)**: Added `buildHeaderFlashBadgeSVG()` (`burst` 14-point starburst, `ribbon` tilted corner ribbon, `seal` vermilion hanko tag with quick chips `NEW!`, `限定`, `GID`, `1ST RUN`, `SOFUBI`) and `buildHeaderPriceTagSVG()` (vintage Japanese `circle` or `lozenge` price mark), automatically clearing hang holes, staples, tategaki bands, and collector stamps, with Spot Foil plate registration and offline vector outlining.
+  - **Display title scaling (`hcTitleScale42`)**: Added 70%–130% title scale control wired across Studio designs, Classic layouts, and Spot Foil / Spot White plates.
+- Added Playwright regression test `tests/header_templates4277.py`.
+
 ## 42.76
 
 - Portrait phones show two larger previews at a time. Each star has a 44px target below the image. Single-page filters hide the arrows.

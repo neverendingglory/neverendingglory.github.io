@@ -1575,6 +1575,29 @@ function buildHeaderHalfSilhouetteD(shape, W, halfH) {
     const ch = 4.0;
     return `M ${s1.toFixed(2)},0 L ${(W - s1).toFixed(2)},0 L ${(W - s1 * 0.45).toFixed(2)},${stepY.toFixed(2)} L ${W.toFixed(2)},${stepY.toFixed(2)} L ${W.toFixed(2)},${(halfH - ch).toFixed(2)} L ${(W - ch).toFixed(2)},${halfH.toFixed(2)} L ${ch.toFixed(2)},${halfH.toFixed(2)} L 0,${(halfH - ch).toFixed(2)} L 0,${stepY.toFixed(2)} L ${(s1 * 0.45).toFixed(2)},${stepY.toFixed(2)} Z`;
   }
+  if (shape === 'ema-gable') {
+    const rx = Math.min(26, W * 0.24);
+    const py = Math.min(6.2, halfH * 0.16);
+    const ch = 2.6;
+    return `M ${rx.toFixed(2)},0 L ${(W - rx).toFixed(2)},0 L ${W.toFixed(2)},${py.toFixed(2)} L ${W.toFixed(2)},${(halfH - ch).toFixed(2)} L ${(W - ch).toFixed(2)},${halfH.toFixed(2)} L ${ch.toFixed(2)},${halfH.toFixed(2)} L 0,${(halfH - ch).toFixed(2)} L 0,${py.toFixed(2)} Z`;
+  }
+  if (shape === 'torii-wing') {
+    const wx = Math.min(12, W * 0.12);
+    const wy = Math.min(5.2, halfH * 0.13);
+    const fl = 3.2;
+    const r = 2.4;
+    return `M ${wx.toFixed(2)},0 L ${(W - wx).toFixed(2)},0 Q ${(W - wx * 0.25).toFixed(2)},${(wy * 0.55).toFixed(2)} ${W.toFixed(2)},${wy.toFixed(2)} L ${(W - fl).toFixed(2)},${(wy + 3.2).toFixed(2)} L ${(W - fl).toFixed(2)},${(halfH - r).toFixed(2)} Q ${(W - fl).toFixed(2)},${halfH.toFixed(2)} ${(W - fl - r).toFixed(2)},${halfH.toFixed(2)} L ${(fl + r).toFixed(2)},${halfH.toFixed(2)} Q ${fl.toFixed(2)},${halfH.toFixed(2)} ${fl.toFixed(2)},${(halfH - r).toFixed(2)} L ${fl.toFixed(2)},${(wy + 3.2).toFixed(2)} L 0,${wy.toFixed(2)} Q ${(wx * 0.25).toFixed(2)},${(wy * 0.55).toFixed(2)} ${wx.toFixed(2)},0 Z`;
+  }
+  if (shape === 'kumo-crest') {
+    const baseY = halfH - 3.6;
+    const dipY = halfH - 2.2;
+    return `M 0,0 L ${W.toFixed(2)},0 L ${W.toFixed(2)},${baseY.toFixed(2)} Q ${(W * 0.86).toFixed(2)},${(halfH + 0.6).toFixed(2)} ${(W * 0.72).toFixed(2)},${dipY.toFixed(2)} Q ${(W * 0.5).toFixed(2)},${(halfH + 1.8).toFixed(2)} ${(W * 0.28).toFixed(2)},${dipY.toFixed(2)} Q ${(W * 0.14).toFixed(2)},${(halfH + 0.6).toFixed(2)} 0,${baseY.toFixed(2)} Z`;
+  }
+  if (shape === 'pill-soft') {
+    const rt = Math.min(4.5, halfH * 0.12);
+    const rb = Math.min(8.5, halfH * 0.22);
+    return `M ${rt.toFixed(2)},0 L ${(W - rt).toFixed(2)},0 Q ${W.toFixed(2)},0 ${W.toFixed(2)},${rt.toFixed(2)} L ${W.toFixed(2)},${(halfH - rb).toFixed(2)} Q ${W.toFixed(2)},${halfH.toFixed(2)} ${(W - rb).toFixed(2)},${halfH.toFixed(2)} L ${rb.toFixed(2)},${halfH.toFixed(2)} Q 0,${halfH.toFixed(2)} 0,${(halfH - rb).toFixed(2)} L 0,${rt.toFixed(2)} Q 0,0 ${rt.toFixed(2)},0 Z`;
+  }
   return `M 0,0 H ${W} V ${halfH} H 0 Z`;
 }
 
@@ -1641,6 +1664,66 @@ function buildHeaderFlatSilhouetteD(shape, W, H) {
       `L 0,${(halfH - stepY).toFixed(2)} L 0,${ch.toFixed(2)} Z`,
     ].join(' ');
   }
+  if (shape === 'ema-gable') {
+    const rx = Math.min(26, W * 0.24);
+    const py = Math.min(6.2, halfH * 0.16);
+    const ch = 2.6;
+    return [
+      `M ${ch.toFixed(2)},0 L ${(W - ch).toFixed(2)},0 L ${W.toFixed(2)},${ch.toFixed(2)}`,
+      `L ${W.toFixed(2)},${(halfH - py).toFixed(2)} L ${(W - rx).toFixed(2)},${halfH.toFixed(2)}`,
+      `L ${W.toFixed(2)},${(halfH + py).toFixed(2)} L ${W.toFixed(2)},${(H - ch).toFixed(2)}`,
+      `L ${(W - ch).toFixed(2)},${H.toFixed(2)} L ${ch.toFixed(2)},${H.toFixed(2)} L 0,${(H - ch).toFixed(2)}`,
+      `L 0,${(halfH + py).toFixed(2)} L ${rx.toFixed(2)},${halfH.toFixed(2)}`,
+      `L 0,${(halfH - py).toFixed(2)} L 0,${ch.toFixed(2)} Z`,
+    ].join(' ');
+  }
+  if (shape === 'torii-wing') {
+    const wx = Math.min(12, W * 0.12);
+    const wy = Math.min(5.2, halfH * 0.13);
+    const fl = 3.2;
+    const r = 2.4;
+    return [
+      `M ${(fl + r).toFixed(2)},0 L ${(W - fl - r).toFixed(2)},0 Q ${(W - fl).toFixed(2)},0 ${(W - fl).toFixed(2)},${r.toFixed(2)}`,
+      `L ${(W - fl).toFixed(2)},${(halfH - wy - 3.2).toFixed(2)} L ${W.toFixed(2)},${(halfH - wy).toFixed(2)}`,
+      `Q ${(W - wx * 0.25).toFixed(2)},${(halfH - wy * 0.55).toFixed(2)} ${(W - wx).toFixed(2)},${halfH.toFixed(2)}`,
+      `Q ${(W - wx * 0.25).toFixed(2)},${(halfH + wy * 0.55).toFixed(2)} ${W.toFixed(2)},${(halfH + wy).toFixed(2)}`,
+      `L ${(W - fl).toFixed(2)},${(halfH + wy + 3.2).toFixed(2)} L ${(W - fl).toFixed(2)},${(H - r).toFixed(2)}`,
+      `Q ${(W - fl).toFixed(2)},${H.toFixed(2)} ${(W - fl - r).toFixed(2)},${H.toFixed(2)} L ${(fl + r).toFixed(2)},${H.toFixed(2)}`,
+      `Q ${fl.toFixed(2)},${H.toFixed(2)} ${fl.toFixed(2)},${(H - r).toFixed(2)} L ${fl.toFixed(2)},${(halfH + wy + 3.2).toFixed(2)}`,
+      `L 0,${(halfH + wy).toFixed(2)} Q ${(wx * 0.25).toFixed(2)},${(halfH + wy * 0.55).toFixed(2)} ${wx.toFixed(2)},${halfH.toFixed(2)}`,
+      `Q ${(wx * 0.25).toFixed(2)},${(halfH - wy * 0.55).toFixed(2)} 0,${(halfH - wy).toFixed(2)}`,
+      `L ${fl.toFixed(2)},${(halfH - wy - 3.2).toFixed(2)} L ${fl.toFixed(2)},${r.toFixed(2)} Q ${fl.toFixed(2)},0 ${(fl + r).toFixed(2)},0 Z`,
+    ].join(' ');
+  }
+  if (shape === 'kumo-crest') {
+    const topBase = 3.6;
+    const topDip = 2.2;
+    const botBase = H - 3.6;
+    const botDip = H - 2.2;
+    return [
+      `M 0,${topBase.toFixed(2)} Q ${(W * 0.14).toFixed(2)},-0.6 ${(W * 0.28).toFixed(2)},${topDip.toFixed(2)}`,
+      `Q ${(W * 0.5).toFixed(2)},-1.8 ${(W * 0.72).toFixed(2)},${topDip.toFixed(2)}`,
+      `Q ${(W * 0.86).toFixed(2)},-0.6 ${W.toFixed(2)},${topBase.toFixed(2)}`,
+      `L ${W.toFixed(2)},${botBase.toFixed(2)}`,
+      `Q ${(W * 0.86).toFixed(2)},${(H + 0.6).toFixed(2)} ${(W * 0.72).toFixed(2)},${botDip.toFixed(2)}`,
+      `Q ${(W * 0.5).toFixed(2)},${(H + 1.8).toFixed(2)} ${(W * 0.28).toFixed(2)},${botDip.toFixed(2)}`,
+      `Q ${(W * 0.14).toFixed(2)},${(H + 0.6).toFixed(2)} 0,${botBase.toFixed(2)} Z`,
+    ].join(' ');
+  }
+  if (shape === 'pill-soft') {
+    const rt = Math.min(4.5, halfH * 0.12);
+    const rb = Math.min(8.5, halfH * 0.22);
+    return [
+      `M ${rb.toFixed(2)},0 L ${(W - rb).toFixed(2)},0 Q ${W.toFixed(2)},0 ${W.toFixed(2)},${rb.toFixed(2)}`,
+      `L ${W.toFixed(2)},${(halfH - rt).toFixed(2)} Q ${W.toFixed(2)},${halfH.toFixed(2)} ${(W - rt).toFixed(2)},${halfH.toFixed(2)}`,
+      `Q ${W.toFixed(2)},${halfH.toFixed(2)} ${W.toFixed(2)},${(halfH + rt).toFixed(2)}`,
+      `L ${W.toFixed(2)},${(H - rb).toFixed(2)} Q ${W.toFixed(2)},${H.toFixed(2)} ${(W - rb).toFixed(2)},${H.toFixed(2)}`,
+      `L ${rb.toFixed(2)},${H.toFixed(2)} Q 0,${H.toFixed(2)} 0,${(H - rb).toFixed(2)}`,
+      `L 0,${(halfH + rt).toFixed(2)} Q 0,${halfH.toFixed(2)} ${rt.toFixed(2)},${halfH.toFixed(2)}`,
+      `Q 0,${halfH.toFixed(2)} 0,${(halfH - rt).toFixed(2)}`,
+      `L 0,${rb.toFixed(2)} Q 0,0 ${rb.toFixed(2)},0 Z`,
+    ].join(' ');
+  }
   return `M 0,0 H ${W} V ${H} H 0 Z`;
 }
 
@@ -1688,6 +1771,29 @@ function buildHeaderInsetSilhouetteD(shape, W, halfH, inset = 2.2) {
     const bc = Math.max(1.2, ch - i * 0.35);
     return `M ${f(topX1)},${f(i)} L ${f(topX2)},${f(i)} L ${f(shX2)},${f(sy)} L ${f(W - i)},${f(sy)} L ${f(W - i)},${f(halfH - i - bc)} L ${f(W - i - bc)},${f(halfH - i)} L ${f(i + bc)},${f(halfH - i)} L ${f(i)},${f(halfH - i - bc)} L ${f(i)},${f(sy)} L ${f(shX1)},${f(sy)} Z`;
   }
+  if (shape === 'ema-gable') {
+    const rx = Math.min(26, W * 0.24) + i * 0.45;
+    const py = Math.min(6.2, halfH * 0.16) + i * 0.82;
+    const bc = Math.max(1.0, 2.6 - i * 0.35);
+    return `M ${f(rx)},${f(i)} L ${f(W - rx)},${f(i)} L ${f(W - i)},${f(py)} L ${f(W - i)},${f(halfH - i - bc)} L ${f(W - i - bc)},${f(halfH - i)} L ${f(i + bc)},${f(halfH - i)} L ${f(i)},${f(halfH - i - bc)} L ${f(i)},${f(py)} Z`;
+  }
+  if (shape === 'torii-wing') {
+    const wx = Math.min(12, W * 0.12) + i * 0.5;
+    const wy = Math.min(5.2, halfH * 0.13) + i * 0.72;
+    const fl = 3.2 + i;
+    const r = Math.max(0.8, 2.4 - i * 0.45);
+    return `M ${f(wx)},${f(i)} L ${f(W - wx)},${f(i)} Q ${f(W - wx * 0.3)},${f(wy * 0.6)} ${f(W - i * 0.9)},${f(wy)} L ${f(W - fl)},${f(wy + 3.0)} L ${f(W - fl)},${f(halfH - i - r)} Q ${f(W - fl)},${f(halfH - i)} ${f(W - fl - r)},${f(halfH - i)} L ${f(fl + r)},${f(halfH - i)} Q ${f(fl)},${f(halfH - i)} ${f(fl)},${f(halfH - i - r)} L ${f(fl)},${f(wy + 3.0)} L ${f(i * 0.9)},${f(wy)} Q ${f(wx * 0.3)},${f(wy * 0.6)} ${f(wx)},${f(i)} Z`;
+  }
+  if (shape === 'kumo-crest') {
+    const baseY = halfH - 3.6 - i;
+    const dipY = halfH - 2.2 - i;
+    return `M ${f(i)},${f(i)} L ${f(W - i)},${f(i)} L ${f(W - i)},${f(baseY)} Q ${f(i + (W - 2 * i) * 0.86)},${f(halfH + 0.6 - i)} ${f(i + (W - 2 * i) * 0.72)},${f(dipY)} Q ${f(W * 0.5)},${f(halfH + 1.8 - i)} ${f(i + (W - 2 * i) * 0.28)},${f(dipY)} Q ${f(i + (W - 2 * i) * 0.14)},${f(halfH + 0.6 - i)} ${f(i)},${f(baseY)} Z`;
+  }
+  if (shape === 'pill-soft') {
+    const rt = Math.max(1.0, Math.min(4.5, halfH * 0.12) - i * 0.65);
+    const rb = Math.max(1.5, Math.min(8.5, halfH * 0.22) - i * 0.8);
+    return `M ${f(i + rt)},${f(i)} L ${f(W - i - rt)},${f(i)} Q ${f(W - i)},${f(i)} ${f(W - i)},${f(i + rt)} L ${f(W - i)},${f(halfH - i - rb)} Q ${f(W - i)},${f(halfH - i)} ${f(W - i - rb)},${f(halfH - i)} L ${f(i + rb)},${f(halfH - i)} Q ${f(i)},${f(halfH - i)} ${f(i)},${f(halfH - i - rb)} L ${f(i)},${f(i + rt)} Q ${f(i)},${f(i)} ${f(i + rt)},${f(i)} Z`;
+  }
   return `M ${f(i)},${f(i)} H ${f(W - i)} V ${f(halfH - i)} H ${f(i)} Z`;
 }
 
@@ -1711,7 +1817,7 @@ function buildHeaderFrameSVG(idPrefix, shape, W, halfH, cols, frameStyle, risoOn
         ? buildCutlerPatternDef(patId, patKey, cols.gold, cols.accent, 4.2, 0.28)
         : '';
     const bandH = 3.0;
-    const botY = +(halfH - (shape === 'scalloped' ? 5.8 : 2.3) - bandH).toFixed(2);
+    const botY = +(halfH - (shape === 'scalloped' || shape === 'kumo-crest' ? 6.0 : 2.3) - bandH).toFixed(2);
     return `<g id="${idPrefix}hcFrame" data-hc-frame="wagara">
       <defs>${patDef}<clipPath id="${clipId}"><path d="${outerD}"/></clipPath></defs>
       ${risoEcho}
@@ -1728,10 +1834,10 @@ function buildHeaderFrameSVG(idPrefix, shape, W, halfH, cols, frameStyle, risoOn
     </g>`;
   }
   if (style === 'corners') {
-    const topX = shape === 'arched' ? Math.min(18, W * 0.17) + 1.5 : shape === 'kaiju-crest' ? Math.min(14, W * 0.14) + 1.4 : shape === 'notched' ? 7.4 : 5.6;
-    const topY = shape === 'kaiju-crest' ? Math.min(6, halfH * 0.15) + 2.6 : shape === 'notched' ? 7.4 : 5.6;
-    const botX = shape === 'notched' ? 7.4 : 5.6;
-    const botY = halfH - (shape === 'scalloped' ? 7.8 : shape === 'notched' ? 7.4 : 5.6);
+    const topX = shape === 'arched' ? Math.min(18, W * 0.17) + 1.5 : shape === 'ema-gable' ? Math.min(26, W * 0.24) + 1.2 : shape === 'kaiju-crest' ? Math.min(14, W * 0.14) + 1.4 : shape === 'torii-wing' ? 8.8 : shape === 'notched' ? 7.4 : 5.6;
+    const topY = shape === 'kaiju-crest' || shape === 'ema-gable' || shape === 'torii-wing' ? Math.min(6.2, halfH * 0.16) + 2.6 : shape === 'notched' ? 7.4 : 5.6;
+    const botX = shape === 'torii-wing' ? 8.8 : shape === 'pill-soft' ? 8.2 : shape === 'notched' ? 7.4 : 5.6;
+    const botY = halfH - (shape === 'scalloped' || shape === 'kumo-crest' ? 8.0 : shape === 'notched' || shape === 'pill-soft' ? 7.4 : 5.6);
     const pts = [
       [topX, topY],
       [W - topX, topY],
@@ -1891,6 +1997,124 @@ function buildHeaderTategakiBandSVG(idPrefix, side, g, cols, rawText, kFont) {
     <rect x="${(bx + 0.7).toFixed(2)}" y="${(by + 0.7).toFixed(2)}" width="${(bandW - 1.4).toFixed(2)}" height="${(bh - 1.4).toFixed(2)}" rx="0.25" fill="none" stroke="${cols.accent}" stroke-width="0.22"/>
     ${glyphs}
   </g>`;
+}
+
+
+// Toy-packaging corner flash / starburst badge (v42.77) — clears hang hole, staples & tategaki band
+function buildHeaderFlashBadgeSVG(idPrefix, badgeMode, rawText, g, cols, tateSide = 'none', hasStampFront = false) {
+  if (!badgeMode || badgeMode === 'none') return '';
+  const txt = String(rawText || 'NEW!').trim().slice(0, 14);
+  if (!txt) return '';
+  const { w, top, bottom } = g;
+  const H = bottom - top;
+  if (H < 10) return '';
+  const onLeft = tateSide === 'right';
+  const r = +Math.min(5.6, Math.max(3.8, H * 0.21)).toFixed(2);
+  const cx = +(onLeft ? 5.6 + r : w - 5.6 - r).toFixed(2);
+  const cy = +(top + r * 0.72).toFixed(2);
+  const hasCjk = /[\u3000-\u30ff\u3400-\u9fff]/.test(txt);
+  const fontFam = hasCjk ? 'Noto Sans JP' : 'IBM Plex Mono';
+  const fontStack = hasCjk ? `'Noto Sans JP', 'Dela Gothic One', sans-serif` : `'IBM Plex Mono', 'Noto Sans JP', monospace`;
+  const fillBg = cols.accent === 'none' ? '#000000' : cols.accent;
+  const strokeCol = cols.gold === 'none' ? '#000000' : cols.gold;
+  const textCol = fillBg === '#000000' ? '#ffffff' : '#faf4e6';
+
+  if (badgeMode === 'burst') {
+    const spikes = 14;
+    const rOut = r * 1.12;
+    const rIn = r * 0.78;
+    const pts = [];
+    for (let i = 0; i < spikes * 2; i++) {
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const rad = i % 2 === 0 ? rOut : rIn;
+      pts.push(`${(Math.cos(a) * rad).toFixed(2)},${(Math.sin(a) * rad).toFixed(2)}`);
+    }
+    const fit = fitSvgTextToWidth(txt, Math.min(2.3, r * 0.44), rIn * 1.65, 0.06, 1.25, fontFam, 700);
+    return `<g id="${idPrefix}hcFlash" data-hc-flash="burst" transform="translate(${cx},${cy}) rotate(${onLeft ? -11 : 11})">
+      <polygon points="${pts.join(' ')}" fill="${fillBg}" stroke="${strokeCol}" stroke-width="0.32" stroke-linejoin="miter"/>
+      <text x="0" y="0.1" font-family="${fontStack}" font-weight="700" font-size="${fit.fontSize}" fill="${textCol}" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${escXml(txt)}</text>
+    </g>`;
+  }
+
+  if (badgeMode === 'ribbon') {
+    const rw = +Math.min(22, Math.max(12, r * 3.1)).toFixed(2);
+    const rh = +Math.min(4.6, Math.max(3.4, r * 0.78)).toFixed(2);
+    const rx = +(onLeft ? 5.2 : w - 5.2 - rw).toFixed(2);
+    const ry = +(top + 0.6).toFixed(2);
+    const fit = fitSvgTextToWidth(txt, Math.min(2.15, rh * 0.56), rw - 2.2, 0.08, 1.2, fontFam, 700);
+    return `<g id="${idPrefix}hcFlash" data-hc-flash="ribbon" transform="rotate(${onLeft ? -4 : 4} ${(rx + rw / 2).toFixed(2)} ${(ry + rh / 2).toFixed(2)})">
+      <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="0.55" fill="${fillBg}" stroke="${strokeCol}" stroke-width="0.28"/>
+      <text x="${(rx + rw / 2).toFixed(2)}" y="${(ry + rh / 2 + 0.1).toFixed(2)}" font-family="${fontStack}" font-weight="700" font-size="${fit.fontSize}" fill="${textCol}" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${escXml(txt)}</text>
+    </g>`;
+  }
+
+  // 'seal' — compact square Japanese hanko-style flash badge
+  const sz = +(r * 1.45).toFixed(2);
+  const fit = fitSvgTextToWidth(txt, Math.min(2.6, sz * 0.42), sz - 1.4, 0.04, 1.2, fontFam, 700);
+  return `<g id="${idPrefix}hcFlash" data-hc-flash="seal" transform="translate(${cx},${cy}) rotate(${onLeft ? -6 : 6})">
+    <rect x="${(-sz / 2).toFixed(2)}" y="${(-sz / 2).toFixed(2)}" width="${sz}" height="${sz}" rx="0.6" fill="#A9261D" stroke="#FAF3E3" stroke-width="0.32"/>
+    <rect x="${(-sz / 2 + 0.65).toFixed(2)}" y="${(-sz / 2 + 0.65).toFixed(2)}" width="${(sz - 1.3).toFixed(2)}" height="${(sz - 1.3).toFixed(2)}" rx="0.3" fill="none" stroke="#FAF3E3" stroke-width="0.2"/>
+    <text x="0" y="0.1" font-family="${fontStack}" font-weight="700" font-size="${fit.fontSize}" fill="#FAF3E3" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${escXml(txt)}</text>
+  </g>`;
+}
+
+// Vintage Japanese toy-shop price circle or lozenge (v42.77)
+function buildHeaderPriceTagSVG(idPrefix, rawPrice, styleMode, g, cols, hasStampFront = false, tateSide = 'none') {
+  const txt = String(rawPrice || '').trim().slice(0, 16);
+  if (!txt) return '';
+  const { w, top, bottom } = g;
+  const H = bottom - top;
+  if (H < 10) return '';
+  const onLeft = hasStampFront || tateSide === 'right';
+  const hasCjk = /[\u3000-\u30ff\u3400-\u9fff]/.test(txt);
+  const fontFam = hasCjk ? 'Noto Sans JP' : 'IBM Plex Mono';
+  const fontStack = hasCjk ? `'Noto Sans JP', 'IBM Plex Mono', sans-serif` : `'IBM Plex Mono', 'Noto Sans JP', monospace`;
+  const bg = cols.baseBg && cols.baseBg !== 'none' ? cols.baseBg : '#faf4e6';
+  const strokeCol = cols.gold || '#1d1b18';
+  const textCol = cols.textCol || '#1d1b18';
+
+  if (styleMode === 'lozenge') {
+    const pw = +Math.min(22, Math.max(12.5, txt.length * 1.45 + 4.2)).toFixed(2);
+    const ph = 4.4;
+    const px = +(onLeft ? 5.6 : w - 5.6 - pw).toFixed(2);
+    const py = +(bottom - ph - 0.6).toFixed(2);
+    const fit = fitSvgTextToWidth(txt, 2.05, pw - 2.4, 0.06, 1.2, fontFam, 700);
+    return `<g id="${idPrefix}hcPrice" data-hc-price="lozenge">
+      <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${(ph / 2).toFixed(2)}" fill="${bg}" stroke="${strokeCol}" stroke-width="0.34"/>
+      <text x="${(px + pw / 2).toFixed(2)}" y="${(py + ph / 2 + 0.1).toFixed(2)}" font-family="${fontStack}" font-weight="700" font-size="${fit.fontSize}" fill="${textCol}" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${escXml(txt)}</text>
+    </g>`;
+  }
+
+  const r = +Math.min(4.8, Math.max(3.6, H * 0.18)).toFixed(2);
+  const cx = +(onLeft ? 5.8 + r : w - 5.8 - r).toFixed(2);
+  const cy = +(bottom - r - 0.4).toFixed(2);
+  const fit = fitSvgTextToWidth(txt, Math.min(2.1, r * 0.46), r * 1.68, 0.04, 1.15, fontFam, 700);
+  return `<g id="${idPrefix}hcPrice" data-hc-price="circle">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg}" stroke="${strokeCol}" stroke-width="0.36"/>
+    <circle cx="${cx}" cy="${cy}" r="${(r - 0.65).toFixed(2)}" fill="none" stroke="${cols.accent || strokeCol}" stroke-width="0.2" stroke-dasharray="1.1 0.6"/>
+    <text x="${cx}" y="${(cy + 0.1).toFixed(2)}" font-family="${fontStack}" font-weight="700" font-size="${fit.fontSize}" fill="${textCol}" text-anchor="middle" dominant-baseline="central"${fit.textLengthAttr}>${escXml(txt)}</text>
+  </g>`;
+}
+
+
+// Dual-brand Collab Split lockup (Brand A × Brand B logos or names, v42.78)
+function buildHeaderCollabLockupSVG42(cx, cy, maxW, maxH, cols, logoA, makerA, logoB, makerB) {
+  if (!logoB && !String(makerB || '').trim()) return '';
+  const halfW = Math.max(8, (maxW - 5.2) / 2);
+  const xSym = `<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'Montserrat', 'Noto Sans JP', sans-serif" font-weight="800" font-size="${Math.min(3.4, maxH * 0.72).toFixed(2)}" fill="${cols.accent || cols.gold}" text-anchor="middle" dominant-baseline="central">×</text>`;
+  const renderSide = (logoUrl, nameStr, leftX, sideW, anchor) => {
+    if (logoUrl) {
+      return `<svg x="${leftX.toFixed(2)}" y="${(cy - maxH / 2).toFixed(2)}" width="${sideW.toFixed(2)}" height="${maxH.toFixed(2)}" overflow="hidden"><image href="${escXml(logoUrl)}" width="${sideW.toFixed(2)}" height="${maxH.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></svg>`;
+    }
+    const clean = String(nameStr || '').trim();
+    if (!clean) return '';
+    const fit = fitSvgTextToWidth(clean, Math.min(3.0, maxH * 0.62), sideW - 1, 0.2, 1.35, 'Montserrat', 700);
+    const tx = anchor === 'end' ? leftX + sideW - 0.6 : anchor === 'start' ? leftX + 0.6 : leftX + sideW / 2;
+    return `<text x="${tx.toFixed(2)}" y="${cy.toFixed(2)}" font-family="'Montserrat', 'Dela Gothic One', 'Noto Sans JP', sans-serif" font-weight="700" font-size="${fit.fontSize}" fill="${cols.textCol}" text-anchor="${anchor}" dominant-baseline="central" letter-spacing="${fit.tracking}"${fit.textLengthAttr}>${escXml(clean)}</text>`;
+  };
+  const leftSide = renderSide(logoA, makerA, cx - 2.6 - halfW, halfW, logoA ? 'middle' : 'end');
+  const rightSide = renderSide(logoB, makerB, cx + 2.6, halfW, logoB ? 'middle' : 'start');
+  return `<g data-hc-collab="1">${leftSide}${xSym}${rightSide}</g>`;
 }
 
 // Weathered circular collector / studio rubber stamp (pure SVG curved arcs + ink distress)
@@ -2069,6 +2293,77 @@ function wrapTextToLines(str, maxWidthMm, fontFamily, fontWeight, fontSize, maxL
   return lines;
 }
 
+
+// Cardstock & Foil Board preview simulation (v42.80) — preview-only, omitted from clean print-art exports
+function buildHeaderStockFinishDefs42(idPrefix, stockKey) {
+  if (!stockKey || stockKey === 'none') return '';
+  if (stockKey === 'washi') {
+    return `<pattern id="${idPrefix}hcStkWashi" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0,3 Q4,2 9,4 M2,8 Q7,9 12,7 M4,0 Q5,6 3,12" fill="none" stroke="#c4aa7a" stroke-width="0.16" opacity="0.34"/>
+      <circle cx="2.4" cy="5.1" r="0.18" fill="#8b6f47" opacity="0.22"/><circle cx="9.2" cy="2.6" r="0.16" fill="#8b6f47" opacity="0.18"/>
+    </pattern>`;
+  }
+  if (stockKey === 'matte') {
+    return `<linearGradient id="${idPrefix}hcStkMatte" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#f4efe6" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#1d1b18" stop-opacity="0.08"/>
+    </linearGradient>`;
+  }
+  if (stockKey === 'kraft') {
+    return `<pattern id="${idPrefix}hcStkKraft" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#9c7548" fill-opacity="0.18"/>
+      <circle cx="1.6" cy="2.1" r="0.26" fill="#4f351a" opacity="0.32"/>
+      <circle cx="6.4" cy="4.8" r="0.22" fill="#3a2510" opacity="0.28"/>
+      <circle cx="3.8" cy="7.3" r="0.18" fill="#d9c2a3" opacity="0.30"/>
+      <path d="M0,6.2 L3.4,5.9 M5.2,1.8 L8.6,2.2" stroke="#5b3e20" stroke-width="0.18" opacity="0.25"/>
+    </pattern>`;
+  }
+  if (stockKey === 'silver-foil') {
+    return `<linearGradient id="${idPrefix}hcStkSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="26%" stop-color="#cbd5e1" stop-opacity="0.10"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.44"/>
+      <stop offset="74%" stop-color="#94a3b8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f8fafc" stop-opacity="0.30"/>
+    </linearGradient>`;
+  }
+  if (stockKey === 'holo-prism') {
+    return `<linearGradient id="${idPrefix}hcStkHolo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.22"/>
+      <stop offset="22%" stop-color="#ffd166" stop-opacity="0.24"/>
+      <stop offset="44%" stop-color="#4ce0b3" stop-opacity="0.24"/>
+      <stop offset="68%" stop-color="#5ec2ff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#c77dff" stop-opacity="0.24"/>
+    </linearGradient>
+    <pattern id="${idPrefix}hcStkPrism" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0,0 H5.5 V5.5 H0 Z" fill="none" stroke="#ffffff" stroke-width="0.18" opacity="0.32"/>
+      <path d="M0,0 L5.5,5.5" stroke="#ffffff" stroke-width="0.14" opacity="0.22"/>
+    </pattern>`;
+  }
+  return '';
+}
+
+function buildHeaderStockFinishOverlay42(idPrefix, stockKey, ox, oy, ow, oh) {
+  if (!stockKey || stockKey === 'none') return '';
+  if (stockKey === 'washi') {
+    return `<g data-hc-stock="washi" pointer-events="none"><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="#f5e9d0" fill-opacity="0.10"/><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkWashi)"/></g>`;
+  }
+  if (stockKey === 'matte') {
+    return `<g data-hc-stock="matte" pointer-events="none"><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkMatte)"/></g>`;
+  }
+  if (stockKey === 'kraft') {
+    return `<g data-hc-stock="kraft" pointer-events="none"><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkKraft)"/></g>`;
+  }
+  if (stockKey === 'silver-foil') {
+    return `<g data-hc-stock="silver-foil" pointer-events="none"><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkSilver)" style="mix-blend-mode:screen"/></g>`;
+  }
+  if (stockKey === 'holo-prism') {
+    return `<g data-hc-stock="holo-prism" pointer-events="none"><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkHolo)" style="mix-blend-mode:screen"/><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcStkPrism)"/></g>`;
+  }
+  return '';
+}
+
 function renderHeaderCardSVG(idPrefix, opts) {
   const {
     includeGuides = true,
@@ -2077,6 +2372,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     includeBleed = false,
     includeCropMarks = false,
     includeCutContour = false,
+    includeStockSim = true,
     layers = null,
     widthAttr = '100%',
     heightAttr = '100%',
@@ -2138,6 +2434,10 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const backLayout = card.hcBackLayout || 'caution';
   const fTitleStr = (card.hcName42 ?? s.titleText ?? '').trim();
   const fBrandStr = (card.hcMaker42 ?? card.brandLeft ?? '').trim();
+  const collabLogoUrl = typeof getArtAsset === 'function' ? getArtAsset(card.hcCollabLogo42) : null;
+  const primaryLogoUrl = typeof getArtAsset === 'function' ? getArtAsset(card.hcLogo42) : null;
+  const collabMakerStr = String(card.hcCollabMaker42 || '').trim();
+  const hasCollab = Boolean(collabLogoUrl || collabMakerStr);
   const colorwayStr = (card.hcColorway || '').trim();
   const matStr = (card.hcMaterial ?? '').trim();
   const copyStr = (card.hcCopyright || `© ${fBrandStr}`).trim();
@@ -2184,6 +2484,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     </filter>`
         : ''
     }
+    ${includeStockSim ? buildHeaderStockFinishDefs42(idPrefix, card.hcStockFinish42 || 'none') : ''}
   `;
 
   const stampR = Math.min(7.4, safeH * 0.28);
@@ -2220,13 +2521,16 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const artKeyAttr = card.hcArtKeyline42 ? ` filter="url(#${idPrefix}hcKeylineF)"` : '';
   const tateText = (card.hcJP42 || (s && s.jpName29) || (s && s.tategakiText) || fTitleStr || '').trim();
   const halfBleedMm = useBleed ? 3 : 0;
+  const titleScaleMul = Math.max(0.7, Math.min(1.3, (Number(card.hcTitleScale42) || 100) / 100));
   const buildFrontContent = (sideTag = 'f') => {
     const fPrefix = `${idPrefix}${sideTag}`;
+    const tateSide = card.hcTategakiBand42 || 'none';
+    const flashSvg = buildHeaderFlashBadgeSVG(fPrefix, card.hcFlashBadge42 || 'none', card.hcFlashText42, geo, cols, tateSide, stampMode === 'front');
+    const priceSvg = buildHeaderPriceTagSVG(fPrefix, card.hcPriceTag42 || '', card.hcPriceStyle42 || 'circle', geo, cols, stampMode === 'front', tateSide);
     if (card.hcDesign42)
-      return `<g${wornFilterAttr}>${front42(card, geo, cols, hcArtHref, fTitleStr, fBrandStr, colorwayStr, issues, fPrefix, hFont, kFont, artKeyAttr, tateText, halfBleedMm)}</g>${frontStampSvg}`;
+      return `<g${wornFilterAttr}>${front42(card, geo, cols, hcArtHref, fTitleStr, fBrandStr, colorwayStr, issues, fPrefix, hFont, kFont, artKeyAttr, tateText, halfBleedMm)}${flashSvg}${priceSvg}</g>${frontStampSvg}`;
     const groundFx = buildHeaderGroundFxSVG(fPrefix, card.hcGroundFx42 || 'none', W, halfH, cols, cx, safeMidY, card, halfBleedMm);
     const frame = buildHeaderFrameSVG(fPrefix, shape, W, halfH, cols, card.hcFrameStyle42 || 'auto', risoOn, card.pattern, 'double');
-    const tateSide = card.hcTategakiBand42 || 'none';
     const tateBand = buildHeaderTategakiBandSVG(fPrefix, tateSide, geo, cols, tateText, kFont);
 
     let colorwayPill = '';
@@ -2257,7 +2561,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
     if (frontLayout === 'centered') {
       const titleMaxW = W - 18;
-      const titleBase = Math.min(10.2, safeH * 0.4);
+      const titleBase = Math.min(12.5, safeH * 0.4 * titleScaleMul);
       const fBrand = fitSvgTextToWidth(
         fBrandStr,
         Math.min(3.1, safeH * 0.14),
@@ -2296,8 +2600,11 @@ function renderHeaderCardSVG(idPrefix, opts) {
             s.kanjiText,
             s.kanjiFont
           );
+      const brandRow = hasCollab
+        ? buildHeaderCollabLockupSVG42(cx, brandY, titleMaxW - 6, 4.4, cols, primaryLogoUrl, fBrandStr, collabLogoUrl, collabMakerStr)
+        : `<text x="${cx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>`;
       return `<g${wornFilterAttr}>${groundFx}${frame}${flank}${colorwayPill}${titleSvg}
-        <text x="${cx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>${tateBand}</g>${frontStampSvg}`;
+        ${brandRow}${tateBand}${flashSvg}${priceSvg}</g>${frontStampSvg}`;
     }
 
     if (frontLayout === 'split-banner') {
@@ -2314,7 +2621,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
         textCx,
         bandY + bandH / 2 + 0.3,
         textAreaW - 4,
-        Math.min(8.4, bandH * 0.66),
+        Math.min(10.5, bandH * 0.66 * titleScaleMul),
         hFont,
         cols,
         warpMode,
@@ -2340,9 +2647,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
       return `<g${wornFilterAttr}>${groundFx}${frame}
         <rect x="6" y="${bandY}" width="${(W - artSz - 16).toFixed(2)}" height="${bandH}" rx="1.2" fill="${cols.accent}" fill-opacity="0.88" stroke="${cols.gold}" stroke-width="0.4"/>
         ${titleSvg}
-        <text x="${textCx}" y="${Math.min(botSafe - 1.5, bandY + bandH + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
+        ${hasCollab ? buildHeaderCollabLockupSVG42(textCx, Math.min(botSafe - 1.5, bandY + bandH + 3.4), textAreaW - 2, 4.4, cols, primaryLogoUrl, fBrandStr, collabLogoUrl, collabMakerStr) : `<text x="${textCx}" y="${Math.min(botSafe - 1.5, bandY + bandH + 3.4).toFixed(2)}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>`}
         <circle cx="${(artCx + artDx).toFixed(2)}" cy="${(artCy + artDy).toFixed(2)}" r="${(artSz * 0.48).toFixed(2)}" fill="${cols.baseBg}" stroke="${cols.gold}" stroke-width="0.45"/>
-        ${medArt}${colorwayPill}${tateBand}</g>${frontStampSvg}`;
+        ${medArt}${colorwayPill}${tateBand}${flashSvg}${priceSvg}</g>${frontStampSvg}`;
     }
 
     const artSz = Math.min(26, safeH * 1.02);
@@ -2369,7 +2676,7 @@ function renderHeaderCardSVG(idPrefix, opts) {
     const textRight = W - rightReserve;
     const textW = Math.max(30, textRight - textLeft);
     const textCx = +(textLeft + textW / 2).toFixed(2);
-    const titleBase = Math.min(8.8, safeH * 0.37);
+    const titleBase = Math.min(11.4, safeH * 0.37 * titleScaleMul);
     const titleY = +(topSafe + safeH * 0.4).toFixed(2);
     const brandY = +Math.min(botSafe - 1.4, titleY + titleBase * 0.66 + 2.4).toFixed(2);
     const titleSvg = buildHeaderTitleSVG(
@@ -2394,9 +2701,12 @@ function renderHeaderCardSVG(idPrefix, opts) {
       'Montserrat',
       700
     );
+    const leftBrandRow = hasCollab
+      ? buildHeaderCollabLockupSVG42(textCx, brandY, textW, 4.2, cols, primaryLogoUrl, fBrandStr, collabLogoUrl, collabMakerStr)
+      : `<text x="${textCx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>`;
     return `<g${wornFilterAttr}>${groundFx}${frame}${artEl}${colorwayPill}${titleSvg}
-      <text x="${textCx}" y="${brandY}" font-family="Montserrat, 'Dela Gothic One', sans-serif" font-weight="700" font-size="${fBrand.fontSize}" fill="${cols.textCol}" text-anchor="middle" dominant-baseline="central" letter-spacing="${fBrand.tracking}"${fBrand.textLengthAttr}>${escXml(fBrandStr)}</text>
-      ${tateSide === 'right' ? '' : `<text x="${(W - 9.2).toFixed(1)}" y="${(colorwayStr ? safeMidY + 3.2 : safeMidY).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.6" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text>`}${tateBand}</g>${frontStampSvg}`;
+      ${leftBrandRow}
+      ${tateSide === 'right' ? '' : `<text x="${(W - 9.2).toFixed(1)}" y="${(colorwayStr ? safeMidY + 3.2 : safeMidY).toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="5.6" fill="${cols.accent}" text-anchor="middle" dominant-baseline="central">${escXml(s.kanjiText || '首')}</text>`}${tateBand}${flashSvg}${priceSvg}</g>${frontStampSvg}`;
   };
 
   const buildBackContent = () => {
@@ -2438,6 +2748,17 @@ function renderHeaderCardSVG(idPrefix, opts) {
     if(card.hcStampMode==='back'&&backLayout!=='retail')qrRightReserve+=16;
     const contentW = Math.max(18, W - sidePad * 2 - 2.0 - qrRightReserve);
     const contentCx = +(sidePad + 1.0 + contentW / 2).toFixed(2);
+    const contentX = +(sidePad + 1.0).toFixed(2);
+
+    if (backLayout === 'lineup' && typeof renderHeaderLineupBack42 === 'function') {
+      return `<g${wornFilterAttr}>${frame}${renderHeaderLineupBack42(card, geo, bCols, contentX, contentW, s)}</g>${miniQrSvg}${backStampSvg}`;
+    }
+    if (backLayout === 'stats' && typeof renderHeaderStatsBack42 === 'function') {
+      return `<g${wornFilterAttr}>${frame}${renderHeaderStatsBack42(card, geo, bCols, contentX, contentW, s)}</g>${miniQrSvg}${backStampSvg}`;
+    }
+    if (backLayout === 'bilingual' && typeof renderHeaderBilingualBack42 === 'function') {
+      return `<g${wornFilterAttr}>${frame}${renderHeaderBilingualBack42(card, geo, bCols, contentX, contentW, s, issues)}</g>${miniQrSvg}${backStampSvg}`;
+    }
 
     if (backLayout === 'minimal'||(backLayout==='caution'&&!ageStr&&!cautionBody)) {
       const fBrand = fitSvgTextToWidth(
@@ -2607,6 +2928,9 @@ function renderHeaderCardSVG(idPrefix, opts) {
 
   const finishOverlays = (ox, oy, ow, oh) => {
     let ov = '';
+    if (includeStockSim && card.hcStockFinish42 && card.hcStockFinish42 !== 'none') {
+      ov += buildHeaderStockFinishOverlay42(idPrefix, card.hcStockFinish42, ox, oy, ow, oh);
+    }
     if (risoOn)
       ov += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#${idPrefix}hcRisoDots)" pointer-events="none"/>`;
     if (agedOn)
