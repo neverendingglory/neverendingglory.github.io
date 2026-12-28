@@ -102,9 +102,9 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 1. Open **Create**, pick a Yōkai starter archetype, or select **Upload artwork**. A transparent PNG or SVG is a good starting point.
 2. Choose **Seal** in the product bar for a larger view. In **Design**, try a collection or choose your own foil and border. Open **Foil & border settings** to adjust texture, width, pattern density and corners.
 3. In **Character**, use **Auto-fit art** or expand **Adjust artwork** to position, scale and rotate the image. Enter a character name and optional Japanese text. **Lettering** lets you change both fonts, the name size and the curve.
-4. Choose **Skip card details** to go straight to **Finish**. The seal PNG includes the selected background. The transparent PNG leaves out the simulated stock. Both include the artwork and export the front at 2048 x 2048 pixels without bleed.
+4. Choose the **Finish** tab to go straight to **Finish**. The seal PNG includes the selected background. The transparent PNG leaves out the simulated stock. Both include the artwork and export the front at 2048 x 2048 pixels without bleed.
 
-With a foil background selected, move **Preview lighting** beneath the foil samples to sweep the reflection across the seal. Try another stock at the same light position. **Reset light** or leaving the Design step restores normal lighting. This temporary effect does not change the artwork or PNG exports.
+Move the pointer over the seal to see the foil reflect light. On supported phones, enable **Motion tilt** in **Design Lab → Foil**. For manual lighting, open **Inspect 4×** there and adjust **Preview lighting**. Lighting is temporary and does not affect exports.
 
 For matching packaging, use **Details** to add your studio name, series and QR code. **Save complete seal & card kit (.ZIP)** includes PNGs, SVGs, Spot White underbase masks, ura-seal backs, 1:1 proof sheets and the printer spec sheet.
 

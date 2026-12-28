@@ -336,32 +336,26 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 }
 @media (prefers-reduced-motion:no-preference) {
   .holo-fx-under::after { transition: opacity .18s; }
-  .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under::after {
+  .holo-3d-card:is(:hover,.is-shimmering,.toggleMotionTilt) .holo-fx-under::after {
     opacity: calc(.58 * var(--lab-glare,1));
   }
 }
-#previewMount.manual-foil-light .holo-fx-under::after {
+.spec-insp-swatch4235 .holo-fx-under::after {
   background-position: calc(50% - var(--seal-light) * 36%) 50%;
-  opacity: calc(.87 * var(--lab-glare,1));
+  opacity: var(--seal-light-strength, 0);
 }
-#previewMount.manual-foil-light .holo-fx-under {
-  --holo-px: var(--seal-light);
-  --holo-py: 0;
-}
-#compactToolsBar #sealLight:not([hidden]) {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
+#sealLight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   align-items: center;
-  gap: 2px 8px;
-  grid-column: 1 / -1;
-  font: 500 13px/1.35 var(--hp-ui);
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font: 500 12px/1.35 var(--hp-ui);
 }
-#compactToolsBar #sealLightPosition {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  accent-color: var(--red);
+#sealLightPosition { width: 100%; min-width: 0; margin: 0; accent-color: var(--red); }
+@media (pointer: coarse) {
+  #sealLightPosition, #sealLightReset { min-height: 44px; }
 }
 #projectsModal .project-modal-tabs { flex-shrink:0; }
 #projectsList .project-card button[data-pact] { padding:4px 6px; font-size:11px; }

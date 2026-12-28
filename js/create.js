@@ -11,11 +11,6 @@ function mountCreateSidebar(box, open) {
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
   <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
   <div id="foilSamples97" role="group"></div>
-  <div id="sealLight" hidden>
-    <label for="sealLightPosition"></label>
-    <button type="button" id="sealLightReset" disabled></button>
-    <input type="range" id="sealLightPosition" min="-100" max="100" value="0">
-  </div>
   <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
   <div id="borderSamples99" role="group"></div>
   <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenFoil">Foil</button><button id="btnOpenBorders">Borders</button></div>
@@ -838,27 +833,6 @@ function mountCreateSidebar(box, open) {
       pickLocaleLabel(['Only this card','この台紙のみ','僅此卡片','仅此卡片','이 카드만','เฉพาะการ์ดนี้']) :
       pickLocaleLabel(['Brand and logo apply to all shared cards.','ブランドとロゴは共通台紙に反映されます。','品牌與標誌套用於共用卡片。','品牌和标志应用于共享卡片。','브랜드와 로고는 공용 카드에 적용됩니다.','แบรนด์และโลโก้ใช้กับการ์ดที่แชร์ทั้งหมด']);
   }
-  // Keep the light on the preview mount so a stock change preserves its position.
-  const lightRow = labEl('sealLight');
-  const lightPosition = labEl('sealLightPosition');
-  const lightReset = labEl('sealLightReset');
-  const preview = labEl('previewMount');
-  function clearLight() {
-    preview.classList.remove('manual-foil-light');
-    preview.style.removeProperty('--seal-light');
-    lightPosition.value = '0';
-    lightReset.disabled = true;
-  }
-  lightPosition.oninput = () => {
-    preview.style.setProperty('--seal-light', String(lightPosition.valueAsNumber / 100));
-    preview.classList.add('manual-foil-light');
-    lightReset.disabled = false;
-  };
-  lightReset.onclick = clearLight;
-  lightPosition.onkeydown = e => {
-    if (e.key === 'Escape') clearLight();
-  };
-
   // Share Studio's ranges, font lists, render handlers and undo history.
   const adjustments = [];
   const adjustmentLabels = [];
@@ -910,6 +884,7 @@ function mountCreateSidebar(box, open) {
       });
     }
     anchor.after(group);
+    if (anchor.id === 'createMoreDesignRow85') group.append(anchor);
   }
   addAdjustments(labEl('createMoreDesignRow85'), ['Foil & border settings','箔と枠の調整','箔與邊框設定','箔与边框设置','박 및 테두리 설정','ตั้งค่าฟอยล์และกรอบ'], [
     ['sHoloTexture',['Foil texture','箔の質感','箔紋理','箔纹理','박 질감','พื้นผิวฟอยล์']],
@@ -935,8 +910,6 @@ function mountCreateSidebar(box, open) {
     const s = stickers[ui.activeIdx];
     if (!s) return;
     box.syncSealAdjustments();
-    lightRow.hidden = s.backdrop !== 'holo';
-    if (lightRow.hidden && !lightReset.disabled) clearLight();
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.querySelector('#summary62')) describeStep();
@@ -1044,11 +1017,6 @@ function mountCreateSidebar(box, open) {
   editArt.onclick = () => selectStep(1, true);
   uploadArt.onclick = () => labEl('btnCreateUpload').click();
   const footer = document.createElement('div');
-  const finishSeal = makeLabButton('', () => selectStep(3, true));
-  finishSeal.type = 'button';
-  finishSeal.id = 'finishSeal';
-  finishSeal.dataset.createPanel = '1';
-  headings[2].before(finishSeal);
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
   const next = makeLabButton('', () => selectStep(selected+1, true));
@@ -1096,7 +1064,6 @@ function mountCreateSidebar(box, open) {
     }
     visited.add(selected);
     selected = Math.max(0,Math.min(3,i));
-    if (selected !== 0) clearLight();
     box.dataset.lastStep = selected;
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
       child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
@@ -1138,7 +1105,6 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
-    clearLight();
     delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
@@ -1148,10 +1114,7 @@ function mountCreateSidebar(box, open) {
   window.localizeCreateExtras = () => {
     if (!jumps.isConnected) return;
     for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
-    lightRow.querySelector('label').textContent = pickLocaleLabel(['Preview lighting','光の位置（プレビュー）','預覽光源','预览光源','조명 미리보기','แสงตัวอย่าง']);
-    lightReset.textContent = pickLocaleLabel(['Reset light','光をリセット','重設光源','重置光源','조명 초기화','รีเซ็ตแสง']);
     box.syncSealAdjustments();
-    finishSeal.textContent = pickLocaleLabel(['Skip card details → Finish','カード設定を省いて仕上げへ','略過卡片設定 → 完成','跳过卡片设置 → 完成','카드 설정 건너뛰기 → 완료','ข้ามรายละเอียดการ์ด → เสร็จสิ้น']);
     labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent PNG · no background','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
     labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
     labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Seal PNG · as previewed','シールPNGをダウンロード（プレビュー）','貼紙 PNG（預覽）','贴纸 PNG（预览）','씰 PNG · 미리보기','PNG สติกเกอร์ · ตามภาพตัวอย่าง']);

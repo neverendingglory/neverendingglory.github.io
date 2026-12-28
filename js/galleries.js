@@ -2131,6 +2131,30 @@ function openMaterialSpecimenInspector4235(opts) {
     '</footer>';
 
   const q = (sel) => dlg.querySelector(sel);
+  // Inspection lighting is local to this dialog and survives specimen changes.
+  if (records[curIdx].detailZoom) {
+    const swatch = q('.spec-insp-swatch4235');
+    const controls = document.createElement('div');
+    controls.id = 'sealLight';
+    controls.innerHTML = '<label for="sealLightPosition"></label><button type="button" id="sealLightReset" disabled></button>' +
+      '<input type="range" id="sealLightPosition" min="-100" max="100" value="0">';
+    swatch.after(controls);
+    const slider = q('#sealLightPosition');
+    const reset = q('#sealLightReset');
+    controls.querySelector('label').textContent = pickLocaleLabel(['Preview lighting','光の位置','預覽光源','预览光源','조명 미리보기','แสงตัวอย่าง']);
+    reset.textContent = pickLocaleLabel(['Reset light','光をリセット','重設光源','重置光源','조명 초기화','รีเซ็ตแสง']);
+    slider.oninput = () => {
+      swatch.style.setProperty('--seal-light', slider.valueAsNumber / 100);
+      swatch.style.setProperty('--seal-light-strength', '.87');
+      reset.disabled = false;
+    };
+    reset.onclick = () => {
+      slider.value = '0';
+      swatch.style.removeProperty('--seal-light');
+      swatch.style.removeProperty('--seal-light-strength');
+      reset.disabled = true;
+    };
+  }
   const render = () => {
     const rec = records[curIdx];
     const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
@@ -2157,6 +2181,10 @@ function openMaterialSpecimenInspector4235(opts) {
       const w = width / rec.detailZoom;
       const h = height / rec.detailZoom;
       sample.setAttribute('viewBox', [x + (width - w) / 2, y + (height - h) / 2, w, h].join(' '));
+      const reflection = document.createElement('div');
+      reflection.className = 'holo-fx-under stock-' + rec.key;
+      reflection.setAttribute('aria-hidden', 'true');
+      swatch.append(reflection);
     }
     const charStage = q('.spec-insp-char-stage4235');
     if (compareMode) {
@@ -2200,6 +2228,7 @@ function openMaterialSpecimenInspector4235(opts) {
   };
   dlg.onkeydown = (e) => {
     e.stopPropagation();
+    if (e.target.id === 'sealLightPosition' && e.key !== 'Escape') return;
     if (e.key === 'Escape') {
       e.preventDefault();
       dlg.close();

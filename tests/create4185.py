@@ -28,7 +28,10 @@ with sync_playwright() as w:
 
     # Design opens with the current artwork and direct controls.
     assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_visible('#btnOpenFavourites')
+    assert not p.is_visible('#btnOpenBorders') and not p.is_visible('#btnOpenFoil')
+    p.click('.create-quick-look .seal-adjust summary')
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
+    p.click('.create-quick-look .seal-adjust summary')
     assert not p.is_visible('#simpleTitle20')
     assert p.inner_text('#designArt95 span') == p.input_value('#simpleTitle20')
     # The complete border catalogue is available without opening the Lab.
