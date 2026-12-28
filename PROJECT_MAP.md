@@ -1,6 +1,12 @@
 # Haku Press Studio — project map
 
-Updated for **v42.42**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.52**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+
+Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
+
+Seal Back → Edit Back Copy → Monster Field Guide uses `js/field-guide.js`, bound by `js/events-sticker.js`. The optional per-seal `monsterProfile43` stores overrides and estimates. `wrapSealBack43` in `js/svg-sticker.js` is shared by draft fitting and export. The proof uses `renderStickerBackSVG`. Profile and local back settings pass through `guideLibrary48` and `guideSealFields48` in `js/field-guide.js`, `normalizeCharEntry86` in `js/atelier.js` and Save Active in `js/workshop.js`. Series preview and commit use `planSeries49` and `reviewSeries49`. `guideFamily49` also distinguishes new Creator anatomy in `js/atelier.js`. `guideVoices50` supplies bilingual phrases. Check `tests/field_guide4250.py`, `tests/field_guide4248.py`, `tests/field_guide4245.py`, `tests/uraseal422.py` and `tests/uraseal440.py`.
+
+Creator callouts use `creatorVector50` and the offline outliner in `js/export-outlines.js` before normal SVG validation. Run `tests/outlines4223.py` and `tests/creator495.py` when changing this path.
 
 Studio and Quick Edit share `syncDesignControls` in `js/ui-sync.js`. Production layer buttons dispatch the Studio controls’ change events. Check `tests/mirrors4221.py` and `tests/quick488.py` after edits. Release ZIPs use `inspectReleaseSvgs` in `js/export-kit.js` to read the finished artwork. Run `tests/outlines4223.py`, `tests/svg_reports4221.py` and `tests/proof478.py` after changing prepress reports or proof pagination.
 

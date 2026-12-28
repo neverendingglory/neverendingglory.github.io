@@ -1809,6 +1809,52 @@ const URA_SEAL_STOCKS = {
 };
 
 // Classic Japanese 48x48mm ura-seal (裏書 / peel-off paper liner back) generator
+function wrapSealBack43(text, maxUnits, maxLines) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
+  const lines = [];
+  let cur = '';
+  let curW = 0;
+  const tokens = clean.split(/(\s+)/);
+  for (const tok of tokens) {
+    if (!tok) continue;
+    if (/^\s+$/.test(tok)) {
+      if (cur && curW + 1 <= maxUnits) {
+        cur += ' ';
+        curW += 1;
+      }
+      continue;
+    }
+    let tokW = 0;
+    for (const ch of Array.from(tok)) tokW += charW(ch);
+    if (tokW > maxUnits) {
+      for (const ch of Array.from(tok)) {
+        const cw = charW(ch);
+        if (cur && curW + cw > maxUnits) {
+          lines.push(cur.trim());
+          if (lines.length >= maxLines) return lines;
+          cur = ch;
+          curW = cw;
+        } else {
+          cur += ch;
+          curW += cw;
+        }
+      }
+    } else if (cur && curW + tokW > maxUnits) {
+      lines.push(cur.trim());
+      if (lines.length >= maxLines) return lines;
+      cur = tok;
+      curW = tokW;
+    } else {
+      cur += tok;
+      curW += tokW;
+    }
+  }
+  if (cur.trim() && lines.length < maxLines) lines.push(cur.trim());
+  return lines;
+}
+
 function renderStickerBackSVG(c, idPrefix, opts) {
   const {
     includeBleed = false,
@@ -1904,52 +1950,6 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     .join('');
 
   // Bilingual-safe word/character wrapper for 48mm lore box
-  const wrapBack = (text, maxUnits, maxLines) => {
-    const clean = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!clean) return [];
-    const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
-    const lines = [];
-    let cur = '';
-    let curW = 0;
-    const tokens = clean.split(/(\s+)/);
-    for (const tok of tokens) {
-      if (!tok) continue;
-      if (/^\s+$/.test(tok)) {
-        if (cur && curW + 1 <= maxUnits) {
-          cur += ' ';
-          curW += 1;
-        }
-        continue;
-      }
-      let tokW = 0;
-      for (const ch of Array.from(tok)) tokW += charW(ch);
-      if (tokW > maxUnits) {
-        for (const ch of Array.from(tok)) {
-          const cw = charW(ch);
-          if (cur && curW + cw > maxUnits) {
-            lines.push(cur.trim());
-            if (lines.length >= maxLines) return lines;
-            cur = ch;
-            curW = cw;
-          } else {
-            cur += ch;
-            curW += cw;
-          }
-        }
-      } else if (cur && curW + tokW > maxUnits) {
-        lines.push(cur.trim());
-        if (lines.length >= maxLines) return lines;
-        cur = tok;
-        curW = tokW;
-      } else {
-        cur += tok;
-        curW += tokW;
-      }
-    }
-    if (cur.trim() && lines.length < maxLines) lines.push(cur.trim());
-    return lines;
-  };
-
   const effBackMode = (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
   const isStatsMode = effBackMode === 'stats';
   const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
@@ -2015,7 +2015,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       (c && c.uraLore && c.uraLore.trim()) ||
       (card && card.backLore && card.backLore.trim()) ||
       `${titleStr} — ${effOrigin} · HT ${effHeight} · WT ${effWeight}. ${colourwayStr} soft-vinyl edition specimen seal.`;
-    const loreLines = wrapBack(loreRaw, 35, 4);
+    const loreLines = wrapSealBack43(loreRaw, 35, 4);
     const guideLines = [0, 1, 2, 3]
       .map((i) => `<line x1="94" y1="${486 + i * 44}" x2="906" y2="${486 + i * 44}" stroke="${rule}" stroke-width="1.2" stroke-dasharray="4 4"/>`)
       .join('');
@@ -2037,7 +2037,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     (c && c.uraRumor && c.uraRumor.trim()) ||
     (card && card.eggCaption && card.eggCaption.trim()) ||
     `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
-  const rumorLines = wrapBack(rumorText, 38, 2);
+  const rumorLines = wrapSealBack43(rumorText, 38, 2);
 
   // Square rakkan hanko seal & optional circular 検 (inspected) press mark
   const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;

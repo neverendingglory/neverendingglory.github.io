@@ -657,8 +657,8 @@ function diagnoseUnoutlinedSvgText(doc) {
   return warnings;
 }
 
-async function convertSvgTextToOutlines(svgStr) {
-  if (!ui.outlineText || typeof DOMParser === 'undefined') return svgStr;
+async function convertSvgTextToOutlines(svgStr, options = {}) {
+  if ((!ui.outlineText && !options?.creatorCallout) || typeof DOMParser === 'undefined') return svgStr;
   await ensureLib('opentype', 'vendor/opentype.min.js');
   if (typeof opentype === 'undefined') return svgStr;
   try {

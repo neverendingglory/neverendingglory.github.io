@@ -253,6 +253,13 @@ function makeLabSelect(id, options) {
 function makeLabRange(id, min, max, value) {
   return `<input id="${id}" type="range" min="${min}" max="${max}" value="${value}">`;
 }
+// Only Creator badges need outlining. Keep the static SVG allowlist and export preferences intact.
+async function creatorVector50(model) {
+  const xml = buildMonsterSvg(model);
+  const paths = xml.includes('<text') ? await convertSvgTextToOutlines(xml, {creatorCallout:true}) : xml;
+  return pressVector(svgToDataUrl(paths));
+}
+
 function applyBuilderHeadToSticker(s, assetId, builder) {
   s.artRawAssetId = s.artCleanAssetId = assetId;
   s.artEditedAssetId = s.artLibraryId = null;
@@ -352,6 +359,8 @@ function normalizeCharEntry86(raw) {
     name,
     jpName: String(raw.jpName || '').trim().slice(0, 24),
     classification: String(raw.classification || 'Yōkai').trim().slice(0, 28) || 'Yōkai',
+    monsterProfile43: guideLibrary48(raw.monsterProfile43),
+    guideBack48: guideSealFields48(raw.guideBack48 || {}),
     bio: String(raw.bio || '').trim().slice(0, 240),
     tags,
     folder: String(raw.folder || '').trim().slice(0, 24),
@@ -750,11 +759,18 @@ async function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.active
     toast(pickEnJa('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。'));
     return false;
   }
+  const profile48 = opts.applyProfile && guideLibrary48(item.monsterProfile43);
+  const fields48 = profile48 ? guideSealFields48(item.guideBack48 || {}) : {};
+  if (opts.applyProfile) {
+    const conflict = (item.bio && seal.uraLore && seal.uraLore !== item.bio) ||
+      Object.entries(fields48).some(([k,v]) => seal[k] != null && seal[k] !== '' && seal[k] !== v);
+    if (conflict && !(await studioConfirm(pickEnJa('Replace the current seal’s conflicting notes or stats with the saved profile?', '現在の解説や能力値を保存した設定で置き換えますか？')))) return false;
+  }
   if (typeof historyDebounceTimer !== 'undefined' && historyDebounceTimer !== null) commitHistoryNow();
   if (item.kind === 'generated' && item.model) {
     const model = structuredClone(item.model);
     ensurePartModel(model);
-    const data = pressVector(svgToDataUrl(buildMonsterSvg(model))).data;
+    const data = (await creatorVector50(model)).data;
     applyBuilderHeadToSticker(seal, registerArtAsset(data), model);
   } else if (item.kind === 'uploaded' && item.dataUrl) {
     const d = isPressSvg(item.dataUrl) ? pressVector(item.dataUrl).data : item.dataUrl;
@@ -779,6 +795,10 @@ async function applyCharacterLibraryItemToSeal86(item, seal = stickers[ui.active
     if (item.jpName) {
       seal.jpName29 = item.jpName.slice(0, 16);
       seal.kanjiText = item.jpName.slice(0, 4);
+    }
+    if (profile48) {
+      seal.monsterProfile43 = { ...profile48, source:seal.artRawAssetId || seal.artCleanAssetId || '' };
+      Object.assign(seal, fields48);
     }
     if (item.bio) seal.uraLore = item.bio.slice(0, 180);
   }
@@ -1892,7 +1912,9 @@ function builder20(area, s) {
 
   let hoverPreviewModel96 = null;
   const partThumbCache96 = new Map();
-  const draw = () => {
+  let previewVersion50 = 0;
+  const draw = async () => {
+    const current = ++previewVersion50;
     const srcModel = hoverPreviewModel96 || d;
     const svgXml = buildMonsterSvg(srcModel, { popPart: hoverPreviewModel96 ? null : popPartKey });
     popPartKey = null;
@@ -1903,7 +1925,9 @@ function builder20(area, s) {
         tmpId = 'ccprev95-' + ++pressSequence;
       } while (Object.hasOwn(artAssets, tmpId));
       try {
-        artAssets[tmpId] = pressVector(svgToDataUrl(svgXml)).data;
+        const vector = await creatorVector50(srcModel);
+        if (current !== previewVersion50 || !area.isConnected) return;
+        artAssets[tmpId] = vector.data;
         applyBuilderHeadToSticker(draft, tmpId, structuredClone(d));
         pic.innerHTML = labPreview(draft);
       } finally {
@@ -2282,16 +2306,20 @@ function builder20(area, s) {
     renderCategoryThumbs();
     draw();
   };
-  labEl('saveMonster20').onclick = () =>
+  labEl('saveMonster20').onclick = async () =>
     serializeSvgNode(
-      pressVector(svgToDataUrl(buildMonsterSvg(d)))
+      (await creatorVector50(d))
         .place(1000)
         .replace(' x="-500" y="-500"', ''),
       pressName(s, ui.activeIdx) + '_character'
     );
   characterDrafts94.set(s, {source:s.artRawAssetId, recipe:s.builder20, model:d});
-  labEl('useMonster20').onclick = () => {
-    applyCustomArt(s, buildMonsterSvg(d), d);
+  labEl('useMonster20').onclick = async () => {
+    const model = structuredClone(d);
+    const data = (await creatorVector50(model)).data;
+    if (!stickers.includes(s) || !area.isConnected) return;
+    applyBuilderHeadToSticker(s, registerArtAsset(data), model);
+    labSave('Applied original character');
     characterDrafts94.delete(s);
   };
 
@@ -2427,7 +2455,9 @@ function builder20(area, s) {
       toast('Could not parse character recipe JSON');
     }
   };
-  labEl('ccBatch4Btn56').onclick = () => {
+  labEl('ccBatch4Btn56').onclick = async event => {
+    const button = event.currentTarget;
+    const variants = [];
     const keepBodyOff = d.Body.n === 0;
     const customQty = stickers.some((st) => st.printQty != null);
     for (let v = 0; v < 4; v++) {
@@ -2439,18 +2469,40 @@ function builder20(area, s) {
           ? 1 + Math.floor(Math.random() * (MONSTER_PARTS.Body.length - 1))
           : Math.floor(Math.random() * MONSTER_PARTS[k].length);
       }
-      const svgXml = buildMonsterSvg(variant);
-      const assetId = registerArtAsset(pressVector(svgToDataUrl(svgXml)).data);
-      const badgeNum = String(stickers.length + 1).padStart(2, '0');
+      variants.push(variant);
+    }
+    button.disabled = true;
+    let vectors;
+    try {
+      // Validate every SVG before registering artwork or adding any plate.
+      vectors = await Promise.all(variants.map(creatorVector50));
+    } catch {
+      toast(pickEnJa('Could not prepare all four variants. No seals added.', '原画を準備できません。シールは追加されませんでした。'));
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    if (!button.isConnected || !labEl('pressLab').open || stickers[ui.activeIdx] !== s) return;
+    const plates = variants.map((variant,i) => {
+      const assetId = registerArtAsset(vectors[i].data);
+      const badgeNum = String(stickers.length + i + 1).padStart(2, '0');
       const plate = makeSticker({
         ...s,
         badgeNum,
         name: badgeNum + ' ' + (s.titleText || 'CHARACTER'),
         printQty: customQty ? 1 : null,
       });
+      // A different part recipe is a new character, not just another colourway.
+      if (guideFamily49(s) !== guideFamily49({ ...plate, builder20:variant })) {
+        Object.assign(plate, {
+          monsterProfile43:null, uraInfoMode:'', uraLore:'', uraRumor:'',
+          uraHeight:'', uraWeight:'', uraOrigin:'', uraPower:null, uraDefense:null, uraSpeed:null
+        });
+      }
       applyBuilderHeadToSticker(plate, assetId, variant);
-      stickers.push(plate);
-    }
+      return plate;
+    });
+    stickers.push(...plates);
     ui.activeIdx = stickers.length - 1;
     labSave('Added 4 character variants to series');
   };

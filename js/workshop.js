@@ -3273,7 +3273,8 @@ function renderCharacters84(area, seal, initial, onRoom) {
           </div>
           <label>${escXml(t('Tags (comma-separated)', 'タグ（カンマ区切り）'))} <input type="text" id="inpProfTags86" maxlength="100" value="${escXml((item.tags || []).join(', '))}" placeholder="${escXml(t('e.g. oni, chase, gold', '例：鬼, シークレット, 金'))}"></label>
           <label>${escXml(t('Biography / Ura-Seal Lore', '設定・裏面解説'))} <textarea id="txtProfBio86" rows="2" maxlength="240" placeholder="${escXml(t('Short backstory printed on ura-seal back…', 'シール裏面に載せる解説や設定…'))}">${escXml(item.bio || '')}</textarea></label>
-          <label class="char-prof-sync86"><input type="checkbox" id="chkProfApplyMeta86" checked> ${escXml(t('Also apply name, Japanese name & lore when applying to seal', 'シール適用時に名前・和名・解説も反映'))}</label>
+          ${guideDetails48(item)}
+          <label class="char-prof-sync86"><input type="checkbox" id="chkProfApplyMeta86" checked> ${escXml(t('Apply names, lore and saved Field Guide settings', '図鑑設定と名前・和名・解説も反映'))}</label>
           <div class="char-prof-actions86">
             <button type="button" id="btnProfSave86">${escXml(t('Save Profile', 'プロフィール保存'))}</button>
             <button type="button" id="btnProfApplySeal86" class="primary">${escXml(t('Apply to Seal', 'シールに適用'))}</button>
@@ -3564,14 +3565,25 @@ function renderCharacters84(area, seal, initial, onRoom) {
     const baseName = (st.titleText || '').trim() || `Seal ${st.badgeNum || ui.activeIdx + 1}`;
     const jpName = (st.jpName29 || st.kanjiText || '').trim();
     const bio = (st.uraLore || '').trim();
+    const profile = guideLibrary48(st.monsterProfile43);
+    if (profile && st.monsterProfile43.source !== (st.artRawAssetId || st.artCleanAssetId || '')) profile.observed = {};
+    const guideBack48 = profile ? guideSealFields48(st) : {};
+    const kind = st.builder20 ? 'generated' : 'uploaded';
+    const entries = await loadCharacterLibrary86();
+    const previous = entries.find(x=>x.kind===kind && x.name.toLowerCase()===baseName.slice(0,40).toLowerCase());
+    if (previous && !(await studioConfirm(t('Update the saved artwork and profile for this character?', '保存済みの原画とプロフィールを更新しますか？')))) return;
+    const meta = {
+      ...previous, monsterProfile43:profile, guideBack48,
+      folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : previous?.folder || ''
+    };
     let savedItem = null;
     if (st.builder20) {
       savedItem = await upsertCharacterLibraryItem86({
+        ...meta,
         kind: 'generated',
         name: baseName,
         jpName,
         bio,
-        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
         model: structuredClone(st.builder20),
       });
     } else {
@@ -3581,11 +3593,11 @@ function renderCharacters84(area, seal, initial, onRoom) {
         return;
       }
       savedItem = await upsertCharacterLibraryItem86({
+        ...meta,
         kind: 'uploaded',
         name: baseName,
         jpName,
         bio,
-        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
         dataUrl: url,
       });
     }
@@ -3797,6 +3809,7 @@ function renderCharacters84(area, seal, initial, onRoom) {
             ${entry.source === 'saved' ? `<span class="zukan-saved-badge87">${escXml(t('Saved', '保存済'))}</span>` : ''}
           </div>
           <p class="zukan-det-bio87">${escXml(bioTxt)}</p>
+          ${entry.savedItem ? guideDetails48(entry.savedItem) : ''}
           <div class="zukan-traits87">${traits.map((tr) => `<span>${escXml(tr)}</span>`).join('')}</div>
           <div class="zukan-det-actions87">
             <button type="button" id="btnZukanApply87" class="primary">${escXml(t('Apply to Seal (with Bio)', '解説付きでシールに適用'))}</button>

@@ -2404,7 +2404,7 @@ function renderOfudaStripSVG(idPrefix, opts) {
   const showPaper = !layers || layers.paper !== false;
   const showInk = !layers || layers.ink !== false;
   const showStamp = !layers || layers.stamp !== false;
-  const s = stickers[ui.activeIdx] || stickers[0];
+  const s = opts?.plate26 || stickers[ui.activeIdx] || stickers[0];
   const kFont = findFont(s.kanjiFont || 'Yuji Boku', KANJI_FONTS);
   const dims = getOfudaDims(card);
   const W = dims.w;

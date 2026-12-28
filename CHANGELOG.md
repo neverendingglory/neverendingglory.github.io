@@ -1,3 +1,39 @@
+## 42.52
+- Historical packaging plate edits now isolate shared packaging in multi-plate projects. Series edits respect independent cards and their language. A separate opt-in controls project-wide liner stock in the gallery.
+- Added offline preview and Apply comparisons, shared card isolation and undo coverage in tests/packaging_scope4252.py. Updated the older gallery test to count top-level SVGs and use current history, Undo and Ofuda Studio APIs.
+
+## 42.51
+- Historical packaging preview follows surface selections in the suite and individual tabs. Header and ofuda use the proposed seal. The Before view retains the current design until comparison is switched off.
+
+## 42.50
+- Outline built-in Creator callouts before vector validation, without changing print preferences. Validate all four variants before adding them. Updated the HTTP outline test to permit only the local test server while retaining offline file testing.
+- Added seven bilingual writing styles for individual and series notes. Expanded trait observations and fit each draft against the seal renderer. Project and Character Library profiles remember style and series exclusion.
+- Added tests/field_guide4250.py covering language, fit, variation, exclusions, offline scans, colourways, Creator anatomy changes, project restoration and undo.
+
+## 42.49
+- Added Review series inside the Field Guide. Review individual choices, analyse eligible artwork locally, regenerate suggestions and apply selected notes together. Protected rows explain why they were skipped.
+- Matching colourways can share manual traits. Different Creator part combinations start with fresh per-seal fields. Duplicate full notes are filtered against existing and proposed notes.
+
+## 42.48
+- Character Library Save Active and JSON backups retain Field Guide traits, scale and applied seal settings. The profile and Monster Encyclopaedia show saved details. Confirm conflicting edits when applying profile data. Artwork-only application remains available.
+- Added tests/field_guide4248.py for offline preview parity, undo, protected overrides, independent rumour updates, backup and profile restoration.
+
+## 42.47
+- Five fictional size presets and trait-based power, defence and speed suggestions. Preserve per-seal settings by default. Added bilingual abilities, weaknesses and short rumours. Rumour-only application preserves the active back mode and all other fields.
+
+## 42.46
+- Live seal-back proof in the Field Guide uses the existing SVG renderer. Choosing a draft previews changes before an explicit apply.
+
+## 42.45
+- Added three selectable offline English or Japanese field-note drafts using a local writing library and 12 classifications. Fit candidates with the seal renderer’s four-line wrap. Applying notes is explicit and protects existing per-seal text. No changes to rumours or stats.
+- Added offline coverage in tests/field_guide4245.py for profile persistence, override precedence, undo/redo, draft fit, image analysis and four-theme layouts.
+
+## 42.44
+- Added opt-in colour and outline estimates from cleaned artwork sampled at up to 160 pixels per side. Opaque rectangular images fall back to manual entry. No network or AI model required.
+
+## 42.43
+- Added a per-seal Monster Field Guide inside Edit Back Copy with seven editable fields, Character Creator suggestions, reset and profile-only saving. Manual selections outrank Creator parts, which outrank artwork estimates.
+
 ## 42.42
 - **Historical Japanese Packaging Collections 歴史的パッケージ見本集 (`js/collections.js`, `js/header.js`, `css/printshop.css`)**: Added six original cohesive multi-surface packaging collections (`HISTORICAL_PACKAGING_COLLECTIONS42`) inspired by National Diet Library historical Japanese design archives: **Meiji Hikifuda Advertising** (`明治引札広告`), **Taishō Roman** (`大正ロマン`), **Shōwa Toy Shop** (`昭和玩具店`), **Retro Dagashiya Candy Shop** (`昭和駄菓子屋`), **Japanese Ghost-Story Theatre** (`怪談芝居・妖怪座`), and **Traditional Indigo Textile Workshop** (`藍染染物工房`).
 - **Full multi-surface coordination & content preservation**: Each collection coordinates sticker front, sticker back (`ui.stickerBackStock`), backing-card front and back, header card, and ofuda using existing editable rendering controls and procedural patterns (including Sashiko *Asanoha* stitched cloth for the Indigo Textile Workshop) while preserving character artwork, business names, edition numbers/colourways, QR codes, physical sizes, and `lockStock23` stock locks.

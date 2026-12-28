@@ -25,7 +25,7 @@ with sync_playwright() as w:
         p.wait_for_selector('#previewMount svg')
 
         # 1. Open Ofuda Studio from Create mode -> verify 8 live SVG template cards
-        p.click('#btnCreateOfuda')
+        p.click('#btnModeOfuda')
         p.wait_for_selector('#ofudaStudioModal[open]')
         assert p.locator('#ofudaShowcaseGrid button[data-ofuda-tpl]').count() == 8
         assert p.locator('#ofudaShowcaseGrid button[data-ofuda-tpl] svg').count() == 8

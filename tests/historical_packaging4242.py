@@ -51,7 +51,7 @@ with sync_playwright() as pw:
 
     before_snap = page.evaluate("""() => ({
         payload: JSON.stringify(buildSerializedStudioPayload()),
-        histLen: historyStack.length,
+        histLen: historyPast.length,
         border: stickers[0].borderStyle,
         ura: ui.stickerBackStock,
         hcShape: card.hcShape,
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     # Verify all 6 collections and all 6 preview surfaces render live SVGs
     gallery_ok = page.evaluate("""(expected) => {
         const ids = [...document.querySelectorAll('#histPkgList42 .hist42-nav-card')].map(b => b.dataset.histCollection);
-        const suiteSvgs = document.querySelectorAll('#histPkgPreview42 .hist42-suite-grid svg').length;
+        const suiteSvgs = document.querySelectorAll('#histPkgPreview42 .hist42-suite-grid .hist42-box > svg').length;
         return {
             exact6: JSON.stringify(ids) === JSON.stringify(expected),
             sixSurfaces: suiteSvgs === 6,
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
     page.click('#btnHistPkgCancel42')
     page.wait_for_selector('#histPackagingModal42', state='detached')
 
-    after_cancel = page.evaluate("() => ({ payload: JSON.stringify(buildSerializedStudioPayload()), histLen: historyStack.length })")
+    after_cancel = page.evaluate("() => ({ payload: JSON.stringify(buildSerializedStudioPayload()), histLen: historyPast.length })")
     assert after_cancel["payload"] == before_snap["payload"] and after_cancel["histLen"] == before_snap["histLen"]
 
     # 2. Apply Traditional Indigo Textile Workshop -> verify all 6 surfaces coordinated & protected fields intact
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     # 3. Verify Undo & Redo cleanly revert and re-apply all surfaces
     page.click('#labClose')
     page.click('#btnMainUndo')
-    assert page.evaluate("stickers[0].borderStyle === 'web20' || stickers[0].borderStyle === arguments[0]", before_snap["border"])
+    assert page.evaluate("before => stickers[0].borderStyle === before", before_snap["border"])
     assert page.evaluate("ui.stickerBackStock") == before_snap["ura"]
     page.click('#btnMainRedo')
     assert page.evaluate("stickers[0].borderStyle === 'asanoha' && ui.stickerBackStock === 'sky' && card.ofudaStock === 'aizome'")
@@ -166,7 +166,7 @@ with sync_playwright() as pw:
     assert page.locator('#btnHeaderHistPackaging42').is_visible()
     page.keyboard.press('Escape')
 
-    page.evaluate("() => openOfudaStudioModal()")
+    page.evaluate("() => openOfudaStudio()")
     page.wait_for_selector('#ofudaStudioModal[open]')
     assert page.locator('#ofudaShowcaseGrid button[data-ofuda-tpl]').count() == 8
     assert page.locator('#btnOfudaHistPackaging42').is_visible()

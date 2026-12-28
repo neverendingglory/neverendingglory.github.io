@@ -204,6 +204,8 @@ function initStickerEvents() {
         badgeNum: num.slice(0, 6),
         titleText: title.slice(0, 20),
         name: `No. ${num} ${title}`.trim(),
+        monsterProfile43: null,
+        builder20: null,
         uraLore: bioStr.slice(0, 140),
         artLibraryId: null,
         artRawAssetId: null,
@@ -567,6 +569,8 @@ function initStickerEvents() {
     renderStage();
     commitHistoryNow();
   });
+  const guide43 = document.getElementById('btnFieldGuide43');
+  guide43.addEventListener('click', openFieldGuide43);
   bindSticker('sUraLore', 'uraLore');
   bindSticker('sUraRumor', 'uraRumor');
   bindSticker('sUraHeight', 'uraHeight');

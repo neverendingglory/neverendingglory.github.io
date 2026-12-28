@@ -1,6 +1,33 @@
 # Haku Press Studio
 
-**v42.00 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v42.52 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+
+### Historical packaging previews
+
+In **Design Lab → Collections**, open the historical packaging gallery. The suite and individual tabs preview the selected settings. **Show Current (Before)** keeps showing the original while you adjust the selection. Uncheck it to see the result. Linked colours, patterns and artwork can still show through on other surfaces.
+
+In a multi-plate project, **Apply to Plate** gives the active plate its own packaging when you change the backing card, header or ofuda. **Apply to Series** updates shared and independent cards. **Back stock (all plates)** starts unchecked because the liner is shared by the whole project. To change just the liner, select only that option and use **Apply to Series**. Single-plate projects keep the combined Seal & Back option.
+
+### Monster Field Guide
+
+Open **Seal → Seal Back → Edit Back Copy → Monster Field Guide**. Creator parts supply initial suggestions. For uploaded artwork, choose **Analyse artwork** to estimate colour and outline locally. A transparent cutout works best. A background, frame or lettering baked into the original image can affect estimates. Choose traits manually to correct them. **Ignore** suppresses an automatic suggestion.
+
+Select English or Japanese and choose one of three fictional notes. Review the live seal-back proof before applying. **More suggestions** cycles through a finite writing library. **Save traits only** keeps your existing back. **Apply field notes** switches just this seal to lore mode and asks before overwriting its own text. Inherited card text remains on the card. Undo reverses the change. Saving the project preserves applied text and trait choices. If the artwork changes, review the profile before reusing it.
+
+**Specimen stats** suggests fictional height, weight, power, defence and speed. Existing per-seal values stay in place unless you tick the replacement option. Values inherited from the shared backing card can be overridden on this seal. The printed sticker dimensions never change. The origin remains manual. **Apply stats** keeps the biography stored while showing stats on the back.
+
+**Rumour only** updates the strip without saving other edits or changing the back layout. Tick the replacement box for an existing rumour. In either of the other modes you can include a rumour with the selected notes or stats. Ability and weakness are reference details derived from the traits, not extra lines on the printed seal.
+
+Use **Design Lab → Character Workshop → Character library → Save Active** to copy a seal with its Field Guide profile into the library. Saved traits and applied per-seal settings travel with the library backup. View them in the character profile or Monster Encyclopaedia. Clear the profile checkbox when applying only the artwork.
+
+#### Writing styles and series
+
+Choose **Writing style** to switch between Monster encyclopaedia, Retro sticker, Specimen report, Folklore, Quiet horror, Classified file and Toy catalogue. Each has English and Japanese phrases. The generator combines preset observations and fictional settings. Individual phrases can recur. Applied text is saved verbatim.
+
+1. Save any individual profile choices first. To protect an empty seal from future batches, tick **Exclude from series generation** and choose **Save traits only**.
+2. Choose the language and style for this run, then **Review series**. The active seal uses your current draft traits. Other seals use their saved or Creator traits. **Analyse eligible artwork** optionally samples colour and outline offline. Rows marked Generic have no usable traits.
+3. Matching titles and artwork (or matching Creator part choices) can share non-colour manual traits when the receiving plate lacks a choice. **Keep colourways independent** disables this. Newly generated characters with different Creator parts start with fresh individual back fields.
+4. Untick any rows to leave unchanged. **New suggestions** preserves your selection. **Apply selected notes** saves the reviewed notes and profiles in one undo step. It skips existing notes, inherited card lore, stats layouts, artwork locks, batch exclusions and stale saved profiles. A row without a unique draft is skipped. Rumours and stats remain unchanged. Back returns to the individual guide without editing the project.
 
 Open **Design Lab → Character Workshop → Character library** to browse. For a new design, choose **Character creator** in the workshop or open it directly from Create. You can still upload artwork directly in Create.
 

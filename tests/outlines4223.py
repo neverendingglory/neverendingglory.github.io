@@ -37,7 +37,12 @@ def count_live_text(xml_bytes: bytes) -> int:
 
 def run_suite_for_url(browser, url: str, label: str):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
-    page.context.set_offline(True)
+    if url.startswith("http://127.0.0.1:"):
+        # Chromium offline mode also blocks the test server. Allow this origin only.
+        origin = url.rsplit("/", 1)[0] + "/"
+        page.context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin) else route.abort())
+    else:
+        page.context.set_offline(True)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_default_timeout(30000)

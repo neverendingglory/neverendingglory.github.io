@@ -1557,7 +1557,8 @@ function getHistoricalPackagingCollection42(colOrId) {
 function buildHistoricalPackagingPatch42(colOrId, st = stickers[ui.activeIdx], opts = {}) {
   const col = getHistoricalPackagingCollection42(colOrId);
   const hasJaTitle = /[ぁ-ヿ一-龯]/.test(String((st && st.titleText) || ''));
-  const hasJaBrand = /[ぁ-ヿ一-龯]/.test(String((typeof card !== 'undefined' && card && (card.brandLeft || card.backTitle)) || ''));
+  const targetCard = st?.cardOverride || sharedCard || card;
+  const hasJaBrand = /[ぁ-ヿ一-龯]/.test(String(targetCard?.brandLeft || targetCard?.backTitle || ''));
   const includeSticker = opts.sticker !== false;
   const includeCard = opts.card !== false;
   const includeHeader = opts.header !== false;
@@ -1597,7 +1598,7 @@ function buildHistoricalPackagingPatch42(colOrId, st = stickers[ui.activeIdx], o
   return {
     id: col.id,
     name: `${col.ja} · ${col.en}`,
-    uraStock: includeSticker ? col.uraStock : null,
+    uraStock: (opts.stock ?? (includeSticker && (stickers.length === 1 || opts.all))) ? col.uraStock : null,
     style,
     card: cardPatch,
   };
@@ -1606,7 +1607,8 @@ function buildHistoricalPackagingPatch42(colOrId, st = stickers[ui.activeIdx], o
 function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
   const col = getHistoricalPackagingCollection42(colOrId);
   const all = Boolean(opts.all);
-  const separate = Boolean(opts.separate);
+  // Plate edits must not write through to another seal's shared packaging.
+  const separate = opts.separate || stickers.length > 1;
   if (typeof historyDebounceTimer !== 'undefined' && historyDebounceTimer !== null) commitHistoryNow();
 
   const active = stickers[ui.activeIdx];
@@ -1623,11 +1625,14 @@ function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
     Object.assign(st, perSticker.style);
   }
   if (Object.keys(activePatch.card).length) {
-    Object.assign(card, activePatch.card);
-    if (all) {
-      if (typeof sharedCard !== 'undefined' && sharedCard) Object.assign(sharedCard, activePatch.card);
+    if (!all) Object.assign(card, activePatch.card);
+    else {
+      // Keep the active preview's typography for its own card. Other independent
+      // cards use their own language. Never share nested settings across cards.
+      const sharedTarget = active.cardOverride ? stickers.find(st => !st.cardOverride) : active;
+      if (sharedTarget) Object.assign(sharedCard, buildHistoricalPackagingPatch42(col, sharedTarget, opts).card);
       for (const st of stickers) {
-        if (st && st.cardOverride) Object.assign(st.cardOverride, activePatch.card);
+        if (st.cardOverride) Object.assign(st.cardOverride, buildHistoricalPackagingPatch42(col, st, opts).card);
       }
     }
   }
@@ -1636,7 +1641,9 @@ function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
   }
 
   if (typeof restoreProjectVectors === 'function') restoreProjectVectors(stickers, card);
-  if (typeof storeStyleEntry === 'function') storeStyleEntry('recent', { name: activePatch.name, style: activePatch.style, card: activePatch.card });
+  if (typeof storeStyleEntry === 'function' && (Object.keys(activePatch.style).length || Object.keys(activePatch.card).length)) {
+    storeStyleEntry('recent', { name: activePatch.name, style: activePatch.style, card: activePatch.card });
+  }
   if (typeof syncAllControls === 'function') syncAllControls();
   if (typeof renderStage === 'function') renderStage();
   if (typeof loadActiveFonts === 'function') loadActiveFonts().then(renderStage);
@@ -1653,14 +1660,14 @@ function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
   return activePatch;
 }
 
-function renderHistoricalPackagingPreview42(colOrId, st = stickers[ui.activeIdx], surface = 'suite', showBefore = false) {
+function renderHistoricalPackagingPreview42(colOrId, st = stickers[ui.activeIdx], surface = 'suite', showBefore = false, scope = {}) {
   const col = getHistoricalPackagingCollection42(colOrId);
-  const patch = showBefore ? { style: {}, card: {}, uraStock: ui.stickerBackStock || 'washi' } : buildHistoricalPackagingPatch42(col, st);
+  const patch = showBefore ? { style: {}, card: {}, uraStock: ui.stickerBackStock || 'washi' } : buildHistoricalPackagingPatch42(col, st, scope);
   const model = { ...st, ...patch.style };
   const priorCard = card;
   const id = 'hp42-' + ++pressSequence + '-';
   try {
-    card = { ...priorCard, ...patch.card };
+    card = { ...(st.cardOverride || sharedCard || priorCard), ...patch.card };
     const uraStock = patch.uraStock || (ui && ui.stickerBackStock) || 'washi';
     if (surface === 'sticker') return `<div class="hist42-single-prev">${labPreview(model)}</div>`;
     if (surface === 'sticker-back') {
@@ -1673,10 +1680,10 @@ function renderHistoricalPackagingPreview42(colOrId, st = stickers[ui.activeIdx]
       </div>`;
     }
     if (surface === 'header') {
-      return `<div class="hist42-single-prev hist42-wide-prev">${renderHeaderCardSVG(id + 'hc-', { viewMode: 'folded-front', includeGuides: false })}</div>`;
+      return `<div class="hist42-single-prev hist42-wide-prev">${renderHeaderCardSVG(id + 'hc-', { plate26: model, viewMode: 'folded-front', includeGuides: false })}</div>`;
     }
     if (surface === 'ofuda') {
-      return `<div class="hist42-single-prev hist42-tall-prev">${renderOfudaStripSVG(id + 'of-', { includeGuides: false })}</div>`;
+      return `<div class="hist42-single-prev hist42-tall-prev">${renderOfudaStripSVG(id + 'of-', { plate26: model, includeGuides: false })}</div>`;
     }
     // Full 6-surface coordinated packaging suite preview
     return `<div class="hist42-suite-grid">
@@ -1684,8 +1691,8 @@ function renderHistoricalPackagingPreview42(colOrId, st = stickers[ui.activeIdx]
       <figure><figcaption>${escXml(pickEnJa('Seal Back', 'シール裏'))}</figcaption><div class="hist42-box">${renderStickerBackSVG(model, id + 'sb-', { stockKey: uraStock, showPeelSlit: true })}</div></figure>
       <figure><figcaption>${escXml(pickEnJa('Card Front', '台紙表'))}</figcaption><div class="hist42-box hist42-box-card">${renderCardFrontSVG(id + 'cf-', { includeBleed: false, showSleeve: true, plate26: model })}</div></figure>
       <figure><figcaption>${escXml(pickEnJa('Card Back', '台紙裏'))}</figcaption><div class="hist42-box hist42-box-card">${renderCardBackSVG(id + 'cb-', { includeBleed: false, plate26: model })}</div></figure>
-      <figure><figcaption>${escXml(pickEnJa('Header Card', 'ヘッダー'))}</figcaption><div class="hist42-box hist42-box-hdr">${renderHeaderCardSVG(id + 'hc-', { viewMode: 'folded-front', includeGuides: false })}</div></figure>
-      <figure><figcaption>${escXml(pickEnJa('Ofuda', 'お札'))}</figcaption><div class="hist42-box hist42-box-ofuda">${renderOfudaStripSVG(id + 'of-', { includeGuides: false })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Header Card', 'ヘッダー'))}</figcaption><div class="hist42-box hist42-box-hdr">${renderHeaderCardSVG(id + 'hc-', { plate26: model, viewMode: 'folded-front', includeGuides: false })}</div></figure>
+      <figure><figcaption>${escXml(pickEnJa('Ofuda', 'お札'))}</figcaption><div class="hist42-box hist42-box-ofuda">${renderOfudaStripSVG(id + 'of-', { plate26: model, includeGuides: false })}</div></figure>
     </div>`;
   } finally {
     card = priorCard;
@@ -1703,7 +1710,10 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
     : HISTORICAL_PACKAGING_COLLECTIONS42[0].id;
   let activeSurface = opts.initialSurface || 'suite';
   let compareBefore = false;
+  const series = stickers.length > 1;
   const scope = { sticker: true, card: true, header: true, ofuda: true };
+  // Liner stock is a project print preference. Require explicit opt-in in a series.
+  if (series) scope.stock = false;
 
   const dlg = document.createElement('dialog');
   dlg.id = 'histPackagingModal42';
@@ -1741,7 +1751,8 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
 
         <div class="hist42-scope-bar">
           <strong>${escXml(t('Include surfaces:', '適用する製品：'))}</strong>
-          <label><input type="checkbox" data-hscope="sticker" checked> ${escXml(t('Seal & Back', 'シール表裏'))}</label>
+          <label><input type="checkbox" data-hscope="sticker" checked> ${escXml(series ? t('Seal design', 'シール図案') : t('Seal & Back', 'シール表裏'))}</label>
+          ${series ? `<label><input type="checkbox" data-hscope="stock"> ${escXml(t('Back stock (all plates)', '裏紙（全版共通）'))}</label>` : ''}
           <label><input type="checkbox" data-hscope="card" checked> ${escXml(t('Backing Card', '台紙'))}</label>
           <label><input type="checkbox" data-hscope="header" checked> ${escXml(t('Header Card', 'ヘッダー'))}</label>
           <label><input type="checkbox" data-hscope="ofuda" checked> ${escXml(t('Ofuda', 'お札'))}</label>
@@ -1793,7 +1804,7 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
       .querySelectorAll('button')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hsurf === activeSurface)));
 
-    q('#histPkgPreview42').innerHTML = renderHistoricalPackagingPreview42(col, s, activeSurface, compareBefore);
+    q('#histPkgPreview42').innerHTML = renderHistoricalPackagingPreview42(col, s, activeSurface, compareBefore, scope);
     q('#histPkgInfo42').innerHTML = `
       <div class="hist42-info-head">
         <strong>${escXml(t(col.en, col.ja))}</strong>
@@ -1818,8 +1829,13 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
     chk.onchange = () => {
       scope[chk.dataset.hscope] = chk.checked;
       const any = Object.values(scope).some(Boolean);
-      q('#btnHistPkgApply42').disabled = !any;
+      const plateButton = q('#btnHistPkgApply42');
+      plateButton.disabled = !(scope.sticker || scope.card || scope.ofuda || scope.header);
+      plateButton.textContent = scope.stock
+        ? t('Apply to Plate + Shared Stock', 'この版と全版の裏紙に適用')
+        : t('Apply to Plate', 'この版に適用');
       q('#btnHistPkgApplyAll42').disabled = !any;
+      if (!compareBefore) renderStageArea();
     };
   });
 
