@@ -585,9 +585,22 @@ function initPhoneEditing75() {
     const field=document.activeElement;
     const editing=phoneHeader73.matches && field?.matches(
       'textarea,input:is([type=text],[type=url],[type=number],[type=search],[type=email],[type=tel],:not([type]))'
-    ) && field.closest('#studioSidebar,#quick88');
+    ) && field.closest('#studioSidebar,#quick88,dialog.folio-modal,#assetLibrary89,#ink86');
     // Ignore browser UI changes and pinch magnification.
     const keyboard=editing && Math.abs(viewport.scale-1)<0.02 && innerHeight-viewport.height>=128;
+    const focusedDialog=keyboard && editing.matches('dialog') ? editing : null;
+    for (const dialog of document.querySelectorAll('dialog.typing82')) {
+      if (dialog===focusedDialog) continue;
+      dialog.classList.remove('typing82');
+      dialog.style.removeProperty('--dialog-top82');
+      dialog.style.removeProperty('--dialog-height82');
+    }
+    if (focusedDialog) {
+      focusedDialog.style.setProperty('--dialog-top82',viewport.offsetTop+'px');
+      focusedDialog.style.setProperty('--dialog-height82',viewport.height+'px');
+      focusedDialog.classList.add('typing82');
+      field.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
     const quick=labEl('quick88');
     const wasTyping=document.body.classList.contains('typing75');
     document.body.classList.toggle('typing75',!!keyboard && editing===sidebar);
@@ -1680,9 +1693,16 @@ function installStudioRedesign88() {
 
   // Keep banner synced when switching tabs, Seal/Card target, or toggling individual cards
   document.querySelectorAll('#stickerTabsNav .stab-btn, #cardTabsNav .ctab-btn, #btnSideSticker, #btnSideCard').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (event) => {
       if (filterInp && filterInp.value) filterInp.value = '';
-      requestAnimationFrame(syncStudioCategoryBanner88);
+      requestAnimationFrame(() => {
+        syncStudioCategoryBanner88();
+        // Leave programmatic jumps to a specific setting in control of scrolling.
+        if (!event.isTrusted || !phoneHeader73.matches || !btn.matches('.stab-btn,.ctab-btn')) return;
+        const top = labEl('mobileSheetHandle').getBoundingClientRect().bottom;
+        const delta = scrollBody.getBoundingClientRect().top - top - btn.parentElement.offsetHeight;
+        if (delta < 0) window.scrollBy(0, delta);
+      });
     });
   });
   scrollBody.addEventListener('click', (e) => {

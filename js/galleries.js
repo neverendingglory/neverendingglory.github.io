@@ -1278,6 +1278,7 @@ function openAssetLibrary89(initialTab) {
     star.tabIndex = 0;
     star.setAttribute('aria-pressed', String(isFav));
     star.title = isFav ? t('Remove favourite', 'お気に入り解除') : t('Add favourite', 'お気に入り登録');
+    star.setAttribute('aria-label', star.title);
     star.textContent = isFav ? '★' : '☆';
     const doToggle = (ev) => {
       ev.preventDefault();
@@ -1766,7 +1767,10 @@ function openAssetLibrary89(initialTab) {
     if (sealEl) sealEl.textContent = tabMeta.seal;
     if (subEl) subEl.textContent = t(tabMeta.en, tabMeta.ja);
     q('#assetLibTabs89').querySelectorAll('button').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.atab89 === activeTab));
+      const selected = b.dataset.atab89 === activeTab;
+      b.setAttribute('aria-pressed', String(selected));
+      b.setAttribute('aria-selected', String(selected));
+      b.tabIndex = selected ? 0 : -1;
     });
     uploadBtn.hidden = activeTab !== 'artwork' && activeTab !== 'logos';
     uploadBtn.textContent = activeTab === 'logos' ? `+ ${t('Upload Logo', 'ロゴを追加')}` : `+ ${t('Upload Artwork', '原画を追加')}`;
@@ -1780,10 +1784,22 @@ function openAssetLibrary89(initialTab) {
     else if (activeTab === 'materials') renderMaterialsTab();
   }
 
+  q('#assetLibTabs89').addEventListener('keydown', (e) => {
+    const tabs = [...e.currentTarget.querySelectorAll('[role=tab]')];
+    const i = tabs.indexOf(e.target);
+    if (i < 0) return;
+    const next = {ArrowLeft:(i+tabs.length-1)%tabs.length, ArrowRight:(i+1)%tabs.length,
+      Home:0, End:tabs.length-1}[e.key];
+    if (!Number.isInteger(next)) return;
+    e.preventDefault();
+    tabs[next].click();
+    tabs[next].focus();
+  });
   q('#assetLibTabs89').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-atab89]');
     if (!btn) return;
     activeTab = btn.dataset.atab89;
+    grid.parentElement.scrollTop = 0;
     searchInp.value = '';
     renderTab();
   });

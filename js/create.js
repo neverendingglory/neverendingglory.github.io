@@ -1036,6 +1036,7 @@ function mountCreateSidebar(box, open) {
     delete box.teardownCreateSteps;
   };
   window.localizeCreateExtras = () => {
+    if (!jumps.isConnected) return;
     labEl('btnDownloadSticker').textContent = pickLocaleLabel([
       'Download seal PNG','シールPNGをダウンロード','下載貼紙 PNG','下载贴纸 PNG','스티커 PNG 다운로드','ดาวน์โหลดสติกเกอร์ PNG',
     ]);
@@ -1058,7 +1059,6 @@ function mountCreateSidebar(box, open) {
       });
       if (colFilter42 !== 'all') renderFeaturedLooks();
     }
-    if (!jumps.isConnected) return;
     tour.querySelector('p').textContent = pickLocaleLabel([
       'Try a collection, foil or border on the current seal. Choose Character to change the artwork or name. Add an optional QR code in Details, then download in Finish.',
       '今のシールでコレクションや箔、飾り枠を試せます。「キャラクター」で原画と名前を変更し、「詳細」で必要に応じてQRコードを追加します。「仕上げ」でダウンロードできます。',

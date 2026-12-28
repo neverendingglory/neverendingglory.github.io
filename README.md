@@ -1,6 +1,10 @@
 # Haku Press Studio
 
-**v42.76 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v42.83 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+
+**Dialogs on a phone** — The workbench keeps the close action at the top while you scroll. All seven Asset Library categories fit in two rows. Tap the star beside a name to save a favourite without applying it. The ink search field has its own row.
+
+**Studio on a phone** — Scroll through settings with the category tabs pinned below the preview. Tap a tab to return to the top of its settings. Search uses a full row. In Design Lab, the tool selector stays visible while scrolling. In Header Studio, use the separate × beside a saved template to delete it.
 
 **Create on a phone** — In portrait, the four steps sit immediately below the preview handle. On Design, tap the character or **Upload artwork** above the Start and Quick guide row. Tap the handle to cycle between more editor space, more preview space and the balanced layout. You can also swipe the handle up or down.
 

@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.80**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.83**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
 
@@ -47,6 +47,10 @@ Run `python3 tests/controls4229.py` for keyboard focus, overlay sizing, seal vie
 - `attachGalleryFilter` in `js/desk.js` adds unified search, category pills, persistent per-browser favourites (`presetFavs73`), and recently used filters (`presetRecents73`) to all sidebar visual preset browsers, while `js/galleries.js` mounts real-renderer browsers (`initKitThemeBrowser73`, `initCrestPresetBrowser73`, `initHankoPresetBrowser73`, `initOfudaTemplateBrowser73`, `initHeaderTemplateBrowser73`, plus borders, foils, patterns, corners, card frames, and fonts) with `S / M / L` thumbnail sizing. Run `python tests/presets4173.py`.
 - `openAssetLibrary89` in `js/galleries.js` provides the unified 7-tab visual Asset Library (`artwork`, `logos` via `loadSavedLogos89`/`saveLogoToLibrary89`, `borders`, `crests`, `patterns`, `palettes`, and `materials`), accessible from Menu (`#btnMenuAssetLib89`), Studio (`#btnStudioAssetLib89`), Design Lab Home (`#btnLabHomeAssetLib89`), and Command Finder. Run `python tests/assetlib4189.py`.
 
+## Phone Studio and Design Lab
+
+Portrait controls and Header Studio layouts are in `css/printshop.css`. Sticky tabs and the Lab selector live in `css/layout-chrome.css`. In `js/desk.js`, only direct category taps reposition the settings. Preserve programmatic jumps and the Create mount guard in `js/create.js`. Check with `tests/phone_studio4281.py`, `tests/lab4176.py` and `tests/header_stock_custom4280.py`.
+
 ## Phone editing panel
 
 `mountCreateSidebar` in `js/create.js` uses `phoneHeader73` for collection page size. Keep the three featured preferences independent of page size. Phone card and action styles live in `css/printshop.css`. Run `tests/phone_create4276.py` for paging, rotation, favourites and step actions.
@@ -64,6 +68,10 @@ Run `python3 tests/controls4229.py` for keyboard focus, overlay sizing, seal vie
 ## Phone Create layout
 
 For portrait phones up to 640px wide, `css/printshop.css` defines the touch and input sizes. `css/layout-chrome.css` reserves room for the preview controls in balanced Create mode. Keep the other sheet states independent. Test `tests/mobile_stage4271.py` for the 44px controls, first-screen upload, preview size and step navigation. Run `tests/typography_ja4234.py` after changes to the language observer in `js/atelier.js` or phrase cleanup in `js/i18n.js`.
+
+## Portrait dialog layout
+
+`css/printshop.css` contains the phone rules for workbench dialogs, Asset Library, Lab editors, ink picker, catalogue and export wizard. `initPhoneEditing75` in `js/desk.js` sizes focused workbench, asset and ink dialogs to the visual viewport. Asset category keyboard navigation lives in `js/galleries.js`. Run `tests/phone_dialogs4282.py` for nested focus, simulated keyboard sizes, dialog bounds and favourite taps.
 
 ## Dialogs and touch controls
 

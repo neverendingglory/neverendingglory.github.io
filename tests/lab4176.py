@@ -66,12 +66,17 @@ with sync_playwright() as w:
             const header = nav.parentElement;
             return centers.length === 5 && css.flexDirection === 'row' &&
                 Math.max(...centers) - Math.min(...centers) < 2 &&
-                nav.clientWidth > 0 && nav.offsetHeight <= 40 &&
+                nav.clientWidth > 0 && nav.offsetHeight <= (innerWidth<=640 ? 44 : 40) &&
                 (nav.scrollWidth <= nav.clientWidth || css.overflowX === 'auto') &&
                 header.scrollWidth <= header.clientWidth + 1 && header.offsetHeight <= 64;
         }'''), width
         assert p.eval_on_selector('#pressLab > section', '''s =>
-            s.scrollWidth <= s.clientWidth + 2 && s.querySelector('.labTools').offsetHeight <= 100 &&
+            s.scrollWidth <= s.clientWidth + 2 && (innerWidth<=640
+              ? s.querySelector('#borderSearchInput').offsetWidth>=140 &&
+                [...s.querySelectorAll('.labTools > :is(input,select,button)')].every(el=>
+                  el.offsetHeight>=44 && el.scrollWidth<=el.clientWidth+1) &&
+                s.querySelector('.labTools').offsetHeight<=220
+              : s.querySelector('.labTools').offsetHeight<=100) &&
             s.querySelector('.labGrid').offsetHeight > 0'''), width
 
     # Star Borders as a favourite tool -> verify rail & Home shelves show it

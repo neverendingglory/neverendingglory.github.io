@@ -475,3 +475,19 @@ body {
   body.typing75 #studioSidebar {padding-bottom:var(--keyboard75)}
   body.typing75 #studioSidebar :is(input,textarea,select) {scroll-margin-block-start:12px}
 }
+
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-workspace=Studio]:not(.typing75) #studioSidebar :is(#stickerTabsNav,#cardTabsNav) {
+    position:sticky;
+    top:calc(var(--phone-stage75,0px) + var(--hp-touch));
+    background:var(--sheet);
+    z-index:9;
+  }
+  body[data-theme] #pressLab[open] > #labMobileMenu {
+    position:sticky;
+    top:0;
+    z-index:5;
+    background-color:var(--sheet);
+    box-shadow:0 4px 0 var(--paper);
+  }
+}

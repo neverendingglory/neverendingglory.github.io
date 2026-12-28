@@ -1,3 +1,22 @@
+## 42.83
+
+- Fixed Design Lab’s Inspect 4× foil preview covering the inspector. The enlarged foil now stays inside the material sample frame.
+- Added checks for F-02, Compare current, changing foil, mobile sizing and the Borders inspector.
+
+## 42.82
+
+- Enlarged phone controls in the workbench dialogs, Character Creator, Photo Studio, collection catalogue, ink picker and guided export. Kept workbench close controls visible when scrolling.
+- Made project names and ink search easier to enter. Workbench, ink and asset dialogs respond to the visible keyboard area.
+- Arranged Asset Library categories across two rows and separated favourite stars from artwork and actions. Added arrow, Home and End key navigation.
+- Added offline phone dialog coverage for English and Japanese.
+
+## 42.81
+
+- Improved portrait Studio navigation, search and touch targets. Category tabs stay below the preview handle while scrolling.
+- Made Design Lab room actions easier to tap, kept the tool menu reachable and fixed narrow Borders search and pattern controls.
+- Separated saved Header Studio templates from delete buttons, enlarged preview controls and corrected template accessibility labels.
+- Fixed the language refresh error when closing Header Studio with Create unmounted. Preserved v42.80 header designs, rendering and template storage.
+
 ## 42.80
 - **Header Card Stock & Foil Board Simulation (`js/svg-card.js`, `js/header.js`, `js/state.js`, `js/tpl-card-panes.js`, `js/ui-sync.js`, `js/events-card.js`, `js/collections.js`)**:
   - Added `hcStockFinish42` preview simulation (**Warm Washi**, **Matte Coated 350gsm**, **Kraft Chipboard**, **Silver Foil Board**, **Holo Prism Board**) rendered across folded, flat, bag-mockup, and thumbnail previews while automatically omitted (`includeStockSim: false`) from clean print-art SVGs in `Header_print.zip` so simulated stock textures never print onto physical foil or kraft boards.

@@ -2816,6 +2816,7 @@ function openHeader42() {
       inpTplName.type = 'text';
       inpTplName.maxLength = 32;
       inpTplName.placeholder = t('Template name…|テンプレート名…|模板名稱…|模板名称…|템플릿 이름…|ชื่อเทมเพลต…');
+      inpTplName.setAttribute('aria-label', inpTplName.placeholder);
       saveRow.append(inpTplName);
       const saveTplBtn = btn(saveRow, t('Save|保存|儲存|保存|저장|บันทึก'), () => {
         const saved = saveCustomHeaderTemplate42(inpTplName.value || card.hcName42 || st.titleText || 'My Header', card);
@@ -2845,6 +2846,7 @@ function openHeader42() {
           del.className = 'cust-tpl-del42';
           del.dataset.delCustomTpl = ct.id;
           del.title = t('Delete template|テンプレートを削除|刪除模板|删除模板|템플릿 삭제|ลบเทมเพลต');
+          del.setAttribute('aria-label', del.title + ' · ' + ct.name);
         }
       }
 
