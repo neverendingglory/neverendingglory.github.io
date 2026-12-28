@@ -9,6 +9,72 @@ list=async (s='button,input,select,summary')=>log(await p.locator(s).evaluateAll
 try{
 log('Chrome',b.version());
 const cases={
+lighting:async()=>{
+  const assert = require('node:assert/strict');
+  for(const [width,height] of [[390,844],[1366,768],[320,568]]){
+    await open(width,height);
+    if(width===1366) {
+      await p.emulateMedia({reducedMotion:'no-preference'});
+      await click('#lblStickerModeBtn');
+    }
+    if(width===320) await L('#selStudioLang').selectOption('ja');
+    const slider=L('#sealLightPosition');
+    const light=()=>L('#previewMount .holo-fx-under').evaluate(e=>{
+      const style=getComputedStyle(e,'::after');
+      return [style.backgroundPosition,style.opacity,style.backgroundImage];
+    });
+    await slider.scrollIntoViewIfNeeded();
+    const undo=await L('#btnMainUndo').isEnabled();
+    await slider.press('Home');
+    await wait();
+    const left=await light();
+    const transparentPng = () => p.evaluate(async () => {
+      const png = await makeStickerPng(ui.activeIdx,2048,false,true,true);
+      const image = await createImageBitmap(png);
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image,0,0);
+      image.close();
+      const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      return [canvas.width,canvas.height,pixels.filter((v,i)=>i%4===3 && !v).length,
+        ...new Uint8Array(await crypto.subtle.digest('SHA-256',pixels))];
+    });
+    const before = width===390 && await transparentPng();
+    await slider.press('End');
+    await wait();
+    const right=await light();
+    if(before){
+      assert.deepEqual(before,await transparentPng());
+      assert.ok(before[2]>0 && before[2]<2048*2048);
+      log('Identical transparent RGBA output',before.slice(0,3));
+    }
+    log(width,left.slice(0,2),right.slice(0,2));
+    assert.notEqual(left[0],right[0]);
+    assert.ok(Number(right[1])>0);
+    assert.equal(await L('#btnMainUndo').isEnabled(),undo);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+    if(width<768)await click('#sealLightPosition');
+    else await slider.press('PageDown');
+    await slider.blur();
+    if(width===1366) await p.mouse.move(5,5);
+    await wait(width===320?2500:650);
+    await shot('foil-light');
+    const gradients=new Set([right[2]]);
+    for(const stock of ['leaf38','silver38','pearl38']){
+      await L('#selCreateFoil').selectOption(stock);
+      await wait();
+      gradients.add((await light())[2]);
+    }
+    assert.equal(gradients.size,4);
+    await click('#sealLightReset');
+    assert.equal(await L('#previewMount.manual-foil-light').count(),0);
+    await slider.press('ArrowRight');
+    await click('#createStepNav button:nth-child(4)');
+    assert.equal(await L('#previewMount.manual-foil-light').count(),0);
+  }
+},
 single:async()=>{
   const assert = require('node:assert/strict');
   for (const [width,height] of [[390,844],[1366,768],[320,568]]) {

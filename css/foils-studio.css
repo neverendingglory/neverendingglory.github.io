@@ -309,15 +309,59 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 .is-drop-target { outline:3px dashed var(--red); outline-offset:-3px; }
 #stageDropHint { position:absolute; left:50%; top:12%; transform:translateX(-50%); pointer-events:none; z-index:30; background:var(--ink); color:var(--sheet); border:1px solid var(--red); border-radius:6px; padding:9px 14px; font:600 13px system-ui; }
 #stageDropHint[hidden] { display:none; }
+/* Reflected light stays under the printed ink. Manual inspection needs no animation. */
+.holo-fx-under::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(112deg, transparent 33%, #7acaff55 41%, #a3ffe97a 45%,
+    #fff5bfcc 48%, #ff94c088 51%, #978aff66 54%, transparent 62%);
+  background-size: 230% 100%;
+  background-position: calc(50% + var(--holo-px,0) * 58% + var(--holo-py,0) * 15%) 50%;
+  mix-blend-mode: screen;
+}
+.holo-fx-under:is(.stock-gold,.stock-leaf38,.stock-secret-gold,.stock-emboss38) {
+  --metal-light: #fff1ae;
+}
+.holo-fx-under:is(.stock-gold,.stock-leaf38,.stock-secret-gold,.stock-emboss38,
+  .stock-silver,.stock-silver38,.stock-angel38)::after {
+  background-image: linear-gradient(108deg, transparent 29%, #ffffff26 41%,
+    var(--metal-light,#f2f8ff) 48%, #ffffff47 51%, transparent 55%, #ffffff45 59%, transparent 64%);
+}
+.holo-fx-under:is(.stock-pearl38,.stock-omamori38)::after {
+  background-image: radial-gradient(ellipse 28% 88% at 50% 45%, #fffaf4ed, #ffc7e680 38%,
+    #99ecff61 68%, transparent);
+}
 @media (prefers-reduced-motion:no-preference) {
- .holo-fx-under::after {
-   content:''; position:absolute; inset:0; pointer-events:none; opacity:0;
-   background:linear-gradient(112deg,transparent 32%,#7acaff35 41%,#a3ffe94f 45%,#fff5bf99 48%,#ff94c055 51%,#978aff47 54%,transparent 62%);
-   background-size:230% 100%; background-position:calc(50% + var(--holo-px,0) * 58% + var(--holo-py,0) * 15%) 50%;
-   mix-blend-mode:screen; transition:opacity .18s;
- }
- .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under::after { opacity:.58; }
- .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under:is(.stock-gold,.stock-silver)::after { filter:saturate(0); }
+  .holo-fx-under::after { transition: opacity .18s; }
+  .holo-3d-card:is(:hover,.is-shimmering) .holo-fx-under::after {
+    opacity: calc(.58 * var(--lab-glare,1));
+  }
+}
+#previewMount.manual-foil-light .holo-fx-under::after {
+  background-position: calc(50% - var(--seal-light) * 36%) 50%;
+  opacity: calc(.87 * var(--lab-glare,1));
+}
+#previewMount.manual-foil-light .holo-fx-under {
+  --holo-px: var(--seal-light);
+  --holo-py: 0;
+}
+#compactToolsBar #sealLight:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  grid-column: 1 / -1;
+  font: 500 13px/1.35 var(--hp-ui);
+}
+#compactToolsBar #sealLightPosition {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--red);
 }
 #projectsModal .project-modal-tabs { flex-shrink:0; }
 #projectsList .project-card button[data-pact] { padding:4px 6px; font-size:11px; }

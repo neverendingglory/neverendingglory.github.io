@@ -104,6 +104,8 @@ Design Japanese *jisaku* collectible prism seals (48 / 52 / 60 mm), ura-seal lin
 3. In **Character**, use **Auto-fit art** or expand **Adjust artwork** to position, scale and rotate the image. Enter a character name and optional Japanese text. **Lettering** lets you change both fonts, the name size and the curve.
 4. Choose **Skip card details** to go straight to **Finish**. The seal PNG includes the selected background. The transparent PNG leaves out the simulated stock. Both include the artwork and export the front at 2048 x 2048 pixels without bleed.
 
+With a foil background selected, move **Preview lighting** beneath the foil samples to sweep the reflection across the seal. Try another stock at the same light position. **Reset light** or leaving the Design step restores normal lighting. This temporary effect does not change the artwork or PNG exports.
+
 For matching packaging, use **Details** to add your studio name, series and QR code. **Save complete seal & card kit (.ZIP)** includes PNGs, SVGs, Spot White underbase masks, ura-seal backs, 1:1 proof sheets and the printer spec sheet.
 
 ![Create workspace showing the artwork controls, prism seal and both card faces](docs/create.png)
