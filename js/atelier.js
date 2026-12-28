@@ -3296,22 +3296,44 @@ function installLabShell(open, dlg) {
     ['layerBorder98','border','sBorderStyle']
   ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
   labEl('addPlate98').onclick = () => labEl('btnAddCard').click();
+  // Reparent the original controls so shortcuts and listeners stay attached.
+  const phoneTools = labEl('phoneTools73');
   function arrangeTools98() {
     const search = labEl('btnLabSearch'), layers = labEl('btnLayers'), variations = labEl('explore');
-    if (mode.value === 'Create') {
-      labEl('headerLabGroup').append(search, layers, variations);
+    const shelf = labEl('shelf90'), shuffle = labEl('btnShuffleStyle'), series = labEl('btnSeriesMenu');
+    const create = mode.value === 'Create';
+    phoneTools.hidden = !phoneHeader73.matches;
+    if (phoneHeader73.matches) {
+      phoneTools.append(search);
+      if (create) phoneTools.append(layers);
+      else layerDrawer.append(layers);
+      phoneTools.append(variations, shuffle, series, shelf);
     } else {
-      labEl('btnHeaderMenu').before(search);
-      labEl('btnShuffleStyle').before(variations);
-      layerDrawer.append(layers);
+      labEl('headerViewModes').before(series);
+      labEl('headerModeStrip').append(shelf, shuffle);
+      if (create) labEl('headerLabGroup').append(search, layers, variations);
+      else {
+        labEl('btnHeaderMenu').before(search);
+        shuffle.before(variations);
+        layerDrawer.append(layers);
+      }
     }
     if (mode.value !== 'Studio') expandLayers98(false);
   }
+  phoneHeader73.addEventListener('change', () => {
+    for (const menu of document.querySelectorAll('#pressHeader :popover-open')) menu.hidePopover();
+    arrangeTools98();
+    applyStudioLanguage();
+    if (ui.autoFit) requestAnimationFrame(applyFitZoom);
+  });
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
   let lastDeskWorkspace = mode.value;
   const deskScroll = new Map();
   const studioPane = labEl('cardPanes').parentElement;
-  const scrollHost = name => name === 'Studio' ? studioPane : box;
+  // Portrait phones use the document for the editor and its sticky preview.
+  const scrollHost = name => phoneHeader73.matches ? document.scrollingElement :
+    (name === 'Studio' ? studioPane : box);
+  const scrollKey75 = name => phoneHeader73.matches ? 'phone-' + name : name;
   let mountedDesk = null;
   let labReturnPos76 = null;
   window._syncWorkspaceForLabOpen = () => {
@@ -3410,7 +3432,7 @@ function installLabShell(open, dlg) {
     const sc = labEl('stageScroll');
     const studioFilter = labEl('inpStudioFilter88');
     const top = scrollHost(name)?.scrollTop || 0;
-    deskScroll.set(name, top);
+    deskScroll.set(scrollKey75(name), top);
     wsMem92.desks[name] = {
       scrollTop: top,
       zoom: ui.zoom,
@@ -3462,7 +3484,7 @@ function installLabShell(open, dlg) {
     if (mountedDesk) captureDeskMemory92(mountedDesk);
     mountedDesk = mode.value;
     renderDesk();
-    scrollHost(mountedDesk).scrollTop = deskScroll.get(mountedDesk) || 0;
+    scrollHost(mountedDesk).scrollTop = deskScroll.get(scrollKey75(mountedDesk)) || 0;
     restoreDeskMemory92(mountedDesk);
   }
   function renderDesk() {
@@ -5375,9 +5397,15 @@ function translateLabDom() {
   }
 }
 function observeLabLocale(dlg) {
-  const observer = new MutationObserver(translateLabDom);
+  // Rebuilding phrase breaks changes child nodes in the observed panels.
+  // Consume those synchronous mutations so they cannot trigger another pass.
+  const observer = new MutationObserver(() => {
+    translateLabDom();
+    observer.takeRecords();
+  });
   for (const el of [dlg, labEl('compactToolsBar')]) observer.observe(el, { childList: true, subtree: true });
   translateLabDom();
+  observer.takeRecords();
 }
 
 for (const [key, label] of Object.entries({

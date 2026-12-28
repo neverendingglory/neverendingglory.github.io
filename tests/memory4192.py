@@ -46,11 +46,15 @@ with sync_playwright() as w:
     p.click('#labClose')
 
     # 3. Unsaved Layers draft is preserved when closing Design Lab without Apply
+    if p.get_attribute('#toggleLayers98','aria-expanded')=='false':
+        p.click('#toggleLayers98')
     p.click('#btnLayers')
     p.wait_for_selector('#caption21')
     p.click('#caption21')
     assert p.locator('#layerOrderList .layer-drag-btn92').count() == 1
     p.click('#labClose')
+    if p.get_attribute('#toggleLayers98','aria-expanded')=='false':
+        p.click('#toggleLayers98')
     p.click('#btnLayers')
     assert p.locator('#layerOrderList .layer-drag-btn92').count() == 1
     p.click('#apply21')

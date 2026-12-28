@@ -1,3 +1,34 @@
+## 42.76
+
+- Portrait phones show two larger previews at a time. Each star has a 44px target below the image. Single-page filters hide the arrows.
+- Grouped related design settings, labelled the QR link and emphasised artwork upload and PNG download. Localised both Finish export actions.
+- Added an offline Create test for paging through all 15 collections, rotating the screen and changing favourites without applying a style.
+
+## 42.75
+
+- Kept the resize handle and Create steps reachable while scrolling on portrait phones. Switching Create steps restores each position. Tap the active step to return to its start.
+- Updated workspace navigation to track the phone's document scroll position separately from desktop panel scrolling.
+- Added visual viewport handling for focused sidebar fields and Quick Edit. Added offline tests with simulated keyboard sizes and offsets.
+
+## 42.74
+
+- Corrected single-seal Fit on portrait phones. Both faces use square sizing and manual zoom now scales through 100% without a width cap. The smallest editor preview keeps the seal in view.
+- Made all six seal-back controls accessible in one row. Added visible Fit and Pan states and a thin preview edge.
+- Touching artwork reveals selection handles. Pan hides them. Selections at least 88px wide use 44px touch targets. Quick Edit scrolls below the seal when space allows.
+- Added offline phone tests for Fit, zoom, panning, touch selection and seal-back controls.
+
+## 42.73
+
+- Reduced the portrait phone header to three rows. Secondary editing tools live in Menu and the product row uses short labels. Wider views restore the original toolbar.
+- Added 24px to the balanced Create preview. The remaining space brings the editor controls higher on screen.
+- Added offline navigation tests for phone touch targets, workspace switching, language changes, nested Series actions and rotation.
+
+## 42.72
+
+- Enlarged portrait phone controls in the header, seal preview bars and Create editor. The step buttons and artwork upload now precede the introduction. Balanced Create reserves extra space for the preview and respects phone safe areas.
+- Fixed repeated translation passes that could block Japanese startup. Switching back to English clears obsolete phrase markers.
+- Extended the mobile stage test to five phone sizes, English and Japanese, four themes and all four Create steps. The old toolbar height limit conflicted with 44px tap targets.
+
 ## 42.71
 - **Mobile portrait stage & chrome tuning (`css/layout-chrome.css`, `css/printshop.css`, `js/app.js`)**:
   - Raised `Create` portrait default stage height from `36dvh` to `44dvh` (`max(210px, 44dvh)`) while preserving the `expanded (24dvh) < balanced (44dvh) < compact (62dvh) < stage-expanded (78dvh)` sheet cycle.

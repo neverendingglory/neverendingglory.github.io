@@ -1,6 +1,20 @@
 # Haku Press Studio
 
-**v42.65 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+**v42.76 workspace guide** — Create opens on Design. Try a collection, foil or border on the current artwork. Use the arrows under Foil stock or Border to browse without applying, then select a swatch to use it. Click the portrait to edit the character, then use Details and Finish. Switch steps at any time. Select Seal or Card in the product bar to reveal the reverse or paired view. Use View for the desk surface and rulers. Design Lab opens an illustrated directory. Return with Home or choose Home in the mobile tool list. Save project downloads your editable JSON. Export creates artwork.
+
+**Create on a phone** — In portrait, the four steps sit immediately below the preview handle. On Design, tap the character or **Upload artwork** above the Start and Quick guide row. Tap the handle to cycle between more editor space, more preview space and the balanced layout. You can also swipe the handle up or down.
+
+**Browsing collections on a phone** — In portrait, use the arrows to browse two designs at a time. Tap the star below an image to save it without applying the design. Tap Favourites to see your saved designs.
+
+**Editing on a phone** — Scroll down and the resize handle stays below the preview, with the Create steps just beneath it. Each step remembers its position during the session. Tap the active step again to return to its first controls. When typing reduces the visible area, the preview can scroll away so you can see the field. Quick Edit moves above the keyboard on browsers that report its size through the visual viewport.
+
+**Phone navigation** — In portrait at up to 640px wide, tap **Menu** for Search, Layers, Variations, Shuffle Style and Favourites & recent in Create. Studio keeps Layers in its editor and puts Series in Menu. Production also has Series in Menu. Rotate to a wider landscape view to return to the regular toolbar.
+
+Choose **Seal** to reveal its back. Choose **Card** to see **Front**, **Back** and **Both**. Kit, Header and Ofuda remain on the product row.
+
+**Seal preview on phones** — Tap a single seal to show the artwork handles. Tap away to clear the selection. Use the hand button to pan without editing, the percentage to centre at the current zoom, or **Fit** to show the full seal again. A line under Fit indicates automatic sizing. Pan stays active until you turn it off. When the selection is small, zoom in for larger resize and rotation targets.
+
+On the seal back, the four liner choices, Peel Slit and Edit Back Copy share a single row. The quick editor scrolls when space is limited.
 
 ### Historical packaging previews
 

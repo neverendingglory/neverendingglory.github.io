@@ -193,8 +193,9 @@ function installDeskChrome() {
     });
     menu.addEventListener('click', (e) => {
       const item = e.target.closest('button,input');
-      if (!item) return;
+      if (!item || item.hasAttribute('popovertarget')) return;
       menu.hidePopover();
+      if (menu.id === 'menuSeriesPopover' && trigger.closest('#phoneTools73')) labEl('menuFilesPopover').hidePopover();
       if (item.dataset.output) labEl(item.dataset.output).click();
     });
   }
@@ -561,9 +562,64 @@ function installAppearancePanel() {
 // Mobile & tablet layout: bottom nav, expandable editing sheet, fullscreen preview & touch colour bar
 function installMobileTabletUx() {
   initMobileSheetHandle();
+  initPhoneEditing75();
   initStageViewTools();
 
   initTouchColourBar();
+}
+
+// Follow the actual preview height across sheet sizes, manual zoom and rotation.
+function initPhoneEditing75() {
+  const sidebar=labEl('studioSidebar');
+  const main=document.querySelector('main.workbench-desk');
+  if (!sidebar || !main) return;
+  const measure=()=>sidebar.style.setProperty('--phone-stage75',main.offsetHeight+'px');
+  new ResizeObserver(measure).observe(main);
+  measure();
+
+  const viewport=window.visualViewport;
+  if (!viewport) return;
+  let frame=0;
+  function sync() {
+    frame=0;
+    const field=document.activeElement;
+    const editing=phoneHeader73.matches && field?.matches(
+      'textarea,input:is([type=text],[type=url],[type=number],[type=search],[type=email],[type=tel],:not([type]))'
+    ) && field.closest('#studioSidebar,#quick88');
+    // Ignore browser UI changes and pinch magnification.
+    const keyboard=editing && Math.abs(viewport.scale-1)<0.02 && innerHeight-viewport.height>=128;
+    const quick=labEl('quick88');
+    const wasTyping=document.body.classList.contains('typing75');
+    document.body.classList.toggle('typing75',!!keyboard && editing===sidebar);
+    if (keyboard && editing===sidebar) {
+      sidebar.style.setProperty('--keyboard75',(innerHeight-viewport.height)+'px');
+    } else sidebar.style.removeProperty('--keyboard75');
+    quick?.classList.toggle('typing75',!!keyboard && editing===quick);
+    if (keyboard && editing===quick) {
+      quick.style.setProperty('--keyboard-bottom75',Math.max(0,innerHeight-viewport.offsetTop-viewport.height)+'px');
+      quick.style.setProperty('--keyboard-height75',viewport.height+'px');
+      field.scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
+    if (quick) {
+      quick.style.removeProperty('--keyboard-bottom75');
+      quick.style.removeProperty('--keyboard-height75');
+    }
+    if (editing!==sidebar || (!keyboard && !wasTyping)) return;
+    const r=field.getBoundingClientRect();
+    const nav=labEl('createStepNav');
+    const pinned=keyboard ? 0 : main.offsetHeight+labEl('mobileSheetHandle').offsetHeight+(nav?.offsetHeight || 0);
+    const top=viewport.offsetTop+pinned+12, bottom=viewport.offsetTop+viewport.height-12;
+    const delta=r.top<top ? r.top-top : Math.max(0,r.bottom-bottom);
+    if (Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
+  }
+  function schedule() {
+    if (!frame) frame=requestAnimationFrame(sync);
+  }
+  for (const event of ['resize','scroll']) viewport.addEventListener(event,schedule);
+  document.addEventListener('focusin',schedule);
+  document.addEventListener('focusout',schedule);
+  phoneHeader73.addEventListener('change',schedule);
 }
 
 function initMobileSheetHandle() {

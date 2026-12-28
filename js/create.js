@@ -37,6 +37,7 @@ function mountCreateSidebar(box, open) {
  </div>
  <div class="brand-row128"><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button><small id="brandHint128"></small></div>
  <label for="inpCreateQrUrl"><span class="create-step-title85">Details</span> <em data-card-scope class="scope-badge scope-series">Series</em></label>
+ <label class="create-field-lbl qr-link76" for="inpCreateQrUrl">QR code link</label>
  <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
  <div class="create-qr-row">
   <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
@@ -57,6 +58,14 @@ function mountCreateSidebar(box, open) {
     return [...new Set([...clean,11,0,5])].slice(0,3);
   }
   let page128 = 0;
+  let pageSize128 = phoneHeader73.matches ? 2 : 3;
+  function resizeCollections() {
+    const first = page128 * pageSize128;
+    pageSize128 = phoneHeader73.matches ? 2 : 3;
+    page128 = Math.floor(first / pageSize128);
+    renderFeaturedLooks();
+  }
+  phoneHeader73.addEventListener('change', resizeCollections);
   let colFilter42 = 'all';
   const getFavCollections42 = () => {
     const raw = readStudioPref('favCollections42', []);
@@ -89,7 +98,7 @@ function mountCreateSidebar(box, open) {
   const previous128 = labEl('prev128'), next128 = labEl('next128');
   function browse128(change) {
     const list = getFilteredCollectionList42();
-    const pages = Math.max(1, Math.ceil(list.length / 3));
+    const pages = Math.max(1, Math.ceil(list.length / pageSize128));
     page128 = (page128 + change + pages) % pages;
     labEl('featuredLooksPicker')?.classList.add('hidden');
     labEl('btnEditFeaturedLooks')?.setAttribute('aria-expanded', 'false');
@@ -104,14 +113,14 @@ function mountCreateSidebar(box, open) {
     const active = stickers[ui.activeIdx];
     const favs = new Set(getFavCollections42());
     const ordered = getFilteredCollectionList42();
-    const pages = Math.max(1, Math.ceil(ordered.length / 3));
+    const pages = Math.max(1, Math.ceil(ordered.length / pageSize128));
     if (page128 >= pages) page128 = 0;
-    const first = page128 * 3;
-    const end = Math.min(first + 3, ordered.length);
+    const first = page128 * pageSize128;
+    const end = Math.min(first + pageSize128, ordered.length);
     const rangeEl = labEl('range128');
     if (rangeEl) rangeEl.textContent = ordered.length ? (first + 1) + '–' + end + ' / ' + ordered.length : '0 / 0';
-    previous128.disabled = ordered.length <= 3;
-    next128.disabled = ordered.length <= 3;
+    previous128.disabled = ordered.length <= pageSize128;
+    next128.disabled = ordered.length <= pageSize128;
     const emptyNote = labEl('collectionFilterEmpty42');
     if (emptyNote) {
       emptyNote.hidden = ordered.length > 0;
@@ -970,7 +979,14 @@ function mountCreateSidebar(box, open) {
       b.textContent = (i<selected && visited.has(i)?'✓ ': (i+1)+' ')+labels[i];
     });
   }
+  // Keep phone positions on the workspace node across sidebar rebuilds.
+  const positions75 = box.phonePositions75 ||= new Map();
   function selectStep(i, move) {
+    const phone = phoneHeader73.matches;
+    if (phone && move) {
+      if (i===selected) positions75.delete(selected);
+      else positions75.set(selected, window.scrollY);
+    }
     visited.add(selected);
     selected = Math.max(0,Math.min(3,i));
     box.dataset.lastStep = selected;
@@ -978,9 +994,12 @@ function mountCreateSidebar(box, open) {
       child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
     describeStep();
     if (!move) return;
-    box.scrollTop = 0;
+    if (phone) {
+      const target=positions75.get(selected) ?? Math.min(window.scrollY,labEl('pressHeader').offsetHeight);
+      window.scrollTo({top:target,behavior:'instant'});
+    } else box.scrollTop = 0;
     jumps.children[selected].focus({preventScroll:true});
-    if (box.scrollHeight <= box.clientHeight && jumps.getBoundingClientRect().top < 0)
+    if (!phone && box.scrollHeight <= box.clientHeight && jumps.getBoundingClientRect().top < 0)
       jumps.scrollIntoView({block:'start'});
   }
   steps.forEach((_,i)=>{
@@ -1011,11 +1030,22 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
+    phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
     delete box.revealControl66;
     delete box.teardownCreateSteps;
   };
   window.localizeCreateExtras = () => {
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel([
+      'Download seal PNG','シールPNGをダウンロード','下載貼紙 PNG','下载贴纸 PNG','스티커 PNG 다운로드','ดาวน์โหลดสติกเกอร์ PNG',
+    ]);
+    labEl('btnCreateReleaseKit').textContent = pickLocaleLabel([
+      'Save complete seal & card kit (.ZIP)','シールと台紙の一式を保存 (.ZIP)','儲存貼紙與背卡套件 (.ZIP)',
+      '保存贴纸与背卡套件 (.ZIP)','스티커 및 뒷면 카드 세트 저장 (.ZIP)','บันทึกชุดสติกเกอร์และการ์ด (.ZIP)',
+    ]);
+    box.querySelector('.qr-link76').textContent = pickLocaleLabel([
+      'QR code link','QRコードのリンク','QR 碼連結','二维码链接','QR 코드 링크','ลิงก์คิวอาร์โค้ด',
+    ]);
     const fbar = labEl('collectionFilterBar42');
     if (fbar) {
       const fMap = {

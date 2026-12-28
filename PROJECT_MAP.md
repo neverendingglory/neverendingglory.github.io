@@ -1,6 +1,6 @@
 # Haku Press Studio — project map
 
-Updated for **v42.71**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
+Updated for **v42.76**. Start at the row matching the requested change. Paths are relative to the source root beside `index.html`. JavaScript filenames below live in `js/`. The version in `VERSION` identifies the working copy.
 
 Historical packaging scope is passed to both preview and Apply in `js/collections.js`. The header and ofuda preview renderers in `js/svg-card.js` accept `plate26`. Liner stock remains project-wide. Run `tests/packaging_scope4252.py` and `tests/historical_packaging4242.py`.
 
@@ -46,6 +46,24 @@ Run `python3 tests/controls4229.py` for keyboard focus, overlay sizing, seal vie
 - `mountAlbumGallery65` uses `STICKER_ALBUM_FORMATS59` in `js/collection.js`. The diagrams use the existing selector and redraw handler. Run `python tests/galleries4165.py` after editing either gallery. Design Lab's Foils, Borders, and Surfaces Patterns use the reusable Takeo-inspired Material Sample Book (`mountMaterialSampleBook4235`, `openMaterialSpecimenInspector4235` in `js/galleries.js`) with lazy `IntersectionObserver` rendering, catalogue codes (`F-01..`, `B-01..`, `P-01..`), bilingual labels, favourites/recents (`presetFavs73`/`presetRecents73`), keyboard grid nav, and reversible live character preview (`tests/samplebook4235.py`).
 - `attachGalleryFilter` in `js/desk.js` adds unified search, category pills, persistent per-browser favourites (`presetFavs73`), and recently used filters (`presetRecents73`) to all sidebar visual preset browsers, while `js/galleries.js` mounts real-renderer browsers (`initKitThemeBrowser73`, `initCrestPresetBrowser73`, `initHankoPresetBrowser73`, `initOfudaTemplateBrowser73`, `initHeaderTemplateBrowser73`, plus borders, foils, patterns, corners, card frames, and fonts) with `S / M / L` thumbnail sizing. Run `python tests/presets4173.py`.
 - `openAssetLibrary89` in `js/galleries.js` provides the unified 7-tab visual Asset Library (`artwork`, `logos` via `loadSavedLogos89`/`saveLogoToLibrary89`, `borders`, `crests`, `patterns`, `palettes`, and `materials`), accessible from Menu (`#btnMenuAssetLib89`), Studio (`#btnStudioAssetLib89`), Design Lab Home (`#btnLabHomeAssetLib89`), and Command Finder. Run `python tests/assetlib4189.py`.
+
+## Phone editing panel
+
+`mountCreateSidebar` in `js/create.js` uses `phoneHeader73` for collection page size. Keep the three featured preferences independent of page size. Phone card and action styles live in `css/printshop.css`. Run `tests/phone_create4276.py` for paging, rotation, favourites and step actions.
+
+`initPhoneEditing75` in `js/desk.js` measures the stage and handles visual viewport changes for sidebar fields and Quick Edit. Keep the keyboard offsets intact when `js/quick-edit.js` updates its placement. Portrait phones scroll the document. `js/create.js` stores positions by step and `js/atelier.js` selects the workspace scroll host. The sticky controls are in `css/layout-chrome.css`. Run `tests/phone_editor4275.py` for step, workspace and simulated keyboard coverage. Physical keyboard behaviour still needs device testing.
+
+## Phone seal preview
+
+`phoneSealView74` in `js/app.js` scopes fit and the width limit in `js/stage.js` to single seals on portrait phones. Both faces use a 440px base. The expanded editor minimum in `css/layout-chrome.css` leaves space for the zoom floor. `js/direct-edit.js` tracks touch selection and `js/quick-edit.js` positions the editor above the bottom safe area. Touch rules in `css/printshop.css` preserve the small visible corner marks. Run `tests/phone_canvas4274.py`, `tests/mobile_stage4271.py` and `tests/controls4229.py`.
+
+## Portrait phone header
+
+`phoneHeader73` in `js/lab-home.js` matches the portrait CSS breakpoint and controls the short product labels. `arrangeTools98` in `js/atelier.js` moves the original buttons into `#phoneTools73` inside Menu. `js/desk.js` keeps the Series popover accessible. Preserve IDs and handlers. Run `tests/phone_header4273.py`, `tests/mobile_stage4271.py`, `tests/productnav4190.py` and `tests/workbench4232.py`.
+
+## Phone Create layout
+
+For portrait phones up to 640px wide, `css/printshop.css` defines the touch and input sizes. `css/layout-chrome.css` reserves room for the preview controls in balanced Create mode. Keep the other sheet states independent. Test `tests/mobile_stage4271.py` for the 44px controls, first-screen upload, preview size and step navigation. Run `tests/typography_ja4234.py` after changes to the language observer in `js/atelier.js` or phrase cleanup in `js/i18n.js`.
 
 ## Dialogs and touch controls
 

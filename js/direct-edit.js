@@ -6,6 +6,17 @@ function installDirectEditing() {
   initQuickEdit88();
   initStageDoubleClicks();
   initStageContextMenu();
+
+  // Keep the first touch on the artwork free of invisible resize targets.
+  const mount = labEl('previewMount');
+  document.addEventListener('pointerdown', event => {
+    if (!phoneHeader73.matches) return;
+    const art = event.target.closest('[data-drag-sticker="1"]');
+    const show = event.isPrimary && art && mount.contains(art) &&
+      !labEl('stageScroll').classList.contains('hand-tool');
+    mount.classList.toggle('touch-selection74', Boolean(show));
+  }, true);
+  phoneHeader73.addEventListener('change', () => mount.classList.remove('touch-selection74'));
 }
 
 function getShowSelectionBoxes() {

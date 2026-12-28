@@ -9451,3 +9451,267 @@ body[data-theme] #pressLab .hist42-shelf-card {
 #libraryEcology65 {width:min(520px,96vw);overflow-wrap:anywhere}
 #libraryEcology65 section {padding:0 16px 12px}
 #libraryEcology65 footer {position:sticky;bottom:0;border-top:1px solid var(--hp-brass-hair)}
+
+/* Phone workbench. The touch floor is independent of glyph and type size. */
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] {
+    --hp-touch:44px;
+    --hp-phone-label:12px;
+    --hp-phone-input:16px;
+    padding-top:env(safe-area-inset-top,0px);
+  }
+  body[data-theme] :is(#headerTopBar,#headerModeStrip,#stageSurfaceBar,#stageStatusRail,#compactToolsBar) :is(button,summary,select) {
+    min-height:var(--hp-touch) !important;
+    min-width:var(--hp-touch);
+  }
+  body[data-theme] :is(#pressHeader,#studioSidebar,#stageSurfaceBar,#stageStatusRail) :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]) {
+    font-size:var(--hp-phone-input) !important;
+    min-height:var(--hp-touch);
+  }
+  body[data-theme] #pressHeader :is(#headerTopBar,#headerModeStrip,#headerLabGroup,#headerViewModes,#workspaceTabs) {
+    padding-block:0;
+    row-gap:0;
+  }
+  body[data-theme] #pressHeader #headerTopBar {padding-inline:4px}
+  body[data-theme] #pressHeader #headerActions {gap:0}
+  body[data-theme] #pressHeader #headerActions #btnSaveJson {margin-inline-start:0}
+  body[data-theme] #pressHeader #headerActions #btnSaveJson::before {display:none}
+  body[data-theme] #pressHeader #headerModeStrip #headerLabGroup button {min-width:var(--hp-touch)}
+  html:lang(ja) body[data-theme] #pressHeader #headerViewModes button.mode-btn {
+    flex:0 1 auto;
+    white-space:normal;
+    line-height:1.25;
+    text-wrap:balance;
+    padding-inline:0 !important;
+  }
+  body[data-theme] #pressHeader #headerActions > :is(button,select) {margin:0;flex-shrink:0}
+  body[data-theme] #pressHeader #headerActions #selStudioLang {width:80px;max-width:80px;font-size:var(--hp-phone-input) !important;padding-inline:4px 16px !important}
+  body[data-theme] #pressHeader :is(#headerActions,#workspaceTabs,#headerModeStrip) button:not(#btnMainUndo,#btnMainRedo,#btnSaveJson,#shelf90,#btnToggleSidebar) {
+    font-size:var(--hp-phone-label) !important;
+    padding-inline:4px !important;
+  }
+  body[data-theme] #pressHeader #headerViewModes {gap:0;justify-content:safe space-evenly}
+  body[data-theme] #pressHeader #headerViewModes button.mode-btn {padding-inline:4px !important}
+  body[data-theme] #pressHeader #headerModeStrip button {height:var(--hp-touch)}
+  body[data-theme] #stageSurfaceBar {padding:0 !important;gap:0}
+  body[data-theme] #stageSurfaceBar #stickerViewToggle:not(.hidden),
+  body[data-theme] #stageStatusRail,
+  body[data-theme] #stageStatusRail #stageZoomGroup {padding:0;gap:0}
+  body[data-theme] #stageStatusRail #stageZoomGroup {flex:none}
+  body[data-theme] #stageStatusRail :is(button,#stageZoomGroup button),
+  body[data-theme] #stageSurfaceBar #stickerViewToggle button {
+    padding-inline:4px;
+    height:var(--hp-touch);
+    font-size:var(--hp-phone-label) !important;
+  }
+  body[data-theme] #stageStatusRail #stageZoomGroup #panDesk {min-width:var(--hp-touch);font-size:0 !important}
+  body[data-theme] #stageStatusRail #stageZoomGroup #zoomLabel {font-size:var(--hp-phone-label);padding:0}
+  body[data-theme] #studioSidebar #mobileSheetHandle {min-height:var(--hp-touch)}
+  #mobileSheetHandle .mobile-sheet-label {font-size:var(--hp-phone-label)}
+  body[data-theme][data-workspace="Create"] #studioSidebar.compactToolsBar #compactToolsBar {padding:0 12px 24px;row-gap:4px}
+  body[data-theme] #studioSidebar #compactToolsBar .create-intro {padding:0;border:0}
+  body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {font-size:16px}
+  body[data-theme] #studioSidebar #compactToolsBar #createGuide summary {display:flex;align-items:center;font-size:var(--hp-phone-label)}
+  body[data-theme] #studioSidebar #compactToolsBar #createStepNav {padding:0;gap:0;border:0;order:-2}
+  body[data-theme] #studioSidebar #compactToolsBar #createStepNav button,
+  body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateStartScreen,#btnEditFeaturedLooks,#collectionFilterBar42 button) {
+    font-size:var(--hp-phone-label) !important;
+    padding:4px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #designArt95 {margin:0}
+  body[data-theme] #studioSidebar #compactToolsBar[data-last-step="0"] #designArt95 {order:-1}
+}
+@media (max-width:390px) and (orientation:portrait) {
+  html:lang(ja) body[data-theme] #pressHeader #headerActions :is(#btnHeaderMenu,#btnHeaderExport) {padding-inline:0 !important}
+}
+
+/* The chapter heading font shorthand resets proportional kana on Japanese labels. */
+html:lang(ja) body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji],
+html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
+  font-feature-settings:'palt' 1,'kern' 1;
+  line-height:var(--hp-leading-copy) !important;
+}
+
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99) {
+    grid-template-columns:var(--hp-touch) repeat(4,minmax(0,1fr)) var(--hp-touch);
+    gap:4px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks,
+  body[data-theme] #studioSidebar #compactToolsBar .create-qr-check {min-height:var(--hp-touch) !important}
+  body[data-theme] #studioSidebar #compactToolsBar #createCustomInks input[type="color"] {
+    width:var(--hp-touch) !important;
+    height:var(--hp-touch) !important;
+    justify-self:center;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #designArt95 button {font-size:14px}
+}
+
+/* Reuse the main menu for secondary actions on portrait phones. */
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #pressHeader #headerLabGroup {display:none !important}
+  body[data-theme] #pressHeader #headerModeStrip {padding:0;gap:0}
+  body[data-theme] #pressHeader #headerViewModes {flex:1 1 100%;padding:0}
+  body[data-theme] #pressHeader #headerViewModes button.mode-btn {
+    flex:1 1 auto;
+    min-width:var(--hp-touch);
+    padding-inline:0 !important;
+  }
+  body[data-theme] #pressHeader #phoneTools73:not([hidden]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--hp-brass-hair);
+    margin-bottom:8px;
+  }
+  body[data-theme] #pressHeader #phoneTools73 button {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    white-space:normal;
+    font:600 14px/1.25 var(--hp-ui);
+    padding:4px;
+    background:var(--hp-well);
+    min-width:0;
+    margin:0;
+  }
+  body[data-theme] #pressHeader #phoneTools73 #shelf90 {grid-column:1/-1;gap:8px}
+  body[data-workspace=Production] #pressHeader #phoneTools73 #btnSeriesMenu {grid-column:1/-1}
+  #phoneTools73 #shelf90::after {content:attr(data-phone-label)}
+  body[data-workspace=Create] #pressHeader #phoneTools73 #btnSeriesMenu,
+  body[data-workspace=Production] #pressHeader #phoneTools73 #explore {display:none}
+  body[data-theme] #pressHeader .header-popover :is(button,label) {min-height:var(--hp-touch)}
+  body[data-theme] #pressHeader .header-popover {overflow-y:auto;overscroll-behavior:contain}
+}
+
+/* Phone canvas controls share the toolbar touch floor on either seal face. */
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #stageSurfaceBar #stickerBackBar:not(.hidden) {
+    display:grid;
+    width:100%;
+    min-width:0;
+    grid-template-columns:repeat(4,minmax(var(--hp-touch),1fr)) minmax(var(--hp-touch),1.2fr) minmax(var(--hp-touch),1.8fr);
+    gap:0;
+    padding:0;
+  }
+  body[data-theme] #stageSurfaceBar #stickerBackBar button {
+    min-width:var(--hp-touch);
+    height:var(--hp-touch);
+    padding:0 !important;
+    font-size:var(--hp-phone-label) !important;
+    line-height:1.25;
+    white-space:normal;
+    text-wrap:balance;
+    justify-content:center;
+  }
+  #stickerBackBar .ura-stock-pill {flex-direction:column;gap:4px}
+  body[data-theme] #stageStatusRail #stageZoomGroup :is(#fitMobile,#panDesk)[aria-pressed=true] {
+    color:var(--red);
+    background:var(--hp-well);
+    box-shadow:inset 0 -2px var(--red);
+  }
+  #stageScroll.hand-tool .art-selection-box {display:none}
+  #previewMount[data-view=sticker] .art-selection-box {container-type:inline-size}
+  /* Only enlarge targets when the corners and rotation control stay separate. */
+  @container (min-width: 88px) {
+    #previewMount .art-edit-handle:not(.art-h-rot) {
+      --hp-ctrl-h-xs:var(--hp-touch);
+      transform:none;
+    }
+    #previewMount .art-h-rot::before {
+      content:'';
+      position:absolute;
+      width:var(--hp-touch);
+      height:var(--hp-touch);
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
+  }
+  body[data-theme] #previewMount:is([data-view=sticker],[data-view=sticker-back]) > .specimen-mount {
+    outline:1px solid var(--hp-brass-rule);
+    outline-offset:0;
+  }
+}
+@media (max-width:640px) and (orientation:portrait) and (hover:none) {
+  #previewMount[data-view=sticker] > .specimen-mount .art-selection-box {opacity:0}
+  #previewMount[data-view=sticker] > .specimen-mount .art-edit-handle {pointer-events:none}
+  #previewMount[data-view=sticker].touch-selection74 > .specimen-mount .art-selection-box,
+  #previewMount[data-view=sticker] > .specimen-mount .art-selection-box:focus-within {opacity:1}
+  #previewMount[data-view=sticker].touch-selection74 > .specimen-mount .art-edit-handle {pointer-events:auto}
+}
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #quick88 {
+    max-height:clamp(128px,calc(100dvh - var(--seal-edge74,0px) - 8px - max(8px,env(safe-area-inset-bottom))),56dvh);
+  }
+  body[data-theme] #quick88 :is(button,input,select) {min-height:var(--hp-touch)}
+  body[data-theme] #quick88 button {min-width:var(--hp-touch)}
+  body[data-theme] #quick88 :is(input,select) {font-size:var(--hp-phone-input)}
+  body[data-theme] #quick88 header {position:sticky;top:0;z-index:1;padding:4px 8px}
+  body[data-theme] #quick88 footer {flex-wrap:wrap}
+}
+
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #studioSidebar #mobileSheetHandle {
+    background:var(--sheet);
+    color:var(--ink);
+    gap:4px;
+  }
+  body[data-theme] #mobileSheetHandle .mobile-sheet-pill {width:48px;height:4px;background:var(--muted)}
+  body[data-theme] #quick88.typing75 {
+    bottom:calc(var(--keyboard-bottom75,0px) + max(8px,env(safe-area-inset-bottom)));
+    max-height:min(calc(var(--keyboard-height75,100dvh) - 24px),56dvh);
+    scroll-padding-top:64px;
+  }
+}
+
+/* Phone Create. Keep collection controls below the artwork. */
+#compactToolsBar .qr-link76 { display: none; }
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .featured-mini-svg {
+    position: static;
+    overflow: visible;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42 {
+    inset: auto 0 0 auto;
+    width: var(--hp-touch);
+    height: var(--hp-touch);
+    opacity: 1;
+    font-size: 20px;
+    z-index: 1;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] span.look-label42 {
+    min-height: var(--hp-touch);
+    padding: 8px calc(var(--hp-touch) + 4px) 8px 8px;
+    justify-content: center;
+    text-align: left;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] :is(.look-primary42,.look-sub42) {
+    font-size: var(--hp-phone-label);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #studioSidebar #compactToolsBar .previewBar128:has(#next128:disabled) { display: none; }
+  #studioSidebar #compactToolsBar .qr-link76:not(.step-away62) { display: block; }
+  #studioSidebar #compactToolsBar .create-field-lbl,
+  #studioSidebar #compactToolsBar .quick-look-row > :is(span,label) {
+    font-size: var(--hp-phone-label);
+    line-height: 1.4;
+  }
+  #studioSidebar #compactToolsBar .create-quick-look { gap: 4px; }
+  #studioSidebar #compactToolsBar :is(.quick-look-row:not(:first-child),.qr-link76,#btnCreatePreflight,#previewBack62) {
+    margin-top: 12px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar :is(#btnBrowseCollections,#btnCreateReleaseKit),
+  body[data-theme] #studioSidebar #compactToolsBar[data-last-step="1"] #createPager62 button:last-child {
+    background: var(--sheet) !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--hp-brass-hair) !important;
+    box-shadow: none !important;
+  }
+}

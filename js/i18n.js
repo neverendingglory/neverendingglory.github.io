@@ -3361,6 +3361,9 @@ function applyNaturalPhraseBreaks4234(customRoots) {
     for (const root of roots) {
       if (!active) {
         stripNaturalPhraseBreaks4234(root);
+        // A translated label can replace its text (and breaks) before cleanup.
+        root.removeAttribute('data-hp-phrased');
+        for (const el of root.querySelectorAll('[data-hp-phrased]')) el.removeAttribute('data-hp-phrased');
         continue;
       }
       if (root.matches && root.matches(_PHRASE_TARGET_SELECTOR4234)) {

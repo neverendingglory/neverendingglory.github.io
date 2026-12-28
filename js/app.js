@@ -3,6 +3,7 @@
 // app bootstrap, zoom math, and keyboard shortcuts
 // no webpack, no 400mb node_modules. just double click index.html like it's 2004.
 function syncFitButtonUI() {
+  document.getElementById('fitMobile')?.setAttribute('aria-pressed', String(!!ui.autoFit));
   const fitBtn = document.getElementById('btnZoomFit');
   if (fitBtn) {
     fitBtn.className = ui.autoFit
@@ -93,6 +94,12 @@ function scheduleAutoCenter90(refit = false) {
 }
 
 // auto-fit math. uses real clientHeight on mobile so tall cards & ofuda strips fit without clipping
+// Both single seal faces render on a 440px square at 100% zoom.
+function phoneSealView74() {
+  return phoneHeader73.matches && (ui.mode === 'sticker-back' ||
+    (ui.mode === 'sticker' && !ui.stickerCompare && !ui.stickerGrid));
+}
+
 function applyFitZoom() {
   const sc = document.getElementById('stageScroll');
   if (!sc) return renderStage();
@@ -103,7 +110,10 @@ function applyFitZoom() {
   const availW = Math.max(160, sc.clientWidth - pad);
   const availH = Math.max(110, sc.clientHeight - verticalPad);
   let fit = 1;
-  if (ui.mode === 'kit') {
+  if (phoneSealView74()) {
+    const available = Math.min(availW, sc.clientHeight - verticalPad - 8);
+    fit = available / 440;
+  } else if (ui.mode === 'kit') {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
     fit = Math.min((sc.clientWidth - (isMobile ? 68 : 148)) / 760, (availH - 34) / 326);
   } else if (ui.mode === 'sticker') {
@@ -1574,7 +1584,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.71`,
+      `Haku Press Studio v42.76`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

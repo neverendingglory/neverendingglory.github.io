@@ -782,7 +782,8 @@ function renderStageNowBody() {
     face.value = String(ui.selCompareFace || 0);
   }
   const scale = ui.zoom / 100;
-  const maxW = scale <= 1 ? 'max-width:calc(100vw - 2.5rem);' : '';
+  // The scrollable desk handles enlarged seals. A viewport cap stalls manual zoom.
+  const maxW = scale <= 1 && !phoneSealView74() ? 'max-width:calc(100vw - 2.5rem);' : '';
   const px = (base) => `width:${Math.round(base * scale)}px;${maxW}`;
   const sleeveFoil = card.previewSleeve && s.backdrop === 'holo';
   const isCard3d = sleeveFoil && ui.holo3dTilt;

@@ -276,7 +276,15 @@ function initQuickEdit88() {
       if(!anchor() || ui.mode!==mode || stickers[ui.activeIdx]!==seal)return close();
       const version=++seq;
       if(window.innerWidth<=700){
-        panel.style.cssText='visibility:visible';
+        // Keep visual-viewport offsets across autoUpdate and preview redraws.
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('top');
+        panel.style.visibility='visible';
+        panel.style.removeProperty('--seal-edge74');
+        if (phoneSealView74()) {
+          const edge=desk.closest('main').getBoundingClientRect().bottom;
+          panel.style.setProperty('--seal-edge74',Math.max(0,Math.ceil(edge))+'px');
+        }
         return;
       }
       computePosition(ref,panel,{strategy:'fixed',placement:isCard?'bottom':'right',middleware:[

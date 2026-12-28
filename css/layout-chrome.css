@@ -435,3 +435,43 @@ body {
   cursor: pointer;
 }
 
+
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-workspace='Create'][data-mobile-sheet='balanced'] main.workbench-desk:not(.stage-expanded) {
+    --desk-size:max(256px,calc(44dvh + 16px + 24px));
+  }
+  /* Leave space for the minimum zoom and both touch rails. */
+  body[data-mobile-sheet='expanded'] main.workbench-desk:not(.stage-expanded) {
+    --desk-size:max(calc(192px + 16px),24dvh);
+  }
+}
+
+@media (max-width:1023px) {
+  body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+}
+
+/* The phone scrolls as a single page. Keep the sheet grip just below the desk. */
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-theme] #studioSidebar {overflow-anchor:none}
+  body[data-theme] #studioSidebar #mobileSheetHandle {
+    position:sticky;
+    top:var(--phone-stage75,0px);
+    z-index:10;
+    flex-shrink:0;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #createStepNav {
+    top:calc(var(--phone-stage75,0px) + var(--hp-touch));
+    z-index:9;
+  }
+  body[data-theme] #studioSidebar :is(input,textarea,select) {
+    scroll-margin-block-start:calc(var(--phone-stage75,0px) + 2 * var(--hp-touch) + 12px);
+    scroll-margin-block-end:12px;
+  }
+  body.typing75 main.workbench-desk,
+  body[data-theme].typing75 #studioSidebar :is(#mobileSheetHandle,#compactToolsBar #createStepNav) {
+    position:relative !important;
+    top:auto;
+  }
+  body.typing75 #studioSidebar {padding-bottom:var(--keyboard75)}
+  body.typing75 #studioSidebar :is(input,textarea,select) {scroll-margin-block-start:12px}
+}

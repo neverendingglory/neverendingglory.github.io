@@ -1,6 +1,7 @@
 'use strict';
 
 // Keep the original buttons and data-mode values for hotkeys and saved projects.
+const phoneHeader73 = window.matchMedia('(max-width:640px) and (orientation:portrait)');
 const PRODUCT_FAMILY_MAP90 = {
   kit: 'kit',
   sticker: 'seal',
@@ -37,6 +38,29 @@ function syncProductFamily() {
   const back = document.getElementById('btnModeStickerBack');
   if (back) {
     back.textContent = pickLocaleLabel(['Seal back','シール裏','貼紙背面','贴纸背面','씰 뒷면','หลังสติกเกอร์']);
+  }
+  if (phoneHeader73.matches) {
+    const compact = {
+      kit:['Kit','セット','套組','套组','세트','ชุด'],
+      sticker:['Seal','シール','貼紙','贴纸','씰','สติกเกอร์'],
+      'sticker-back':['Back','裏面','背面','背面','뒷면','ด้านหลัง'],
+      'card-front':cardView ? ['Front','台紙表','正面','正面','앞면','หน้า'] : ['Card','台紙','卡片','卡片','카드','การ์ด'],
+      spread:['Both','両面','雙面','双面','양면','คู่'],
+      'header-card':['Header','ヘッダー','吊卡','吊卡','헤더','หัวถุง'],
+      ofuda:['Ofuda','お札','御札','御札','부적','ยันต์']
+    };
+    for (const btn of strip.querySelectorAll('.mode-btn[data-mode]')) {
+      const labels=compact[btn.dataset.mode];
+      if (labels) btn.textContent=pickLocaleLabel(labels);
+      if (btn.dataset.tip91) btn.setAttribute('aria-description',btn.dataset.tip91);
+    }
+    const tools=document.getElementById('phoneTools73');
+    tools.setAttribute('aria-label',pickLocaleLabel(['Editing tools','編集ツール','編輯工具','编辑工具','편집 도구','เครื่องมือแก้ไข']));
+    document.getElementById('shelf90').dataset.phoneLabel=pickLocaleLabel(['Favourites & recent','お気に入りと履歴','收藏與最近使用','收藏与最近使用','즐겨찾기 및 최근 항목','รายการโปรดและล่าสุด']);
+  } else {
+    for (const btn of strip.querySelectorAll('.mode-btn[data-mode]')) {
+      btn.removeAttribute('aria-description');
+    }
   }
   const active = strip.querySelector('[data-mode="' + ui.mode + '"]');
   if (active && strip.clientWidth) {
