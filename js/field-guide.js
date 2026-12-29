@@ -869,7 +869,13 @@ function openFieldGuide43(trigger) {
   q('#saveGuide43').onclick = () => save(false);
   apply.onclick = () => save(true);
   q('#cancelGuide43').onclick = () => dlg.close();
-  dlg.onclose = () => { dlg.remove(); (trigger?.isConnected ? trigger : document.getElementById('btnEditUraCopy'))?.focus(); };
+  dlg.onclose = () => {
+    dlg.remove();
+    // Applying a profile can rebuild the Create panel while the dialog closes.
+    const target = trigger?.classList?.contains('guide-full')
+      ? document.querySelector('#simpleGuide .guide-full') : trigger;
+    (target?.isConnected ? target : document.getElementById('btnEditUraCopy'))?.focus();
+  };
   document.getElementById('uraBackPopover')?.hidePopover();
   refresh();
   dlg.showModal();

@@ -1131,6 +1131,7 @@ function mountSealGuide(root) {
       root.innerHTML = `<div class="guide-modes"></div>
         <div class="guide-copy"><strong></strong><p aria-live="polite"></p><button type="button"></button></div>
         <div class="guide-choices"></div>
+        <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
         <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
       for (const [key,icon,name] of [
         ['lore','Series names',pickLocaleLabel(['Field notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
@@ -1153,6 +1154,9 @@ function mountSealGuide(root) {
       lastProfile = seal.monsterProfile43;
       const {profile,traits,ja} = sealGuideModel(seal);
       const choices = q('.guide-choices');
+      const full = q('.guide-full');
+      full.textContent = t('Customise description & stats','説明文と能力値を調整');
+      full.onclick = () => openFieldGuide43(full);
       function choose(label,options,value) {
         const row = document.createElement('label');
         row.textContent = label;
