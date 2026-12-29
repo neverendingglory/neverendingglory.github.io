@@ -3602,9 +3602,6 @@ body[data-theme="aizome"] #stageSurfaceBar select {
 }
 #compactToolsBar #createPaletteSwatches {grid-column:1/-1}
 #studioSidebar #compactToolsBar #createPaletteSwatches.short128 button:nth-child(n+4) {display:none}
-#studioSidebar #compactToolsBar .catalogue-row128 button {
-  min-width:0;white-space:normal;line-height:1.2;padding:6px 5px;font-size:12px;
-}
 #studioSidebar #compactToolsBar #createPaletteSwatches.short128:has(button:nth-child(n+4)[aria-pressed=true]) button:nth-child(3) {display:none}
 #studioSidebar #compactToolsBar #createPaletteSwatches.short128 button:nth-child(n+4)[aria-pressed=true] {display:flex}
 
@@ -3817,7 +3814,7 @@ body[data-workspace='Create'] #studioSidebar {
 #studioSidebar #compactToolsBar #btnCreateUpload {
   border: 1px dashed var(--brass-accent);
 }
-#studioSidebar #compactToolsBar #btnDownloadSticker {
+#studioSidebar #compactToolsBar #createPairZip {
   border: 1px solid var(--red);
 }
 

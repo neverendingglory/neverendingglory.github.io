@@ -880,7 +880,7 @@ body[data-theme] :is(
   .hp-btn-primary,
   .wiz-primary94,
   #btnCreateUpload,
-  #btnDownloadSticker,
+  #createPairZip,
   .prod-primary-btn,
   #createPager62 button:last-child
 ):not(:disabled),
@@ -900,7 +900,7 @@ body[data-theme] :is(
   .hp-btn-primary,
   .wiz-primary94,
   #btnCreateUpload,
-  #btnDownloadSticker,
+  #createPairZip,
   .prod-primary-btn,
   #createPager62 button:last-child
 ):hover:not(:disabled),
@@ -5254,16 +5254,6 @@ body[data-theme] #studioSidebar #compactToolsBar .create-intro > small {
 body[data-theme] #studioSidebar #compactToolsBar .create-intro-row {
   gap: var(--hp-gap);
 }
-body[data-theme] #studioSidebar #compactToolsBar #createGuide {
-  margin-top: 4px;
-  font-size: var(--hp-type-label);
-  color: var(--muted);
-}
-body[data-theme] #studioSidebar #compactToolsBar #createGuide summary {
-  font: 600 var(--hp-type-label)/1.3 var(--hp-ui);
-  color: var(--red);
-  cursor: pointer;
-}
 
 /* Segmented step navigator styled after Design Lab's brass-framed tabs */
 body[data-theme] #studioSidebar #compactToolsBar #createStepNav {
@@ -5323,7 +5313,9 @@ body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 {
   gap: var(--hp-gap);
 }
 body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 button {
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
   padding: 5px 8px;
   font: 600 var(--hp-type-label)/1.2 var(--hp-ui);
   border-radius: var(--hp-radius);
@@ -6647,9 +6639,6 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {
     font-size: 17px;
     line-height: 1.2;
-  }
-  body[data-theme] #studioSidebar #compactToolsBar #createGuide {
-    margin-top: 0;
   }
 }
 
@@ -9547,7 +9536,6 @@ body[data-theme] #pressLab .hist42-shelf-card {
   body[data-theme][data-workspace="Create"] #studioSidebar.compactToolsBar #compactToolsBar {padding:0 12px 24px;row-gap:4px}
   body[data-theme] #studioSidebar #compactToolsBar .create-intro {padding:0;border:0}
   body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {font-size:16px}
-  body[data-theme] #studioSidebar #compactToolsBar #createGuide summary {display:flex;align-items:center;font-size:var(--hp-phone-label)}
   body[data-theme] #studioSidebar #compactToolsBar #createStepNav {padding:0;gap:0;border:0;order:-2}
   body[data-theme] #studioSidebar #compactToolsBar #createStepNav button,
   body[data-theme] #studioSidebar #compactToolsBar :is(#btnCreateStartScreen,#btnEditFeaturedLooks,#collectionFilterBar42 button) {
@@ -10069,8 +10057,6 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #pressLab .art-range output {font:12px var(--hp-mono)}
 #pressLab .art-range button {min-width:32px}
 #pressLab #labBrush[hidden] {display:none}
-#menuFilesPopover #createGuide {padding:6px;font:13px/1.5 var(--hp-ui);white-space:normal}
-#menuFilesPopover #createGuide summary {cursor:pointer;font-weight:600}
 #studioSidebar #compactToolsBar #collectionFilterBar42 {display:block;grid-column:1/-1;padding:0;margin:0}
 #studioSidebar #compactToolsBar #designFilter {width:100%;min-height:30px;font:600 12px var(--hp-ui)}
 body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
@@ -10087,7 +10073,6 @@ body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:a
   body[data-theme] #studioSidebar #compactToolsBar #designFilter,
   body[data-theme] #stageStatusRail #stickerViewToggle button {min-height:44px!important;min-width:44px!important}
   #pressLab .labActions {flex-wrap:wrap}
-  #menuFilesPopover #createGuide summary {line-height:44px}
 }
 
 /* Fletched arrows echo the yabane motif on the printed seals. */
@@ -10126,8 +10111,7 @@ body[data-workspace=Create] #stickerViewToggle { display:none!important }
 #studioSidebar #compactToolsBar #simpleGuide button {padding:6px 3px;min-width:0;white-space:normal;min-height:42px;height:auto;font-size:13px;overflow-wrap:anywhere}
 #studioSidebar #compactToolsBar #simpleGuide .guide-modes button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:1.2;text-wrap:balance}
 #simpleGuide .guide-modes button::before {margin:0;width:21px;height:21px}
-#studioSidebar #compactToolsBar #simpleGuide button[aria-pressed=true],
-#studioSidebar #compactToolsBar #createPairZip {background:var(--hp-primary-bg);color:var(--hp-primary-text)}
+#studioSidebar #compactToolsBar #simpleGuide button[aria-pressed=true] {background:var(--hp-primary-bg);color:var(--hp-primary-text)}
 #simpleGuide :is(.guide-copy,details,.guide-stats) {padding:10px;background:var(--wash);border:1px solid var(--line);border-radius:4px}
 #simpleGuide summary {cursor:pointer;font-weight:700}
 #simpleGuide p {font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:8px 0}
@@ -10263,6 +10247,7 @@ body[data-workspace=Studio] #studioSidebar #studioCategoryBanner88 {
 #studioSidebar .studio-section-nav {
   padding:3px 0;gap:1px;background:var(--sheet);border:0;border-block:1px solid var(--line);
 }
+#studioSidebar:not(:has(#studioTools[aria-expanded=true])) .studio-section-nav:not(#artSectionNav),
 #studioSidebar .studio-section-nav:not(:has(button:not([hidden]))) {display:none}
 #studioSidebar .studio-section-nav button {
   font:600 12px/1.3 var(--hp-ui);background:transparent;color:var(--ink);padding:4px 2px;

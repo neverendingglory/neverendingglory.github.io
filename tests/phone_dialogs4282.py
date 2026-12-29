@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             }"""),(width,name)
             ev("id=>document.getElementById(id).classList.add('hidden')",name)
         for trigger,selector in [('openExportWizard94()','#exportWizard94'),
-                                 ('createCatalogue.click()','#catalogue87'),
+                                 ('openLooks87()','#catalogue87'),
                                  ('createInkLibrary.click()','#ink86')]:
             ev(trigger)
             p.wait_for_selector(selector)

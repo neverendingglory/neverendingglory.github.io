@@ -172,7 +172,7 @@ const TPL_CARD_PANES = `
           <div id="ctab-front" class="ctab-pane hidden space-y-2.5">
             <!-- Header Lockup -->
             <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Front Top Header <span class="font-mono text-[10px] font-normal text-sumi-muted">(y=6–32mm)</span></span>
+              <span class="folio-head">Front title <span class="font-mono text-[10px] font-normal text-sumi-muted">(y=6–32mm)</span></span>
               <select id="cHeaderMode" class="folio-field">
                 <option value="brand">Brand and emblem</option>
                 <option value="collab">Collab Lockup (Left × Right)</option>
@@ -269,7 +269,7 @@ const TPL_CARD_PANES = `
           <div id="ctab-back" class="ctab-pane hidden space-y-2.5">
             <!-- Back Header -->
             <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Back Top Header</span>
+              <span class="folio-head">Back title</span>
               <label class="flex items-center gap-2 text-xs text-sumi cursor-pointer">
                 <input id="cMirrorHeader" type="checkbox" checked class="folio-chk" />
                 Mirror Front Header on Back

@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
    assert p.locator('.style-trio-preview [id$="card-ground"]').count()==2
   C('#btnProofBefore');C('#btnProofAfter');C('#btnFavouriteCollection');C('#btnApplyCollection')
   assert p.input_value('#sBorderStyle')=='hanabishi'
-  C('#btnSurpriseStyle');C('#btnSaveStyle')
+  C('#btnShuffleStyle');C('#btnSaveStyle')
   assert not p.locator('#btnOpenFavourites,#btnOpenRecent').count()
   C('[data-workspace=Lab]');C('[data-tool=Favourites]')
   assert p.locator('.collection-list button').count()>=1

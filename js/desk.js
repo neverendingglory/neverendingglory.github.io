@@ -1141,12 +1141,8 @@ function installArtSectionNav() {
       [card('cPattern'), 'Pattern|模様|圖樣|图案|패턴|ลาย'],
       [card('cFrameStyle'), 'Frame|枠|邊框|边框|테두리|กรอบ']
     ],
-    'ctab-front': [
-      [card('cHeaderMode'), 'Header|見出し|標題|标题|제목|หัวเรื่อง'],
-      [card('fitPocket24'), 'Pocket|貼付位置|貼紙位置|贴纸位置|스티커 위치|ตำแหน่งสติกเกอร์']
-    ],
     'ctab-back': [
-      [card('cMirrorHeader'), 'Header|見出し|標題|标题|제목|หัวเรื่อง'],
+      [card('cMirrorHeader'), 'Top title|見出し|標題|标题|제목|หัวเรื่อง'],
       [card('btnAddCredit'), 'Credits|クレジット|製作資訊|制作信息|제작진|เครดิต'],
       [card('cShowQr'), 'QR|QRコード|QR 碼|二维码|QR 코드|คิวอาร์'],
       [card('cShowBarcode'), 'Barcode|バーコード|條碼|条码|바코드|บาร์โค้ด'],
@@ -1215,7 +1211,7 @@ function installStudioSectionNav(pane, links) {
   });
 
   function trackSection() {
-    if (!pane.offsetWidth) return;
+    if (!nav.offsetWidth) return;
     const scroller = scrollHost();
     const top = sectionInset(scroller) + 12;
     let current = 0;

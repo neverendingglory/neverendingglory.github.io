@@ -27,13 +27,20 @@ with sync_playwright() as w:
     assert kanji == ['壱', '弐', '参', '肆'], kanji
 
     # Design opens with the current artwork and direct controls.
-    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_hidden('#btnOpenFavourites')
+    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnBrowseCollections') and p.is_hidden('#btnOpenFavourites')
     assert not p.is_visible('#btnOpenBorders') and not p.is_visible('#btnOpenFoil')
     p.click('.create-quick-look .seal-adjust summary')
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
     p.click('.create-quick-look .seal-adjust summary')
     assert not p.is_visible('#simpleTitle20')
-    assert not p.locator('#designArt95').count()
+    assert not p.locator('#designArt95,#btnSurpriseStyle,#createCatalogue').count()
+    p.click('#createBgPills [data-bg=white]')
+    assert p.is_hidden('#foilSamples97') and p.is_hidden('#selCreateFoil')
+    p.click('#createBgPills [data-bg=holo]')
+    assert p.is_visible('#foilSamples97') and p.is_visible('#selCreateFoil')
+    p.click('#createInkSettings summary')
+    assert p.is_visible('#sCol1QuickInk') and p.is_visible('#createInkLibrary')
+    p.click('#createInkSettings summary')
     assert p.is_hidden('#explore') and p.is_visible('#btnShuffleStyle')
     assert p.is_hidden('[data-compare-tool]') and p.locator('.seal-adjust [data-compare-tool]').count()==1
     # The complete border catalogue is available without opening the Lab.
@@ -115,6 +122,8 @@ with sync_playwright() as w:
         assert p.inner_text('.guide-copy p') == expected
     p.click('#createStepNav button:nth-child(4)')
     assert p.locator('.pair-side').count()==2
+    assert p.is_hidden('#createPager62')
+    assert p.locator('#createPairZip + #btnDownloadSticker').count()==1
     for button in ('btnDownloadSticker','createBackPng','createPairZip','btnCreateTransparent','createPackaging'):
         assert p.is_visible('#'+button)
 

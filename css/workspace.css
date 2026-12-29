@@ -23,7 +23,8 @@
   #headerModeStrip #headerViewModes button.mode-btn {font-size:12px;padding:0 7px}
 }
 #studioSidebar #compactToolsBar > .step-away62,
-#studioSidebar #compactToolsBar #createPager62 button[hidden],
+#studioSidebar #compactToolsBar #createPager62[hidden],
+#studioSidebar #compactToolsBar .create-quick-look > [hidden],
 #studioSidebar #compactToolsBar #summary62[hidden] {display:none!important}
 #studioSidebar #compactToolsBar #createStepNav {
   display:grid;

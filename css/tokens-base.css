@@ -2153,13 +2153,6 @@ body[data-workspace='Create'] #selWorkspace {
   letter-spacing: 1.5px;
   color: #946429;
 }
-#createGuide {
-  font-size: 12px;
-  line-height: 1.5;
-}
-#createGuide summary {
-  cursor: pointer;
-}
 #compactToolsBar > label {
   font:
     700 12px Georgia,
@@ -2199,7 +2192,7 @@ body[data-workspace='Create'] #selWorkspace {
   background: #252021;
   color: #ffe8b1;
 }
-#compactToolsBar #btnDownloadSticker {
+#compactToolsBar #createPairZip {
   font-weight: bold;
 }
 #compactToolsBar button:hover {
@@ -2822,19 +2815,6 @@ body.is-resizing-sidebar {
 #compactToolsBar .create-intro small {
   display: none;
 }
-#createGuide {
-  color: var(--muted);
-}
-#createGuide summary {
-  color: var(--red);
-  font-weight: 550;
-}
-#createGuide[open] {
-  grid-column: 1/-1;
-}
-#createGuide p {
-  margin-top: 5px;
-}
 #studioSidebar #compactToolsBar > label:not(.create-field-lbl) {
   display: flex;
   align-items: center;
@@ -2878,7 +2858,7 @@ body.is-resizing-sidebar {
   color: var(--sheet);
   border: 0;
 }
-#studioSidebar #compactToolsBar :is(#btnBrowseCollections, #btnDownloadSticker):hover {
+#studioSidebar #compactToolsBar :is(#btnBrowseCollections, #createPairZip):hover {
   filter: brightness(1.2);
 }
 #featuredLooksGrid {
@@ -3067,7 +3047,7 @@ body.is-resizing-sidebar {
 #btnFocusStage::before,
 #panDesk::before,
 #btnHeaderMenu::before,
-#btnDownloadSticker::before {
+#createPairZip::before {
   content: '';
   display: inline-block;
   vertical-align: middle;

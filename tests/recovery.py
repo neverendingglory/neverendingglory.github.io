@@ -18,7 +18,7 @@ with sync_playwright() as w:
  chooser.value.set_files(str(root/'apple-touch-icon.png'))
  p.wait_for_function("id=>stickers[0].artRawAssetId!==id",arg=start)
  p.fill('#simpleTitle20','テスト')
- p.click('#createStepNav button:first-child');p.click('#btnSurpriseStyle')
+ p.click('#createStepNav button:first-child');p.click('#btnShuffleStyle')
  assert p.evaluate("stickers[0].titleText==='テスト'")
  art=p.evaluate('getStickerArtUrl(stickers[0])')
  assert art and p.evaluate('stickers[0].artRawAssetId') != start

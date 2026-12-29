@@ -15,6 +15,14 @@ Still open are mixed-language inspector strings, longer-term monitoring of MB03,
 - PR03. Removed Shuffle Style and the foil editing bar from Production. Kept plate inspection, view selection and export. The sticker reverse still has its existing editor shortcut.
 - [Local screenshots](qa/ui-audit/results/simplify-two/) cover Design, expanded settings, Studio tools, pins and Production. Earlier evidence below describes the pre-change build.
 
+### Phase 2 · Create and Studio review
+
+- CR01–02. One Browse collections action leads to the filtered collection list and its catalogue. Surprise me remains in Collections. Create keeps Shuffle Style and Save style. Non-foil backgrounds hide the foil selector and samples. Custom colours holds the four ink channels and the Japanese ink library. Named material selectors remain for direct selection. Removed the previous-step footer control, empty Finish footer and duplicate Quick guide.
+- EX01. Download both sides (ZIP) leads Finish. Individual PNG and transparent front exports remain available. Verified a sample archive contained front and back PNGs at 2048 × 2048. The advanced export workflow remains open for the Production phase.
+- ST03–04. Section shortcuts on long panels appear when Tools is open. Artwork keeps its direct jumps to position and cleanup. The card front no longer repeats the two section names as navigation. Front title and Back title refer to card content. The separate Header and Ofuda editors remain available. Layers stays directly accessible because it selects elements on the canvas.
+- [Desktop Design](qa/ui-audit/results/phase-two-review/1440design.jpg) · [phone colours](qa/ui-audit/results/phase-two-review/390inks.jpg) · [phone Finish](qa/ui-audit/results/phase-two-review/390finish.jpg) · [card front](qa/ui-audit/results/phase-two-review/1440card.jpg) · [Studio Tools](qa/ui-audit/results/phase-two-review/1440tools.jpg).
+- Next review the two Design Lab directories together. The card inspector's Header settings can still be opened while the canvas shows backing cards. Check the editing and return path before merging it with the packaging editor.
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

@@ -34,9 +34,10 @@ def check(size):
         def create():
             snap('design')
             assert p.evaluate("getMotifCulturalNote('hanabishi').label")== 'Hanabishi'
-            go('#designFilter=>fav','#designFilter=>recent','#designFilter=>all')
-            for name in ['Compare foils','Borders']:
-                go(f'[data-compare-tool="{name}"]')
+            for target in ['[data-compare-tool="Compare foils"]','#btnOpenBorders']:
+                if not p.locator(target).is_visible():
+                    go('.create-quick-look .seal-adjust summary')
+                go(target)
                 assert p.locator('#pressLab[open]').count()
                 go('#labClose')
             go('#createStepNav button:nth-child(2)')
@@ -44,12 +45,11 @@ def check(size):
             go('#btnChooseStarter')
             assert p.locator('#pressLab[open] .characters94').count()
             go('#labClose')
-            assert not p.locator('#simpleTitle20').is_visible()
+            assert p.locator('#simpleTitle20').is_visible()
             go('#createStepNav button:nth-child(3)')
             snap('details')
-            assert p.locator('#simpleTitle20').is_visible()
-            go(MENU,'#createGuide summary')
-            assert p.locator('#createGuide p').is_visible()
+            assert p.locator('#simpleGuide').is_visible()
+            assert not p.locator('#simpleTitle20').is_visible()
         def modes():
             go(ST,*([MENU] if w==390 else []),'#btnSeriesMenu','#btnDupCard','#lblStickerModeBtn')
             for mode in ['Compare','Grid','Single']:

@@ -104,6 +104,8 @@ with sync_playwright() as pw:
     assert page.evaluate("stickers[0].col1") == snap_before["col1"]
 
     # 3. Verify #ink86 dialog inline copy button & brightness/saturation filters stay within viewport
+    if page.is_hidden('#createInkLibrary'):
+        page.click('#createInkSettings summary')
     page.click('#createInkLibrary')
     page.wait_for_selector('#ink86[open]')
     assert page.locator('#copy86').is_visible()

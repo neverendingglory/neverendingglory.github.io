@@ -14,8 +14,7 @@ function mountCreateSidebar(box, open) {
   <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenFoil">Foil</button><button id="btnOpenBorders">Borders</button></div>
   <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
- <button id="btnBrowseCollections">Browse all 15 collections</button>
- <div class="create-design-actions85"><button id="btnSurpriseStyle">Surprise me</button><button id="btnSaveStyle">Save style</button></div>
+ <div class="create-design-actions85"><button id="btnBrowseCollections">Browse collections</button><button id="btnSaveStyle">Save style</button></div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
@@ -43,7 +42,7 @@ function mountCreateSidebar(box, open) {
  <button type="button" id="createPairZip"></button>
  <button type="button" id="createPackaging"></button>`;
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
-  labEl('btnDownloadSticker').style.setProperty('--chrome-ico', studioIconMask('Save'));
+  labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
     const clean = Array.isArray(saved)
@@ -133,10 +132,6 @@ function mountCreateSidebar(box, open) {
   let refreshTimer;
   let lastSignature;
   const grid = labEl('featuredLooksGrid');
-  const collectionsRow = document.createElement('div');
-  collectionsRow.className = 'create-btn-row catalogue-row128';
-  labEl('btnBrowseCollections').before(collectionsRow);
-  collectionsRow.append(catalogueButton87('createCatalogue', () => openLooks87()), labEl('btnBrowseCollections'));
   window.scheduleFeaturedLooksRefresh = () => {
     if (!grid.isConnected || document.body.classList.contains('is-lab-page')) return;
     const active = stickers[ui.activeIdx];
@@ -533,14 +528,18 @@ function mountCreateSidebar(box, open) {
     expand128.setAttribute('aria-expanded',String(expanded));
     expand128.textContent = expanded ?
       pickLocaleLabel(['Fewer palettes','閉じる','收起','收起','접기','ย่อ'])+' −' :
-      pickLocaleLabel(['All palettes','全配色','所有配色','所有配色','모든 팔레트','จานสีทั้งหมด'])+' ('+palBox.childElementCount+') +';
+      pickLocaleLabel(['All palettes','全配色','所有配色','所有配色','모든 팔레트','จานสีทั้งหมด'])+' +';
   }
   expand128.onclick=()=>showPalettes128(palBox.classList.contains('short128'));
   showPalettes128(false);
   const custom = document.createElement('div');
   custom.id = 'createCustomInks';
-  palBox.parentElement.after(custom);
-  custom.before(inkLibraryButton("createInkLibrary"));
+  const inks = document.createElement('details');
+  inks.className = 'create-more-box85';
+  inks.id = 'createInkSettings';
+  const inkHeading = document.createElement('summary');
+  inks.append(inkHeading,custom,inkLibraryButton('createInkLibrary'));
+  palBox.parentElement.after(inks);
   const channels = [
     ['col1','sCol1',['Primary','主色','主色','主色','기본색','สีหลัก']],
     ['col2','sCol2',['Secondary','副色','次色','次色','보조색','สีรอง']],
@@ -672,6 +671,9 @@ function mountCreateSidebar(box, open) {
     if (seriesInp && document.activeElement !== seriesInp) seriesInp.value = serRow ? serRow.value : '';
     if (foilQuick) {
       if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
+      const showFoil = s.backdrop === 'holo';
+      foilQuick.parentElement.hidden = !showFoil;
+      labEl('foilSamples97').hidden = !showFoil;
       foilQuick.value = s.holoStyle || 'prism';
       syncSamples(s);
       syncBorder99(s);
@@ -688,15 +690,7 @@ function mountCreateSidebar(box, open) {
     btnOpenFoil: 'Foil',
   }))
     labEl(id).onclick = () => open(tab);
-  labEl('btnSurpriseStyle').onclick = btnSurpriseStyle;
   labEl('btnSaveStyle').onclick = saveCurrentStyle;
-  let tour = labEl('createGuide');
-  if (!tour) {
-    tour = document.createElement('details');
-    tour.id = 'createGuide';
-    tour.innerHTML = '<summary>Quick guide</summary><p></p>';
-    labEl('btnOpenQuickTour').before(tour);
-  }
   const jumps = document.createElement('nav');
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
@@ -709,7 +703,8 @@ function mountCreateSidebar(box, open) {
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings.forEach(h => h.classList.add('sr-only-create'));
-  labEl('btnDownloadSticker').after(labEl('createBackPng'), labEl('createPairZip'));
+  labEl('btnDownloadSticker').before(labEl('createPairZip'));
+  labEl('btnDownloadSticker').after(labEl('createBackPng'));
   labEl('createPackaging').onclick = () => {
     document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
     labEl('btnModeSpread').click();
@@ -727,19 +722,15 @@ function mountCreateSidebar(box, open) {
 
   const footer = document.createElement('div');
   footer.id = 'createPager62';
-  const previous = makeLabButton('', () => selectStep(selected-1, true));
   const next = makeLabButton('', () => selectStep(selected+1, true));
-  previous.type = next.type = 'button';
-  footer.append(previous,next);
+  next.type = 'button';
+  footer.append(next);
   let selected = Number(box.dataset.lastStep || 0);
 
   function describeStep() {
     if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
-    previous.hidden = !selected;
-    next.hidden = selected === 3;
-    previous.replaceChildren();
-    if (selected) previous.append(previous128.firstElementChild.cloneNode(), ' ' + labels[selected-1]);
+    footer.hidden = selected === 3;
     next.replaceChildren();
     if (selected < 3) next.append(labels[selected+1] + ' ', next128.firstElementChild.cloneNode());
     headings.forEach((h, i) => {
@@ -796,7 +787,6 @@ function mountCreateSidebar(box, open) {
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
-    btnSurpriseStyle:'Variations',
     btnOpenBorders:'Borders', btnOpenFoil:'Foil', createPackaging:'Releases'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
@@ -821,8 +811,9 @@ function mountCreateSidebar(box, open) {
     labEl('createBackPng').textContent = pickLocaleLabel(['Download back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
     labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
+    inkHeading.textContent = pickLocaleLabel(['Custom colours','色の調整','自訂顏色','自定义颜色','맞춤 색상','ปรับแต่งสี']);
+    labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
-    tour.querySelector('p').textContent = pickEnJa('Choose a design, add your creature, then choose the details and download both sides.', 'デザインとキャラクターを選び、裏面を編集して両面を保存します。');
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     showPalettes128(!palBox.classList.contains('short128'));
@@ -833,8 +824,6 @@ function mountCreateSidebar(box, open) {
     syncInks(stickers[ui.activeIdx]);
   };
   window.localizeCreateExtras();
-  tour.open = readStudioPref('guide', false);
-  tour.ontoggle = () => writeStudioPref('guide', tour.open);
   labEl('createBackPng').onclick = labEl('createPairZip').onclick =
   labEl('btnCreateTransparent').onclick = labEl('btnDownloadSticker').onclick = async (e) => {
     const btn = e.currentTarget;

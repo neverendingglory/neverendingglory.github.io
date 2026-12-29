@@ -18,7 +18,7 @@ with sync_playwright() as w:
   def wait_closed():
    p.wait_for_selector('#catalogue87',state='detached')
    assert not errors,errors
-  C('#createCatalogue')
+  C('#btnBrowseCollections');C('#labCatalogue')
   assert p.locator('#catPages87 button').count()==15
   initial=p.input_value('#sBorderStyle')
   K('ArrowRight')
@@ -30,7 +30,6 @@ with sync_playwright() as w:
   K('Escape')
   wait_closed()
   assert p.input_value('#sBorderStyle')==initial
-  C('#createStepNav button:first-child');C('#btnBrowseCollections')
   C('[data-era=showa]')
   found=p.locator('.collection-list > button:not([hidden])').count()
   C('#labCatalogue')
@@ -38,7 +37,7 @@ with sync_playwright() as w:
   C('#catClose87')
   wait_closed()
   C('#labClose')
-  C('#btnModeHeader')
+  C('[data-workspace=Studio]');C('#btnModeHeader')
   C('#headerCatalogue')
   assert p.locator('#catPages87 button').count()==6
   C('#catPages87 button:nth-child(5)')
@@ -55,9 +54,9 @@ with sync_playwright() as w:
   wait_closed()
   assert p.input_value('#osSize')=='48x144' and p.input_value('#osLayout')=='senjafuda'
   C('#ofudaDoneBtn')
-  C('#btnModeKit')
+  C('[data-workspace=Create]')
   p.set_viewport_size(dict(width=390,height=844))
-  C('#createCatalogue')
+  C('#btnBrowseCollections');C('#labCatalogue')
   p.wait_for_timeout(350)
   s=p.context.new_cdp_session(p)
   box=p.locator('#catViewport87').bounding_box()

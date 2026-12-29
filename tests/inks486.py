@@ -19,6 +19,8 @@ with sync_playwright() as w:
   def closed():
    p.wait_for_selector('#ink86',state='detached')
    assert not errors,errors
+  if p.is_hidden('#createInkLibrary'):
+      p.click('#createInkSettings summary')
   p.wait_for_selector('#createInkLibrary')
   before=inks()
   C('#createInkLibrary')
