@@ -70,7 +70,7 @@ with sync_playwright() as w:
     p.wait_for_selector('#kitThemeVisualBrowser73 .gallery-filter-results button svg')
     assert p.locator('#kitThemeVisualBrowser73 .gallery-filter-results button svg').count() >= 4
 
-    p.click('#btnSideCard')
+    p.click('#btnModeSpread')
     p.click('.ctab-btn[data-ctab="header"]')
     p.click('#headerTemplateVisualBrowser73 > summary')
     p.wait_for_selector('#headerTemplateVisualBrowser73 .gallery-filter-results button svg')

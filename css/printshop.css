@@ -10189,3 +10189,62 @@ body[data-workspace=Create] #stageSurfaceBar:has(#stickerBackBar:not(.hidden)) {
     padding-block:clamp(14px,2.6vh,30px)!important;
   }
 }
+
+body[data-workspace=Studio] #pressHeader #headerViewModes #btnModeSpread {display:inline-flex!important}
+body[data-workspace=Studio] #pressHeader #headerViewModes:not([data-family=card]) :is(#btnModeCardFront,#btnModeCardBack),
+body[data-workspace=Studio] #pressHeader #headerViewModes:is([data-family=card],[data-family=packaging]) :is(#lblStickerModeBtn,#btnModeStickerBack) {display:none!important}
+body[data-workspace=Studio] #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeCardFront,#btnModeCardBack) {order:1}
+body[data-workspace=Studio] #headerViewModes [data-pfamily90=packaging] {order:2}
+@media(min-width:1024px){
+ body[data-workspace=Studio] #stageScroll #previewMount:is([data-view=kit],[data-view=spread]) {padding-block:clamp(14px,2.6vh,30px)!important}
+}
+
+/* Studio drawers use the same vermilion stamps as the paired proof captions. */
+#studioPins, #studioTools, #studioSurface, #studioEffects {display:none}
+#studioEffectsPanel:not([popover]) {display:contents}
+body[data-workspace=Studio] #editTargets98 :is(#btnSideSticker,#btnSideCard),
+body[data-workspace=Studio] #studioSidebar:not(:has(#studioPins[aria-expanded=true])) #pinnedToolsBar,
+#editTargets98 #studioOptions {display:none!important}
+body[data-workspace=Studio] #studioSidebar #editTargets98 {
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px;
+}
+body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98) {
+  display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;
+  font:600 12px/1.2 var(--hp-ui)!important;min-height:34px;background:var(--sheet);color:var(--ink);
+  border:1px solid var(--line);border-radius:3px;
+}
+body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98)[aria-expanded=true] {
+  color:var(--red);border-color:currentColor;background:var(--wash);
+}
+body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98)::before {
+  display:grid;place-items:center;width:17px;height:17px;margin:0;mask:none;background:none;
+  font:600 12px/1 serif;color:var(--red);border:1px solid currentColor;border-radius:2px;
+}
+#studioPins::before {content:'栞'}
+#studioTools::before {content:'具'}
+body[data-workspace=Studio] #studioSidebar #editTargets98 #toggleLayers98::before {content:'層'}
+body[data-workspace=Studio] #editTargets98 #studioTools[aria-expanded=true] ~ #studioOptions {
+  display:grid!important;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;
+}
+#editTargets98 #studioOptions input {grid-column:1/-1;width:100%}
+#editTargets98 #studioOptions button {min-width:0;white-space:normal}
+#previewMount .card-pair-label {background:transparent;border:0;padding:0;cursor:pointer}
+.card-pair-label span {color:var(--red);font-weight:500;margin-right:3px}
+@media(max-width:800px) {
+  body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98) {min-height:44px}
+  body[data-workspace=Studio] #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) {
+    width:100%;min-width:0;justify-content:center;gap:4px;
+  }
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) .bg-pill {display:none!important}
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) :is(#studioSurface,#studioEffects:not([hidden])) {
+    display:block;min-width:0;min-height:44px;background:var(--sheet);border:1px solid var(--line);color:var(--ink);padding:4px;font:600 13px/1.2 var(--hp-ui);
+  }
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #studioSurface {order:-1;width:25%}
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #sHoloStyle {min-width:0;width:46%;flex-shrink:1}
+  #stageSurfaceBar #studioEffectsPanel[popover]:popover-open {
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;background:var(--sheet);color:var(--ink);
+    border:1px solid var(--line);border-top:3px solid var(--red);inset:auto 0 max(12px,env(safe-area-inset-bottom));margin-inline:auto;width:min(320px,90vw);box-shadow:0 8px 32px #21170933;
+  }
+  #studioEffectsPanel[popover] #sHoloTexture {grid-column:1/-1;width:100%;max-width:none}
+  #studioEffectsPanel[popover] :is(button,select) {min-height:44px}
+}

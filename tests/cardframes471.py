@@ -48,7 +48,7 @@ with sync_playwright() as w:
 
         # 2. Verify Frame Width slider and Browse card frames gallery render 18 items
         p.click('#workspaceTabs [data-workspace="Studio"]')
-        p.click('#btnSideCard')
+        p.click('#btnModeSpread')
         p.wait_for_selector('#cFrameWidth')
         p.locator('#cFrameWidth').fill('1.5')
         p.locator('#cFrameWidth').dispatch_event('input')

@@ -64,7 +64,25 @@ function syncProductFamily() {
   const create = document.body.dataset.workspace === 'Create';
   const kit = document.getElementById('btnModeKit');
   const face = document.getElementById('lblStickerModeBtn');
-  if (create) {
+  const studio = document.body.dataset.workspace === 'Studio';
+  const spread = document.getElementById('btnModeSpread');
+  const cardBack = document.getElementById('btnModeCardBack');
+  if (!studio && !phoneHeader73.matches) {
+    spread.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
+  }
+  if (studio) {
+    const frontLabel = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
+    const backLabel = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
+    const sticker = pickLocaleLabel(['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
+    const card = pickLocaleLabel(['Card','台紙','卡片','卡片','카드','การ์ด']);
+    const both = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
+    for (const [btn,product,label] of [[kit,sticker,both],[spread,card,both],[face,sticker,frontLabel],
+      [back,sticker,backLabel],[front,card,frontLabel],[cardBack,card,backLabel]]) {
+      btn.textContent = label === both ? product : label;
+      btn.title = product + ' · ' + label;
+      btn.removeAttribute('aria-description');
+    }
+  } else if (create) {
     kit.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','สองด้าน']);
     face.textContent = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
     back.textContent = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);

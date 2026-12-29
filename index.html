@@ -198,6 +198,8 @@
           Edit 63×88 Backing Card
         </button>
         <button type="button" id="toggleLayers98" aria-controls="layerDrawer98" aria-expanded="false" title="Layers">Layers</button>
+        <button type="button" id="studioPins" aria-expanded="false" aria-controls="pinnedToolsBar">Pins</button>
+        <button type="button" id="studioTools" aria-expanded="false" aria-controls="studioOptions">Tools</button>
         <div id="layerDrawer98" hidden>
           <button type="button" id="layerTitle98">Title</button>
           <button type="button" id="layerArt98">Artwork</button>
@@ -261,6 +263,9 @@
             <option value="gold">Brushed Gold</option>
             <option value="silver">Brushed Silver</option>
           </select>
+          <select id="studioSurface" aria-label="Surface"></select>
+          <button type="button" id="studioEffects" popovertarget="studioEffectsPanel">Effects</button>
+          <div id="studioEffectsPanel">
           <select id="sHoloTexture" class="hidden bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10px] font-mono text-sumi focus:outline-none focus:border-oxblood" title="Holographic micro-texture mask (preview only)">
             <option value="diamond">Tex: Diamond</option>
             <option value="dot">Tex: Dot</option>
@@ -273,6 +278,7 @@
           </select>
           <button id="btnHolo3d" type="button" class="hidden px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi" title="Toggle 3D perspective tilt on hover / shimmer">3D Tilt</button>
           <button id="btnAutoShimmer" type="button" class="hidden px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Animate light sweeping across the foil">Shimmer</button>
+          </div>
           <button data-bg="mat" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">Mat</button>
         </div>
         <div id="stickerBackBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">

@@ -420,6 +420,25 @@ function initPinnedTools() {
   bar.innerHTML =
     '<div class="pinned-row"><span class="pinned-lbl" title="Quick-access pinned Design Lab tools">Pinned</span><div id="pinnedChips" class="pinned-chips"></div><button type="button" id="btnEditPins" class="pinned-edit-btn" title="Pin or unpin Design Lab tools" aria-expanded="false">+ Pin</button></div><div id="pinToolsPicker" class="pinned-picker hidden"></div>';
   switcher.after(bar);
+  const pins = labEl('studioPins'), tools = labEl('studioTools');
+  for (const button of [pins,tools]) {
+    button.onclick = () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded',String(open));
+      if (button === tools && !open || button === pins && open) {
+        const filter = labEl('inpStudioFilter88');
+        if (filter?.value) {
+          filter.value = '';
+          filter.dispatchEvent(new Event('input'));
+        }
+      }
+      if (open) {
+        const other = button === pins ? tools : pins;
+        other.setAttribute('aria-expanded','false');
+        if (!labEl('layerDrawer98').hidden) labEl('toggleLayers98').click();
+      }
+    };
+  }
 
   const chipsEl = labEl('pinnedChips');
   const pickerEl = labEl('pinToolsPicker');
@@ -1544,7 +1563,7 @@ const STUDIO_CATEGORY_META88 = {
     gold: '#efda9f',
     en: 'Card Front & Pocket',
     ja: '台紙表面・ポケット',
-    subEn: 'Studio header, logos, sleeve preview & 48mm seal pocket',
+    subEn: 'Header, logos, sleeve preview & sticker pocket',
     subJa: 'ブランドヘッダー・ロゴ・スリーブ・シール枠',
     art: '<rect x="28" y="8" width="44" height="48" rx="3"/><path d="M34 16h32"/><rect x="37" y="23" width="26" height="26" rx="2"/>',
   },
@@ -1604,6 +1623,9 @@ function installStudioRedesign88() {
       '<button type="button" id="btnStudioCollapseAll88" title="Collapse all setting groups in this tab">Collapse</button>' +
     '</div>';
 
+  const options = banner.querySelector('.studio-cat-tools88');
+  options.id = 'studioOptions';
+  labEl('editTargets98').append(options);
   scrollBody.prepend(banner);
 
   const filterInp = labEl('inpStudioFilter88');
@@ -1688,6 +1710,12 @@ function installStudioRedesign88() {
         'Filter Studio settings', 'スタジオの設定を絞り込む', '篩選工作室設定',
         '筛选工作室设置', '스튜디오 설정 필터링', 'กรองการตั้งค่าสตูดิโอ'
       ]));
+    }
+    labEl('studioPins').textContent = pickLocaleLabel(['Pins','ピン留め','釘選','固定','고정','ปักหมุด']);
+    labEl('studioTools').textContent = pickLocaleLabel(['Tools','道具','工具','工具','도구','เครื่องมือ']);
+    if (pane.id === 'ctab-front' && subEl) {
+      const mm = getStickerMm(), pocket = getCardPocketMetrics().width;
+      subEl.textContent = ja ? `シール ${mm} mm · ポケット ${pocket} mm` : `${mm} mm sticker · ${pocket} mm pocket`;
     }
     const assetsBtn = labEl('btnStudioAssetLib89');
     if (assetsBtn) assetsBtn.textContent = ja ? '素材庫' : 'Assets';

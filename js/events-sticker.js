@@ -332,6 +332,18 @@ function initStickerEvents() {
   // Sticker Preview Backdrop bar (delegated so Clear / White / Black / Foil / Mat always respond)
   const backdropBar = document.getElementById('stickerBackdropBar');
   if (backdropBar) {
+    const surface = document.getElementById('studioSurface');
+    const panel = document.getElementById('studioEffectsPanel');
+    const compact = matchMedia('(max-width: 800px)');
+    function syncSurfaceLayout() {
+      if (compact.matches && document.body.dataset.workspace === 'Studio' && 'showPopover' in panel) {
+        panel.setAttribute('popover','auto');
+      } else panel.removeAttribute('popover');
+    }
+    compact.addEventListener('change',syncSurfaceLayout);
+    new MutationObserver(syncSurfaceLayout).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
+    syncSurfaceLayout();
+    surface.onchange = () => backdropBar.querySelector('.bg-pill[data-bg="'+surface.value+'"]')?.click();
     backdropBar.addEventListener('click', (e) => {
       const btn = e.target.closest('.bg-pill[data-bg]');
       if (!btn || !stickers[ui.activeIdx]) return;

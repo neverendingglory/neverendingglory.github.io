@@ -22,6 +22,7 @@ with sync_playwright() as w:
 
     # 1. In Studio, set a manual zoom + filter text, switch to Production, then back to Studio -> both restore
     p.click('[data-workspace="Studio"]')
+    p.click('#studioTools')
     p.wait_for_selector('#inpStudioFilter88')
     p.fill('#inpStudioFilter88', 'Border')
     p.evaluate("() => { ui.autoFit = false; updateZoom(125, false); }")

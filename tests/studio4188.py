@@ -32,6 +32,7 @@ with sync_playwright() as w:
     assert 'Typography' in p.inner_text('#studioCatTitle88')
 
     # 2. Test Collapse All & Expand All on active tab's collapsible cards
+    p.click('#studioTools')
     p.click('#btnStudioCollapseAll88')
     assert p.evaluate("document.querySelectorAll('#stab-text > .folio-card:not(.is-collapsed)').length === 0")
     p.fill('#inpStudioFilter88', 'Kamon')
@@ -51,8 +52,10 @@ with sync_playwright() as w:
     assert 1 <= visible_cards < p.locator('#stab-text > .folio-card').count()
     p.fill('#inpStudioFilter88', '')
 
-    # 4. Switch to Backing Card -> banner updates to Card Palette & Stock
-    p.click('#btnSideCard')
+    # 4. The card pair opens on its front. Style still leads to the palette.
+    p.click('#btnModeSpread')
+    assert 'Card Front' in p.inner_text('#studioCatTitle88')
+    p.click('[data-ctab=style]')
     assert 'Card Palette' in p.inner_text('#studioCatTitle88')
 
     # 5. Verify desktop (1440) and mobile (390) layouts across all 4 themes

@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   assert Image.open(tmp+'/preview.png').size==(2048,2048)
   C('#btnLabSearch');p.fill('#inpFinderQuery','choke');p.locator('#finderResults button').filter(has_text='Choke').first.click()
   assert p.input_value('#selWorkspace')=='Studio'
-  C('#btnSideCard');C('[data-ctab=back]');p.wait_for_timeout(650)
+  C('#btnModeSpread');C('[data-ctab=back]');p.wait_for_timeout(650)
   p.reload();p.wait_for_selector('#ctab-back')
   assert p.input_value('#selWorkspace')=='Studio'
   if p.get_attribute('#toggleLayers98','aria-expanded')=='false': C('#toggleLayers98')

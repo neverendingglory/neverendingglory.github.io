@@ -62,6 +62,7 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
             p.wait_for_selector(selector,state='hidden')
         p.tap('[data-workspace=Studio]')
+        p.click('#studioTools')
         p.tap('#btnStudioAssetLib89')
         p.wait_for_selector('#assetLibrary89:modal')
         keyboard('#inpAssetSearch89')

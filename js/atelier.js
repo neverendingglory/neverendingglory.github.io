@@ -3288,6 +3288,9 @@ function installLabShell(open, dlg) {
   const layerDrawer = labEl('layerDrawer98');
   const layerToggle = labEl('toggleLayers98');
   function expandLayers98(show) {
+    if (show) {
+      for (const id of ['studioPins','studioTools']) if (labEl(id).getAttribute('aria-expanded') === 'true') labEl(id).click();
+    }
     layerDrawer.hidden = !show;
     layerToggle.setAttribute('aria-expanded', String(show));
   }
@@ -3517,6 +3520,11 @@ function installLabShell(open, dlg) {
     document.body.dataset.workspace = mode.value;
     document.getElementById('sidebarResizer')?.restoreWidth?.();
     arrangeTools98();
+    if (mode.value === 'Studio' && prevWorkspace42 === 'Create') {
+      ui.mode = 'kit';
+      ui.sidebarPanel = 'sticker';
+      ui.selectedProduct71 = 'sticker';
+    }
     if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
       ui.mode = 'kit';
       ui.selectedProduct71 = 'sticker';

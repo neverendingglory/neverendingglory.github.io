@@ -54,7 +54,7 @@ with sync_playwright() as w:
         assert p.input_value('#sArtScale')=='93'
         C('.folio-card:has(#sArtScale) > .folio-bar .reset129')
         assert p.input_value('#sArtScale')=='80'
-        C('#btnSideCard')
+        C('#btnModeSpread')
         C('[data-ctab=style]')
         edit('vCPatOp','30')
         assert p.input_value('#cPatOp')=='30'

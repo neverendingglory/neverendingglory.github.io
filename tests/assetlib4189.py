@@ -37,6 +37,7 @@ with sync_playwright() as w:
 
     # 2. Open Asset Library from Studio banner -> verify all 7 tabs render live visual assets
     p.click('[data-workspace="Studio"]')
+    p.click('#studioTools')
     p.wait_for_selector('#btnStudioAssetLib89')
     p.click('#btnStudioAssetLib89')
     p.wait_for_selector('#assetLibrary89[open]')

@@ -56,7 +56,7 @@ with sync_playwright() as w:
         C('#sumFontGallery')
         C('#sumFontGallery + div [data-value=Anton]')
         assert p.input_value('#sTitleFont')=='Anton'
-        C('#btnSideCard')
+        C('#btnModeSpread')
         C('[data-ctab=style]')
         C('#sumPatternGallery')
         C('#sumPatternGallery + div [data-value=seigaiha]')

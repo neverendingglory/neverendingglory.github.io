@@ -27,12 +27,12 @@ def save(path,obj):
 
 def batches(w):
     yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3,4,1)],'.create-quick-look .seal-adjust summary','#btnOpenFoil','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
-    yield 'products',[ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#btnEditUraCopy','esc','#btnModeCardFront','#btnModeCardBack','#btnModeSpread','#btnZoomIn','#btnZoomOut',*(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar'])]
+    yield 'products',[ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#btnEditUraCopy','esc','#btnModeSpread','#btnModeCardFront','#btnModeCardBack','#btnModeSpread','#btnZoomIn','#btnZoomOut',*(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar'])]
     yield 'production',[PROD,'#btnProdLayerWhite','#btnProdLayerCut','#btnProdLayerCrops',*([MENU] if w==390 else []),'#btnSeriesMenu','esc',*(['esc'] if w==390 else []),'#btnProdExportWizard','esc']
     yield 'header',[HEADER,*['#studio42 nav button:text-is("'+s+'")' for s in ['On bag']],'esc']
     yield 'ofuda',[OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
     for side,tabs in [('Sticker','border text colors export'),('Card','style front back header cexport')]:
-        yield side,[ST,'#btnSide'+side,*[f'[data-{side[0].lower()}tab={t}]' for t in tabs.split()],'#btnStudioCollapseAll88','#btnStudioExpandAll88']
+        yield side,[ST,'#btnModeKit' if side=='Sticker' else '#btnModeSpread',*[f'[data-{side[0].lower()}tab={t}]' for t in tabs.split()],'#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
     for title in 'Search|Recent|History|Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups|Print check|Print run|ICC proof'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']
     for btn in ['Projects','OpenStartScreen','MenuAssetLib89','OpenQuickTour','ShowShortcuts','OpenDiagnostics']:

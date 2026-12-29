@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         p.tap('[data-workspace=Studio]')
         for side,nav in [('Sticker','stickerTabsNav'),('Card','cardTabsNav')]:
             ev('scrollTo(0,0)')
-            p.tap('#btnSide'+side)
+            p.tap('#btnModeKit' if side=='Sticker' else '#btnModeSpread')
             for tab in p.locator('#'+nav+' button').all():
                 tab.evaluate('el=>el.click()')
                 p.wait_for_timeout(80)
@@ -34,6 +34,7 @@ with sync_playwright() as pw:
             if side=='Sticker':
                 ev('stickerTabsNav.firstElementChild.click()')
                 p.wait_for_timeout(120)
+                p.click('#studioTools')
                 assert ev('inpStudioFilter88.offsetWidth>innerWidth*0.8')
                 p.fill('#inpStudioFilter88','xyz123')
                 assert ev('document.querySelectorAll(".stab-pane:not(.hidden) .studio-filter-hide88").length>0')

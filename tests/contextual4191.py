@@ -38,6 +38,7 @@ with sync_playwright() as w:
     # 3. In Studio, verify advanced cards collapse by default & Adv toggle expands/collapses them
     p.click('[data-workspace="Studio"]')
     assert p.locator('#stab-border .folio-card[data-advanced91="1"].is-collapsed').count() >= 1
+    p.click('#studioTools')
     assert p.is_visible('#btnStudioAdv91')
     p.click('#btnStudioAdv91')
     assert p.locator('#stab-border .folio-card[data-advanced91="1"]:not(.is-collapsed)').count() >= 1

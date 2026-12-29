@@ -662,7 +662,7 @@ function syncSelectedProductHighlight71(mount) {
   const singleProduct = mounts.length === 1;
   let activeKind = ui.selectedProduct71 || '';
   if (!activeKind || !mounts.some((m) => m.dataset.productKind === activeKind)) {
-    if (ui.mode === 'kit' && document.body.dataset.workspace !== 'Create') {
+    if (ui.mode === 'kit' && !['Create','Studio'].includes(document.body.dataset.workspace)) {
       activeKind = ui.sidebarPanel === 'card' ? 'card-front' : 'sticker';
     } else if (ui.mode === 'spread') {
       const backActive = document.querySelector('.ctab-btn[data-ctab="back"].border-oxblood');
@@ -687,10 +687,14 @@ function bindProductSelect71(mount) {
       m.addEventListener('pointerdown', () => {
         const kind = m.dataset.productKind;
         if (!kind) return;
+        if (document.body.dataset.workspace === 'Studio' && ui.mode === 'spread') {
+          const side = kind === 'card-back' ? 'back' : 'front';
+          document.querySelector('.ctab-btn[data-ctab="'+side+'"]')?.click();
+        }
         ui.selectedProduct71 = kind;
         syncSelectedProductHighlight71(mount);
       });
-      const cap = m.closest('.specimen-col71')?.querySelector('.plate-caption71');
+      const cap = m.closest('.specimen-col71')?.querySelector('.plate-caption71, .card-pair-label');
       if (cap && !cap.dataset.syncBound90) {
         cap.dataset.syncBound90 = '1';
         cap.classList.add('is-clickable-caption90');
@@ -836,7 +840,7 @@ function renderStageNowBody() {
   if (proofSlug) {
     const sm = getStickerMm();
     const slugMap = {
-      kit: `試刷 · ${sm}㎜＋台紙`,
+      kit: document.body.dataset.workspace === 'Studio' ? `表裏 · ${sm}㎜` : `試刷 · ${sm}㎜＋台紙`,
       sticker: `箔押試刷 · ${sm}㎜`,
       'sticker-back': `裏面試刷 · ${sm}㎜`,
       'card-front': '台紙表面 · 63×88㎜',
@@ -879,7 +883,7 @@ function renderStageNowBody() {
       overlayHtml: emptyArtOverlay,
       cmykCls,
     });
-    if (isCreateWs42) {
+    if (isCreateWs42 || document.body.dataset.workspace === 'Studio') {
       info.textContent = stMm + ' × ' + stMm + ' mm · ' + document.getElementById('btnModeKit').textContent.trim();
       const back = renderStickerBackSVG(s, 'pairback-', {showPeelSlit:ui.stickerBackSlit !== false});
       const side = (kind, label, html) => `
@@ -1227,6 +1231,9 @@ function renderStageNowBody() {
     return;
   }
 
+  // Keep the print captions in Production and the shorter face labels in Studio.
+  const studioPair = document.body.dataset.workspace === 'Studio';
+  const cardLabel = (id,mark) => `<button type="button" class="card-pair-label pair-label"><span lang="ja" aria-hidden="true">${mark}</span> ${escXml(document.getElementById(id).textContent)}</button>`;
   // Front & Back Spread
   info.textContent = _ts('spread', {}, '63×88mm Trading Card Backing — FRONT & BACK SPREAD (3mm Bleed)');
   const fSvg = renderCardFrontSVG('spf-', {
@@ -1243,11 +1250,11 @@ function renderStageNowBody() {
   });
   mount.innerHTML = `
     <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
-      ${buildPlateCaptionHtml71(1, compactLabels ? shortLabel[1] : _ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50', getCardPocketMetrics().width + '×' + getCardPocketMetrics().width))}
+      ${studioPair ? cardLabel('btnModeCardFront','表') : buildPlateCaptionHtml71(1, compactLabels ? shortLabel[1] : _ts('recto', {}, 'Recto · Front (50×50mm Pocket)').replace('50×50', getCardPocketMetrics().width + '×' + getCardPocketMetrics().width))}
       <div class="specimen-mount holo-3d-scene" data-product-kind="card-front"><div ${sleeveHoloAttr} style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
     </div>
     <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
-      ${buildPlateCaptionHtml71(2, compactLabels ? shortLabel[2] : _ts('verso', {}, 'Verso · Back (Credits + Vector QR)'))}
+      ${studioPair ? cardLabel('btnModeCardBack','裏') : buildPlateCaptionHtml71(2, compactLabels ? shortLabel[2] : _ts('verso', {}, 'Verso · Back (Credits + Vector QR)'))}
       <div class="specimen-mount" data-product-kind="card-back"><div style="${px(305)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
     </div>`;
   bindInteractiveStageFeatures(mount);

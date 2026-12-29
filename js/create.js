@@ -722,7 +722,7 @@ function mountCreateSidebar(box, open) {
   labEl('btnDownloadSticker').after(labEl('createBackPng'), labEl('createPairZip'));
   labEl('createPackaging').onclick = () => {
     document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
-    labEl('btnModeCardFront').click();
+    labEl('btnModeSpread').click();
   };
   const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });

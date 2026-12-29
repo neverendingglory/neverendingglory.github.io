@@ -1078,9 +1078,18 @@ function syncAllControls() {
       (!isFoil ? ' hidden' : '');
   }
 
+  const surface = document.getElementById('studioSurface');
+  const effects = document.getElementById('studioEffects');
+  effects.textContent = pickLocaleLabel(['Effects','効果','效果','效果','효과','เอฟเฟกต์']);
+  effects.hidden = !isFoil;
+  surface.setAttribute('aria-label',pickEnJa('Surface','背景'));
   // Sync always-visible Sticker Preview Backdrop buttons
   document.querySelectorAll('.bg-pill').forEach((b) => {
     const active = b.dataset.bg === (s.backdrop || 'transparent');
+    const option = Array.from(surface.options).find(o => o.value === b.dataset.bg) || new Option('',b.dataset.bg);
+    if (!option.parentNode) surface.add(option);
+    if (option.text !== b.textContent.trim()) option.text = b.textContent.trim();
+    if (active) surface.value = b.dataset.bg;
     b.className = active
       ? 'bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition bg-sumi text-washi-sheet border border-sumi'
       : 'bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule';

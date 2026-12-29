@@ -38,8 +38,12 @@ function placeAnchor130(anchor,x,y) {
 }
 
 let pendingView130 = 0;
+function pairedSealView() {
+  return ui.mode === 'kit' && ['Studio','Create'].includes(document.body.dataset.workspace);
+}
+
 function stageZoomLimit() {
-  return ui.mode === 'kit' && document.body.dataset.workspace === 'Create' ? 260 : 180;
+  return pairedSealView() ? 260 : 180;
 }
 
 function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
@@ -118,7 +122,7 @@ function applyFitZoom() {
     const available = Math.min(availW, sc.clientHeight - verticalPad - 8);
     fit = available / 440;
   } else if (ui.mode === 'kit') {
-    if (document.body.dataset.workspace === 'Create') {
+    if (pairedSealView()) {
       fit = Math.min((availW - (isMobile ? 28 : 60)) / 576, (availH - 44) / 288);
     } else {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
@@ -151,7 +155,7 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  const cap = document.body.dataset.workspace === 'Create' ? stageZoomLimit() :
+  const cap = pairedSealView() || (ui.mode === 'spread' && document.body.dataset.workspace === 'Studio') || document.body.dataset.workspace === 'Create' ? stageZoomLimit() :
     ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare ? 180 :
     document.body.classList.contains('is-stage-focused') ? 180 :
     ui.mode === 'kit' || ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
@@ -1290,11 +1294,11 @@ function init() {
           compactTop: document.getElementById('compactToolsBar')?.scrollTop || 0,
         };
       }
-      const restore = nextMode === 'kit' && packaging(ui.mode) && beforePackaging;
+      const restore = workspace !== 'Studio' && nextMode === 'kit' && packaging(ui.mode) && beforePackaging;
       if (!packaging(nextMode)) beforePackaging = null;
       ui.mode = nextMode;
       ui.selectedProduct71 = '';
-      if (nextMode === 'sticker') {
+      if (nextMode === 'sticker' || (workspace === 'Studio' && ['kit','sticker-back'].includes(nextMode))) {
         ui.sidebarPanel = 'sticker';
         if (ui.stickerCompare || ui.stickerGrid) {
           ui.stickerCompare = false;
@@ -1329,8 +1333,8 @@ function init() {
         const tools = document.getElementById('compactToolsBar');
         if (tools) tools.scrollTop = restore.compactTop;
       } else {
-        const target = {'card-front':'front','card-back':'back','sticker-back':'back',
-          'spread':'style','header-card':'header','ofuda':'header'}[nextMode];
+        const target = {'card-front':'front','card-back':'back','sticker-back':workspace === 'Studio' ? null : 'back',
+          'spread':'front','header-card':'header','ofuda':'header'}[nextMode];
         if (target && (!packaging(nextMode) || workspace === 'Studio')) {
           const tab = document.querySelector('.ctab-btn[data-ctab="' + target + '"]');
           if (tab && !tab.classList.contains('border-oxblood')) {
@@ -1349,12 +1353,14 @@ function init() {
     });
   });
   document.getElementById('btnSideSticker').addEventListener('click', () => {
+    if (document.body.dataset.workspace === 'Studio') return document.getElementById('btnModeKit').click();
     ui.sidebarPanel = 'sticker';
     ui.selectedProduct71 = 'sticker';
     syncModeUI();
     if (typeof syncSelectedProductHighlight71 === 'function') syncSelectedProductHighlight71(document.getElementById('previewMount'));
   });
   document.getElementById('btnSideCard').addEventListener('click', () => {
+    if (document.body.dataset.workspace === 'Studio') return document.getElementById('btnModeSpread').click();
     ui.sidebarPanel = 'card';
     ui.selectedProduct71 = 'card-front';
     syncModeUI();

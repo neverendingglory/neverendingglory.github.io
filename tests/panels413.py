@@ -14,7 +14,7 @@ with sync_playwright() as w:
   C,E=p.click,p.evaluate
   C('#workspaceTabs [data-workspace="Studio"]')
   for panel,n in [('stab-border',6),('stab-text',6),('ctab-style',4),('ctab-front',2),('ctab-back',6),('ctab-header',5)]:
-   if panel=='ctab-style':C('#btnSideCard')
+   if panel=='ctab-style':C('#btnModeSpread')
    kind,key=panel.split('-')
    C('[data-'+kind+'="'+key+'"]')
    nav=p.locator('#'+panel+'-nav')

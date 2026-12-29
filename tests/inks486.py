@@ -50,7 +50,7 @@ with sync_playwright() as w:
   C('#btnMainUndo')
   assert inks()==before
   C('#workspaceTabs [data-workspace=Studio]')
-  C('#btnSideSticker')
+  C('#btnModeKit')
   C('[data-stab=colors]')
   C('#sShadow')
   p.fill('#query86','Kohbai')
