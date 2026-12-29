@@ -50,6 +50,18 @@ def compare(p):
 
 
 def editor(p):
+    advanced = '#studioSidebar [data-advanced91="1"].is-collapsed'
+    count = p.locator(advanced).count()
+    assert count > 0
+    p.reload()
+    p.wait_for_selector('#previewMount svg')
+    assert p.locator(advanced).count() == count
+    first = p.locator(advanced).first
+    key = first.get_attribute('data-card-key')
+    first.locator('.folio-collapse-btn').first.evaluate('e=>e.click()')
+    p.reload()
+    p.wait_for_selector('#previewMount svg')
+    assert p.locator(f'[data-card-key="{key}"] .folio-collapse-btn').first.get_attribute('aria-expanded')=='true'
     p.click('[data-workspace=Studio]')
     p.click('#lblStickerModeBtn')
     p.click('#btnModeStickerBack')
@@ -88,8 +100,10 @@ def editor(p):
           return r.width>0 && r.x>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
             e.scrollWidth<=e.clientWidth+1 && (innerWidth<1024||r.right<=s.left)
         }"""), width
-    p.evaluate("setStudioLanguage('ja')")
-    assert p.inner_text('#btnRandomLore')!='Randomise description'
+    for language in ('zh-TW','zh-CN','ko','th','ja'):
+        p.evaluate('lang=>setStudioLanguage(lang)',language)
+        assert p.inner_text('#btnRandomLore')!='Randomise description',language
+        assert p.eval_on_selector('#uraBackPopover','e=>e.scrollWidth<=e.clientWidth+1'),language
     p.click('#btnRandomLore')
     assert p.input_value('#sUraLore')
     p.click('#uraBackPopover [popovertargetaction=hide]')

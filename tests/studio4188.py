@@ -34,6 +34,14 @@ with sync_playwright() as w:
     # 2. Test Collapse All & Expand All on active tab's collapsible cards
     p.click('#btnStudioCollapseAll88')
     assert p.evaluate("document.querySelectorAll('#stab-text > .folio-card:not(.is-collapsed)').length === 0")
+    p.fill('#inpStudioFilter88', 'Kamon')
+    assert p.locator('#stab-text > .folio-card:not(.studio-filter-hide88):not(.is-collapsed)').count()
+    match = p.locator('#stab-text > .folio-card:not(.studio-filter-hide88) .folio-collapse-btn').first
+    match.click()
+    p.wait_for_timeout(100)
+    assert match.get_attribute('aria-expanded') == 'false'
+    p.press('#inpStudioFilter88', 'Escape')
+    assert not p.locator('#stab-text > .folio-card:not(.is-collapsed)').count()
     p.click('#btnStudioExpandAll88')
     assert p.evaluate("document.querySelectorAll('#stab-text > .folio-card.is-collapsed').length === 0")
 

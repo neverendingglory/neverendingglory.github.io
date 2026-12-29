@@ -1600,10 +1600,24 @@ function installStudioRedesign88() {
     return host.querySelector(isCard ? '.ctab-pane:not(.hidden)' : '.stab-pane:not(.hidden)');
   };
 
+  // A search temporarily reveals matching controls without changing panel preferences.
+  const revealed = new Set();
+  let previousTerm = '';
   const applyStudioFilter88 = () => {
     const pane = getActivePane88();
     if (!pane) return;
     const term = String(filterInp?.value || '').trim().toLowerCase();
+    const newSearch = term && term !== previousTerm;
+    previousTerm = term;
+    if (!term && revealed.size) {
+      const collapsed = readStudioPref('collapsedCards', {});
+      for (const card of revealed) {
+        const closed = !!collapsed[card.dataset.cardKey];
+        card.classList.toggle('is-collapsed', closed);
+        card.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', String(!closed));
+      }
+      revealed.clear();
+    }
     const cards = [...pane.querySelectorAll(':scope > .folio-card')];
     let shown = 0;
     for (const c of cards) {
@@ -1611,7 +1625,8 @@ function installStudioRedesign88() {
       c.classList.toggle('studio-filter-hide88', !match);
       if (match) {
         shown++;
-        if (term && c.classList.contains('is-collapsed')) {
+        if (newSearch && c.classList.contains('is-collapsed')) {
+          revealed.add(c);
           c.classList.remove('is-collapsed');
           c.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', 'true');
         }
@@ -1778,12 +1793,15 @@ function installContextualControls91() {
       seenAdv[slug] = 1;
       changedInit = true;
       if (!Object.prototype.hasOwnProperty.call(savedCollapsed, slug)) {
+        savedCollapsed[slug] = 1;
         cardEl.classList.add('is-collapsed');
         cardEl.querySelector('.folio-collapse-btn')?.setAttribute('aria-expanded', 'false');
       }
     }
   });
-  if (changedInit) writeStudioPref('advancedCardsInit91', seenAdv);
+  if (changedInit && writeStudioPref('collapsedCards', savedCollapsed)) {
+    writeStudioPref('advancedCardsInit91', seenAdv);
+  }
 
   const advBtn = labEl('btnStudioAdv91');
   const getActivePane91 = () => {

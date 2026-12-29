@@ -5856,8 +5856,8 @@ body[data-theme] #pressLab .zukan-pill87 {
 body[data-theme] #studioSidebar .studio-cat-banner88 {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px 10px;
+  gap: 5px;
+  padding: 6px 8px;
   border: 1px solid var(--hp-brass-rule);
   border-top: 3px solid var(--studio-cat-ink, var(--hp-stamp));
   border-radius: var(--hp-radius);
@@ -5867,13 +5867,13 @@ body[data-theme] #studioSidebar .studio-cat-banner88 {
 }
 .studio-cat-hero88 {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
 }
 .studio-cat-art88 {
-  width: 74px;
-  height: 48px;
+  width: 56px;
+  height: 36px;
   border-radius: 3px;
   background: var(--studio-cat-ink, #203f52);
   border: 1px solid rgba(255, 240, 200, 0.25);
@@ -5931,7 +5931,7 @@ body[data-theme] #studioSidebar .studio-cat-banner88 {
   display: flex;
   align-items: center;
   gap: var(--hp-step);
-  padding-top: var(--hp-gap);
+  padding-top: 5px;
   border-top: 1px solid var(--hp-brass-hair);
 }
 body[data-theme] #studioSidebar .studio-cat-tools88 input[type='search'] {

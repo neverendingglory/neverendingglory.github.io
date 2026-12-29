@@ -577,7 +577,13 @@ function initStickerEvents() {
   document.getElementById('btnRandomLore').addEventListener('click', () => {
     const seal = stickers[ui.activeIdx];
     const profile = guideLibrary48(seal.monsterProfile43 || {});
-    const traits = { ...profile.observed, ...creatorTraits43(seal.builder20), ...profile.traits };
+    const observed = staleGuide55(seal, seal.monsterProfile43) ? {} : profile.observed;
+    const model = creatorTraits43(seal.builder20);
+    const traits = {};
+    for (const key of Object.keys(guideTraits43)) {
+      const value = profile.traits[key] || model[key] || observed[key];
+      if (value && value !== '-') traits[key] = value;
+    }
     const drafts = fieldDrafts43(traits, seal.titleText, studioLang === 'ja', Math.floor(Math.random() * 64),
       profile.voice || 'atlas', profile.power, profile.ecology).filter(note => note !== seal.uraLore);
     if (!drafts.length) return;
