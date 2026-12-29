@@ -1742,14 +1742,34 @@ body[data-theme='aizome'] .wall-face-toggle button[aria-pressed='true'] {
 }
 
 /* Inline per-seal Ura-Seal back editor popover (v40.72) */
-.ura-back-popover {
-  width: min(310px, calc(100vw - 24px));
+#uraBackPopover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(340px, calc(100vw - 20px));
+  overflow: auto;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hp-brass-rule);
+  border-radius: var(--hp-radius);
   padding: 10px 12px;
   display: none;
   flex-direction: column;
   gap: 8px;
 }
-.ura-back-popover:popover-open {
+#uraBackPopover .ura-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#uraBackPopover :is(button, label, textarea, select, small) {
+  font-size: 12px;
+  white-space: normal;
+}
+#uraBackPopover :is(button, select, input:not([type=range])) {
+  min-height: 34px;
+}
+#uraBackPopover:popover-open {
   display: flex;
 }
 

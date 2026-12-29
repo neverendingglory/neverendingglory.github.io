@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify v42.66: Header Card Phase 1 (Core Visual Parity) — unified front42 title font, warp, treatments, luminance-aware keylines, Riso/Aged filters, unique repeat-back IDs, offline outlining, plus Design Lab recent shelf & Create Foil/Borders order."""
+"""Verify v42.66: Header Card Phase 1 (Core Visual Parity) — unified front42 title font, warp, treatments, luminance-aware keylines, Riso/Aged filters, unique repeat-back IDs, offline outlining, plus Design Lab favourite shelf & Create Foil/Borders order."""
 import os
 from pathlib import Path
 import sys
@@ -97,11 +97,12 @@ with sync_playwright() as pw:
     # 6. Verify Design Lab #labQuickShelves76 styling beats legacy #pressLab strong / section
     page.click('[data-workspace="Lab"]')
     page.click('.rooms63 [data-tool="Borders"]:not(.roomArt63)')
+    page.click('#btnLabFavTool76')
     page.click('#lblLabPath .lab-crumb-link76')
-    page.wait_for_selector('#labRecentShelf76')
+    page.wait_for_selector('#labFavShelf76')
     shelf_css = page.evaluate("""() => {
         const sec = document.getElementById('labQuickShelves76');
-        const hd = document.querySelector('#labRecentShelf76 .lab-quick-head76');
+        const hd = document.querySelector('#labFavShelf76 .lab-quick-head76');
         return {
             padLeft: parseFloat(getComputedStyle(sec).paddingLeft),
             headSize: parseFloat(getComputedStyle(hd).fontSize),

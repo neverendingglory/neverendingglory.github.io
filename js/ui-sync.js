@@ -884,10 +884,9 @@ function syncAllControls() {
   if (tatTxtEl) tatTxtEl.value = s.tategakiText || '';
   const tatCnt = document.getElementById('vTategakiCount');
   if (tatCnt) tatCnt.textContent = `(${Array.from((s.tategakiText || '').trim()).length}/12)`;
-  document.getElementById('btnFieldGuide43').textContent = pickEnJa('Monster Field Guide', '妖怪生態図鑑');
   const uModeEl = document.getElementById('sUraInfoMode');
   const effUraMode = s.uraInfoMode || (card && card.backInfoMode) || 'lore';
-  if (uModeEl) uModeEl.value = s.uraInfoMode || '';
+  if (uModeEl) uModeEl.value = s.uraInfoMode || (effUraMode === 'lore' && s.uraLore?.trim() ? 'lore' : '');
   const uLoreEl = document.getElementById('sUraLore');
   if (uLoreEl) uLoreEl.value = s.uraLore || '';
   const uRumorEl = document.getElementById('sUraRumor');

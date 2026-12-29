@@ -20,7 +20,18 @@ function installDeskChrome() {
     grip.dataset.width = px+' px';
     return px;
   };
-  const restore = () => size(readStudioPref('sidebarWidth', 356));
+  function defaultWidth() {
+    if (innerWidth < 1024 || page.dataset.workspace !== 'Studio') return 356;
+    const multi = ui.mode === 'kit' || (ui.mode === 'sticker' && (ui.stickerGrid || ui.stickerCompare));
+    return multi ? Math.max(356, innerWidth * .27) : innerWidth * (ui.mode === 'spread' ? .31 : .36);
+  }
+  const restore = () => {
+    if (page.classList.contains('is-resizing-sidebar')) return;
+    const old = grip.getAttribute('aria-valuenow');
+    const width = size(readStudioPref('sidebarWidth', defaultWidth()));
+    if (old && Number(old) !== width) scheduleAutoCenter90(true);
+  };
+  grip.restoreWidth = restore;
   restore();
   window.addEventListener('resize', restore);
   let dragOffset130=0;
@@ -37,7 +48,10 @@ function installDeskChrome() {
     page.classList.remove('is-resizing-sidebar');
     writeStudioPref('sidebarWidth', Number(grip.getAttribute('aria-valuenow')));
   };
-  grip.ondblclick = () => writeStudioPref('sidebarWidth', size(356));
+  grip.ondblclick = () => {
+    writeStudioPref('sidebarWidth', null);
+    restore();
+  };
   grip.onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
@@ -177,6 +191,16 @@ function installDeskChrome() {
     const trigger = document.querySelector('[popovertarget="' + menu.id + '"]');
     function align() {
       const rect = trigger.getBoundingClientRect();
+      if (menu.id === 'uraBackPopover') {
+        const sidebar = labEl('studioSidebar').getBoundingClientRect();
+        const dock = innerWidth >= 1024 && sidebar.width >= 320 && sidebar.right > 0;
+        const top = dock ? Math.max(8, sidebar.top + 12) : Math.max(8, Math.min(rect.bottom + 6, innerHeight - 340));
+        menu.style.top = top + 'px';
+        menu.style.maxHeight = (innerHeight - top - 10) + 'px';
+        menu.style.left = dock ? Math.max(8, (sidebar.width - 340) / 2) + 'px' : 'auto';
+        menu.style.right = dock ? 'auto' : '10px';
+        return;
+      }
       const maxW = Math.min(260, Math.max(180, innerWidth - 16));
       menu.style.maxWidth = maxW + 'px';
       menu.style.top = Math.min(innerHeight - 120, Math.max(8, rect.bottom + 6)) + 'px';
@@ -193,7 +217,7 @@ function installDeskChrome() {
     });
     menu.addEventListener('click', (e) => {
       const item = e.target.closest('button,input');
-      if (!item || item.hasAttribute('popovertarget')) return;
+      if (menu.id === 'uraBackPopover' || !item || item.hasAttribute('popovertarget')) return;
       menu.hidePopover();
       if (menu.id === 'menuSeriesPopover' && trigger.closest('#phoneTools73')) labEl('menuFilesPopover').hidePopover();
       if (item.dataset.output) labEl(item.dataset.output).click();
@@ -704,7 +728,7 @@ function initStageViewTools() {
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
   function adapt(){
-    const narrow=rail.clientWidth<920 || document.body.dataset.workspace === 'Create';
+    const narrow=rail.clientWidth<1120 || document.body.dataset.workspace === 'Create';
     trigger.hidden=!narrow;
     if(narrow)group.setAttribute('popover','auto');
     else group.removeAttribute('popover');
@@ -1611,6 +1635,13 @@ function installStudioRedesign88() {
     if (titleEl) titleEl.textContent = ja ? meta.ja : meta.en;
     const subEl = labEl('studioCatSub88');
     if (subEl) subEl.textContent = ja ? meta.subJa : meta.subEn;
+    if (ui.mode === 'sticker-back' && pane.id === 'ctab-back' && subEl) {
+      subEl.textContent = pickLocaleLabel([
+        'Card defaults · Use Edit Seal Back for this seal', '台紙の設定です。個別の設定は「裏面編集」へ',
+        '背卡預設值 · 此貼紙請用「編輯背面」', '背卡默认值 · 此贴纸请用「编辑背面」',
+        '카드 기본값 · 이 씰은 뒷면 편집에서 수정', 'ค่าเริ่มต้นของการ์ด · เลือกแก้ไขด้านหลังเพื่อแก้สติกเกอร์นี้'
+      ]);
+    }
     const artEl = banner.querySelector('.studio-cat-art88');
     if (artEl) {
       artEl.innerHTML =

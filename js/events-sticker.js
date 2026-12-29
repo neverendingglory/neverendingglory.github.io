@@ -564,13 +564,37 @@ function initStickerEvents() {
   bindSticker('sTategakiText', 'tategakiText', null, null, null, true);
   // Per-seal Ura-Seal back copy & stats bindings (v40.72)
   document.getElementById('sUraInfoMode')?.addEventListener('change', (e) => {
-    stickers[ui.activeIdx].uraInfoMode = e.target.value;
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    const seal = stickers[ui.activeIdx];
+    seal.uraInfoMode = e.target.value;
+    if (!e.target.value) seal.uraLore = '';
     syncAllControls();
     renderStage();
     commitHistoryNow();
   });
   const guide43 = document.getElementById('btnFieldGuide43');
   guide43.addEventListener('click', openFieldGuide43);
+  document.getElementById('btnRandomLore').addEventListener('click', () => {
+    const seal = stickers[ui.activeIdx];
+    const profile = guideLibrary48(seal.monsterProfile43 || {});
+    const traits = { ...profile.observed, ...creatorTraits43(seal.builder20), ...profile.traits };
+    const drafts = fieldDrafts43(traits, seal.titleText, studioLang === 'ja', Math.floor(Math.random() * 64),
+      profile.voice || 'atlas', profile.power, profile.ecology).filter(note => note !== seal.uraLore);
+    if (!drafts.length) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    seal.uraLore = drafts[Math.floor(Math.random() * drafts.length)];
+    seal.uraInfoMode = 'lore';
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  });
+  document.getElementById('sUraLore').addEventListener('input', e => {
+    const seal = stickers[ui.activeIdx];
+    if (e.target.value.trim() && !seal.uraInfoMode) {
+      seal.uraInfoMode = 'lore';
+      document.getElementById('sUraInfoMode').value = 'lore';
+    }
+  });
   bindSticker('sUraLore', 'uraLore');
   bindSticker('sUraRumor', 'uraRumor');
   bindSticker('sUraHeight', 'uraHeight');
@@ -582,6 +606,7 @@ function initStickerEvents() {
   document.getElementById('btnResetUraBack')?.addEventListener('click', () => {
     const s = stickers[ui.activeIdx];
     if (!s) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     Object.assign(s, {
       uraInfoMode: '',
       uraLore: '',

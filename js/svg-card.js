@@ -2488,20 +2488,6 @@ function renderHeaderCardSVG(idPrefix, opts) {
   `;
 
   const stampR = Math.min(7.4, safeH * 0.28);
-  const frontStampSvg =
-    stampMode === 'front'
-      ? buildHeaderCollectorStampSVG(
-          `${idPrefix}f`,
-          W - stampR - 5.8,
-          botSafe - stampR + 1.8,
-          stampR,
-          card.hcStampTop,
-          card.hcStampBottom,
-          card.hcStampCenter,
-          '#A9261D',
-          kFont
-        )
-      : '';
   const backStampSvg =
     stampMode === 'back'
       ? buildHeaderCollectorStampSVG(
@@ -2524,6 +2510,20 @@ function renderHeaderCardSVG(idPrefix, opts) {
   const titleScaleMul = Math.max(0.7, Math.min(1.3, (Number(card.hcTitleScale42) || 100) / 100));
   const buildFrontContent = (sideTag = 'f') => {
     const fPrefix = `${idPrefix}${sideTag}`;
+    const frontStampSvg =
+      stampMode === 'front'
+        ? buildHeaderCollectorStampSVG(
+            fPrefix,
+            W - stampR - 5.8,
+            botSafe - stampR + 1.8,
+            stampR,
+            card.hcStampTop,
+            card.hcStampBottom,
+            card.hcStampCenter,
+            '#A9261D',
+            kFont
+          )
+        : '';
     const tateSide = card.hcTategakiBand42 || 'none';
     const flashSvg = buildHeaderFlashBadgeSVG(fPrefix, card.hcFlashBadge42 || 'none', card.hcFlashText42, geo, cols, tateSide, stampMode === 'front');
     const priceSvg = buildHeaderPriceTagSVG(fPrefix, card.hcPriceTag42 || '', card.hcPriceStyle42 || 'circle', geo, cols, stampMode === 'front', tateSide);

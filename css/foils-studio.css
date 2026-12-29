@@ -480,7 +480,7 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 }
 #pressLab #labNavRail nav .has-tool-icon::before {margin:0;width:17px;height:17px}
 #pressLab #labNavRail .lab-nav-group {padding:14px 8px 6px;}
-#pressLab #labNavRail nav .has-tool-icon[aria-pressed=true]::before {background:#ffe2a1}
+#pressLab #labNavRail nav .has-tool-icon[aria-pressed=true]::before {background:currentColor}
 #pressLab #labNavRail {background:var(--sheet);border-color:var(--line)}
 #pressLab #inpLabFilter {min-height:36px;border-color:var(--line)}
 #pressLab #inpLabFilter:focus-visible {outline:2px solid var(--red);outline-offset:1px}
@@ -585,7 +585,7 @@ body[data-theme='aizome'] #pressLab #labNavRail button[aria-pressed='true'] {
   color: var(--red);
 }
 body[data-theme='aizome'] #pressLab #labNavRail nav .has-tool-icon[aria-pressed='true']::before {
-  background: var(--red);
+  background: currentColor;
 }
 body[data-theme='shiro'] .starterProofBox,
 body[data-theme='shiro'] .collection-split-compare {

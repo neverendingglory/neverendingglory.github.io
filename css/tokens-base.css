@@ -2046,14 +2046,14 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
   overflow-wrap: anywhere;
 }
 .renderFoilComparePanel {
-  margin: 16px auto;
-  max-width: 1060px;
+  margin: 6px auto;
+  max-width: clamp(540px, calc(200dvh - 830px), 1060px);
 }
 .foilComparePair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 14px 0;
+  gap: 12px;
+  margin: 6px 0;
 }
 .foilComparePair > div {
   text-align: center;
@@ -2074,10 +2074,10 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
 .foilComparePair canvas {
   display: block;
   width: 100%;
-  max-width: min(100%, 49vh);
+  max-width: 100%;
   height: auto;
   aspect-ratio: 1;
-  margin: 10px auto;
+  margin: 5px auto;
   touch-action: none;
   cursor: crosshair;
   border-radius: 5px;
@@ -2101,8 +2101,17 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+#pressLab .renderFoilComparePanel .labTools {
+  justify-content: center;
+  gap: 6px;
+  margin-block: 4px;
+}
+#pressLab .foilComparePair select {
+  width: 0;
+  max-width: 100%;
+}
 .foilComparePair .resolveFoilCentreLift {
-  margin: 10px 0;
+  margin: 5px 0;
   flex-wrap: wrap;
   font-size: 13px;
   gap: 6px;

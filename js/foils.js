@@ -277,11 +277,14 @@ async function renderFoilComparePanel(area, s) {
   const pick = (i) => el('stock' + sides[i]);
   const slider = (i) => el('lift' + sides[i]);
   const model = (key, i = 0) => ({ ...s, backdrop: 'holo', holoStyle: key, foilLift38: +slider(i).value });
+  // Compare both stocks under the active plate's light without changing its stored setting.
+  const commonLift = resolveFoilCentreLift(first, first === s.holoStyle ? s.foilLift38 : null);
+  const timers = [];
   function setLift(i) {
     const key = pick(i).value,
       input = slider(i);
     input.disabled = !Object.hasOwn(FOIL_STOCK_NAMES, key);
-    input.value = input.disabled ? 0 : resolveFoilCentreLift(key, key === s.holoStyle ? s.foilLift38 : null);
+    input.value = input.disabled ? 0 : commonLift;
     input.nextElementSibling.textContent = input.disabled ? '—' : input.value + '%';
   }
   let frame = 0;
@@ -307,6 +310,11 @@ async function renderFoilComparePanel(area, s) {
   for (const n of area.querySelectorAll('input')) n.oninput = schedule;
   el('reset').onclick = () => {
     angle.value = 30;
+    sides.forEach((_, i) => {
+      clearTimeout(timers[i]);
+      setLift(i);
+      refresh(i);
+    });
     draw();
   };
   for (const [i, canvas] of canvases.entries()) {
@@ -342,6 +350,7 @@ async function renderFoilComparePanel(area, s) {
     sel.disabled = true;
   }
   status.textContent = '…';
+  el('reset').disabled = true;
   const initialLift = slider(0).value;
   const base = await renderLightTableLayers(idx, 800, true, model(first));
   if (!angle.isConnected) return;
@@ -372,11 +381,10 @@ async function renderFoilComparePanel(area, s) {
     }
   }
   sides.forEach((a, i) => {
-    let timer;
     pick(i).disabled = false;
     setLift(i);
     pick(i).onchange = () => {
-      clearTimeout(timer);
+      clearTimeout(timers[i]);
       setLift(i);
       refresh(i);
     };
@@ -385,12 +393,13 @@ async function renderFoilComparePanel(area, s) {
       revision[i]++;
       views[i] = null;
       el('use' + a).disabled = area.querySelector('#foilComparePair').disabled = true;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
+      clearTimeout(timers[i]);
+      timers[i] = setTimeout(() => {
         if (angle.isConnected) refresh(i);
       }, 115);
     };
   });
+  el('reset').disabled = false;
   el('useA').disabled = false;
   area.querySelector('#foilComparePair').onclick = async () => {
     draw();

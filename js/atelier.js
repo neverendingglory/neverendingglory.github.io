@@ -3501,6 +3501,7 @@ function installLabShell(open, dlg) {
     const prevWorkspace42 = document.body.dataset.workspace;
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
+    document.getElementById('sidebarResizer')?.restoreWidth?.();
     arrangeTools98();
     writeStudioPref('workspace', mode.value);
     if (prevWorkspace42 && prevWorkspace42 !== mode.value && (prevWorkspace42 === 'Create' || mode.value === 'Create')) {

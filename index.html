@@ -282,7 +282,7 @@
           <button type="button" data-ura-stock="sky" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Sky</button>
           <button type="button" data-ura-stock="kraft" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Kraft</button>
           <button type="button" id="btnTogglePeelSlit" aria-pressed="true" class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition" title="Toggle center peel-slit preview (never included in print exports)">Peel Slit</button>
-          <button type="button" id="btnEditUraCopy" popovertarget="uraBackPopover" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Edit this seal's individual ura-seal back bio, rumor &amp; stats">Edit Back Copy</button>
+          <button type="button" id="btnEditUraCopy" popovertarget="uraBackPopover" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Edit Seal Back">Edit Seal Back</button>
         </div>
         <div id="ofudaQuickBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
           <span class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Ofuda:</span>
@@ -302,21 +302,25 @@
         </div>
         <div popover id="uraBackPopover" class="header-popover ura-back-popover">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
-            <strong class="font-serif text-xs text-oxblood">Ura-Seal Back (This Seal)</strong>
-            <button type="button" id="btnResetUraBack" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-semibold" title="Reset ura-seal back text to inherit from the backing card">Inherit Card</button>
+            <strong class="font-serif text-xs text-oxblood">Seal Back Editor</strong>
+            <button type="button" class="ink-btn" popovertarget="uraBackPopover" popovertargetaction="hide">Close</button>
           </div>
-          <label class="block text-[10px] text-sumi-muted">Back Content Mode
+          <label class="block text-[10px] text-sumi-muted">Description Source
             <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
-              <option value="">Inherit Backing Card</option>
-              <option value="lore">Field Notes / Lore</option>
+              <option value="">Use Backing Card Description</option>
+              <option value="lore">Custom Description</option>
               <option value="stats">Kaiju Specimen Stats</option>
             </select>
           </label>
-          <button type="button" id="btnFieldGuide43" class="ink-btn w-full px-2 py-1 text-xs">Monster Field Guide</button>
-          <div id="boxUraLore">
-            <label class="block text-[10px] text-sumi-muted">Seal Bio / Field Notes (blank = inherit card)</label>
-            <textarea id="sUraLore" rows="2" maxlength="140" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi mt-0.5 resize-none" placeholder="Leave blank to inherit card lore…"></textarea>
+          <div class="ura-actions">
+            <button type="button" id="btnFieldGuide43" class="ink-btn">Monster Description</button>
+            <button type="button" id="btnRandomLore" class="ink-btn">Randomise description</button>
           </div>
+          <div id="boxUraLore">
+            <label for="sUraLore">Description</label>
+            <textarea id="sUraLore" rows="2" maxlength="140" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi mt-0.5 resize-none" aria-describedby="uraHelp" placeholder="Describe its habitat, powers or unusual habits."></textarea>
+          </div>
+          <small id="uraHelp">A blank description uses the backing card text.</small>
           <div id="boxUraStats" class="hidden space-y-1">
             <div class="grid grid-cols-3 gap-1">
               <input id="sUraHeight" type="text" maxlength="12" placeholder="HT 45m" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
@@ -329,9 +333,10 @@
               <label>SPD <span id="vUraSpd">60</span><input id="sUraSpeed" type="range" min="10" max="100" step="5" value="60" class="w-full" /></label>
             </div>
           </div>
-          <label class="block text-[10px] text-sumi-muted">Collector Rumor Strip (ウワサ)
-            <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = auto rumor line" />
+          <label class="block text-[10px] text-sumi-muted">Collector Rumour (ウワサ)
+            <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = automatic rumour" />
           </label>
+          <button type="button" id="btnResetUraBack" class="ink-btn">Reset all seal back overrides</button>
         </div>
       </div>
       <div id="stageStatusRail">

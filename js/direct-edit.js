@@ -485,7 +485,7 @@ function initStageContextMenu() {
       items.push(['Export Ofuda Gang-Run PDF', () => labEl('btnExpGangOfudaPdf')?.click()]);
       items.push(['Export Ofuda Layered PSD', () => labEl('btnExpOfudaPsd')?.click()]);
     } else if (ui.mode === 'sticker-back') {
-      items.push(['Edit ura-seal back copy', () => {
+      items.push(['Edit Seal Back', () => {
         const pop = labEl('uraBackPopover');
         if (pop && typeof pop.showPopover === 'function') pop.showPopover();
         else labEl('btnEditUraCopy')?.click();

@@ -3190,7 +3190,7 @@ body[data-theme] #pressLab .rooms63 .lab-bar-tool76 {
   min-height: 34px;
 }
 
-/* Home page: Favourite & Recently Used studios shelves */
+/* Home page: Favourite studios shelf */
 body[data-theme] #pressLab #labQuickShelves76 {
   grid-column: 1 / -1;
   display: grid;
@@ -3318,6 +3318,47 @@ body[data-theme] #pressLab .labArt:not(.bench67) .lab-tools-col {
   border: 1px solid var(--hp-brass-hair);
   border-radius: var(--hp-radius);
   background: var(--sheet);
+}
+/* Keep the proof within the space below the Lab header and tool context. */
+body[data-theme] #pressLab .labArt:has(> :is(#labCanvas, .light28)) {
+  --proof-height: max(240px, 100dvh - 220px);
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 29vw, 420px);
+  gap: 14px;
+}
+#pressLab .labArt > #labCanvas,
+#pressLab .labArt > #labPreviewBox.light28 {
+  width: 100%;
+  max-width: var(--proof-height);
+  margin-inline: auto;
+  position: sticky;
+  top: 12px;
+}
+#pressLab .labArt > #labPreviewBox.light28:has(canvas[height="640"]) {
+  max-width: calc(var(--proof-height) * 1000 / 640);
+}
+#pressLab #labPreviewBox.light28 canvas {
+  max-height: none;
+}
+#pressLab :is(#labCanvas, .light28) + div {
+  min-width: 0;
+}
+#pressLab :is(#labCanvas, .light28) + div :is(p, h3) {
+  margin-block: 5px;
+}
+#pressLab :is(#labCanvas, .light28) + div :is(button, select) {
+  margin-block: 2px;
+}
+#pressLab .light28 + div > h3 {
+  display: none;
+}
+@media (max-width: 960px) {
+  body[data-theme] #pressLab .labArt:has(> :is(#labCanvas, .light28)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #pressLab .labArt > #labCanvas,
+  #pressLab .labArt > #labPreviewBox.light28 {
+    position: static;
+  }
 }
 body[data-theme] #pressLab .labActions {
   display: flex;
@@ -4468,6 +4509,17 @@ body[data-theme] #stageStatusRail .stage-status-group {
   gap: 8px;
 }
 body[data-theme] #stageStatusRail #stageSubInfo {
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-theme] #stageStatusRail #btnAutosaveStatus {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 body[data-theme] #stageStatusRail #stageInfo {
@@ -7084,6 +7136,12 @@ body[data-theme='aizome'] #previewMount .specimen-mount {
 body[data-theme] #previewMount[data-view='kit'] {
   gap: 28px 40px;
   padding: 24px 32px;
+}
+@media (max-width: 1023px) {
+  body[data-theme] #previewMount[data-view='kit'] {
+    gap: 14px 14px;
+    padding: 12px 8px;
+  }
 }
 body[data-theme] #stageBenchGroup #btnCollectorDisplay42 {
   padding: 2px 7px;

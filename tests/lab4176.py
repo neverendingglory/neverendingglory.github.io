@@ -1,4 +1,4 @@
-"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 35 tools intact, larger custom line icons, favourite & recently used tool shelves, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
+"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 35 tools intact, larger custom line icons, favourite tools shelf, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -84,10 +84,10 @@ with sync_playwright() as w:
     assert p.get_attribute('#btnLabFavTool76', 'aria-pressed') == 'true'
     assert p.is_visible('#labFavRail76')
 
-    # Click breadcrumb Design Lab link to return to Home -> verify Favourite & Recent shelves appear
+    # Click breadcrumb Design Lab link to return to Home -> verify only the Favourite shelf appears
     p.click('#lblLabPath .lab-crumb-link76')
     p.wait_for_selector('#labFavShelf76')
-    p.wait_for_selector('#labRecentShelf76')
+    assert p.locator('#labRecentShelf76').count() == 0
 
     # Re-open Borders and verify Cancel returns user to previous Studio workspace & scroll position
     p.click('#labFavShelf76 [data-quick-tool76="Borders"]')

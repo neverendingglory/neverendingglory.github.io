@@ -26,6 +26,8 @@ with sync_playwright() as w:
               document.querySelector('#createStepNav [aria-current=step]')?.textContent,
               !!document.querySelector('#cardPanes').offsetWidth]""")
         C('#createStepNav button:first-child')
+        # Step selection intentionally scrolls to the top. Seed a real offset for the return check.
+        p.evaluate("document.querySelector('#compactToolsBar').scrollTop=80")
         initial=menu()
         assert initial[0:2]==['Create','Create'] and initial[5]>0,initial
         for path in [('Header',),('Ofuda',),('Header','Ofuda')]:

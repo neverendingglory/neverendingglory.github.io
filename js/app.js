@@ -116,10 +116,10 @@ function applyFitZoom() {
   } else if (ui.mode === 'kit') {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
     fit = Math.min((sc.clientWidth - (isMobile ? 68 : 148)) / 760, (availH - 34) / 326);
-  } else if (ui.mode === 'sticker') {
-    if (ui.stickerCompare) {
+  } else if (ui.mode === 'sticker' || ui.mode === 'sticker-back') {
+    if (ui.mode === 'sticker' && ui.stickerCompare) {
       fit = Math.min((availW-40) / 660, (availH-36) / (ui.selCompareFace ? 450 : 330));
-    } else if (ui.stickerGrid) {
+    } else if (ui.mode === 'sticker' && ui.stickerGrid) {
       const rows = Math.max(1, Math.ceil(stickers.length / 2));
       fit = Math.min(availW / 592, availH / (rows * 308));
     } else {
@@ -144,7 +144,7 @@ function applyFitZoom() {
   }
   ui.autoFit = true;
   const cap = document.body.classList.contains('is-stage-focused') ? 180 :
-    ui.mode === 'kit' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
+    ui.mode === 'kit' || ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
 
@@ -501,6 +501,7 @@ async function renderProjectsModalList() {
 
 function syncModeUI() {
   syncProductFamily();
+  document.getElementById('sidebarResizer')?.restoreWidth?.();
   document.querySelectorAll('.mode-btn').forEach((b) => {
     const on = b.dataset.mode === ui.mode;
     b.setAttribute('aria-pressed', String(on));
@@ -1327,7 +1328,8 @@ function init() {
       }
       applyFitZoom();
       flushPlateView();
-      scheduleAutoCenter90(false);
+      // The new view's padding is only available once the plate has been mounted.
+      scheduleAutoCenter90(true);
       // Internal clicks switch the canvas without reopening an editor.
       if (event.isTrusted && nextMode === 'header-card') openHeader42();
       if (event.isTrusted && nextMode === 'ofuda') openOfudaStudio();

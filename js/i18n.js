@@ -371,6 +371,19 @@ const I18N_ID_MAP = {
 
 // Order for text map: [ja, zh-TW, zh-CN, ko, th]
 const I18N_TEXT_MAP = {
+  'Edit Seal Back': ['裏面編集', '編輯背面', '编辑背面', '뒷면 편집', 'แก้ไขด้านหลัง'],
+  'Seal Back Editor': ['シール裏面編集', '貼紙背面編輯', '贴纸背面编辑', '씰 뒷면 편집', 'แก้ไขหลังสติกเกอร์'],
+  'Description Source': ['説明の参照元', '說明來源', '说明来源', '설명 출처', 'ที่มาของคำอธิบาย'],
+  'Use Backing Card Description': ['台紙の説明を使用', '使用背卡說明', '使用背卡说明', '카드 설명 사용', 'ใช้คำอธิบายจากการ์ด'],
+  'Custom Description': ['個別の説明', '自訂說明', '自定义说明', '직접 작성', 'กำหนดคำอธิบายเอง'],
+  'Kaiju Specimen Stats': ['怪獣の能力値', '怪獸數據', '怪兽数据', '괴수 능력치', 'ค่าสถานะสัตว์ประหลาด'],
+  'Monster Description': ['怪獣の解説', '怪獸說明', '怪兽说明', '괴수 설명', 'คำอธิบายสัตว์ประหลาด'],
+  'Randomise description': ['解説を自動生成', '隨機產生說明', '随机生成说明', '설명 무작위 생성', 'สุ่มคำอธิบาย'],
+  'Description': ['説明', '說明', '说明', '설명', 'คำอธิบาย'],
+  'Collector Rumour (ウワサ)': ['コレクターのウワサ', '收藏家傳聞', '收藏家传闻', '수집가 소문', 'ข่าวลือนักสะสม'],
+  'A blank description uses the backing card text.': ['空欄の場合は台紙の説明を使用します。', '空白時使用背卡文字。', '留空时使用背卡文字。', '비워 두면 카드 설명을 사용합니다.', 'เว้นว่างเพื่อใช้ข้อความจากการ์ด'],
+  'Reset all seal back overrides': ['裏面の個別設定をすべて解除', '重設背面所有設定', '重置背面所有设置', '뒷면 설정 모두 초기화', 'รีเซ็ตการตั้งค่าด้านหลังทั้งหมด'],
+  'Close': ['閉じる', '關閉', '关闭', '닫기', 'ปิด'],
   'Qty / plate': ['版ごとの枚数', '每版數量', '每版数量', '판당 수량', 'จำนวนต่อแบบ'],
   'Sheet cost': ['用紙単価', '每張成本', '每张成本', '장당 비용', 'ต้นทุนต่อแผ่น'],
   Currency: ['通貨', '貨幣', '货币', '통화', 'สกุลเงิน'],
@@ -2634,6 +2647,8 @@ const I18N_TEXT_MAP = {
 };
 
 const I18N_PLACEHOLDER_MAP = {
+  'Describe its habitat, powers or unusual habits.': ['生息地、能力、習性などを記入', '描述棲息地、能力或習性', '描述栖息地、能力或习性', '서식지, 능력, 습성 등', 'ระบุถิ่นอาศัย พลัง หรือนิสัย'],
+  'Blank = automatic rumour': ['空欄で自動生成', '留空自動產生', '留空自动生成', '비우면 자동 생성', 'เว้นว่างเพื่อสร้างอัตโนมัติ'],
   'Preset name (e.g. Showa Gold)': [
     'プリセット名 (例: 昭和金)',
     '預設名稱 (例: 昭和金)',
@@ -3115,6 +3130,8 @@ function applyStudioLanguage() {
   });
 
   translateAllDomTextNodes(idx);
+  const editBack = document.getElementById('btnEditUraCopy');
+  if (editBack) editBack.title = editBack.textContent.trim();
   translateAllSelectOptions(idx);
   syncAllPatternMenus();
   for (const panel of document.querySelectorAll('.visual-gallery[open]')) panel.refreshGallery?.();

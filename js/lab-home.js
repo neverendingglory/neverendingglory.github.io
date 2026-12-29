@@ -252,43 +252,36 @@ function renderLabHome63(area, nav, open) {
     tile.append(hero, title, summary, links);
     root.append(tile);
   });
-  // Favourite & Recently used studio shelves sit below the room grid so the header stays anchored.
   const favTools = getFavLabTools76().filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
-  const recTools = (typeof window.getRecentLabTools76 === 'function' ? window.getRecentLabTools76() : []).filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
-  if (favTools.length || recTools.length) {
+  if (favTools.length) {
     const shelves = document.createElement('section');
     shelves.id = 'labQuickShelves76';
     shelves.className = 'lab-quick-shelves76';
-    const buildQuickGroup = (id, titleTxt, list, isFavList) => {
-      if (!list.length) return;
-      const box = document.createElement('div');
-      box.id = id;
-      box.className = 'lab-quick-box76';
-      const head = document.createElement('strong');
-      head.className = 'lab-quick-head76';
-      head.textContent = titleTxt;
-      const row = document.createElement('div');
-      row.className = 'lab-quick-row76';
-      for (const k of list) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'lab-quick-chip76';
-        chip.dataset.quickTool76 = k;
-        const lbl = labelForTool(k);
-        const desc = getLabToolDesc76(k);
-        chip.title = desc ? lbl + ' — ' + desc : lbl;
-        chip.innerHTML =
-          getLabToolIconSvg76(k, 16) +
-          '<span>' + escXml(lbl) + '</span>' +
-          (isFavList ? '<i class="lab-quick-star76" aria-hidden="true">★</i>' : '');
-        chip.onclick = () => open(k);
-        row.append(chip);
-      }
-      box.append(head, row);
-      shelves.append(box);
-    };
-    buildQuickGroup('labFavShelf76', pickEnJa('★ Favourite studios', '★ お気に入り工房'), favTools, true);
-    buildQuickGroup('labRecentShelf76', pickEnJa('Recently used studios', '最近使った工房'), recTools, false);
+    const box = document.createElement('div');
+    box.id = 'labFavShelf76';
+    box.className = 'lab-quick-box76';
+    const head = document.createElement('strong');
+    head.className = 'lab-quick-head76';
+    head.textContent = pickEnJa('★ Favourite studios', '★ お気に入り工房');
+    const row = document.createElement('div');
+    row.className = 'lab-quick-row76';
+    for (const k of favTools) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'lab-quick-chip76';
+      chip.dataset.quickTool76 = k;
+      const lbl = labelForTool(k);
+      const desc = getLabToolDesc76(k);
+      chip.title = desc ? lbl + ' — ' + desc : lbl;
+      chip.innerHTML =
+        getLabToolIconSvg76(k, 16) +
+        '<span>' + escXml(lbl) + '</span>' +
+        '<i class="lab-quick-star76" aria-hidden="true">★</i>';
+      chip.onclick = () => open(k);
+      row.append(chip);
+    }
+    box.append(head, row);
+    shelves.append(box);
     root.append(shelves);
   }
   area.replaceChildren(root);
