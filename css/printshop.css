@@ -9685,6 +9685,35 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   }
 }
 
+/* Desktop Design. A wider sidebar should not push the next step out of view. */
+@media (min-width: 961px) {
+  #studioSidebar #compactToolsBar #featuredLooksGrid .featured-mini-svg {
+    max-width: max(95px, 100vh - 610px);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 961px) and (max-height: 715px) {
+  #studioSidebar #compactToolsBar #featuredLooksGrid .featured-mini-svg {
+    max-width: clamp(72px, 100vh - 528px, 105px);
+  }
+  body[data-workspace="Create"] #studioSidebar #compactToolsBar:has(> #featuredLooksGrid:not(.step-away62)) {
+    padding-block: 8px;
+    row-gap: 5px;
+  }
+  #studioSidebar #compactToolsBar:has(> #featuredLooksGrid:not(.step-away62)) #createPager62 {
+    margin-top: 0;
+    padding-block: 6px 0;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar .create-quick-look {
+    margin-block: 0;
+    padding-block: 5px;
+    gap: 4px;
+  }
+  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] span.look-label42 {
+    padding-block: 3px;
+  }
+}
+
 /* Phone Create. Keep collection controls below the artwork. */
 #compactToolsBar .qr-link76 { display: none; }
 @media (max-width:640px) and (orientation:portrait) {
