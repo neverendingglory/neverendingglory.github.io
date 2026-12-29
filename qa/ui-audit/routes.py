@@ -102,4 +102,4 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'menu-header',[ST,'#btnSideCard','[data-ctab=header]','#btnHcViewFlat',context,'esc']
     yield 'menu-kit',['#btnModeKit',context,'esc']
     yield 'quick-canvas',['#lblStickerModeBtn','canvas-title','esc']
-    yield 'plate-controls',[ST,'#btnSideCard','#btnCardScopeIndependent','#btnCardScopeShared','#btnSideSticker','#btnAddHeadSlot']
+    yield 'plate-controls',[ST,'#btnSideCard','#btnCardScopeIndependent','#btnCardScopeShared','#btnSideSticker','[data-stab=colors]','#btnAddHeadSlot']
