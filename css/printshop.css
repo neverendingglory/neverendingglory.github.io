@@ -10154,7 +10154,8 @@ body[data-workspace=Create] #stickerViewToggle { display:none!important }
 #studioSidebar #compactToolsBar #createPackaging {margin-top:14px}
 
 @media (min-width:1024px) {
-  body[data-workspace=Create] #stageScroll #previewMount:has(.pair-side) {
+  /* Create has no floating toolbar over the paired or single seal previews. */
+  body[data-workspace=Create] #stageScroll #previewMount:has(.pair-side, > [data-product-kind="sticker"], > [data-product-kind="sticker-back"]) {
     padding-block:clamp(14px,2.6vh,30px)!important;
   }
 }
@@ -10167,11 +10168,6 @@ body[data-workspace=Create] #stickerViewToggle { display:none!important }
 
 body[data-workspace=Create] #stageSurfaceBar #stickerBackBar:not(.hidden),
 body[data-workspace=Create] #stageSurfaceBar:has(#stickerBackBar:not(.hidden)) {display:none!important}
-@media (min-width:1024px) {
-  body[data-workspace=Create]:has(#stickerBackBar:not(.hidden)) #stageScroll #previewMount {
-    padding-block:clamp(14px,2.6vh,30px)!important;
-  }
-}
 
 body:is([data-workspace=Production],[data-workspace=Studio]) #pressHeader #headerViewModes #btnModeSpread {display:inline-flex!important}
 body[data-workspace=Production] #pressHeader #headerViewModes:not([data-family=seal]) #btnModeStickerBack,
