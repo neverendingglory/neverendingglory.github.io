@@ -750,6 +750,7 @@ function renderStageNow() {
 }
 
 function renderStageNowBody() {
+  document.getElementById('compactToolsBar')?.syncCharacterBack?.();
   window.scheduleFeaturedLooksRefresh?.();
   const mount = document.getElementById('previewMount');
   const info = document.getElementById('stageInfo');

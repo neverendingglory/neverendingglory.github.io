@@ -845,6 +845,57 @@ function mountCreateSidebar(box, open) {
   // The heading boundaries also determine where canvas edits reveal their fields.
   const namesRow = title.closest('.create-grid-2');
   namesRow.before(headings[2]);
+  const story = document.createElement('section');
+  story.id = 'characterBack';
+  story.innerHTML = `<div class="back-caption"><strong></strong><small></small></div>
+    <textarea id="characterLore" rows="3"></textarea>
+    <div class="back-tools">
+      <button type="button" class="back-proof"><span aria-hidden="true"></span></button>
+      <div><button type="button" class="back-guide"></button>
+      <button type="button" class="back-settings" popovertarget="uraBackPopover"></button></div>
+    </div>`;
+  headings[2].before(story);
+  const lore = story.querySelector('textarea');
+  const sourceLore = labEl('sUraLore');
+  const proof = story.querySelector('.back-proof');
+  const guide = story.querySelector('.back-guide');
+  const settings = story.querySelector('.back-settings');
+  settings.onclick = () => {
+    if (ui.mode !== 'sticker-back') labEl('btnModeStickerBack').click();
+  };
+  lore.maxLength = sourceLore.maxLength;
+  lore.oninput = () => {
+    sourceLore.value = lore.value;
+    sourceLore.dispatchEvent(new Event('input', {bubbles:true}));
+    syncCharacterBack();
+  };
+  guide.onclick = () => openFieldGuide43(guide);
+  proof.onclick = () => labEl(ui.mode === 'sticker-back' ? 'lblStickerModeBtn' : 'btnModeStickerBack').click();
+  let lastProof;
+  function syncCharacterBack() {
+    if (selected !== 1 || !story.isConnected) return;
+    const seal = stickers[ui.activeIdx];
+    if (!seal) return;
+    const stats = (seal.uraInfoMode || card.backInfoMode) === 'stats';
+    const label = stats
+      ? pickLocaleLabel(['Seal back · Stats','シール裏・能力','貼紙背面 · 能力','贴纸背面 · 能力','씰 뒷면 · 능력치','หลังสติกเกอร์ · ค่าสถานะ'])
+      : pickLocaleLabel(['Monster description','怪獣の説明','怪獸介紹','怪兽介绍','괴수 설명','คำบรรยายสัตว์ประหลาด']);
+    story.querySelector('strong').textContent = label;
+    lore.setAttribute('aria-label', label);
+    lore.hidden = stats;
+    if (lore.value !== (seal.uraLore || '')) lore.value = seal.uraLore || '';
+    lore.placeholder = card.backLore?.trim() || pickLocaleLabel(['Describe its habitat, powers or habits…','生息地や能力、習性など…','描述棲息地、能力或習性…','描述栖息地、能力或习性…','서식지, 능력, 습성…','ถิ่นอาศัย พลัง หรือนิสัย…']);
+    story.querySelector('small').textContent = stats ? '' : lore.value.length + ' / ' + lore.maxLength;
+    guide.textContent = pickLocaleLabel(['Build description','説明を作成','建立描述','生成描述','설명 만들기','สร้างคำบรรยาย']);
+    settings.textContent = pickLocaleLabel(['Seal back settings','シール裏の設定','貼紙背面設定','贴纸背面设置','씰 뒷면 설정','ตั้งค่าหลังสติกเกอร์']);
+    proof.title = ui.mode === 'sticker-back'
+      ? pickLocaleLabel(['Show seal front','シール表を表示','顯示正面','显示正面','앞면 보기','ดูด้านหน้า'])
+      : pickLocaleLabel(['View seal back','シール裏を表示','檢視背面','查看背面','뒷면 보기','ดูด้านหลัง']);
+    proof.setAttribute('aria-label', proof.title);
+    const svg = renderStickerBackSVG(seal, 'character-back-', {showPeelSlit:ui.stickerBackSlit !== false});
+    if (svg !== lastProof) proof.firstElementChild.innerHTML = lastProof = svg;
+  }
+  box.syncCharacterBack = syncCharacterBack;
   headings[1].classList.add('sr-only-create');
   business.closest('.create-grid-2').after(detailsRow);
   if (brandLogoRow) detailsRow.after(brandLogoRow);
@@ -906,6 +957,7 @@ function mountCreateSidebar(box, open) {
   const visited = new Set();
   function describeStep() {
     const s = stickers[ui.activeIdx];
+    syncCharacterBack();
     sealFront.textContent = pickLocaleLabel(['Seal front','シール表','貼紙正面','贴纸正面','씰 앞면','หน้าสติกเกอร์']);
     sealBack.textContent = pickLocaleLabel(['Edit seal back','シール裏を編集','編輯貼紙背面','编辑贴纸背面','씰 뒷면 편집','แก้ไขหลังสติกเกอร์']);
     for (const button of sealSides.children)
@@ -991,6 +1043,7 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
+    delete box.syncCharacterBack;
     delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();

@@ -591,7 +591,7 @@ function guideDetails48(item) {
   return '<div class="guideSummary48">'+lines.filter(Boolean).map(x=>'<p>'+escXml(x)+'</p>').join('')+'</div>';
 }
 
-function openFieldGuide43() {
+function openFieldGuide43(trigger) {
   const seal = stickers[ui.activeIdx];
   if (!seal) return;
   const t = pickEnJa;
@@ -865,7 +865,7 @@ function openFieldGuide43() {
   q('#saveGuide43').onclick = () => save(false);
   apply.onclick = () => save(true);
   q('#cancelGuide43').onclick = () => dlg.close();
-  dlg.onclose = () => { dlg.remove(); document.getElementById('btnEditUraCopy')?.focus(); };
+  dlg.onclose = () => { dlg.remove(); (trigger?.isConnected ? trigger : document.getElementById('btnEditUraCopy'))?.focus(); };
   document.getElementById('uraBackPopover')?.hidePopover();
   refresh();
   dlg.showModal();
