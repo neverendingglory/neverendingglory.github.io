@@ -5219,13 +5219,22 @@ body[data-theme] #pressLab .run83-stepper input {
 }
 
 /* Give identity fields an extra row of space in Create. */
-#studioSidebar #compactToolsBar .art-entry128 {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-#studioSidebar #compactToolsBar .art-entry128 button {min-width:0;overflow-wrap:anywhere}
-#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter {
-  flex-direction:column-reverse;align-items:center;justify-content:center;text-align:center;
-  padding:5px 3px;gap:4px;border-color:var(--hp-edge);
+#studioSidebar #compactToolsBar .art-entry128 {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px}
+#studioSidebar #compactToolsBar .art-entry128 button {
+  display:grid;
+  grid-template-rows:22px 1fr;
+  justify-items:center;
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
 }
-#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter svg {width:23px;height:23px;margin-left:-2px}
+#studioSidebar #compactToolsBar .art-entry128 button.has-tool-icon::before {width:22px;height:22px;margin:0}
+#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter {
+  display:grid;align-items:center;justify-content:center;text-align:center;
+  border-color:var(--hp-edge);
+}
+#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter span:last-child {grid-row:1}
+#studioSidebar #compactToolsBar .art-entry128 #btnChooseStarter svg {width:22px;height:22px;margin:0}
 
 /* === v41.85 — Simplify Create (Character, Design, Details, Finish) ===
    Aligns Create with Design Lab's clean printshop styling, trims intro bloat,
@@ -10122,7 +10131,7 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #studioSidebar #compactToolsBar #designArt95.has-art:not(.step-away62) {grid-template-columns:1fr}
 #studioSidebar #designArt95 button[hidden] {display:none!important}
 body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
-body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128) button {height:auto;min-height:32px;padding:4px;font-size:12px}
+body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:auto;min-height:32px;padding:4px;font-size:12px}
 @media(max-width:960px) {
   body[data-theme] #pressLab .labArt.art-workspace {grid-template-columns:minmax(0,1fr)}
   #pressLab .art-proof {position:static;width:min(100%,54dvh);margin:auto}

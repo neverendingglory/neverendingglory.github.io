@@ -2871,9 +2871,6 @@ body.is-resizing-sidebar {
   background: var(--wash);
   border-color: #bc9158;
 }
-#studioSidebar #compactToolsBar #btnCreateUpload {
-  height: 47px;
-}
 #studioSidebar #compactToolsBar #btnCreateUpload:hover {
   background: var(--wash);
   border-color: var(--red);

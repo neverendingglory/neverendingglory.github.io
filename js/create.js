@@ -207,6 +207,7 @@ function mountCreateSidebar(box, open) {
     if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
   };
   const starter = labEl('btnChooseStarter');
+  starter.lastElementChild.innerHTML = getLabToolIconSvg76('Character library', 22);
   starter.onclick = () => window.openCharacters84('gallery');
   const creatorBtn = labEl('btnCreateCharacterCreator');
   if (creatorBtn) creatorBtn.onclick = () => window.openCharacters84('builder');
