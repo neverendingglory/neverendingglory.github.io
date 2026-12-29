@@ -2414,10 +2414,13 @@ body.is-lab-page main.workbench-desk {
 @media (min-width: 761px) {
   #pressLab[open] {
     display: grid;
-    grid-template-columns: 204px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
+  #pressLab[open].show-tools {grid-template-columns:204px minmax(0,1fr)}
+  #pressLab:not(.show-tools) #labNavRail {display:none}
+  #pressLab:not(.lab-home) > header > strong {display:none}
   #pressLab > section {
     padding: 4px 28px 32px;
   }

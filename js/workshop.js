@@ -921,6 +921,13 @@ function installWorkshop() {
   dlg.onkeydown = (e) => {
     if (e.key === 'Escape' && dlg.querySelector(':popover-open')) { e.stopPropagation(); return; }
     if (e.key === 'Escape' && dlg.open) {
+      if (railToggle.getAttribute('aria-expanded') === 'true') {
+        e.preventDefault();
+        e.stopPropagation();
+        showRail(false);
+        railToggle.focus();
+        return;
+      }
       const inp = document.getElementById('inpLabFilter');
       if (document.activeElement === inp && inp.value) return;
       e.preventDefault();
@@ -940,46 +947,10 @@ function installWorkshop() {
   labEl('labClose').onclick = () => dlg.close();
   // Keep these destinations for header shortcuts and project recovery.
   const directOnly = new Set(['Search', 'Recent', 'History']);
-  const tabs = [
-    'Variations',
-    'Collections',
-    'Favourites',
-    'Templates',
-    'Recent',
-    'Search',
-    'Layers',
-    'Layout check',
-    'Lettering',
-    'Series names',
-    'Surfaces',
-    'Vintage print',
-    'Card fit',
-    'Borders',
-    'Crests',
-    'Hanko',
-    'Kit themes',
-    'Colourways',
-    'Foil',
-    'Compare foils',
-    'Light table',
-    'Rarity',
-    'Character library',
-    'Builder',
-    'Artwork',
-    'Vectors',
-    'Cuts',
-    'Bag Studio',
-    'Mockups',
-    'Releases',
-    'Sticker album',
-    'Print run',
-    'Print check',
-    'ICC proof',
-    'History',
-  ];
   const nav = dlg.querySelector('nav'),
     area = dlg.querySelector('section');
-  for (const tab of tabs) {
+  const roomKeys = LAB_ROOMS.flatMap(room => room[7].split('|'));
+  for (const tab of [...roomKeys, ...directOnly]) {
     const b = document.createElement('button');
     b.dataset.panel = tab;
     applyToolIcon(b,tab);
@@ -987,7 +958,7 @@ function installWorkshop() {
     b.onclick = () => open(tab);
     nav.append(b);
   }
-  labEl('explore').onclick = () => open(tabs[0]);
+  labEl('explore').onclick = () => open('Variations');
   labEl('comparePocket24').onclick = () => open('Card fit');
   labEl('runSetup').onclick = () => open('Print run');
   labEl('btnLayers').onclick = () => open('Layers');
@@ -1006,23 +977,44 @@ function installWorkshop() {
   const menu = document.createElement('select');
   menu.id = 'labMobileMenu';
   const homeOption = new Option('Home', 'Home');
-  menu.append(homeOption);
+  const previousOption = new Option('', '__back');
+  menu.append(homeOption, previousOption);
   const home = makeLabButton('', () => open('Home'));
   home.id = 'labHome63';
   home.type = 'button';
-  dlg.querySelector('header strong').after(home);
-  menu.setAttribute('aria-label', 'Design Lab tools');
-  const LAB_TOOL_GROUPS = {
-    Variations:['Explore','スタイル','探索','探索','탐색','สำรวจ'],
-    Layers:['Layout','レイアウト','排版','排版','레이아웃','จัดวาง'],
-    Borders:['Decoration','装飾','裝飾','装饰','장식','ตกแต่ง'],
-    Colourways:['Colour & foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์'],
-    'Character library':['Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร'],
-    'Bag Studio':['Packaging & print','包装と印刷','包裝與印刷','包装与印刷','포장 및 인쇄','บรรจุภัณฑ์และพิมพ์'],
-    History:['Project','プロジェクト','專案','项目','프로젝트','โครงการ'],
-  };
+  home.className = 'lab-crumb-link76';
+  const LAB_TOOL_GROUPS = Object.fromEntries(LAB_ROOMS.map(room => [room[7].split('|')[0], room.slice(1,7)]));
+  const railToggle = makeLabButton('', () => showRail(!dlg.classList.contains('show-tools')));
+  railToggle.id = 'labToolSwitch';
+  railToggle.type = 'button';
+  railToggle.setAttribute('aria-controls','labNavRail');
+  railToggle.setAttribute('aria-expanded','false');
+  function showRail(expanded) {
+    dlg.classList.toggle('show-tools', expanded);
+    railToggle.setAttribute('aria-expanded', String(expanded));
+    if (expanded) filter.focus();
+    else if (filter.value) {
+      filter.value = '';
+      filter.oninput();
+    }
+  }
+  const assetLibBtn = makeLabButton('', () => { if (typeof openAssetLibrary89 === 'function') openAssetLibrary89('artwork'); });
+  assetLibBtn.type = 'button';
+  assetLibBtn.id = 'btnLabHomeAssetLib89';
+  assetLibBtn.className = 'lab-bar-tool76';
+  function syncLabHeader() {
+    const origin = document.body.dataset.workspace;
+    const source = document.querySelector('#workspaceTabs [data-workspace="'+origin+'"]');
+    const name = source?.textContent.trim() || origin;
+    const close = labEl('labClose');
+    close.textContent = '← ' + name;
+    close.setAttribute('aria-label',pickEnJa('Return to ' + name,name + 'に戻る'));
+    menu.setAttribute('aria-label', pickEnJa('Design Lab tools','デザインラボの道具'));
+    railToggle.textContent = pickLocaleLabel(['Tools','道具','工具','工具','도구','เครื่องมือ']);
+    assetLibBtn.innerHTML = getLabToolIconSvg76('Collections',16) + '<span>' + escXml(pickEnJa('Asset Library','素材ライブラリ')) + '</span>';
+  }
   const labNavHistory = [];
-  let labHomeScrollY = 0;
+  let labHomeScrollY = 0, labPanelScroll = 0, homeTool;
   const back = document.createElement('button');
   back.type = 'button';
   back.id = 'btnLabBack';
@@ -1033,7 +1025,7 @@ function installWorkshop() {
     filter.oninput();
     const prior = labNavHistory.pop();
     open(prior.tab, true, prior.query);
-    if (back.hidden) labEl('labClose').focus();
+    if (back.hidden && !menu.offsetWidth) labEl('labClose').focus();
   };
   const crumb = document.createElement('nav');
   crumb.id = 'lblLabPath';
@@ -1083,7 +1075,7 @@ function installWorkshop() {
       if (dlg.open && menu.value) open(menu.value, true);
     });
   };
-  labEl('labClose').before(back, crumb, favToolBtn, plateSel);
+  labEl('labClose').before(assetLibBtn, railToggle, back, crumb, favToolBtn, plateSel);
   window._refreshOpenLabPanel = () => {
     syncLabPlateSelect();
     if (dlg.open && menu.value) open(menu.value, true);
@@ -1112,13 +1104,18 @@ function installWorkshop() {
     section.group.append(new Option(b.textContent,b.dataset.panel));
   }
   window.localizeLabGroups = () => {
+    syncLabHeader();
     home.textContent = homeOption.text = pickLocaleLabel(['Home','ホーム','首頁','首页','홈','หน้าหลัก']);
     for (const {head,group,labels} of sections) head.textContent = group.label = pickLocaleLabel(labels);
   };
   window.localizeLabGroups();
-  menu.onchange = () => open(menu.value);
-  const tools = document.createElement('div');
-  tools.id = 'labNavRail';
+  menu.onchange = () => {
+    if (menu.value === '__back') back.click();
+    else open(menu.value);
+    if (menu.offsetWidth) menu.focus({preventScroll:true});
+  };
+  const rail = document.createElement('div');
+  rail.id = 'labNavRail';
   const filter = document.createElement('input');
   filter.type = 'search';
   filter.id = 'inpLabFilter';
@@ -1169,12 +1166,12 @@ function installWorkshop() {
       i + (e.key === 'ArrowDown' ? 1 : -1);
     visible[next]?.focus();
   };
-  nav.before(menu, tools);
+  nav.before(menu, rail);
   const favRailBox = document.createElement('div');
   favRailBox.id = 'labFavRail76';
   favRailBox.hidden = true;
   const renderFavLabRail76 = (activeTab) => {
-    const favs = (typeof getFavLabTools76 === 'function' ? getFavLabTools76() : []).filter((t) => tabs.includes(t) && !directOnly.has(t));
+    const favs = (typeof getFavLabTools76 === 'function' ? getFavLabTools76() : []).filter((t) => roomKeys.includes(t));
     const show = favs.length > 0 && !filter.value.trim();
     favRailBox.hidden = !show;
     if (!show) return;
@@ -1205,14 +1202,14 @@ function installWorkshop() {
   const noResults = document.createElement('small');
   noResults.hidden = true;
   noResults.className = 'lab-nav-group';
-  tools.append(filter, favRailBox, noResults, nav);
+  rail.append(filter, favRailBox, noResults, nav);
   dlg.addEventListener('close', () => {
     filter.value = '';
     filter.oninput();
   });
   window._resetLabNavOnProjectSwitch = () => {
     labNavHistory.length = 0;
-    back.hidden = true;
+    back.hidden = previousOption.hidden = true;
   };
   window.refreshLabHome63 = () => {
     if (dlg.open && menu.value === 'Home') {
@@ -1225,8 +1222,15 @@ function installWorkshop() {
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
   function open(tab, returning = false, query = '', room = null) {
     const wasHome = dlg.open && area.classList.contains('is-home63');
-    if (!dlg.open) labHomeScrollY = 0;
-    if (wasHome && tab !== 'Home') labHomeScrollY = window.scrollY;
+    const isHome = tab === 'Home';
+    if (isHome) labNavHistory.length = 0;
+    if (!dlg.open) { labHomeScrollY = labPanelScroll = 0; homeTool = null; }
+    if (wasHome && !isHome) {
+      labHomeScrollY = window.scrollY;
+      labPanelScroll = area.scrollTop;
+      homeTool = document.activeElement?.closest('[data-tool]')?.dataset.tool;
+    }
+    const fromRail = rail.contains(document.activeElement);
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
     if (!dlg.open) {
       labNavHistory.length = 0;
@@ -1235,11 +1239,15 @@ function installWorkshop() {
       }
       dlg.show();
       document.body.classList.add('is-lab-page');
-    } else if (!returning && previous && previous !== tab) {
+    } else if (!isHome && !returning && previous && previous !== tab) {
       labNavHistory.push({tab:previous, query:labEl('inpFinderQuery')?.value || ''});
       if (labNavHistory.length > 32) labNavHistory.shift();
     }
     menu.value = tab;
+    showRail(false);
+    if (fromRail && !isHome) railToggle.focus({preventScroll:true});
+    dlg.classList.toggle('lab-home', isHome);
+    syncLabHeader();
     renderFavLabRail76(tab);
     syncFavToolBtn76(tab);
     syncLabPlateSelect();
@@ -1249,6 +1257,8 @@ function installWorkshop() {
     back.textContent = '← ' + label;
     back.title = prior ? label + ' · ' + prior.textContent : label;
     back.setAttribute('aria-label',back.title);
+    previousOption.hidden = back.hidden;
+    previousOption.text = back.title;
     for (const b of nav.querySelectorAll("button")) b.setAttribute('aria-pressed', String(b.dataset.panel === tab));
     const activeTool = nav.querySelector('[aria-pressed=true]');
     let activeGroupName = '';
@@ -1256,11 +1266,6 @@ function installWorkshop() {
       const group = sections.find(section => section.buttons.includes(activeTool));
       activeGroupName = group ? group.head.textContent : '';
       crumb.replaceChildren();
-      const homeCrumb = document.createElement('button');
-      homeCrumb.type = 'button';
-      homeCrumb.className = 'lab-crumb-link76';
-      homeCrumb.textContent = pickEnJa('Design Lab', 'デザイン工房');
-      homeCrumb.onclick = () => open('Home');
       const sep1 = document.createElement('span');
       sep1.className = 'lab-crumb-sep76';
       sep1.setAttribute('aria-hidden', 'true');
@@ -1275,7 +1280,9 @@ function installWorkshop() {
       const curCrumb = document.createElement('strong');
       curCrumb.className = 'lab-crumb-cur76';
       curCrumb.textContent = activeTool.textContent;
-      crumb.append(homeCrumb, sep1, catCrumb, sep2, curCrumb);
+      crumb.append(home);
+      if (activeGroupName && activeGroupName !== curCrumb.textContent) crumb.append(sep1, catCrumb);
+      crumb.append(sep2, curCrumb, menu);
       if (activeTool.hidden) {
         filter.value = '';
         filter.oninput();
@@ -1294,10 +1301,13 @@ function installWorkshop() {
     home.setAttribute('aria-pressed', String(tab === 'Home'));
     area.classList.toggle('is-home63', tab === 'Home');
     if (tab === 'Home') {
+      rail.before(menu);
       crumb.replaceChildren();
       filter.value = '';
       filter.oninput();
       renderLabHome63(area, nav, open);
+      area.scrollTop = labPanelScroll;
+      if (homeTool) area.querySelector('.lab-tool-card-btn76[data-tool="'+homeTool+'"]')?.focus({preventScroll:true});
       return;
     }
     // Keep the character editor mounted when switching its internal views.
@@ -1548,6 +1558,7 @@ function installWorkshop() {
         label.append(box, ' ' + title);
         bar.append(label);
       }
+      bar.classList.add('reflectiveLayers');
       tools.after(bar);
       const light = labEl('labGlare');
       light.value = 100 * (document.documentElement.style.getPropertyValue('--lab-glare') || 1);
@@ -1711,6 +1722,26 @@ function installWorkshop() {
     }
     if ((tab === 'Borders' || tab === 'Foil') && typeof mountMaterialSampleBook4235 === 'function') {
       const isFoil = tab === 'Foil';
+      // Keep browsing separate from the editors and sheet exports.
+      const extras = document.createElement('details');
+      extras.className = 'materialExtras';
+      const summary = document.createElement('summary');
+      summary.textContent = isFoil
+        ? pickEnJa('Foil tools & export','箔の設定と書き出し')
+        : pickEnJa('Pattern tools & export','模様の設定と書き出し');
+      const row = document.createElement('div');
+      row.className = 'labTools';
+      extras.append(summary,row);
+      tools.after(extras);
+      for (const child of [...tools.children]) {
+        if (isFoil ? child !== tools.firstElementChild : child.tagName === 'BUTTON') row.append(child);
+      }
+      if (isFoil) extras.append(area.querySelector('.reflectiveLayers'));
+      else labEl('groups32').hidden = true;
+      area.querySelector(':scope > p')?.remove();
+      labEl('labChoice').classList.add('lab-heading-hidden');
+      labEl('labChoice').setAttribute('aria-live','polite');
+      labEl('labAll').hidden = stickers.length < 2;
       sampleBookHandle4235 = mountMaterialSampleBook4235({
         bookKind: isFoil ? 'foil' : 'border',
         browserKey: isFoil ? 'sHoloStyle' : 'sBorderStyle',

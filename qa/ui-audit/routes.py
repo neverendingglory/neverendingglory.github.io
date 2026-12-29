@@ -21,7 +21,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     for btn in ['btnBrowseCollections','btnAutosaveStatus','btnOpenFavourites','btnOpenRecent']:
         yield 'open-'+btn,([ST] if w==390 and btn=='btnAutosaveStatus' else [])+['#'+btn,'esc']
     yield 'character-tabs',[*tool('Builder'),*[button(t) for t in ['Body','Eyes','Nose','Gear & FX','Move & Size','Part Colour','Encyclopaedia','Library']],'#btnCharSaveActive86','#selCharSort86=select']
-    yield 'borders-detail',[*tool('Borders'),'.sb-inspect-btn4235:visible','#specNext4235','#specCancel4235','#btnOpenSashikoStudio37','esc']
+    yield 'borders-detail',[*tool('Borders'),'.sb-inspect-btn4235:visible','#specNext4235','#specCancel4235','.materialExtras summary','#btnOpenSashikoStudio37','esc']
     yield 'patterns',[*tool('Surfaces'),'summary:has-text("Pattern Sample Book")','.sb-inspect-btn4235:visible','#specCancel4235','#btnOpenSashikoFromSurfaces37','esc']
     yield 'historical',[HEADER,'#btnHeaderHistPackaging42','esc']
     yield 'ofuda-catalogue',[OFUDA,'#osText=fill','#osStamp=fill','#ofudaCatalogue','esc']
@@ -37,7 +37,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'art-editor',[ST,'[data-stab=colors]','#btnOpenArtEditor','esc']
     yield 'foil-adjust',['.create-quick-look .seal-adjust summary','@.create-quick-look']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:
-        yield 'nested-'+ctrl,[*tool(name),'#'+ctrl,'@#pressLab,dialog[open]','esc']
+        yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
     for t in ['Seal exports','Card exports','Ofuda & Header']:
         yield 'output-'+t.split()[0],[PROD,button(t)]
     for k,ts in [('s','border text colors export'),('c','style front back header cexport')]:
@@ -72,12 +72,12 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'batch-sample',[ST,*([MENU] if w==390 else []),'#btnSeriesMenu','#btnBatchImport','#btnBatchSample','#chkBatchReplace','#btnCloseBatchModal']
     yield 'character-upload',[*tool('Character library'),'fixture #upload84 input']
     yield 'fixture-mockup',[*tool('Mockups'),'fixture #photo20']
-    yield 'fixture-foil',[*tool('Foil'),'#custom21','fixture #tileFile21']
+    yield 'fixture-foil',[*tool('Foil'),'.materialExtras summary','#custom21','fixture #tileFile21']
     yield 'fixture-bag',[*tool('Bag Studio'),'fixture #photo25','fixture #photoBack25','#btnBagFlip3d']
     yield 'header-brand',[HEADER,'#btnBagMockup42','#btnFlipBag42','#btnBagStudioJump42']
     yield 'styles',[ST,'#btnLayoutBand','#btnLayoutRails','[data-stab=colors]','#btnFlipHeadX','#btnResetHeadPos','#btnAutoWhiteOutline','#btnSampleHeadColors','#btnOpenJpColourStudio74','#btnExtractActiveArt74','#btnBackCol74']
     yield 'layer-tools',[*tool('Layers'),'#add21','#btnLayerUndo82','#btnLayerRedo82','#add34','#fullscreen21','esc']
-    yield 'lab-favourites',[*tool('Foil'),'#btnLabFavTool76','.sb-inspect-btn4235:visible','#specFav4235','#specCompare4235','#specClose4235','#labGlare=key','#labReset76','#labCancel76']
+    yield 'lab-favourites',[*tool('Foil'),'#btnLabFavTool76','.sb-inspect-btn4235:visible','#specFav4235','#specCompare4235','#specClose4235','.materialExtras summary','#labGlare=key','#labReset76','#labCancel76']
     yield 'builder-variants',[*tool('Builder'),'#btnCcChibiToggle95','#mutate20','#ccUndo56','#ccRedo56','#ccBatch4Btn56']
     yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button:nth-child(2)','#btnCreateAutoFit','#btnCreateAutoMatch','#btnCreateCharacterCreator']
     yield 'stage-hover',['#lblStickerModeBtn','~.specimen-mount:visible','~#btnZoomIn','~#btnHeaderExport','~[data-workspace=Lab]']

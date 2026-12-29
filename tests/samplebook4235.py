@@ -104,9 +104,10 @@ with sync_playwright() as pw:
     page.keyboard.press('ArrowRight')
     focused_code = page.evaluate("document.activeElement?.closest('article')?.dataset.sbCode")
     assert focused_code == 'B-02', focused_code
-    page.select_option('#groups32', '2')
+    assert page.is_hidden('#groups32') and page.is_hidden('#labAll')
+    page.click('button[data-sb-cat="monster"]')
     assert page.locator('.labGrid article:visible').count() == 10
-    page.select_option('#groups32', '0')
+    page.click('button[data-sb-cat="all"]')
     page.click('.labGrid article:nth-child(22) button')
     page.click('#labApply')
     assert page.evaluate("stickers[0].borderStyle === 'web20'")

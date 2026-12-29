@@ -55,6 +55,7 @@ with sync_playwright() as pw:
 
     # 3. Open Pattern Encyclopaedia from Borders toolbar
     page.click('#pressLab .rooms63 [data-tool="Borders"]')
+    page.click('.materialExtras summary')
     page.wait_for_selector('#btnOpenPatternEncyclopaedia40')
     page.click('#btnOpenPatternEncyclopaedia40')
     page.wait_for_selector('#patEncGrid40 .patenc40-card')

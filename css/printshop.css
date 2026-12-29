@@ -3098,6 +3098,21 @@ body[data-theme] #pressLab .lab-fav-header-btn76[hidden] {
 }
 
 /* Tighten only the Borders gallery, leaving other Lab toolbars alone. */
+#pressLab .materialExtras {margin-block:6px}
+#pressLab #foilSearchInput4235 {min-width:0;flex:1 1 140px;max-width:260px;min-height:36px}
+#pressLab .materialExtras + .labActions {justify-content:flex-end}
+@media(max-width:760px) {
+  #pressLab .labTools:has(#foilSearchInput4235) > :is(input,button) {min-height:44px}
+  #pressLab #foilSearchInput4235 {font-size:16px}
+}
+#pressLab .materialExtras summary {cursor:pointer;font-weight:600;color:var(--ink);padding:8px 0}
+#pressLab .materialExtras .labTools {flex-wrap:wrap;gap:6px}
+#pressLab :is(.labTools,.labActions,.sample-book-filters4235) > [hidden] {display:none!important}
+@media(max-width:760px) {
+  #pressLab .materialExtras :is(summary,button) {min-height:44px}
+  #pressLab .materialExtras .labTools > button {white-space:normal;flex:1 1 130px}
+  #pressLab .labTools #borderSearchInput {grid-column:1/-1}
+}
 #pressLab > section:has(#borderSearchInput) > .labTools {
   gap: 6px;
   align-items: center;

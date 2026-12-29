@@ -2349,7 +2349,7 @@ function mountMaterialSampleBook4235(config) {
     searchInput.type = 'search';
     searchInput.id = bookKind === 'foil' ? 'foilSearchInput4235' : 'patternSearchInput4235';
     searchInput.placeholder = bookKind === 'foil'
-      ? pickEnJa('Search foils or code (e.g. F-04, Star)…', '箔名・番号で検索 (例: F-04, 金)…')
+      ? pickEnJa('Search foils','箔を検索')
       : pickEnJa('Search patterns or code (e.g. P-07, Seigaiha)…', '模様名・番号で検索 (例: P-07, 青海波)…');
     searchInput.setAttribute('aria-label', searchInput.placeholder);
     countOut = document.createElement('output');
@@ -2360,10 +2360,10 @@ function mountMaterialSampleBook4235(config) {
 
   const catKeys =
     bookKind === 'foil'
-      ? ['all', 'favs', 'recent', 'prism', 'metallic', 'sparkle', 'specialty']
+      ? ['all', 'favs', 'prism', 'metallic', 'sparkle', 'specialty']
       : bookKind === 'pattern'
         ? ['all', 'favs', 'recent', 'effect', 'wagara', 'monster']
-        : ['all', 'favs', 'recent', 'wagara', 'monster'];
+        : ['all', 'favs', 'wagara', 'monster'];
 
   let activeCat = 'all';
   const pillMap = new Map();
@@ -2468,7 +2468,7 @@ function mountMaterialSampleBook4235(config) {
       },
       onFavChange: () => {
         refreshFavStars();
-        if (activeCat === 'favs') applyFilter();
+        applyFilter();
       },
     });
   };
@@ -2538,7 +2538,7 @@ function mountMaterialSampleBook4235(config) {
       e.stopPropagation();
       if (typeof togglePresetFav73 === 'function') togglePresetFav73(browserKey, rec.key);
       refreshFavStars();
-      if (activeCat === 'favs') applyFilter();
+      applyFilter();
     };
     favCtrl.onclick = doFav;
     favCtrl.onkeydown = (e) => {
@@ -2605,7 +2605,10 @@ function mountMaterialSampleBook4235(config) {
         if (visibleCount <= 12) renderCardPreview(rec, tile);
       }
     });
+    const favPill = pillMap.get('favs');
+    if (favPill) favPill.hidden = !favs.size && activeCat !== 'favs';
     if (countOut) {
+      countOut.hidden = visibleCount === records.length;
       countOut.textContent = visibleCount
         ? visibleCount + ' / ' + records.length
         : pickEnJa('No matching specimens', '該当する見本がありません');

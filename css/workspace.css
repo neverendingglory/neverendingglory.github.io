@@ -47,11 +47,12 @@
 #moreFinish62 {border:1px solid var(--line);padding:10px;border-radius:4px}
 #moreFinish62 summary {cursor:pointer;color:var(--red);font-weight:600}
 #moreFinish62 button {margin-top:8px;width:100%}
-#pressLab #labHome63 {
-  background:transparent;color:#fff5dc;border:1px solid #bca983;padding:5px 10px;
-  font:600 var(--hp-type-control) var(--hp-ui);flex:none;border-radius:3px;
-}
-#pressLab #labHome63:is(:hover,[aria-pressed=true]) {background:#f7eccf;color:#34251c}
+#pressLab.lab-home #labToolSwitch,
+#pressLab.lab-home #labMobileMenu,
+#pressLab:not(.lab-home) #btnLabHomeAssetLib89 {display:none}
+#pressLab #labToolSwitch {flex:none;padding:6px 12px}
+#pressLab #btnLabHomeAssetLib89 {display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
+#pressLab.lab-home #labClose {margin-inline-start:0}
 #pressLab > section.is-home63 {background:var(--paper);color:var(--ink);min-width:0;padding:clamp(var(--hp-space-3),2vw,var(--hp-space-8))}
 .rooms63 {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(var(--hp-space-3),1.25vw,var(--hp-space-4));
@@ -85,7 +86,10 @@
 @media(max-width:1200px){.rooms63{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:998px){.rooms63{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
-  #pressLab #labHome63 {display:none}
+  #pressLab #labToolSwitch, #pressLab #btnLabBack, #pressLab #lblLabPath #labHome63,
+  #pressLab .lab-breadcrumb76 :is(.lab-crumb-cur76,.lab-crumb-sep76,.lab-crumb-cat76) {display:none}
+  #pressLab #lblLabPath #labMobileMenu {flex:1;min-width:0;width:0;margin:0;font-size:14px}
+  #pressLab:not(.lab-home) > header > strong {display:none}
   #pressLab .rooms63 button[data-tool]:not(.roomArt63){min-height:40px}
   #pressLab .rooms63 h2 {font-size:26px}
 }
@@ -93,10 +97,8 @@
 @media(prefers-reduced-motion:reduce){
   :is(#pressHeader,#compactToolsBar,#pressLab) button {transition:none}
 }
-#pressLab #labHome63:not([aria-pressed=true]) {background:var(--sheet);color:var(--ink);border:1px solid var(--hp-edge)}
-#pressLab #labHome63:not([aria-pressed=true]):hover {color:var(--red);border-color:var(--red)}
 #studioSidebar #compactToolsBar .singleField62 {grid-template-columns:1fr}
 #studioSidebar #compactToolsBar #previewBack62 {color:var(--red);background:var(--wash)}
 @media(max-width:760px){
-  #pressLab > header #labHome63 {display:none!important}
+  #pressLab.lab-home > header {flex-wrap:wrap}
 }

@@ -178,8 +178,7 @@ function toggleFavLabTool76(key) {
 
 // The index references the same tool IDs as the navigation rail.
 // Each little two-ink print is self-contained and uses no external assets.
-function renderLabHome63(area, nav, open) {
-  const groups = [
+const LAB_ROOMS = [
     ['原画','Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Character library|Builder|Artwork|Vectors|Layers|Cuts','#943724','#f7c274',
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
@@ -213,15 +212,10 @@ function renderLabHome63(area, nav, open) {
       '<path d="M65 30V10h50v20M64 61H52V30h76v31h-12M61 48h58M67 48v29h46V48M75 57h30M75 64h21M60 38h7"/><circle cx="117" cy="38" r="2"/>',
       'White underbase registration, print counts & CMYK ICC proofing', '白版見当確認・印刷部数・ICC色域チェック']
   ];
+function renderLabHome63(area, nav, open) {
   const chapters = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌'];
   const root = document.createElement('div');
   root.className = 'rooms63';
-  const heading = document.createElement('h2');
-  heading.textContent = pickLocaleLabel(['Design Lab','デザイン工房','設計工房','设计工房','디자인 공방','ห้องออกแบบ']);
-  const bar = document.createElement('div');
-  bar.className = 'roomBar63';
-  bar.append(heading);
-
   const friendlyNames = {
     Builder:['Character creator','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
     Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
@@ -250,16 +244,7 @@ function renderLabHome63(area, nav, open) {
     }
     return button;
   }
-  const assetLibBtn = makeLabButton('', () => { if (typeof openAssetLibrary89 === 'function') openAssetLibrary89('artwork'); });
-  assetLibBtn.type = 'button';
-  assetLibBtn.id = 'btnLabHomeAssetLib89';
-  assetLibBtn.className = 'lab-bar-tool76';
-  assetLibBtn.title = pickEnJa('Browse artwork, logos, borders, crests, patterns, palettes & materials', '原画・ロゴ・枠・家紋・地紋・配色・素材を一括閲覧');
-  assetLibBtn.innerHTML = getLabToolIconSvg76('Collections', 16) + '<span>' + escXml(pickEnJa('Asset Library', '素材ライブラリ')) + '</span>';
-  bar.append(assetLibBtn);
-  root.append(bar);
-
-  groups.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
+  LAB_ROOMS.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
     const tile = document.createElement('article');
     tile.dataset.room = keys;
     tile.style.setProperty('--room-ink', ink);

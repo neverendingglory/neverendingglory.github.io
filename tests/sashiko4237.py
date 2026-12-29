@@ -50,6 +50,7 @@ with sync_playwright() as pw:
     # 2. Open Sashiko Studio from Design Lab -> Borders, customize controls, apply to sticker bg + border + backing card
     page.click('[data-workspace="Lab"]')
     page.click('#pressLab .rooms63 [data-tool="Borders"]')
+    page.click('.materialExtras summary')
     page.wait_for_selector('#btnOpenSashikoStudio37')
     assert page.locator('.labGrid article').count() == 28  # existing 28 borders preserved
     page.click('#btnOpenSashikoStudio37')

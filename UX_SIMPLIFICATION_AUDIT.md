@@ -23,6 +23,13 @@ Still open are mixed-language inspector strings, longer-term monitoring of MB03,
 - [Desktop Design](qa/ui-audit/results/phase-two-review/1440design.jpg) · [phone colours](qa/ui-audit/results/phase-two-review/390inks.jpg) · [phone Finish](qa/ui-audit/results/phase-two-review/390finish.jpg) · [card front](qa/ui-audit/results/phase-two-review/1440card.jpg) · [Studio Tools](qa/ui-audit/results/phase-two-review/1440tools.jpg).
 - Next review the two Design Lab directories together. The card inspector's Header settings can still be opened while the canvas shows backing cards. Check the editing and return path before merging it with the packaging editor.
 
+### Phase 3 · Design Lab navigation and sample books
+
+- DL01. The eight illustrated rooms, desktop Tools panel and phone menu now share the same 32 destinations and ordering. Search, Recent and History retain their existing direct routes. The full tool list stays closed on entry. Desktop users can search inside Tools and press Escape to clear the query, then Escape again to close the panel. On phones the current tool selector includes Home and the previous tool. The return button names the originating workspace.
+- DL02. Foil and Borders show the samples sooner. Specialist controls and sheet exports are under Foil tools & export or Pattern tools & export. The category buttons replace the second visible border filter. Recent is omitted in both browsers. Favourites appears when material selections have been saved. Unfiltered totals and the single-plate series action are hidden.
+- Evidence includes [Home](qa/ui-audit/results/lab-simplification/1440home.jpg), [desktop tool list](qa/ui-audit/results/lab-simplification/1440rail.jpg), [phone Borders](qa/ui-audit/results/lab-simplification/390finalBorders.jpg) and [narrow phone Foil](qa/ui-audit/results/lab-simplification/320finalFoil.jpg).
+- Outstanding work includes the individual creative editors, templates and the division of print functions between Lab and Production (DL03–07). Keep those routes available until the replacement paths have been checked.
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

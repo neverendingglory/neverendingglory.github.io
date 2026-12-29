@@ -1,4 +1,4 @@
-"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 35 tools intact, larger custom line icons, favourite tools shelf, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
+"""Verify v41.76: Improved Design Lab (illustrated studio cards with 8 rooms & 32 tools intact, larger custom line icons, favourite tools shelf, short tool descriptions, interactive breadcrumb navigation, consistent Apply/Cancel/Reset actions, and return to previous editing position) across desktop & mobile layouts and all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -28,22 +28,24 @@ with sync_playwright() as w:
     p.click('[data-workspace="Lab"]')
     p.wait_for_selector('.rooms63 article')
 
-    # 1. Verify exact 8 studio cards & 35 tool links contract + larger SVG icons + descriptions
+    # 1. Verify exact 8 studio cards & 32 tool links contract + larger SVG icons + descriptions
     home_ok = p.evaluate("""() => {
         const articles = document.querySelectorAll('.rooms63 article');
-        const nav = [...document.querySelectorAll('#labNavRail nav button')].map(b => b.dataset.panel);
+        const nav = [...document.querySelectorAll('#labNavRail nav button:not([hidden])')].map(b => b.dataset.panel);
         const links = [...document.querySelectorAll('.rooms63 [data-tool]:not(.roomArt63)')].map(b => b.dataset.tool);
         const svgs = document.querySelectorAll('.rooms63 .lab-tool-svg76').length;
         const descs = document.querySelectorAll('.rooms63 .room-desc76').length;
         return {
             eightStudios: articles.length === 8,
-            all35Mapped: nav.length === 35 && links.length === 35 && nav.slice().sort().join() === links.slice().sort().join(),
-            hasLineIcons: svgs >= 35,
+            sameTools: nav.length === 32 && new Set(links).size === 32 && nav.join() === links.join(),
+            hasLineIcons: svgs >= 32,
             hasDescriptions: descs === 8 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 35,
             cleanToolButtons: document.querySelectorAll('.rooms63 .lab-tool-card-btn76 small').length === 0,
         };
     }""")
     assert all(home_ok.values()), home_ok
+    assert p.is_hidden('#labNavRail') and p.is_hidden('#labMobileMenu')
+    assert 'Studio' in p.inner_text('#labClose')
 
     # 2. Open Borders studio -> verify clickable breadcrumb, context description banner, Apply/Cancel/Reset, and favourite star
     p.click('.rooms63 [data-tool="Borders"]:not(.roomArt63)')
@@ -66,7 +68,7 @@ with sync_playwright() as w:
                 return r.top + r.height / 2;
             });
             const header = nav.parentElement;
-            return centers.length === 6 && css.flexDirection === 'row' &&
+            return centers.length === (innerWidth<=760 ? 2 : 6) && css.flexDirection === 'row' &&
                 Math.max(...centers) - Math.min(...centers) < 2 &&
                 nav.clientWidth > 0 && nav.offsetHeight <= (innerWidth<=640 ? 44 : 40) &&
                 (nav.scrollWidth <= nav.clientWidth || css.overflowX === 'auto') &&
@@ -75,7 +77,7 @@ with sync_playwright() as w:
         assert p.eval_on_selector('#pressLab > section', '''s =>
             s.scrollWidth <= s.clientWidth + 2 && (innerWidth<=640
               ? s.querySelector('#borderSearchInput').offsetWidth>=140 &&
-                [...s.querySelectorAll('.labTools > :is(input,select,button)')].every(el=>
+                [...s.querySelectorAll(':scope > .labTools > :is(input,select,button):not([hidden])')].every(el=>
                   el.offsetHeight>=44 && el.scrollWidth<=el.clientWidth+1) &&
                 s.querySelector('.labTools').offsetHeight<=220
               : s.querySelector('.labTools').offsetHeight<=100) &&
@@ -84,7 +86,13 @@ with sync_playwright() as w:
     # Star Borders as a favourite tool -> verify rail & Home shelves show it
     p.click('#btnLabFavTool76')
     assert p.get_attribute('#btnLabFavTool76', 'aria-pressed') == 'true'
+    p.click('#labToolSwitch')
     assert p.is_visible('#labFavRail76')
+    p.fill('#inpLabFilter','Foil')
+    p.keyboard.press('Escape')
+    assert p.input_value('#inpLabFilter') == ''
+    p.keyboard.press('Escape')
+    assert p.is_hidden('#labNavRail') and p.is_visible('#pressLab')
 
     # Click breadcrumb Design Lab link to return to Home -> verify only the Favourite shelf appears
     p.click('#lblLabPath .lab-crumb-link76')
