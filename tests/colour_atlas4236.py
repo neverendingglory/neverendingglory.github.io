@@ -44,7 +44,8 @@ with sync_playwright() as pw:
 
     # 2. Open Colour Atlas via Design Lab -> Colourways -> Japanese Colour Atlas
     page.click('[data-workspace="Lab"]')
-    page.click('#pressLab nav button[data-panel="Colourways"]')
+    page.click('.rooms63 .lab-tool-card-btn76[data-tool="Colourways"]')
+    page.click('#colourOptions summary')
     page.click('#btnJpColourStudio74')
     page.wait_for_selector('#jpcolAtlasHero4236')
 
@@ -73,13 +74,13 @@ with sync_playwright() as pw:
     assert page.locator('#jpcolSwatchGrid74 .jpcol74-swatch').count() == 250
 
     # Test 3-, 4-, and 5-colour harmonious palette preview without adding Undo history
-    snap_before = page.evaluate("() => ({ histLen: historyStack.length, col1: stickers[0].col1, cardBg: card.baseBg, cardPreset: card.palettePreset })")
+    snap_before = page.evaluate("() => ({ histLen: historyPast.length, col1: stickers[0].col1, cardBg: card.baseBg, cardPreset: card.palettePreset })")
     for sz in (3, 5, 4):
         page.click(f'#jpcolHarmonySize4236 button[data-hsize="{sz}"]')
         assert page.locator('#jpcolHarmonyGrid4236 .jpcol4236-harmony-card').count() == 5
         assert page.locator('#jpcolHarmonyGrid4236 .jpcol4236-harmony-card >> nth=0 >> .jpcol74-combo-strip i').count() == sz
     page.click('#jpcolHarmonyGrid4236 .jpcol4236-harmony-card >> nth=1 >> [data-hact="preview"]')
-    after_prev = page.evaluate("() => ({ histLen: historyStack.length, col1: stickers[0].col1, cardBg: card.baseBg })")
+    after_prev = page.evaluate("() => ({ histLen: historyPast.length, col1: stickers[0].col1, cardBg: card.baseBg })")
     assert after_prev == {k: snap_before[k] for k in ("histLen", "col1", "cardBg")}, after_prev
 
     # Test Dentōshoku Classics tab inside Coordinated Combinations (zero duplicate datasets)
@@ -119,7 +120,8 @@ with sync_playwright() as pw:
 
     # 4. Responsive check across all 4 themes at desktop & mobile
     page.click('[data-workspace="Lab"]')
-    page.click('#pressLab nav button[data-panel="Colourways"]')
+    page.click('.rooms63 .lab-tool-card-btn76[data-tool="Colourways"]')
+    page.click('#colourOptions summary')
     page.click('#btnJpColourStudio74')
     for width in (1440, 390):
         page.set_viewport_size({"width": width, "height": 900})

@@ -10285,3 +10285,18 @@ body[data-workspace=Studio] #studioSidebar :is(.reset129,.ctrl-reset91) svg {wid
 #ctab-header-nav:not(:has([hidden])) {grid-template-columns:repeat(6,minmax(0,1fr))}
 #ctab-header-nav:not(:has([hidden])) button {grid-column:span 2}
 #ctab-header-nav:not(:has([hidden])) button:nth-child(n+4) {grid-column:span 3}
+
+/* Design Lab editor disclosures */
+#pressLab .editorOptions {
+  min-width: 0;
+  margin-block: 8px;
+  border-block-start: 1px solid var(--line, #8885);
+}
+#pressLab .editorOptions > summary {
+  cursor: pointer;
+  padding: 12px 4px;
+  min-height: 44px;
+  font-weight: 600;
+}
+#pressLab .editorOptions > .labTools { flex-wrap: wrap; }
+#pressLab :is(#labRaw, #labSvg, #discardArt, #labAll, .lab-tools-col label, .tpl58-wrap :is(button, input, select))[hidden] { display: none !important; }

@@ -1461,7 +1461,6 @@ function installWorkshop() {
         renderJapaneseColourStudio74(area, s, () => open('Colourways', true));
       });
       jpBtn.id = 'btnJpColourStudio74';
-      jpBtn.className = 'primary';
       const vBtn = makeLabButton('Vinyl Simulator', () => {
         area.replaceChildren();
         renderVinylSimulatorPanel(area, s);
@@ -1598,7 +1597,20 @@ function installWorkshop() {
         sheet.textContent = pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'));
       }
     };
-    tools.append(sheet);
+    if (tab === 'Colourways') {
+      const more = document.createElement('details');
+      more.className = 'editorOptions';
+      more.id = 'colourOptions';
+      const summary = document.createElement('summary');
+      summary.textContent = pickEnJa('Colour tools & export','色の道具と書き出し');
+      const row = document.createElement('div');
+      row.className = 'labTools';
+      row.append(labEl('btnJpColourStudio74'),labEl('btnVinylSim47'),sheet);
+      more.append(summary,row);
+      tools.after(more);
+      area.querySelector(':scope > p')?.remove();
+      labEl('labAll').hidden = stickers.length < 2;
+    } else tools.append(sheet);
     let selected = null;
     const mixRecipe = {};
     const mixSources = {};
@@ -2417,13 +2429,13 @@ function pressArt(area, s) {
         </div>
         <label>Head scale <input id="labScale" type="range" min="20" max="125"></label>
       </section>
-      <section><h3>${t('Vector artwork','ベクター原画')}</h3><p id="labInfo"></p>
+      <details class="editorOptions" id="traceOptions"><summary>${t('Trace & export SVG','トレースとSVG書き出し')}</summary><p id="labInfo"></p>
         <label>Colours <select id="labColours"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
         <label>Omit tiny paths <input id="labOmit" type="range" min="0" max="80" value="8" aria-describedby="omitHelp"></label>
         <p id="omitHelp">Higher thresholds remove more short paths and fine details.</p>
         <div class="art-actions"><button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg">Save head SVG</button></div>
-        <p id="vectorHelp"></p><p id="labError" role="status"></p>
-      </section>
+        <p id="labError" role="status"></p>
+      </details>
       <p id="artDraftStatus" role="status"></p>
       <div class="art-actions"><button id="discardArt">${t('Discard changes','変更を破棄')}</button>
         <button class="primary" id="labUse">${t('Apply artwork','原画を適用')}</button></div>
@@ -2489,16 +2501,13 @@ function pressArt(area, s) {
       : vector
         ? 'Vector paths active. Pixel filters will create a raster copy.'
         : 'Trace the current head into flat colours. Preview before applying.';
-    labEl('labSvg').disabled = !vector;
-    labEl('labRaw').disabled = !isPressSvg(getStickerRawArtUrl(draft));
-    const help = labEl('vectorHelp');
-    help.textContent = [
-      !vector && 'Trace or load an SVG to save vector artwork.',
-      labEl('labRaw').disabled && 'Restore requires an original SVG upload.',
-    ].filter(Boolean).join(' ');
-    for (const id of ['labRaw','labSvg']) labEl(id).setAttribute('aria-describedby', help.id);
+    labEl('labSvg').hidden = !vector;
+    labEl('labRaw').hidden = !isPressSvg(getStickerRawArtUrl(draft)) ||
+      getStickerArtUrl(draft) === getStickerRawArtUrl(draft);
+    labEl('discardArt').hidden = !dirty;
+    before.disabled = !dirty;
     trace.disabled = tracing || !hasStickerArt(draft);
-    labEl('labUse').disabled = tracing;
+    labEl('labUse').disabled = tracing || !dirty;
   }
   depth.onchange = () => {
     draft.pressDepth = depth.value;

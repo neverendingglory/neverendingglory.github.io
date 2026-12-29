@@ -21,8 +21,9 @@ with sync_playwright() as w:
         ('Colourways', '#btnVinylSim47', 'vinylSim47', '#vTrans47', '#vApply47'),
         ('Foil', '#btnFoilEditor48', 'foilEditor48', '#feAngle48', '#feApply48'),
     ]:
-        p.click(f'[data-panel="{key}"]')
+        p.click(f'.rooms63 .lab-tool-card-btn76[data-tool="{key}"]')
         if launcher:
+            p.click('#colourOptions summary' if key == 'Colourways' else '.materialExtras summary')
             p.click(launcher)
         assert p.locator('.effectTiles65 button svg').count() >= 4
         original = p.evaluate('JSON.stringify(stickers[ui.activeIdx])')

@@ -37,7 +37,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'art-editor',[ST,'[data-stab=colors]','#btnOpenArtEditor','esc']
     yield 'foil-adjust',['.create-quick-look .seal-adjust summary','@.create-quick-look']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:
-        yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
+        yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else ['#colourOptions summary'] if name=='Colourways' else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
     for t in ['Seal exports','Card exports','Ofuda & Header']:
         yield 'output-'+t.split()[0],[PROD,button(t)]
     for k,ts in [('s','border text colors export'),('c','style front back header cexport')]:
@@ -78,7 +78,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'styles',[ST,'#btnLayoutBand','#btnLayoutRails','[data-stab=colors]','#btnFlipHeadX','#btnResetHeadPos','#btnAutoWhiteOutline','#btnSampleHeadColors','#btnOpenJpColourStudio74','#btnExtractActiveArt74','#btnBackCol74']
     yield 'layer-tools',[*tool('Layers'),'#add21','#btnLayerUndo82','#btnLayerRedo82','#add34','#fullscreen21','esc']
     yield 'lab-favourites',[*tool('Foil'),'#btnLabFavTool76','.sb-inspect-btn4235:visible','#specFav4235','#specCompare4235','#specClose4235','.materialExtras summary','#labGlare=key','#labReset76','#labCancel76']
-    yield 'builder-variants',[*tool('Builder'),'#btnCcChibiToggle95','#mutate20','#ccUndo56','#ccRedo56','#ccBatch4Btn56']
+    yield 'builder-variants',[*tool('Builder'),'#btnCcChibiToggle95','#mutate20','#ccUndo56','#ccRedo56','#ccOutput summary','#ccBatch4Btn56']
     yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button:nth-child(2)','#btnCreateAutoFit','#btnCreateAutoMatch','#btnCreateCharacterCreator']
     yield 'stage-hover',['#lblStickerModeBtn','~.specimen-mount:visible','~#btnZoomIn','~#btnHeaderExport','~[data-workspace=Lab]']
     yield 'projects-saved',[MENU,'#btnProjects','#inpNewProjectName=fill','#btnSaveProjectAs','#btnCloseProjects',MENU,'#btnProjects','#inpProjectFilter=fill','#btnCloseProjects']
@@ -93,7 +93,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'bag-finishes',[HEADER,'#btnBagMockup42',*['#studio42 '+button(s) for s in ['Frosted','Tinted','Clear']],'#done42']
     yield 'history-version',[*tool('History'),'#versionName89=fill','#snap21','esc']
     yield 'print-quantities',[*tool('Print run'),'#btnRunRarityMix83','#btnRunFillSpares83',button('25×'),'#runNextSheet83','#runPrevSheet83']
-    yield 'template-save',[*tool('Templates'),'#tplName58=fill','#btnSaveTpl58','#tplSearch58=fill']
+    yield 'template-save',[*tool('Templates'),'#templateSave summary','#tplName58=fill','#btnSaveTpl58','#tplSearch58=fill']
 
 
     context='.specimen-mount:visible=right'

@@ -43,6 +43,7 @@ with sync_playwright() as pw:
             page.click('#labCanvas')
             page.click('#labUndo')
             page.fill('#labScale', '87')
+            page.click('#traceOptions summary')
             page.click('#labTrace')
             page.wait_for_selector('#labError:text("Trace ready")')
             page.click('#labRaw')

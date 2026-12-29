@@ -39,8 +39,9 @@ with sync_playwright() as w:
         assert ok_aura
 
         # 2. Yōkai builder has 9 archetype chips & 2-way palette sync works
-        p.click('#workspaceTabs [data-workspace="Design Lab"]')
-        p.click('#pressLab nav button[data-panel="Builder"]')
+        p.click('[data-workspace="Lab"]')
+        p.click('.rooms63 .lab-tool-card-btn76[data-tool="Builder"]')
+        p.click('details:has(#btnYokaiPushSeal) summary')
         p.wait_for_selector('#btnYokaiPushSeal')
         assert p.locator('.yokai-archetype-chip').count() == 9
         p.click('.yokai-archetype-chip[data-archetype="7"]')

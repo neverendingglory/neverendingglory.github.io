@@ -85,7 +85,7 @@ def check(size):
             assert p.locator('#labToolContext76').is_visible()
             go('esc','#artZoom')
             assert p.eval_on_selector('.art-viewport','e=>e.scrollWidth>1.9*e.clientWidth')
-            go('#artFit','#artBefore','#labScale=key')
+            go('#artFit','#labScale=key','#artBefore','#labScale=key')
             assert p.locator('#artBefore').get_attribute('aria-pressed')=='false'
             go('[aria-label="Reset Head scale"]','#labDepth=>paint','#labCanvas','#labUndo','#labRedo')
             snap('paint')
@@ -95,7 +95,7 @@ def check(size):
             go('#discardArt','#studioDialogCancel')
             assert p.locator('#labUse').is_visible()
             if w==1736:
-                go('#labTrace')
+                go('#traceOptions summary','#labTrace')
                 p.locator('#labSvg:enabled').wait_for(timeout=20000)
                 snap('traced')
             go('#labUse')
@@ -127,7 +127,7 @@ def check(size):
             fits('.sash37-motif-btn:visible strong')
             go('#labClose')
             tool('Colourways')
-            go('#btnJpColourStudio74')
+            go('#colourOptions summary','#btnJpColourStudio74')
             snap('atlas')
             fits('.jpcol74-slot-info:visible strong')
         def vector():
@@ -138,14 +138,14 @@ def check(size):
             }""")
             original=p.evaluate('getStickerArtUrl(stickers[ui.activeIdx])')
             tool('Artwork')
-            go('#labRaw')
+            go('#traceOptions summary','#labRaw')
             with p.expect_download() as download:
                 go('#labSvg')
             assert download.value.suggested_filename.endswith('.svg')
             go('#discardArt','#studioDialogOk')
             assert p.evaluate('getStickerArtUrl(stickers[ui.activeIdx])')==original
             tool('Artwork')
-            go('#labRaw','#labUse')
+            go('#traceOptions summary','#labRaw','#labUse')
             assert p.evaluate('getStickerArtUrl(stickers[ui.activeIdx])===getStickerRawArtUrl(stickers[ui.activeIdx])')
         def resize():
             go('#lblStickerModeBtn')

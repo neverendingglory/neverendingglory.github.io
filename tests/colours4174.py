@@ -54,7 +54,8 @@ with sync_playwright() as w:
 
     # 2. Open Japanese Colour Studio inside Design Lab -> Colourways and verify UI interactions
     p.click('[data-workspace="Lab"]')
-    p.click('#pressLab nav button[data-panel="Colourways"]')
+    p.click('.rooms63 .lab-tool-card-btn76[data-tool="Colourways"]')
+    p.click('#colourOptions summary')
     p.wait_for_selector('#btnJpColourStudio74')
     p.click('#btnJpColourStudio74')
     p.wait_for_selector('#jpcolSwatchGrid74 .jpcol74-swatch')

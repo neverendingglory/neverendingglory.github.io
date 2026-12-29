@@ -869,38 +869,39 @@ function importSharedTemplateFromHash58() {
 function renderTemplatesPanel58(area, s) {
   area.innerHTML = `
     <div class="tpl58-wrap">
-      <section id="histPackagingShelf42" class="hist42-shelf" aria-label="${escXml(pickEnJa('Historical Japanese Packaging Collections', '歴史的パッケージ見本集'))}">
-        <div class="hist42-shelf-head">
-          <div>
-            <h3 class="pressHeading64" data-seal="包">${escXml(pickEnJa('Historical Japanese Packaging Collections · 歴史的パッケージ見本集 (6)', '歴史的パッケージ見本集 (6)'))}</h3>
-            <small>${escXml(pickEnJa('Original multi-surface suites inspired by NDL Meiji, Taishō, Shōwa & Edo craft archives. Coordinates seal, seal back, card front/back, header & ofuda while keeping your art, names & QR intact.', '国立国会図書館の明治引札・大正図案・昭和玩具・江戸千社札等の資料に着想を得た6種のオリジナル一式テンプレート。原画・文字・QRは保持します。'))}</small>
+      <details class="editorOptions" id="templateSave">
+        <summary>${pickEnJa('Save as template','テンプレートとして保存')}</summary>
+        <div class="tpl58-create-box">
+          <div class="tpl58-form-row">
+            <input id="tplName58" aria-label="${pickEnJa('Template name','テンプレート名')}" class="folio-field" maxlength="60" placeholder="Template name (e.g. Bad Pull Prism Gold)">
+            <select id="tplCat58" aria-label="${pickEnJa('Category','カテゴリ')}">${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}</select>
+            <input id="tplAuthor58" aria-label="${pickEnJa('Author / Studio','作者・工房')}" class="folio-field" maxlength="48" placeholder="Author / Studio" value="${escXml((card && card.brandLeft) || '')}">
           </div>
-          <button type="button" id="btnTplHistPackaging42" class="primary">${escXml(pickEnJa('Open Full Gallery →', '全6種ギャラリーを開く →'))}</button>
+          <div class="tpl58-form-row">
+            <input id="tplNote58" aria-label="${pickEnJa('Optional notes','メモ（任意）')}" class="folio-field" maxlength="140" placeholder="Optional notes (stock, foil, ink tips)">
+            <button type="button" id="btnSaveTpl58" class="primary">Save Template</button>
+          </div>
         </div>
-        <div id="histPackagingShelfGrid42" class="hist42-shelf-grid"></div>
-      </section>
-      <div class="tpl58-create-box">
-        <h3 class="pressHeading64" data-seal="型">${pickLocaleLabel(['Save as template','テンプレートを保存','儲存範本','保存模板','템플릿 저장','บันทึกเทมเพลต'])}</h3>
-        <div class="tpl58-form-row">
-          <input id="tplName58" class="folio-field" maxlength="60" placeholder="Template name (e.g. Bad Pull Prism Gold)">
-          <select id="tplCat58">${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}</select>
-          <input id="tplAuthor58" class="folio-field" maxlength="48" placeholder="Author / Studio" value="${escXml((card && card.brandLeft) || '')}">
-        </div>
-        <div class="tpl58-form-row">
-          <input id="tplNote58" class="folio-field" maxlength="140" placeholder="Optional notes (stock, foil, ink tips)">
-          <button type="button" id="btnSaveTpl58" class="primary">Save Template</button>
-        </div>
-      </div>
+      </details>
       <div class="labTools tpl58-toolbar">
-        <select id="tplFilterCat58">
+        <select id="tplFilterCat58" aria-label="${pickEnJa('Filter by category','カテゴリで絞り込む')}">
           <option value="">All categories</option>
           ${USER_TEMPLATE_CATEGORIES58.map((c) => `<option value="${c}">${c}</option>`).join('')}
         </select>
-        <input id="tplSearch58" class="folio-field" placeholder="Search templates…">
+        <input id="tplSearch58" aria-label="${pickEnJa('Search templates','テンプレートを検索')}" class="folio-field" placeholder="Search templates…">
         <button type="button" id="btnImportCode58">Import Share Link / Code</button>
         <label class="tpl58-file-btn">Import .JSON<input type="file" id="inpImportTpl58" accept=".json,application/json" hidden></label>
       </div>
-      <div id="tplGrid58" class="tpl58-grid"></div>
+      <div id="tplGrid58" class="tpl58-grid" aria-live="polite"></div>
+      <section id="histPackagingShelf42" class="hist42-shelf" aria-label="${escXml(pickEnJa('Historical Japanese Packaging Collections', '歴史的パッケージ見本集'))}">
+        <div class="hist42-shelf-head">
+          <div>
+            <h3 class="pressHeading64" data-seal="包">${pickEnJa('Historical packaging','日本の歴史的包装')}</h3>
+          </div>
+          <button type="button" id="btnTplHistPackaging42">${pickEnJa('View gallery','一覧を見る')}</button>
+        </div>
+        <div id="histPackagingShelfGrid42" class="hist42-shelf-grid"></div>
+      </section>
     </div>`;
 
   const grid = labEl('tplGrid58');
@@ -910,7 +911,9 @@ function renderTemplatesPanel58(area, s) {
   const renderGrid = () => {
     const cat = filterCat.value;
     const q = (searchInp.value || '').trim().toLowerCase();
-    const list = loadUserTemplates58().filter((tpl) => {
+    const saved = loadUserTemplates58();
+    filterCat.hidden = searchInp.hidden = !saved.length;
+    const list = saved.filter((tpl) => {
       if (cat && tpl.category !== cat) return false;
       if (q) {
         const hay = `${tpl.name} ${tpl.category} ${tpl.author || ''} ${tpl.note || ''}`.toLowerCase();
@@ -920,7 +923,19 @@ function renderTemplatesPanel58(area, s) {
     });
     grid.replaceChildren();
     if (!list.length) {
-      grid.innerHTML = '<p class="tpl58-empty">No saved templates yet. Save your current look above, or import a shared template link or JSON file.</p>';
+      const message = document.createElement('p');
+      message.className = 'tpl58-empty';
+      message.textContent = saved.length
+        ? pickEnJa('No matching templates.','一致するテンプレートはありません。')
+        : pickEnJa('No saved templates yet.','保存したテンプレートはありません。');
+      grid.append(message);
+      if (saved.length) {
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.textContent = pickEnJa('Clear filters','絞り込みを解除');
+        clear.onclick = () => { resetFilters(); searchInp.focus(); };
+        message.append(' ', clear);
+      }
       return;
     }
     for (const tpl of list) {
@@ -974,13 +989,21 @@ function renderTemplatesPanel58(area, s) {
         );
         toast(`Exported "${tpl.name}" template JSON`);
       };
-      cardEl.querySelector('[data-act="del"]').onclick = () => {
+      cardEl.querySelector('[data-act="series"]').hidden = stickers.length < 2;
+      const remove = cardEl.querySelector('[data-act="del"]');
+      remove.onclick = async () => {
+        if (!await studioConfirm(pickEnJa(`Delete template “${tpl.name}”?`, `「${tpl.name}」を削除しますか？`), pickEnJa('Delete','削除'))) return;
         const next = loadUserTemplates58().filter((x) => x.id !== tpl.id);
         saveUserTemplates58(next);
         renderGrid();
       };
       grid.append(cardEl);
     }
+  };
+
+  const resetFilters = () => {
+    filterCat.value = searchInp.value = '';
+    renderGrid();
   };
 
   labEl('btnSaveTpl58').onclick = () => {
@@ -996,7 +1019,9 @@ function renderTemplatesPanel58(area, s) {
     saveUserTemplates58(list);
     labEl('tplName58').value = '';
     labEl('tplNote58').value = '';
-    renderGrid();
+    resetFilters();
+    labEl('templateSave').open = false;
+    labEl('templateSave').querySelector('summary').focus();
     toast(`Saved template "${tpl.name}"`);
   };
 
@@ -1008,7 +1033,7 @@ function renderTemplatesPanel58(area, s) {
       const list = loadUserTemplates58().filter((x) => x.id !== tpl.id);
       list.unshift(tpl);
       saveUserTemplates58(list);
-      renderGrid();
+      resetFilters();
       toast(`Imported template "${tpl.name}"`);
     } catch (err) {
       toast('Invalid template code: ' + ((err && err.message) || 'parse error'));
@@ -1025,7 +1050,7 @@ function renderTemplatesPanel58(area, s) {
       const list = loadUserTemplates58().filter((x) => x.id !== tpl.id);
       list.unshift(tpl);
       saveUserTemplates58(list);
-      renderGrid();
+      resetFilters();
       toast(`Imported template "${tpl.name}"`);
     } catch (err) {
       toast('Could not import template file: ' + ((err && err.message) || 'invalid JSON'));

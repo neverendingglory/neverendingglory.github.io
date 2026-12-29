@@ -34,6 +34,14 @@ Still open are mixed-language inspector strings, longer-term monitoring of MB03,
 
 Create now groups Browse collections with the featured designs and retains the background, foil stock and border choices. Removed Foil & border settings, Palette, Custom colours and Save style from this panel. Studio retains the detailed controls, including all ten palettes and the 250-ink library. Browse collections opens the existing Save current style action. The canvas frame shortcut now targets the quick border selector. See [desktop Design](qa/ui-audit/results/create-essentials/1440design.jpg) and [phone Design](qa/ui-audit/results/create-essentials/390design.jpg).
 
+### Phase 3 — Design Lab editors
+
+This pass addresses parts of DL03–DL06. Builder keeps Mutate and Apply to seal beside the preview. Character colours, variants and SVG export sit below the parts. Artwork groups tracing and SVG output together. Lettering shows banner fields only when relevant and preserves the draft on a round trip through Advanced typography. Colourways groups the atlas, simulator and contact sheet. Templates puts saved work first, distinguishes an empty collection from a filtered list and asks before deleting.
+
+Local Chromium checks covered 390 × 844 and 1440 × 900. See [Builder](qa/ui-audit/results/lab-editors/1440newBuilder.jpg), [Artwork](qa/ui-audit/results/lab-editors/390newArtwork.jpg), [Lettering](qa/ui-audit/results/lab-editors/1440newLettering.jpg), [Colourways](qa/ui-audit/results/lab-editors/390newColourways.jpg) and [saved template](qa/ui-audit/results/lab-editors/390saved.jpg). The preview fit checks covered all six audit sizes.
+
+Still open are Builder part navigation, the upload handoff into Artwork, shared palette controls and Asset Library routing. Next review the overlap between Design Lab and Production for print checks, print runs and ICC proofing (DL07).
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

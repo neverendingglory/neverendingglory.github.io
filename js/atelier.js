@@ -1782,12 +1782,6 @@ function builder20(area, s) {
       '</button>' +
       '</div>' +
       presetHtml +
-      '<div class="cc95-palette-bar">' +
-      '<div class="ink-preview-chip">' +
-      d.colours.map((c, i) => `<input type="color" aria-label="Ink ${i + 1}" value="${escXml(c)}">`).join('') +
-      '</div>' +
-      '<div class="yokai-sync-row"><button type="button" id="btnYokaiPullSeal">Pull Seal Colours</button><button type="button" id="btnYokaiPushSeal">Push to Seal</button></div>' +
-      '</div>' +
       '<div id="ccModeBar95" class="cc95-mode-bar" role="tablist">' +
       `<button type="button" data-cc-mode="parts" aria-pressed="true">${escXml(t('Parts|パーツ|零件|部件|파츠|ชิ้นส่วน'))}</button>` +
       `<button type="button" data-cc-mode="move" aria-pressed="false">${escXml(t('Move & Size|位置・サイズ|位置與大小|位置与大小|위치·크기|ตำแหน่งและขนาด'))}</button>` +
@@ -1849,6 +1843,18 @@ function builder20(area, s) {
       '</div>' +
       '</div>' +
       hiddenSyncHtml +
+      '<details class="editorOptions"><summary>' + escXml(pickEnJa('Character colours','キャラクターの配色')) + '</summary>' +
+      '<div class="cc95-palette-bar">' +
+      '<div class="ink-preview-chip">' +
+      d.colours.map((c, i) => `<input type="color" aria-label="Ink ${i + 1}" value="${escXml(c)}">`).join('') +
+      '</div>' +
+      '<div class="yokai-sync-row"><button type="button" id="btnYokaiPullSeal">Pull Seal Colours</button><button type="button" id="btnYokaiPushSeal">Push to Seal</button></div>' +
+      '</div>' +
+      '</details>' +
+      '<details id="ccOutput" class="editorOptions"><summary>' + escXml(pickEnJa('Variants & SVG export','バリエーションとSVG書き出し')) + '</summary><div class="labTools">' +
+      '<button type="button" id="ccBatch4Btn56" title="Generate 4 unlocked character variants as new plates in the series">Add 4 Variants</button>' +
+      '<button type="button" id="saveMonster20">Save Character SVG</button>' +
+      '</div></details>' +
       '<div class="cc56-saved-box">' +
       '<div class="cc56-saved-head">' +
       '<strong>Saved Custom Characters</strong>' +
@@ -1866,8 +1872,6 @@ function builder20(area, s) {
       '</div>' +
       '<div class="cc95-footer-actions">' +
       '<button type="button" id="mutate20">Mutate</button>' +
-      '<button type="button" id="ccBatch4Btn56" title="Generate 4 unlocked character variants as new plates in the series">Add 4 Variants</button>' +
-      '<button type="button" id="saveMonster20">Save Character SVG</button>' +
       '<button type="button" class="primary" id="useMonster20">Apply to seal</button>' +
       '</div>'
   );
@@ -1883,7 +1887,7 @@ function builder20(area, s) {
       starters.classList.toggle('expanded67', on);
       toggle.setAttribute('aria-expanded', String(on));
       toggle.textContent = on ? pickEnJa('Show fewer', '閉じる') :
-        pickEnJa('All characters', 'キャラクター一覧') + ' (' + presets.length + ')';
+        pickEnJa('More characters', 'ほかのキャラクター');
     };
     toggle.onclick = () => expand(!starters.classList.contains('expanded67'));
     expand(false);

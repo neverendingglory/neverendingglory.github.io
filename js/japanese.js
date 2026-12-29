@@ -42,9 +42,6 @@ function renderLetteringPanel(area, s) {
     area,
     tr('Japanese lettering', '和文レタリング'),
     `
- <div class="typo75-launch-bar">
-  <button type="button" id="btnOpenTypoStudio75" class="primary">${tr('Open Lettering Studio →', '文字工房（書体スタジオ）を開く →')}</button>
- </div>
  <label>${tr('Print title in', '印刷する表記')}<select id="mode29"><option value="ja">日本語</option><option value="latin">${tr('Latin alphabet', 'ローマ字')}</option></select></label>
  ${field('jp', tr('Japanese name', '日本語名'), 24)}
  ${field('reading', tr('Reading (optional)', 'ふりがな（任意）'), 12)}
@@ -76,13 +73,16 @@ function renderLetteringPanel(area, s) {
  <option value="kanban">${tr('Wood shop kanban', '木製看板')}</option>
  <option value="manga-callout">${tr('Manga vertical callout', '漫画縦吹き出し')}</option></select></label>
  ${field('strip', tr('Vertical text', '縦書きの文字'), 12)}
+ <details class="editorOptions" id="letterPosition29"><summary>${tr('Position individual letters','文字ごとの位置調整')}</summary>
  <div id="charPosBox29" class="char-pos-box">
-  <strong>${tr('Per-character position & rotation', '1文字ごとの位置・回転')}</strong>
   <div id="charPills29" class="char-pills-row"></div>
   <div class="lab-row"><label>X</label><input id="charDx29" type="range" min="-24" max="24" step="1" value="0"><output id="charDxVal29">0</output></div>
   <div class="lab-row"><label>Y</label><input id="charDy29" type="range" min="-24" max="24" step="1" value="0"><output id="charDyVal29">0</output></div>
   <div class="lab-row"><label>${tr('Rot', '回転')}</label><input id="charRot29" type="range" min="-35" max="35" step="1" value="0"><output id="charRotVal29">0°</output></div>
   <button type="button" id="charReset29">${tr('Reset character offsets', '文字位置をリセット')}</button>
+ </div></details>
+ <div class="typo75-launch-bar">
+  <button type="button" id="btnOpenTypoStudio75">${tr('Advanced typography', '書体の詳細設定')}</button>
  </div>
  <p>${tr('Applies to this plate only. Check the reading and preview before printing.', 'このシールだけに反映します。印刷前に読み方と仕上がりをご確認ください。')}</p>
  <button id="use29" class="primary">${tr('Apply lettering', '文字を適用')}</button>`
@@ -170,6 +170,9 @@ function renderLetteringPanel(area, s) {
   }
   function redraw() {
     const draft = build();
+    const banner = ['left','right'].includes(value('side'));
+    for (const key of ['tatStyle','strip']) el(key).closest('label').hidden = !banner;
+    el('furiArch').closest('label').hidden = !value('reading');
     syncCharEditor(draft.titleText);
     el('use').disabled = !draft.titleText;
     pic.innerHTML = draft.titleText ? labPreview(draft) : '';
@@ -209,7 +212,13 @@ function renderLetteringPanel(area, s) {
   };
   const openTypoBtn = labEl('btnOpenTypoStudio75');
   if (openTypoBtn) {
-    openTypoBtn.onclick = () => renderTypographyStudio75(area, s, () => renderLetteringPanel(area, s));
+    openTypoBtn.onclick = () => {
+      const fields = Array.from(area.childNodes);
+      renderTypographyStudio75(area, s, () => {
+        area.replaceChildren(...fields);
+        openTypoBtn.focus();
+      }, build());
+    };
   }
   redraw();
   document.fonts.ready.then(() => {
@@ -761,9 +770,9 @@ function buildMiniTreatmentSvg75(sampleText, fontFamily, draft, patch) {
   </svg>`;
 }
 
-function renderTypographyStudio75(area, s, onBack) {
+function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   const t = pickEnJa;
-  const draft = structuredClone(s);
+  const draft = structuredClone(initialDraft);
   if (typeof draft.autoTitle31 === 'undefined') draft.autoTitle31 = true;
 
   let scriptFilter = 'all';
