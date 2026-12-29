@@ -6671,7 +6671,7 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
 }
 #designArt95 img { width: 30px; height: 30px; object-fit: contain; }
 #designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#designArt95 button:first-child::after { content: '›'; margin-inline-start: auto; }
+#designArt95 button:first-child::after { content: ''; margin-inline-start: auto; }
 
 :is(#foilSamples97,#borderSamples99) {
   display: grid;
@@ -10107,8 +10107,15 @@ body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry12
 }
 
 /* Fletched arrows echo the yabane motif on the printed seals. */
-button .yabane {
-  display:inline-block; width:22px; height:14px; vertical-align:middle;
+:is(#prodCostEstimator,#prodPrintEduCard41) > summary { list-style:none }
+:is(#prodCostEstimator,#prodPrintEduCard41) > summary::-webkit-details-marker { display:none }
+:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before { content:''; margin-inline-end:7px; color:var(--red) }
+:is(#prodCostEstimator,#prodPrintEduCard41)[open] > summary::before { transform:rotate(90deg) }
+button .yabane,
+#designArt95 button:first-child::after,
+:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
+body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
+  display:inline-block; width:22px; height:14px; flex:none; vertical-align:middle;
   background:currentColor; pointer-events:none;
   clip-path:polygon(0 18%,24% 18%,38% 43%,65% 43%,56% 0,100% 50%,56% 100%,65% 57%,38% 57%,24% 82%,0 82%,14% 50%);
 }
@@ -10117,3 +10124,9 @@ button .yabane.prev { transform:scaleX(-1) }
 #range128 i { width:6px; height:6px; background:currentColor; opacity:.38; transform:rotate(45deg) }
 #range128 i.current { background:var(--accent); opacity:1; width:9px; height:9px }
 #pressHeader #shelf90[hidden] { display:none!important }
+
+#designArt95 button:first-child::after,
+:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
+body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
+  width:16px; height:11px; color:var(--red);
+}

@@ -50,6 +50,8 @@ function mountCreateSidebar(box, open) {
  <button id="btnCreatePreflight" type="button">Check whole series</button>
  <output id="createKitSummary"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete prism seal + backing card + proof sheet release ZIP">Save complete seal &amp; card kit (.ZIP)</button>
  <div class="create-btn-row" id="createFinishExtrasRow85"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
+  labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
+  labEl('btnDownloadSticker').style.setProperty('--chrome-ico', studioIconMask('Save'));
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
     const clean = Array.isArray(saved)

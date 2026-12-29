@@ -3528,7 +3528,8 @@ function installLabShell(open, dlg) {
     const head = document.createElement('h3');
     head.textContent = 'Production';
     head.className = 'productionTitle64';
-    const guide = makeLabButton(pickEnJa('Guided export →','書き出しガイド →'), () => window.openExportWizard94());
+    const guide = makeLabButton(pickEnJa('Guided export','書き出しガイド'), () => window.openExportWizard94());
+    guide.insertAdjacentHTML('beforeend', ' <span class="yabane" aria-hidden="true"></span>');
     guide.id = 'btnProdExportWizard';
     guide.className = 'prod-primary-btn';
     box.append(head, guide);
@@ -3609,7 +3610,7 @@ function installLabShell(open, dlg) {
             .map(([tid, en, ja]) => `<button type="button" class="prod-edu-chip41" data-edu-topic="${tid}">${escXml(pickEnJa(en, ja))}</button>`)
             .join('') +
         `</div>` +
-        `<button type="button" id="btnOpenPrintGuide41" class="prod-edu-open41">${escXml(pickEnJa('Open Interactive Print Guide (10) →', '印刷ガイドを開く（全10項目）→'))}</button>` +
+        `<button type="button" id="btnOpenPrintGuide41" class="prod-edu-open41">${escXml(pickEnJa('Open Interactive Print Guide (10)', '印刷ガイドを開く（全10項目）'))} <span class="yabane" aria-hidden="true"></span></button>` +
       `</div>`;
     eduDet.querySelectorAll('[data-edu-topic]').forEach((btn) => {
       btn.onclick = () => window.openPrintEducationStudio41?.(btn.dataset.eduTopic, btn);

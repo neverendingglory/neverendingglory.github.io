@@ -3153,22 +3153,30 @@ function renderCardFitPanel(area) {
 
 // Small interface illustrations. Kept outside the artwork SVGs and export pipeline.
 const TOOL_ICON_PATHS = {
+  Undo:'M4 10H14Q21 10 21 18L18 15M4 10l6-6-1 6 1 6z',
+  Redo:'M20 10H10Q3 10 3 18L6 15M20 10l-6-6 1 6-1 6z',
+  Upload:'M12 16V3M7 8l5-5 5 5M3 15v5h18v-5M6 20v2m12-2v2',
+  Panel:'M3 4h18v16H3zM10 4v16M3 9h7M3 15h7',
+  Shuffle:'M3 6h3c6 0 6 12 12 12h3M3 18h3q2 0 4-3M14 9q2-3 4-3h3M17 3l4 3-4 3M17 15l4 3-4 3',
+  Menu:'M3 5h18M5 12h14M3 19h18',
+  Pan:'M7 12V6a1.6 1.6 0 0 1 3.2 0v5-7a1.6 1.6 0 0 1 3.2 0v7-5a1.6 1.6 0 0 1 3.2 0v6-3a1.6 1.6 0 0 1 3.2 0v5l-3 7H9l-6-8q-1-4 4-1Z',
+  Fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M12 7l5 5-5 5-5-5z',
   Variations:'M12 20L3 9a13 13 0 0 1 18 0zM12 20V5M12 20L7 6.5M12 20l5-13.5',
-  Collections:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  Favourites:'M12 2l3 6.5 7 .9-5.2 5 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-5 7-.9z',
+  Collections:'M12 2l4 4-4 4-4-4zM6 8l4 4-4 4-4-4zM18 8l4 4-4 4-4-4zM12 14l4 4-4 4-4-4z',
+  Favourites:'M12 8C4-1 1 10 8 11 0 14 7 23 11 16 10 25 21 21 16 15 25 17 23 6 16 10 22 3 11-1 12 8ZM12 12h.1',
   Recent:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
-  Search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
-  Layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  Search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M6.5 10a3.5 3.5 0 0 1 3.5-3.5M15 15l6 6M15 18l3-3M18 21l3-3',
+  Layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5M9 7h6',
   'Layout check':'M21 10V3H3v18h8M3 9h17M9 9v12m4-5 3 3 6-6',
-  Lettering:'M4 8V4h16v4M12 4v16m-4 0h8',
-  'Series names':'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h9',
+  Lettering:'M4 20l2-5L18 3l3 3L9 18zM14 7l3 3M3 22q6-2 10-1h8',
+  'Series names':'M5 3h14v18H5zM15 3v18M9 7h2M9 11h2M9 15h2',
   'Vintage print':'M4 4h16v16H4zM8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2zM11 11h2v2h-2z',
   Surfaces:'M2 8q5-6 10 0t10 0M2 13q5-6 10 0t10 0M2 18q5-6 10 0t10 0',
   'Card fit':'M6 2h12v20H6zM9 12h6v6H9zM9 6h6',
   Borders:'M3 3h18v18H3zM7 11V7h4m2 0h4v4m0 2v4h-4m-2 0H7v-4',
   Crests:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6l6 6-6 6-6-6zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
   Hanko:'M4 4h16v16H4zM8 8h8m-6 0v8m4-8v8M7 12h10',
-  Templates:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  Templates:'M3 4h18v16H3zM10 4v16M3 12h7M14 8h3M14 12h3M14 16h3',
   'Kit themes':'M4 4h8v8H4zM15 4h5v16H9v-5M3 16v4h3',
   Colourways:'M18 3l3 3-9 9-4 1 1-4 9-9zM6 18c-1.5 0-3 1.2-3 3 2.5 0 4.5-1 4.5-3 0-.8-.7-1.5-1.5-1.5zM15 6l3 3',
   Foil:'M12 2l8 10-8 10-8-10zM12 2v20M4 12h16',
@@ -3176,7 +3184,7 @@ const TOOL_ICON_PATHS = {
   'Light table':'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
   Rarity:'M12 3a8 8 0 1 0 7 12c-2 1-5 0-5-3s2-4 2-6a4 4 0 0 0-4-3zM11 8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 1 1 0-2.4',
   Artwork:'M4 4h16M4 20h16M6 4v16h12V4M8 15l3-4 2 2 2-3 3 5M14 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
-  'Character library':'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
+  'Character library':'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16M5 9h1M17 9h1',
   Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
@@ -3187,16 +3195,27 @@ const TOOL_ICON_PATHS = {
   'Print run':'M6 9V3h12v6M6 17H2V9h20v8h-4m-12-3h12v7H6zM17 12h1',
   'Print check':'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',
   'ICC proof':'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M13 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0M21 15a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
-  History:'M3 11a9 9 0 1 1 1 6M3 5v6h6m3-4v6l4 2',
+  History:'M4 9a9 9 0 1 1 0 7M3 4l1 6 6-2M12 7v5l4 3',
   QR:'M3 3h18v18H3zM6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h4v2h-2v2h2',
-  Save:'M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5M7 20v-2h10v2',
+  Save:'M12 2v13M7 10l5 5 5-5M3 15v5h18v-5M6 20v2m12-2v2',
   Fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 8h8v8H8z'
 };
-function applyToolIcon(button, key) {
+// Share the same engraved motifs in the toolbar, tool lists and Design Lab.
+function studioIconMask(key) {
   const path = TOOL_ICON_PATHS[key];
-  if (!button || !path) return;
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
-  button.style.setProperty('--tool-icon','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+for (const [id, key] of Object.entries({
+  btnLabSearch:'Search', btnLayers:'Layers', toggleLayers98:'Layers', explore:'Variations',
+  btnMainUndo:'Undo', btnMainRedo:'Redo', btnHeaderExport:'Save', btnToggleSidebar:'Panel',
+  btnShuffleStyle:'Shuffle', btnFocusStage:'Fit', panDesk:'Pan', btnHeaderMenu:'Menu'
+})) {
+  document.getElementById(id)?.style.setProperty('--chrome-ico', studioIconMask(key));
+}
+function applyToolIcon(button, key) {
+  if (!button || !TOOL_ICON_PATHS[key]) return;
+  button.style.setProperty('--tool-icon',studioIconMask(key));
   button.classList.add('has-tool-icon');
 }
 
