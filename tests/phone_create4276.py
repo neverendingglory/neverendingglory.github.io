@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             if step==1:
                 assert color('#btnCreateUpload')!=color('#createPager62 button:last-child')
             elif step==2:
-                assert p.is_visible('#simpleGuide') and p.locator('.pair-side').count()==2
+                assert p.is_visible('#simpleGuide') and p.evaluate("ui.mode === 'sticker-back'") and not p.is_visible('#btnEditUraCopy')
             else:
                 assert color('#btnDownloadSticker')!=color('#createPackaging')
                 if lang=='ja': assert 'シール' in p.inner_text('#btnDownloadSticker')

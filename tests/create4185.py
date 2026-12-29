@@ -1,4 +1,4 @@
-"""Verify v41.85: Simplified Create workflow (Design, Character, Seal back, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
+"""Verify v41.85: Simplified Create workflow (Design, Creature, Details, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -20,9 +20,9 @@ with sync_playwright() as w:
     p.goto((root / 'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
 
-    # 1. Verify step names are Design, Character, Seal back, Finish with daiji seals
+    # 1. Verify step names are Design, Creature, Details, Finish with daiji seals
     step_texts = p.eval_on_selector_all('#createStepNav button', 'bs => bs.map(b => b.textContent.trim())')
-    assert step_texts == ['1 Design', '2 Character', '3 Seal back', '4 Finish'], step_texts
+    assert step_texts == ['Design', 'Creature', 'Details', 'Finish'], step_texts
     kanji = p.eval_on_selector_all('#compactToolsBar > label[data-step-kanji]', 'ls => ls.map(l => l.dataset.stepKanji)')
     assert kanji == ['壱', '弐', '参', '肆'], kanji
 
@@ -97,15 +97,21 @@ with sync_playwright() as w:
     assert p.is_visible('#inpCreateBadgeNum') and p.is_visible('#inpCreateSeriesName')
     p.click('#createStepNav button:nth-child(3)')
     assert p.is_visible('#simpleGuide') and not p.is_visible('#inpCreateQrUrl')
-    assert p.locator('.pair-side').count()==2
-    p.click('[data-layout=rumour]')
-    p.click('.edit-note')
-    p.fill('#simpleGuide textarea','Whispers at midnight.')
-    p.wait_for_function("document.querySelector('.pair-side [data-product-kind=sticker-back]').textContent.includes('Whispers at midnight.')")
-    p.click('[data-layout=stats]')
-    p.click('[data-layout=rumour]')
-    assert p.inner_text('.guide-copy p')=='Whispers at midnight.'
+    assert p.evaluate("ui.mode === 'sticker-back'")
+    assert not p.is_visible('#btnEditUraCopy') and not p.locator('#simpleGuide textarea').count()
+    generated = {}
+    for mode in ('lore','rumour','stats'):
+        p.click(f'[data-layout={mode}]')
+        old = p.inner_text('.guide-copy p')
+        p.click('.guide-copy button')
+        result = p.inner_text('.guide-copy p')
+        assert result and result != old and result != 'BAD PULL TOYS'
+        generated[mode] = result
+    for mode, expected in generated.items():
+        p.click(f'[data-layout={mode}]')
+        assert p.inner_text('.guide-copy p') == expected
     p.click('#createStepNav button:nth-child(4)')
+    assert p.locator('.pair-side').count()==2
     for button in ('btnDownloadSticker','createBackPng','createPairZip','btnCreateTransparent','createPackaging'):
         assert p.is_visible('#'+button)
 

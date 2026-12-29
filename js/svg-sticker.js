@@ -1863,14 +1863,13 @@ function sealBackContent(c) {
   const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
   const effWeight = (c && c.uraWeight && c.uraWeight.trim()) || card?.statWeight || '22,000t';
   const effOrigin = (c && c.uraOrigin && c.uraOrigin.trim()) || card?.statOrigin || 'TOKYO BAY';
-  const loreRaw =
-      (c && c.uraLore && c.uraLore.trim()) ||
-      (card && card.backLore && card.backLore.trim()) ||
-      `${titleStr} — ${effOrigin} · HT ${effHeight} · WT ${effWeight}. ${colourwayStr} soft-vinyl edition specimen seal.`;
-  const rumorText =
-    (c && c.uraRumor && c.uraRumor.trim()) ||
-    (card && card.eggCaption && card.eggCaption.trim()) ||
-    `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
+  const turn = (c?.guideSeed >>> 0) % 1000000;
+  const loreRaw = c?.uraLore?.trim() || card?.backLore?.trim() ||
+    sealSuggestion(c || {},'lore',turn).uraLore;
+  const caption = card?.eggCaption?.trim();
+  const rumorText = c?.uraRumor?.trim() ||
+    (caption && caption.toLowerCase() !== brandStr.toLowerCase() && caption.toUpperCase() !== 'BAD PULL TOYS' ? caption : '') ||
+    sealSuggestion(c || {},'rumour',turn).uraRumor;
   return {titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,loreRaw,rumorText};
 }
 

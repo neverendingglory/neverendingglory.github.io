@@ -38,6 +38,10 @@ function placeAnchor130(anchor,x,y) {
 }
 
 let pendingView130 = 0;
+function stageZoomLimit() {
+  return ui.mode === 'kit' && document.body.dataset.workspace === 'Create' ? 260 : 180;
+}
+
 function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
   const sc = document.getElementById('stageScroll');
   const rect = sc.getBoundingClientRect();
@@ -46,7 +50,7 @@ function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
   const anchor = keepAutoFit || keepActualZoom ? null : anchorPt?.anchor || deskAnchor130(x,y);
   if (!keepAutoFit) ui.autoFit = false;
   if (!keepActualZoom) ui.actualZoom = false;
-  ui.zoom = Math.max(20, Math.min(180, val));
+  ui.zoom = Math.max(20, Math.min(stageZoomLimit(), val));
   document.getElementById('zoomLabel').textContent = ui.zoom + '%';
   syncFitButtonUI();
   renderStage();
@@ -147,7 +151,8 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  const cap = ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare ? 180 :
+  const cap = document.body.dataset.workspace === 'Create' ? stageZoomLimit() :
+    ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare ? 180 :
     document.body.classList.contains('is-stage-focused') ? 180 :
     ui.mode === 'kit' || ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
@@ -1936,7 +1941,7 @@ function init() {
       event.stopPropagation();
       const pair = touchPair();
       const anchor = pinchState.anchor;
-      const zoom = Math.max(20, Math.min(180, Math.round(pinchState.zoom * pair.distance / pinchState.distance)));
+      const zoom = Math.max(20, Math.min(stageZoomLimit(), Math.round(pinchState.zoom * pair.distance / pinchState.distance)));
       cancelAnimationFrame(pinchRaf);
       pinchRaf = requestAnimationFrame(() => {
         pinchRaf = 0;

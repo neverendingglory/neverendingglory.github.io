@@ -1508,6 +1508,7 @@ function makeSticker(o) {
     tategakiSide: 'none',
     tategakiText: '怪獣標本',
     uraInfoMode: '',
+    guideSeed: Math.floor(Math.random()*1000000),
     uraLore: '',
     uraRumor: '',
     uraHeight: '',

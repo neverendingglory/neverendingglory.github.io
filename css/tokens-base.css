@@ -2147,9 +2147,7 @@ body[data-workspace='Create']
 body[data-workspace='Create'] #selWorkspace {
   order: -2;
 }
-body[data-workspace='Create'] #btnLabSearch {
-  order: -1;
-}
+
 #compactToolsBar .create-intro small {
   font: 600 10px monospace;
   letter-spacing: 1.5px;

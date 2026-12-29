@@ -712,8 +712,8 @@ function mountCreateSidebar(box, open) {
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
   const steps = [
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
-    ['btnCreateUpload',['Character','キャラクター','角色','角色','캐릭터','ตัวละคร']],
-    ['simpleGuide',['Seal back','裏面','背面','背面','뒷면','ด้านหลัง']],
+    ['btnCreateUpload',['Creature','キャラクター','角色','角色','캐릭터','ตัวละคร']],
+    ['simpleGuide',['Details','裏面','背面','背面','뒷면','ด้านหลัง']],
     ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
@@ -749,7 +749,7 @@ function mountCreateSidebar(box, open) {
   previous.type = next.type = 'button';
   footer.append(previous,next);
   let selected = Number(box.dataset.lastStep || 0);
-  const visited = new Set();
+
   function describeStep() {
     const s = stickers[ui.activeIdx];
     if (selected === 2) syncGuide();
@@ -777,8 +777,8 @@ function mountCreateSidebar(box, open) {
     });
     Array.from(jumps.children).forEach((b,i)=>{
       b.setAttribute('aria-current', i===selected ? 'step' : 'false');
-      b.setAttribute('aria-label', (i+1)+' / 4 · '+labels[i]);
-      b.textContent = (i<selected && visited.has(i)?'✓ ': (i+1)+' ')+labels[i];
+      b.setAttribute('aria-label', labels[i]);
+      b.textContent = labels[i];
     });
   }
   // Keep phone positions on the workspace node across sidebar rebuilds.
@@ -789,8 +789,10 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
-    if (move && ((i === 2 && ui.mode === 'sticker') || (i < 2 && ui.mode === 'sticker-back'))) labEl('btnModeKit').click();
-    visited.add(selected);
+    if (move && selected !== i) {
+      const target = i === 2 ? 'sticker-back' : 'kit';
+      if (ui.mode !== target) labEl(i === 2 ? 'btnModeStickerBack' : 'btnModeKit').click();
+    }
     selected = Math.max(0,Math.min(3,i));
     box.dataset.lastStep = selected;
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
@@ -849,7 +851,7 @@ function mountCreateSidebar(box, open) {
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
     labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
     renderFeaturedLooks();
-    tour.querySelector('p').textContent = pickEnJa('Choose a design, add your character, then customise the seal back and download both sides.', 'デザインとキャラクターを選び、裏面を編集して両面を保存します。');
+    tour.querySelector('p').textContent = pickEnJa('Choose a design, add your creature, then choose the details and download both sides.', 'デザインとキャラクターを選び、裏面を編集して両面を保存します。');
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     showPalettes128(!palBox.classList.contains('short128'));
@@ -1102,10 +1104,10 @@ function restoreSidebarTabs() {
 
 // Heads use the same editable parts as Design Lab → Builder.
 
-// Keep suggestions separate from the printed copy until the user accepts them.
+// The guide reads the same effective fields as the printed reverse.
 function mountSealGuide(root) {
   const current = () => stickers[ui.activeIdx];
-  let lastSeal, lastMode, lastLang, turn = 0;
+  let lastSeal, lastMode, lastLang, lastProfile;
   function commit(patch) {
     if (historyDebounceTimer !== null) commitHistoryNow();
     Object.assign(current(), patch);
@@ -1120,22 +1122,15 @@ function mountSealGuide(root) {
     const t = pickEnJa;
     const stats = mode === 'stats', rumour = mode === 'rumour';
     const field = rumour ? 'uraRumor' : 'uraLore';
-    const source = labEl(rumour ? 'sUraRumor' : 'sUraLore');
-    const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang;
+    const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang || lastProfile !== seal.monsterProfile43;
     const q = sel => root.querySelector(sel);
     if (rebuild) {
       lastSeal = seal;
       lastMode = mode;
       lastLang = studioLang;
       root.innerHTML = `<div class="guide-modes"></div>
-        <div class="guide-copy"><strong></strong><p></p><button type="button" class="edit-note"></button>
-        <textarea hidden rows="4"></textarea></div>
-        <div class="guide-stats"></div>
-        <details class="guide-draft"><summary></summary>
-          <div class="guide-choices"></div><p aria-live="polite"></p>
-          <div class="guide-actions"><button type="button"></button><button type="button"></button></div>
-        </details>
-        <button type="button" class="guide-full"></button>
+        <div class="guide-copy"><strong></strong><p aria-live="polite"></p><button type="button"></button></div>
+        <div class="guide-choices"></div>
         <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
       for (const [key,icon,name] of [
         ['lore','Series names',pickLocaleLabel(['Field notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
@@ -1144,7 +1139,9 @@ function mountSealGuide(root) {
       ]) {
         const btn = makeLabButton(name, () => {
           if ((current().uraInfoMode || card.backInfoMode || 'lore') !== key) {
-            commit({uraInfoMode:key});
+            const blank = ['uraHeight','uraWeight','uraPower','uraSpeed','uraDefense'].every(k => seal[k] == null || seal[k] === '');
+            const initial = key === 'stats' && blank ? sealSuggestion(seal,key,seal.guideSeed >>> 0) : {};
+            commit({uraInfoMode:key,...initial});
             q('[aria-pressed=true]').focus({preventScroll:true});
           }
         });
@@ -1153,48 +1150,8 @@ function mountSealGuide(root) {
         applyToolIcon(btn,icon);
         q('.guide-modes').append(btn);
       }
-      q('.guide-copy').hidden = stats;
-      q('.guide-stats').hidden = !stats;
-      const edit = q('.edit-note'), area = q('textarea');
-      area.maxLength = source.maxLength;
-      area.setAttribute('aria-label',q('[aria-pressed=true]').textContent);
-      edit.textContent = t('Edit text','文章を編集');
-      edit.onclick = () => {
-        area.hidden = !area.hidden;
-        q('.guide-copy p').hidden = !area.hidden;
-        edit.textContent = area.hidden ? t('Edit text','文章を編集') : t('Done','完了');
-        if (!area.hidden) {
-          if (!area.value) area.value = q('.guide-copy p').textContent.slice(0,area.maxLength);
-          area.focus();
-        } else sync();
-      };
-      area.oninput = () => {
-        source.value = area.value;
-        source.dispatchEvent(new Event('input',{bubbles:true}));
-        sync();
-      };
-      if (stats) {
-        for (const [key,name] of [['Height','Height|身長'],['Weight','Weight|体重'],['Origin','Origin|出身'],['Power','Power|力'],['Defense','Defence|防御'],['Speed','Speed|速さ']]) {
-          const src = labEl('sUra'+key);
-          const input = src.cloneNode(false);
-          input.removeAttribute('id');
-          input.removeAttribute('class');
-          input.dataset.stat = key;
-          const label = document.createElement('label');
-          label.textContent = t(...name.split('|'));
-          const value = document.createElement('output');
-          label.append(input,value);
-          input.oninput = () => {
-            src.value = input.value;
-            src.dispatchEvent(new Event('input',{bubbles:true}));
-            if (input.type === 'range') value.textContent = input.value;
-          };
-          q('.guide-stats').append(label);
-        }
-      }
-      const profile = guideLibrary48(seal.monsterProfile43 || {});
-      const traits = {...(staleGuide55(seal,seal.monsterProfile43) ? {} : profile.observed), ...creatorTraits43(seal.builder20), ...profile.traits};
-      const language = profile.language === 'ja' || (!seal.monsterProfile43 && studioLang === 'ja');
+      lastProfile = seal.monsterProfile43;
+      const {profile,traits,ja} = sealGuideModel(seal);
       const choices = q('.guide-choices');
       function choose(label,options,value) {
         const row = document.createElement('label');
@@ -1218,40 +1175,23 @@ function mountSealGuide(root) {
       }
       powers();
       kind.onchange = () => { powers(); suggest(); };
-      const voice = stats ? choose(t('Size','大きさ'),guideScales47,profile.scale) :
-        choose(t('Voice','文体'),guideVoices50,profile.voice);
-      if (rumour) voice.parentElement.hidden = true;
-      const draft = q('.guide-draft');
-      draft.querySelector('summary').textContent = stats ? t('Generate stats','能力値を作成') : t('Generate text','文章を作成');
-      const [again,apply] = q('.guide-actions').children;
-      again.textContent = t('Another','別の案');
-      again.hidden = stats;
-      again.onclick = () => { turn++; suggest(); };
+      const again = q('.guide-copy button');
+      again.textContent = t('Generate another','再生成');
+      again.onclick = () => suggest();
       function suggest() {
-        const model = {...traits,kind:kind.value};
-        const specimen = guideSpecimen47(model,stats ? voice.value : profile.scale,language,turn,power.value);
-        const lines = fieldDrafts43(model,seal.titleText,language,turn,voice.value,power.value,profile.ecology);
-        const text = rumour ? specimen.rumour : lines[power.options.length > 1 ? 2 : turn % lines.length];
-        const {uraHeight,uraWeight,uraPower,uraDefense,uraSpeed} = specimen.stats;
-        q('.guide-draft p').textContent = stats
-          ? `${uraHeight} · ${uraWeight} · PWR ${uraPower} · DEF ${uraDefense} · SPD ${uraSpeed}`
-          : text;
-        apply.textContent = stats ? t('Apply stats','能力値を適用') : t('Use this text','文章を適用');
-        apply.onclick = () => {
-          const updated = {...seal.monsterProfile43,traits:{...seal.monsterProfile43?.traits,kind:kind.value},power:power.value,language:language?'ja':'en'};
-          updated[stats?'scale':'voice'] = voice.value;
-          area.hidden = true;
-          edit.textContent = t('Edit text','文章を編集');
-          q('.guide-copy p').hidden = false;
-          commit({monsterProfile43:updated,uraInfoMode:mode,...(stats ? specimen.stats : {[field]:text})});
-          draft.open = false;
-        };
+        const updated = {...seal.monsterProfile43,traits:{...seal.monsterProfile43?.traits,kind:kind.value},
+          power:power.value,language:ja?'ja':'en'};
+        const model = sealGuideModel({...seal,monsterProfile43:updated});
+        let turn = Math.floor(Math.random()*1000000);
+        const previous = q('.guide-copy p').textContent;
+        let patch;
+        for (let attempt=0;attempt<12;attempt++) {
+          patch = sealSuggestion(seal,mode,turn++,model);
+          if (stats ? patch.uraHeight !== seal.uraHeight : patch[field] !== previous) break;
+        }
+        commit({monsterProfile43:updated,uraInfoMode:mode,...patch});
+        q('.guide-copy button').focus({preventScroll:true});
       }
-      suggest();
-      draft.open = !stats && !seal[field]?.trim();
-      const advanced = q('.guide-full');
-      advanced.textContent = t('Advanced Monster Guide','妖怪生態図鑑');
-      advanced.onclick = () => openFieldGuide43(advanced);
       q('.guide-paper summary').textContent = t('Liner stock & peel line','台紙と剥離線');
       for (const original of document.querySelectorAll('.ura-stock-pill')) {
         const btn = makeLabButton(original.textContent,()=>original.click());
@@ -1262,20 +1202,13 @@ function mountSealGuide(root) {
       q('.guide-paper label').append(t(' Show peel line in preview only',' プレビューのみ剥離線を表示'));
       q('.guide-paper input').onchange = () => labEl('btnTogglePeelSlit').click();
     }
-    const copy = seal[field] || '';
     q('.guide-copy strong').textContent = t('On this seal','印刷内容');
     const content = sealBackContent(seal);
-    const fallback = rumour ? content.rumorText : content.loreRaw;
-    q('.guide-copy p').textContent = copy.trim() || fallback?.trim() || t('Automatic text · see preview','自動テキスト・プレビュー参照');
-    const area = q('textarea');
-    if (area.value !== copy && (area.hidden || document.activeElement !== area)) area.value = copy;
-    area.placeholder = fallback || '';
-    for (const input of root.querySelectorAll('[data-stat]')) {
-      const src = labEl('sUra'+input.dataset.stat);
-      if (input.type !== 'range') input.placeholder = content['eff'+input.dataset.stat];
-      if (src.value !== input.value) input.value = src.value;
-      if (input.type === 'range') input.nextElementSibling.textContent = input.value;
-    }
+    q('.guide-copy p').textContent = stats
+      ? [content.effHeight,content.effWeight,content.effOrigin].join(' · ') + '\n' +
+        'PWR ' + (seal.uraPower ?? card.statPower ?? 85) + ' · DEF ' + (seal.uraDefense ?? card.statDefense ?? 70) +
+        ' · SPD ' + (seal.uraSpeed ?? card.statSpeed ?? 60)
+      : rumour ? content.rumorText : content.loreRaw;
     for (const b of root.querySelectorAll('[data-stock]')) b.setAttribute('aria-pressed',String(b.dataset.stock === (ui.stickerBackStock || 'washi')));
     q('.guide-paper input').checked = ui.stickerBackSlit !== false;
   }

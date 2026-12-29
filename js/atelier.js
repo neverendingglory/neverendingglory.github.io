@@ -3314,16 +3314,15 @@ function installLabShell(open, dlg) {
     phoneTools.hidden = !phoneHeader73.matches;
     if (phoneHeader73.matches) {
       phoneTools.append(search);
-      if (create) phoneTools.append(layers);
-      else layerDrawer.append(layers);
+      layerDrawer.append(layers);
       phoneTools.append(variations, shuffle, series, shelf);
     } else {
       labEl('headerViewModes').before(series);
       labEl('headerModeStrip').append(shelf, shuffle);
       if (create) {
-        labEl('headerLabGroup').append(search, layers, variations);
-        // Design Lab hides the Create mode strip. Keep the single Search button accessible.
-        if (inLab) labEl('btnHeaderMenu').before(search);
+        labEl('headerLabGroup').append(variations);
+        layerDrawer.append(layers);
+        labEl('btnHeaderMenu').before(search);
       }
       else {
         labEl('btnHeaderMenu').before(search);

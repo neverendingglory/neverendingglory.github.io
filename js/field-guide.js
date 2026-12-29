@@ -1060,3 +1060,29 @@ function reviewSeries49(parent, active, draft, turn) {
   draw();
   dlg.showModal();
 }
+
+function sealGuideModel(seal) {
+  const profile = guideLibrary48(seal.monsterProfile43 || {});
+  const observed = staleGuide55(seal,seal.monsterProfile43) ? {} : profile.observed;
+  const traits = {...observed, ...creatorTraits43(seal.builder20), ...profile.traits};
+  const ja = profile.language === 'ja' || (!seal.monsterProfile43 && studioLang === 'ja');
+  return {profile,traits,ja};
+}
+
+// Derive the initial suggestion from the saved seed so zoom and export agree.
+function sealSuggestion(seal, mode, turn, model = sealGuideModel(seal)) {
+  const {traits,profile,ja} = model;
+  if (mode === 'lore') {
+    const lines = fieldDrafts43(traits,seal.titleText,ja,turn,profile.voice,profile.power,profile.ecology);
+    return {uraLore:lines[turn % lines.length]};
+  }
+  const scales = Object.keys(guideScales47);
+  const scale = mode === 'stats' ? scales[turn % scales.length] : profile.scale;
+  const {rumour,stats} = guideSpecimen47(traits,scale,ja,turn,profile.power);
+  if (mode === 'rumour') return {uraRumor:rumour};
+  for (const [i,key] of ['uraPower','uraDefense','uraSpeed'].entries()) {
+    const delta = Math.floor(turn / (17 ** i)) % 17 - 8;
+    stats[key] = Math.min(100,Math.max(0,stats[key]+delta));
+  }
+  return stats;
+}

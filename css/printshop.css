@@ -10169,3 +10169,23 @@ body[data-workspace=Create] #stickerViewToggle { display:none!important }
 #simpleGuide .guide-paper div {margin-top:10px}
 #simpleGuide [data-stock]::before {content:'';display:block;background:var(--paper-sample);height:16px;border:1px solid var(--line)}
 #studioSidebar #compactToolsBar #createPackaging {margin-top:14px}
+
+@media (min-width:1024px) {
+  body[data-workspace=Create] #stageScroll #previewMount:has(.pair-side) {
+    padding-block:clamp(14px,2.6vh,30px)!important;
+  }
+}
+.pair-side:first-child .pair-label::before {content:'表'}
+.pair-side:last-child .pair-label::before {content:'裏'}
+.pair-side .pair-label::before {margin-right:6px;color:var(--red);font-weight:500}
+#studioSidebar #compactToolsBar .art-entry128 button {height:auto;align-self:stretch;min-height:76px}
+#studioSidebar #compactToolsBar #simpleGuide .guide-copy button {width:100%}
+#simpleGuide .guide-copy p {white-space:pre-line}
+
+body[data-workspace=Create] #stageSurfaceBar #stickerBackBar:not(.hidden),
+body[data-workspace=Create] #stageSurfaceBar:has(#stickerBackBar:not(.hidden)) {display:none!important}
+@media (min-width:1024px) {
+  body[data-workspace=Create]:has(#stickerBackBar:not(.hidden)) #stageScroll #previewMount {
+    padding-block:clamp(14px,2.6vh,30px)!important;
+  }
+}
