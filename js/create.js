@@ -33,23 +33,15 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
- <div class="brand-row128"><button id="btnCreateUploadLogo" title="Upload your studio logo for the backing card header">Upload logo <em data-card-scope class="scope-badge scope-series">Series</em></button><small id="brandHint128"></small></div>
- <label for="inpCreateQrUrl"><span class="create-step-title85">Details</span> <em data-card-scope class="scope-badge scope-series">Series</em></label>
- <label class="create-field-lbl qr-link76" for="inpCreateQrUrl">QR code link</label>
- <input id="inpCreateQrUrl" type="url" placeholder="https://instagram.com/yourstudio" autocomplete="url">
- <div class="create-qr-row">
-  <label class="create-qr-check"><input type="checkbox" id="chkCreateQr"> Show QR on card back</label>
-  <select id="selCreateQrStyle" aria-label="QR style"><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="dots">Dots</option><option value="kaiju">Kaiju</option></select>
- </div>
+ <label><span class="create-step-title85">Seal back</span></label>
+ <div id="simpleGuide"></div>
  <label><span class="create-step-title85">Finish</span></label>
  <button id="btnDownloadSticker">Download seal PNG</button>
  <button type="button" id="btnCreateTransparent"></button>
  <small id="createPngInfo"></small>
- <button type="button" id="btnCreateSetMockup">Full set mockup · 1800 × 1200 PNG</button>
- <button type="button" id="btnCreateSocialMockup">Social mockup · 1200 × 1200 PNG</button>
- <button id="btnCreatePreflight" type="button">Check whole series</button>
- <output id="createKitSummary"></output><button id="btnCreateReleaseKit" class="create-kit-btn" title="Export complete prism seal + backing card + proof sheet release ZIP">Save complete seal &amp; card kit (.ZIP)</button>
- <div class="create-btn-row" id="createFinishExtrasRow85"><button id="btnCheckLayout">Layout check</button><button id="btnOpenHistory">History</button></div>`;
+ <button type="button" id="createBackPng"></button>
+ <button type="button" id="createPairZip"></button>
+ <button type="button" id="createPackaging"></button>`;
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
   labEl('btnDownloadSticker').style.setProperty('--chrome-ico', studioIconMask('Save'));
   function getFeaturedLooks() {
@@ -212,10 +204,6 @@ function mountCreateSidebar(box, open) {
   const creatorBtn = labEl('btnCreateCharacterCreator');
   if (creatorBtn) creatorBtn.onclick = () => window.openCharacters84('builder');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
-  labEl('btnCreateUploadLogo').onclick = () => {
-    labEl('inpLogoLeft')?.click();
-  };
-
   // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
   labEl('btnCreateAutoFit').onclick = async () => {
     const s = stickers[ui.activeIdx];
@@ -567,17 +555,6 @@ function mountCreateSidebar(box, open) {
   const custom = document.createElement('div');
   custom.id = 'createCustomInks';
   palBox.parentElement.after(custom);
-  const updateCardLinkButton=makeLabButton('',()=>{
-    if (card.palettePreset==='sync') return;
-    if (historyDebounceTimer!==null) commitHistoryNow();
-    card.palettePreset='sync';
-    syncAllControls();
-    renderStage();
-    commitHistoryNow();
-    persistStudioState();
-  });
-  updateCardLinkButton.id='btnMatchCardColors';
-  custom.after(updateCardLinkButton);
   custom.before(inkLibraryButton("createInkLibrary"));
   const channels = [
     ['col1','sCol1',['Primary','主色','主色','主色','기본색','สีหลัก']],
@@ -601,12 +578,6 @@ function mountCreateSidebar(box, open) {
     };
   }
   function syncInks(st) {
-    const synced=card.palettePreset==='sync';
-    updateCardLinkButton.disabled=synced;
-    updateCardLinkButton.textContent=(synced ?
-      pickLocaleLabel(['Matching seal colours','シールの色と連動中','已配合貼紙顏色','已匹配贴纸颜色','씰 색상 연동 중','จับคู่สีซีลแล้ว']) :
-      pickLocaleLabel(['Match seal colours','シールの色と連動','配合貼紙顏色','匹配贴纸颜色','씰 색상 맞추기','จับคู่สีซีล']))+' · '+
-      (isActiveCardIndependent()?pickEnJa('This card','専用台紙'):pickEnJa('Shared card','共通台紙'));
     for (const [key,id,labels] of channels) {
       const colour = labEl(id+'QuickInk');
       colour.value = st[key] || labEl(id).value;
@@ -619,87 +590,6 @@ function mountCreateSidebar(box, open) {
     }
   }
 
-  // Instagram / website URL & QR configuration
-  const qrUrlInp = labEl('inpCreateQrUrl');
-  const qrTog = labEl('chkCreateQr');
-  const qrStyle = labEl('selCreateQrStyle');
-  qrUrlInp.oninput = () => {
-    const val = qrUrlInp.value.trim();
-    card.qrUrl = val;
-    if (val && !card.showQr) {
-      card.showQr = true;
-      qrTog.checked = true;
-      const cShow = labEl('cShowQr');
-      if (cShow) cShow.checked = true;
-    }
-    const cUrl = labEl('cQrUrl');
-    if (cUrl) cUrl.value = val;
-    renderStage();
-    scheduleHistoryCommit();
-  };
-  qrTog.onchange = () => {
-    card.showQr = qrTog.checked;
-    const cShow = labEl('cShowQr');
-    if (cShow) cShow.checked = qrTog.checked;
-    renderStage();
-    commitHistoryNow();
-  };
-  qrStyle.onchange = () => {
-    card.qrStyle = qrStyle.value;
-    const cSt = labEl('cQrStyle');
-    if (cSt) cSt.value = qrStyle.value;
-    renderStage();
-    commitHistoryNow();
-  };
-
-  // Complete release kit export
-  bindExportClick('btnCreateSetMockup',pickEnJa('Rendering…','作成中…'),exportFullSetMockup);
-  labEl('btnCreateSocialMockup').onclick = () => labEl('btnExpPromoMockup').click();
-  bindExportClick('btnCreatePreflight',pickEnJa('Checking…','確認中…'),runPreflightPrintCheck);
-  const packRow = document.createElement('div');
-  packRow.className = 'create-btn-row';
-  const hdrBtn = headerButton42();
-  const ofudaBtn = document.createElement('button');
-  ofudaBtn.type = 'button';
-  ofudaBtn.id = 'btnCreateOfuda';
-  ofudaBtn.textContent = pickLocaleLabel([
-    'Ofuda & Senjafuda',
-    'お札・千社札',
-    '御札・千社札',
-    '御札・千社札',
-    '부적 · 센자후다',
-    'แถบยันต์โอฟุดะ',
-  ]);
-  ofudaBtn.title = 'Design vertical yōkai sealing strips or Edo senjafuda collector slips';
-  ofudaBtn.onclick = () => {
-    if (typeof openOfudaStudio === 'function') openOfudaStudio();
-    else labEl('btnModeOfuda')?.click();
-  };
-  const boxBtn = document.createElement('button');
-  boxBtn.type = 'button';
-  boxBtn.id = 'btnCreateBox99';
-  boxBtn.textContent = pickLocaleLabel([
-    'Tuck-Box Dieline',
-    '箱ダイライン',
-    '盲盒刀模',
-    '盲盒刀模',
-    '박스 다이선',
-    'แบบกล่องกระดาษ',
-  ]);
-  boxBtn.title = 'Generate press-ready blind-box & tuck-box flat dielines (100mm cube, mini blind-box, custom mm)';
-  boxBtn.onclick = () => {
-    if (typeof openBoxStudio99 === 'function') openBoxStudio99();
-  };
-  packRow.className = 'create-pack-grid85';
-  packRow.append(hdrBtn, ofudaBtn, boxBtn);
-  labEl('btnCreateReleaseKit').after(packRow);
-  labEl('btnCreateReleaseKit').onclick = () => labEl('btnExpReleaseKit1')?.click();
-
-  function syncScope128() {
-    labEl('brandHint128').textContent = isActiveCardIndependent() ?
-      pickLocaleLabel(['Only this card','この台紙のみ','僅此卡片','仅此卡片','이 카드만','เฉพาะการ์ดนี้']) :
-      pickLocaleLabel(['Brand and logo apply to all shared cards.','ブランドとロゴは共通台紙に反映されます。','品牌與標誌套用於共用卡片。','品牌和标志应用于共享卡片。','브랜드와 로고는 공용 카드에 적용됩니다.','แบรนด์และโลโก้ใช้กับการ์ดที่แชร์ทั้งหมด']);
-  }
   // Share Studio's ranges, font lists, render handlers and undo history.
   const adjustments = [];
   const adjustmentLabels = [];
@@ -785,16 +675,11 @@ function mountCreateSidebar(box, open) {
       badge.classList.toggle('scope-series',!own);
       badge.textContent = own ? 'Plate' : 'Series';
     }
-    const count=stickers.some(st=>st.cardOverride)||ui.kitPerCardBacking ? stickers.length : 1;
-    labEl('createKitSummary').textContent=pickLocaleLabel(['Backing card sets','台紙セット数','背卡組數','背卡套数','카드 세트','ชุดการ์ด'])+' × '+count;
     if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
     if (jpInp && document.activeElement !== jpInp) jpInp.value = s.kanjiText || s.jpName29 || '';
     suggestKana();
     const serRow = Array.isArray(card.credits) ? card.credits.find((r) => /series/i.test(r.label || '')) : null;
     if (seriesInp && document.activeElement !== seriesInp) seriesInp.value = serRow ? serRow.value : '';
-    if (qrUrlInp && document.activeElement !== qrUrlInp) qrUrlInp.value = card.qrUrl || '';
-    if (qrTog) qrTog.checked = !!card.showQr;
-    if (qrStyle) qrStyle.value = card.qrStyle || 'classic';
     if (foilQuick) {
       if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
       foilQuick.value = s.holoStyle || 'prism';
@@ -811,8 +696,6 @@ function mountCreateSidebar(box, open) {
     btnBrowseCollections: 'Collections',
     btnOpenBorders: 'Borders',
     btnOpenFoil: 'Foil',
-    btnCheckLayout: 'Layout check',
-    btnOpenHistory: 'History',
   }))
     labEl(id).onclick = () => open(tab);
   labEl('btnSurpriseStyle').onclick = btnSurpriseStyle;
@@ -830,82 +713,17 @@ function mountCreateSidebar(box, open) {
   const steps = [
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
     ['btnCreateUpload',['Character','キャラクター','角色','角色','캐릭터','ตัวละคร']],
-    ['inpCreateQrUrl',['Details','詳細','詳細','详情','세부정보','รายละเอียด']],
+    ['simpleGuide',['Seal back','裏面','背面','背面','뒷면','ด้านหลัง']],
     ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
-  const detailsRow = document.createElement('div');
-  detailsRow.className = 'create-grid-2';
-  for (const input of [badgeInp,seriesInp]) {
-    const cell = input.parentElement;
-    cell.parentElement.classList.add('singleField62');
-    detailsRow.append(cell);
-  }
-  // Move secondary studio logo upload from Character into Details to group card controls
-  const brandLogoRow = box.querySelector('.brand-row128');
-  // The heading boundaries also determine where canvas edits reveal their fields.
-  const namesRow = title.closest('.create-grid-2');
-  namesRow.before(headings[2]);
-  const story = document.createElement('section');
-  story.id = 'characterBack';
-  story.innerHTML = `<div class="back-caption"><strong></strong><small></small></div>
-    <textarea id="characterLore" rows="3"></textarea>
-    <div class="back-tools">
-      <button type="button" class="back-proof"><span aria-hidden="true"></span></button>
-      <div><button type="button" class="back-guide"></button>
-      <button type="button" class="back-settings" popovertarget="uraBackPopover"></button></div>
-    </div>`;
-  headings[2].before(story);
-  const lore = story.querySelector('textarea');
-  const sourceLore = labEl('sUraLore');
-  const proof = story.querySelector('.back-proof');
-  const guide = story.querySelector('.back-guide');
-  const settings = story.querySelector('.back-settings');
-  settings.onclick = () => {
-    if (ui.mode !== 'sticker-back') labEl('btnModeStickerBack').click();
-  };
-  lore.maxLength = sourceLore.maxLength;
-  lore.oninput = () => {
-    sourceLore.value = lore.value;
-    sourceLore.dispatchEvent(new Event('input', {bubbles:true}));
-    syncCharacterBack();
-  };
-  guide.onclick = () => openFieldGuide43(guide);
-  proof.onclick = () => labEl(ui.mode === 'sticker-back' ? 'lblStickerModeBtn' : 'btnModeStickerBack').click();
-  let lastProof;
-  function syncCharacterBack() {
-    if (selected !== 1 || !story.isConnected) return;
-    const seal = stickers[ui.activeIdx];
-    if (!seal) return;
-    const stats = (seal.uraInfoMode || card.backInfoMode) === 'stats';
-    const label = stats
-      ? pickLocaleLabel(['Seal back · Stats','シール裏・能力','貼紙背面 · 能力','贴纸背面 · 能力','씰 뒷면 · 능력치','หลังสติกเกอร์ · ค่าสถานะ'])
-      : pickLocaleLabel(['Monster description','怪獣の説明','怪獸介紹','怪兽介绍','괴수 설명','คำบรรยายสัตว์ประหลาด']);
-    story.querySelector('strong').textContent = label;
-    lore.setAttribute('aria-label', label);
-    lore.hidden = stats;
-    if (lore.value !== (seal.uraLore || '')) lore.value = seal.uraLore || '';
-    lore.placeholder = card.backLore?.trim() || pickLocaleLabel(['Describe its habitat, powers or habits…','生息地や能力、習性など…','描述棲息地、能力或習性…','描述栖息地、能力或习性…','서식지, 능력, 습성…','ถิ่นอาศัย พลัง หรือนิสัย…']);
-    story.querySelector('small').textContent = stats ? '' : lore.value.length + ' / ' + lore.maxLength;
-    guide.textContent = pickLocaleLabel(['Build description','説明を作成','建立描述','生成描述','설명 만들기','สร้างคำบรรยาย']);
-    settings.textContent = pickLocaleLabel(['Seal back settings','シール裏の設定','貼紙背面設定','贴纸背面设置','씰 뒷면 설정','ตั้งค่าหลังสติกเกอร์']);
-    proof.title = ui.mode === 'sticker-back'
-      ? pickLocaleLabel(['Show seal front','シール表を表示','顯示正面','显示正面','앞면 보기','ดูด้านหน้า'])
-      : pickLocaleLabel(['View seal back','シール裏を表示','檢視背面','查看背面','뒷면 보기','ดูด้านหลัง']);
-    proof.setAttribute('aria-label', proof.title);
-    const svg = renderStickerBackSVG(seal, 'character-back-', {showPeelSlit:ui.stickerBackSlit !== false});
-    if (svg !== lastProof) proof.firstElementChild.innerHTML = lastProof = svg;
-  }
-  box.syncCharacterBack = syncCharacterBack;
+  const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings[1].classList.add('sr-only-create');
-  business.closest('.create-grid-2').after(detailsRow);
-  if (brandLogoRow) detailsRow.after(brandLogoRow);
-
-  const previewBack = makeLabButton('', () => labEl('btnModeCardBack').click());
-  previewBack.type = 'button';
-  previewBack.id = 'previewBack62';
-  headings[3].before(previewBack);
-
+  labEl('btnDownloadSticker').after(labEl('createBackPng'), labEl('createPairZip'));
+  labEl('createPackaging').onclick = () => {
+    document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
+    labEl('btnModeCardFront').click();
+  };
   const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   // Keep existing inputs and listeners mounted. Direct-child selectors also
@@ -917,22 +735,6 @@ function mountCreateSidebar(box, open) {
     if (index >= 0) child.dataset.createPanel = index;
   }
 
-  // Consolidate secondary mockups, preflight, layout check & history inside #moreFinish62
-  const advanced = document.createElement('details');
-  advanced.id = 'moreFinish62';
-  advanced.className = 'create-more-box85';
-  advanced.dataset.createPanel = 3;
-  const more = document.createElement('summary');
-  advanced.append(more);
-  for (const id of ['btnCreateSetMockup','btnCreateSocialMockup','btnCreatePreflight']) {
-    advanced.append(labEl(id));
-  }
-  const finishExtrasRow = labEl('createFinishExtrasRow85');
-  if (finishExtrasRow) {
-    finishExtrasRow.removeAttribute('data-create-panel');
-    advanced.append(finishExtrasRow);
-  }
-  box.append(advanced);
   const artBar = document.createElement('div');
   artBar.id = 'designArt95';
   artBar.dataset.createPanel = '0';
@@ -940,14 +742,6 @@ function mountCreateSidebar(box, open) {
   const [editArt, uploadArt] = artBar.children;
   editArt.onclick = () => selectStep(1, true);
   uploadArt.onclick = () => labEl('btnCreateUpload').click();
-  const sealSides = document.createElement('div');
-  sealSides.id = 'createSealSides';
-  sealSides.dataset.createPanel = '0';
-  sealSides.innerHTML = `<button type="button" data-side="sticker"></button>
-    <button type="button" data-side="sticker-back" popovertarget="uraBackPopover" popovertargetaction="show"></button>`;
-  const [sealFront, sealBack] = sealSides.children;
-  sealFront.onclick = () => labEl('lblStickerModeBtn').click();
-  sealBack.onclick = () => labEl('btnModeStickerBack').click();
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
@@ -958,12 +752,7 @@ function mountCreateSidebar(box, open) {
   const visited = new Set();
   function describeStep() {
     const s = stickers[ui.activeIdx];
-    syncCharacterBack();
-    sealFront.textContent = pickLocaleLabel(['Seal front','シール表','貼紙正面','贴纸正面','씰 앞면','หน้าสติกเกอร์']);
-    sealBack.textContent = pickLocaleLabel(['Edit seal back','シール裏を編集','編輯貼紙背面','编辑贴纸背面','씰 뒷면 편집','แก้ไขหลังสติกเกอร์']);
-    for (const button of sealSides.children)
-      button.setAttribute('aria-pressed', String(ui.mode === button.dataset.side));
-    previewBack.textContent = pickLocaleLabel(['Preview card back','台紙の裏面を見る','預覽卡背','预览卡背','카드 뒷면 보기','ดูหลังการ์ด']);
+    if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
     const name = s?.titleText || labels[1];
     const src = s && getStickerArtUrl(s);
@@ -982,7 +771,6 @@ function mountCreateSidebar(box, open) {
     if (selected) previous.append(previous128.firstElementChild.cloneNode(), ' ' + labels[selected-1]);
     next.replaceChildren();
     if (selected < 3) next.append(labels[selected+1] + ' ', next128.firstElementChild.cloneNode());
-    more.textContent = pickLocaleLabel(['Mockups, layout & print checks','モックアップ・配置・印刷確認','樣品・版面與印刷檢查','样品・布局与印刷检查','목업·배치·인쇄 확인','แบบจำลอง เค้าโครง และตรวจพิมพ์']);
     headings.forEach((h, i) => {
       const span = h.querySelector('.create-step-title85');
       if (span && labels[i]) span.textContent = labels[i];
@@ -1001,6 +789,7 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
+    if (move && ((i === 2 && ui.mode === 'sticker') || (i < 2 && ui.mode === 'sticker-back'))) labEl('btnModeKit').click();
     visited.add(selected);
     selected = Math.max(0,Math.min(3,i));
     box.dataset.lastStep = selected;
@@ -1018,11 +807,11 @@ function mountCreateSidebar(box, open) {
   }
   steps.forEach((_,i)=>{
     const jump = makeLabButton('',()=>selectStep(i,true));
-    applyToolIcon(jump,['Colourways','Builder','QR','Save'][i]);
+    applyToolIcon(jump,['Colourways','Builder','Series names','Save'][i]);
     jump.type = 'button';
     jumps.append(jump);
   });
-  box.prepend(jumps, artBar, sealSides);
+  box.prepend(jumps, artBar);
   box.append(footer);
   box.revealControl66 = el => {
     const det = el.closest('details');
@@ -1035,8 +824,7 @@ function mountCreateSidebar(box, open) {
   for (const [id,key] of Object.entries({
     btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
     btnSurpriseStyle:'Variations',
-    btnOpenBorders:'Borders', btnOpenFoil:'Foil', btnCreateSetMockup:'Mockups', btnCreatePreflight:'Print check',
-    btnCheckLayout:'Layout check', btnOpenHistory:'History', btnCreateReleaseKit:'Releases'
+    btnOpenBorders:'Borders', btnOpenFoil:'Foil', createPackaging:'Releases'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
     const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
@@ -1044,7 +832,6 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
-    delete box.syncCharacterBack;
     delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
@@ -1055,28 +842,16 @@ function mountCreateSidebar(box, open) {
     if (!jumps.isConnected) return;
     for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
     box.syncSealAdjustments();
-    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent PNG · no background','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
+    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
     labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
-    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Seal PNG · as previewed','シールPNGをダウンロード（プレビュー）','貼紙 PNG（預覽）','贴纸 PNG（预览）','씰 PNG · 미리보기','PNG สติกเกอร์ · ตามภาพตัวอย่าง']);
-    labEl('btnCreateReleaseKit').textContent = pickLocaleLabel([
-      'Save complete seal & card kit (.ZIP)','シールと台紙の一式を保存 (.ZIP)','儲存貼紙與背卡套件 (.ZIP)',
-      '保存贴纸与背卡套件 (.ZIP)','스티커 및 뒷면 카드 세트 저장 (.ZIP)','บันทึกชุดสติกเกอร์และการ์ด (.ZIP)',
-    ]);
-    box.querySelector('.qr-link76').textContent = pickLocaleLabel([
-      'QR code link','QRコードのリンク','QR 碼連結','二维码链接','QR 코드 링크','ลิงก์คิวอาร์โค้ด',
-    ]);
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Download front PNG','シールPNGをダウンロード（プレビュー）','貼紙 PNG（預覽）','贴纸 PNG（预览）','씰 PNG · 미리보기','PNG สติกเกอร์ · ตามภาพตัวอย่าง']);
+    labEl('createBackPng').textContent = pickLocaleLabel(['Download back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
+    labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
+    labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
     renderFeaturedLooks();
-    tour.querySelector('p').textContent = pickLocaleLabel([
-      'Try a collection, foil or border on the current seal. Choose Character for artwork. Set names, lettering and an optional QR code in Details, then download in Finish.',
-      '今のシールでコレクションや箔、飾り枠を試せます。「キャラクター」で原画を選び、「詳細」で名前やQRコードを設定します。「仕上げ」でダウンロードできます。',
-      '先試試系列風格、箔紙與邊框。在「角色」更換圖片或名稱，在「詳細」選擇是否加入 QR 碼，最後到「完成」下載。',
-      '先试试系列风格、箔纸和边框。在「角色」更换图片或名称，在「详情」选择是否添加二维码，最后到「完成」下载。',
-      '스타일과 포일, 테두리를 먼저 시험해 보세요. 캐릭터에서 그림과 이름을 바꾸고 세부정보에서 QR 코드를 추가한 후 마무리에서 다운로드하세요.',
-      'ลองเลือกสไตล์ ฟอยล์ หรือกรอบ เปลี่ยนภาพและชื่อในตัวละคร เพิ่ม QR ในรายละเอียดได้ตามต้องการ แล้วดาวน์โหลดในเสร็จสิ้น'
-    ]);
+    tour.querySelector('p').textContent = pickEnJa('Choose a design, add your character, then customise the seal back and download both sides.', 'デザインとキャラクターを選び、裏面を編集して両面を保存します。');
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
-    syncScope128();
     showPalettes128(!palBox.classList.contains('short128'));
     starter.firstChild.textContent = pickLocaleLabel(['Browse characters','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
     if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
@@ -1087,6 +862,7 @@ function mountCreateSidebar(box, open) {
   window.localizeCreateExtras();
   tour.open = readStudioPref('guide', false);
   tour.ontoggle = () => writeStudioPref('guide', tour.open);
+  labEl('createBackPng').onclick = labEl('createPairZip').onclick =
   labEl('btnCreateTransparent').onclick = labEl('btnDownloadSticker').onclick = async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
@@ -1094,6 +870,18 @@ function mountCreateSidebar(box, open) {
       const i = ui.activeIdx,
         s = stickers[i],
         name = pressName(s, i);
+      if (btn.id === 'createBackPng') {
+        downloadBlob(await makeStickerBackPng(i,2048,false), name + '_back.png');
+        return;
+      }
+      if (btn.id === 'createPairZip') {
+        await ensureLib('JSZip','vendor/jszip.min.js');
+        const zip = new JSZip();
+        zip.file(name + '_front.png', await makeStickerPng(i,2048,false,false,true));
+        zip.file(name + '_back.png', await makeStickerBackPng(i,2048,false));
+        downloadBlob(await zip.generateAsync({type:'blob'}),name + '_both.zip');
+        return;
+      }
       const transparent = btn.id === 'btnCreateTransparent';
       const blob = await makeStickerPng(i, 2048, false, transparent, true);
       downloadBlob(blob, name + (transparent ? '_transparent.png' : '_sticker.png'));
@@ -1313,3 +1101,183 @@ function restoreSidebarTabs() {
 }
 
 // Heads use the same editable parts as Design Lab → Builder.
+
+// Keep suggestions separate from the printed copy until the user accepts them.
+function mountSealGuide(root) {
+  const current = () => stickers[ui.activeIdx];
+  let lastSeal, lastMode, lastLang, turn = 0;
+  function commit(patch) {
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(current(), patch);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+    sync();
+  }
+  function sync() {
+    const seal = current();
+    const mode = seal.uraInfoMode || card.backInfoMode || 'lore';
+    const t = pickEnJa;
+    const stats = mode === 'stats', rumour = mode === 'rumour';
+    const field = rumour ? 'uraRumor' : 'uraLore';
+    const source = labEl(rumour ? 'sUraRumor' : 'sUraLore');
+    const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang;
+    const q = sel => root.querySelector(sel);
+    if (rebuild) {
+      lastSeal = seal;
+      lastMode = mode;
+      lastLang = studioLang;
+      root.innerHTML = `<div class="guide-modes"></div>
+        <div class="guide-copy"><strong></strong><p></p><button type="button" class="edit-note"></button>
+        <textarea hidden rows="4"></textarea></div>
+        <div class="guide-stats"></div>
+        <details class="guide-draft"><summary></summary>
+          <div class="guide-choices"></div><p aria-live="polite"></p>
+          <div class="guide-actions"><button type="button"></button><button type="button"></button></div>
+        </details>
+        <button type="button" class="guide-full"></button>
+        <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
+      for (const [key,icon,name] of [
+        ['lore','Series names',pickLocaleLabel(['Field notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
+        ['rumour','Lettering',pickLocaleLabel(['Rumour only','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
+        ['stats','Layout check',pickLocaleLabel(['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ'])]
+      ]) {
+        const btn = makeLabButton(name, () => {
+          if ((current().uraInfoMode || card.backInfoMode || 'lore') !== key) {
+            commit({uraInfoMode:key});
+            q('[aria-pressed=true]').focus({preventScroll:true});
+          }
+        });
+        btn.dataset.layout = key;
+        btn.setAttribute('aria-pressed',String(key === mode));
+        applyToolIcon(btn,icon);
+        q('.guide-modes').append(btn);
+      }
+      q('.guide-copy').hidden = stats;
+      q('.guide-stats').hidden = !stats;
+      const edit = q('.edit-note'), area = q('textarea');
+      area.maxLength = source.maxLength;
+      area.setAttribute('aria-label',q('[aria-pressed=true]').textContent);
+      edit.textContent = t('Edit text','文章を編集');
+      edit.onclick = () => {
+        area.hidden = !area.hidden;
+        q('.guide-copy p').hidden = !area.hidden;
+        edit.textContent = area.hidden ? t('Edit text','文章を編集') : t('Done','完了');
+        if (!area.hidden) {
+          if (!area.value) area.value = q('.guide-copy p').textContent.slice(0,area.maxLength);
+          area.focus();
+        } else sync();
+      };
+      area.oninput = () => {
+        source.value = area.value;
+        source.dispatchEvent(new Event('input',{bubbles:true}));
+        sync();
+      };
+      if (stats) {
+        for (const [key,name] of [['Height','Height|身長'],['Weight','Weight|体重'],['Origin','Origin|出身'],['Power','Power|力'],['Defense','Defence|防御'],['Speed','Speed|速さ']]) {
+          const src = labEl('sUra'+key);
+          const input = src.cloneNode(false);
+          input.removeAttribute('id');
+          input.removeAttribute('class');
+          input.dataset.stat = key;
+          const label = document.createElement('label');
+          label.textContent = t(...name.split('|'));
+          const value = document.createElement('output');
+          label.append(input,value);
+          input.oninput = () => {
+            src.value = input.value;
+            src.dispatchEvent(new Event('input',{bubbles:true}));
+            if (input.type === 'range') value.textContent = input.value;
+          };
+          q('.guide-stats').append(label);
+        }
+      }
+      const profile = guideLibrary48(seal.monsterProfile43 || {});
+      const traits = {...(staleGuide55(seal,seal.monsterProfile43) ? {} : profile.observed), ...creatorTraits43(seal.builder20), ...profile.traits};
+      const language = profile.language === 'ja' || (!seal.monsterProfile43 && studioLang === 'ja');
+      const choices = q('.guide-choices');
+      function choose(label,options,value) {
+        const row = document.createElement('label');
+        row.textContent = label;
+        const select = document.createElement('select');
+        for (const [id,item] of Object.entries(options)) select.add(new Option(t(...(Array.isArray(item)?item[0]:item).split('|')),id));
+        if (Object.hasOwn(options,value)) select.value = value;
+        row.append(select);
+        choices.append(row);
+        select.onchange = suggest;
+        return select;
+      }
+      const kind = choose(t('Class','分類'),guideTraits43.kind[1],traits.kind || 'unknown');
+      const power = choose(t('Power','能力'),{},'');
+      function powers() {
+        const keys = guidePowerKeys58({...traits,kind:kind.value});
+        const chosen = power.value || profile.power;
+        power.replaceChildren(...keys.map(key => new Option(t(...guidePowers47[key][0].split('|')),key)));
+        if (keys.includes(chosen)) power.value = chosen;
+        power.parentElement.hidden = keys.length < 2 || stats;
+      }
+      powers();
+      kind.onchange = () => { powers(); suggest(); };
+      const voice = stats ? choose(t('Size','大きさ'),guideScales47,profile.scale) :
+        choose(t('Voice','文体'),guideVoices50,profile.voice);
+      if (rumour) voice.parentElement.hidden = true;
+      const draft = q('.guide-draft');
+      draft.querySelector('summary').textContent = stats ? t('Generate stats','能力値を作成') : t('Generate text','文章を作成');
+      const [again,apply] = q('.guide-actions').children;
+      again.textContent = t('Another','別の案');
+      again.hidden = stats;
+      again.onclick = () => { turn++; suggest(); };
+      function suggest() {
+        const model = {...traits,kind:kind.value};
+        const specimen = guideSpecimen47(model,stats ? voice.value : profile.scale,language,turn,power.value);
+        const lines = fieldDrafts43(model,seal.titleText,language,turn,voice.value,power.value,profile.ecology);
+        const text = rumour ? specimen.rumour : lines[power.options.length > 1 ? 2 : turn % lines.length];
+        const {uraHeight,uraWeight,uraPower,uraDefense,uraSpeed} = specimen.stats;
+        q('.guide-draft p').textContent = stats
+          ? `${uraHeight} · ${uraWeight} · PWR ${uraPower} · DEF ${uraDefense} · SPD ${uraSpeed}`
+          : text;
+        apply.textContent = stats ? t('Apply stats','能力値を適用') : t('Use this text','文章を適用');
+        apply.onclick = () => {
+          const updated = {...seal.monsterProfile43,traits:{...seal.monsterProfile43?.traits,kind:kind.value},power:power.value,language:language?'ja':'en'};
+          updated[stats?'scale':'voice'] = voice.value;
+          area.hidden = true;
+          edit.textContent = t('Edit text','文章を編集');
+          q('.guide-copy p').hidden = false;
+          commit({monsterProfile43:updated,uraInfoMode:mode,...(stats ? specimen.stats : {[field]:text})});
+          draft.open = false;
+        };
+      }
+      suggest();
+      draft.open = !stats && !seal[field]?.trim();
+      const advanced = q('.guide-full');
+      advanced.textContent = t('Advanced Monster Guide','妖怪生態図鑑');
+      advanced.onclick = () => openFieldGuide43(advanced);
+      q('.guide-paper summary').textContent = t('Liner stock & peel line','台紙と剥離線');
+      for (const original of document.querySelectorAll('.ura-stock-pill')) {
+        const btn = makeLabButton(original.textContent,()=>original.click());
+        btn.dataset.stock = original.dataset.uraStock;
+        btn.style.setProperty('--paper-sample',URA_SEAL_STOCKS[btn.dataset.stock].paper);
+        q('.guide-paper div').append(btn);
+      }
+      q('.guide-paper label').append(t(' Show peel line in preview only',' プレビューのみ剥離線を表示'));
+      q('.guide-paper input').onchange = () => labEl('btnTogglePeelSlit').click();
+    }
+    const copy = seal[field] || '';
+    q('.guide-copy strong').textContent = t('On this seal','印刷内容');
+    const content = sealBackContent(seal);
+    const fallback = rumour ? content.rumorText : content.loreRaw;
+    q('.guide-copy p').textContent = copy.trim() || fallback?.trim() || t('Automatic text · see preview','自動テキスト・プレビュー参照');
+    const area = q('textarea');
+    if (area.value !== copy && (area.hidden || document.activeElement !== area)) area.value = copy;
+    area.placeholder = fallback || '';
+    for (const input of root.querySelectorAll('[data-stat]')) {
+      const src = labEl('sUra'+input.dataset.stat);
+      if (input.type !== 'range') input.placeholder = content['eff'+input.dataset.stat];
+      if (src.value !== input.value) input.value = src.value;
+      if (input.type === 'range') input.nextElementSibling.textContent = input.value;
+    }
+    for (const b of root.querySelectorAll('[data-stock]')) b.setAttribute('aria-pressed',String(b.dataset.stock === (ui.stickerBackStock || 'washi')));
+    q('.guide-paper input').checked = ui.stickerBackSlit !== false;
+  }
+  return sync;
+}

@@ -1855,6 +1855,25 @@ function wrapSealBack43(text, maxUnits, maxLines) {
   return lines;
 }
 
+function sealBackContent(c) {
+  const titleStr = ((c && c.titleText) || 'MONSTER').trim();
+  const jpSub = c && c.jpName29 && c.jpName29 !== titleStr ? c.jpName29.trim() : '';
+  const brandStr = ((card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS').trim();
+  const colourwayStr = ((c && c.colourway) || (card && card.hcColorway) || '1ST EDITION').trim();
+  const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
+  const effWeight = (c && c.uraWeight && c.uraWeight.trim()) || card?.statWeight || '22,000t';
+  const effOrigin = (c && c.uraOrigin && c.uraOrigin.trim()) || card?.statOrigin || 'TOKYO BAY';
+  const loreRaw =
+      (c && c.uraLore && c.uraLore.trim()) ||
+      (card && card.backLore && card.backLore.trim()) ||
+      `${titleStr} — ${effOrigin} · HT ${effHeight} · WT ${effWeight}. ${colourwayStr} soft-vinyl edition specimen seal.`;
+  const rumorText =
+    (c && c.uraRumor && c.uraRumor.trim()) ||
+    (card && card.eggCaption && card.eggCaption.trim()) ||
+    `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
+  return {titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,loreRaw,rumorText};
+}
+
 function renderStickerBackSVG(c, idPrefix, opts) {
   const {
     includeBleed = false,
@@ -1880,10 +1899,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   const rule = st.rule;
 
   const numStr = `${(c && c.badgePrefix) || 'No.'}${(c && c.badgeNum) || '01'}`.trim();
-  const titleStr = ((c && c.titleText) || 'MONSTER').trim();
-  const jpSub = c && c.jpName29 && c.jpName29 !== titleStr ? c.jpName29.trim() : '';
-  const brandStr = ((card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS').trim();
-  const colourwayStr = ((c && c.colourway) || (card && card.hcColorway) || '1ST EDITION').trim();
+  const {titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,loreRaw,rumorText} = sealBackContent(c);
   const tategakiStr = ((c && c.tategakiText) || '怪獣標本').trim();
   const hasCjkTitle = /[ぁ-ヿ一-龯]/.test(titleStr);
   const titleFontFam = hasCjkTitle
@@ -1952,9 +1968,6 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   // Bilingual-safe word/character wrapper for 48mm lore box
   const effBackMode = (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
   const isStatsMode = effBackMode === 'stats';
-  const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
-  const effWeight = (c && c.uraWeight && c.uraWeight.trim()) || card?.statWeight || '22,000t';
-  const effOrigin = (c && c.uraOrigin && c.uraOrigin.trim()) || card?.statOrigin || 'TOKYO BAY';
   const pwr = Math.max(0, Math.min(100, Number(c?.uraPower ?? card?.statPower ?? 85)));
   const def = Math.max(0, Math.min(100, Number(c?.uraDefense ?? card?.statDefense ?? 70)));
   const spd = Math.max(0, Math.min(100, Number(c?.uraSpeed ?? card?.statSpeed ?? 60)));
@@ -2011,10 +2024,6 @@ function renderStickerBackSVG(c, idPrefix, opts) {
         ${buildPips(spd, 668, 594, ink)}
       </g>`;
   } else {
-    const loreRaw =
-      (c && c.uraLore && c.uraLore.trim()) ||
-      (card && card.backLore && card.backLore.trim()) ||
-      `${titleStr} — ${effOrigin} · HT ${effHeight} · WT ${effWeight}. ${colourwayStr} soft-vinyl edition specimen seal.`;
     const loreLines = wrapSealBack43(loreRaw, 35, 4);
     const guideLines = [0, 1, 2, 3]
       .map((i) => `<line x1="94" y1="${486 + i * 44}" x2="906" y2="${486 + i * 44}" stroke="${rule}" stroke-width="1.2" stroke-dasharray="4 4"/>`)
@@ -2033,11 +2042,17 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   }
 
   // Classic Bikkuriman / jisaku "Rumor" (ウワサ) collector strip
-  const rumorText =
-    (c && c.uraRumor && c.uraRumor.trim()) ||
-    (card && card.eggCaption && card.eggCaption.trim()) ||
-    `「${titleStr}」 ${brandStr} 発行 · 昭和怪奇箔押標本`;
   const rumorLines = wrapSealBack43(rumorText, 38, 2);
+
+  const rumourOnly = effBackMode === 'rumour';
+  if (rumourOnly) {
+    const lines = wrapSealBack43(rumorText, 26, 6);
+    bodySection = `<rect x="68" y="408" width="864" height="370" fill="${paperWell}" stroke="${ink}" stroke-width="3"/>
+      <rect x="80" y="420" width="840" height="346" fill="none" stroke="${rule}" stroke-width="2"/>
+      <rect x="286" y="390" width="428" height="44" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+      <text x="500" y="421" text-anchor="middle" font-family="'Noto Serif JP',serif" font-size="25" font-weight="700" fill="${stamp}">怪獣界のウワサ · RUMOUR</text>
+      ${lines.map((line,i)=>`<text x="500" y="${611+(i-(lines.length-1)/2)*48}" text-anchor="middle" font-family="'IBM Plex Sans','Noto Sans JP',sans-serif" font-size="32" font-weight="600" fill="${ink}">${escXml(line)}</text>`).join('')}`;
+  }
 
   // Square rakkan hanko seal & optional circular 検 (inspected) press mark
   const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
@@ -2138,6 +2153,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     <!-- Zone 3: Specimen Profile Box OR Shōwa Kaiju Ledger -->
     ${bodySection}
 
+    ${rumourOnly ? '' : `
     <!-- Zone 4: Classic Japanese Rumor (ウワサ) Collector Strip -->
     <rect x="68" y="684" width="864" height="94" fill="none" stroke="${ink}" stroke-width="2.5"/>
     <rect x="74" y="690" width="852" height="82" fill="none" stroke="${rule}" stroke-width="1.2"/>
@@ -2150,6 +2166,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       )
       .join('')}
 
+    `}
     <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
     <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
     <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>

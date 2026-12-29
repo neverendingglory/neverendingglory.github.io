@@ -114,8 +114,12 @@ function applyFitZoom() {
     const available = Math.min(availW, sc.clientHeight - verticalPad - 8);
     fit = available / 440;
   } else if (ui.mode === 'kit') {
+    if (document.body.dataset.workspace === 'Create') {
+      fit = Math.min((availW - (isMobile ? 28 : 60)) / 576, (availH - 44) / 288);
+    } else {
     // Three frames, two gaps, caption and ruler space are fixed pixels.
     fit = Math.min((sc.clientWidth - (isMobile ? 68 : 148)) / 760, (availH - 34) / 326);
+    }
   } else if (ui.mode === 'sticker' || ui.mode === 'sticker-back') {
     if (ui.mode === 'sticker' && ui.stickerCompare) {
       fit = Math.min((availW-40) / 660, (availH-36) / (ui.selCompareFace ? 450 : 330));
@@ -1268,6 +1272,9 @@ function init() {
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', (event) => {
       const nextMode = btn.dataset.mode;
+      if (document.body.dataset.workspace === 'Create' && !['kit','sticker','sticker-back'].includes(nextMode)) {
+        document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
+      }
       const workspace = document.body.dataset.workspace;
       if (packaging(nextMode) && !packaging(ui.mode)) {
         beforePackaging = {

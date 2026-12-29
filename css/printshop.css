@@ -6679,38 +6679,6 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   gap: 8px;
 }
 #designArt95 img { width: 30px; height: 30px; object-fit: contain; }
-#characterBack:not(.step-away62) {
-  display:grid; gap:8px; padding-top:12px; border-top:1px solid var(--line);
-}
-#characterBack .back-caption { display:flex; align-items:center; justify-content:space-between; gap:6px }
-#characterBack .back-caption strong { font:700 16px/1.25 var(--font-serif,serif) }
-#characterBack small { font:12px monospace; white-space:nowrap }
-#studioSidebar #compactToolsBar #characterLore {
-  width:100%; padding:8px; resize:vertical; font-size:14px; line-height:1.4;
-  background:var(--sheet); color:inherit; border:1px solid var(--line); border-radius:3px;
-}
-#characterLore[hidden] { display:none!important }
-#characterBack .back-tools { display:grid; grid-template-columns:38% 1fr; gap:10px; align-items:center }
-#characterBack .back-tools > div { display:grid; gap:6px }
-#studioSidebar #compactToolsBar #characterBack button { min-width:0; min-height:44px; padding:6px; white-space:normal; font-size:13px }
-#studioSidebar #compactToolsBar #characterBack .back-proof { width:100%; height:auto; aspect-ratio:1; padding:0; cursor:zoom-in }
-#characterBack .back-proof :is(span,svg) { display:block; width:100%; height:100%; pointer-events:none }
-@media(max-width:640px) { #studioSidebar #compactToolsBar #characterLore {font-size:16px} }
-#studioSidebar #compactToolsBar #createSealSides:not(.step-away62) {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:6px;
-}
-#studioSidebar #compactToolsBar #createSealSides button {
-  min-width:0;
-  min-height:40px;
-  font-size:13px;
-  padding:5px;
-}
-#studioSidebar #compactToolsBar #createSealSides button[aria-pressed=true] {
-  background:var(--hp-primary-bg);
-  color:var(--hp-primary-text);
-}
 #designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #designArt95 button:first-child::after { content: ''; margin-inline-start: auto; }
 
@@ -10171,3 +10139,33 @@ button .yabane.prev { transform:scaleX(-1) }
 body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
   width:16px; height:11px; color:var(--red);
 }
+
+body[data-workspace=Create] #pressHeader #headerViewModes .mode-btn:not([data-mode=kit],[data-mode=sticker],[data-mode=sticker-back]),
+body[data-workspace=Create] #stickerViewToggle { display:none!important }
+#previewMount:has(.pair-side) { flex-direction:row!important; flex-wrap:nowrap!important; gap:clamp(12px,2vw,30px)!important }
+#previewMount .pair-side { display:grid; justify-items:center; gap:9px; flex:none }
+.pair-label { color:var(--ink); font-weight:700; font-size:13px }
+.pair-side [data-product-kind=sticker-back] svg { width:100%; height:100%; display:block }
+
+#studioSidebar #compactToolsBar #simpleGuide:not(.step-away62) { display:grid;gap:12px }
+#simpleGuide [hidden] {display:none!important}
+#simpleGuide :is(.guide-modes,.guide-actions,.guide-paper div) {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+#studioSidebar #compactToolsBar #simpleGuide button {padding:6px 3px;min-width:0;white-space:normal;min-height:42px;height:auto;font-size:13px;overflow-wrap:anywhere}
+#studioSidebar #compactToolsBar #simpleGuide .guide-modes button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:1.2;text-wrap:balance}
+#simpleGuide .guide-modes button::before {margin:0;width:21px;height:21px}
+#studioSidebar #compactToolsBar #simpleGuide button[aria-pressed=true],
+#studioSidebar #compactToolsBar #createPairZip {background:var(--hp-primary-bg);color:var(--hp-primary-text)}
+#simpleGuide :is(.guide-copy,details,.guide-stats) {padding:10px;background:var(--wash);border:1px solid var(--line);border-radius:4px}
+#simpleGuide summary {cursor:pointer;font-weight:700}
+#simpleGuide p {font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:8px 0}
+#simpleGuide label {display:flex;align-items:center;gap:6px;margin:7px 0;font-size:13px}
+#simpleGuide :is(select,textarea,input:not([type=checkbox])) {min-width:0;width:62%;margin-left:auto;font-size:14px;padding:5px}
+#simpleGuide textarea {display:block;width:100%;margin:6px 0}
+#simpleGuide .guide-stats label {display:grid;grid-template-columns:5em minmax(0,1fr) 2em}
+#studioSidebar #compactToolsBar #simpleGuide .guide-stats input {width:100%;min-width:0}
+#simpleGuide .guide-stats input[type=text] {grid-column:2 / -1}
+#simpleGuide .guide-stats output:empty {display:none}
+#simpleGuide .guide-stats output {text-align:right;font-variant-numeric:tabular-nums}
+#simpleGuide .guide-paper div {margin-top:10px}
+#simpleGuide [data-stock]::before {content:'';display:block;background:var(--paper-sample);height:16px;border:1px solid var(--line)}
+#studioSidebar #compactToolsBar #createPackaging {margin-top:14px}

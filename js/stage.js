@@ -662,7 +662,7 @@ function syncSelectedProductHighlight71(mount) {
   const singleProduct = mounts.length === 1;
   let activeKind = ui.selectedProduct71 || '';
   if (!activeKind || !mounts.some((m) => m.dataset.productKind === activeKind)) {
-    if (ui.mode === 'kit') {
+    if (ui.mode === 'kit' && document.body.dataset.workspace !== 'Create') {
       activeKind = ui.sidebarPanel === 'card' ? 'card-front' : 'sticker';
     } else if (ui.mode === 'spread') {
       const backActive = document.querySelector('.ctab-btn[data-ctab="back"].border-oxblood');
@@ -750,7 +750,6 @@ function renderStageNow() {
 }
 
 function renderStageNowBody() {
-  document.getElementById('compactToolsBar')?.syncCharacterBack?.();
   window.scheduleFeaturedLooksRefresh?.();
   const mount = document.getElementById('previewMount');
   const info = document.getElementById('stageInfo');
@@ -880,6 +879,21 @@ function renderStageNowBody() {
       overlayHtml: emptyArtOverlay,
       cmykCls,
     });
+    if (isCreateWs42) {
+      info.textContent = stMm + ' × ' + stMm + ' mm · ' + document.getElementById('btnModeKit').textContent.trim();
+      const back = renderStickerBackSVG(s, 'pairback-', {showPeelSlit:ui.stickerBackSlit !== false});
+      const side = (kind, label, html) => `
+        <div class="specimen-col71 pair-side">
+          <span class="pair-label">${escXml(document.getElementById(label).textContent.trim())}</span>
+          <div class="specimen-mount${kind === 'sticker' ? ' holo-3d-scene' : ''}" data-product-kind="${kind}" data-enlarge-mode="${kind}">${html}</div>
+        </div>`;
+      mount.innerHTML = side('sticker','lblStickerModeBtn',stickerBox) +
+        side('sticker-back','btnModeStickerBack',`<div style="${px(288)}aspect-ratio:1">${back}</div>`);
+      mount.querySelectorAll('.btn-drop-head-prompt').forEach(btn => btn.onclick = () => document.getElementById('inpArtFile').click());
+      bindInteractiveStageFeatures(mount);
+      bindProductSelect71(mount);
+      return;
+    }
     const fSvg = renderCardFrontSVG('kitcf-', {
       includeBleed: true,
       includeGuides: showMarks && card.showGuides,

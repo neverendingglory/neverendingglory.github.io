@@ -3518,6 +3518,13 @@ function installLabShell(open, dlg) {
     document.body.dataset.workspace = mode.value;
     document.getElementById('sidebarResizer')?.restoreWidth?.();
     arrangeTools98();
+    if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
+      ui.mode = 'kit';
+      ui.selectedProduct71 = 'sticker';
+      ui.stickerGrid = ui.stickerCompare = false;
+    }
+    syncModeUI();
+    renderStage();
     writeStudioPref('workspace', mode.value);
     if (prevWorkspace42 && prevWorkspace42 !== mode.value && (prevWorkspace42 === 'Create' || mode.value === 'Create')) {
       if (ui.stickerBleed || ui.stickerGuides || card.showGuides || ui.cropMarks) renderStage();

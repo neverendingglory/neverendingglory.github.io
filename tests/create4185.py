@@ -1,4 +1,4 @@
-"""Verify v41.85: Simplified Create workflow (Design, Character, Details, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
+"""Verify v41.85: Simplified Create workflow (Design, Character, Seal back, Finish), reduced surface clutter via #moreDesign85 & #moreFinish62, studio logo relocated to Details, unified packaging row in Finish, EN/JA labels, and desktop/mobile layout integrity across all 4 themes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
@@ -20,9 +20,9 @@ with sync_playwright() as w:
     p.goto((root / 'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
 
-    # 1. Verify step names are Design, Character, Details, Finish with daiji seals
+    # 1. Verify step names are Design, Character, Seal back, Finish with daiji seals
     step_texts = p.eval_on_selector_all('#createStepNav button', 'bs => bs.map(b => b.textContent.trim())')
-    assert step_texts == ['1 Design', '2 Character', '3 Details', '4 Finish'], step_texts
+    assert step_texts == ['1 Design', '2 Character', '3 Seal back', '4 Finish'], step_texts
     kanji = p.eval_on_selector_all('#compactToolsBar > label[data-step-kanji]', 'ls => ls.map(l => l.dataset.stepKanji)')
     assert kanji == ['壱', '弐', '参', '肆'], kanji
 
@@ -87,23 +87,27 @@ with sync_playwright() as w:
     p.click('#btnMainUndo')
     assert chosen.get_attribute('data-stock') == stock
     p.click('#designArt95 button:first-child')
-    # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, logo upload moved to Details
-    assert p.locator('#btnCreateUpload').bounding_box()['y'] == p.locator('#btnCreateCharacterCreator').bounding_box()['y']
+    # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, packaging stays in Studio
+    p.wait_for_selector('#btnCreateUpload')
+    assert p.locator('.art-entry128 button').evaluate_all(
+        'buttons => buttons.every(b => b.offsetTop === buttons[0].offsetTop && b.offsetHeight === buttons[0].offsetHeight)')
     assert p.is_visible('#simpleTitle20') and p.is_visible('#inpStudioBrand')
     assert not p.is_visible('#btnCreateUploadLogo')
 
-    # Step 2 (Details): Seal No., Series name, Studio logo upload, QR & card back preview
-    p.click('#createStepNav button:nth-child(3)')
     assert p.is_visible('#inpCreateBadgeNum') and p.is_visible('#inpCreateSeriesName')
-    assert p.is_visible('#btnCreateUploadLogo') and p.is_visible('#inpCreateQrUrl') and p.is_visible('#previewBack62')
-
-    # Step 3 (Finish): Primary downloads + 3-up packaging row visible; Layout check, History & Mockups tucked in #moreFinish62
+    p.click('#createStepNav button:nth-child(3)')
+    assert p.is_visible('#simpleGuide') and not p.is_visible('#inpCreateQrUrl')
+    assert p.locator('.pair-side').count()==2
+    p.click('[data-layout=rumour]')
+    p.click('.edit-note')
+    p.fill('#simpleGuide textarea','Whispers at midnight.')
+    p.wait_for_function("document.querySelector('.pair-side [data-product-kind=sticker-back]').textContent.includes('Whispers at midnight.')")
+    p.click('[data-layout=stats]')
+    p.click('[data-layout=rumour]')
+    assert p.inner_text('.guide-copy p')=='Whispers at midnight.'
     p.click('#createStepNav button:nth-child(4)')
-    assert p.is_visible('#btnDownloadSticker') and p.is_visible('#btnCreateReleaseKit')
-    assert p.is_visible('#btnCreateOfuda') and p.is_visible('#btnCreateBox99')
-    assert not p.is_visible('#btnCheckLayout') and not p.is_visible('#btnOpenHistory')
-    p.click('#moreFinish62 summary')
-    assert p.is_visible('#btnCheckLayout') and p.is_visible('#btnOpenHistory') and p.is_visible('#btnCreatePreflight')
+    for button in ('btnDownloadSticker','createBackPng','createPairZip','btnCreateTransparent','createPackaging'):
+        assert p.is_visible('#'+button)
 
     # 2. Verify Japanese translations for all 4 steps
     p.select_option('#selStudioLang', 'ja')

@@ -20,9 +20,6 @@ function syncProductFamily() {
   const family = PRODUCT_FAMILY_MAP90[ui.mode] || 'kit';
   const cardView = family === 'card';
   strip.dataset.family = family;
-  for (const button of document.querySelectorAll('#createSealSides button'))
-    button.setAttribute('aria-pressed', String(ui.mode === button.dataset.side));
-
   strip.querySelectorAll('.mode-btn').forEach((btn) => {
     const m = btn.dataset.mode || '';
     const f = PRODUCT_FAMILY_MAP90[m] || 'kit';
@@ -63,6 +60,21 @@ function syncProductFamily() {
     for (const btn of strip.querySelectorAll('.mode-btn[data-mode]')) {
       btn.removeAttribute('aria-description');
     }
+  }
+  const create = document.body.dataset.workspace === 'Create';
+  const kit = document.getElementById('btnModeKit');
+  const face = document.getElementById('lblStickerModeBtn');
+  if (create) {
+    kit.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','สองด้าน']);
+    face.textContent = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
+    back.textContent = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
+    for (const b of [kit,face,back]) {
+      b.title = b.textContent;
+      b.removeAttribute('aria-description');
+    }
+  } else if (!phoneHeader73.matches) {
+    kit.textContent = pickLocaleLabel(['Full kit','フルキット','完整套組','完整套组','풀 키트','ชุดเต็ม']);
+    face.textContent = getStickerMm() + '×' + getStickerMm() + ' ' + pickLocaleLabel(['Seal','シール','貼紙','贴纸','씰','ซีล']);
   }
   const active = strip.querySelector('[data-mode="' + ui.mode + '"]');
   if (active && strip.clientWidth) {

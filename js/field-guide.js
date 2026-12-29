@@ -693,6 +693,10 @@ function openFieldGuide43(trigger) {
   const rumour=q('#guideRumour47');
   const powerSelect=q('#powerGuide58');
   let preferred=guideLibrary48(profile)?.power || '';
+  if (trigger?.classList?.contains('guide-full')) {
+    mode.value = seal.uraInfoMode || card.backInfoMode || 'lore';
+    if (mode.value === 'rumour') rumour.checked = true;
+  }
   let proposed={}, currentTraits={}, variation=0;
   for (const [value,[label]] of Object.entries(guideScales47)) scale.add(new Option(local(label),value));
   scale.value=guideLibrary48(profile)?.scale || 'human';
@@ -706,7 +710,7 @@ function openFieldGuide43(trigger) {
     q('#priorGuide43').hidden=stats || strip;
     apply.disabled=strip ? !rumour.checked : !stats && !!existing && !check.checked;
     apply.textContent=strip?t('Apply rumour','ウワサを適用'):stats?t('Apply stats','能力値を適用'):t('Apply field notes','解説を適用');
-    proposed=strip ? {} : {uraInfoMode:mode.value};
+    proposed={uraInfoMode:mode.value};
     if (stats) {
       Object.assign(proposed,specimen.stats);
       if (!replace.checked) for (const k of kept) delete proposed[k];

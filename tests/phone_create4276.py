@@ -51,9 +51,9 @@ with sync_playwright() as pw:
             if step==1:
                 assert color('#btnCreateUpload')!=color('#createPager62 button:last-child')
             elif step==2:
-                assert p.is_visible('.qr-link76')
+                assert p.is_visible('#simpleGuide') and p.locator('.pair-side').count()==2
             else:
-                assert color('#btnDownloadSticker')!=color('#btnCreateReleaseKit')
+                assert color('#btnDownloadSticker')!=color('#createPackaging')
                 if lang=='ja': assert 'シール' in p.inner_text('#btnDownloadSticker')
         assert not errors,errors
         p.close()

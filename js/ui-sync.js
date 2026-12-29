@@ -893,7 +893,7 @@ function syncAllControls() {
   if (uRumorEl) uRumorEl.value = s.uraRumor || '';
   const boxULore = document.getElementById('boxUraLore');
   const boxUStats = document.getElementById('boxUraStats');
-  if (boxULore) boxULore.classList.toggle('hidden', effUraMode === 'stats');
+  if (boxULore) boxULore.classList.toggle('hidden', effUraMode !== 'lore');
   if (boxUStats) boxUStats.classList.toggle('hidden', effUraMode !== 'stats');
   const setUra = (id, v) => {
     const el = document.getElementById(id);
