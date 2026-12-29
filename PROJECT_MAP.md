@@ -154,3 +154,7 @@ When a change moves a feature or adds a key entry point or test, update the affe
 
 ## Studio and Production navigation
 `arrangeTools98` in `js/atelier.js` moves the existing buttons between workspaces. Series actions live in `#menuSeriesPopover` in `index.html`. `renderSeriesStrip` supplies the count used by `css/printshop.css`. Keep preflight recheck available on single-plate projects. Test with `tests/navigation4198.py` and `tests/contextual4191.py`.
+
+## Offline interaction audit
+
+Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-audit/README.md` for scope, checkpoints, selective retries and gallery generation. Reviewed findings live in `BUG_BACKLOG.md`. Generated captures and traces stay under the Git-ignored `qa/ui-audit/results/`.

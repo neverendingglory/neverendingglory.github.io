@@ -6,3 +6,5 @@ prism_seal_studio_bundled.html
 Haku_Press_Pages_*.zip
 .visual-baselines/
 .visual-baselines-diff/
+
+/qa/ui-audit/results/

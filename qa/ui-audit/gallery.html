@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haku Press · UI audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#2b2724;background:#f4f0e6;font:15px/1.45 system-ui}header{position:sticky;top:0;z-index:2;background:#fffdf7;border-bottom:1px solid #bcaa8b;padding:12px 3%}h1{font:600 25px Georgia;margin:0 0 8px}input,select,button,a{font:inherit;color:inherit;padding:7px;border:1px solid #b9ad97;border-radius:3px;background:white;max-width:100%}a,button{cursor:pointer}button:hover,a:hover{border-color:#a63224;color:#922517}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(305px,100%),1fr));gap:16px;padding:20px 3%}main button{text-align:left;overflow-wrap:anywhere}img{display:block;width:100%;height:210px;object-fit:contain;background:#eee9df;margin-bottom:8px}small{display:block;color:#695647}dialog{width:98vw;max-height:98vh;border:0;background:#fffdf7}dialog::backdrop{background:#181715cc}dialog img{height:72vh;margin-top:12px}dialog a{display:block;overflow-wrap:anywhere}#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#status{font-size:14px;color:#843322}#more{margin:0 3% 20px}.bad{color:#9f2518}nav{display:flex;flex-wrap:wrap;gap:6px}#info{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:680px){#pair{grid-template-columns:1fr}dialog img{height:32vh}header{position:static}}
+</style>
+<header><h1>Haku Press Studio · Interaction proofs</h1>
+<nav><select id="size" aria-label="Viewport"><option value="">All sizes</option></select><select id="batch" aria-label="Route"><option value="">All routes</option></select><input id="search" placeholder="Find a control or route" aria-label="Search"><select id="filter" aria-label="Status"><option value="">Unique frames</option><option value="all">All steps</option><option value="fail">Failed actions</option><option value="flags">Measurement flags</option></select><a href="COVERAGE.md">Coverage</a><a href="../../../BUG_BACKLOG.md">Backlog</a></nav>
+<div id="status"></div></header>
+<main></main><button id="more">Show next 72</button>
+<dialog><button id="prev">← Previous</button> <button id="next">Next →</button> <button id="close">Close</button><p id="label"></p><div id="pair"></div><div id="info"></div></dialog>
+<script>
+const data=__DATA__, $=s=>document.querySelector(s), dlg=$('dialog');
+let matches=[],index=0,count=0;
+for(const [id,i] of [['size',0],['batch',1]])for(const v of [...new Set(data.map(r=>r[i]))].sort())$('#'+id).add(new Option(v,v));
+function show(i){
+ index=(i+matches.length)%matches.length;
+ const [size,batch,step,act,after,before,fail,flags]=matches[index];
+ $('#label').textContent=[size,batch,step,act].join(' · ');
+ $('#pair').replaceChildren();
+ for(const [label,src] of [['Before',before],['After',after]]){
+  if(!src)continue;
+  const a=document.createElement('a');a.href=src;a.target='_blank';a.textContent=label+' ↗';const img=new Image();img.src=src;img.alt=label;a.append(img);$('#pair').append(a)
+ }
+ $('#info').textContent=fail+'\n'+flags.join('\n');if(!dlg.open)dlg.showModal();
+}
+function more(){
+ for(let end=Math.min(count+72,matches.length);count<end;count++){
+  let i=count;
+  const [size,batch,step,act,after,before,fail,flags]=matches[i];
+  const b=document.createElement('button'),img=new Image(),cap=document.createElement('small');
+  img.loading='lazy';img.alt='';if(after||before)img.src='thumbs/'+(after||before).split('/').pop();
+  cap.textContent=size+' · '+batch+' · '+step+(fail?' · Failed':'');
+  if(fail)cap.className='bad';
+  b.append(img,cap,act);b.onclick=()=>show(i);$('main').append(b)
+ }
+ $('#more').hidden=count===matches.length;$('#status').textContent=count+' of '+matches.length+' results · Select a frame to compare. Open either image for full resolution.'
+}
+function render(){
+ const seen=new Set(),mode=$('#filter').value;
+ matches=data.filter(([v,n,j,s,a,b,f,g])=>{
+ if($('#size').value&&v!==$('#size').value||$('#batch').value&&n!==$('#batch').value||!(n+' '+s+' '+g.join(' ')).toLowerCase().includes($('#search').value.toLowerCase()))return false;
+ if(mode==='fail')return !!f;if(mode==='flags')return !!g.length;
+ if(!mode&&(!a||seen.has(a)))return false;seen.add(a);return true
+ });count=0;$('main').replaceChildren();more()
+}
+for(const el of document.querySelectorAll('select,input'))el.oninput=render;
+$('#more').onclick=more;$('#close').onclick=()=>dlg.close();$('#next').onclick=()=>show(index+1);$('#prev').onclick=()=>show(index-1);
+dlg.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};render()
+</script></html>
