@@ -4,6 +4,21 @@
 
 P1 means an edit fails or the interface obscures essential work. P2 covers navigation and readability problems with workarounds. P3 covers consistency and discoverability. The linked [local gallery](qa/ui-audit/results/index.html) and [coverage report](qa/ui-audit/results/COVERAGE.md) are excluded from Git. Each route name below can be entered in the gallery search.
 
+## Implementation review · 29 December 2026
+
+The issue descriptions and evidence below record the original behaviour. The working tree includes changes for UI-01 through UI-10 and the Artwork and Create review, BUG-01 through BUG-16. The latter includes layout preferences and enhancements. See the [48 before and after pairs](qa/ui-audit/results/after/index.html) for visual review.
+
+| Area | Implementation | Verification |
+| --- | --- | --- |
+| UI-01, UI-03, UI-10 | Header font binding, section positioning and direct title editing in events-card.js, desk.js and direct-edit.js | Select a font, switch tabs and compare the stored value. Hit-test the Themes selector. Open the title field from the canvas context menu. |
+| UI-02, UI-09 | Box and bag preview containment in printshop.css | Inspect box dimensions, switch views, flip the bag and open Bag Studio. |
+| UI-04 through UI-08 | Nested Lab scroll handling, wrapping, ink contrast and mobile actions in workshop.js, atelier.js, events-sticker.js and printshop.css | Check Sashiko and Atlas labels, 4.5 to 1 quick ink contrast, and 44 px phone targets in Foil, Borders, Kit themes, Layers and Ofuda. |
+| BUG-01 through BUG-08 | Lab navigation, help and Artwork tools in workshop.js, lab-home.js and printshop.css | Verify Fit and 2×, Before, brush undo and redo, draft recovery, discard confirmation, Apply, raster tracing and SVG restoration. Drafts are in memory for the current seal and artwork. Apply before replacing artwork or reloading. |
+| BUG-09 through BUG-11 | Desk toolbar, sidebar and Fit behaviour in desk.js, app.js and printshop.css | Switch between Single, Compare and Grid with two test seals. Check Fit bounds and manual zoom after resizing. Small screens use View. |
+| BUG-12 through BUG-16 | Comparison shortcuts, filter, workflow steps, guide and catalogue titles in create.js and pattern-names.js | Check Hanabishi, browse characters, open both comparisons, cancel and apply foil choices, undo and redo, page through 15 designs and open Menu → Quick guide. |
+
+Run `python qa/ui-audit/review.py` from the repository root with Python Playwright, Chromium and Pillow. Set `CHROMIUM` to override the browser path. Supply widths as arguments to narrow the run. The checks use isolated offline contexts at the six audit sizes plus 1736×864. The gallery reads existing baseline traces and writes only under the ignored results/after directory. The new checks target these changes and do not replace the full discovery sweep. Physical printing, real file saves and other browser engines remain unverified.
+
 ## P1 · High
 
 ### UI-01 · Header Title Font shows a choice the project never receives

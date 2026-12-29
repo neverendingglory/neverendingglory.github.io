@@ -362,7 +362,8 @@ function getMotifCulturalNote(key) {
   const k = String(key || '').trim();
   const entry = MOTIF_CULTURAL_NOTES[k];
   if (!entry) return null;
-  const label = typeof getPatternLabel === 'function' ? getPatternLabel(k) : k;
+  const labels = PATTERN_CATALOG_MAP.get(k)?.labels;
+  const label = labels ? pickLocaleLabel(labels).split(/ · |（/)[0] : k.replace(/^[a-z]/, c => c.toUpperCase());
   const isJa = typeof studioLang !== 'undefined' && studioLang === 'ja';
   return {
     key: k,

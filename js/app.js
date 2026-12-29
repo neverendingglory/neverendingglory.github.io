@@ -143,7 +143,8 @@ function applyFitZoom() {
     fit = Math.min(availW / 372, availH / 508);
   }
   ui.autoFit = true;
-  const cap = document.body.classList.contains('is-stage-focused') ? 180 :
+  const cap = ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare ? 180 :
+    document.body.classList.contains('is-stage-focused') ? 180 :
     ui.mode === 'kit' || ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
 }
@@ -2011,6 +2012,7 @@ function init() {
     });
   }
   window.addEventListener('resize', queueDeskResize);
+  if (stageScrollEl) new ResizeObserver(queueDeskResize).observe(stageScrollEl);
 
   // Double-click any range slider to snap back to its default value
   document.querySelectorAll('input[type="range"]').forEach((rng) => {

@@ -47,7 +47,9 @@ with sync_playwright() as w:
 
     # 2. Open Borders studio -> verify clickable breadcrumb, context description banner, Apply/Cancel/Reset, and favourite star
     p.click('.rooms63 [data-tool="Borders"]:not(.roomArt63)')
+    p.click('#lblLabPath .lab-help')
     p.wait_for_selector('#labToolContext76')
+    p.keyboard.press('Escape')
     p.wait_for_selector('#labReset76')
     p.wait_for_selector('#labCancel76')
     assert p.locator('#lblLabPath .lab-crumb-link76').count() == 1
@@ -59,12 +61,12 @@ with sync_playwright() as w:
         p.wait_for_timeout(150)
         assert p.eval_on_selector('#lblLabPath', '''nav => {
             const css = getComputedStyle(nav);
-            const centers = [...nav.children].map(el => {
+            const centers = [...nav.children].filter(el => el.offsetWidth && !el.matches('.lab-heading-hidden')).map(el => {
                 const r = el.getBoundingClientRect();
                 return r.top + r.height / 2;
             });
             const header = nav.parentElement;
-            return centers.length === 5 && css.flexDirection === 'row' &&
+            return centers.length === 6 && css.flexDirection === 'row' &&
                 Math.max(...centers) - Math.min(...centers) < 2 &&
                 nav.clientWidth > 0 && nav.offsetHeight <= (innerWidth<=640 ? 44 : 40) &&
                 (nav.scrollWidth <= nav.clientWidth || css.overflowX === 'auto') &&

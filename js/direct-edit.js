@@ -424,9 +424,7 @@ function initStageContextMenu() {
     const items = [];
     if (isStickerMount) {
       items.push(['Edit title text', () => {
-        const titleEl = mount.querySelector('g[id$="-main-title"]');
-        if (titleEl) titleEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        else jumpToSidebarControl('sticker', 'text', 'sTitleText');
+        jumpToSidebarControl('sticker', 'text', 'sTitleText');
       }]);
       if (hasStickerArt(s)) {
         items.push(['Center artwork (X=0, Y=0)', () => {

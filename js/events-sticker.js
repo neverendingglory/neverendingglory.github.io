@@ -69,9 +69,15 @@ function initStickerEvents() {
     dentoWrap.before(colStudioBtn);
   }
   if (dentoWrap && typeof DENTOSHOKU_SWATCHES !== 'undefined') {
+    // Pick the higher contrast foreground from the two print extremes.
+    const ink = hex => {
+      const rgb = hex.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)
+        .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2] > .179 ? 'black' : 'white';
+    };
     dentoWrap.innerHTML = DENTOSHOKU_SWATCHES.map(
       (sw, idx) =>
-        `<button type="button" data-dento="${idx}" title="${sw.name} (${sw.col1})" class="py-1 rounded-[2px] border border-sumi/40 font-serif text-[11px] font-bold text-washi-sheet shadow-[1px_1px_0_rgba(29,27,24,0.2)] transition hover:scale-105" style="background:${sw.col1}">${sw.jp}</button>`
+        `<button type="button" data-dento="${idx}" title="${sw.name} (${sw.col1})" class="py-1 rounded-[2px] border border-sumi/40 font-serif text-[11px] font-bold text-washi-sheet shadow-[1px_1px_0_rgba(29,27,24,0.2)] transition hover:scale-105" style="background:${sw.col1};color:${ink(sw.col1)}">${sw.jp}</button>`
     ).join('');
     dentoWrap.querySelectorAll('button[data-dento]').forEach((btn) => {
       btn.addEventListener('click', () => {

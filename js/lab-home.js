@@ -93,7 +93,7 @@ const LAB_TOOL_DESCRIPTIONS76 = {
   'Compare foils': ['Side-by-side foil finish comparison', '箔の輝きを並べて比較'],
   'Light table': ['Inspect translucency, gloss & white mask', '透過光・光沢・白版の検品ライトボックス'],
   Rarity: ['Chase tiers, foil upgrades & wave sets', 'レア度展開とシークレット構成'],
-  Artwork: ['Import, clean, trace & foreground breakout', '原画の取込・切り抜き・枠飛び出し'],
+  Artwork: ['Layer, mask and trace the current artwork', '原画の重なり・マスク・トレース'],
   'Character library': ['Browse saved characters, explore the monster encyclopaedia or upload artwork', '保存したキャラクター・妖怪図鑑・原画の追加'],
   Builder: ['Mix-and-match yōkai & kaiju character creator', 'パーツ組合せ妖怪・怪獣キャラ作成'],
   Vectors: ['Edit individual SVG fills, strokes & scale', 'ベクター図形の色・線幅・配置を編集'],

@@ -31,17 +31,19 @@ with sync_playwright() as pw:
                 return art.width>150 && star.width>=44 && star.height>=44 && star.top>=art.bottom-1 &&
                     [...e.querySelectorAll('.look-primary42,.look-sub42')].every(t=>t.scrollWidth<=t.clientWidth);
             })""")
-            p.locator('#next128').tap()
-        assert len(set(seen))==15 and looks()==initial
+            if count==2:p.locator('#next128').tap()
+        assert len(set(seen))==15 and p.locator('#next128').is_disabled()
+        for _ in range(7):p.locator('#prev128').tap()
+        assert looks()==initial and p.locator('#prev128').is_disabled()
         active=cards.evaluate_all('els=>els.map(e=>e.getAttribute("aria-pressed"))')
         cards.first.locator('.look-fav42').tap()
         assert cards.evaluate_all('els=>els.map(e=>e.getAttribute("aria-pressed"))')==active
-        p.locator('[data-col-filter=fav]').tap()
+        p.locator('#designFilter').select_option('fav')
         assert looks()==initial[:1] and p.is_hidden('#next128')
         cards.first.locator('.look-fav42').tap()
         assert p.is_visible('#collectionFilterEmpty42') and p.is_hidden('#next128')
-        p.locator('[data-col-filter=all]').tap()
-        p.locator('#prev128').tap()
+        p.locator('#designFilter').select_option('all')
+        for _ in range(7):p.locator('#next128').tap()
         assert looks()==seen[-1:]
         p.set_viewport_size(dict(width=844,height=390))
         p.wait_for_function('featuredLooksGrid.children.length===3')

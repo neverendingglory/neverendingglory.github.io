@@ -21,6 +21,7 @@ function installDeskChrome() {
     return px;
   };
   function defaultWidth() {
+    if (innerWidth >= 1024 && page.dataset.workspace === 'Create') return 340;
     if (innerWidth < 1024 || page.dataset.workspace !== 'Studio') return 356;
     const multi = ui.mode === 'kit' || (ui.mode === 'sticker' && (ui.stickerGrid || ui.stickerCompare));
     return multi ? Math.max(356, innerWidth * .27) : innerWidth * (ui.mode === 'spread' ? .31 : .36);
@@ -727,7 +728,14 @@ function initStageViewTools() {
   trigger.textContent='View';
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
+  const modes = labEl('stickerViewToggle');
+  modes.setAttribute('role','group');
+  modes.setAttribute('aria-label',pickEnJa('Seal views','シール表示'));
   function adapt(){
+    // Keep one set of buttons so listeners, pressed states and translations stay in sync.
+    const compact = rail.clientWidth < 780;
+    if (compact && modes.parentElement !== group) group.prepend(modes);
+    if (!compact && modes.parentElement !== rail) labEl('stageZoomGroup').before(modes);
     const narrow=rail.clientWidth<1120 || document.body.dataset.workspace === 'Create';
     trigger.hidden=!narrow;
     if(narrow)group.setAttribute('popover','auto');
@@ -1159,6 +1167,15 @@ function installStudioSectionNav(pane, links) {
   const [kind,key] = pane.id.split('-');
   const tab = document.querySelector('[data-'+kind+'="'+key+'"]');
   let requested = -1;
+  // Compute the exposed top edge even before a sticky tab reaches its pinned position.
+  function sectionInset(scroller) {
+    if (scroller === inspector) return inspector.getBoundingClientRect().top + nav.offsetHeight;
+    const tabs = tab.closest('nav') || tab.parentElement;
+    const pinned = getComputedStyle(tabs).position === 'sticky';
+    const stage = document.querySelector('main.workbench-desk');
+    return pinned ? parseFloat(getComputedStyle(tabs).top) + tabs.offsetHeight
+      : (stage && getComputedStyle(stage).position === 'sticky' ? stage.offsetHeight : 0);
+  }
   function highlight(i) {
     Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'));
   }
@@ -1169,8 +1186,8 @@ function installStudioSectionNav(pane, links) {
       target.closest('.folio-card.is-collapsed')?.querySelector('.folio-collapse-btn')?.click();
       requested = i;
       const scroller = scrollHost();
-      const top = scroller === inspector ? inspector.getBoundingClientRect().top : 0;
-      scroller.scrollTop += target.getBoundingClientRect().top - top - nav.offsetHeight - 8;
+      const top = sectionInset(scroller);
+      scroller.scrollTop += target.getBoundingClientRect().top - top - 8;
       highlight(i);
     };
     nav.append(b);
@@ -1179,7 +1196,7 @@ function installStudioSectionNav(pane, links) {
   function trackSection() {
     if (!pane.offsetWidth) return;
     const scroller = scrollHost();
-    const top = nav.getBoundingClientRect().bottom + 12;
+    const top = sectionInset(scroller) + 12;
     let current = 0;
     links.forEach(([target],i)=>{
       if (target.offsetWidth && target.getBoundingClientRect().top <= top) current = i;

@@ -874,6 +874,21 @@ function pressCardVariation() {
   for (const [key, patch] of Object.entries(groups)) if (!pressLocks.has(key)) Object.assign(style, patch);
   return style;
 }
+// Nested editors replace a Lab panel without going through the main room navigation.
+function enterLabDetail(area, render, back) {
+  const page = getComputedStyle(labEl('pressLab')).position !== 'fixed';
+  const host = page ? document.scrollingElement : area;
+  const saved = host.scrollTop;
+  const restore = () => {
+    back();
+    requestAnimationFrame(() => { host.scrollTop = saved; });
+  };
+  area.replaceChildren();
+  render(restore);
+  host.scrollTop = 0;
+  area.scrollTop = 0;
+}
+
 function labSave(msg) {
   labEl('pressLab').close();
   commitHistoryNow();
@@ -904,6 +919,7 @@ function installWorkshop() {
   if (mainWrap) mainWrap.append(dlg);
   else document.body.append(dlg);
   dlg.onkeydown = (e) => {
+    if (e.key === 'Escape' && dlg.querySelector(':popover-open')) { e.stopPropagation(); return; }
     if (e.key === 'Escape' && dlg.open) {
       const inp = document.getElementById('inpLabFilter');
       if (document.activeElement === inp && inp.value) return;
@@ -1302,7 +1318,7 @@ function installWorkshop() {
     }
     area.scrollTop = 0;
     // On narrow screens the document scrolls instead of the Lab panel.
-    if (wasHome !== (tab === 'Home')) {
+    if (wasHome !== (tab === 'Home') || previous !== tab) {
       requestAnimationFrame(() => {
         if (!dlg.open || menu.value !== tab || getComputedStyle(dlg).position === 'fixed') return;
         window.scrollTo({ top: tab === 'Home' ? labHomeScrollY : 0, behavior: 'instant' });
@@ -1319,28 +1335,34 @@ function installWorkshop() {
       return;
     }
     // Keep the character editor mounted when switching its internal views.
-    area.querySelector('#labToolContext76')?.remove();
+    crumb.querySelectorAll('.lab-heading-hidden,#labToolContext76,.lab-help').forEach(el => el.remove());
     if (tab !== 'Builder' && tab !== 'Character library') area.querySelector('.characters94')?.remove();
-    // Mount quiet tool context strip after panel renders (deferred microtask so panel replaceChildren finishes)
-    queueMicrotask(() => {
-      if (!dlg.open || menu.value !== tab || area.classList.contains('is-home63')) return;
-      const desc = typeof getLabToolDesc76 === 'function' ? getLabToolDesc76(tab) : '';
-      if (!desc || area.querySelector('#labToolContext76')) return;
-      const ctxBar = document.createElement('div');
-      ctxBar.id = 'labToolContext76';
-      ctxBar.className = 'lab-tool-context76';
-      const iconHtml = typeof getLabToolIconSvg76 === 'function' ? getLabToolIconSvg76(tab, 20) : '';
-      const toolLabel = activeTool ? activeTool.textContent : tab;
-      ctxBar.innerHTML =
-        iconHtml +
-        '<div class="lab-tool-context-text76"><strong>' + escXml(toolLabel) + '</strong><span>' + escXml(desc) + '</span></div>' +
-        '<button type="button" class="lab-ctx-cancel76" title="' + escXml(pickEnJa('Discard & return to previous editing position', '破棄して元の編集位置へ戻る')) + '">' + escXml(pickEnJa('Cancel', 'キャンセル')) + '</button>';
-      ctxBar.querySelector('.lab-ctx-cancel76').onclick = () => {
-        if (tab === 'Builder' || tab === 'Character library') characterDrafts94.delete(s);
+    const toolDescription = getLabToolDesc76(tab);
+    const heading = document.createElement('h2');
+    heading.className = 'lab-heading-hidden';
+    heading.textContent = activeTool?.textContent || tab;
+    const info = document.createElement('div');
+    info.id = 'labToolContext76';
+    info.popover = 'auto';
+    info.textContent = toolDescription || heading.textContent;
+    crumb.append(heading, info);
+    if (toolDescription) {
+      const help = makeLabButton('?', () => {});
+      help.type = 'button';
+      help.className = 'lab-help';
+      help.setAttribute('aria-label', pickEnJa('About this tool', 'ツールの説明'));
+      help.setAttribute('popovertarget', info.id);
+      crumb.append(help);
+    }
+    if (tab === 'Builder' || tab === 'Character library') {
+      const discard = makeLabButton(pickEnJa('Discard draft','下書きを破棄'), async () => {
+        if (characterDrafts94.has(s) && !(await studioConfirm(pickEnJa('Discard the character draft?', '下書きを破棄しますか？')))) return;
+        characterDrafts94.delete(s);
         dlg.close();
-      };
-      area.prepend(ctxBar);
-    });
+      });
+      discard.className = 'lab-ctx-cancel76';
+      info.append(discard);
+    }
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Templates') return renderTemplatesPanel58(area, s);
@@ -1569,8 +1591,7 @@ function installWorkshop() {
     if (tab === 'Borders') {
       mountBorderSearchBar(tools, grid, items, sheet);
       const sashBtn = makeLabButton(pickEnJa('Sashiko Studio · 刺し子', '刺し子工房'), () => {
-        area.replaceChildren();
-        renderSashikoStudioPanel37(area, s, () => open('Borders', true));
+        enterLabDetail(area, back => renderSashikoStudioPanel37(area, s, back), () => open('Borders', true));
       });
       sashBtn.id = 'btnOpenSashikoStudio37';
       sashBtn.className = 'primary';
@@ -2367,28 +2388,102 @@ function pressRun(area) {
   update();
 }
 
+// Keep only pending artwork fields when navigating away. Never roll back desk edits.
+const pendingArt = new WeakMap();
 function pressArt(area, s) {
-  const draft = { ...s, pressMask: [...(s.pressMask || [])] };
-  area.innerHTML = `<div class="labArt"><div id="labCanvas" class="labThumb"></div>
-  <div><h3>Monster breakout</h3><p>Set the head above the frame or title. In brush mode paint the parts to bring forward. The mask stays fixed on the seal when you move the head.</p>
-  <select id="labDepth"><option value="behind">Behind frame</option><option value="frame">Over frame</option><option value="front">Over frame and title</option><option value="paint">Paint foreground</option></select>
-  <div id="labBrush"><label>Brush <input id="labWidth" type="range" min="10" max="240" value="85"></label> <label><input type="checkbox" id="labErase"> Erase</label>
-  <button id="labUndo">Undo stroke</button><button id="labClear">Clear</button></div>
-  <p><label>Head scale <input id="labScale" type="range" min="20" max="125"></label></p>
-  <h3>Vector artwork</h3><p id="labInfo"></p>
-  <div class="labTools"><label>Colours <select id="labColours"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
-  <label>Omit tiny paths <input id="labOmit" type="range" min="0" max="80" value="8"></label></div>
-  <button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg">Save head SVG</button>
-  <p id="labError" role="status"></p>
-  <button class="primary" id="labUse">Apply artwork</button></div></div>`;
+  const pending = pendingArt.get(s);
+  const resume = pending && pending.source === getStickerArtUrl(s);
+  const draft = { ...s, pressMask: [...(s.pressMask || [])], ...(resume ? pending.changes : {}) };
+  if (!resume) pendingArt.delete(s);
+  const undo = [], redo = [];
+  const t = pickEnJa;
+  area.innerHTML = `<div class="labArt art-workspace">
+    <div class="art-proof">
+      <div class="art-viewport" tabindex="0" aria-label="Artwork preview"><div id="labCanvas" class="labThumb"></div></div>
+      <div class="art-actions">
+        <button id="artFit" aria-pressed="true">${t('Fit','全体')}</button>
+        <button id="artZoom" aria-pressed="false">2×</button>
+        <button id="artBefore" aria-pressed="false">${t('Before','変更前')}</button>
+      </div>
+    </div>
+    <div class="art-inspector">
+      <section><h3>${t('Artwork layering','原画の重なり')}</h3>
+        <label>${t('Monster breakout','枠飛び出し')} <select id="labDepth">
+          <option value="behind">Behind frame</option><option value="frame">Over frame</option>
+          <option value="front">Over frame and title</option><option value="paint">Paint foreground</option>
+        </select></label>
+        <div id="labBrush">
+          <p>${t('Paint the parts to bring forward. The mask stays fixed on the seal when you move the head.', '前面に出す部分を塗ります。原画を移動してもマスクは固定されます。')}</p>
+          <label>Brush <input id="labWidth" type="range" min="10" max="240" value="85"></label>
+          <label><input type="checkbox" id="labErase"> Erase</label>
+          <div class="art-actions"><button id="labUndo">Undo stroke</button><button id="labRedo">Redo</button><button id="labClear">Clear</button></div>
+        </div>
+        <label>Head scale <input id="labScale" type="range" min="20" max="125"></label>
+      </section>
+      <section><h3>${t('Vector artwork','ベクター原画')}</h3><p id="labInfo"></p>
+        <label>Colours <select id="labColours"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
+        <label>Omit tiny paths <input id="labOmit" type="range" min="0" max="80" value="8" aria-describedby="omitHelp"></label>
+        <p id="omitHelp">Higher thresholds remove more short paths and fine details.</p>
+        <div class="art-actions"><button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg">Save head SVG</button></div>
+        <p id="vectorHelp"></p><p id="labError" role="status"></p>
+      </section>
+      <p id="artDraftStatus" role="status"></p>
+      <div class="art-actions"><button id="discardArt">${t('Discard changes','変更を破棄')}</button>
+        <button class="primary" id="labUse">${t('Apply artwork','原画を適用')}</button></div>
+    </div></div>`;
   const canvas = labEl('labCanvas'),
     depth = labEl('labDepth'),
     scale = labEl('labScale'),
     trace = labEl('labTrace');
   depth.value = draft.pressDepth || 'behind';
   scale.value = draft.artScale;
-  function draw() {
-    canvas.innerHTML = labPreview(draft);
+  const before = labEl('artBefore');
+  const viewport = canvas.parentElement;
+  let original = false, tracing = false;
+  const zoom = on => {
+    viewport.classList.toggle('magnified', on);
+    labEl('artFit').setAttribute('aria-pressed', String(!on));
+    labEl('artZoom').setAttribute('aria-pressed', String(on));
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+  };
+  labEl('artFit').onclick = () => zoom(false);
+  labEl('artZoom').onclick = () => zoom(true);
+  before.onclick = () => { original = !original; draw(true); };
+  for (const [id, suffix] of [['labScale','%'],['labWidth',' / 1000'],['labOmit',' pts']]) {
+    const input = labEl(id);
+    const initial = id === 'labScale' ? String(s.artScale) : input.value;
+    const row = input.parentElement;
+    row.classList.add('art-range');
+    const value = document.createElement('output');
+    value.htmlFor.add(id);
+    const reset = makeLabButton('↺', () => {
+      input.value = initial;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    reset.setAttribute('aria-label', 'Reset ' + row.textContent.trim());
+    const refresh = () => { value.value = input.value + suffix; };
+    input.addEventListener('input', refresh);
+    refresh();
+    input.setAttribute('aria-label', row.textContent.trim());
+    row.htmlFor = id;
+    row.append(value, reset);
+  }
+  function draw(compare = false) {
+    if (!compare) original = false;
+    const changes = Object.fromEntries(Object.entries(draft).filter(([key, value]) =>
+      key === 'pressMask' ? JSON.stringify(value) !== JSON.stringify(s.pressMask || []) : value !== s[key]));
+    const dirty = Object.keys(changes).length > 0;
+    if (dirty) pendingArt.set(s, {source: getStickerArtUrl(s), changes});
+    else pendingArt.delete(s);
+    labEl('artDraftStatus').textContent = dirty
+      ? t('Draft held until you reload or replace the artwork. Apply to save it to this seal.', '再読み込みまたは原画の変更まで下書きを保持します。適用して保存してください。') : '';
+    before.setAttribute('aria-pressed', String(original));
+    canvas.innerHTML = labPreview(original ? s : draft);
+    canvas.style.touchAction = depth.value === 'paint' && !original ? 'none' : 'auto';
+    labEl('labUndo').disabled = !undo.length;
+    labEl('labRedo').disabled = !redo.length;
+    labEl('labClear').disabled = !draft.pressMask.length;
     labEl('labBrush').hidden = depth.value !== 'paint';
     canvas.style.cursor = depth.value === 'paint' ? 'crosshair' : 'default';
     const vector = isPressSvg(getStickerArtUrl(draft));
@@ -2399,7 +2494,14 @@ function pressArt(area, s) {
         : 'Trace the current head into flat colours. Preview before applying.';
     labEl('labSvg').disabled = !vector;
     labEl('labRaw').disabled = !isPressSvg(getStickerRawArtUrl(draft));
-    trace.disabled = !hasStickerArt(draft);
+    const help = labEl('vectorHelp');
+    help.textContent = [
+      !vector && 'Trace or load an SVG to save vector artwork.',
+      labEl('labRaw').disabled && 'Restore requires an original SVG upload.',
+    ].filter(Boolean).join(' ');
+    for (const id of ['labRaw','labSvg']) labEl(id).setAttribute('aria-describedby', help.id);
+    trace.disabled = tracing || !hasStickerArt(draft);
+    labEl('labUse').disabled = tracing;
   }
   depth.onchange = () => {
     draft.pressDepth = depth.value;
@@ -2419,7 +2521,9 @@ function pressArt(area, s) {
     );
   }
   canvas.onpointerdown = (e) => {
-    if (depth.value !== 'paint' || !e.isPrimary) return;
+    if (original || depth.value !== 'paint' || !e.isPrimary) return;
+    undo.push(draft.pressMask.slice());
+    redo.length = 0;
     canvas.setPointerCapture(e.pointerId);
     stroke = {
       d: 'M' + point(e) + 'L' + point(e),
@@ -2436,10 +2540,20 @@ function pressArt(area, s) {
   };
   canvas.onlostpointercapture = () => (stroke = null);
   labEl('labUndo').onclick = () => {
-    draft.pressMask.pop();
+    if (!undo.length) return;
+    redo.push(draft.pressMask);
+    draft.pressMask = undo.pop();
+    draw();
+  };
+  labEl('labRedo').onclick = () => {
+    if (!redo.length) return;
+    undo.push(draft.pressMask);
+    draft.pressMask = redo.pop();
     draw();
   };
   labEl('labClear').onclick = () => {
+    undo.push(draft.pressMask);
+    redo.length = 0;
     draft.pressMask = [];
     draw();
   };
@@ -2458,7 +2572,8 @@ function pressArt(area, s) {
     );
   trace.onclick = async () => {
     const err = labEl('labError');
-    trace.disabled = true;
+    trace.disabled = tracing = true;
+    labEl('labUse').disabled = true;
     err.textContent = 'Tracing…';
     try {
       const img = new Image();
@@ -2472,6 +2587,7 @@ function pressArt(area, s) {
       const ctx = c.getContext('2d');
       ctx.drawImage(img, 0, 0, c.width, c.height);
       await ensureLib('ImageTracer', 'vendor/imagetracer_v1.2.6.min.js');
+      if (!canvas.isConnected) return;
       const xml = ImageTracer.imagedataToSVG(ctx.getImageData(0, 0, c.width, c.height), {
         numberofcolors: Number(labEl('labColours').value),
         pathomit: Number(labEl('labOmit').value),
@@ -2487,11 +2603,18 @@ function pressArt(area, s) {
     } catch (e) {
       err.textContent = 'Trace failed. ' + e.message;
     } finally {
-      trace.disabled = false;
+      tracing = false;
+      if (canvas.isConnected) draw();
     }
   };
+  labEl('discardArt').onclick = async () => {
+    if (pendingArt.has(s) && !(await studioConfirm(t('Discard artwork changes?', '原画の変更を破棄しますか？')))) return;
+    pendingArt.delete(s);
+    labEl('pressLab').close();
+  };
   labEl('labUse').onclick = () => {
-    Object.assign(s, draft);
+    Object.assign(s, pendingArt.get(s)?.changes);
+    pendingArt.delete(s);
     labSave('Artwork applied');
   };
   draw();
@@ -2802,13 +2925,11 @@ function renderSurfacesPanel(area, s) {
       '</div>';
     area.append(sashCard);
     sashCard.querySelector('#btnOpenSashikoFromSurfaces37').onclick = () => {
-      area.replaceChildren();
-      renderSashikoStudioPanel37(area, s, () => open('Surfaces', true));
+      enterLabDetail(area, back => renderSashikoStudioPanel37(area, s, back), () => open('Surfaces', true));
     };
     sashCard.querySelectorAll('[data-sashiko-motif]').forEach((btn) => {
       btn.onclick = () => {
-        area.replaceChildren();
-        renderSashikoStudioPanel37(area, s, () => open('Surfaces', true), btn.dataset.sashikoMotif);
+        enterLabDetail(area, back => renderSashikoStudioPanel37(area, s, back, btn.dataset.sashikoMotif), () => open('Surfaces', true));
       };
     });
   }

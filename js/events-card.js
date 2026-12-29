@@ -312,7 +312,7 @@ function initCardEvents() {
   bindCard('hcHoleType', 'hcHoleType');
   bindCard('hcShape', 'hcShape');
   bindCard('hcTitleWarp', 'hcTitleWarp');
-  bindCard('hcFont42', 'hcFont42', { reloadFonts: true });
+  bindCard('hcFont42', 'hcFont42', null, null, null, true);
   bindCard('hcTitleStyle42', 'hcTitleStyle42');
   bindCard('hcFrameStyle42', 'hcFrameStyle42');
   bindCard('hcGroundFx42', 'hcGroundFx42');

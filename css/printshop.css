@@ -9773,7 +9773,7 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  #studioSidebar #compactToolsBar .previewBar128:has(#next128:disabled) { display: none; }
+  #studioSidebar #compactToolsBar .previewBar128:has(#prev128:disabled):has(#next128:disabled) { display: none; }
   #studioSidebar #compactToolsBar .qr-link76:not(.step-away62) { display: block; }
   #studioSidebar #compactToolsBar .create-field-lbl,
   #studioSidebar #compactToolsBar .quick-look-row > :is(span,label) {
@@ -10060,4 +10060,89 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
 }
 @media (pointer: coarse) {
   #studioSidebar #compactToolsBar .seal-adjust :is(input,select,summary) { min-height: 44px; }
+}
+
+/* Keep the toolbar and caption outside the scaled artwork. */
+#studio42 .bag-mockup42 {display:grid;grid-template-rows:auto minmax(88px,1fr) auto;justify-items:center;gap:4px}
+#studio42 .bag-mockup-stage42 {height:100%;container-type:size;overflow:hidden;padding:0}
+#studio42 .bag-assembly42 {width:min(320px,86%,65cqh)}
+#studio42 .bag-body42 {min-height:0;max-height:none;padding:4%;flex-shrink:0}
+#studio42 .bag-mockup-meta42 {text-align:center}
+#studio42 #art42:has(.bag-mockup42) {overflow:auto;display:block}
+@media(max-width:820px) {
+  #boxStudioModal99 .box-grid99 {display:flex;flex-direction:column;overflow:auto}
+  #boxStudioModal99 .box-grid99 > div {flex:none;height:auto;max-height:none;min-height:0;overflow:visible}
+  #boxStudioModal99 #boxPreviewStage99 {flex:none;height:clamp(210px,30dvh,320px);min-height:0}
+  #boxStudioModal99 #boxSizeReadout99 {padding-block:6px}
+  #boxStudioModal99 #boxStudioBody99 {overflow:visible;height:auto}
+}
+#stageStatusRail #stickerViewToggle:not(.hidden) {display:flex;flex:none;gap:2px}
+#stageStatusRail #stageBenchGroup:popover-open #stickerViewToggle {
+  grid-column:1/-1;min-width:0;width:100%;position:static;
+}
+#stageStatusRail #stageBenchGroup:popover-open #stickerViewToggle button {flex:1;min-width:0;width:auto;padding:0 2px}
+#stageStatusRail #stickerViewToggle button {white-space:nowrap;font:600 12px var(--hp-ui);min-height:28px}
+#stageStatusRail #stickerViewToggle button[aria-pressed=true] {background:var(--hp-stamp);color:var(--hp-primary-fg,var(--sheet))}
+#stageSurfaceBar:not(:has(> div:not(.hidden):not(#headerCardQuickBar90))) {min-height:0}
+body[data-theme] #pressLab .jpcol74-slot-info {min-width:0;overflow-wrap:anywhere}
+body[data-theme] #pressLab .jpcol74-slot-info :is(strong,small),
+body[data-theme] #pressLab .sash37-motif-btn :is(strong,small) {
+  font:600 13px/1.4 var(--hp-ui);color:var(--ink);white-space:normal;overflow-wrap:anywhere;display:block;
+}
+body[data-theme] #pressLab .jpcol74-slot-info small,
+body[data-theme] #pressLab .sash37-motif-btn small {font-size:11px;color:var(--muted)}
+#pressLab .sash37-motif-btn {min-width:0}
+#pressLab .lab-heading-hidden, #studioSidebar #compactToolsBar .sr-only-create {
+  position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0;
+}
+#pressLab #lblLabPath .lab-help {flex:none;padding:0 8px;min-width:30px}
+#pressLab #labToolContext76 {
+  margin:auto;max-width:min(340px,90vw);padding:16px;background:var(--sheet);color:var(--ink);
+  border:1px solid var(--hp-brass-rule);font:14px/1.5 var(--hp-ui);white-space:normal;
+}
+#pressLab #labToolContext76 .lab-ctx-cancel76 {display:block;margin-top:10px}
+body[data-theme] #pressLab .labArt.art-workspace {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);
+  max-width:calc(100dvh + 210px);margin-inline:auto;gap:18px;align-items:start;
+}
+#pressLab .art-proof {position:sticky;top:8px;min-width:0}
+#pressLab .art-viewport {width:100%;aspect-ratio:1;overflow:auto;overscroll-behavior:contain}
+#pressLab .art-viewport #labCanvas {width:100%;max-width:none;aspect-ratio:1;height:auto;position:static}
+#pressLab .art-viewport.magnified #labCanvas {width:200%}
+#pressLab .art-workspace #labCanvas svg {width:100%;height:auto;max-height:none}
+#pressLab .art-inspector {min-width:0;background:var(--sheet);border:1px solid var(--hp-brass-hair);padding:14px}
+#pressLab .art-inspector section {padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--hp-brass-rule)}
+#pressLab .art-inspector h3 {font:600 17px/1.35 var(--hp-title);margin:0 0 8px}
+#pressLab .art-inspector p {font:13px/1.45 var(--hp-ui);color:var(--muted);margin:6px 0}
+#pressLab .art-actions {display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#pressLab .art-actions button {flex:1 0 auto;min-height:34px}
+#pressLab .art-inspector label.art-range {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:10px}
+#pressLab .art-range input {grid-row:2;grid-column:1/-1;width:100%;min-width:0}
+#pressLab .art-range output {font:12px var(--hp-mono)}
+#pressLab .art-range button {min-width:32px}
+#pressLab #labBrush[hidden] {display:none}
+#menuFilesPopover #createGuide {padding:6px;font:13px/1.5 var(--hp-ui);white-space:normal}
+#menuFilesPopover #createGuide summary {cursor:pointer;font-weight:600}
+#studioSidebar #compactToolsBar .design-shortcuts:not(.step-away62) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#studioSidebar #compactToolsBar #collectionFilterBar42 {display:block;grid-column:1/-1;padding:0;margin:0}
+#studioSidebar #compactToolsBar #designFilter {width:100%;min-height:30px;font:600 12px var(--hp-ui)}
+#studioSidebar #compactToolsBar .design-shortcuts button {min-width:0;font-size:12px;padding:4px}
+#studioSidebar #compactToolsBar #designArt95.has-art:not(.step-away62) {grid-template-columns:1fr}
+#studioSidebar #designArt95 button[hidden] {display:none!important}
+body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
+body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128) button {height:auto;min-height:32px;padding:4px;font-size:12px}
+body[data-theme] #studioSidebar #compactToolsBar .look-fav42 {background:var(--sheet);color:var(--red)}
+@media(max-width:960px) {
+  body[data-theme] #pressLab .labArt.art-workspace {grid-template-columns:minmax(0,1fr)}
+  #pressLab .art-proof {position:static;width:min(100%,54dvh);margin:auto}
+}
+@media(max-width:640px) {
+  body[data-theme] #pressLab :is(.art-actions,.art-range,.labActions) button,
+  body[data-theme] #pressLab :is(#btnLayerUndo82,#btnLayerRedo82,#btnLayerShowAll82,#btnLayerClearAll82),
+  body[data-theme] #ofudaStudioModal button,
+  body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128,.design-shortcuts) button,
+  body[data-theme] #studioSidebar #compactToolsBar #designFilter,
+  body[data-theme] #stageStatusRail #stickerViewToggle button {min-height:44px!important;min-width:44px!important}
+  #pressLab .labActions {flex-wrap:wrap}
+  #menuFilesPopover #createGuide summary {line-height:44px}
 }

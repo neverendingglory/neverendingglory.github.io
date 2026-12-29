@@ -9,9 +9,9 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'present',[VIEW,'#btnOpenPresent79','[data-pview=card]','#btnPresFlip79','[data-pview=suite]','[data-pview=packaging]','#chkPresBrand79','[data-pview=seal]','#btnPresClose79']
     yield 'wizard',[EXPORT,'#btnOpenExportWizard',*[s for t in ['promo','kit','proof','gang','seal'] for s in ['[data-wiz-dest='+t+']','#wizNext94','#wizNext94','[data-wstep="0"]']],'#wizClose94']
     yield 'context',['#lblStickerModeBtn','.specimen-mount:visible=right','#stageContextMenu button:visible','esc','#btnModeCardFront','.specimen-mount:visible=right','esc']
-    yield 'art',['#createStepNav button:nth-child(2)','#simpleTitle20=fill','#inpCreateJpName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Adjust artwork")','summary:visible:has-text("Lettering")','#create-sTitleFont=select','#create-sTitleSize=key','#btnChooseStarter','esc']
+    yield 'art',['#createStepNav button:nth-child(3)','#simpleTitle20=fill','#inpCreateJpName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Lettering")','#create-sTitleFont=select','#create-sTitleSize=key','#createStepNav button:nth-child(2)','summary:visible:has-text("Adjust artwork")','#btnChooseStarter','esc']
     yield 'details',['#createStepNav button:nth-child(3)','#inpCreateSeriesName=fill','#chkCreateQr','#selCreateQrStyle=select','#previewBack62','#createStepNav button:nth-child(4)','#moreFinish62 summary']
-    yield 'looks',['summary:visible:has-text("Quick guide")','#next128','#prev128','[data-col-filter=fav]','[data-col-filter=all]','#selCreateFoil=select','#selCreateBorder99=select','#btnEditFeaturedLooks','esc']
+    yield 'looks',[MENU,'#createGuide summary','esc','#next128','#prev128','#designFilter=>fav','#designFilter=>all','#selCreateFoil=select','#selCreateBorder99=select','#btnEditFeaturedLooks','esc']
     yield 'settings',[MENU,*[f'[data-{k}={v}]' for k,values in [('density','compact comfortable standard'),('text-size','small large default')] for v in values.split()],'esc']
     for lang in (['en','ja'] if w in [390,1440] else ['en']):
         yield 'themes-'+lang,['#selStudioLang=>'+lang,*[s for t in ['shiro','sumi','aizome','washi'] for s in ['?'+MENU,'[data-theme-pick='+t+']','esc']]]
@@ -87,7 +87,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
 
     yield 'focus-tools',[ST,'?'+VIEW,'#btnFocusStage','#btnPresentActual71','#btnPresentFit71','#btnPresentShowcase79','#btnPresAutoTilt79','#selPresBackdrop79=select','#selPresExportFmt79=select','#btnPresClose79','esc']
     yield 'character-index',[*tool('Character library'),button('Encyclopaedia'),'@#pressLab']
-    yield 'type-edit',['#lblStickerModeBtn','.specimen-mount:visible=right','#stageContextMenu button:visible','#quick88 input:visible=fill','esc']
+    yield 'type-edit',['#lblStickerModeBtn','.specimen-mount:visible=right','#stageContextMenu button:visible','#simpleTitle20=fill','esc']
     yield 'finder',[*tool('Search'),'#inpFinderQuery=fill','esc']
     yield 'source-library',[MENU,'#btnMenuAssetLib89','#btnAssetFavOnly89','#btnAssetFavOnly89','[data-atab89=borders]','#assetLibGrid89 button[data-aval89="seigaiha"]','esc']
     yield 'bag-finishes',[HEADER,'#btnBagMockup42',*['#studio42 '+button(s) for s in ['Frosted','Tinted','Clear']],'#done42']

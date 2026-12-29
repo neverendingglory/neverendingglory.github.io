@@ -47,6 +47,8 @@ def extra(w):
 
 def action(p,s):
     if s=='-':return
+    if s in ('#btnStickerSingle','#btnStickerGrid','#btnStickerCompare') and not p.locator(s).is_visible():
+        action(p,VIEW)
     if s.startswith('fixture '):return p.locator(s[8:]).first.set_input_files(ROOT/'icon-192.png')
     if s=='esc':return p.keyboard.press('Escape')
     if s=='canvas-title':

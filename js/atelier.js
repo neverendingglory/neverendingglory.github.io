@@ -3255,7 +3255,10 @@ function renderReleasePanel(area, s) {
     zip20: 'zip',
   }))
     labEl(id).onclick = () => go(mode);
-  labEl('btnOpenCoordSuite50').onclick = () => { area.replaceChildren(); renderCoordinatedSuitePanel50(area, s); };
+  labEl('btnOpenCoordSuite50').onclick = () => { enterLabDetail(area, back => {
+    renderCoordinatedSuitePanel50(area, s);
+    labEl('btnBackRelease50').onclick = back;
+  }, () => { area.replaceChildren(); renderReleasePanel(area, s); }); };
   sync();
   go('view');
 }

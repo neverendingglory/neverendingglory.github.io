@@ -1,9 +1,7 @@
 'use strict';
 
 function mountCreateSidebar(box, open) {
-  box.innerHTML = `<div class="create-intro"><small>HAKU PRESS　/　自作シール工房</small><div class="create-intro-row"><h3>Make a seal</h3><button type="button" id="btnCreateStartScreen" class="create-start-btn" title="Choose what to make (Prism Seal, Full Kit, Bag Header, Projects)">Start…</button></div>
- <details id="createGuide"><summary>Quick guide</summary><p>Try a style, personalise your character, add card details and download in Finish.</p></details></div>
- <label><span class="create-step-title85">Design</span></label>
+  box.innerHTML = `<label><span class="create-step-title85">Design</span></label>
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128">‹</button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128">›</button></div>
@@ -121,8 +119,8 @@ function mountCreateSidebar(box, open) {
     const end = Math.min(first + pageSize128, ordered.length);
     const rangeEl = labEl('range128');
     if (rangeEl) rangeEl.textContent = ordered.length ? (first + 1) + '–' + end + ' / ' + ordered.length : '0 / 0';
-    previous128.disabled = ordered.length <= pageSize128;
-    next128.disabled = ordered.length <= pageSize128;
+    previous128.disabled = page128 === 0;
+    next128.disabled = end >= ordered.length;
     const emptyNote = labEl('collectionFilterEmpty42');
     if (emptyNote) {
       emptyNote.hidden = ordered.length > 0;
@@ -146,8 +144,11 @@ function mountCreateSidebar(box, open) {
     }
     const filterBar = labEl('collectionFilterBar42');
     if (filterBar) {
-      filterBar.querySelectorAll('[data-col-filter]').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.colFilter === colFilter42));
+      const select = filterBar.querySelector('select');
+      select.value = colFilter42;
+      const counts = [STUDIO_COLLECTIONS.length, favs.size, getRecentCollections42().length];
+      Array.from(select.options).forEach((option, i) => {
+        option.textContent = option.textContent.replace(/ *\(\d+\)$/, '') + ' (' + counts[i] + ')';
       });
     }
     while (host.children.length > end - first) host.lastElementChild.remove();
@@ -218,13 +219,24 @@ function mountCreateSidebar(box, open) {
     editFeat.type = 'button';
     editFeat.id = 'btnEditFeaturedLooks';
     editFeat.className = 'featured-edit-btn';
-    editFeat.textContent = pickEnJa('Customise', '変更');
+    editFeat.textContent = pickEnJa('Choose featured designs', 'おすすめを設定');
     editFeat.title = 'Choose which 3 collections appear here';
-    lookLabel.append(editFeat);
+    const shortcuts = document.createElement('div');
+    shortcuts.className = 'design-shortcuts';
+    for (const [tab, label] of [
+      ['Compare foils', pickEnJa('Compare foils','箔を比較')],
+      ['Borders', pickEnJa('Compare borders','枠を比較')],
+    ]) {
+      const link = makeLabButton(label, () => open(tab));
+      link.type = 'button';
+      link.dataset.compareTool = tab;
+      shortcuts.append(link);
+    }
+    lookLabel.after(shortcuts);
     const picker = document.createElement('div');
     picker.id = 'featuredLooksPicker';
     picker.className = 'featured-looks-picker hidden';
-    labEl('featuredLooksGrid').after(picker);
+    labEl('btnBrowseCollections').before(editFeat, picker);
     editFeat.setAttribute('aria-controls',picker.id);
     editFeat.setAttribute('aria-expanded','false');
     editFeat.onclick = () => {
@@ -261,24 +273,25 @@ function mountCreateSidebar(box, open) {
     filterBar.className = 'col-filter-bar42';
     filterBar.setAttribute('role', 'group');
     filterBar.setAttribute('aria-label', pickEnJa('Collection filter', 'コレクション絞り込み'));
+    const select = document.createElement('select');
+    select.id = 'designFilter';
+    select.setAttribute('aria-label', filterBar.getAttribute('aria-label'));
+    filterBar.append(select);
     for (const [key, labels] of [
       ['all', ['All (15)', 'すべて (15)', '全部 (15)', '全部 (15)', '전체 (15)', 'ทั้งหมด (15)']],
       ['fav', ['★ Favourites', '★ お気に入り', '★ 最愛', '★ 收藏', '★ 즐겨찾기', '★ โปรด']],
       ['recent', ['Recent', '最近', '最近', '最近', '최근', 'ล่าสุด']],
     ]) {
-      const fb = document.createElement('button');
-      fb.type = 'button';
-      fb.dataset.colFilter = key;
-      fb.setAttribute('aria-pressed', String(key === 'all'));
-      fb.textContent = pickLocaleLabel(labels);
-      fb.onclick = () => {
-        colFilter42 = key;
-        page128 = 0;
-        renderFeaturedLooks();
-      };
-      filterBar.append(fb);
+      const option = new Option(pickLocaleLabel(labels), key);
+      option.dataset.colFilter = key;
+      select.add(option);
     }
-    labEl('featuredLooksGrid').before(filterBar);
+    select.onchange = () => {
+      colFilter42 = select.value;
+      page128 = 0;
+      renderFeaturedLooks();
+    };
+    box.querySelector('.design-shortcuts').prepend(filterBar);
     const emptyNote = document.createElement('p');
     emptyNote.id = 'collectionFilterEmpty42';
     emptyNote.className = 'col-filter-empty42';
@@ -339,9 +352,7 @@ function mountCreateSidebar(box, open) {
     if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
   };
   const starter = labEl('btnChooseStarter');
-  const samples = buildStarterHeads();
-  starter.lastChild.innerHTML = samples.slice(0,3).map(h=>h.xml).join('');
-  starter.onclick = () => openStarterGallery(samples,open);
+  starter.onclick = () => window.openCharacters84('gallery');
   const creatorBtn = labEl('btnCreateCharacterCreator');
   if (creatorBtn) creatorBtn.onclick = () => window.openCharacters84('builder');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
@@ -912,7 +923,7 @@ function mountCreateSidebar(box, open) {
     box.syncSealAdjustments();
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
-    if (box.querySelector('#summary62')) describeStep();
+    if (box.revealControl66) describeStep();
     for(const badge of box.querySelectorAll('[data-card-scope]')) {
       const own = isActiveCardIndependent();
       badge.classList.toggle('scope-series',!own);
@@ -952,7 +963,13 @@ function mountCreateSidebar(box, open) {
     labEl(id).onclick = () => open(tab);
   labEl('btnSurpriseStyle').onclick = btnSurpriseStyle;
   labEl('btnSaveStyle').onclick = saveCurrentStyle;
-  const tour = labEl('createGuide');
+  let tour = labEl('createGuide');
+  if (!tour) {
+    tour = document.createElement('details');
+    tour.id = 'createGuide';
+    tour.innerHTML = '<summary>Quick guide</summary><p></p>';
+    labEl('btnOpenQuickTour').before(tour);
+  }
   const jumps = document.createElement('nav');
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
@@ -972,7 +989,11 @@ function mountCreateSidebar(box, open) {
   }
   // Move secondary studio logo upload from Character into Details to group card controls
   const brandLogoRow = box.querySelector('.brand-row128');
-  headings[2].after(detailsRow);
+  // The heading boundaries also determine where canvas edits reveal their fields.
+  const namesRow = title.closest('.create-grid-2');
+  namesRow.before(headings[2]);
+  headings[1].classList.add('sr-only-create');
+  business.closest('.create-grid-2').after(detailsRow);
   if (brandLogoRow) detailsRow.after(brandLogoRow);
 
   const previewBack = makeLabButton('', () => labEl('btnModeCardBack').click());
@@ -1007,8 +1028,6 @@ function mountCreateSidebar(box, open) {
     advanced.append(finishExtrasRow);
   }
   box.append(advanced);
-  const summary = document.createElement('div');
-  summary.id = 'summary62';
   const artBar = document.createElement('div');
   artBar.id = 'designArt95';
   artBar.dataset.createPanel = '0';
@@ -1026,8 +1045,6 @@ function mountCreateSidebar(box, open) {
   const visited = new Set();
   function describeStep() {
     const s = stickers[ui.activeIdx];
-    summary.hidden = !selected;
-    summary.textContent = [s?.titleText,card.brandLeft,getStickerMm()+' mm'].filter(Boolean).join('  ·  ');
     previewBack.textContent = pickLocaleLabel(['Preview card back','台紙の裏面を見る','預覽卡背','预览卡背','카드 뒷면 보기','ดูหลังการ์ด']);
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
     const name = s?.titleText || labels[1];
@@ -1038,6 +1055,8 @@ function mountCreateSidebar(box, open) {
     editArt.lastElementChild.textContent = name;
     editArt.title = labels[1] + ' · ' + name;
     editArt.setAttribute('aria-label', editArt.title);
+    uploadArt.hidden = !!src;
+    artBar.classList.toggle('has-art', !!src);
     uploadArt.textContent = pickLocaleLabel(['Upload artwork','原画を追加','上傳圖片','上传图片','그림 업로드','อัปโหลดภาพ']);
     previous.hidden = !selected;
     next.hidden = selected === 3;
@@ -1083,7 +1102,7 @@ function mountCreateSidebar(box, open) {
     jump.type = 'button';
     jumps.append(jump);
   });
-  tour.closest('.create-intro').after(jumps,summary,artBar);
+  box.prepend(jumps, artBar);
   box.append(footer);
   box.revealControl66 = el => {
     const det = el.closest('details');
@@ -1135,11 +1154,11 @@ function mountCreateSidebar(box, open) {
       fbar.querySelectorAll('[data-col-filter]').forEach((b) => {
         if (fMap[b.dataset.colFilter]) b.textContent = fMap[b.dataset.colFilter];
       });
-      if (colFilter42 !== 'all') renderFeaturedLooks();
+      renderFeaturedLooks();
     }
     tour.querySelector('p').textContent = pickLocaleLabel([
-      'Try a collection, foil or border on the current seal. Choose Character to change the artwork or name. Add an optional QR code in Details, then download in Finish.',
-      '今のシールでコレクションや箔、飾り枠を試せます。「キャラクター」で原画と名前を変更し、「詳細」で必要に応じてQRコードを追加します。「仕上げ」でダウンロードできます。',
+      'Try a collection, foil or border on the current seal. Choose Character for artwork. Set names, lettering and an optional QR code in Details, then download in Finish.',
+      '今のシールでコレクションや箔、飾り枠を試せます。「キャラクター」で原画を選び、「詳細」で名前やQRコードを設定します。「仕上げ」でダウンロードできます。',
       '先試試系列風格、箔紙與邊框。在「角色」更換圖片或名稱，在「詳細」選擇是否加入 QR 碼，最後到「完成」下載。',
       '先试试系列风格、箔纸和边框。在「角色」更换图片或名称，在「详情」选择是否添加二维码，最后到「完成」下载。',
       '스타일과 포일, 테두리를 먼저 시험해 보세요. 캐릭터에서 그림과 이름을 바꾸고 세부정보에서 QR 코드를 추가한 후 마무리에서 다운로드하세요.',
@@ -1149,7 +1168,7 @@ function mountCreateSidebar(box, open) {
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     syncScope128();
     showPalettes128(!palBox.classList.contains('short128'));
-    starter.firstChild.textContent = pickLocaleLabel(['Try characters & foils','キャラ原画と箔を試す','試用角色與箔','试用角色与箔','캐릭터와 박 미리보기','ลองตัวละครและฟอยล์']);
+    starter.firstChild.textContent = pickLocaleLabel(['Browse characters','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
     if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
     describeStep();
     syncBorder99(stickers[ui.activeIdx]);
