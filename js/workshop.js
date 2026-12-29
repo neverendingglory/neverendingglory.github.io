@@ -938,6 +938,8 @@ function installWorkshop() {
     }
   };
   labEl('labClose').onclick = () => dlg.close();
+  // Keep these destinations for header shortcuts and project recovery.
+  const directOnly = new Set(['Search', 'Recent', 'History']);
   const tabs = [
     'Variations',
     'Collections',
@@ -1051,7 +1053,7 @@ function installWorkshop() {
     toast(on ? pickEnJa('Added studio to favourites', 'お気に入り工房に追加しました') : pickEnJa('Removed studio from favourites', 'お気に入り工房から外しました'));
   };
   const syncFavToolBtn76 = (tab) => {
-    const show = Boolean(tab && tab !== 'Home');
+    const show = Boolean(tab && tab !== 'Home' && !directOnly.has(tab));
     favToolBtn.hidden = !show;
     if (!show) return;
     const isFav = typeof getFavLabTools76 === 'function' && getFavLabTools76().includes(tab);
@@ -1088,6 +1090,13 @@ function installWorkshop() {
   };
   const sections = [];
   for (const b of [...nav.children]) {
+    if (directOnly.has(b.dataset.panel)) {
+      b.hidden = true;
+      const option = new Option(b.textContent, b.dataset.panel);
+      option.hidden = true;
+      menu.append(option);
+      continue;
+    }
     const labels = LAB_TOOL_GROUPS[b.dataset.panel];
     if (labels) {
       const head = document.createElement('strong');
@@ -1133,7 +1142,6 @@ function installWorkshop() {
     noResults.hidden = !!nav.querySelector('button:not([hidden])');
     noResults.textContent = pickLocaleLabel(['No matching tools','該当するツールなし','找不到工具','找不到工具','검색 결과 없음','ไม่พบเครื่องมือ']);
     renderFavLabRail76(menu.value);
-    renderRecentLabTools(menu.value);
     nav.scrollTop = 0;
   };
   filter.onkeydown = (e) => {
@@ -1162,48 +1170,11 @@ function installWorkshop() {
     visible[next]?.focus();
   };
   nav.before(menu, tools);
-  const recentBox = document.createElement('div');
-  recentBox.id = 'labRecentTools';
-  recentBox.hidden = true;
-  let recentLabTools = [];
-  try {
-    const savedRec = typeof readStudioPref === 'function' ? readStudioPref('recentLabTools', []) : [];
-    if (Array.isArray(savedRec)) recentLabTools = savedRec.filter((t) => tabs.includes(t)).slice(0, 5);
-  } catch {}
-  const renderRecentLabTools = (activeTab) => {
-    const show = recentLabTools.length > 0 && !filter.value.trim();
-    recentBox.hidden = !show;
-    if (!show) return;
-    recentBox.replaceChildren();
-    const lbl = document.createElement('strong');
-    lbl.className = 'lab-nav-group lab-recent-head';
-    lbl.textContent = pickLocaleLabel(['Recent tools', '最近使ったツール', '最近使用', '最近使用', '최근 도구', 'เครื่องมือล่าสุด']);
-    const list = document.createElement('div');
-    list.className = 'lab-recent-list';
-    for (const t of recentLabTools) {
-      const srcBtn = nav.querySelector('button[data-panel="' + t + '"]');
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'lab-recent-chip';
-      chip.dataset.recentPanel = t;
-      chip.textContent = srcBtn ? srcBtn.textContent : t;
-      chip.setAttribute('aria-pressed', String(t === activeTab));
-      chip.onclick = () => open(t);
-      list.append(chip);
-    }
-    recentBox.append(lbl, list);
-  };
-  const recordRecentLabTool = (tab) => {
-    if (!tab || !tabs.includes(tab) || tab === 'Search') return;
-    recentLabTools = [tab, ...recentLabTools.filter((t) => t !== tab)].slice(0, 5);
-    if (typeof writeStudioPref === 'function') writeStudioPref('recentLabTools', recentLabTools);
-  };
-
   const favRailBox = document.createElement('div');
   favRailBox.id = 'labFavRail76';
   favRailBox.hidden = true;
   const renderFavLabRail76 = (activeTab) => {
-    const favs = (typeof getFavLabTools76 === 'function' ? getFavLabTools76() : []).filter((t) => tabs.includes(t));
+    const favs = (typeof getFavLabTools76 === 'function' ? getFavLabTools76() : []).filter((t) => tabs.includes(t) && !directOnly.has(t));
     const show = favs.length > 0 && !filter.value.trim();
     favRailBox.hidden = !show;
     if (!show) return;
@@ -1226,17 +1197,15 @@ function installWorkshop() {
     }
     favRailBox.append(lbl, list);
   };
-  window.getRecentLabTools76 = () => recentLabTools.slice();
   window.refreshLabRailShelves76 = () => {
     renderFavLabRail76(menu.value);
-    renderRecentLabTools(menu.value);
     if (dlg.open && menu.value === 'Home') renderLabHome63(area, nav, open);
   };
 
   const noResults = document.createElement('small');
   noResults.hidden = true;
   noResults.className = 'lab-nav-group';
-  tools.append(filter, favRailBox, recentBox, noResults, nav);
+  tools.append(filter, favRailBox, noResults, nav);
   dlg.addEventListener('close', () => {
     filter.value = '';
     filter.oninput();
@@ -1244,7 +1213,6 @@ function installWorkshop() {
   window._resetLabNavOnProjectSwitch = () => {
     labNavHistory.length = 0;
     back.hidden = true;
-    renderRecentLabTools(menu.value);
   };
   window.refreshLabHome63 = () => {
     if (dlg.open && menu.value === 'Home') {
@@ -1272,9 +1240,7 @@ function installWorkshop() {
       if (labNavHistory.length > 32) labNavHistory.shift();
     }
     menu.value = tab;
-    recordRecentLabTool(tab);
     renderFavLabRail76(tab);
-    renderRecentLabTools(tab);
     syncFavToolBtn76(tab);
     syncLabPlateSelect();
     back.hidden = !labNavHistory.length;

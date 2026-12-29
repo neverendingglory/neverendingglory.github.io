@@ -219,7 +219,6 @@ function renderLabHome63(area, nav, open) {
   assetLibBtn.title = pickEnJa('Browse artwork, logos, borders, crests, patterns, palettes & materials', '原画・ロゴ・枠・家紋・地紋・配色・素材を一括閲覧');
   assetLibBtn.innerHTML = getLabToolIconSvg76('Collections', 16) + '<span>' + escXml(pickEnJa('Asset Library', '素材ライブラリ')) + '</span>';
   bar.append(assetLibBtn);
-  for (const key of ['Search','History']) bar.append(link(key, false));
   root.append(bar);
 
   groups.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {

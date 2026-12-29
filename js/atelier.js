@@ -3306,7 +3306,7 @@ function installLabShell(open, dlg) {
   labEl('addPlate98').onclick = () => labEl('btnAddCard').click();
   // Reparent the original controls so shortcuts and listeners stay attached.
   const phoneTools = labEl('phoneTools73');
-  function arrangeTools98() {
+  function arrangeTools98(inLab = dlg.open) {
     const search = labEl('btnLabSearch'), layers = labEl('btnLayers'), variations = labEl('explore');
     const shelf = labEl('shelf90'), shuffle = labEl('btnShuffleStyle'), series = labEl('btnSeriesMenu');
     const create = mode.value === 'Create';
@@ -3320,7 +3320,11 @@ function installLabShell(open, dlg) {
     } else {
       labEl('headerViewModes').before(series);
       labEl('headerModeStrip').append(shelf, shuffle);
-      if (create) labEl('headerLabGroup').append(search, layers, variations);
+      if (create) {
+        labEl('headerLabGroup').append(search, layers, variations);
+        // Design Lab hides the Create mode strip. Keep the single Search button accessible.
+        if (inLab) labEl('btnHeaderMenu').before(search);
+      }
       else {
         labEl('btnHeaderMenu').before(search);
         shuffle.before(variations);
@@ -3346,6 +3350,7 @@ function installLabShell(open, dlg) {
   let mountedDesk = null;
   let labReturnPos76 = null;
   window._syncWorkspaceForLabOpen = () => {
+    arrangeTools98(true);
     if (['Create', 'Studio', 'Production'].includes(mode.value)) {
       lastDeskWorkspace = mode.value;
     }
@@ -3365,6 +3370,7 @@ function installLabShell(open, dlg) {
       button.setAttribute('aria-pressed', String(button.dataset.workspace === 'Lab'));
   };
   window._syncWorkspaceAfterLabClose = () => {
+    arrangeTools98(false);
     for (const button of tabs)
       button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
     const snap = labReturnPos76;
