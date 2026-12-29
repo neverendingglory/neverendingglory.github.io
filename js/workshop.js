@@ -2158,9 +2158,9 @@ function pressRun(area) {
       <div class="run83-layout">
         <aside class="run83-sheet-col">
           <div class="run83-sheet-pager">
-            <button type="button" id="runPrevSheet83">◀</button>
+            <button type="button" id="runPrevSheet83" aria-label="Previous"><span class="yabane prev" aria-hidden="true"></span></button>
             <span id="runSheetLbl83">Sheet 1 / 1</span>
-            <button type="button" id="runNextSheet83">▶</button>
+            <button type="button" id="runNextSheet83" aria-label="Next"><span class="yabane" aria-hidden="true"></span></button>
           </div>
           <div id="runSheetPreview83" class="run83-sheet-preview"></div>
           <div id="runStats83" class="run83-stats-grid"></div>

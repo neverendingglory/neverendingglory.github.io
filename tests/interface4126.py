@@ -27,7 +27,7 @@ with sync_playwright() as api:
                 page.set_viewport_size({"width":width,"height":850})
                 page.wait_for_timeout(160)
                 fits("#headerLabGroup,#headerLabGroup button,#btnShuffleStyle")
-                assert page.evaluate("headerLabGroup.getBoundingClientRect().right<=shelf90.getBoundingClientRect().left+1")
+                assert page.evaluate("headerLabGroup.getBoundingClientRect().right<=btnShuffleStyle.getBoundingClientRect().left+1")
                 for mode,selector in (("Studio","#shapeVisualTiles button"),("Production",".prod-layer-pill")):
                     page.click(f'#workspaceTabs [data-workspace="{mode}"]')
                     page.wait_for_selector(selector)

@@ -79,8 +79,8 @@ function installDeskChrome() {
       '<span id="presentPlateNum71" class="plate-num71" lang="ja">第壱版</span>' +
       '<strong id="presentPlateTitle71" class="present-title71"></strong>' +
       '<span class="present-sep71" aria-hidden="true">｜</span>' +
-      '<button type="button" id="btnPresentPrev71" title="Previous plate (←)">◀</button>' +
-      '<button type="button" id="btnPresentNext71" title="Next plate (→)">▶</button>' +
+      '<button type="button" id="btnPresentPrev71" title="Previous plate (←)"><span class="yabane prev" aria-hidden="true"></span></button>' +
+      '<button type="button" id="btnPresentNext71" title="Next plate (→)"><span class="yabane" aria-hidden="true"></span></button>' +
       '<button type="button" id="btnPresentFit71" title="Fit to screen">Fit</button>' +
       '<button type="button" id="btnPresentActual71" title="Actual print size (1:1)">1:1</button>' +
       '<button type="button" id="btnPresentShowcase79" title="Open full Product Presentation Mode">Showcase</button>' +

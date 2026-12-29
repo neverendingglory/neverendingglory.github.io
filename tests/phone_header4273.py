@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(250)
         assert page.evaluate("""()=>[...phoneTools73.children].filter(e=>e.offsetWidth).map(e=>e.id)""")==expected
         check_controls('#phoneTools73 button')
-    create=['btnLabSearch','btnLayers','explore','btnShuffleStyle','shelf90']
+    create=['btnLabSearch','btnLayers','explore','btnShuffleStyle']
     for lang in ('en','ja'):
         page.select_option('#selStudioLang',lang)
         for width,height in ((360,800),(375,667),(412,740)):

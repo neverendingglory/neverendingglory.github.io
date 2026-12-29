@@ -605,9 +605,9 @@ function renderStickerAlbumPanel59(area, s) {
           <label><input id="albSecrets59" type="checkbox" checked> Hide secrets</label>
         </div>
         <div class="labTools">
-          <button type="button" id="albPrev59">‹ Prev</button>
+          <button type="button" id="albPrev59"><span class="yabane prev" aria-hidden="true"></span> Prev</button>
           <span id="albPageLbl59" class="album59-page-lbl">Page 1 / 1</span>
-          <button type="button" id="albNext59">Next ›</button>
+          <button type="button" id="albNext59">Next <span class="yabane" aria-hidden="true"></span></button>
           <button type="button" id="albExpSvg59">Page SVG</button>
           <button type="button" id="albExpPng59">Page PNG</button>
           <button type="button" id="albExpPdf59" class="primary">Full Album PDF</button>

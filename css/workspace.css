@@ -17,8 +17,7 @@
 #studioSidebar #compactToolsBar .create-field-lbl {color:var(--muted);font:600 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui)}
 #headerModeStrip #headerViewModes button.mode-btn {font:600 var(--hp-type-control) var(--hp-ui);padding:0 10px;border-radius:4px}
 #headerModeStrip #headerViewModes button.mode-btn:not([aria-pressed=true]):hover {background:var(--hp-accent);color:var(--red)}
-#headerViewModes:not([data-family=card]) :is(#btnModeSpread,#btnModeCardBack),
-#headerViewModes:not([data-family=seal]) #btnModeStickerBack {display:none!important}
+#headerViewModes:not([data-family=card]) :is(#btnModeSpread,#btnModeCardBack) {display:none!important}
 #headerModeStrip #headerViewModes :is(#btnModeCardBack,#btnModeSpread,#btnModeStickerBack):not([aria-pressed=true]) {
   background:var(--wash);color:var(--ink);
 }

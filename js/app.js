@@ -453,9 +453,9 @@ async function renderProjectsModalList() {
           <button type="button" class="proj-fav-btn72" data-pact="pin" data-pid="${escXml(p.id)}" aria-pressed="${isFav}" aria-label="${pickEnJa('Favourite project','お気に入り')} · ${escXml(p.name)}" title="${isFav ? pickEnJa('Remove from favourites','お気に入り解除') : pickEnJa('Add to favourites','お気に入り登録')}">${isFav ? '★' : '☆'}</button>
           <div class="project-thumb project-thumb-empty" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(p.id)}" title="${escXml(isAct ? pickEnJa('Active project','作業中のプロジェクト') : pickEnJa('Click to open project','クリックして開く'))}">箔</div>
           <div class="project-proof-nav">
-            <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled>‹</button>
+            <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled><span class="yabane prev" aria-hidden="true"></span></button>
             <output aria-live="polite">…</output>
-            <button type="button" data-step="1" aria-label="${pickEnJa('Next sticker','次のシール')}" disabled>›</button>
+            <button type="button" data-step="1" aria-label="${pickEnJa('Next sticker','次のシール')}" disabled><span class="yabane" aria-hidden="true"></span></button>
           </div></div>`;
         return `<div class="project-card ${isAct ? 'is-active-project' : ''}${isFav ? ' is-fav-project72' : ''}" data-pid="${escXml(p.id)}">
         ${thumb}

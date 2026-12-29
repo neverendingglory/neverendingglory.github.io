@@ -75,8 +75,8 @@ function catalogue87(kind,title,items,start,faces) {
     <div class="bar87"><nav id="catFaces87"></nav>
       <button id="catCompare87" aria-pressed="false">${t('Show original','元のデザイン')}</button></div>
     <div class="stage87"><div id="catViewport87"><div class="track87"></div></div>
-      <button id="catPrev87" aria-label="${t('Previous','前へ')}">‹</button>
-      <button id="catNext87" aria-label="${t('Next','次へ')}">›</button>
+      <button id="catPrev87" aria-label="${t('Previous','前へ')}"><span class="yabane prev" aria-hidden="true"></span></button>
+      <button id="catNext87" aria-label="${t('Next','次へ')}"><span class="yabane" aria-hidden="true"></span></button>
       <span id="catOriginal87" hidden>${t('Original','元のデザイン')}</span></div>
     <div class="index87"><output id="catCount87"></output><div id="catPages87"></div></div>
     <footer><div aria-live="polite"><h3 id="catName87"></h3><small id="catNote87"></small></div>

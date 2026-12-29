@@ -26,19 +26,17 @@ with sync_playwright() as w:
         initial=looks()
         old=p.input_value('#sBorderStyle')
         seen=[]
-        for _ in range(5):
+        size=len(initial)
+        for i in range((15+size-1)//size):
             seen.extend(looks())
-            assert p.locator('#featuredLooksGrid .featured-mini-svg > svg').count()==3
-            C('#next128')
-        assert len(set(seen))==15 and looks()==initial
+            assert p.locator('#featuredLooksGrid .featured-mini-svg > svg').count()==len(looks())
+            assert p.locator('#range128 i').nth(i).evaluate("el=>el.classList.contains('current')")
+            if len(seen)<15: C('#next128')
+        assert len(set(seen))==15 and p.is_disabled('#next128')
         assert p.input_value('#sBorderStyle')==old
-        C('#prev128')
-        assert looks()==seen[-3:]
-        C('#btnEditFeaturedLooks')
+        while not p.is_disabled('#prev128'): C('#prev128')
         assert looks()==initial
-        p.select_option('#featuredLooksPicker select:first-child',initial[1])
-        assert looks()==[initial[1],initial[0],initial[2]]
-        C('#btnEditFeaturedLooks')
+        assert not p.locator('#btnEditFeaturedLooks,#designFilter').count()
         C('#next128')
         C('#featuredLooksGrid button:first-child')
         p.wait_for_selector('#featuredLooksGrid button:first-child[aria-pressed=true]')

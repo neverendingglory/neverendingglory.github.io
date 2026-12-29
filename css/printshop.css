@@ -6894,33 +6894,6 @@ body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-
   border-radius: 3px 3px 0 0;
   background: var(--paper);
 }
-body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42 {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 20px;
-  height: 20px;
-  display: inline-grid;
-  place-items: center;
-  font-style: normal;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--muted);
-  background: color-mix(in srgb, var(--sheet) 88%, transparent);
-  border: 1px solid var(--hp-brass-hair);
-  border-radius: 2px;
-  cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look]:hover .look-fav42,
-body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42.is-fav {
-  opacity: 1;
-}
-body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42.is-fav {
-  color: var(--red);
-  border-color: var(--red);
-}
 body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look][aria-pressed='true'] {
   border-color: var(--red);
   box-shadow: 0 0 0 1.5px var(--red), 0 6px 14px rgba(184, 50, 36, 0.16);
@@ -7203,11 +7176,6 @@ body[data-theme] #compactToolsBar #collectionFilterEmpty42[hidden],
 body[data-theme] .stage-present-bar71 button[hidden],
 #toast[hidden] {
   display: none !important;
-}
-body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42:focus-visible {
-  opacity: 1;
-  outline: 2px solid var(--red);
-  outline-offset: 1px;
 }
 body[data-theme] #quick88 .quick-actions42 button {
   margin-left: 0 !important;
@@ -9754,19 +9722,11 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
     position: static;
     overflow: visible;
   }
-  body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] .look-fav42 {
-    inset: auto 0 0 auto;
-    width: var(--hp-touch);
-    height: var(--hp-touch);
-    opacity: 1;
-    font-size: 20px;
-    z-index: 1;
-  }
   body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] span.look-label42 {
     min-height: var(--hp-touch);
-    padding: 8px calc(var(--hp-touch) + 4px) 8px 8px;
+    padding: 8px;
     justify-content: center;
-    text-align: left;
+    text-align: center;
   }
   body[data-theme] #studioSidebar #compactToolsBar #featuredLooksGrid button[data-look] :is(.look-primary42,.look-sub42) {
     font-size: var(--hp-phone-label);
@@ -10131,7 +10091,6 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #studioSidebar #designArt95 button[hidden] {display:none!important}
 body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
 body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128) button {height:auto;min-height:32px;padding:4px;font-size:12px}
-body[data-theme] #studioSidebar #compactToolsBar .look-fav42 {background:var(--sheet);color:var(--red)}
 @media(max-width:960px) {
   body[data-theme] #pressLab .labArt.art-workspace {grid-template-columns:minmax(0,1fr)}
   #pressLab .art-proof {position:static;width:min(100%,54dvh);margin:auto}
@@ -10146,3 +10105,15 @@ body[data-theme] #studioSidebar #compactToolsBar .look-fav42 {background:var(--s
   #pressLab .labActions {flex-wrap:wrap}
   #menuFilesPopover #createGuide summary {line-height:44px}
 }
+
+/* Fletched arrows echo the yabane motif on the printed seals. */
+button .yabane {
+  display:inline-block; width:22px; height:14px; vertical-align:middle;
+  background:currentColor; pointer-events:none;
+  clip-path:polygon(0 18%,24% 18%,38% 43%,65% 43%,56% 0,100% 50%,56% 100%,65% 57%,38% 57%,24% 82%,0 82%,14% 50%);
+}
+button .yabane.prev { transform:scaleX(-1) }
+#range128 { display:flex; justify-content:center; align-items:center; gap:6px }
+#range128 i { width:6px; height:6px; background:currentColor; opacity:.38; transform:rotate(45deg) }
+#range128 i.current { background:var(--accent); opacity:1; width:9px; height:9px }
+#pressHeader #shelf90[hidden] { display:none!important }

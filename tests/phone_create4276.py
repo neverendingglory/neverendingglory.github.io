@@ -1,4 +1,4 @@
-"""Offline Create collection paging, favourite targets and step actions."""
+"""Offline Create collection paging, page indicators and step actions."""
 from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
@@ -27,22 +27,16 @@ with sync_playwright() as pw:
             seen.extend(looks())
             assert cards.evaluate_all("""els=>els.every(e=>{
                 const art=e.querySelector('svg').getBoundingClientRect();
-                const star=e.querySelector('.look-fav42').getBoundingClientRect();
-                return art.width>150 && star.width>=44 && star.height>=44 && star.top>=art.bottom-1 &&
+                return art.width>150 && !e.querySelector('.look-fav42') &&
                     [...e.querySelectorAll('.look-primary42,.look-sub42')].every(t=>t.scrollWidth<=t.clientWidth);
             })""")
             if count==2:p.locator('#next128').tap()
         assert len(set(seen))==15 and p.locator('#next128').is_disabled()
         for _ in range(7):p.locator('#prev128').tap()
         assert looks()==initial and p.locator('#prev128').is_disabled()
-        active=cards.evaluate_all('els=>els.map(e=>e.getAttribute("aria-pressed"))')
-        cards.first.locator('.look-fav42').tap()
-        assert cards.evaluate_all('els=>els.map(e=>e.getAttribute("aria-pressed"))')==active
-        p.locator('#designFilter').select_option('fav')
-        assert looks()==initial[:1] and p.is_hidden('#next128')
-        cards.first.locator('.look-fav42').tap()
-        assert p.is_visible('#collectionFilterEmpty42') and p.is_hidden('#next128')
-        p.locator('#designFilter').select_option('all')
+        assert not p.locator('#designFilter,.look-fav42,#btnEditFeaturedLooks').count()
+        assert p.locator('#range128 i').count()==8
+        assert p.is_visible('#btnModeStickerBack')
         for _ in range(7):p.locator('#next128').tap()
         assert looks()==seen[-1:]
         p.set_viewport_size(dict(width=844,height=390))

@@ -111,7 +111,7 @@ function renderCrestBrowserPanel(area, s) {
  </div><div id="crestBrowser">
  <div class="labTools"><input class="folio-field" id="crestQuery" type="search" placeholder="${t('Number or name', '番号・名前で検索')}" aria-label="${t('Number or name', '番号・名前で検索')}">
  <select id="plate34" aria-label="${t('Source plate', '図版')}"><option value="">${t('All plates', '全図版')}</option>${[45, 51, 52, 54].map((n) => `<option value="${n}">${t('Plate', '図版')} ${n}</option>`).join('')}</select>
- <button id="prev34" aria-label="Previous">◀</button><output id="count34"></output><button id="next34" aria-label="Next">▶</button></div>
+ <button id="prev34" aria-label="Previous"><span class="yabane prev" aria-hidden="true"></span></button><output id="count34"></output><button id="next34" aria-label="Next"><span class="yabane" aria-hidden="true"></span></button></div>
  <div id="crestTileGrid"></div></div></div>`;
   const tiles = labEl('crestTileGrid');
   function redraw() {

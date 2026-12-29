@@ -24,6 +24,7 @@ with sync_playwright() as w:
         p.wait_for_selector('#previewMount svg')
 
         # 1. Open Favourites & Recents -> Borders, Foils, Templates render live SVG thumbnails
+        p.click('[data-workspace=Studio]')
         p.click('#shelf90')
         p.wait_for_selector('#drawer90[open]')
         for tab_idx in (3, 4, 5):

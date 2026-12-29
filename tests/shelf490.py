@@ -19,6 +19,7 @@ with sync_playwright() as w:
    p.wait_for_function("n=>document.querySelector('.project-card.is-active-project')?.textContent.includes(n)",arg=name)
   C('#btnCloseProjects')
   C('#btnShuffleStyle')
+  C('[data-workspace=Studio]')
   C('#shelf90')
   row='#drawer90 .items90>div'
   p.locator(row).filter(has_text='Azure').locator('button').click()

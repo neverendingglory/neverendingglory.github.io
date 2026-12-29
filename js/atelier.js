@@ -192,7 +192,12 @@ function downloadCanvasPng(c, name) {
 }
 function makeLabButton(name, fn) {
   const b = document.createElement('button');
-  b.textContent = name;
+  if (name === '‹' || name === '›') {
+    const arrow = document.createElement('span');
+    arrow.className = name === '‹' ? 'yabane prev' : 'yabane';
+    arrow.setAttribute('aria-hidden','true');
+    b.append(arrow);
+  } else b.textContent = name;
   b.onclick = fn;
   return b;
 }
@@ -3305,6 +3310,7 @@ function installLabShell(open, dlg) {
     const search = labEl('btnLabSearch'), layers = labEl('btnLayers'), variations = labEl('explore');
     const shelf = labEl('shelf90'), shuffle = labEl('btnShuffleStyle'), series = labEl('btnSeriesMenu');
     const create = mode.value === 'Create';
+    shelf.hidden = create;
     phoneTools.hidden = !phoneHeader73.matches;
     if (phoneHeader73.matches) {
       phoneTools.append(search);

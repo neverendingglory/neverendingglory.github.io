@@ -1000,9 +1000,9 @@ function openPresentationMode79(initialView = 'seal') {
       </header>
 
       <div class="pres79-stage-wrap">
-        <button type="button" id="btnPresPrev79" class="pres79-char-nav pres79-prev" aria-label="${escXml(t('Previous character', '前のキャラクター'))}" title="${escXml(t('Previous character (←)', '前のキャラクター (←)'))}">‹</button>
+        <button type="button" id="btnPresPrev79" class="pres79-char-nav pres79-prev" aria-label="${escXml(t('Previous character', '前のキャラクター'))}" title="${escXml(t('Previous character (←)', '前のキャラクター (←)'))}"><span class="yabane prev" aria-hidden="true"></span></button>
         <div id="presStage79" class="pres79-stage" data-view="${activeView}"></div>
-        <button type="button" id="btnPresNext79" class="pres79-char-nav pres79-next" aria-label="${escXml(t('Next character', '次のキャラクター'))}" title="${escXml(t('Next character (→)', '次のキャラクター (→)'))}">›</button>
+        <button type="button" id="btnPresNext79" class="pres79-char-nav pres79-next" aria-label="${escXml(t('Next character', '次のキャラクター'))}" title="${escXml(t('Next character (→)', '次のキャラクター (→)'))}"><span class="yabane" aria-hidden="true"></span></button>
       </div>
 
       <footer class="pres79-dock">

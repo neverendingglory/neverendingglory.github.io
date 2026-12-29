@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   p.goto((root/mode).as_uri());C=p.click
   C('#createStepNav button:nth-child(2)');p.wait_for_selector('#btnCreateUpload');assert p.input_value('#selWorkspace')=='Create'
   assert 'crest-paths.js' not in req and 'creatures.js' not in req
+  C('#createStepNav button:nth-child(3)')
   p.fill('#simpleTitle20','KAIRA');assert p.input_value('#sTitleText')=='KAIRA'
   C('#createStepNav button:first-child');C('#btnBrowseCollections');assert p.locator('.collection-list button').count()==15
   for i in range(15):
@@ -22,11 +23,14 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
    assert p.locator('.style-trio-preview [id$="card-ground"]').count()==2
   C('#btnProofBefore');C('#btnProofAfter');C('#btnFavouriteCollection');C('#btnApplyCollection')
   assert p.input_value('#sBorderStyle')=='hanabishi'
-  C('#btnSurpriseStyle');C('#btnSaveStyle');C('#btnOpenFavourites')
+  C('#btnSurpriseStyle');C('#btnSaveStyle')
+  assert not p.locator('#btnOpenFavourites,#btnOpenRecent').count()
+  C('[data-workspace=Lab]');C('[data-tool=Favourites]')
   assert p.locator('.collection-list button').count()>=1
   p.select_option('.fav-quick-add select[aria-label="Font"]','Anton');C('.fav-quick-add div:nth-child(2) button');C('#btnApplyCollection')
   assert p.input_value('#sTitleFont')=='Anton'
-  C('#btnOpenRecent');assert p.locator('.collection-list button').count()>0;C('#labClose')
+  C('[data-workspace=Create]')
+  C('#btnModeStickerBack');assert p.is_visible('#btnEditUraCopy');C('#btnModeKit')
   C('#createStepNav button:last-child')
   with p.expect_download(timeout=25000) as dl:C('#btnDownloadSticker')
   dl.value.save_as(tmp+'/preview.png')
@@ -36,6 +40,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   C('#btnSideCard');C('[data-ctab=back]');p.wait_for_timeout(650)
   p.reload();p.wait_for_selector('#ctab-back')
   assert p.input_value('#selWorkspace')=='Studio'
+  if p.get_attribute('#toggleLayers98','aria-expanded')=='false': C('#toggleLayers98')
   C('#btnLayers');p.wait_for_selector('#ornamentSelect',state='attached')
   if mode!='prism_seal_studio_bundled.html': assert 'creatures.js' in req and 'crest-paths.js' not in req
   C('[data-panel=Crests]');p.wait_for_selector('#crestTileGrid button')

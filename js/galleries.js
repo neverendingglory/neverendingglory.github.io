@@ -2109,8 +2109,8 @@ function openMaterialSpecimenInspector4235(opts) {
         '<div><span class="spec-insp-code4235"></span><h3 class="spec-insp-name4235"></h3><small class="spec-insp-sub4235"></small></div>' +
       '</div>' +
       '<div class="spec-insp-nav4235">' +
-        '<button type="button" id="specPrev4235" title="' + escXml(pickEnJa('Previous specimen (←)', '前の見本 (←)')) + '">←</button>' +
-        '<button type="button" id="specNext4235" title="' + escXml(pickEnJa('Next specimen (→)', '次の見本 (→)')) + '">→</button>' +
+        '<button type="button" id="specPrev4235" title="' + escXml(pickEnJa('Previous specimen (←)', '前の見本 (←)')) + '"><span class="yabane prev" aria-hidden="true"></span></button>' +
+        '<button type="button" id="specNext4235" title="' + escXml(pickEnJa('Next specimen (→)', '次の見本 (→)')) + '"><span class="yabane" aria-hidden="true"></span></button>' +
         '<button type="button" id="specFav4235" aria-pressed="false">☆</button>' +
         '<button type="button" id="specClose4235" aria-label="' + escXml(pickEnJa('Close', '閉じる')) + '">×</button>' +
       '</div>' +

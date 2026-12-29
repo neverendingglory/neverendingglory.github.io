@@ -27,7 +27,7 @@ with sync_playwright() as w:
     assert kanji == ['壱', '弐', '参', '肆'], kanji
 
     # Design opens with the current artwork and direct controls.
-    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_visible('#btnOpenFavourites')
+    assert p.is_visible('#featuredLooksGrid') and p.is_visible('#btnSurpriseStyle') and p.is_hidden('#btnOpenFavourites')
     assert not p.is_visible('#btnOpenBorders') and not p.is_visible('#btnOpenFoil')
     p.click('.create-quick-look .seal-adjust summary')
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')

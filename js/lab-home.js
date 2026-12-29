@@ -12,7 +12,7 @@ const PRODUCT_FAMILY_MAP90 = {
   'header-card': 'packaging',
   ofuda: 'packaging',
 };
-const SECONDARY_PRODUCT_MODES90 = new Set(['sticker-back', 'card-back', 'spread']);
+const SECONDARY_PRODUCT_MODES90 = new Set(['card-back', 'spread']);
 
 function syncProductFamily() {
   const strip = document.getElementById('headerViewModes');
@@ -37,7 +37,7 @@ function syncProductFamily() {
   }
   const back = document.getElementById('btnModeStickerBack');
   if (back) {
-    back.textContent = pickLocaleLabel(['Seal back','シール裏','貼紙背面','贴纸背面','씰 뒷면','หลังสติกเกอร์']);
+    back.textContent = pickLocaleLabel(['Sticker back','シール裏','貼紙背面','贴纸背面','씰 뒷면','หลังสติกเกอร์']);
   }
   if (phoneHeader73.matches) {
     const compact = {
