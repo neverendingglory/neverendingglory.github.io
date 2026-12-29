@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                     if(document.documentElement.scrollWidth>innerWidth+1) issues.push('page overflow');
                     const selectors=['#headerTopBar button','#headerTopBar select','#headerModeStrip button',
                         '#stickerViewToggle button','#stageZoomGroup button','#btnExpandStage','#btnStageViewMenu',
-                        '#mobileSheetHandle','#createStepNav button','#designArt95 button'];
+                        '#mobileSheetHandle','#createStepNav button'];
                     for(const el of document.querySelectorAll(selectors.join(','))) {
                         const r=el.getBoundingClientRect();
                         if(!r.width || !r.height) continue;

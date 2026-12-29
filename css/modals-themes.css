@@ -1757,18 +1757,22 @@ body[data-theme='aizome'] .wall-face-toggle button[aria-pressed='true'] {
   flex-direction: column;
   gap: 8px;
 }
-#uraBackPopover .ura-actions {
+#reverseFields .ura-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-#uraBackPopover :is(button, label, textarea, select, small) {
+#reverseFields :is(button, label, textarea, select, small) {
   font-size: 12px;
   white-space: normal;
 }
-#uraBackPopover :is(button, select, input:not([type=range])) {
+#reverseFields :is(button, select, input:not([type=range])) {
   min-height: 34px;
 }
+#reverseFields {display:flex;flex-direction:column;gap:10px;min-width:0}
+#reverseFields > label {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#reverseFields :is(select,input,textarea) {width:100%;min-width:0;max-width:100%}
+#reverseFields select {white-space:nowrap}
 #uraBackPopover:popover-open {
   display: flex;
 }

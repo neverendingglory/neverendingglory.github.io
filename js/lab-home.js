@@ -65,12 +65,13 @@ function syncProductFamily() {
   const kit = document.getElementById('btnModeKit');
   const face = document.getElementById('lblStickerModeBtn');
   const studio = document.body.dataset.workspace === 'Studio';
+  const production = document.body.dataset.workspace === 'Production';
   const spread = document.getElementById('btnModeSpread');
   const cardBack = document.getElementById('btnModeCardBack');
   if (!studio && !phoneHeader73.matches) {
     spread.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
   }
-  if (studio) {
+  if (studio || production) {
     const frontLabel = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
     const backLabel = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
     const sticker = pickLocaleLabel(['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
@@ -78,8 +79,14 @@ function syncProductFamily() {
     const both = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
     for (const [btn,product,label] of [[kit,sticker,both],[spread,card,both],[face,sticker,frontLabel],
       [back,sticker,backLabel],[front,card,frontLabel],[cardBack,card,backLabel]]) {
-      btn.textContent = label === both ? product : label;
-      btn.title = product + ' · ' + label;
+      if (production && btn === kit) {
+        btn.textContent = phoneHeader73.matches ? kit.textContent : pickLocaleLabel(['Full kit','フルキット','完整套件','完整套件','풀 키트','ชุดเต็ม']);
+        btn.title = btn.textContent;
+      } else {
+        btn.textContent = (production && btn === face) || label === both ? product : label;
+        btn.title = product + ' · ' + label;
+      }
+      btn.setAttribute('aria-label', btn.title);
       btn.removeAttribute('aria-description');
     }
   } else if (create) {
@@ -88,6 +95,7 @@ function syncProductFamily() {
     back.textContent = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
     for (const b of [kit,face,back]) {
       b.title = b.textContent;
+      b.setAttribute('aria-label', b.textContent);
       b.removeAttribute('aria-description');
     }
   } else if (!phoneHeader73.matches) {

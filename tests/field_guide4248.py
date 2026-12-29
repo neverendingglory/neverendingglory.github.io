@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     ev = p.evaluate
     p.goto((root/'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
-    p.click('#lblStickerModeBtn')
+    p.click('[data-workspace=Studio]')
     p.click('#btnModeStickerBack')
     ev("""()=>{
       Object.assign(stickers[0],{uraLore:'Keep this biography.',uraHeight:'7m',uraPower:40,uraRumor:'Keep me.'});
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     }""")
     initial=ev('JSON.stringify(buildSerializedStudioPayload())')
     def guide():
-        p.click('#btnEditUraCopy')
+        p.wait_for_selector('#reverseInspector #sUraInfoMode')
         p.click('#btnFieldGuide43')
         p.select_option('[data-trait=eyes]','blind')
         p.select_option('[data-trait=surface]','armour')

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     ev=page.evaluate
     page.goto((root/'index.html').as_uri())
     page.wait_for_selector('#previewMount svg')
-    page.click('#lblStickerModeBtn')
+    page.click('[data-workspace=Studio]')
     page.click('#btnModeStickerBack')
     result=ev("""()=>{
       const issues=[];
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
       syncActiveCardBinding();syncAllControls();commitHistoryNow();
     }""")
     baseline=ev('JSON.stringify(stickers)')
-    page.click('#btnEditUraCopy')
+    page.wait_for_selector('#reverseInspector #sUraInfoMode')
     page.click('#btnFieldGuide43')
     page.select_option('[data-trait=eyes]','blind')
     page.select_option('#langGuide43','ja')

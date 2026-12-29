@@ -718,7 +718,7 @@ function mountCreateSidebar(box, open) {
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
-  headings[1].classList.add('sr-only-create');
+  headings.forEach(h => h.classList.add('sr-only-create'));
   labEl('btnDownloadSticker').after(labEl('createBackPng'), labEl('createPairZip'));
   labEl('createPackaging').onclick = () => {
     document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
@@ -735,13 +735,6 @@ function mountCreateSidebar(box, open) {
     if (index >= 0) child.dataset.createPanel = index;
   }
 
-  const artBar = document.createElement('div');
-  artBar.id = 'designArt95';
-  artBar.dataset.createPanel = '0';
-  artBar.innerHTML = '<button type="button"><img alt=""><span></span></button><button type="button"></button>';
-  const [editArt, uploadArt] = artBar.children;
-  editArt.onclick = () => selectStep(1, true);
-  uploadArt.onclick = () => labEl('btnCreateUpload').click();
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
@@ -751,20 +744,8 @@ function mountCreateSidebar(box, open) {
   let selected = Number(box.dataset.lastStep || 0);
 
   function describeStep() {
-    const s = stickers[ui.activeIdx];
     if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
-    const name = s?.titleText || labels[1];
-    const src = s && getStickerArtUrl(s);
-    const thumb = editArt.firstElementChild;
-    thumb.hidden = !src;
-    if (src && thumb.getAttribute('src') !== src) thumb.src = src;
-    editArt.lastElementChild.textContent = name;
-    editArt.title = labels[1] + ' · ' + name;
-    editArt.setAttribute('aria-label', editArt.title);
-    uploadArt.hidden = !!src;
-    artBar.classList.toggle('has-art', !!src);
-    uploadArt.textContent = pickLocaleLabel(['Upload artwork','原画を追加','上傳圖片','上传图片','그림 업로드','อัปโหลดภาพ']);
     previous.hidden = !selected;
     next.hidden = selected === 3;
     previous.replaceChildren();
@@ -813,7 +794,7 @@ function mountCreateSidebar(box, open) {
     jump.type = 'button';
     jumps.append(jump);
   });
-  box.prepend(jumps, artBar);
+  box.prepend(jumps);
   box.append(footer);
   box.revealControl66 = el => {
     const det = el.closest('details');

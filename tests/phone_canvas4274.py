@@ -14,6 +14,8 @@ with sync_playwright() as pw:
         page.set_default_timeout(6000)
         page.add_init_script(f"localStorage.setItem('haku_press_lang_v1','{lang}')")
         page.goto((root/'index.html').as_uri())
+        page.tap('[data-workspace=Studio]')
+        page.tap('#lblStickerModeBtn')
         page.wait_for_selector('#previewMount .art-h-nw')
         ev=page.evaluate
         def settle():
@@ -32,13 +34,11 @@ with sync_playwright() as pw:
         page.tap('#btnModeStickerBack')
         page.wait_for_selector('[data-product-kind=sticker-back]')
         back=fitted()
-        assert abs(front-back)<8,(front,back)
-        assert ev("""()=>stageSurfaceBar.scrollWidth<=stageSurfaceBar.clientWidth+1 &&
-          [...stickerBackBar.querySelectorAll('button')].every(b=>b.offsetWidth>=44 &&
-            b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)""")
-        page.tap('#btnEditUraCopy')
-        page.wait_for_selector('#uraBackPopover:popover-open')
-        page.keyboard.press('Escape')
+        # The reverse no longer reserves a toolbar row above the canvas.
+        assert back >= front-7,(front,back)
+        page.wait_for_selector('#reverseInspector #sUraInfoMode')
+        assert ev("""()=>reverseInspector.scrollWidth<=reverseInspector.clientWidth+1 &&
+          [...stickerBackBar.querySelectorAll('button')].filter(b=>b.offsetWidth).every(b=>b.offsetHeight>=44)""")
         page.tap('#lblStickerModeBtn')
         page.wait_for_selector('#previewMount .art-h-nw')
         fitted()

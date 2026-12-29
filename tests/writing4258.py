@@ -46,10 +46,10 @@ with sync_playwright() as pw:
       return [seen.size,seenHabits.size];
     }""")
     assert checks==[40,96],checks
-    p.click('#lblStickerModeBtn')
+    p.click('[data-workspace=Studio]')
     p.click('#btnModeStickerBack')
     def guide():
-        p.click('#btnEditUraCopy')
+        p.wait_for_selector('#reverseInspector #sUraInfoMode')
         p.click('#btnFieldGuide43')
     guide()
     p.select_option('#langGuide43','en')

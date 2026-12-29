@@ -513,6 +513,24 @@ async function renderProjectsModalList() {
   listEl.querySelectorAll('.project-proof-wrap').forEach(el=>projectCoverIndices.observe(el));
 }
 
+// Keep one set of bound controls for the Studio inspector and the proof popover.
+function syncReverseInspector(inline) {
+  const panel = document.getElementById('reverseInspector');
+  if (panel.hidden === !inline) return;
+  const fields = document.getElementById('reverseFields');
+  const bar = document.getElementById('stickerBackBar');
+  const pop = document.getElementById('uraBackPopover');
+  if (pop.matches(':popover-open')) pop.hidePopover();
+  panel.hidden = !inline;
+  if (inline) {
+    panel.append(bar, fields);
+    panel.parentElement.scrollTop = 0;
+  } else {
+    document.getElementById('ofudaQuickBar').before(bar);
+    pop.append(fields);
+  }
+}
+
 function syncModeUI() {
   syncProductFamily();
   document.getElementById('sidebarResizer')?.restoreWidth?.();
@@ -528,7 +546,9 @@ function syncModeUI() {
   const isOfudaMode = ui.mode === 'ofuda';
   const isHeaderMode = ui.mode === 'header-card';
   const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
-  const hasSurfaceBar = isStickerMode || showBackdropBar || isStickerBackMode || isOfudaMode || isHeaderMode;
+  const inlineReverse = isStickerBackMode && document.body.dataset.workspace === 'Studio';
+  syncReverseInspector(inlineReverse);
+  const hasSurfaceBar = showBackdropBar || (isStickerBackMode && !inlineReverse) || isOfudaMode || isHeaderMode;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);

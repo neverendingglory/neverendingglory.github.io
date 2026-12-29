@@ -11,18 +11,17 @@ with sync_playwright() as w:
  errors=[]
  p.on('pageerror',lambda e:errors.append(e))
  p.goto((root/'index.html').as_uri())
- p.wait_for_selector('#designArt95 button:last-child')
+ p.click('#createStepNav button:nth-child(2)')
  start=p.evaluate('stickers[0].artRawAssetId')
  with p.expect_file_chooser() as chooser:
-  p.click('#designArt95 button:last-child')
+  p.click('#btnCreateUpload')
  chooser.value.set_files(str(root/'apple-touch-icon.png'))
  p.wait_for_function("id=>stickers[0].artRawAssetId!==id",arg=start)
- p.click('#designArt95 button:first-child')
  p.fill('#simpleTitle20','テスト')
  p.click('#createStepNav button:first-child');p.click('#btnSurpriseStyle')
  assert p.evaluate("stickers[0].titleText==='テスト'")
  art=p.evaluate('getStickerArtUrl(stickers[0])')
- assert p.get_attribute('#designArt95 img','src')==art
+ assert art and p.evaluate('stickers[0].artRawAssetId') != start
  p.click('#workspaceTabs [data-workspace=Lab]')
  p.click('.rooms63 .lab-tool-card-btn76[data-tool=Crests]')
  p.click('[data-key=cutler33_13]')
@@ -31,7 +30,7 @@ with sync_playwright() as w:
  p.reload()
  p.wait_for_function("()=>cutlerCrestMap.has('cutler33_13')&&stickers[0].kamonType==='cutler33_13'")
  assert p.evaluate("stickers[0].titleText==='テスト'")
- p.wait_for_function("src=>document.querySelector('#designArt95 img')?.getAttribute('src')===src",arg=art)
+ p.wait_for_function("src=>getStickerArtUrl(stickers[0])===src",arg=art)
  p.evaluate("async()=>{await idbPutKey('autosave',{});}")
  p.reload()
  p.wait_for_function("()=>stickers[0].titleText==='テスト'")

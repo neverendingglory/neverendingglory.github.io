@@ -33,7 +33,7 @@ with sync_playwright() as w:
     assert p.is_visible('#btnOpenBorders') and p.is_visible('#btnOpenFoil')
     p.click('.create-quick-look .seal-adjust summary')
     assert not p.is_visible('#simpleTitle20')
-    assert p.inner_text('#designArt95 span') == p.input_value('#simpleTitle20')
+    assert not p.locator('#designArt95').count()
     # The complete border catalogue is available without opening the Lab.
     p.evaluate("""() => {
         Object.assign(stickers[ui.activeIdx], {layoutMode:'rails',cornerStyle:'asanoha'});
@@ -86,7 +86,7 @@ with sync_playwright() as w:
     assert chosen.get_attribute('data-stock') == p.input_value('#selCreateFoil') != stock
     p.click('#btnMainUndo')
     assert chosen.get_attribute('data-stock') == stock
-    p.click('#designArt95 button:first-child')
+    p.click('#createStepNav button:nth-child(2)')
     # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, packaging stays in Studio
     p.wait_for_selector('#btnCreateUpload')
     assert p.locator('.art-entry128 button').evaluate_all(

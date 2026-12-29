@@ -27,7 +27,7 @@ def save(path,obj):
 
 def batches(w):
     yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3,4,1)],'.create-quick-look .seal-adjust summary','#btnOpenFoil','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
-    yield 'products',[ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#btnEditUraCopy','esc','#btnModeSpread','#btnModeCardFront','#btnModeCardBack','#btnModeSpread','#btnZoomIn','#btnZoomOut',*(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar'])]
+    yield 'products',[ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#sUraInfoMode=select','#btnModeSpread','#btnModeCardFront','#btnModeCardBack','#btnModeSpread','#btnZoomIn','#btnZoomOut',*(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar'])]
     yield 'production',[PROD,'#btnProdLayerWhite','#btnProdLayerCut','#btnProdLayerCrops',*([MENU] if w==390 else []),'#btnSeriesMenu','esc',*(['esc'] if w==390 else []),'#btnProdExportWizard','esc']
     yield 'header',[HEADER,*['#studio42 nav button:text-is("'+s+'")' for s in ['On bag']],'esc']
     yield 'ofuda',[OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']

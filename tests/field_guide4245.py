@@ -12,10 +12,10 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     p.goto((root/'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
-    p.click('#lblStickerModeBtn')
+    p.click('[data-workspace=Studio]')
     p.click('#btnModeStickerBack')
     def guide():
-        p.click('#btnEditUraCopy')
+        p.wait_for_selector('#reverseInspector #sUraInfoMode')
         p.click('#btnFieldGuide43')
         p.wait_for_selector('#fieldGuide43[open]')
     ev=p.evaluate

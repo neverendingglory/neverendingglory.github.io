@@ -355,7 +355,13 @@ function initJapaneseTooltips91() {
     }
   }, true);
 
+  let touchFocus = false;
+  document.addEventListener('pointerdown', e => {
+    touchFocus = e.pointerType === 'touch';
+    hideTip();
+  }, true);
   document.addEventListener('focusin', (e) => {
+    if (touchFocus) return;
     const el = findTipTarget(e.target);
     if (!el) return;
     hideTip();
@@ -363,8 +369,8 @@ function initJapaneseTooltips91() {
   });
 
   document.addEventListener('focusout', hideTip);
-  document.addEventListener('pointerdown', hideTip, true);
   document.addEventListener('keydown', (e) => {
+    touchFocus = false;
     if (e.key === 'Escape') hideTip();
   });
 }

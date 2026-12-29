@@ -14,7 +14,7 @@ with sync_playwright() as w:
     p.goto((root/'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
     ev=p.evaluate
-    p.click('#lblStickerModeBtn')
+    p.click('[data-workspace=Studio]')
     p.click('#btnModeStickerBack')
     count=ev("""()=>{
       let count=0;
@@ -40,7 +40,7 @@ with sync_playwright() as w:
     }""")
     before=ev("renderStickerBackSVG(stickers[0],'constant-')")
     def open_guide():
-        p.click('#btnEditUraCopy')
+        p.wait_for_selector('#reverseInspector #sUraInfoMode')
         p.click('#btnFieldGuide43')
         p.click('#ecologyGuide60 summary')
     open_guide()

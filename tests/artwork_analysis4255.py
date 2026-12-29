@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     ev=p.evaluate
     p.goto((root/'index.html').as_uri())
     p.wait_for_selector('#previewMount svg')
-    p.click('#lblStickerModeBtn')
+    p.click('[data-workspace=Studio]')
     p.click('#btnModeStickerBack')
     result=ev("""async()=>{
         const canvas=document.createElement('canvas');
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     assert all(result.values()),result
     before=ev('JSON.stringify(buildSerializedStudioPayload())')
     def scan():
-        p.click('#btnEditUraCopy')
+        p.wait_for_selector('#reverseInspector #sUraInfoMode')
         p.click('#btnFieldGuide43')
         p.click('#analyseGuide43')
         p.wait_for_selector('#cutout55 canvas')

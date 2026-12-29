@@ -6661,27 +6661,6 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   }
 }
 
-/* Create · current artwork and direct upload */
-#studioSidebar #compactToolsBar #designArt95:not(.step-away62) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-}
-#compactToolsBar #designArt95 button {
-  min-width: 0;
-  min-height: 40px;
-  padding: 4px 10px;
-}
-#compactToolsBar #designArt95 button:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-}
-#designArt95 img { width: 30px; height: 30px; object-fit: contain; }
-#designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#designArt95 button:first-child::after { content: ''; margin-inline-start: auto; }
-
 :is(#foilSamples97,#borderSamples99) {
   display: grid;
   grid-template-columns: 30px repeat(4, minmax(0, 1fr)) 30px;
@@ -9572,8 +9551,6 @@ body[data-theme] #pressLab .hist42-shelf-card {
     font-size:var(--hp-phone-label) !important;
     padding:4px;
   }
-  body[data-theme] #studioSidebar #compactToolsBar #designArt95 {margin:0}
-  body[data-theme] #studioSidebar #compactToolsBar[data-last-step="0"] #designArt95 {order:-1}
 }
 @media (max-width:390px) and (orientation:portrait) {
   html:lang(ja) body[data-theme] #pressHeader #headerActions :is(#btnHeaderMenu,#btnHeaderExport) {padding-inline:0 !important}
@@ -9598,7 +9575,6 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
     height:var(--hp-touch) !important;
     justify-self:center;
   }
-  body[data-theme] #studioSidebar #compactToolsBar #designArt95 button {font-size:14px}
 }
 
 /* Reuse the main menu for secondary actions on portrait phones. */
@@ -10096,8 +10072,6 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #studioSidebar #compactToolsBar #collectionFilterBar42 {display:block;grid-column:1/-1;padding:0;margin:0}
 #studioSidebar #compactToolsBar #designFilter {width:100%;min-height:30px;font:600 12px var(--hp-ui)}
 #studioSidebar #compactToolsBar .design-shortcuts button {min-width:0;font-size:12px;padding:4px}
-#studioSidebar #compactToolsBar #designArt95.has-art:not(.step-away62) {grid-template-columns:1fr}
-#studioSidebar #designArt95 button[hidden] {display:none!important}
 body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
 body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:auto;min-height:32px;padding:4px;font-size:12px}
 @media(max-width:960px) {
@@ -10121,7 +10095,6 @@ body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:a
 :is(#prodCostEstimator,#prodPrintEduCard41) > summary::before { content:''; margin-inline-end:7px; color:var(--red) }
 :is(#prodCostEstimator,#prodPrintEduCard41)[open] > summary::before { transform:rotate(90deg) }
 button .yabane,
-#designArt95 button:first-child::after,
 :is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
 body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
   display:inline-block; width:22px; height:14px; flex:none; vertical-align:middle;
@@ -10134,7 +10107,6 @@ button .yabane.prev { transform:scaleX(-1) }
 #range128 i.current { background:var(--accent); opacity:1; width:9px; height:9px }
 #pressHeader #shelf90[hidden] { display:none!important }
 
-#designArt95 button:first-child::after,
 :is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
 body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
   width:16px; height:11px; color:var(--red);
@@ -10190,15 +10162,26 @@ body[data-workspace=Create] #stageSurfaceBar:has(#stickerBackBar:not(.hidden)) {
   }
 }
 
-body[data-workspace=Studio] #pressHeader #headerViewModes #btnModeSpread {display:inline-flex!important}
-body[data-workspace=Studio] #pressHeader #headerViewModes:not([data-family=card]) :is(#btnModeCardFront,#btnModeCardBack),
+body:is([data-workspace=Production],[data-workspace=Studio]) #pressHeader #headerViewModes #btnModeSpread {display:inline-flex!important}
+body[data-workspace=Production] #pressHeader #headerViewModes:not([data-family=seal]) #btnModeStickerBack,
+body:is([data-workspace=Production],[data-workspace=Studio]) #pressHeader #headerViewModes:not([data-family=card]) :is(#btnModeCardFront,#btnModeCardBack),
 body[data-workspace=Studio] #pressHeader #headerViewModes:is([data-family=card],[data-family=packaging]) :is(#lblStickerModeBtn,#btnModeStickerBack) {display:none!important}
 body[data-workspace=Studio] #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeCardFront,#btnModeCardBack) {order:1}
-body[data-workspace=Studio] #headerViewModes [data-pfamily90=packaging] {order:2}
+body[data-workspace=Production] #headerViewModes :is(#btnModeCardFront,#btnModeCardBack) {order:1}
+body:is([data-workspace=Production],[data-workspace=Studio]) #headerViewModes [data-pfamily90=packaging] {order:2}
 @media(min-width:1024px){
  body[data-workspace=Studio] #stageScroll #previewMount:is([data-view=kit],[data-view=spread]) {padding-block:clamp(14px,2.6vh,30px)!important}
 }
 
+#studioSidebar:has(#reverseInspector:not([hidden])) :is(#editTargets98,#stickerTabsNav,#cardTabsNav,#studioCategoryBanner88,#stickerPanes,#cardPanes,#btnEditUraCopy) {display:none!important}
+#reverseInspector:not([hidden]) {display:grid;gap:14px;margin:0}
+#reverseInspector #stickerBackBar {display:flex;flex-wrap:wrap;gap:4px}
+#reverseInspector #lblUraStock {display:none}
+#reverseInspector #stickerBackBar button {flex:1;min-width:48px;font-size:12px}
+#reverseInspector #btnTogglePeelSlit {flex-basis:100%}
+#reverseInspector #reverseFields :is(button,label,textarea,select,input:not([type=range])) {font-size:14px}
+#reverseInspector :is(button,select,input:not([type=range])) {min-height:44px}
+#studioSidebar #reverseInspector #btnResetUraBack {background:transparent!important;color:var(--ink)!important}
 /* Studio drawers use the same vermilion stamps as the paired proof captions. */
 #studioPins, #studioTools, #studioSurface, #studioEffects {display:none}
 #studioEffectsPanel:not([popover]) {display:contents}

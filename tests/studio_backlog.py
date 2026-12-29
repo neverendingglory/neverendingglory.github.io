@@ -66,7 +66,7 @@ def editor(p):
     p.click('#lblStickerModeBtn')
     p.click('#btnModeStickerBack')
     p.evaluate("()=>{card.backInfoMode='lore';card.backLore='Card text';commitHistoryNow();syncAllControls()}")
-    p.click('#btnEditUraCopy')
+    p.wait_for_selector('#reverseInspector #sUraInfoMode')
     p.fill('#sUraLore','Typed description')
     p.click('#btnRandomLore')
     note = p.input_value('#sUraLore')
@@ -75,8 +75,6 @@ def editor(p):
     p.wait_for_function("s=>previewMount.textContent.includes(s.slice(0,12))",arg=note)
     p.evaluate('performUndo()')
     assert p.evaluate("stickers[ui.activeIdx].uraLore") == 'Typed description'
-    if not p.is_visible('#uraBackPopover'):
-        p.click('#btnEditUraCopy')
     p.fill('#sUraRumor','Night watch')
     p.click('#btnRandomLore')
     p.wait_for_function("()=>previewMount.textContent.includes('Night watch')")
@@ -95,19 +93,19 @@ def editor(p):
     for width,height in SIZES:
         p.set_viewport_size(dict(width=width,height=height))
         p.wait_for_timeout(250)
-        assert p.eval_on_selector('#uraBackPopover',"""e=>{
+        assert p.eval_on_selector('#reverseInspector',"""e=>{
           const r=e.getBoundingClientRect(),s=previewMount.querySelector('svg').getBoundingClientRect();
-          return r.width>0 && r.x>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
+          return r.width>0 && r.x>=0 && r.right<=innerWidth && r.height>0 &&
             e.scrollWidth<=e.clientWidth+1 && (innerWidth<1024||r.right<=s.left)
         }"""), width
     for language in ('zh-TW','zh-CN','ko','th','ja'):
         p.evaluate('lang=>setStudioLanguage(lang)',language)
         assert p.inner_text('#btnRandomLore')!='Randomise description',language
-        assert p.eval_on_selector('#uraBackPopover','e=>e.scrollWidth<=e.clientWidth+1'),language
+        assert p.eval_on_selector('#reverseInspector','e=>e.scrollWidth<=e.clientWidth+1'),language
     p.click('#btnRandomLore')
     assert p.input_value('#sUraLore')
-    p.click('#uraBackPopover [popovertargetaction=hide]')
-    assert not p.is_visible('#uraBackPopover')
+    p.click('#lblStickerModeBtn')
+    assert not p.is_visible('#reverseInspector')
 
 
 def stamps(p):

@@ -227,6 +227,7 @@
       <!-- Inspector body -->
       <div class="flex-1 overflow-y-auto min-h-0 p-2.5 space-y-2.5">
 
+        <section id="reverseInspector" hidden></section>
         <!-- Backing card panes -->
         <div id="cardPanes" class="hidden space-y-2.5"></div>
 
@@ -311,6 +312,7 @@
             <strong class="font-serif text-xs text-oxblood">Seal Back Editor</strong>
             <button type="button" class="ink-btn" popovertarget="uraBackPopover" popovertargetaction="hide">Close</button>
           </div>
+          <div id="reverseFields">
           <label class="block text-[10px] text-sumi-muted">Description Source
             <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
               <option value="">Use Backing Card Description</option>
@@ -344,6 +346,7 @@
             <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = automatic rumour" />
           </label>
           <button type="button" id="btnResetUraBack" class="ink-btn">Reset all seal back overrides</button>
+          </div>
         </div>
       </div>
       <div id="stageStatusRail">
