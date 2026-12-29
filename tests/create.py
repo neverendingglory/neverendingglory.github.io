@@ -30,7 +30,13 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
   p.select_option('.fav-quick-add select[aria-label="Font"]','Anton');C('.fav-quick-add div:nth-child(2) button');C('#btnApplyCollection')
   assert p.input_value('#sTitleFont')=='Anton'
   C('[data-workspace=Create]')
-  C('#btnModeStickerBack');assert p.is_visible('#btnEditUraCopy');C('#btnModeKit')
+  C('#createSealSides [data-side=sticker-back]')
+  p.wait_for_selector('#uraBackPopover:popover-open')
+  assert p.get_attribute('#btnModeStickerBack','aria-pressed')=='true'
+  p.keyboard.press('Escape')
+  C('#createSealSides [data-side=sticker]')
+  assert p.get_attribute('#lblStickerModeBtn','aria-pressed')=='true'
+  C('#btnModeKit')
   C('#createStepNav button:last-child')
   with p.expect_download(timeout=25000) as dl:C('#btnDownloadSticker')
   dl.value.save_as(tmp+'/preview.png')

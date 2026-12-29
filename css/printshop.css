@@ -6670,6 +6670,21 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
   gap: 8px;
 }
 #designArt95 img { width: 30px; height: 30px; object-fit: contain; }
+#studioSidebar #compactToolsBar #createSealSides:not(.step-away62) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+#studioSidebar #compactToolsBar #createSealSides button {
+  min-width:0;
+  min-height:40px;
+  font-size:13px;
+  padding:5px;
+}
+#studioSidebar #compactToolsBar #createSealSides button[aria-pressed=true] {
+  background:var(--hp-primary-bg);
+  color:var(--hp-primary-text);
+}
 #designArt95 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #designArt95 button:first-child::after { content: ''; margin-inline-start: auto; }
 

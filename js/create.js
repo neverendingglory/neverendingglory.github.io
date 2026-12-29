@@ -888,6 +888,14 @@ function mountCreateSidebar(box, open) {
   const [editArt, uploadArt] = artBar.children;
   editArt.onclick = () => selectStep(1, true);
   uploadArt.onclick = () => labEl('btnCreateUpload').click();
+  const sealSides = document.createElement('div');
+  sealSides.id = 'createSealSides';
+  sealSides.dataset.createPanel = '0';
+  sealSides.innerHTML = `<button type="button" data-side="sticker"></button>
+    <button type="button" data-side="sticker-back" popovertarget="uraBackPopover" popovertargetaction="show"></button>`;
+  const [sealFront, sealBack] = sealSides.children;
+  sealFront.onclick = () => labEl('lblStickerModeBtn').click();
+  sealBack.onclick = () => labEl('btnModeStickerBack').click();
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const previous = makeLabButton('', () => selectStep(selected-1, true));
@@ -898,6 +906,10 @@ function mountCreateSidebar(box, open) {
   const visited = new Set();
   function describeStep() {
     const s = stickers[ui.activeIdx];
+    sealFront.textContent = pickLocaleLabel(['Seal front','シール表','貼紙正面','贴纸正面','씰 앞면','หน้าสติกเกอร์']);
+    sealBack.textContent = pickLocaleLabel(['Edit seal back','シール裏を編集','編輯貼紙背面','编辑贴纸背面','씰 뒷면 편집','แก้ไขหลังสติกเกอร์']);
+    for (const button of sealSides.children)
+      button.setAttribute('aria-pressed', String(ui.mode === button.dataset.side));
     previewBack.textContent = pickLocaleLabel(['Preview card back','台紙の裏面を見る','預覽卡背','预览卡背','카드 뒷면 보기','ดูหลังการ์ด']);
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
     const name = s?.titleText || labels[1];
@@ -957,7 +969,7 @@ function mountCreateSidebar(box, open) {
     jump.type = 'button';
     jumps.append(jump);
   });
-  box.prepend(jumps, artBar);
+  box.prepend(jumps, artBar, sealSides);
   box.append(footer);
   box.revealControl66 = el => {
     const det = el.closest('details');

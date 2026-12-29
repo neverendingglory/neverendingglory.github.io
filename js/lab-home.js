@@ -20,6 +20,8 @@ function syncProductFamily() {
   const family = PRODUCT_FAMILY_MAP90[ui.mode] || 'kit';
   const cardView = family === 'card';
   strip.dataset.family = family;
+  for (const button of document.querySelectorAll('#createSealSides button'))
+    button.setAttribute('aria-pressed', String(ui.mode === button.dataset.side));
 
   strip.querySelectorAll('.mode-btn').forEach((btn) => {
     const m = btn.dataset.mode || '';
