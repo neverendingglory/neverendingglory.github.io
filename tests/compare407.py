@@ -18,11 +18,10 @@ with sync_playwright() as w:
   C('#createStepNav button:first-child')
   if width>1024:assert p.locator('#pressHeader').bounding_box()['y']==top
   p.wait_for_function('document.querySelector("#featuredLooksGrid").getBoundingClientRect().bottom<innerHeight')
-  C('#createPaletteSwatches button[aria-label^="Benikaba"]')
-  assert p.input_value('#sCol1QuickInk')==p.input_value('#sCol1')=='#b5442a'
-  if p.is_hidden('#createInkLibrary'):
-      p.click('#createInkSettings summary')
-  p.fill('#sCol1QuickInk','#123456')
+  C('[data-workspace=Studio]');C('#btnModeKit');C('[data-stab=colors]')
+  C('#dentoshokuSwatches button[title^="Benikaba"]')
+  assert p.input_value('#sCol1')=='#b5442a'
+  p.fill('#sCol1','#123456')
   assert p.input_value('#sCol1')=='#123456'
   if os.getenv('PREVIEW'):p.screenshot(path='/tmp/pal407-'+str(width)+'.png')
   if width==1440:

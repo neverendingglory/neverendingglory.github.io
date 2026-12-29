@@ -223,7 +223,6 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #pressLab .collection-proof .labTools { flex-wrap: wrap; }
 #pressLab .collection-list button.collection-thumb-btn { height: auto; min-width: 0; white-space: normal; }
 #pressLab .collection-thumb-meta { display: block; overflow-wrap: anywhere; max-width: 100%; font-size: 12px; }
-#studioSidebar .quick-look-swatch[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* Studio browsing and output groups */
 #studioSidebar .visual-gallery > .gallery-filter-box { display: block; max-height: none; overflow: visible; }
@@ -250,15 +249,6 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #studioSidebar #createStepNav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));   }
 #studioSidebar #createStepNav button:is(:hover,:focus-visible) { outline:2px solid var(--red); }
 #studioSidebar #compactToolsBar .create-intro h3::before { content:'箔';       text-align:center; margin-right:8px;   }
-#compactToolsBar .quick-look-row:has(#createPaletteSwatches) { flex-direction:column; align-items:stretch; }
-#studioSidebar #createPaletteSwatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-#studioSidebar #compactToolsBar #createPaletteSwatches button.quick-look-swatch { width:100%!important; height:auto!important; min-height:51px!important; border-radius:5px!important; overflow:hidden; display:flex; flex-direction:column; white-space:normal; color:var(--ink); background:var(--sheet); font:600 11px/1.25 system-ui; gap:3px; justify-content:flex-start; align-items:center; padding-bottom:4px!important; }
-#studioSidebar #createPaletteSwatches button[aria-pressed=true] { outline-color:var(--red); }
-#studioSidebar #createPaletteSwatches button:hover { transform:none; outline:1px solid var(--red); }
-.palette-ink-strip { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; height:24px; width:100%; }
-#createCustomInks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:6px; }
-#createCustomInks label { display:grid; text-align:center; font:550 11px/1.4 system-ui; min-width:0; color:var(--ink); }
-#studioSidebar #createCustomInks input[type=color] { width:100%; min-width:0; height:32px; padding:1px; cursor:pointer; background:var(--sheet); border-radius:5px; border:1px solid var(--line); }
 #selCompareFace[hidden] { display:none!important; }
 #stageSurfaceBar #selCompareFace { min-width:0; max-width:120px; border:1px solid var(--line); background:var(--sheet); color:var(--ink); border-radius:5px; margin-left:4px; padding:2px; }
 .compare-column { display:flex; flex:none; flex-direction:column; align-items:center; gap:5px; }
@@ -723,8 +713,7 @@ body,
 #headSizeQuickBar button,
 #studioSidebar #compactToolsBar button,
 #studioSidebar #compactToolsBar input,
-#studioSidebar #compactToolsBar #createStepNav button,
-#studioSidebar #createPaletteSwatches button.quick-look-swatch {
+#studioSidebar #compactToolsBar #createStepNav button {
   border-radius: var(--rad-sm) !important;
 }
 

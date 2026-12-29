@@ -25,9 +25,9 @@ with sync_playwright() as pw:
     page.goto(test_url(ROOT / "index.html"))
     page.wait_for_selector("#previewMount svg")
 
-    # 1. Verify Create sidebar Foil -> Borders button order & both visible
-    order = page.eval_on_selector_all("#createMoreDesignRow85 button", "bs => bs.map(b => b.id)")
-    assert order == ["btnOpenFoil", "btnOpenBorders"], order
+    # 1. Verify Create sidebar foil and border quick selectors
+    order = page.eval_on_selector_all(".create-quick-look select", "bs => bs.map(b => b.id)")
+    assert order == ["selCreateFoil", "selCreateBorder99"], order
 
     # 2. Verify Header Studio Front tab exposes hcFont42, hcTitleWarp, hcTitleStyle42, hcRisoMode, hcAgedCard
     page.evaluate("() => openHeader42()")

@@ -52,7 +52,7 @@ with sync_playwright() as pw:
             ev("id=>document.getElementById(id).classList.add('hidden')",name)
         for trigger,selector in [('openExportWizard94()','#exportWizard94'),
                                  ('openLooks87()','#catalogue87'),
-                                 ('createInkLibrary.click()','#ink86')]:
+                                 ('openInkLibrary()','#ink86')]:
             ev(trigger)
             p.wait_for_selector(selector)
             assert p.eval_on_selector(selector,'e=>e.scrollWidth<=e.clientWidth+1'),(width,selector)

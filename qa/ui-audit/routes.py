@@ -48,7 +48,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
 
     yield 'box-preview',[PROD,'#btnProdBoxStudio','#boxView3d99','#boxViewFlat99','#boxGuidesChk99','#boxBleedChk99','#bxPreset99=select','#bxStock99=select','#bxWindow99','#bxOfudaGuide99','#bxPattern99','#boxDoneBtn99']
     yield 'project-tabs',[MENU,'#btnProjects',*[button(s) for s in ['Branding Profiles','Portable Styles','Collection Wall','Projects']],'#inpNewProjectName=fill','#btnSaveProjectAs','esc']
-    yield 'ink-filters',['#createInkSettings summary','#createInkLibrary','#star86','#family86=select','#bright86=select','#sat86=select',*['dialog[open] '+button(s) for s in ['Classics','Favourites','Recent','Pairs','Combinations','All inks']],'#query86=fill','#cancel86']
+    yield 'ink-filters',[ST,'#btnModeKit','[data-stab=colors]','#studioInkLibrary','#star86','#family86=select','#bright86=select','#sat86=select',*['dialog[open] '+button(s) for s in ['Classics','Favourites','Recent','Pairs','Combinations','All inks']],'#query86=fill','#cancel86']
     yield 'catalogue-views',['#btnBrowseCollections','#labCatalogue','#catNext87','#catPrev87','#catCompare87',*['dialog[open] '+button(s) for s in ['Full kit','Front','Back','Seal']],'#catClose87']
     yield 'calibration',[PROD,'#btnOpenCalibrate11','#rngCalDpi=key','#btnResetCalDpi','#btnCloseCalibrate']
     yield 'preflight-detail',[PROD,button('Preflight'),'.preflight-edu-chip41:visible','#btnClosePrintEdu41','#selPreflightFilter=select','#btnClosePreflight']

@@ -5322,19 +5322,6 @@ body[data-theme] #studioSidebar #compactToolsBar .create-quick-look {
   border-radius: var(--hp-radius);
   background: var(--paper);
 }
-body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hp-gap);
-}
-body[data-theme] #studioSidebar #compactToolsBar .create-design-actions85 button {
-  min-height: 44px;
-  min-width: 0;
-  white-space: normal;
-  padding: 5px 8px;
-  font: 600 var(--hp-type-label)/1.2 var(--hp-ui);
-  border-radius: var(--hp-radius);
-}
 
 /* Step 4 (Finish): unified 3-column packaging strip */
 body[data-theme] #studioSidebar #compactToolsBar .create-pack-grid85 {
@@ -9576,11 +9563,6 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   }
   body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks,
   body[data-theme] #studioSidebar #compactToolsBar .create-qr-check {min-height:var(--hp-touch) !important}
-  body[data-theme] #studioSidebar #compactToolsBar #createCustomInks input[type="color"] {
-    width:var(--hp-touch) !important;
-    height:var(--hp-touch) !important;
-    justify-self:center;
-  }
 }
 
 /* Reuse the main menu for secondary actions on portrait phones. */

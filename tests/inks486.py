@@ -19,11 +19,12 @@ with sync_playwright() as w:
   def closed():
    p.wait_for_selector('#ink86',state='detached')
    assert not errors,errors
-  if p.is_hidden('#createInkLibrary'):
-      p.click('#createInkSettings summary')
-  p.wait_for_selector('#createInkLibrary')
+  p.click('[data-workspace=Studio]')
+  p.click('#btnModeKit')
+  p.click('[data-stab=colors]')
+  p.wait_for_selector('#studioInkLibrary')
   before=inks()
-  C('#createInkLibrary')
+  C('#studioInkLibrary')
   assert p.locator('#grid86 button').count()==250
   assert p.locator('#ink86').evaluate('e=>e.scrollHeight<=e.clientHeight+1')
   p.fill('#query86','撫子')
@@ -32,7 +33,7 @@ with sync_playwright() as w:
   C('#cancel86')
   closed()
   assert inks()==before
-  C('#sCol1QuickInk')
+  C('#sCol1')
   C('#tabs86 [data-filter=stars]')
   C('#grid86 button')
   C('#tabs86 [data-filter=pairs]')

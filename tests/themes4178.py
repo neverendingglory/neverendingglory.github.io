@@ -79,9 +79,10 @@ with sync_playwright() as w:
 
         # Verify dark themes on Ink Library (#ink86) and Projects modal (#projectsModal)
         p.evaluate('() => setStudioTheme("sumi")')
-        if p.is_hidden('#createInkLibrary'):
-            p.click('#createInkSettings summary')
-        p.click('#createInkLibrary')
+        p.click('[data-workspace=Studio]')
+        p.click('#btnModeKit')
+        p.click('[data-stab=colors]')
+        p.click('#studioInkLibrary')
         p.wait_for_selector('#ink86[open]')
         ink_ok = p.evaluate("""() => {
             const dlg = document.getElementById('ink86');

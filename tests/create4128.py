@@ -40,12 +40,11 @@ with sync_playwright() as w:
         C('#next128')
         C('#featuredLooksGrid button:first-child')
         p.wait_for_selector('#featuredLooksGrid button:first-child[aria-pressed=true]')
-        assert p.locator('#createPaletteSwatches button:visible').count()==3
-        C('#palettes128')
-        assert p.locator('#createPaletteSwatches button:visible').count()==10
-        C('#createPaletteSwatches button:last-child')
-        C('#palettes128')
-        assert p.is_visible('#createPaletteSwatches button:last-child[aria-pressed=true]')
+        assert not p.locator('#createPaletteSwatches,#palettes128').count()
+        C('[data-workspace=Studio]');C('#btnModeKit');C('[data-stab=colors]')
+        assert p.locator('#dentoshokuSwatches button:visible').count()==10
+        C('#dentoshokuSwatches button:last-child')
+        assert p.evaluate('stickers[ui.activeIdx].col1===DENTOSHOKU_SWATCHES.at(-1).col1')
         assert not errors,errors
         print(entry,'passed')
         p.close()

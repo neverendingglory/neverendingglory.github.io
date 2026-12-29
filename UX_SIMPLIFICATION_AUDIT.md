@@ -30,6 +30,10 @@ Still open are mixed-language inspector strings, longer-term monitoring of MB03,
 - Evidence includes [Home](qa/ui-audit/results/lab-simplification/1440home.jpg), [desktop tool list](qa/ui-audit/results/lab-simplification/1440rail.jpg), [phone Borders](qa/ui-audit/results/lab-simplification/390finalBorders.jpg) and [narrow phone Foil](qa/ui-audit/results/lab-simplification/320finalFoil.jpg).
 - Outstanding work includes the individual creative editors, templates and the division of print functions between Lab and Production (DL03–07). Keep those routes available until the replacement paths have been checked.
 
+### Create follow-up · Design essentials
+
+Create now groups Browse collections with the featured designs and retains the background, foil stock and border choices. Removed Foil & border settings, Palette, Custom colours and Save style from this panel. Studio retains the detailed controls, including all ten palettes and the 250-ink library. Browse collections opens the existing Save current style action. The canvas frame shortcut now targets the quick border selector. See [desktop Design](qa/ui-audit/results/create-essentials/1440design.jpg) and [phone Design](qa/ui-audit/results/create-essentials/390design.jpg).
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

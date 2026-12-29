@@ -34,10 +34,8 @@ def check(size):
         def create():
             snap('design')
             assert p.evaluate("getMotifCulturalNote('hanabishi').label")== 'Hanabishi'
-            for target in ['[data-compare-tool="Compare foils"]','#btnOpenBorders']:
-                if not p.locator(target).is_visible():
-                    go('.create-quick-look .seal-adjust summary')
-                go(target)
+            for name in ['Compare foils','Borders']:
+                go(LAB, f'.rooms63 [data-tool="{name}"]')
                 assert p.locator('#pressLab[open]').count()
                 go('#labClose')
             go('#createStepNav button:nth-child(2)')

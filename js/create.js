@@ -5,16 +5,14 @@ function mountCreateSidebar(box, open) {
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128"><span class="yabane prev" aria-hidden="true"></span></button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128"><span class="yabane" aria-hidden="true"></span></button></div>
+ <button type="button" id="btnBrowseCollections">Browse collections</button>
  <div class="create-quick-look">
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
   <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
   <div id="foilSamples97" role="group"></div>
   <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
   <div id="borderSamples99" role="group"></div>
-  <div class="create-btn-row" id="createMoreDesignRow85"><button id="btnOpenFoil">Foil</button><button id="btnOpenBorders">Borders</button></div>
-  <div class="quick-look-row"><span>Palette</span><div id="createPaletteSwatches" class="quick-look-swatches"></div></div>
  </div>
- <div class="create-design-actions85"><button id="btnBrowseCollections">Browse collections</button><button id="btnSaveStyle">Save style</button></div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
@@ -485,95 +483,6 @@ function mountCreateSidebar(box, open) {
     syncBorderSamples(s);
   }
 
-  // Quick Dentōshoku colour palette swatches
-  const palBox = labEl('createPaletteSwatches');
-  for (const sw of DENTOSHOKU_SWATCHES) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'quick-look-swatch';
-    b.title = sw.name + ' (' + sw.jp + ')';
-    b.setAttribute('aria-label',b.title);
-    const strip = document.createElement('span');
-    strip.className = 'palette-ink-strip';
-    for (const key of ['col1','col2','accent','gold']) {
-      const ink = document.createElement('i');
-      ink.style.backgroundColor = sw[key];
-      strip.append(ink);
-    }
-    const caption = document.createElement('span');
-    caption.textContent = sw.jp+' '+sw.name;
-    b.append(strip,caption);
-    b.onclick = () => {
-      Object.assign(stickers[ui.activeIdx], {
-        col1: sw.col1,
-        col2: sw.col2,
-        accent: sw.accent,
-        gold: sw.gold,
-        colourway: sw.name,
-      });
-      syncAllControls();
-      renderStage();
-      commitHistoryNow();
-      toast('Palette: ' + sw.name);
-    };
-    palBox.append(b);
-  }
-  const expand128 = document.createElement('button');
-  expand128.id='palettes128';
-  expand128.type='button';
-  expand128.setAttribute('aria-controls',palBox.id);
-  palBox.before(expand128);
-  function showPalettes128(expanded) {
-    palBox.classList.toggle('short128',!expanded);
-    expand128.setAttribute('aria-expanded',String(expanded));
-    expand128.textContent = expanded ?
-      pickLocaleLabel(['Fewer palettes','閉じる','收起','收起','접기','ย่อ'])+' −' :
-      pickLocaleLabel(['All palettes','全配色','所有配色','所有配色','모든 팔레트','จานสีทั้งหมด'])+' +';
-  }
-  expand128.onclick=()=>showPalettes128(palBox.classList.contains('short128'));
-  showPalettes128(false);
-  const custom = document.createElement('div');
-  custom.id = 'createCustomInks';
-  const inks = document.createElement('details');
-  inks.className = 'create-more-box85';
-  inks.id = 'createInkSettings';
-  const inkHeading = document.createElement('summary');
-  inks.append(inkHeading,custom,inkLibraryButton('createInkLibrary'));
-  palBox.parentElement.after(inks);
-  const channels = [
-    ['col1','sCol1',['Primary','主色','主色','主色','기본색','สีหลัก']],
-    ['col2','sCol2',['Secondary','副色','次色','次色','보조색','สีรอง']],
-    ['accent','sAccent',['Accent','差し色','點綴色','点缀色','강조색','สีเน้น']],
-    ['gold','sGold',['Gold','金色','金色','金色','금색','สีทอง']],
-  ];
-  for (const [key,id,labels] of channels) {
-    const label = document.createElement('label');
-    const colour = document.createElement('input');
-    colour.type = 'color';
-    colour.id = id+'QuickInk';
-    const caption = document.createElement('span');
-    label.append(colour,caption);
-    custom.append(label);
-    colour.oninput = () => {
-      const source = labEl(id);
-      source.value = colour.value;
-      source.dispatchEvent(new Event('input',{bubbles:true}));
-      syncInks(stickers[ui.activeIdx]);
-    };
-  }
-  function syncInks(st) {
-    for (const [key,id,labels] of channels) {
-      const colour = labEl(id+'QuickInk');
-      colour.value = st[key] || labEl(id).value;
-      colour.title = colour.value;
-      colour.nextElementSibling.textContent = pickLocaleLabel(labels);
-    }
-    for (const [i,b] of [...palBox.children].entries()) {
-      const sw = DENTOSHOKU_SWATCHES[i];
-      b.setAttribute('aria-pressed',String(channels.every(([key])=>st[key]?.toLowerCase()===sw[key].toLowerCase())));
-    }
-  }
-
   // Share Studio's ranges, font lists, render handlers and undo history.
   const adjustments = [];
   const adjustmentLabels = [];
@@ -625,19 +534,7 @@ function mountCreateSidebar(box, open) {
       });
     }
     anchor.after(group);
-    if (anchor.id === 'createMoreDesignRow85') {
-      const compare = makeLabButton(pickEnJa('Compare foils','箔を比較'), () => open('Compare foils'));
-      compare.type = 'button';
-      compare.dataset.compareTool = 'Compare foils';
-      group.append(anchor, compare);
-    }
   }
-  addAdjustments(labEl('createMoreDesignRow85'), ['Foil & border settings','箔と枠の調整','箔與邊框設定','箔与边框设置','박 및 테두리 설정','ตั้งค่าฟอยล์และกรอบ'], [
-    ['sHoloTexture',['Foil texture','箔の質感','箔紋理','箔纹理','박 질감','พื้นผิวฟอยล์']],
-    ['sBorderW',['Border width','枠の太さ','邊框寬度','边框宽度','테두리 너비','ความกว้างกรอบ'],'×'],
-    ['sPatternDens',['Pattern density','模様の密度','圖案密度','图案密度','패턴 밀도','ความหนาแน่นลาย'],'×'],
-    ['sCornerScale',['Corner size','角飾りのサイズ','角飾大小','角饰大小','모서리 크기','ขนาดมุม'],'×'],
-  ]);
   addAdjustments(labEl('createArtPalettes'), ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
     ['sArtScale',['Size','サイズ','大小','大小','크기','ขนาด'],'%'],
     ['sArtX',['Horizontal position','左右位置','水平位置','水平位置','가로 위치','ตำแหน่งแนวนอน']],
@@ -678,19 +575,12 @@ function mountCreateSidebar(box, open) {
       syncSamples(s);
       syncBorder99(s);
     }
-    syncInks(s);
     for (const b of bgBox.children) {
       b.setAttribute('aria-pressed', String(b.dataset.bg === (s.backdrop || 'transparent')));
     }
   };
   window.syncCreatePane();
-  for (const [id, tab] of Object.entries({
-    btnBrowseCollections: 'Collections',
-    btnOpenBorders: 'Borders',
-    btnOpenFoil: 'Foil',
-  }))
-    labEl(id).onclick = () => open(tab);
-  labEl('btnSaveStyle').onclick = saveCurrentStyle;
+  labEl('btnBrowseCollections').onclick = () => open('Collections');
   const jumps = document.createElement('nav');
   jumps.id = 'createStepNav';
   jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
@@ -787,7 +677,7 @@ function mountCreateSidebar(box, open) {
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
-    btnOpenBorders:'Borders', btnOpenFoil:'Foil', createPackaging:'Releases'
+    createPackaging:'Releases'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
     const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
@@ -811,17 +701,14 @@ function mountCreateSidebar(box, open) {
     labEl('createBackPng').textContent = pickLocaleLabel(['Download back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
     labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
-    inkHeading.textContent = pickLocaleLabel(['Custom colours','色の調整','自訂顏色','自定义颜色','맞춤 색상','ปรับแต่งสี']);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
-    showPalettes128(!palBox.classList.contains('short128'));
     starter.firstChild.textContent = pickLocaleLabel(['Browse characters','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
     if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
     describeStep();
     syncBorder99(stickers[ui.activeIdx]);
-    syncInks(stickers[ui.activeIdx]);
   };
   window.localizeCreateExtras();
   labEl('createBackPng').onclick = labEl('createPairZip').onclick =

@@ -771,7 +771,7 @@ function openInkLibrary(source) {
   if (labEl('ink86')?.open) return;
   const t = pickEnJa;
   const seal = stickers[ui.activeIdx];
-  const key = source && inkKeys86[source.id.replace(/QuickInk$/,'')];
+  const key = source && inkKeys86[source.id];
   const single = !!source && !key;
   const labels = single ? {ink:source.getAttribute('aria-label') || source.closest('label')?.textContent.trim().slice(0,34) || t('Ink','インク')} :
     {col1:t('Primary','主色'),col2:t('Secondary','副色'),accent:t('Accent','差し色'),gold:t('Gold','金色')};

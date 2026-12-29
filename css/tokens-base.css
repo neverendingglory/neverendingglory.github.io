@@ -2188,10 +2188,6 @@ body[data-workspace='Create'] #selWorkspace {
 #compactToolsBar #btnCreateUpload {
   border-style: dashed;
 }
-#compactToolsBar #btnBrowseCollections {
-  background: #252021;
-  color: #ffe8b1;
-}
 #compactToolsBar #createPairZip {
   font-weight: bold;
 }
@@ -2854,9 +2850,11 @@ body.is-resizing-sidebar {
   border-color: var(--red);
 }
 #studioSidebar #compactToolsBar #btnBrowseCollections {
-  background: var(--ink);
-  color: var(--sheet);
-  border: 0;
+  width: 100%;
+  min-height: 40px;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--line);
 }
 #studioSidebar #compactToolsBar :is(#btnBrowseCollections, #createPairZip):hover {
   filter: brightness(1.2);

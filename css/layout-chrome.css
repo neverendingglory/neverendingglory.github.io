@@ -68,23 +68,6 @@
   color: var(--red) !important;
   background: var(--wash) !important;
 }
-.quick-look-swatches {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.quick-look-swatch {
-  width: 18px !important;
-  height: 18px !important;
-  padding: 0 !important;
-  min-height: 0 !important;
-  border-radius: 2px !important;
-  border: 1px solid rgba(29, 27, 24, 0.35) !important;
-  cursor: pointer;
-}
-.quick-look-swatch:hover {
-  transform: scale(1.12);
-}
 .create-qr-row {
   display: flex;
   align-items: center;
@@ -195,7 +178,7 @@ body {
     min-height: 40px;
     font-size: 11px;
   }
-  #studioSidebar button:not(.gallery-size-btn):not(.folio-reset-btn):not(.quick-look-swatch):not(.recent-colour-dot),
+  #studioSidebar button:not(.gallery-size-btn):not(.folio-reset-btn):not(.recent-colour-dot),
   #studioSidebar select,
   #studioSidebar input[type='text'],
   #studioSidebar input[type='url'],

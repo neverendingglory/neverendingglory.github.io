@@ -111,7 +111,7 @@ function initQuickEdit88() {
       if(workspace==='Studio')return inspect();
       if(workspace==='Create'){
         const quick={name:'simpleTitle20',badge:'inpCreateBadgeNum',art:'btnCreateAutoFit',
-          crest:'inpCreateJpName',frame:'btnOpenBorders',paper:'createBgPills',
+          crest:'inpCreateJpName',frame:'selCreateBorder99',paper:'createBgPills',
           brand:'inpStudioBrand',qr:'inpCreateQrUrl',logo:'btnCreateUploadLogo'};
         revealCreateControl66(quick[part]);
       }
