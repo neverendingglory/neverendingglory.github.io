@@ -3535,7 +3535,7 @@ body[data-theme="aizome"] #stageSurfaceBar select {
   border-color:var(--red);
 }
 @container (min-width: 810px) {
-  #headerViewModes :is(#lblStickerModeBtn,#btnModeCardFront,#btnModeHeader) {
+  body:not([data-workspace=Create]) #headerViewModes :is(#lblStickerModeBtn,#btnModeCardFront,#btnModeHeader) {
     margin-left:7px;
     border-left-color:var(--line);
   }

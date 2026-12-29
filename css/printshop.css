@@ -6406,13 +6406,13 @@ html[lang^='th'] body[data-theme] :is(#jpTooltip91, #toast) {
 /* === v41.90 — Product Navigation (grouping, secondary views, auto-centring & sidebar sync) === */
 
 /* Subtle brass hairline separators between the 4 product families (Kit | Seal | Card | Packaging) */
-body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker'],
+body[data-theme]:not([data-workspace=Create]) #headerViewModes button.mode-btn[data-mode='sticker'],
 body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front'],
 body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card'] {
   position: relative;
   margin-left: 7px;
 }
-body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker']::before,
+body[data-theme]:not([data-workspace=Create]) #headerViewModes button.mode-btn[data-mode='sticker']::before,
 body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front']::before,
 body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card']::before {
   content: '';
@@ -6432,7 +6432,7 @@ body[data-theme] #headerViewModes button.mode-btn[data-secondary90='1']:not([ari
   color: var(--ink);
   border-style: dashed;
 }
-body[data-theme] #headerViewModes button.mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
+body[data-theme]:not([data-workspace=Create]) #headerViewModes button.mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
   border-color: color-mix(in srgb, var(--red) 45%, var(--hp-brass-rule));
 }
 
@@ -6467,12 +6467,12 @@ body[data-theme] #previewMount .plate-caption71.is-clickable-caption90:hover {
 }
 
 @media (max-width: 1200px) {
-  body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker'],
+  body[data-theme]:not([data-workspace=Create]) #headerViewModes button.mode-btn[data-mode='sticker'],
   body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front'],
   body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card'] {
     margin-left: 4px;
   }
-  body[data-theme] #headerViewModes button.mode-btn[data-mode='sticker']::before,
+  body[data-theme]:not([data-workspace=Create]) #headerViewModes button.mode-btn[data-mode='sticker']::before,
   body[data-theme] #headerViewModes button.mode-btn[data-mode='card-front']::before,
   body[data-theme] #headerViewModes button.mode-btn[data-mode='header-card']::before {
     left: -2.5px;
@@ -6692,7 +6692,10 @@ body[data-theme] #studioSidebar .folio-card[data-context-muted91='true'] {
 }
 
 /* Contextual desk tools and series controls */
-body:is([data-workspace=Studio],[data-workspace=Production]) #headerLabGroup,
+#pressHeader #headerLabGroup,
+body[data-workspace=Create] #pressHeader #explore,
+body[data-workspace=Create]:not(:has(#compactToolsBar[data-last-step="0"])) #pressHeader #btnShuffleStyle,
+body[data-workspace=Production] #pressHeader #btnShuffleStyle,
 body[data-workspace=Production] #headerModeStrip #explore,
 body[data-workspace=Create] #addPlate98,
 body[data-series-count="1"] :is(#seriesStrip,#addPlate98),
@@ -7054,7 +7057,7 @@ body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='card']:
 body[data-theme] #pressHeader #headerViewModes .mode-btn[data-pfamily90='packaging']:not([data-secondary90='1']):first-of-type {
   position: relative;
 }
-body[data-theme] #pressHeader #headerViewModes .mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
+body[data-theme]:not([data-workspace=Create]) #pressHeader #headerViewModes .mode-btn[data-family-active90='true']:not([aria-pressed='true']) {
   border-color: var(--hp-brass-rule);
   color: var(--ink);
 }
@@ -10068,10 +10071,8 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #pressLab #labBrush[hidden] {display:none}
 #menuFilesPopover #createGuide {padding:6px;font:13px/1.5 var(--hp-ui);white-space:normal}
 #menuFilesPopover #createGuide summary {cursor:pointer;font-weight:600}
-#studioSidebar #compactToolsBar .design-shortcuts:not(.step-away62) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 #studioSidebar #compactToolsBar #collectionFilterBar42 {display:block;grid-column:1/-1;padding:0;margin:0}
 #studioSidebar #compactToolsBar #designFilter {width:100%;min-height:30px;font:600 12px var(--hp-ui)}
-#studioSidebar #compactToolsBar .design-shortcuts button {min-width:0;font-size:12px;padding:4px}
 body[data-theme] #studioSidebar #compactToolsBar #btnEditFeaturedLooks {font-size:12px;justify-self:start}
 body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:auto;min-height:32px;padding:4px;font-size:12px}
 @media(max-width:960px) {
@@ -10082,7 +10083,7 @@ body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:a
   body[data-theme] #pressLab :is(.art-actions,.art-range,.labActions) button,
   body[data-theme] #pressLab :is(#btnLayerUndo82,#btnLayerRedo82,#btnLayerShowAll82,#btnLayerClearAll82),
   body[data-theme] #ofudaStudioModal button,
-  body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128,.design-shortcuts) button,
+  body[data-theme] #studioSidebar #compactToolsBar :is(.previewBar128,.art-entry128) button,
   body[data-theme] #studioSidebar #compactToolsBar #designFilter,
   body[data-theme] #stageStatusRail #stickerViewToggle button {min-height:44px!important;min-width:44px!important}
   #pressLab .labActions {flex-wrap:wrap}
@@ -10173,7 +10174,7 @@ body:is([data-workspace=Production],[data-workspace=Studio]) #headerViewModes [d
  body[data-workspace=Studio] #stageScroll #previewMount:is([data-view=kit],[data-view=spread]) {padding-block:clamp(14px,2.6vh,30px)!important}
 }
 
-#studioSidebar:has(#reverseInspector:not([hidden])) :is(#editTargets98,#stickerTabsNav,#cardTabsNav,#studioCategoryBanner88,#stickerPanes,#cardPanes,#btnEditUraCopy) {display:none!important}
+#studioSidebar:has(#reverseInspector:not([hidden])) :is(#editTargets98,#pinnedToolsBar,#stickerTabsNav,#cardTabsNav,#studioCategoryBanner88,#stickerPanes,#cardPanes,#btnEditUraCopy) {display:none!important}
 #reverseInspector:not([hidden]) {display:grid;gap:14px;margin:0}
 #reverseInspector #stickerBackBar {display:flex;flex-wrap:wrap;gap:4px}
 #reverseInspector #lblUraStock {display:none}
@@ -10189,7 +10190,7 @@ body[data-workspace=Studio] #editTargets98 :is(#btnSideSticker,#btnSideCard),
 body[data-workspace=Studio] #studioSidebar:not(:has(#studioPins[aria-expanded=true])) #pinnedToolsBar,
 #editTargets98 #studioOptions {display:none!important}
 body[data-workspace=Studio] #studioSidebar #editTargets98 {
-  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px 8px;
 }
 body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98) {
   display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;
@@ -10209,7 +10210,7 @@ body[data-workspace=Studio] #studioSidebar #editTargets98 #toggleLayers98::befor
 body[data-workspace=Studio] #editTargets98 #studioTools[aria-expanded=true] ~ #studioOptions {
   display:grid!important;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;
 }
-#editTargets98 #studioOptions input {grid-column:1/-1;width:100%}
+#editTargets98 #studioOptions :is(input,#studioPins) {grid-column:1/-1;width:100%}
 #editTargets98 #studioOptions button {min-width:0;white-space:normal}
 #previewMount .card-pair-label {background:transparent;border:0;padding:0;cursor:pointer}
 .card-pair-label span {color:var(--red);font-weight:500;margin-right:3px}

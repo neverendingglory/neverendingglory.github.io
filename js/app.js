@@ -545,10 +545,10 @@ function syncModeUI() {
   const isStickerBackMode = ui.mode === 'sticker-back';
   const isOfudaMode = ui.mode === 'ofuda';
   const isHeaderMode = ui.mode === 'header-card';
-  const showBackdropBar = ui.mode === 'sticker' || ui.mode === 'kit';
+  const showBackdropBar = document.body.dataset.workspace !== 'Production' && (isStickerMode || ui.mode === 'kit');
   const inlineReverse = isStickerBackMode && document.body.dataset.workspace === 'Studio';
   syncReverseInspector(inlineReverse);
-  const hasSurfaceBar = showBackdropBar || (isStickerBackMode && !inlineReverse) || isOfudaMode || isHeaderMode;
+  const hasSurfaceBar = isStickerMode || showBackdropBar || (isStickerBackMode && !inlineReverse) || isOfudaMode || isHeaderMode;
   document.getElementById('stickerViewToggle').classList.toggle('hidden', !isStickerMode);
   document.getElementById('stickerViewToggle').classList.toggle('flex', isStickerMode);
   document.getElementById('stickerBackdropBar').classList.toggle('hidden', !showBackdropBar);
@@ -1248,6 +1248,7 @@ function init() {
         syncAllControls();
         renderStage();
       } else if (k === km.shuffle) {
+        if (document.body.dataset.workspace === 'Production') return;
         e.preventDefault();
         document.getElementById('btnShuffleStyle')?.click();
       } else if (k === km.creator) {

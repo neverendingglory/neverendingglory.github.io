@@ -1065,7 +1065,7 @@ body[data-theme='aizome'] #preflightModal > div {
 #headerViewModes button.mode-btn {
   position: relative;
 }
-#headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader) {
+body:not([data-workspace=Create]) #headerViewModes :is(#lblStickerModeBtn, #btnModeCardFront, #btnModeHeader) {
   margin-left: 10px;
 }
 

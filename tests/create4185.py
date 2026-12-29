@@ -34,6 +34,8 @@ with sync_playwright() as w:
     p.click('.create-quick-look .seal-adjust summary')
     assert not p.is_visible('#simpleTitle20')
     assert not p.locator('#designArt95').count()
+    assert p.is_hidden('#explore') and p.is_visible('#btnShuffleStyle')
+    assert p.is_hidden('[data-compare-tool]') and p.locator('.seal-adjust [data-compare-tool]').count()==1
     # The complete border catalogue is available without opening the Lab.
     p.evaluate("""() => {
         Object.assign(stickers[ui.activeIdx], {layoutMode:'rails',cornerStyle:'asanoha'});
@@ -96,6 +98,7 @@ with sync_playwright() as w:
 
     assert p.is_visible('#inpCreateBadgeNum') and p.is_visible('#inpCreateSeriesName')
     p.click('#createStepNav button:nth-child(3)')
+    assert p.is_hidden('#btnShuffleStyle')
     assert p.is_visible('#simpleGuide') and not p.is_visible('#inpCreateQrUrl')
     assert p.evaluate("ui.mode === 'sticker-back'")
     assert not p.is_visible('#btnEditUraCopy') and not p.locator('#simpleGuide textarea').count()
@@ -128,6 +131,18 @@ with sync_playwright() as w:
         for theme in ('washi', 'shiro', 'sumi', 'aizome'):
             p.evaluate('t => setStudioTheme(t)', theme)
             assert p.eval_on_selector('#compactToolsBar', 's => s.scrollWidth <= s.clientWidth + 2'), (width, theme)
+            for selector in ('#lblStickerModeBtn', '#btnModeStickerBack', '#btnModeKit'):
+                p.click(selector)
+                p.mouse.move(0,0)
+                p.eval_on_selector('#headerViewModes', """bar => Promise.allSettled(
+                    bar.getAnimations({subtree:true}).filter(a=>a instanceof CSSTransition).map(a=>a.finished)
+                )""")
+                assert p.get_attribute(selector, 'aria-pressed')=='true'
+                styles=p.eval_on_selector_all('#headerViewModes .mode-btn[aria-pressed=false]:visible', """buttons=>buttons.map(b=>{
+                    const c=getComputedStyle(b);
+                    return [c.backgroundColor,c.color,c.borderColor,c.fontWeight];
+                })""")
+                assert len(styles)==2 and styles[0]==styles[1], (width,theme,selector,styles)
         print(width, 'create4185 passed', flush=True)
 
     assert not errors, errors

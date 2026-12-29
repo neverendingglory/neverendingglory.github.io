@@ -8,6 +8,13 @@ The findings below describe the original audit. The first local pass removed the
 
 Still open are mixed-language inspector strings, longer-term monitoring of MB03, broader mode consolidation, inherited copy preview and the remaining roadmap. Production retains a single sticker-front entry and a contextual sticker Back because its kit view includes card artwork. Card opens both card faces. No export formats were changed.
 
+### Second pass
+
+- CR01 and CR02. Create uses one inactive appearance for Both sides, Front and Back. Design starts with the featured looks. The duplicate Borders link was removed and Compare foils moved into Foil & border settings. Variations remains in Design Lab. The Create header shows Shuffle Style on Design only. The exact material selectors remain available.
+- ST03. Pins moved inside Tools. Closing Tools hides pinned links without deleting saved pins. Layers and the editor section links still need a separate review.
+- PR03. Removed Shuffle Style and the foil editing bar from Production. Kept plate inspection, view selection and export. The sticker reverse still has its existing editor shortcut.
+- [Local screenshots](qa/ui-audit/results/simplify-two/) cover Design, expanded settings, Studio tools, pins and Production. Earlier evidence below describes the pre-change build.
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

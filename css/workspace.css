@@ -18,9 +18,6 @@
 #headerModeStrip #headerViewModes button.mode-btn {font:600 var(--hp-type-control) var(--hp-ui);padding:0 10px;border-radius:4px}
 #headerModeStrip #headerViewModes button.mode-btn:not([aria-pressed=true]):hover {background:var(--hp-accent);color:var(--red)}
 #headerViewModes:not([data-family=card]) :is(#btnModeSpread,#btnModeCardBack) {display:none!important}
-#headerModeStrip #headerViewModes :is(#btnModeCardBack,#btnModeSpread,#btnModeStickerBack):not([aria-pressed=true]) {
-  background:var(--wash);color:var(--ink);
-}
 #headerModeStrip #headerViewModes :is(#btnModeCardFront,#btnModeHeader) {margin-left:3px}
 @media(max-width:1300px){
   #headerModeStrip #headerViewModes button.mode-btn {font-size:12px;padding:0 7px}

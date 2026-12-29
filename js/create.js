@@ -130,21 +130,6 @@ function mountCreateSidebar(box, open) {
       else host.append(button);
     }
   }
-  const lookLabel = labEl('featuredLooksGrid')?.previousElementSibling;
-  if (lookLabel) {
-    const shortcuts = document.createElement('div');
-    shortcuts.className = 'design-shortcuts';
-    for (const [tab, label] of [
-      ['Compare foils', pickEnJa('Compare foils','箔を比較')],
-      ['Borders', pickEnJa('Compare borders','枠を比較')],
-    ]) {
-      const link = makeLabButton(label, () => open(tab));
-      link.type = 'button';
-      link.dataset.compareTool = tab;
-      shortcuts.append(link);
-    }
-    lookLabel.after(shortcuts);
-  }
   let refreshTimer;
   let lastSignature;
   const grid = labEl('featuredLooksGrid');
@@ -641,7 +626,12 @@ function mountCreateSidebar(box, open) {
       });
     }
     anchor.after(group);
-    if (anchor.id === 'createMoreDesignRow85') group.append(anchor);
+    if (anchor.id === 'createMoreDesignRow85') {
+      const compare = makeLabButton(pickEnJa('Compare foils','箔を比較'), () => open('Compare foils'));
+      compare.type = 'button';
+      compare.dataset.compareTool = 'Compare foils';
+      group.append(anchor, compare);
+    }
   }
   addAdjustments(labEl('createMoreDesignRow85'), ['Foil & border settings','箔と枠の調整','箔與邊框設定','箔与边框设置','박 및 테두리 설정','ตั้งค่าฟอยล์และกรอบ'], [
     ['sHoloTexture',['Foil texture','箔の質感','箔紋理','箔纹理','박 질감','พื้นผิวฟอยล์']],

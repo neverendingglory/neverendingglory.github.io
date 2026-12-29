@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(250)
         assert page.evaluate("""()=>[...phoneTools73.children].filter(e=>e.offsetWidth).map(e=>e.id)""")==expected
         check_controls('#phoneTools73 button')
-    create=['btnLabSearch','btnLayers','explore','btnShuffleStyle']
+    create=['btnLabSearch','btnShuffleStyle']
     for lang in ('en','ja'):
         page.select_option('#selStudioLang',lang)
         for width,height in ((360,800),(375,667),(412,740)):
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
             page.wait_for_timeout(180)
             assert page.evaluate('pressHeader.offsetHeight<=148 && headerViewModes.scrollWidth<=headerViewModes.clientWidth+1'),(width,lang)
             check_controls('#headerModeStrip button,#headerTopBar button')
-            for mode in ('card-front','card-back','spread','sticker','sticker-back','sticker'):
+            for mode in ('sticker','sticker-back','kit'):
                 page.tap('#headerViewModes [data-mode="'+mode+'"]')
                 page.wait_for_function('m=>ui.mode===m',arg=mode)
                 check_controls('#headerViewModes button')
@@ -48,6 +48,11 @@ with sync_playwright() as pw:
         assert not page.is_visible('#menuFilesPopover')
     page.select_option('#selStudioLang','en')
     page.tap('#workspaceTabs [data-workspace=Studio]')
+    page.tap('#studioTools')
+    page.tap('#studioPins')
+    assert page.is_visible('#pinnedToolsBar')
+    page.tap('#studioTools')
+    assert page.is_hidden('#pinnedToolsBar') and page.is_hidden('#studioPins')
     menu(['btnLabSearch','explore','btnShuffleStyle','btnSeriesMenu','shelf90'])
     page.tap('#btnSeriesMenu')
     page.wait_for_selector('#menuSeriesPopover:popover-open')
@@ -56,15 +61,19 @@ with sync_playwright() as pw:
     page.wait_for_function('n=>stickers.length===n+1',arg=count)
     assert not page.is_visible('#menuFilesPopover')
     page.tap('#workspaceTabs [data-workspace=Production]')
-    menu(['btnLabSearch','btnShuffleStyle','btnSeriesMenu','shelf90'])
+    for mode in ('spread','card-back','sticker','sticker-back'):
+        page.tap('#headerViewModes [data-mode="'+mode+'"]')
+        page.wait_for_function('m=>ui.mode===m',arg=mode)
+        assert page.locator('#headerViewModes button:visible:text-is("Back")').count()==1
+    menu(['btnLabSearch','btnSeriesMenu','shelf90'])
     page.keyboard.press('Escape')
     page.tap('#workspaceTabs [data-workspace=Create]')
     menu(create)
     page.set_viewport_size({'width':844,'height':390})
-    page.wait_for_selector('#headerLabGroup #btnLabSearch')
+    page.wait_for_selector('#headerActions #btnLabSearch')
     assert page.evaluate("""()=>!menuFilesPopover.matches(':popover-open') &&
-        originalButtons73.every(b=>b===document.getElementById(b.id) && headerModeStrip.contains(b)) &&
-        btnModeKit.textContent.trim()==='Full kit'""")
+        originalButtons73.every(b=>b===document.getElementById(b.id)) &&
+        btnModeKit.textContent.trim()==='Both sides' && headerModeStrip.contains(btnShuffleStyle)""")
     page.set_viewport_size({'width':375,'height':667})
     page.wait_for_function("phoneTools73.contains(btnLabSearch)")
     menu(create)

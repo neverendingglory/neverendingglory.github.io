@@ -425,7 +425,8 @@ function initPinnedTools() {
     button.onclick = () => {
       const open = button.getAttribute('aria-expanded') !== 'true';
       button.setAttribute('aria-expanded',String(open));
-      if (button === tools && !open || button === pins && open) {
+      if (button === tools && !open) {
+        pins.setAttribute('aria-expanded','false');
         const filter = labEl('inpStudioFilter88');
         if (filter?.value) {
           filter.value = '';
@@ -433,8 +434,6 @@ function initPinnedTools() {
         }
       }
       if (open) {
-        const other = button === pins ? tools : pins;
-        other.setAttribute('aria-expanded','false');
         if (!labEl('layerDrawer98').hidden) labEl('toggleLayers98').click();
       }
     };
@@ -1631,6 +1630,7 @@ function installStudioRedesign88() {
 
   const options = banner.querySelector('.studio-cat-tools88');
   options.id = 'studioOptions';
+  options.append(labEl('studioPins'));
   labEl('editTargets98').append(options);
   scrollBody.prepend(banner);
 
