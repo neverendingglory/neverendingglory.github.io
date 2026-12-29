@@ -1157,33 +1157,22 @@ function mountSealGuide(root) {
       const full = q('.guide-full');
       full.textContent = t('Customise description & stats','説明文と能力値を調整');
       full.onclick = () => openFieldGuide43(full);
-      function choose(label,options,value) {
+      const keys = guidePowerKeys58(traits);
+      const power = document.createElement('select');
+      for (const key of keys) power.add(new Option(t(...guidePowers47[key][0].split('|')),key));
+      if (keys.includes(profile.power)) power.value = profile.power;
+      choices.hidden = keys.length < 2 || stats;
+      if (!choices.hidden) {
         const row = document.createElement('label');
-        row.textContent = label;
-        const select = document.createElement('select');
-        for (const [id,item] of Object.entries(options)) select.add(new Option(t(...(Array.isArray(item)?item[0]:item).split('|')),id));
-        if (Object.hasOwn(options,value)) select.value = value;
-        row.append(select);
+        row.append(t('Power','能力'),power);
         choices.append(row);
-        select.onchange = suggest;
-        return select;
+        power.onchange = suggest;
       }
-      const kind = choose(t('Class','分類'),guideTraits43.kind[1],traits.kind || 'unknown');
-      const power = choose(t('Power','能力'),{},'');
-      function powers() {
-        const keys = guidePowerKeys58({...traits,kind:kind.value});
-        const chosen = power.value || profile.power;
-        power.replaceChildren(...keys.map(key => new Option(t(...guidePowers47[key][0].split('|')),key)));
-        if (keys.includes(chosen)) power.value = chosen;
-        power.parentElement.hidden = keys.length < 2 || stats;
-      }
-      powers();
-      kind.onchange = () => { powers(); suggest(); };
       const again = q('.guide-copy button');
       again.textContent = t('Generate another','再生成');
       again.onclick = () => suggest();
       function suggest() {
-        const updated = {...seal.monsterProfile43,traits:{...seal.monsterProfile43?.traits,kind:kind.value},
+        const updated = {...seal.monsterProfile43,
           power:power.value,language:ja?'ja':'en'};
         const model = sealGuideModel({...seal,monsterProfile43:updated});
         let turn = Math.floor(Math.random()*1000000);

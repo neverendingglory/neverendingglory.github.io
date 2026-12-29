@@ -10248,3 +10248,74 @@ body[data-workspace=Studio] #editTargets98 #studioTools[aria-expanded=true] ~ #s
   #studioEffectsPanel[popover] #sHoloTexture {grid-column:1/-1;width:100%;max-width:none}
   #studioEffectsPanel[popover] :is(button,select) {min-height:44px}
 }
+
+/* Studio inspector: product tabs, section links, then the folding panels. */
+body[data-workspace=Studio] #studioSidebar :is(#stickerTabsNav,#cardTabsNav) {
+  background:var(--sheet);padding:0 4px;gap:0;
+}
+body[data-workspace=Studio] #studioSidebar :is(.stab-btn,.ctab-btn) {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:3px;padding:6px 1px;min-width:0;min-height:48px;
+  font:600 12px/1.2 var(--hp-ui);letter-spacing:0;color:var(--ink);
+  border:0;border-bottom:3px solid transparent;
+}
+body[data-workspace=Studio] #studioSidebar :is(.stab-btn,.ctab-btn) .tab-lbl {
+  white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+}
+body[data-workspace=Studio] #studioSidebar :is(.stab-btn,.ctab-btn) .tab-ico {
+  width:19px;height:19px;opacity:1;
+}
+body[data-workspace=Studio] #studioSidebar :is(.stab-btn,.ctab-btn).border-oxblood {
+  color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--sheet));border-bottom-color:currentColor;
+}
+body[data-workspace=Studio] #studioSidebar #studioCategoryBanner88 {
+  box-shadow:none;padding:7px 4px;background:transparent;border:0;margin-block:0 5px;
+}
+#studioSidebar .studio-cat-title-row88 strong {
+  font-size:16px;line-height:1.3;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;
+}
+#studioSidebar .studio-cat-copy88 p {font-size:12px;line-height:1.4}
+#studioSidebar .studio-cat-count88:empty {display:none}
+#studioSidebar .studio-section-nav {
+  padding:3px 0;gap:1px;background:var(--sheet);border:0;border-block:1px solid var(--line);
+}
+#studioSidebar .studio-section-nav:not(:has(button:not([hidden]))) {display:none}
+#studioSidebar .studio-section-nav button {
+  font:600 12px/1.3 var(--hp-ui);background:transparent;color:var(--ink);padding:4px 2px;
+  min-height:32px;border:0;position:relative;letter-spacing:0;
+}
+#studioSidebar .studio-section-nav button[aria-current=location] {
+  color:var(--red);background:var(--wash);box-shadow:inset 0 -2px currentColor;
+}
+#studioSidebar .studio-section-nav button:hover:not(:disabled) {background:var(--wash);color:var(--red)}
+#studioSidebar .studio-section-nav button:disabled {opacity:.55}
+body[data-workspace=Studio] #studioSidebar .folio-card .folio-head[data-chapter] {
+  font:700 15px/1.35 var(--hp-title);letter-spacing:.01em;overflow-wrap:anywhere;
+}
+body[data-workspace=Studio] #studioSidebar .folio-card .folio-head[data-chapter]::before {
+  font-family:'Shippori Mincho','Yu Mincho',serif;flex-shrink:0;
+}
+body[data-workspace=Studio] #studioSidebar .folio-collapse-btn {min-height:32px}
+body[data-workspace=Studio] #studioSidebar .folio-chev {width:16px;height:16px;color:var(--red)}
+body[data-workspace=Studio] #studioSidebar .folio-card .reset129:disabled {display:none}
+body[data-workspace=Studio] #studioSidebar .folio-card label:not(.folio-head) {
+  font-size:max(12px,var(--hp-type-label));line-height:1.4;
+}
+@media(max-width:1023px) {
+  body[data-workspace=Studio] #studioSidebar :is(.folio-collapse-btn,.studio-section-nav button) {min-height:44px}
+  body[data-workspace=Studio] #studioSidebar .studio-section-nav button {font-size:13px}
+}
+
+html:lang(ja) .pair-side .pair-label::before,
+html:lang(ja) .card-pair-label span {display:none}
+body[data-workspace=Studio] #studioSidebar .folio-range-row {
+  color:var(--ink);font:500 12px/1.35 var(--hp-ui);gap:4px;
+}
+body[data-workspace=Studio] #studioSidebar .folio-range-row > :first-child {min-width:0;overflow-wrap:anywhere}
+body[data-workspace=Studio] #studioSidebar .folio-range-row .folio-val {
+  font-size:12px;line-height:1.3;flex-shrink:0;font-variant-numeric:tabular-nums;
+}
+body[data-workspace=Studio] #studioSidebar :is(.reset129,.ctrl-reset91) svg {width:14px;height:14px;vertical-align:middle}
+#ctab-header-nav:not(:has([hidden])) {grid-template-columns:repeat(6,minmax(0,1fr))}
+#ctab-header-nav:not(:has([hidden])) button {grid-column:span 2}
+#ctab-header-nav:not(:has([hidden])) button:nth-child(n+4) {grid-column:span 3}

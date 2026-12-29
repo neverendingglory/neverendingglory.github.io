@@ -359,7 +359,7 @@ function initCollapsibleCards() {
     toggleBtn.setAttribute('aria-expanded', collapsedMap[slug] ? 'false' : 'true');
     toggleBtn.setAttribute('aria-controls',bodyWrap.id);
     toggleBtn.title = 'Expand or collapse ' + titleText;
-    toggleBtn.innerHTML = '<svg class="folio-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>';
+    toggleBtn.innerHTML = '<svg class="folio-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 1H4L6 3L8 1H10L7 5V7H10L6 12L2 7H5V5Z"/></svg>';
     toggleBtn.prepend(head);
     headerBar.append(toggleBtn);
 
@@ -1181,7 +1181,7 @@ function installStudioSectionNav(pane, links) {
   const nav = document.createElement('nav');
   nav.className = 'studio-section-nav';
   nav.id = pane.id === 'stab-colors' ? 'artSectionNav' : pane.id+'-nav';
-  nav.style.setProperty('--cols', links.length===6 ? 3 : 2);
+  nav.style.setProperty('--cols', links.length >= 5 ? 3 : 2);
   pane.prepend(nav);
   const [kind,key] = pane.id.split('-');
   const tab = document.querySelector('[data-'+kind+'="'+key+'"]');
@@ -1201,6 +1201,9 @@ function installStudioSectionNav(pane, links) {
   links.forEach(([target],i)=>{
     const b = document.createElement('button');
     b.type = 'button';
+    const section = target.closest('.folio-card');
+    const body = section?.querySelector(':scope > .folio-body');
+    if (body?.id) b.setAttribute('aria-controls',body.id);
     b.onclick = () => {
       target.closest('.folio-card.is-collapsed')?.querySelector('.folio-collapse-btn')?.click();
       requested = i;
@@ -1220,8 +1223,10 @@ function installStudioSectionNav(pane, links) {
     links.forEach(([target],i)=>{
       if (target.offsetWidth && target.getBoundingClientRect().top <= top) current = i;
     });
-    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)
-      current = requested >= current ? requested : links.length - 1;
+    if (scroller.scrollHeight > scroller.clientHeight && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
+      const lastVisible = links.findLastIndex(([target]) => target.offsetWidth > 0);
+      current = requested >= current ? requested : Math.max(0,lastVisible);
+    }
     highlight(current);
     requested = -1;
   }
@@ -1334,6 +1339,7 @@ function installVisualCraftBindings() {
 
 // Compare model fields, never the first option in a menu or a saved user's artwork.
 function installInspector129() {
+  const resetMark = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M8 2 1 7l7 4-1-3c5-1 9 1 9 5 0 2-2 4-5 5 5 0 8-2 8-6 0-6-7-8-12-7Z"/></svg>';
   const defaults = {seal: makeSticker(), card: createDefaultCard()};
   const groups = [];
   const controls = document.querySelectorAll('#stickerPanes input[type=range],#cardPanes input[type=range]');
@@ -1388,7 +1394,7 @@ function installInspector129() {
     const reset = document.createElement('button');
     reset.type='button';
     reset.className='folio-reset-btn reset129';
-    reset.innerHTML='<span></span> ↺';
+    reset.innerHTML='<span></span>' + resetMark;
     bar.append(reset);
     groups.push({bar,fields,reset});
     reset.onclick=()=>{
@@ -1417,7 +1423,7 @@ function installInspector129() {
       rb.type = 'button';
       rb.className = 'ctrl-reset91';
       rb.hidden = true;
-      rb.textContent = '↺';
+      rb.innerHTML = resetMark;
       rb.title = pickEnJa('Reset this setting to default', 'この項目を初期値に戻す');
       rb.setAttribute('aria-label', rb.title);
       rb.onclick = (ev) => {
@@ -1611,7 +1617,7 @@ function installStudioRedesign88() {
     '<div class="studio-cat-hero88">' +
       '<div class="studio-cat-art88" aria-hidden="true"></div>' +
       '<div class="studio-cat-copy88">' +
-        '<div class="studio-cat-title-row88"><span class="studio-cat-seal88" lang="ja" aria-hidden="true">枠</span><strong id="studioCatTitle88"></strong><span id="studioCatCount88" class="studio-cat-count88"></span></div>' +
+        '<div class="studio-cat-title-row88"><span class="studio-cat-seal88" lang="ja" aria-hidden="true">枠</span><strong id="studioCatTitle88"></strong><span id="studioCatCount88" class="studio-cat-count88" aria-live="polite"></span></div>' +
         '<p id="studioCatSub88"></p>' +
       '</div>' +
     '</div>' +
@@ -1671,9 +1677,13 @@ function installStudioRedesign88() {
         }
       }
     }
-    const openCount = cards.filter((c) => !c.classList.contains('studio-filter-hide88') && !c.classList.contains('is-collapsed')).length;
+
     const cntEl = labEl('studioCatCount88');
-    if (cntEl) cntEl.textContent = `${openCount}/${shown}`;
+    if (cntEl) cntEl.textContent = term ? `${shown}/${cards.length}` : '';
+    for (const link of pane.querySelectorAll('.studio-section-nav button[aria-controls]')) {
+      const section = labEl(link.getAttribute('aria-controls'))?.closest('.folio-card');
+      link.hidden = !!section?.classList.contains('studio-filter-hide88');
+    }
   };
 
   const syncStudioCategoryBanner88 = () => {
