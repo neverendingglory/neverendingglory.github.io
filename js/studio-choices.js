@@ -105,7 +105,7 @@ function installLetteringBrowser() {
 
 function studioGalleryLabel(id, panel, label) {
   const source = labEl(id);
-  source.hidden = true;
+  if (id !== 'sBorderStyle') source.hidden = true;
   const summary = panel.querySelector('summary');
   summary.dataset.choiceFor = id;
   studioSamples.set(id, () => {
@@ -202,6 +202,13 @@ function syncStudioChoices() {
 
 function installStudioChoices() {
   installLetteringBrowser();
+  const picker = labEl('studioBorderPicker');
+  const refreshBorder = mountBorderSamples(labEl('studioBorderSamples'), labEl('sBorderStyle'));
+  const updateBorder = () => {
+    if (picker.open) refreshBorder(stickers[ui.activeIdx]);
+  };
+  picker.addEventListener('toggle', updateBorder);
+  studioSamples.set('studioBorderSamples', updateBorder);
   const foil = labEl('sHoloStyle');
   const browse = makeLabButton('Browse foil', () => {
     jumpToSidebarControl('sticker','background','foilVisualGallery');
@@ -230,7 +237,6 @@ function installStudioChoices() {
     ['sCornerStyle',document.querySelector('.corner-gallery'),'Corners'],
     ['sCrestShape',labEl('hankoVisualBrowser73'),'Frame'],
     ['sKamonType',labEl('crestVisualBrowser73'),'Crest'],
-    ['sKitThemeSelect',labEl('kitThemeVisualBrowser73'),'Kit']
   ]) studioGalleryLabel(id,panel,name);
   for (const [id,name,key] of [
     ['sBorderFill','Fill','borderFill'],['sTitleFill','Title fill','titleFill'],
@@ -254,7 +260,7 @@ function installStudioChoices() {
     patch:effect => effect
   });
   labEl('letteringStudies').remove();
-  for (const id of ['sKitThemeSelect','sStylePresetSelect','sKasaneSelect']) {
+  for (const id of ['sStylePresetSelect','sKasaneSelect']) {
     const row = labEl(id).parentElement;
     row.before(row.nextElementSibling);
   }

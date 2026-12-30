@@ -398,66 +398,6 @@ function mountCreateSidebar(box, open) {
     commitHistoryNow();
   };
 
-  // Browsing either catalogue leaves the active seal and undo history untouched.
-  function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
-    const size = 4;
-    let page = 0, previousSelection = '', previousPage = '';
-    function arrow(delta) {
-      const button = makeLabButton(delta < 0 ? '‹' : '›', () => {
-        const count = Math.ceil(select.options.length / size);
-        if (!count) return;
-        page = (page + delta + count) % count;
-        refresh(stickers[ui.activeIdx]);
-      });
-      button.type = 'button';
-      row.append(button);
-      return button;
-    }
-    const prev = arrow(-1);
-    const chips = Array.from({ length: size }, () => {
-      const chip = makeLabButton('', () => {
-        select.value = chip.dataset[dataKey];
-        select.onchange();
-      });
-      chip.type = 'button';
-      row.append(chip);
-      return chip;
-    });
-    const next = arrow(1);
-    function refresh(s) {
-      const options = select.options;
-      if (!options.length) return;
-      const active = field !== 'holoStyle' || s.backdrop === 'holo';
-      const selection = [ui.activeIdx, active, s[field]].join('/');
-      if (selection !== previousSelection) {
-        page = Math.floor(Math.max(0, select.selectedIndex) / size);
-        previousSelection = selection;
-      }
-      const key = JSON.stringify([page, studioLang, options.length, ...signature(s)]);
-      if (previousPage !== key) {
-        [prev, next].forEach((button, i) => {
-          button.title = pickLocaleLabel(arrows[i]);
-          button.setAttribute('aria-label', button.title);
-        });
-        row.setAttribute('aria-label', select.previousElementSibling.textContent + ' · ' + (page + 1) + '/' + Math.ceil(options.length / size));
-        chips.forEach((chip, i) => {
-          const opt = options[page * size + i];
-          chip.hidden = !opt;
-          if (!opt) return;
-          chip.dataset[dataKey] = opt.value;
-          chip.title = opt.textContent;
-          chip.setAttribute('aria-label', chip.title);
-          chip.innerHTML = draw(s, opt.value, i);
-          chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-          chip.firstElementChild.setAttribute('aria-hidden', 'true');
-        });
-        previousPage = key;
-      }
-      for (const chip of chips)
-        chip.setAttribute('aria-pressed', String(active && !chip.hidden && chip.dataset[dataKey] === s[field]));
-    }
-    return refresh;
-  }
   const syncSamples = sampleRow99(labEl('foilSamples97'), foilQuick, 'holoStyle', 'stock', [
     ['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า'],
     ['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']
@@ -475,16 +415,7 @@ function mountCreateSidebar(box, open) {
     renderStage();
     commitHistoryNow();
   };
-  const syncBorderSamples = sampleRow99(labEl('borderSamples99'), borderQuick, 'borderStyle', 'border', [
-    ['Previous borders','前の飾り枠','上一組邊框','上一组边框','이전 테두리','กรอบก่อนหน้า'],
-    ['Next borders','次の飾り枠','下一組邊框','下一组边框','다음 테두리','กรอบถัดไป']
-  ], s => [s.gold, s.accent], (s, value, i) => {
-    const id = 'quickBorder99-' + i;
-    const ink = escXml(s.accent || '#29211f');
-    const paper = escXml(s.gold || '#eac568');
-    return `<svg viewBox="0 0 60 40"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
-      <rect width="60" height="40" fill="${paper}"/><rect width="60" height="40" fill="url(#${id})"/></svg>`;
-  });
+  const syncBorderSamples = mountBorderSamples(labEl('borderSamples99'), borderQuick);
   function syncBorder99(s) {
     if (borderQuick.dataset.lang !== studioLang || !borderQuick.options.length) {
       borderQuick.previousElementSibling.textContent = pickLocaleLabel(['Border','飾り枠','邊框','边框','테두리','กรอบ']);
@@ -1059,4 +990,77 @@ function mountSealGuide(root) {
     q('.guide-paper input').checked = ui.stickerBackSlit !== false;
   }
   return sync;
+}
+
+// Browsing either catalogue leaves the active seal and undo history untouched.
+function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
+  const size = 4;
+  let page = 0, previousSelection = '', previousPage = '';
+  function arrow(delta) {
+    const button = makeLabButton(delta < 0 ? '‹' : '›', () => {
+      const count = Math.ceil(select.options.length / size);
+      if (!count) return;
+      page = (page + delta + count) % count;
+      refresh(stickers[ui.activeIdx]);
+    });
+    button.type = 'button';
+    row.append(button);
+    return button;
+  }
+  const prev = arrow(-1);
+  const chips = Array.from({ length: size }, () => {
+    const chip = makeLabButton('', () => {
+      select.value = chip.dataset[dataKey];
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    chip.type = 'button';
+    row.append(chip);
+    return chip;
+  });
+  const next = arrow(1);
+  function refresh(s) {
+    const options = select.options;
+    if (!options.length) return;
+    const active = field !== 'holoStyle' || s.backdrop === 'holo';
+    const selection = [ui.activeIdx, active, s[field]].join('/');
+    if (selection !== previousSelection) {
+      page = Math.floor(Math.max(0, select.selectedIndex) / size);
+      previousSelection = selection;
+    }
+    const key = JSON.stringify([page, studioLang, options.length, ...signature(s)]);
+    if (previousPage !== key) {
+      [prev, next].forEach((button, i) => {
+        button.title = pickLocaleLabel(arrows[i]);
+        button.setAttribute('aria-label', button.title);
+      });
+      row.setAttribute('aria-label', select.previousElementSibling.textContent + ' · ' + (page + 1) + '/' + Math.ceil(options.length / size));
+      chips.forEach((chip, i) => {
+        const opt = options[page * size + i];
+        chip.hidden = !opt;
+        if (!opt) return;
+        chip.dataset[dataKey] = opt.value;
+        chip.title = opt.textContent;
+        chip.setAttribute('aria-label', chip.title);
+        chip.innerHTML = draw(s, opt.value, i);
+        chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        chip.firstElementChild.setAttribute('aria-hidden', 'true');
+      });
+      previousPage = key;
+    }
+    for (const chip of chips)
+      chip.setAttribute('aria-pressed', String(active && !chip.hidden && chip.dataset[dataKey] === s[field]));
+  }
+  return refresh;
+}
+function mountBorderSamples(row, borderQuick) {
+  return sampleRow99(row, borderQuick, 'borderStyle', 'border', [
+    ['Previous borders','前の飾り枠','上一組邊框','上一组边框','이전 테두리','กรอบก่อนหน้า'],
+    ['Next borders','次の飾り枠','下一組邊框','下一组边框','다음 테두리','กรอบถัดไป']
+  ], s => [s.gold, s.accent], (s, value, i) => {
+    const id = row.id + '-' + i;
+    const ink = escXml(s.accent || '#29211f');
+    const paper = escXml(s.gold || '#eac568');
+    return `<svg viewBox="0 0 60 40"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
+      <rect width="60" height="40" fill="${paper}"/><rect width="60" height="40" fill="url(#${id})"/></svg>`;
+  });
 }

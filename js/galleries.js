@@ -18,7 +18,7 @@ function installVisualGalleries() {
   initAnimatedFoilGallery();
   initCardFrameGallery();
   initCardPaletteGallery();
-  initKitThemeBrowser73();
+
   initCrestPresetBrowser73();
   initHankoPresetBrowser73();
   initOfudaTemplateBrowser73();
@@ -775,51 +775,6 @@ function inkStudyStrip(draft) {
     row.append(chip);
   }
   return row;
-}
-
-function initKitThemeBrowser73() {
-  const source = labEl('sKitThemeSelect');
-  const row = source && source.parentElement;
-  if (!source || !row || labEl('kitThemeVisualBrowser73')) return;
-  const { panel, grid } = createCollapsibleGallery(
-    row,
-    pickEnJa('Browse card & kit templates', 'セット・台紙テンプレートを一覧表示'),
-    'kit-template-gallery73'
-  );
-  panel.id = 'kitThemeVisualBrowser73';
-  const filter = attachGalleryFilter(grid, source, { browserKey: 'sKitThemeSelect' });
-
-  function sync() {
-    for (const b of grid.children) {
-      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
-    }
-  }
-
-  function paint() {
-    if (!panel.open) return;
-    grid.replaceChildren();
-    const base = stickers[ui.activeIdx] || stickers[0];
-    for (const preset of FULL_KIT_PRESETS) {
-      const btn = makeLabButton(preset.name, () => {
-        source.value = preset.id;
-        source.dispatchEvent(new Event('change', { bubbles: true }));
-        panel.open = false;
-        panel.querySelector('summary').focus();
-        sync();
-      });
-      btn.type = 'button';
-      btn.dataset.value = preset.id;
-      btn.dataset.label = preset.name;
-      const pair = kitStudyPreview({...base,...preset.sticker}, preset.card);
-      btn.prepend(pair);
-      grid.append(btn);
-    }
-    sync();
-    filter();
-  }
-
-  panel.ontoggle = paint;
-  source.addEventListener('change', sync);
 }
 
 function initCrestPresetBrowser73() {

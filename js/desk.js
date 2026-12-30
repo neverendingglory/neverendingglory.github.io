@@ -2,7 +2,6 @@
 
 // Workspace preferences stay local. Neither resizing nor focusing changes the print data.
 function installDeskChrome() {
-  registerVisualGallery('sBorderStyle', 'sumBorderGallery');
   registerVisualGallery('cPattern', 'sumPatternGallery');
 
   labEl('btnSaveJsonMobile').onclick = () => labEl('btnSaveJson').click();

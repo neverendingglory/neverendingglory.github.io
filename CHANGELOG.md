@@ -1,3 +1,8 @@
+## 42.99
+
+- Studio opens Style with colour adjustments. Coordinated kit themes remain in Design Lab. Saved styles and series inks remain available in Studio.
+- Studio shares Create's border samples. Expand the current pattern to change it or use Fine adjustments for the border finish.
+
 ## 42.98
 
 - Compact Design Lab home keeps seven illustrated rooms. Artwork, layout and foil each group related tools, and Collections & Assets includes the Asset Library.

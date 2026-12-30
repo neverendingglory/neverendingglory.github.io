@@ -5,31 +5,6 @@
 const TPL_STICKER_PANES = `
 
           <div id="stab-style" class="stab-pane hidden space-y-2.5">
-            <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Kit themes</span>
-<p>Active seal and its backing card. A shared card changes across the series.</p>
-              <div class="flex gap-1 items-center">
-                <select id="sKitThemeSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood"></select>
-                <button id="btnApplyKitTheme" type="button" class="ink-btn-oxblood px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Apply coordinated border, foil, colors &amp; backing card theme in one click">Apply Kit</button>
-              </div>
-            </div>
-
-            <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Saved styles</span>
-<p>Saved seal styling only. Keeps the backing card unchanged.</p>
-              <div class="flex gap-1">
-                <input aria-label="Style name" id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
-                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
-              </div>
-              <div class="flex gap-1 items-center">
-                <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
-                  <option value="">No saved presets yet</option>
-                </select>
-                <button id="btnApplyStylePreset" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-sumi shrink-0" title="Apply preset to active seal">Apply to seal</button>
-                <button id="btnApplyStylePresetAll" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply preset to all seals in series">Series</button>
-                <button id="btnDelStylePreset" type="button" class="ink-btn px-1.5 py-1 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash shrink-0" title="Delete selected preset">Delete</button>
-              </div>
-            </div>
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
               <div class="grid grid-cols-2 gap-1.5">
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold Trim</span><input id="sGold" type="color" class="w-5 h-5" /></label>
@@ -46,6 +21,22 @@ const TPL_STICKER_PANES = `
                   <button type="button" class="ink-btn px-2" id="applyKasaneSeal">Apply to seal</button>
                   <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway across the entire series">Apply Series</button>
                 </div>
+              </div>
+            </div>
+            <div class="folio-card p-2.5 space-y-2">
+              <span class="folio-head">Saved styles</span>
+<p>Saved seal styling only. Keeps the backing card unchanged.</p>
+              <div class="flex gap-1">
+                <input aria-label="Style name" id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
+                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
+              </div>
+              <div class="flex gap-1 items-center">
+                <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
+                  <option value="">No saved presets yet</option>
+                </select>
+                <button id="btnApplyStylePreset" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-sumi shrink-0" title="Apply preset to active seal">Apply to seal</button>
+                <button id="btnApplyStylePresetAll" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply preset to all seals in series">Series</button>
+                <button id="btnDelStylePreset" type="button" class="ink-btn px-1.5 py-1 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash shrink-0" title="Delete selected preset">Delete</button>
               </div>
             </div>
             </div>
@@ -67,10 +58,19 @@ const TPL_STICKER_PANES = `
                   Round square corners · 1.2 mm
                 </label>
             </div>
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Border pattern and fill</span>
-              <select id="sBorderStyle" class="folio-field"></select>
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Border and corners</span>
+              <details class="pressFine" id="studioBorderPicker">
+                <summary id="sumBorderGallery"></summary>
+                <label for="sBorderStyle">Border</label>
+                <select id="sBorderStyle" class="folio-field"></select>
+                <div id="studioBorderSamples" role="group"></div>
+              </details>
+              <div>
+                <label class="text-[10px] text-sumi-soft block mb-0.5">Corner ornaments</label>
+                <select id="sCornerStyle" class="folio-field text-[11px]"></select>
+              </div>
+              <details class="pressFine"><summary>Fine adjustments</summary>
                 <div>
-                  <label class="text-[10px] text-sumi-soft block mb-0.5">Border fill</label>
                   <select id="sBorderFill" class="folio-field text-[11px]">
                     <option value="solid">Flat Gold Trim</option>
                     <option value="gold-grad">Gold Foil Grad</option>
@@ -79,11 +79,6 @@ const TPL_STICKER_PANES = `
                     <option value="rainbow-grad">Rainbow Prism</option>
                   </select>
                 </div>
-              <div>
-                <label class="text-[10px] text-sumi-soft block mb-0.5">Corner ornaments</label>
-                <select id="sCornerStyle" class="folio-field text-[11px]"></select>
-              </div>
-              <details class="pressFine"><summary>Fine adjustments</summary>
               <div class="grid grid-cols-2 gap-1 bg-washi-well p-1 rounded-[2px] border border-brass-rule">
                 <button id="btnLayoutRails" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Clean side rails with framed corner ornaments">Clean Rails + Corners</button>
                 <button id="btnLayoutBand" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Full continuous pattern border band">Full Pattern Band</button>

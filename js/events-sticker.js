@@ -3,12 +3,6 @@
 // sticker controls, series strip actions, presets, and foil preview toggles
 // 48mm is sacred. ask anyone who grew up trading bikkuriman seals in the 80s.
 function initStickerEvents() {
-  // one-click themes for when you have 5 unpainted test pulls and zero color ideas
-  // Full-Kit Theme Presets (Sticker + Backing Card coordinated)
-  if (typeof FULL_KIT_PRESETS !== 'undefined') {
-    populateSelect('sKitThemeSelect', FULL_KIT_PRESETS, 'id', 'name');
-  }
-  const btnKitTheme = document.getElementById('btnApplyKitTheme');
   const btnStudioTypo75 = document.getElementById('btnStudioOpenTypo75');
   if (btnStudioTypo75) {
     btnStudioTypo75.addEventListener('click', () => {
@@ -17,21 +11,6 @@ function initStickerEvents() {
         document.querySelector('#pressLab nav button[data-panel="Lettering"]')?.click();
         setTimeout(() => labEl('btnOpenTypoStudio75')?.click(), 40);
       }, 30);
-    });
-  }
-
-  if (btnKitTheme) {
-    btnKitTheme.addEventListener('click', () => {
-      const id = document.getElementById('sKitThemeSelect').value;
-      const theme = FULL_KIT_PRESETS.find((t) => t.id === id);
-      if (!theme) return;
-      Object.assign(stickers[ui.activeIdx], theme.sticker);
-      Object.assign(card, theme.card);
-      commitHistoryNow();
-      syncAllControls();
-      loadActiveFonts().then(renderStage);
-      toast(`Applied Full-Kit Theme: ${theme.name}`);
-      if (typeof playHankoStamp77 === 'function') playHankoStamp77('済', pickEnJa('Theme Applied', 'テーマ適用'));
     });
   }
 

@@ -1427,7 +1427,7 @@ function installWorkshop() {
       }));
     if (tab === 'Kit themes') {
       items = FULL_KIT_PRESETS.map((t) => ({
-        name: labOptions('sKitThemeSelect').find((o) => o.value === t.id)?.name || tUi(t.name),
+        name: tUi(t.name),
         style: t.sticker,
         card: t.card,
       }));
