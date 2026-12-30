@@ -6,8 +6,8 @@
 
 ### Recommended order
 
-1. **Repair the audit routes (QA01).** In `qa/ui-audit/routes.py`, the Details route still looks for `#chkCreateQr`, `#previewBack62` and `#moreFinish62`. Move series-name entry to Creature. Use `#simpleGuide` for Details and `#createPairZip` for Finish. The Production helper still searches for old tool names. Target `#btnProdPrintCheck`, `#btnProdPrintRun` and `#btnProdPrintProof`. Check Tools is open before targeting its controls. Treat failures on stale routes as inconclusive.
-2. **Check the changed workflows first.** Prioritise mobile language switching, seal-back edits and actual export contents. Reuse the existing focused tests. The acceptance checks below describe what still needs browser evidence.
+1. **Validate the repaired audit routes (QA01).** The route definitions now use the current Create steps, Studio inspector, phone View menu and Production destinations. Force a fresh run of `details`, `reverse-draft` and `preflight-return` before relying on saved results. See [the audit instructions](qa/ui-audit/README.md).
+2. **Check recent changes in the browser.** Verify mobile language switching and compare exported files with the selected faces. The offline screenshot sweep does not verify downloaded file contents.
 3. **Review Header and Ofuda together.** Start with the narrow-screen export row and return destination. Keep the fold and bag previews. Check how users enter and leave each editor before changing navigation.
 4. **Finish the remaining simplification work.** Review Creature and Builder together, then Artwork, reusable assets and global menus. Measure navigation and performance before refactoring shared code.
 
@@ -31,6 +31,7 @@ These entries cover the main user-facing change. They do not constitute release 
 
 | Finding | Remaining decision or acceptance check |
 | --- | --- |
+| QA01 | Updated the sweep and focused review scripts. Route generation and static control checks passed at all six configured widths. Browser interaction, actual export contents and remaining historical test scripts still need verification. |
 | CR03 | Upload, character creation and browsing still have separate entry points in `js/create.js`. Review the Builder route before nesting it under Browse. |
 | CR05 | Logic checks covered two creatures and a draft round trip. In Studio, type notes, switch sources, randomise, undo and reopen a saved project. Compare Create, the reverse preview and a downloaded back PNG. |
 | DL03, DL04 | Builder actions and Artwork tracing were regrouped. Verify part navigation, upload to fitted preview, discard and disabled SVG explanations. |
@@ -44,7 +45,6 @@ These entries cover the main user-facing change. They do not constitute release 
 
 | Finding | Work remaining |
 | --- | --- |
-| QA01 | Repair and validate the affected navigation scripts before using aggregate failure counts. |
 | PK01, PK02, MB04 | Review template entry points, Ofuda PDF visibility and contrast, touch targets and focus return from kit, single-face and Lab entry points. |
 | GL01, GL02 | Review project and appearance menu grouping, context actions and overlay exits. Check Escape, outside click and focus return. |
 | EN01 | Product labels and state are still split across modules. Preserve existing mode values, button IDs, shortcuts and saved projects. |

@@ -59,7 +59,10 @@ def check(size):
                 const r=e.getBoundingClientRect(), box=document.querySelector('#stageScroll').getBoundingClientRect();
                 return r.left>=box.left-1 && r.right<=box.right+1 && r.top>=box.top-1 && r.bottom<=box.bottom+1;
             }''')
-            go('#btnZoomIn')
+            if w<=760:
+                go('#btnStageViewMenu','#btnZoomIn','esc')
+            else:
+                go('#btnZoomIn')
             z=p.evaluate('ui.zoom')
             p.set_viewport_size(dict(width=w-10,height=h))
             p.wait_for_timeout(250)
@@ -101,7 +104,7 @@ def check(size):
             go('#labUse')
             assert p.evaluate("stickers[ui.activeIdx].pressDepth==='paint' && stickers[ui.activeIdx].pressMask.length>0")
         def studio():
-            go(ST,'#btnSideSticker','[data-stab=border]','.studio-section-nav:visible button:first-child')
+            go(ST,'#btnModeKit','#studioTools','[data-stab=border]','.studio-section-nav:visible button:first-child')
             snap('themes')
             assert p.eval_on_selector('#sKitThemeSelect','e=>{let r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+10,r.y+10))}')
             go('[data-stab=colors]')
@@ -112,14 +115,14 @@ def check(size):
                 const css=getComputedStyle(e), a=lum(css.color), b=lum(css.backgroundColor);
                 return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;
             })''')
-            go('#btnSideCard','[data-ctab=header]','#hcFont42=select')
+            go('#btnModeSpread','[data-ctab=header]','#hcFont42=select')
             font=p.locator('#hcFont42').input_value()
             go('[data-ctab=style]','[data-ctab=header]')
             assert font and p.evaluate('card.hcFont42')==font==p.locator('#hcFont42').input_value()
         def lab():
-            tool('Recent')
+            go(ST,*([MENU] if w==390 else []),'#shelf90','visible #drawer90')
             snap('recent')
-            go('#labClose')
+            go('esc')
             tool('Surfaces')
             go('#btnOpenSashikoFromSurfaces37')
             snap('sashiko')
@@ -173,28 +176,29 @@ def check(size):
                 p.locator(selector).first.wait_for()
                 targets(selector)
                 go('#labClose')
-            go(OFUDA)
+            go(ST,OFUDA)
             targets('#ofudaDoneBtn,#btnShuffleOfudaStudio')
         def compare():
-            entry='[data-compare-tool="Compare foils"]'
             original=p.evaluate('stickers[ui.activeIdx].holoStyle')
-            go(entry,'#stockA38=select')
+            tool('Compare foils')
+            go('#stockA38=select')
             choice=p.locator('#stockA38').input_value()
             go('#labClose')
             assert p.evaluate('stickers[ui.activeIdx].holoStyle')==original
-            assert p.locator(entry).evaluate('e=>document.activeElement===e')
-            go(entry,'#stockA38=>'+choice,'#useA38')
+            go('focus '+LAB)
+            tool('Compare foils')
+            go('#stockA38=>'+choice,'#useA38')
             assert choice!=original and p.evaluate('stickers[ui.activeIdx].holoStyle')==choice
             go('#btnMainUndo')
             assert p.evaluate('stickers[ui.activeIdx].holoStyle')==original
             go('#btnMainRedo')
             assert p.evaluate('stickers[ui.activeIdx].holoStyle')==choice
         def bag():
-            go(HEADER,'#btnBagMockup42')
+            go(ST,HEADER,'#btnBagMockup42')
             snap('bag')
             go('#btnFlipBag42','#btnBagStudioJump42')
         def box():
-            go(PROD,'#btnProdBoxStudio')
+            go(PROD,'#prodPackagingTools > summary','#btnProdBoxStudio')
             snap('box')
             if w<=768:
                 a=p.locator('#boxSizeReadout99').bounding_box()

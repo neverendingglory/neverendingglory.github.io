@@ -3,7 +3,8 @@ import hashlib, io, json, os, re, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
-from playwright.sync_api import sync_playwright, Error
+from playwright.sync_api import sync_playwright, Error, expect
+from routes import PRINT_TOOLS, routes
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -27,16 +28,29 @@ def save(path,obj):
 
 def batches(w):
     yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3,4,1)],LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
-    yield 'products',[ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#sUraInfoMode=select','#btnModeSpread','#btnModeCardFront','#btnModeCardBack','#btnModeSpread','#btnZoomIn','#btnZoomOut',*(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar'])]
-    yield 'production',[PROD,'#btnProdLayerWhite','#btnProdLayerCut','#btnProdLayerCrops',*([MENU] if w==390 else []),'#btnSeriesMenu','esc',*(['esc'] if w==390 else []),'#btnProdExportWizard','esc']
-    yield 'header',[HEADER,*['#studio42 nav button:text-is("'+s+'")' for s in ['On bag']],'esc']
-    yield 'ofuda',[OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
+    zoom = ['#btnZoomIn','#btnZoomOut']
+    if w <= 760:
+        zoom = [VIEW,*zoom,'esc']
+    yield 'products', [
+        ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#sUraInfoMode=select',
+        '#btnModeSpread','#btnModeCardFront','visible #previewMount [data-product-kind=card-front]',
+        'visible #studioCategoryBanner88[data-active-pane=ctab-front] #studioCatTitle88',
+        '#btnModeCardBack','visible #previewMount [data-product-kind=card-back]','visible #ctab-back',
+        'visible #studioCategoryBanner88[data-active-pane=ctab-back] #studioCatTitle88',
+        '#btnModeSpread',*zoom,
+        *(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else
+          ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar']),
+    ]
+    yield 'production', [
+        PROD,'#btnProdLayerWhite','#prodOutputSettings > summary','#btnProdLayerCut','#btnProdLayerCrops',
+        *([MENU] if w==390 else []),'#btnSeriesMenu','esc','#btnProdExportWizard','esc',
+    ]
+    yield 'header',[ST,HEADER,*['#studio42 nav button:text-is("'+s+'")' for s in ['On bag']],'esc']
+    yield 'ofuda',[ST,OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
     for side,tabs in [('Sticker','border text colors export'),('Card','style front back header cexport')]:
         yield side,[ST,'#btnModeKit' if side=='Sticker' else '#btnModeSpread',*[f'[data-{side[0].lower()}tab={t}]' for t in tabs.split()],'#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
-    for title in 'Search|Recent|History|Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
+    for title in 'Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']
-    for title in ('Print check','Print run','ICC proof'):
-        yield 'production-'+title.replace(' ','-'),[PROD,f'.prod-group button:text-is("{title}")']
     for btn in ['Projects','OpenStartScreen','MenuAssetLib89','OpenQuickTour','ShowShortcuts','OpenDiagnostics']:
         yield btn,[MENU,'#btn'+btn,'esc']
     yield 'export',[EXPORT,'#btnOpenExportWizard','esc']
@@ -44,11 +58,22 @@ def batches(w):
     yield from extra(w)
 
 def extra(w):
-    from routes import routes
     yield from routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT)
 
 def action(p,s):
     if s=='-':return
+    if s.startswith('visible '):
+        return expect(p.locator(s[8:]).first).to_be_visible(timeout=3000)
+    if s.startswith('focus '):
+        return expect(p.locator(s[6:])).to_be_focused(timeout=3000)
+    if s.startswith('value '):
+        _,selector,value=s.split(' ',2)
+        return expect(p.locator(selector)).to_have_value(value,timeout=3000)
+    if s.startswith('rendered '):
+        return expect(p.locator('#previewMount [data-product-kind=sticker-back] svg').first).to_contain_text(s[9:],timeout=3000)
+    if '=fill:' in s:
+        sel,value=s.split('=fill:',1)
+        return p.locator(sel).fill(value)
     if s in ('#btnStickerSingle','#btnStickerGrid','#btnStickerCompare') and not p.locator(s).is_visible():
         action(p,VIEW)
     if s.startswith('fixture '):return p.locator(s[8:]).first.set_input_files(ROOT/'icon-192.png')
@@ -120,7 +145,7 @@ def run(size):
                     try:
                         action(p,s)
                         if s.startswith('fixture '):p.wait_for_timeout(950)
-                        if any(label in s for label in ['Light table','Compare foils','Mockups','Bag Studio','Print check','Print run','ICC proof']):
+                        if s in PRINT_TOOLS.values() or any(label in s for label in ['Light table','Compare foils','Mockups','Bag Studio']):
                             p.wait_for_timeout(2000)
                         elif n.startswith('fields-') and len(rows)>2:
                             p.wait_for_timeout(85)
@@ -139,7 +164,7 @@ def run(size):
                             thumb.save(OUT/'thumbs'/file.name,quality=78)
                             seen[key]=file.relative_to(OUT).as_posix()
                         row['image']=seen[key]
-                    except (Error,ValueError) as e:
+                    except (Error,ValueError,AssertionError) as e:
                         row['failure']=str(e)[:1200]
                     rows.append(row)
             except Error as e:rows.append({'failure':str(e)[:1200]})

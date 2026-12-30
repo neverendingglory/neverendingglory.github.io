@@ -23,6 +23,21 @@ python qa/ui-audit/report.py
 
 A positional regular expression selects route names. RETRY revisits failed batches. FORCE reruns every selected batch including those with only console errors. Use a fresh results directory for a different app revision by moving the old results directory aside. Do not run two writers for the same viewport. The gallery points at the original frame when multiple actions produce the same JPEG. Images remain in the first route that produced their digest. Keep the results tree together.
 
+## Checking the updated routes
+
+After changing selectors, use `FORCE=1` for the selected routes so saved results do not skip them. The following PowerShell example limits the run to three workflows across the configured sizes.
+
+```powershell
+$env:FORCE = '1'
+try {
+    python qa/ui-audit/sweep.py '^(details|reverse-draft|preflight-return)$'
+} finally {
+    Remove-Item Env:FORCE
+}
+```
+
+The runner records assertion failures in each route trace. Inspect the failure count even when the command exits normally. The `visible` and `focus` steps check a selector. The `value` step takes an ID selector followed by expected text. The `rendered` step checks text in the sticker-back SVG. Use `=fill:text` to enter a specific search term and `=>` with no suffix for an option with an empty value.
+
 ## Scope and maintenance
 
 - `sweep.py` owns the browser, isolation, actions, screenshot hashing and checkpoints. `routes.py` defines additional paths. Use ordinary Playwright selectors, `~` for hover, `=right` for a context click, `=key` for an increment, `=fill` for disposable text, `=select` for an alternate option and `=>value` to pick an explicit value.
