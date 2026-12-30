@@ -89,6 +89,28 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         'visible #labSvg:disabled','#labTrace','visible #labSvg:enabled',
         '#discardArt','#studioDialogOk',
     ]
+    if w == 390:
+        yield 'phone-editor-bar', [
+            ST,'#mobileSheetHandle','visible body[data-mobile-sheet=expanded] #studioTools',
+            '#toggleLayers98','visible #layerArt98','#studioTools','visible #btnStudioExpandAll88',
+            'visible #toggleLayers98[aria-expanded=false]','#studioTools',
+            '#mobileSheetHandle','visible body[data-mobile-sheet=compact] #toggleLayers98',
+            '#mobileSheetHandle','visible body[data-mobile-sheet=balanced] #stickerTabsNav',
+            '#btnModeStickerBack','visible #reverseInspector','#mobileSheetHandle',
+            'visible body[data-mobile-sheet=expanded] #reverseInspector'
+        ]
+    yield 'sticker-controls', [
+        ST,'[data-stab=text]','#sSubTitleText=fill','[data-stab=border]',
+        '#studioSeal [aria-expanded=false].folio-collapse-btn','visible #sCrestMode',
+        '#studioSeal [aria-expanded=true].folio-collapse-btn',
+        '#studioInks .folio-collapse-btn','visible #sGold','visible #sAccent',
+        '[data-stab=background]','[data-choice-for=sCenterFillMode]',
+        '#stab-background details[open] .choiceGrid button:nth-child(2)',
+        'visible [data-choice-for=sCenterFillMode][data-selected=wash]',
+        '[data-choice-for=sStarburstMode]','#stab-background details[open] .choiceGrid button:nth-child(2)',
+        'visible #sStarburstOp','[data-stab=shape]','#shapeSamples [data-value=circle]',
+        'visible #shapeSamples [data-value=circle][aria-pressed=true]'
+    ]
     yield 'artwork-placement', [
         ST,'[data-stab=colors]','visible #sArtScale','#headSizeQuickBar [data-step="5"]',
         '#sArtX=key','#sArtY=key','#sArtRot=key','#btnFlipHeadX','#btnResetHeadPos',

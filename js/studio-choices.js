@@ -112,7 +112,8 @@ function studioGalleryLabel(id, panel, label) {
     const option = source.selectedOptions[0];
     const value = option?.value || '';
     const key = value === 'match' ? labEl('sBorderStyle').value : value;
-    const text = label+' · '+(option?.text || 'Choose')+' · Browse';
+    const text = label+' · '+(option?.text || 'Choose');
+    summary.dataset.selected = value;
     if (summary.dataset.renderKey === key+text && summary.textContent === text) return;
     summary.dataset.renderKey = key+text;
     summary.replaceChildren(text);
@@ -207,7 +208,7 @@ function installStudioChoices() {
   for (const [id,name,key] of [
     ['sBorderFill','Fill','borderFill'],['sTitleFill','Title fill','titleFill'],
     ['sCenterFillMode','Centre fill','centerFillMode'],
-    ['sStarburstMode','Rays','starburstMode'],['sArtVinylFilter','Finish','artVinylFilter']
+    ['sStarburstMode','Rays and speedlines','starburstMode'],['sArtVinylFilter','Finish','artVinylFilter']
   ]) installStudioStudies(id,name,{patch:value => ({[key]:value}),vinyl:key === 'artVinylFilter',swatches:key === 'titleFill'});
   labEl('sStylePresetSelect').addEventListener('change',syncStudioChoices);
   installStudioStudies('sKasaneSelect','Series inks',{

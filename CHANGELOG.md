@@ -1,3 +1,12 @@
+## 43.12
+
+- On portrait phones, Studio places Expand editor, Layers and Tools together above the sticker tabs. The back editor retains its full-width resize handle.
+
+## 43.11
+
+- Studio shows larger ornament and shape samples, with the Japanese seal and ink palettes folded by default. Saved panel choices take precedence.
+- Lettering uses a shorter subtitle hint. Background groups centre fill and rays above preview effects.
+
 ## 43.10
 
 - Studio keeps artwork placement and touch-up tools together. Background cleanup, colour adjustments and outline effects open separately.

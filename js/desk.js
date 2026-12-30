@@ -366,9 +366,9 @@ function initCollapsibleCards() {
     }
 
     cardEl.prepend(headerBar);
-    const secondary = pane?.id === 'stab-text' && !cardEl.querySelector('#sTitleText');
+    const secondary = cardEl.hasAttribute('data-folded') || (pane?.id === 'stab-text' && !cardEl.querySelector('#sTitleText'));
     if (collapsedMap[slug] ?? secondary) cardEl.classList.add('is-collapsed');
-    toggleBtn.setAttribute('aria-expanded',String(!collapsedMap[slug]));
+    toggleBtn.setAttribute('aria-expanded',String(!cardEl.classList.contains('is-collapsed')));
 
     toggleBtn.onclick = () => {
       const isNowCollapsed = cardEl.classList.toggle('is-collapsed');
@@ -723,6 +723,16 @@ function initMobileSheetHandle() {
     resizeSheet(dy < 0 ? (curIdx === 2 ? 0 : 1) : (curIdx === 1 ? 0 : 2));
   }, {passive:false});
 
+  // Opening a drawer releases the sticky bar. Keep it below the preview
+  // even if the user opened it from deep inside an inspector.
+  labEl('editTargets98').addEventListener('click', event => {
+    const trigger = event.target.closest('#toggleLayers98,#studioTools');
+    if (!trigger || !matchMedia('(max-width:640px) and (orientation:portrait)').matches ||
+        document.body.dataset.workspace !== 'Studio' || trigger.getAttribute('aria-expanded') !== 'true') return;
+    const top = document.querySelector('main.workbench-desk').getBoundingClientRect().bottom;
+    const delta = handle.getBoundingClientRect().top - top;
+    if (delta < -1) window.scrollBy({top:delta,behavior:'instant'});
+  });
   sidebar.prepend(handle);
   applySheetState('balanced');
 }

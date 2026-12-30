@@ -62,16 +62,14 @@ const TPL_STICKER_PANES = `
               </label>
               </details>
             </div>
-            <div class="folio-card p-2.5 space-y-2">
-              <div class="flex items-center justify-between border-b border-brass-hair pb-1">
-                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Japanese seal</span>
-                <select aria-label="Japanese seal mode" id="sCrestMode" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[11px] text-sumi">
+            <div id="studioSeal" data-folded class="folio-card p-2.5 space-y-2">
+              <span class="folio-head">Japanese seal</span>
+                <select aria-label="Japanese seal mode" id="sCrestMode" class="folio-field">
                   <option value="kanji">Kanji / Text</option>
                   <option value="kamon">Emblem</option>
                   <option value="custom">Custom PNG/SVG</option>
                   <option value="none">Hidden</option>
                 </select>
-              </div>
               <div id="boxKanji" class="space-y-2">
                   <input aria-label="Seal text" id="sKanjiText" type="text" maxlength="4" class="w-16 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-center font-serif text-base font-bold text-oxblood" />
                   <select id="sKanjiFont" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi"></select>
@@ -102,7 +100,7 @@ const TPL_STICKER_PANES = `
                 <option value="none">None</option>
               </select>
             </div>
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
+            <div id="studioInks" data-folded class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
               <div class="grid grid-cols-2 gap-1.5">
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold Trim</span><input id="sGold" type="color" class="w-5 h-5" /></label>
                 <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Accent</span><input id="sAccent" type="color" class="w-5 h-5" /></label>
@@ -129,10 +127,10 @@ const TPL_STICKER_PANES = `
                 <span id="fontStatusBadge" class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">Ready</span>
               </div>
               <input aria-label="Main title" id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
-              <input aria-label="Subtitle" id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional 2nd arched subtitle (e.g. 怪獣シリーズ)" />
+              <input aria-label="Subtitle" id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional arched subtitle" />
               <select id="sTitleFont" class="folio-field"></select>
               <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="folio-chk" id="sAutoTitle31" checked><span id="fitLabel31">Keep title clear of frame and artwork</span></label>
-              <div class="text-xs"><button type="button" class="ink-btn" id="check36" title="Check title clearance against border, corner seals &amp; artwork">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden title="Adjust artwork position so it clears the title">Make room</button></div>
+              <div class="titleFitRow text-xs"><button type="button" class="ink-btn" id="check36" title="Check title clearance against border, corner seals &amp; artwork">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden title="Adjust artwork position so it clears the title">Make room</button></div>
               <select id="sTitleFill" class="folio-field">
                 <option value="solid">Solid</option>
                 <option value="gradient">2-Color Gradient</option>
@@ -364,9 +362,8 @@ const TPL_STICKER_PANES = `
           <div id="stab-background" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Printed background</span>
-              <details id="previewEffects" class="pressFine"><summary>Preview effects</summary></details>
               <select id="sCenterFillMode" class="folio-field" title="Leave on None / Fully Transparent so real prism holo paper shines through the center">
-                <option value="none">None / Fully Transparent (Default)</option>
+                <option value="none">Transparent</option>
                 <option value="wash">Translucent Tint Wash</option>
                 <option value="solid">Solid Color Fill</option>
                 <option value="pattern">Foil Knockout Pattern</option>
@@ -407,7 +404,6 @@ const TPL_STICKER_PANES = `
                 </div>
               </div>
               <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
-                <span class="block text-[10px] font-semibold uppercase tracking-[0.06em] text-sumi-muted">Showa Sunburst / Speedlines</span>
                 <select id="sStarburstMode" class="folio-field" title="Optional radial sunburst rays or comic speedlines behind monster artwork">
                   <option value="none">Off</option>
                   <option value="rays">Sunburst Rays</option>
@@ -424,7 +420,7 @@ const TPL_STICKER_PANES = `
                   </div>
                 </div>
               </div>
-
+              <details id="previewEffects" class="pressFine"><summary>Preview effects</summary></details>
             </div>
           </div>
 `;

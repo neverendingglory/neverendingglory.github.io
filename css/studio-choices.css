@@ -313,3 +313,81 @@ body[data-theme] :is(#backingStudio,#studioKit) {
   #backingStudio .backing-desk {padding:6px;gap:5px}
   #backingStudio .backing-views button {min-width:0}
 }
+
+
+/* Sticker inspector */
+#studioSidebar #stickerPanes .studioSampleRow button {
+  height:clamp(52px,6.4vh,72px);min-height:52px
+}
+#studioSidebar #stab-shape #shapeSamples + button,
+#studioSidebar #stab-text #check36 {
+  padding:6px 10px;min-height:36px;border:1px solid var(--hp-brass-rule);
+  background:var(--sheet);color:var(--ink);font:600 12px/1.4 var(--hp-ui);text-decoration:none
+}
+#studioSidebar #stab-shape #shapeSamples + button {width:100%}
+#studioSidebar #stab-text .titleFitRow {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#studioSidebar #stab-text #fitInfo31 {font:500 12px/1.4 var(--hp-ui);color:var(--muted)}
+#studioSidebar #stickerPanes summary[data-choice-for] {
+  display:flex;align-items:center;gap:9px;min-height:44px;list-style:none
+}
+#studioSidebar #stickerPanes summary[data-choice-for]::-webkit-details-marker {display:none}
+#studioSidebar #stickerPanes summary[data-choice-for]::after {
+  content:'';margin:0 7px 3px auto;width:7px;height:7px;flex:none;
+  border:solid var(--red);border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+#studioSidebar #stickerPanes details[open]>summary[data-choice-for]::after {transform:rotate(225deg)}
+#studioSidebar #stab-background summary[data-choice-for]::before {
+  content:'';width:38px;height:38px;flex:none;border:1px solid var(--hp-brass-rule);
+  border-radius:var(--hp-radius);background:var(--hp-well)
+}
+#studioSidebar #stab-background summary[data-selected=none]::before {
+  background:repeating-conic-gradient(var(--sheet) 0 25%,var(--hp-brass-rule) 0 50%) 0 0/14px 14px
+}
+#studioSidebar #stab-background summary[data-choice-for=sStarburstMode][data-selected=none]::before {
+  background:linear-gradient(135deg,transparent 48%,var(--muted) 49% 51%,transparent 52%)
+}
+#studioSidebar #stab-background summary[data-selected=pattern]::before {
+  background:radial-gradient(var(--ink) 1.5px,transparent 2px) 0 0/7px 7px
+}
+#studioSidebar #stab-background summary[data-selected=solid]::before {background:var(--ink)}
+#studioSidebar #stab-background summary[data-selected=wash]::before {background:linear-gradient(135deg,var(--red),var(--sheet))}
+#studioSidebar #stab-background summary[data-selected=rays]::before {
+  background:repeating-conic-gradient(var(--red) 0 12deg,transparent 12deg 24deg)
+}
+#studioSidebar #stab-background summary[data-selected=speedlines]::before {
+  background:radial-gradient(circle,var(--sheet) 15%,transparent 60%),repeating-conic-gradient(var(--ink) 0 3deg,transparent 3deg 10deg)
+}
+
+/* The resize handle stays first in keyboard order. Reserve its column in the
+   adjacent grid so both drawers can still span the whole inspector. */
+@media (max-width:640px) and (orientation:portrait) {
+  body[data-workspace=Studio] #studioSidebar:not(:has(#reverseInspector:not([hidden]))) {
+    --resize-column:42%;
+    --bar-height:var(--hp-touch,44px);
+  }
+  body[data-workspace=Studio] #studioSidebar:not(:has(#reverseInspector:not([hidden]))) #mobileSheetHandle {
+    width:var(--resize-column);height:var(--bar-height);margin-bottom:calc(-1 * var(--bar-height));
+    padding:2px 4px;gap:2px;line-height:1.1;z-index:12;
+  }
+  body[data-workspace=Studio] #studioSidebar:not(:has(#reverseInspector:not([hidden]))) #mobileSheetHandle .mobile-sheet-label {
+    font:600 12px/1.15 var(--hp-ui);letter-spacing:0
+  }
+  body[data-workspace=Studio] #studioSidebar #editTargets98 {
+    grid-template-columns:var(--resize-column) repeat(2,minmax(0,1fr));
+    padding:0;gap:0;border:0;background:var(--sheet);z-index:11;
+  }
+  body[data-workspace=Studio] #studioSidebar #editTargets98 #toggleLayers98 {grid-column:2}
+  body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#studioTools) {
+    border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);
+    border-radius:0;min-height:var(--bar-height);padding:2px;gap:4px
+  }
+  body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#layerDrawer98,#studioOptions) {padding:6px}
+  body[data-workspace=Studio]:not(.typing75) #studioSidebar #editTargets98 {
+    position:sticky;top:var(--phone-stage75,0px)
+  }
+  /* Let an open drawer scroll away with its controls on short screens. */
+  body[data-workspace=Studio] #studioSidebar:has(:is(#toggleLayers98,#studioTools)[aria-expanded=true])
+    :is(#editTargets98,#mobileSheetHandle) {position:relative;top:auto}
+  body[data-workspace=Studio] #studioSidebar:has(:is(#toggleLayers98,#studioTools)[aria-expanded=true])
+    #stickerTabsNav {top:var(--phone-stage75,0px)}
+}
