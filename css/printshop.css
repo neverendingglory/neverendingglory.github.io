@@ -758,7 +758,7 @@ body[data-theme] #pressLab .coord-suite-head50 .pressHeading64 {
 
 /* Consistent Japanese daiji chapter numbering badges across Create, Studio, Production & Design Lab */
 body[data-theme] #studioSidebar #compactToolsBar > label[data-step-kanji]::before,
-body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl::before,
+body[data-theme] #studioSidebar #compactToolsBar .prod-group-lbl[data-chapter]::before,
 body[data-theme] #pressLab #labNavRail .lab-nav-group::before,
 body[data-theme] #studioSidebar .folio-card .folio-head[data-chapter]::before {
   content: attr(data-chapter);
