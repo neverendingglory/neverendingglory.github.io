@@ -1,3 +1,7 @@
+## 43.05
+
+- Desktop Design Lab places room illustrations beside their titles, reduces the gap between rows to 6 px and uses the eighth grid cell for favourite studios. Long favourite lists scroll inside that cell. Mobile keeps the existing layout.
+
 ## 43.04
 
 - Studio uses Create's four-preview rows for seal shapes, corner ornaments and background knockout patterns. Arrows browse pages without applying changes. Select a preview or use the dropdown to change the design.
