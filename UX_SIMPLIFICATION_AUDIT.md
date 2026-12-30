@@ -52,6 +52,21 @@ Production now owns Print check and ICC proof under Pre-Flight & Proofing, and P
 
 Regression coverage includes desktop and phone navigation in `tests/production_print.py`, proofing and calibration in `tests/calibration4181.py` and sheet layout in `tests/imposition4183.py`.
 
+### Production follow-up — duplication review
+
+Reviewed the local Production workspace in Chromium at 1440 × 900 and 390 × 844. These are recommendations. No controls were changed in this review.
+
+| Priority | Finding | Recommended change |
+|---|---|---|
+| PR05 · High | [Sheet & Cost Estimator](qa/ui-audit/results/production-review/1440estimate.jpg) assumes 20 seals per A4 sheet for 48 mm trim. [Print run](qa/ui-audit/results/production-review/1440run.jpg) fits 15. For 50 copies without bleed at A$4.50 per sheet, the estimates are A$13.50 and A$18.00. A colour-only PDF generated in memory and reopened with PDFLib contained four A4 pages. | Use the Print run calculation for both the estimate and sheet layout. Keep one editable quantity and cost per sheet. Retain separate card and ofuda estimates with clear scope. Distinguish physical sheets from white and reverse PDF pages. |
+| PR06 · High | In [Review](qa/ui-audit/results/production-review/390review.jpg), Full project check invokes the same report as Production → Preflight. Closing the report leaves the wizard closed. Reopening starts at Full release kit even after selecting Multiple copies per sheet. Reproduced at both sizes. | Use **Project preflight** for both entry points. Return to the same destination and review step when the report closes. Recheck after edits. Keep the lighter destination checks in Review. |
+| PR07 · High | White Mask, CutContour and Crop Marks look like equivalent inspection switches. Only White Mask toggles a preview. The others write to print settings. Crop marks depend on bleed for some outputs. | Label the preview **Preview white mask**. Group the other two under **Output settings** and show effective settings in the export review. |
+| PR08 · Medium | [Preflight](qa/ui-audit/results/production-review/1440preflight.jpg) checks project content and print settings. Print check renders ink separations and measures printer accuracy. ICC proof simulates colour. Calibrate 1:1 adjusts screen scale. | Keep all four functions. Use **Project preflight**, **White ink & registration**, **ICC colour proof** and **Calibrate screen**. Put screen calibration beside actual-size preview. Keep X/Y printer measurement with registration. Move History out of proofing. |
+| PR09 · Medium | Guided export, Export Wizard and Export studio name one workflow. Release ZIP, Social Launch Kit and Copy Style Link repeat header actions. Ofuda Gang PDF and Mirrored Backs PDF repeat guided sheet exports. | Keep **Guided export** as the primary workflow with one consistent name. Retain the header for quick downloads. Remove repeated sidebar launches once all file choices are confirmed reachable. Keep Print run for quantities, layout, sheet SVG and CSV. |
+| PR10 · Medium | Export Shortcuts switches to Studio. Ofuda & Header opened the card header tab with the spread preview. Cuts and Releases also open editing tools. The [phone sidebar](qa/ui-audit/results/production-review/390desk.jpg) puts unrelated packaging sizes and help above Preflight. | Lead with selected output, Project preflight, Guided export and Print run. Put proofs below. Group editor links under **Edit in Studio** or **Design Lab** with the actual destination. Show packaging measurements only for relevant products. Keep the print guide as contextual help. |
+
+Before removing shortcuts, verify the same files and settings remain reachable from [Export](qa/ui-audit/results/production-review/390export.jpg) and [Guided export](qa/ui-audit/results/production-review/390wizard.jpg). Test a seal alone and a packaged series. The review traced shared handlers and checked one generated PDF. It did not validate every ZIP or print separation.
+
 ## Executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.

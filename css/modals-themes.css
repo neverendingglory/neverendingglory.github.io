@@ -688,72 +688,6 @@ body[data-theme='aizome'] .art-pal-looks {
 }
 
 /* ==========================================================================
-   Batch 10: Historical Era Filter & Motif Reference Card (v40.54)
-   ========================================================================== */
-
-.collection-era-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 0 0 8px;
-}
-.era-filter-pill {
-  padding: 4px 10px !important;
-  min-height: 28px !important;
-  font-size: 11.5px !important;
-  font-weight: 600;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--rad-sm);
-  cursor: pointer;
-}
-.era-filter-pill:hover {
-  border-color: var(--red);
-  color: var(--red);
-}
-.era-filter-pill[aria-pressed='true'] {
-  background: var(--red);
-  border-color: var(--red);
-}
-body[data-theme='aizome'] .era-filter-pill[aria-pressed='true'] {
-  color: #0e1a2b;
-}
-
-.collection-motif-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  margin: 8px 0;
-  padding: 8px 10px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--red);
-  border-radius: var(--rad-sm);
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.collection-motif-note strong {
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 12.5px;
-}
-.motif-era-badge {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 1px 5px;
-  border-radius: 2px;
-  background: var(--sheet);
-  color: var(--red);
-  border: 1px solid var(--line);
-}
-
-/* ==========================================================================
    Batch 11: Toy Dimension Calculator in Header Studio (v40.55)
    ========================================================================== */
 
@@ -1693,7 +1627,7 @@ body[data-theme='aizome'] .wall-face-toggle button[aria-pressed='true'] {
    Iteration 5: Theme Token Consolidation & Mobile Drag Touch Guard (v40.67)
    ========================================================================== */
 
-:is(.art-pal-looks, .era-filter-pill[aria-pressed='true'], #btnBagFlip3d[aria-pressed='true'], .cw-chips42 button[aria-pressed='true'], .folder-pill[aria-pressed='true'], .prod-layer-pill[aria-pressed='true'], .wall-face-toggle button[aria-pressed='true'], #btnPreflightFixAllSafe) {
+:is(.art-pal-looks, #btnBagFlip3d[aria-pressed='true'], .cw-chips42 button[aria-pressed='true'], .folder-pill[aria-pressed='true'], .prod-layer-pill[aria-pressed='true'], .wall-face-toggle button[aria-pressed='true'], #btnPreflightFixAllSafe) {
   color: var(--on-red);
 }
 

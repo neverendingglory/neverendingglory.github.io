@@ -1,3 +1,7 @@
+## 42.84
+
+- Reworked Design Lab Collections around a fitted preview, independent thumbnail browsing and one apply action. Surprise me now previews a choice. Applying to a series asks for confirmation.
+
 ## 42.83
 
 - Fixed Design Lab’s Inspect 4× foil preview covering the inspector. The enlarged foil now stays inside the material sample frame.

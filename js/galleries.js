@@ -42,7 +42,7 @@ function initGalleryHoverZoom() {
     const svg = btn.querySelector('svg');
     if (!svg) return;
     activeBtn = btn;
-    const label = btn.querySelector('.collection-thumb-meta, span:last-child')?.textContent?.trim() || btn.textContent.trim();
+    const label = btn.querySelector('span:last-child')?.textContent?.trim() || btn.textContent.trim();
     tip.innerHTML = '<div class="gallery-zoom-art">' + svg.outerHTML + '</div><div class="gallery-zoom-lbl">' + escXml(label) + '</div>';
     tip.classList.remove('hidden');
     const r = btn.getBoundingClientRect();
@@ -57,11 +57,11 @@ function initGalleryHoverZoom() {
     tip.classList.add('hidden');
   }
   document.addEventListener('pointerenter', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn, #drawer90 .shelf-row91 > button:first-child') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, #drawer90 .shelf-row91 > button:first-child') : null;
     if (btn && btn !== activeBtn) showFor(btn);
   }, true);
   document.addEventListener('pointerleave', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, .collection-thumb-btn, #drawer90 .shelf-row91 > button:first-child') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('.visual-gallery button, .visual-gallery-ext button, #drawer90 .shelf-row91 > button:first-child') : null;
     if (btn && btn === activeBtn) hide();
   }, true);
   document.addEventListener('scroll', hide, true);

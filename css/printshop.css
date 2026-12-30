@@ -9715,8 +9715,11 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   #studioSidebar #compactToolsBar #featuredLooksGrid .featured-mini-svg {
     max-width: clamp(72px, 100vh - 528px, 105px);
   }
+  body[data-workspace="Create"] #studioSidebar #compactToolsBar {
+    padding-top: 8px;
+  }
   body[data-workspace="Create"] #studioSidebar #compactToolsBar:is([data-last-step="0"],[data-last-step="1"]) {
-    padding-block: 8px;
+    padding-bottom: 8px;
     row-gap: 5px;
   }
   #studioSidebar #compactToolsBar:is([data-last-step="0"],[data-last-step="1"]) #createPager62 {

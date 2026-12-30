@@ -400,12 +400,6 @@ function applyStylePatch(patch, all = false, separate = false) {
     playHankoStamp77('印', patch && patch.name ? patch.name : '');
   }
 }
-function btnSurpriseStyle() {
-  const prev = readStudioPref('lastTheme', -1);
-  const i = pickRand(STUDIO_COLLECTIONS.map((v, j) => j).filter((j) => j !== prev));
-  writeStudioPref('lastTheme', i);
-  applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
-}
 // Historical period & movement grouping for the 15 studio collections (v40.54)
 const COLLECTION_ERAS = [
   'showa', // 0: Shōwa horror
@@ -438,20 +432,84 @@ function renderCollectionsPanel(area, s, source) {
     recent = source === 'Recent';
   const items =
     saved || recent ? readStudioPref(saved ? 'saved' : 'recent', []) : STUDIO_COLLECTIONS.map((_, i) => buildCollectionTheme(i, s));
-  area.innerHTML = `<div class="labTools collections-bar"><button id="btnStarCurrentStyle">★ ${pickEnJa('Save current style', '現在のスタイルを保存')}</button><button id="btnRandomCollection">${pickEnJa('Surprise me', 'おまかせ')}</button><button type="button" id="btnOpenHistPackaging42" class="primary">${pickEnJa('Historical Packaging (6) →', '歴史的パッケージ集 (6) →')}</button><span>${isActiveCardIndependent()?pickEnJa('This plate has its own backing card.', 'このシールの専用台紙も変更します。'):pickEnJa('Includes the shared card. Your artwork and words stay in place.', '共通台紙も変更します。原画と文字は保持します。')}</span></div>`;
-  labEl('btnStarCurrentStyle').onclick = () => {
-    saveCurrentStyle();
-    if (saved) renderCollectionsPanel(area, s, source);
-  };
-  labEl('btnRandomCollection').onclick = btnSurpriseStyle;
-  if (labEl('btnOpenHistPackaging42')) {
-    labEl('btnOpenHistPackaging42').onclick = () =>
-      openHistoricalPackagingModal42('meiji-hikifuda', { triggerEl: labEl('btnOpenHistPackaging42') });
+  const t = pickEnJa;
+  const library = !saved && !recent;
+  const independent = isActiveCardIndependent();
+  area.innerHTML = `
+    <div class="collections-layout">
+      <div class="collection-library">
+        <div class="collection-toolbar">
+          <select id="collectionEraBar" aria-label="${t('Collection period','時代')}"></select>
+          <button type="button" id="btnRandomCollection">${t('Surprise me','おまかせ')}</button>
+          <select id="collectionActions" aria-label="${t('Collection actions','コレクションの操作')}">
+            <option value="" disabled selected>${t('More','その他')}</option>
+            <option value="save">${t('Save current sticker style','現在のスタイルを保存')}</option>
+            <option value="catalogue">${t('Full-screen catalogue','見本帳を開く')}</option>
+          </select>
+        </div>
+        <div class="collection-list" role="group" aria-label="${t('Collections','コレクション')}"></div>
+      </div>
+      <div class="collection-proof">
+        <div class="collection-heading">
+          <div aria-live="polite"><strong id="lblCollectionName"></strong>
+            <div id="collectionMotifNote"></div>
+          </div>
+          <button type="button" id="btnFavouriteCollection"></button>
+        </div>
+        <div class="collection-views">
+          <select id="selCollectionCompare" aria-label="${t('Preview','プレビュー')}"></select>
+          <div role="group" aria-label="${t('Compare','比較')}">
+            <button type="button" id="btnProofBefore">${t('Before','変更前')}</button>
+            <button type="button" id="btnProofAfter">${t('After','変更後')}</button>
+          </div>
+        </div>
+        <div id="collectionProofArt"></div>
+        <div class="collection-apply">
+          <select id="collectionScope" aria-label="${t('Apply to','適用先')}"></select>
+          <button type="button" class="primary" id="btnApplyCollection">${t('Apply collection','コレクションを適用')}</button>
+        </div>
+      </div>
+    </div>`;
+  const choices = area.querySelector('.collection-list');
+  const era = labEl('collectionEraBar'), actions = labEl('collectionActions');
+  const random = labEl('btnRandomCollection'), favourite = labEl('btnFavouriteCollection');
+  const compare = labEl('selCollectionCompare'), scope = labEl('collectionScope');
+  const proof = labEl('collectionProofArt'), note = labEl('collectionMotifNote');
+  const beforeBtn = labEl('btnProofBefore'), afterBtn = labEl('btnProofAfter');
+  let current = 0, before = false;
+  let matches = items.map((_, i) => i);
+  const historical = t('Historical packaging','日本の歴史的包装');
+  if (library) {
+    for (const period of ERA_FILTER_TABS)
+      era.add(new Option(period.id === 'all' ? t('All periods','すべて') : t(period.en, period.ja), period.id));
+    era.add(new Option(historical, 'historical'));
+  } else {
+    era.remove();
+    actions.add(new Option(historical, 'historical'));
   }
+  function openHistory(triggerEl) {
+    openHistoricalPackagingModal42('meiji-hikifuda', {triggerEl});
+  }
+  actions.onchange = () => {
+    const value = actions.value;
+    actions.value = '';
+    if (value === 'catalogue') openLooks87(matches.map(i => items[i]), matches.indexOf(current));
+    if (value === 'historical') openHistory(actions);
+    if (value === 'save') {
+      saveCurrentStyle();
+      if (saved) renderCollectionsPanel(area, s, source);
+      else if (items.length) syncFavourite();
+    }
+  };
   if (saved) {
     const quick = document.createElement('div');
     quick.className = 'fav-quick-add';
-    area.append(quick);
+    const extras = document.createElement('details');
+    extras.className = 'materialExtras';
+    const summary = document.createElement('summary');
+    summary.textContent = t('Save a border, font or foil','枠・書体・箔を保存');
+    extras.append(summary, quick);
+    choices.before(extras);
     for (const [id, key, name] of [
       ['sBorderStyle', 'borderStyle', 'Border'],
       ['sTitleFont', 'titleFont', 'Font'],
@@ -476,213 +534,133 @@ function renderCollectionsPanel(area, s, source) {
     }
   }
   if (!items.length) {
-    area.insertAdjacentHTML(
-      'beforeend',
-      '<p>' +
-        pickEnJa('No styles here yet. Save a style or try Surprise me.', 'まだ登録されていません。') +
-        '</p>'
-    );
+    area.querySelector('.collection-proof').remove();
+    random.remove();
+    actions.querySelector('[value=catalogue]').remove();
+    choices.textContent = saved ? t('No saved styles yet.', '保存したスタイルはありません。')
+      : t('No recent styles yet.', '最近のスタイルはありません。');
     return;
   }
-  const body = document.createElement('div');
-  body.className = 'collections-layout';
-  area.append(body);
-  body.innerHTML = `<div class="collection-list"></div><div class="collection-proof"><div class="labTools"><button id="btnProofBefore">${pickEnJa('Before', '変更前')}</button><button id="btnProofAfter">${pickEnJa('After', '変更後')}</button><b id="lblCollectionName"></b></div><div id="collectionProofArt"></div><div id="collectionMotifNote" class="collection-motif-note" hidden></div><div class="labTools"><button class="primary" id="btnApplyCollection">${pickEnJa('Apply to plate', 'この版に適用')}</button><button id="btnApplyCollectionAll">${pickEnJa('Apply to series', '全シリーズに適用')}</button><button id="btnFavouriteCollection"></button></div></div>`;
-  const choices = body.firstChild;
-  const controls = document.createElement('div');
-  controls.className = 'collection-search-nav';
-  const search = document.createElement('input');
-  search.type = 'search';
-  search.id = 'inpCollectionSearch';
-  search.placeholder = pickLocaleLabel(['Find a look','スタイルを検索','搜尋風格','搜索风格','스타일 검색','ค้นหาสไตล์']);
-  search.setAttribute('aria-label',search.placeholder);
-  const counter = document.createElement('output');
-  counter.setAttribute('aria-live','polite');
-  let current = 0;
-  let activeEra = 'all';
-  let matches = items.map((_,i)=>i);
-  const previous = makeLabButton('‹',()=>step(-1));
-  const next = makeLabButton('›',()=>step(1));
-  previous.setAttribute('aria-label',pickLocaleLabel(['Previous look','前のスタイル','上一款','上一款','이전 스타일','ก่อนหน้า']));
-  next.setAttribute('aria-label',pickLocaleLabel(['Next look','次のスタイル','下一款','下一款','다음 스타일','ถัดไป']));
-  controls.append(search,previous,counter,next);
-  body.before(controls);
-  const browse = catalogueButton87("labCatalogue", () => openLooks87(matches.map(i=>items[i]),matches.indexOf(current)));
-  controls.before(browse);
-  if (!saved && !recent) {
-    const eraBar = document.createElement('div');
-    eraBar.id = 'collectionEraBar';
-    eraBar.className = 'collection-era-bar';
-    for (const era of ERA_FILTER_TABS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'era-filter-pill';
-      btn.dataset.era = era.id;
-      btn.setAttribute('aria-pressed', String(era.id === 'all'));
-      btn.textContent = pickEnJa(era.en, era.ja);
-      btn.onclick = () => {
-        activeEra = era.id;
-        eraBar.querySelectorAll('.era-filter-pill').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.dataset.era === activeEra))
-        );
-        search.oninput();
-      };
-      eraBar.append(btn);
-    }
-    controls.before(eraBar);
+  // The first four indices are shared with renderStylePairPreview.
+  const faces = [t('Full kit','全体'), t('Sticker','シール'), t('Card front','台紙表'), t('Card back','台紙裏')];
+  faces.forEach((label, i) => compare.add(new Option(label, i)));
+  const comparisons = document.createElement('optgroup');
+  comparisons.label = t('Compare','比較');
+  faces.slice(1).forEach((label,i) => comparisons.append(new Option(t('Compare','比較') + ' · ' + label, i + 4)));
+  compare.append(comparisons);
+  compare.value = matchMedia('(max-width: 760px)').matches ? '1' : '0';
+  const patchFor = item => ({...extractStylePatch(item.style,item.card), name:item.name, theme:item.theme});
+  const number = i => String(i + 1).padStart(2,'0');
+  const signature = item => JSON.stringify([item.style,item.card]);
+  function syncFavourite() {
+    const on = saved || readStudioPref('saved', []).some(entry => signature(entry) === signature(items[current]));
+    favourite.textContent = on ? '★' : '☆';
+    favourite.title = on ? t('Remove from favourites','お気に入りから削除') : t('Add to favourites','お気に入りに追加');
+    favourite.setAttribute('aria-label', t('Favourite collection','お気に入り'));
+    favourite.setAttribute('aria-pressed', String(on));
   }
-  const empty = document.createElement('p');
-  empty.textContent = pickLocaleLabel(['No matches. Clear the search to see all looks.','検索結果なし。検索をクリアしてください。','沒有結果，請清除搜尋。','没有结果，请清除搜索。','검색 결과가 없습니다. 검색어를 지워 주세요.','ไม่พบผลลัพธ์ ล้างคำค้นเพื่อดูทั้งหมด']);
-  empty.hidden = true;
-  controls.after(empty);
-  const separate = makeLabButton(pickLocaleLabel(['Only this sticker + card','このシールと専用台紙のみ','僅此貼紙和背卡','仅此贴纸和背卡','이 스티커와 카드만','เฉพาะสติกเกอร์และการ์ดนี้']),()=>{
-    const item = items[current];
-    applyStylePatch({...extractStylePatch(item.style,item.card),name:item.name,theme:item.theme},false,true);
-  });
-  separate.id = 'btnApplySeparateCard';
-  labEl('btnApplyCollection').after(separate);
-  const fold = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  function step(delta) {
-    if (!matches.length) return;
-    current = matches[(matches.indexOf(current)+delta+matches.length)%matches.length];
-    paint(false);
-  }
-  search.oninput = () => {
-    const query = fold(search.value);
-    matches = [];
-    items.forEach((item, i) => {
-      const eraOk = saved || recent || activeEra === 'all' || COLLECTION_ERAS[i] === activeEra;
-      const motifKey = item.style?.borderStyle || '';
-      const motifNote = typeof getMotifCulturalNote === 'function' ? getMotifCulturalNote(motifKey) : null;
-      const hay = fold(
-        String(i + 1).padStart(2, '0') +
-          ' ' +
-          item.name +
-          ' ' +
-          (motifNote ? `${motifNote.label} ${motifNote.era} ${motifNote.note}` : '')
-      );
-      const show = eraOk && hay.includes(query);
-      choices.children[i].hidden = !show;
-      if (show) matches.push(i);
-    });
-    body.hidden = !matches.length;
-    browse.disabled = !matches.length;
-    empty.hidden = !!matches.length;
-    previous.disabled = next.disabled = matches.length < 2;
-    if (!matches.length) {counter.textContent = '0 / 0'; return;}
-    if (!matches.includes(current)) current = matches[0];
-    paint(false);
-  };
-  search.onkeydown = e => {
-    if (e.isComposing) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      step(e.key === 'ArrowUp' ? -1 : 1);
-    } else if (e.key === 'Escape' && search.value) {
-      e.preventDefault();
-      e.stopPropagation();
-      search.value = '';
-      search.oninput();
-    }
-  };
-  // Compare only the selected face so both versions remain legible on phones.
-  const proof = labEl('collectionProofArt');
-  const compare = document.createElement('select');
-  compare.id = 'selCollectionCompare';
-  compare.setAttribute('aria-label',pickLocaleLabel(['Compare looks','スタイル比較','比較風格','比较风格','스타일 비교','เปรียบเทียบสไตล์']));
-  [
-    ['Full kit','全体','全套','全套','전체 세트','ทั้งชุด'],
-    ['Compare stickers','シール比較','比較貼紙','比较贴纸','스티커 비교','เทียบสติกเกอร์'],
-    ['Compare fronts','台紙の表を比較','比較正面','比较正面','앞면 비교','เทียบด้านหน้า'],
-    ['Compare backs','台紙の裏を比較','比較背面','比较背面','뒷면 비교','เทียบด้านหลัง']
-  ].forEach((labels,i)=>compare.add(new Option(pickLocaleLabel(labels),i)));
-  labEl('lblCollectionName').before(compare);
-  compare.onchange = () => paint(false);
-  function paint(before) {
-    const face = +compare.value;
-    const choice = items[current],
-      patch = before ? { style: {}, card: {} } : extractStylePatch(choice.style, choice.card);
-    if (!before) patch.style = effectiveLook(s, {...patch,theme:choice.theme});
+  function renderProof() {
+    const mode = Number(compare.value);
+    const split = mode > 3;
+    const face = split ? mode - 3 : mode;
+    const patch = patchFor(items[current]);
+    patch.style = effectiveLook(s, patch);
     if (patch.style.titleFont) ensureFontLoaded(findFont(patch.style.titleFont, TITLE_FONTS), s.titleText);
-    if (face) {
-      proof.innerHTML = '<div class="collection-split-compare"></div>';
-      for (const prior of [true,false]) {
-        const figure = document.createElement('figure');
-        const caption = document.createElement('figcaption');
-        caption.textContent = labEl(prior ? 'btnProofBefore' : 'btnProofAfter').textContent;
-        figure.innerHTML = renderStylePairPreview(s,prior ? {style:{},card:{}} : patch,face);
-        figure.prepend(caption);
-        proof.firstChild.append(figure);
-      }
-    } else proof.innerHTML = renderStylePairPreview(s, patch);
-    for (const id of ['btnProofBefore','btnProofAfter']) labEl(id).hidden = !!face;
-    labEl('lblCollectionName').textContent = choice.name;
-    const noteEl = labEl('collectionMotifNote');
-    if (noteEl) {
-      const mKey = choice.style?.borderStyle || '';
-      const info = typeof getMotifCulturalNote === 'function' ? getMotifCulturalNote(mKey) : null;
-      if (info) {
-        noteEl.hidden = false;
-        noteEl.innerHTML = `<span class="motif-era-badge">${escXml(info.era)}</span><strong>${escXml(info.label)}</strong><span>${escXml(info.note)}</span>`;
-      } else {
-        noteEl.hidden = true;
-      }
-    }
-    counter.textContent = (matches.indexOf(current)+1)+' / '+matches.length;
-    previous.disabled = next.disabled = matches.length < 2;
-    separate.hidden = isActiveCardIndependent() || !Object.keys(extractStylePatch(choice.style,choice.card).card).length;
-    labEl('btnApplyCollection').textContent = separate.hidden
-      ? pickEnJa('Apply to plate','この版に適用')
-      : pickLocaleLabel(['Sticker + shared card','シールと共通台紙','貼紙和共用背卡','贴纸和共用背卡','스티커와 공용 카드','สติกเกอร์และการ์ดร่วม']);
-    labEl('btnProofBefore').setAttribute('aria-pressed', String(before));
-    labEl('btnProofAfter').setAttribute('aria-pressed', String(!before));
-    labEl('btnFavouriteCollection').textContent = saved ? pickEnJa('Remove', '削除') : '☆ ' + pickEnJa('Favourite', 'お気に入り');
-    for (const [i, b] of [...choices.children].entries())
-      b.setAttribute('aria-pressed', String(current === i));
+    const render = prior => renderStylePairPreview(s, prior ? {style:{}, card:{}} : patch, face);
+    beforeBtn.parentElement.hidden = split;
+    beforeBtn.setAttribute('aria-pressed', String(before));
+    afterBtn.setAttribute('aria-pressed', String(!before));
+    proof.classList.toggle('split-proof', split);
+    if (split) {
+      proof.innerHTML = [beforeBtn, afterBtn].map((button,i) =>
+        `<figure><figcaption>${escXml(button.textContent)}</figcaption>${render(i === 0)}</figure>`).join('');
+    } else proof.innerHTML = render(before);
   }
-  items.forEach((choice, i) => {
-    const button = makeLabButton('', () => {
-      current = i;
-      paint(false);
-    });
-    button.addEventListener('click', () => {
-      if (matchMedia('(max-width:760px)').matches)
-        compare.closest('.collection-proof').scrollIntoView({block:'start'});
-    });
+  function selectCollection(i, reveal = true) {
+    current = i;
+    before = false;
+    const item = items[i];
+    for (const [index, button] of [...choices.children].entries())
+      button.setAttribute('aria-pressed', String(index === i));
+    // Reveal the tile without scrolling the proof or the page on phones.
+    if (reveal) {
+      const tile = choices.children[i].getBoundingClientRect();
+      const bounds = choices.getBoundingClientRect();
+      const left = Math.min(0, tile.left - bounds.left - 3) + Math.max(0, tile.right - bounds.right + 3);
+      const top = Math.min(0, tile.top - bounds.top - 3) + Math.max(0, tile.bottom - bounds.bottom + 3);
+      choices.scrollBy({left, top, behavior:'instant'});
+    }
+    labEl('lblCollectionName').textContent = (library ? number(i) + ' · ' : '') + item.name;
+    const border = item.style.borderStyle;
+    const motif = border && getMotifCulturalNote(border);
+    const period = library && ERA_FILTER_TABS.find(tab => tab.id === COLLECTION_ERAS[i]);
+    const borderName = border && (formatPatternLabel(border) || motif?.label);
+    note.textContent = [period && t(period.en, period.ja), borderName && t('Border','枠') + ' · ' + borderName]
+      .filter(Boolean).join('  /  ');
+    note.title = motif?.note || '';
+    note.hidden = !note.textContent;
+    const hasCard = Object.keys(patchFor(item).card).length > 0;
+    const shared = hasCard && !independent;
+    scope.replaceChildren();
+    scope.add(new Option(!hasCard ? t('This sticker','このシール') : shared
+      ? t('Sticker + shared card','シールと共通台紙') : t('This sticker + card','このシールと台紙'), 'active'));
+    if (shared) scope.add(new Option(t('Only this sticker + card','このシールと台紙のみ'), 'separate'));
+    scope.add(new Option(t('Entire series','全シリーズ') + ' (' + stickers.length + ')', 'series'));
+    syncFavourite();
+    renderProof();
+  }
+  items.forEach((item,i) => {
+    const button = makeLabButton('', () => selectCollection(i));
+    button.type = 'button';
     button.className = 'collection-thumb-btn';
-    button.title = choice.name;
-    const thumbModel = { ...s, ...effectiveLook(s, {...choice, ...extractStylePatch(choice.style,choice.card)}) };
-    const thumbSvg = renderStickerSVG(thumbModel, 'cthumb' + (++pressSequence) + '-', {
-      includeBackdrop: true,
-      includeArt: true,
-    });
-    button.innerHTML =
-      '<span class="collection-mini-svg" aria-hidden="true">' +
-      thumbSvg +
-      '</span><span class="collection-thumb-meta"><b>' +
-      String(i + 1).padStart(2, '0') +
-      '</b> ' +
-      escXml(choice.name) +
-      '</span>';
+    button.title = item.name;
+    const model = {...s, ...effectiveLook(s, patchFor(item))};
+    const svg = renderStickerSVG(model, 'cthumb' + (++pressSequence) + '-', {includeBackdrop:true, includeArt:true});
+    const label = library ? STUDIO_COLLECTIONS[i][studioLang === 'ja' ? 0 : 1] : item.name;
+    button.innerHTML = `<span class="collection-mini-svg" aria-hidden="true">${svg}</span>
+      <span class="collection-thumb-meta">${library ? number(i) + ' · ' : ''}${escXml(label)}</span>`;
     choices.append(button);
   });
-  labEl('btnProofBefore').onclick = () => paint(true);
-  labEl('btnProofAfter').onclick = () => paint(false);
-  labEl('btnFavouriteCollection').onclick = () => {
-    if (saved) {
-      writeStudioPref(
-        'saved',
-        items.filter((_, i) => current !== i)
-      );
-      renderCollectionsPanel(area, s, source);
-    } else if (storeStyleEntry('saved', items[current])) labEl('btnFavouriteCollection').textContent = '★';
+  let filter = 'all';
+  era.onchange = () => {
+    if (era.value === 'historical') {
+      era.value = filter;
+      return openHistory(era);
+    }
+    filter = era.value;
+    matches = items.map((_,i) => i).filter(i => filter === 'all' || COLLECTION_ERAS[i] === filter);
+    for (const [i, button] of [...choices.children].entries()) button.hidden = !matches.includes(i);
+    random.disabled = matches.length < 2;
+    selectCollection(matches.includes(current) ? current : matches[0]);
   };
-  for (const id of ['btnApplyCollection', 'btnApplyCollectionAll'])
-    labEl(id).onclick = () => {
-      const item = items[current];
-      applyStylePatch({ ...extractStylePatch(item.style, item.card), name: item.name, theme: item.theme }, id === 'btnApplyCollectionAll');
-    };
-  paint(false);
+  random.disabled = matches.length < 2;
+  random.onclick = () => selectCollection(pickRand(matches.filter(i => i !== current)));
+  beforeBtn.onclick = () => { before = true; renderProof(); };
+  afterBtn.onclick = () => { before = false; renderProof(); };
+  compare.onchange = () => { before = false; renderProof(); };
+  favourite.onclick = () => {
+    const item = items[current];
+    if (favourite.getAttribute('aria-pressed') === 'true') {
+      const kept = readStudioPref('saved', []).filter(entry => signature(entry) !== signature(item));
+      if (!writeStudioPref('saved', kept)) return;
+      if (saved) return renderCollectionsPanel(area, s, source);
+    } else storeStyleEntry('saved', item);
+    syncFavourite();
+  };
+  labEl('btnApplyCollection').onclick = async () => {
+    const target = scope.value;
+    const all = target === 'series';
+    const item = items[current];
+    if (all && !await studioConfirm(t(
+      `Apply this style to all ${stickers.length} stickers and their backing cards?`,
+      `全${stickers.length}枚のシールと台紙に適用しますか？`), t('Apply to series','全シリーズに適用'))) {
+      scope.value = 'active';
+      return;
+    }
+    if (!scope.isConnected || s !== stickers[ui.activeIdx] || item !== items[current]) return;
+    applyStylePatch(patchFor(item), all, target === 'separate');
+  };
+  selectCollection(0, false);
 }
 function sanitizeHexColor(c) {
   return /^#[0-9a-f]{6}$/i.test(c) ? c : '#bf9952';

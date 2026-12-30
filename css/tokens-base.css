@@ -2194,33 +2194,6 @@ body[data-workspace='Create'] #selWorkspace {
 #compactToolsBar button:hover {
   filter: brightness(0.92);
 }
-.collections-layout {
-  display: grid;
-  grid-template-columns: minmax(220px, 28%) minmax(0, 1fr);
-  gap: 18px;
-  padding: 14px 0;
-}
-#pressLab .collection-list button {
-  width: 100%;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-  white-space: normal;
-}
-.collection-list i {
-  width: 13px;
-  height: 13px;
-  flex: none;
-  box-shadow: 0 0 0 1px #af8c5b;
-  border-radius: 50%;
-}
-.collection-proof {
-  position: sticky;
-  top: 12px;
-  align-self: start;
-}
 .style-trio-preview {
   display: grid;
   grid-template-columns: 1.22fr 1fr 1fr;
@@ -2236,7 +2209,6 @@ body[data-workspace='Create'] #selWorkspace {
   height: auto;
   background: #ede4d1;
 }
-.collections-bar,
 .fav-quick-add {
   margin-top: 14px;
   font-size: 13px;
@@ -2277,29 +2249,6 @@ body[data-workspace='Create'] #selWorkspace {
 .control-highlight {
   outline: 3px solid #ba531e !important;
   outline-offset: 1px;
-}
-@media (max-width: 760px) {
-  .collections-layout {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 6px;
-  }
-  .collection-proof {
-    position: static;
-    width: 100%;
-  }
-  .collection-list {
-    width: 100%;
-  }
-  .style-trio-preview {
-    margin: 7px 0;
-  }
-  .collections-bar span {
-    display: none;
-  }
-  .collection-proof b {
-    font-size: 11px;
-  }
 }
 body[data-workspace='Create'] #btnCardRound,
 body[data-workspace='Create'] #btnCmykProof:not([aria-pressed='true']) {
@@ -3526,43 +3475,6 @@ body[data-workspace='Create'] #pinnedToolsBar {
 .folio-val.val-pulse {
   display: inline-block;
   animation: hakuValPulse 260ms ease-out;
-}
-
-/* Visual galleries */
-#pressLab .collection-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 8px;
-  align-content: start;
-}
-#pressLab .collection-list button.collection-thumb-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 6px;
-  text-align: center;
-  border-radius: 3px;
-}
-.collection-mini-svg {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 2px;
-}
-.collection-mini-svg svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.collection-thumb-meta {
-  font-size: 10.5px;
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* Customisable featured 3 collection previews in Create mode */
