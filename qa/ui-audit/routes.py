@@ -75,6 +75,14 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'project-views',[MENU,'#btnProjects','#btnProjectsListView','#btnProjScopeFav72','#btnProjScopeRecent72','#btnProjScopeAll72','#btnProjectsGalleryView','#btnOpenProjectSnapshots','esc']
     yield 'seal-grid',[ST,'#lblStickerModeBtn','#btnStickerCompare','#btnStickerGrid','#btnStickerSingle',*(['#btnExpandStage','esc'] if w==390 else [])]
     yield 'studio-tools',[ST,'#studioTools','#btnStudioAdv91','#btnStudioCollapseAll88','#btnStudioExpandAll88','#inpStudioFilter88=fill','#studioPins','#btnEditPins','esc']
+    yield 'art-draft', [
+        *tool('Artwork'),'fixture #artImportFile','visible #labUse:enabled',
+        '#artCleanup summary','#artBackground=>white','#labDepth=>paint','#labCanvas',
+        '#artBefore','#artBefore','#labClose',*tool('Artwork'),'value #labDepth paint',
+        '#artCleanup summary','value #artBackground white','#traceOptions summary',
+        'visible #labSvg:disabled','#labTrace','visible #labSvg:enabled',
+        '#discardArt','#studioDialogOk',
+    ]
     yield 'art-editor',[ST,'[data-stab=colors]','#btnOpenArtEditor','esc']
     yield 'art-adjust',['#createStepNav button:nth-child(2)','.seal-adjust summary','@.seal-adjust']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:

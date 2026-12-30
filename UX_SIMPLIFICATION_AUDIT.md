@@ -1,6 +1,6 @@
 # Haku Press Studio · UX simplification audit
 
-## Current status for v42.92
+## Current status for v42.93
 
 30 December 2026 · Source and changelog review. The original findings and captures below describe earlier builds. Use this section for planning. No new browser run, print test or accessibility pass was performed.
 
@@ -9,7 +9,7 @@
 1. **Validate the repaired audit routes (QA01).** The route definitions now use the current Create steps, Studio inspector, phone View menu and Production destinations. Force a fresh run of `details`, `reverse-draft` and `preflight-return` before relying on saved results. See [the audit instructions](qa/ui-audit/README.md).
 2. **Check recent changes in the browser.** Verify mobile language switching and compare exported files with the selected faces. The offline screenshot sweep does not verify downloaded file contents.
 3. **Check Header and Ofuda on a phone.** Verify the template panels, exports and keyboard focus after closing each editor. Try entering from kit, a single face and Design Lab.
-4. **Finish the remaining simplification work.** Review the Artwork handoff, reusable assets and global menus. Measure navigation and performance before refactoring shared code.
+4. **Finish the remaining simplification work.** Review reusable assets and global menus. Measure navigation and performance before refactoring shared code.
 
 ### Implemented in the current source
 
@@ -35,7 +35,7 @@ These entries cover the main user-facing change. They do not constitute release 
 | PK01, PK02, MB04 | Templates now groups the catalogue, history and presets. Ofuda has one Export button on narrow screens. Close retains the underlying view. The four primary button colour pairs measure 5.41 to 6.46 against their backgrounds. Check rendered contrast, focus return, file downloads and 200% text in a browser. |
 | QA01 | Updated the sweep and focused review scripts. Route generation and static control checks passed at all six configured widths. Browser interaction, actual export contents and remaining historical test scripts still need verification. |
 | CR05 | Logic checks covered two creatures and a draft round trip. In Studio, type notes, switch sources, randomise, undo and reopen a saved project. Compare Create, the reverse preview and a downloaded back PNG. |
-| DL03, DL04 | Builder starters expand on demand. Library uploads use one preview for three destinations. Artwork tracing was regrouped. Verify part navigation, upload to fitted preview, discard and disabled SVG explanations. |
+| DL03, DL04 | Builder starters expand on demand. Library uploads use one preview for three destinations. Artwork now accepts imports into a fitted draft with raster cleanup and SVG availability guidance. Verify part navigation and run the art-draft browser route, then compare the downloaded SVG with the preview. |
 | DL05, DL06 | Lettering, Colourways, Collections and Templates changed. Keep palettes out of Create. Check shared colour controls and whether each asset type has one clear editing destination. |
 | PR02, EX01 | The Production view identifies sticker and card faces. Finish leads with the pair ZIP. Compare review text with actual files for a single seal and a packaged series, including the reverse and specialist outputs. |
 | PR04, PR08 | Product sizes are contextual and proof tools have distinct names. Check whether blockers are visible early enough and whether screen calibration is easy to find from actual size. |

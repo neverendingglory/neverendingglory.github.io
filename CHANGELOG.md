@@ -1,3 +1,8 @@
+## 42.93
+
+- Design Lab Artwork imports a fitted draft. Raster images support background removal and trimming. Applying replaces the seal artwork, while Discard leaves the seal untouched.
+- Artwork honours the seal lock, explains when SVG download is available and retains uncommitted images when returning to the tool in the same session.
+
 ## 42.92
 
 - Create offers Upload artwork and Browse creatures. Builder is available inside Browse, directly in Design Lab and via the existing shortcut. Starter creatures expand on demand.

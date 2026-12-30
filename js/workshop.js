@@ -2409,12 +2409,31 @@ function pressRun(area) {
   update();
 }
 
+// The library and Artwork accept the same files and validate SVG before preview.
+async function readArtworkPreview(file) {
+  if (!/\.(png|jpe?g|webp|svg)$/i.test(file.name)) throw new Error('Choose a PNG, JPEG, WebP or outlined SVG.');
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return isPressSvg(data) || /\.svg$/i.test(file.name) ? pressVector(data).data : data;
+}
+
 // Keep only pending artwork fields when navigating away. Never roll back desk edits.
 const pendingArt = new WeakMap();
 function pressArt(area, s) {
   const pending = pendingArt.get(s);
-  const resume = pending && pending.source === getStickerArtUrl(s);
+  const source = getStickerArtUrl(s);
+  const resume = pending && pending.source === source;
   const draft = { ...s, pressMask: [...(s.pressMask || [])], ...(resume ? pending.changes : {}) };
+  // Project history may prune uncommitted assets while this editor is closed.
+  if (resume) {
+    for (const [key, url] of Object.entries(pending.assets)) {
+      if (getArtAsset(draft[key]) !== url) draft[key] = registerArtAsset(url);
+    }
+  }
   if (!resume) pendingArt.delete(s);
   const undo = [], redo = [];
   const t = pickEnJa;
@@ -2428,8 +2447,24 @@ function pressArt(area, s) {
       </div>
     </div>
     <div class="art-inspector">
+      <div class="art-actions">
+        <button type="button" id="artImport">${t('Import artwork','原画を読み込む')}</button>
+        <input type="file" hidden id="artImportFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      </div>
+      <p id="artImportStatus" role="status"></p>
+      <details class="editorOptions" id="artCleanup">
+        <summary>${t('Clean up image','画像の調整')}</summary>
+        <label>${t('Background','背景')} <select id="artBackground">
+          <option value="none">${t('Keep','そのまま')}</option>
+          <option value="auto">${t('Remove automatically','自動で削除')}</option>
+          <option value="white">${t('Remove white','白を削除')}</option>
+          <option value="black">${t('Remove black','黒を削除')}</option>
+          <option value="custom">${t('Use Studio colour','スタジオの指定色')}</option>
+        </select></label>
+        <label><input type="checkbox" id="artTrim"> ${t('Trim transparent edges','透明な余白を切り取る')}</label>
+      </details>
       <section><h3>${t('Artwork layering','原画の重なり')}</h3>
-        <label>${t('Monster breakout','枠飛び出し')} <select id="labDepth">
+        <label>${t('Foreground breakout','枠飛び出し')} <select id="labDepth">
           <option value="behind">Behind frame</option><option value="frame">Over frame</option>
           <option value="front">Over frame and title</option><option value="paint">Paint foreground</option>
         </select></label>
@@ -2445,7 +2480,7 @@ function pressArt(area, s) {
         <label>Colours <select id="labColours"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
         <label>Omit tiny paths <input id="labOmit" type="range" min="0" max="80" value="8" aria-describedby="omitHelp"></label>
         <p id="omitHelp">Higher thresholds remove more short paths and fine details.</p>
-        <div class="art-actions"><button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg">Save head SVG</button></div>
+        <div class="art-actions"><button id="labTrace">Trace head</button><button id="labRaw">Restore original SVG</button><button id="labSvg" aria-describedby="labInfo">Save head SVG</button></div>
         <p id="labError" role="status"></p>
       </details>
       <p id="artDraftStatus" role="status"></p>
@@ -2457,10 +2492,73 @@ function pressArt(area, s) {
     scale = labEl('labScale'),
     trace = labEl('labTrace');
   depth.value = draft.pressDepth || 'behind';
+  scale.defaultValue = String(s.artScale);
   scale.value = draft.artScale;
   const before = labEl('artBefore');
   const viewport = canvas.parentElement;
-  let original = false, tracing = false;
+  let original = false, tracing = false, processing = false;
+  const fileInput = labEl('artImportFile'), message = labEl('artImportStatus');
+  const background = labEl('artBackground'), trim = labEl('artTrim');
+  const workspace = canvas.closest('.art-workspace');
+  const current = () => canvas.isConnected && labEl('pressLab').open && stickers[ui.activeIdx] === s && getStickerArtUrl(s) === source;
+  labEl('artImport').onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file || s.artLocked || processing || tracing) return;
+    if (pendingArt.has(s) && !await studioConfirm(t('Replace this artwork draft and its foreground mask?', '編集中の原画と前景マスクを置き換えますか？'))) return;
+    if (current()) await processDraft(file);
+  };
+  background.onchange = trim.onchange = () => processDraft(null);
+
+  async function processDraft(file) {
+    if (processing || tracing || s.artLocked) return;
+    processing = true;
+    const focused = file ? labEl('artImport') : document.activeElement;
+    workspace.inert = true;
+    message.textContent = t('Preparing preview…','プレビューを準備中…');
+    const next = {...draft};
+    try {
+      if (file) {
+        const data = await readArtworkPreview(file);
+        const vector = isPressSvg(data);
+        const url = vector ? data : (await window.capRasterDataUrl(data)).dataUrl;
+        if (!current()) return;
+        pressResetVector(next);
+        Object.assign(next, {
+          artRawAssetId:registerArtAsset(url), artEditedAssetId:null, artCleanAssetId:null,
+          artLibraryId:null, builder20:null, headBoundsCache:null, pressMask:[], pressDepth:'behind',
+          artBgMode:/\.jpe?g$/i.test(file.name) ? 'auto' : 'none',
+          artAutoTrim:!vector, artDefringe:!vector, artRemoveIslands:!vector
+        });
+      } else {
+        next.artBgMode = background.value;
+        next.artAutoTrim = trim.checked;
+      }
+      if (!await processHeadArt(next)) throw new Error(t('Could not read this image.', '画像を読み込めませんでした。'));
+      if (!current()) return;
+      if (file) {
+        fitDefaultHead(next);
+        undo.length = redo.length = 0;
+        depth.value = next.pressDepth;
+        scale.defaultValue = scale.value = next.artScale;
+        scale.parentElement.querySelector('output').value = scale.value + '%';
+        zoom(false);
+      }
+      Object.assign(draft,next);
+      message.textContent = '';
+      labEl('labError').textContent = '';
+    } catch (err) {
+      message.textContent = err.message || t('Could not prepare artwork.', '原画を準備できませんでした。');
+    } finally {
+      processing = false;
+      workspace.inert = false;
+      if (current()) {
+        draw();
+        if (workspace.contains(focused)) focused.focus({preventScroll:true});
+      }
+    }
+  }
   const zoom = on => {
     viewport.classList.toggle('magnified', on);
     labEl('artFit').setAttribute('aria-pressed', String(!on));
@@ -2473,13 +2571,13 @@ function pressArt(area, s) {
   before.onclick = () => { original = !original; draw(true); };
   for (const [id, suffix] of [['labScale','%'],['labWidth',' / 1000'],['labOmit',' pts']]) {
     const input = labEl(id);
-    const initial = id === 'labScale' ? String(s.artScale) : input.value;
+    const initial = input.value;
     const row = input.parentElement;
     row.classList.add('art-range');
     const value = document.createElement('output');
     value.htmlFor.add(id);
     const reset = makeLabButton('↺', () => {
-      input.value = initial;
+      input.value = id === 'labScale' ? scale.defaultValue : initial;
       input.dispatchEvent(new Event('input', {bubbles:true}));
     });
     reset.setAttribute('aria-label', 'Reset ' + row.textContent.trim());
@@ -2495,8 +2593,13 @@ function pressArt(area, s) {
     const changes = Object.fromEntries(Object.entries(draft).filter(([key, value]) =>
       key === 'pressMask' ? JSON.stringify(value) !== JSON.stringify(s.pressMask || []) : value !== s[key]));
     const dirty = Object.keys(changes).length > 0;
-    if (dirty) pendingArt.set(s, {source: getStickerArtUrl(s), changes});
-    else pendingArt.delete(s);
+    if (dirty) {
+      const assets = {};
+      for (const key of ['artRawAssetId','artEditedAssetId','artCleanAssetId']) {
+        if (changes[key]) assets[key] = getArtAsset(changes[key]);
+      }
+      pendingArt.set(s, {source, changes, assets});
+    } else pendingArt.delete(s);
     labEl('artDraftStatus').textContent = dirty
       ? t('Draft held until you reload or replace the artwork. Apply to save it to this seal.', '再読み込みまたは原画の変更まで下書きを保持します。適用して保存してください。') : '';
     before.setAttribute('aria-pressed', String(original));
@@ -2505,21 +2608,35 @@ function pressArt(area, s) {
     labEl('labUndo').disabled = !undo.length;
     labEl('labRedo').disabled = !redo.length;
     labEl('labClear').disabled = !draft.pressMask.length;
-    labEl('labBrush').hidden = depth.value !== 'paint';
+    labEl('labBrush').hidden = depth.value !== 'paint' || !hasStickerArt(draft) || !!s.artLocked;
     canvas.style.cursor = depth.value === 'paint' ? 'crosshair' : 'default';
     const vector = isPressSvg(getStickerArtUrl(draft));
-    labEl('labInfo').textContent = !hasStickerArt(draft)
-      ? 'Add a head on the desk first.'
+    const hasArt = hasStickerArt(draft);
+    const locked = !!s.artLocked;
+    if (locked) message.textContent = t('Unlock the artwork on the desk to edit it.', '作業台で原画のロックを解除してください。');
+    labEl('artImport').disabled = locked || tracing;
+    labEl('artCleanup').hidden = !hasArt || isPressSvg(getStickerSourceArtUrl(draft));
+    labEl('artCleanup').inert = locked || tracing;
+    background.value = draft.artBgMode || 'none';
+    trim.checked = !!draft.artAutoTrim;
+    depth.disabled = scale.disabled = locked || !hasArt;
+    scale.parentElement.querySelector('button').disabled = scale.disabled;
+    labEl('discardArt').disabled = tracing;
+    labEl('labColours').disabled = labEl('labOmit').disabled = locked || tracing || !hasArt;
+    labEl('labOmit').parentElement.querySelector('button').disabled = labEl('labOmit').disabled;
+    labEl('labInfo').textContent = !hasArt
+      ? t('Import artwork before tracing or saving an SVG.', 'トレースやSVG保存の前に原画を読み込んでください。')
       : vector
-        ? 'Vector paths active. Pixel filters will create a raster copy.'
-        : 'Trace the current head into flat colours. Preview before applying.';
-    labEl('labSvg').hidden = !vector;
+        ? t('Save the current vector, or trace it again with fewer colours.', '現在のベクターを保存するか、色数を減らして再トレースできます。')
+        : t('Trace this image to enable SVG download. Check the preview before applying.', 'トレース後にSVGを保存できます。適用前にプレビューを確認してください。');
+    labEl('labSvg').disabled = !vector || tracing;
+    labEl('labRaw').disabled = locked || tracing;
     labEl('labRaw').hidden = !isPressSvg(getStickerRawArtUrl(draft)) ||
       getStickerArtUrl(draft) === getStickerRawArtUrl(draft);
     labEl('discardArt').hidden = !dirty;
     before.disabled = !dirty;
-    trace.disabled = tracing || !hasStickerArt(draft);
-    labEl('labUse').disabled = tracing || !dirty;
+    trace.disabled = locked || tracing || !hasArt;
+    labEl('labUse').disabled = locked || tracing || !dirty;
   }
   depth.onchange = () => {
     draft.pressDepth = depth.value;
@@ -2539,7 +2656,7 @@ function pressArt(area, s) {
     );
   }
   canvas.onpointerdown = (e) => {
-    if (original || depth.value !== 'paint' || !e.isPrimary) return;
+    if (s.artLocked || original || depth.value !== 'paint' || !e.isPrimary) return;
     undo.push(draft.pressMask.slice());
     redo.length = 0;
     canvas.setPointerCapture(e.pointerId);
@@ -2590,14 +2707,14 @@ function pressArt(area, s) {
     );
   trace.onclick = async () => {
     const err = labEl('labError');
-    trace.disabled = tracing = true;
-    labEl('labUse').disabled = true;
-    err.textContent = 'Tracing…';
+    tracing = true;
+    draw();
+    err.textContent = t('Tracing…','トレース中…');
     try {
       const img = new Image();
       img.src = getStickerArtUrl(draft);
       await img.decode();
-      if (!canvas.isConnected) return;
+      if (!current()) return;
       const c = document.createElement('canvas'),
         factor = Math.min(1, 900 / Math.max(img.width, img.height));
       c.width = Math.max(1, img.width * factor);
@@ -2605,7 +2722,7 @@ function pressArt(area, s) {
       const ctx = c.getContext('2d');
       ctx.drawImage(img, 0, 0, c.width, c.height);
       await ensureLib('ImageTracer', 'vendor/imagetracer_v1.2.6.min.js');
-      if (!canvas.isConnected) return;
+      if (!current()) return;
       const xml = ImageTracer.imagedataToSVG(ctx.getImageData(0, 0, c.width, c.height), {
         numberofcolors: Number(labEl('labColours').value),
         pathomit: Number(labEl('labOmit').value),
@@ -2616,13 +2733,12 @@ function pressArt(area, s) {
       const url = pressVector('data:image/svg+xml,' + encodeURIComponent(xml)).data;
       draft.artEditedAssetId = draft.artCleanAssetId = registerArtAsset(url);
       pressResetVector(draft);
-      err.textContent = 'Trace ready. Check fine details and transparency.';
-      draw();
+      err.textContent = t('Trace ready. Check fine details and transparency.', 'トレース完了。細部と透明部分を確認してください。');
     } catch (e) {
       err.textContent = 'Trace failed. ' + e.message;
     } finally {
       tracing = false;
-      if (canvas.isConnected) draw();
+      if (current()) draw();
     }
   };
   labEl('discardArt').onclick = async () => {
@@ -2631,6 +2747,11 @@ function pressArt(area, s) {
     labEl('pressLab').close();
   };
   labEl('labUse').onclick = () => {
+    if (s.artLocked || processing || tracing) return;
+    if (!current()) {
+      message.textContent = t('Artwork changed on the desk. Reopen Artwork to refresh.', '原画が変更されました。再度開いてください。');
+      return;
+    }
     Object.assign(s, pendingArt.get(s)?.changes);
     pendingArt.delete(s);
     labSave('Artwork applied');
@@ -3836,15 +3957,8 @@ function renderCharacters84(area, seal, initial, onRoom) {
     img.hidden = true;
     status.textContent = t('Reading artwork…', '読み込み中…');
     try {
-      if (!/\.(png|jpe?g|webp|svg)$/i.test(candidate.name)) throw Error();
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(candidate);
-      });
+      const readyUrl = await readArtworkPreview(candidate);
       if (id !== sequence) return;
-      const readyUrl = isPressSvg(data) || /\.svg$/i.test(candidate.name) ? pressVector(data).data : data;
       img.src = readyUrl;
       await img.decode();
       if (id !== sequence) return;
