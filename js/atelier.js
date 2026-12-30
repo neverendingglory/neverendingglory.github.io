@@ -2505,7 +2505,7 @@ function builder20(area, s) {
       // A different part recipe is a new character, not just another colourway.
       if (guideFamily49(s) !== guideFamily49({ ...plate, builder20:variant })) {
         Object.assign(plate, {
-          monsterProfile43:null, uraInfoMode:'', uraLore:'', uraLoreDraft:'', uraRumor:'',
+          monsterProfile43:null, uraInfoMode:'', uraLore:'', uraLoreDraft:'', uraRumor: '', uraRumours: '', uraFieldNote: '', uraCaption: '',
           uraHeight:'', uraWeight:'', uraOrigin:'', uraPower:null, uraDefense:null, uraSpeed:null
         });
       }
@@ -3370,7 +3370,7 @@ function installLabShell(open, dlg) {
   };
   for (const [id, tab, field] of [
     ['layerTitle98','text','sTitleText'], ['layerArt98','colors','sArtScale'],
-    ['layerBorder98','border','sBorderStyle']
+    ['layerBorder98','border','sCornerStyle']
   ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
   labEl('seriesNames').onclick = () => open('Series names');
   // Reparent the original controls so shortcuts and listeners stay attached.

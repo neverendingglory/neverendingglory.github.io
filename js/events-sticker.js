@@ -326,13 +326,7 @@ function initStickerEvents() {
   if (backdropBar) {
     const surface = document.getElementById('studioSurface');
     const panel = document.getElementById('studioEffectsPanel');
-    function syncSurfaceLayout() {
-      if (document.body.dataset.workspace === 'Studio' && 'showPopover' in panel) {
-        panel.setAttribute('popover','auto');
-      } else panel.removeAttribute('popover');
-    }
-    new MutationObserver(syncSurfaceLayout).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
-    syncSurfaceLayout();
+    labEl('previewEffects').append(panel);
     surface.onchange = () => backdropBar.querySelector('.bg-pill[data-bg="'+surface.value+'"]')?.click();
     backdropBar.addEventListener('click', (e) => {
       const btn = e.target.closest('.bg-pill[data-bg]');
@@ -618,6 +612,10 @@ function initStickerEvents() {
   });
   bindSticker('sUraLore', 'uraLore');
   bindSticker('sUraRumor', 'uraRumor');
+  bindSticker('sUraRumours', 'uraRumours');
+  bindSticker('sUraFieldNote', 'uraFieldNote');
+  bindSticker('sUraCaption', 'uraCaption');
+  labEl('sUraCaption').addEventListener('change', syncAllControls);
   bindSticker('sUraHeight', 'uraHeight');
   bindSticker('sUraWeight', 'uraWeight');
   bindSticker('sUraOrigin', 'uraOrigin');

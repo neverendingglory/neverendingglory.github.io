@@ -177,7 +177,7 @@
     <div id="seriesStudioActions">
       <button id="btnAddCard">Add new design</button>
       <button id="btnDupCard">Duplicate current design</button>
-      <button id="btnManageSeries" aria-haspopup="dialog">Manage series</button>
+      <button id="btnManageSeries" aria-haspopup="dialog">Organise designs</button>
     </div>
     <div id="seriesPrintActions" hidden>
       <button id="seriesRun">Print quantities and costs</button>
@@ -187,7 +187,7 @@
   </div>
 </header>
   <dialog id="seriesManager" aria-labelledby="seriesHeading">
-    <div class="series-heading"><h2 id="seriesHeading">Manage series</h2>
+    <div class="series-heading"><h2 id="seriesHeading">Organise designs</h2>
       <button id="seriesDone" autofocus>Done</button>
     </div>
     <div id="seriesOrder"></div>
@@ -200,6 +200,22 @@
       <button id="btnSyncAllCards">Apply current style to all designs</button>
       <button id="btnBatchImport">Import or export series data</button>
     </div>
+    <details id="savedSealStyles" class="pressFine">
+      <summary>Saved seal styles</summary>
+<p>Saved seal styling only. Keeps the backing card unchanged.</p>
+              <div class="flex gap-1">
+                <input aria-label="Style name" id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
+                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
+              </div>
+              <div class="flex gap-1 items-center">
+                <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
+                  <option value="">No saved presets yet</option>
+                </select>
+                <button id="btnApplyStylePreset" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-sumi shrink-0" title="Apply preset to active seal">Apply to seal</button>
+                <button id="btnApplyStylePresetAll" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply preset to all seals in series">Series</button>
+                <button id="btnDelStylePreset" type="button" class="ink-btn px-1.5 py-1 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash shrink-0" title="Delete selected preset">Delete</button>
+              </div>
+    </details>
     <div class="series-actions series-danger">
       <button id="btnResetPlate">Reset current design</button>
       <button id="btnDelCard">Delete current design</button>
@@ -343,8 +359,8 @@
           <label class="block text-[10px] text-sumi-muted">Description Source
             <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
               <option value="">Use Backing Card Description</option>
-              <option value="lore">Custom Description</option>
-              <option value="rumour">Rumour only</option>
+              <option value="lore">Field Notes</option>
+              <option value="rumour">Rumours</option>
               <option value="stats">Kaiju Specimen Stats</option>
             </select>
           </label>
@@ -369,7 +385,16 @@
               <label>SPD <span id="vUraSpd">60</span><input id="sUraSpeed" type="range" min="10" max="100" step="5" value="60" class="w-full" /></label>
             </div>
           </div>
-          <label class="block text-[10px] text-sumi-muted">Collector Rumour (ウワサ)
+          <label id="uraLongBox">Rumours
+            <textarea id="sUraRumours" rows="4" maxlength="140" class="folio-field" placeholder="Automatic rumours"></textarea>
+          </label>
+          <label id="uraCaptionBox">Lower box
+            <select id="sUraCaption" class="folio-field"><option value="rumour">Rumour</option><option value="note">Field Note</option></select>
+          </label>
+          <label id="uraFieldBox">Field Note
+            <input id="sUraFieldNote" maxlength="72" class="folio-field" placeholder="From field notes" />
+          </label>
+          <label id="uraShortBox" class="block text-[10px] text-sumi-muted">Collector Rumour (ウワサ)
             <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = automatic rumour" />
           </label>
           <button type="button" id="btnResetUraBack" class="ink-btn" disabled>Reset all seal back overrides</button>

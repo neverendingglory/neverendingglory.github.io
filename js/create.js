@@ -902,7 +902,7 @@ function mountSealGuide(root) {
     const mode = seal.uraInfoMode || card.backInfoMode || 'lore';
     const t = pickEnJa;
     const stats = mode === 'stats', rumour = mode === 'rumour';
-    const field = rumour ? 'uraRumor' : 'uraLore';
+    const field = rumour ? 'uraRumours' : 'uraLore';
     const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang || lastProfile !== seal.monsterProfile43;
     const q = sel => root.querySelector(sel);
     if (rebuild) {
@@ -911,12 +911,13 @@ function mountSealGuide(root) {
       lastLang = studioLang;
       root.innerHTML = `<div class="guide-modes"></div>
         <div class="guide-copy"><p aria-live="polite"></p><button type="button"></button></div>
+        <label class="guide-strip" hidden><span></span><select class="folio-field"></select></label>
         <div class="guide-choices"></div>
         <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
         <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
       for (const [key,icon,name] of [
-        ['lore','Series names',pickLocaleLabel(['Field notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
-        ['rumour','Lettering',pickLocaleLabel(['Rumour only','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
+        ['lore','Series names',pickLocaleLabel(['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
+        ['rumour','Lettering',pickLocaleLabel(['Rumours','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
         ['stats','Layout check',pickLocaleLabel(['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ'])]
       ]) {
         const btn = makeLabButton(name, () => {
@@ -931,6 +932,15 @@ function mountSealGuide(root) {
         btn.setAttribute('aria-pressed',String(key === mode));
         applyToolIcon(btn,icon);
         q('.guide-modes').append(btn);
+      }
+      if (stats) {
+        const strip = q('.guide-strip');
+        strip.hidden = false;
+        strip.querySelector('span').textContent = t('Lower box','下段');
+        const select = strip.querySelector('select');
+        select.add(new Option(t('Rumour','噂'),'rumour'));
+        select.add(new Option(t('Field Note','記録'),'note'));
+        select.onchange = () => commit({uraCaption:select.value});
       }
       lastProfile = seal.monsterProfile43;
       const {profile,traits,ja} = sealGuideModel(seal);
@@ -977,11 +987,12 @@ function mountSealGuide(root) {
       q('.guide-paper input').onchange = () => labEl('btnTogglePeelSlit').click();
     }
     const content = sealBackContent(seal);
+    if (stats) q('.guide-strip select').value = seal.uraCaption === 'note' ? 'note' : 'rumour';
     q('.guide-copy p').textContent = stats
       ? [content.effHeight,content.effWeight,content.effOrigin].join(' · ') + '\n' +
         'PWR ' + (seal.uraPower ?? card.statPower ?? 85) + ' · DEF ' + (seal.uraDefense ?? card.statDefense ?? 70) +
         ' · SPD ' + (seal.uraSpeed ?? card.statSpeed ?? 60)
-      : rumour ? content.rumorText : content.loreRaw;
+      : content.mainText;
     for (const b of root.querySelectorAll('[data-stock]')) b.setAttribute('aria-pressed',String(b.dataset.stock === (ui.stickerBackStock || 'washi')));
     q('.guide-paper input').checked = ui.stickerBackSlit !== false;
   }

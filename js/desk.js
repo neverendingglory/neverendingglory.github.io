@@ -1947,7 +1947,7 @@ function installSeriesSelector() {
   manager.addEventListener('close', restoreList);
   manager.addEventListener('click', e => {
     const button = e.target.closest('button');
-    if (!button || list.contains(button) || ['seriesEarlier','seriesLater'].includes(button.id)) return;
+    if (!button || button.closest('#savedSealStyles') || list.contains(button) || ['seriesEarlier','seriesLater'].includes(button.id)) return;
     manager.close();
     restoreList();
   }, true);

@@ -105,7 +105,7 @@ function installLetteringBrowser() {
 
 function studioGalleryLabel(id, panel, label) {
   const source = labEl(id);
-  if (id !== 'sBorderStyle') source.hidden = true;
+  source.hidden = true;
   const summary = panel.querySelector('summary');
   summary.dataset.choiceFor = id;
   studioSamples.set(id, () => {
@@ -113,11 +113,13 @@ function studioGalleryLabel(id, panel, label) {
     const value = option?.value || '';
     const key = value === 'match' ? labEl('sBorderStyle').value : value;
     const text = label+' · '+(option?.text || 'Choose')+' · Browse';
-    if (summary.dataset.renderKey === key+text && summary.textContent === text) return;
-    summary.dataset.renderKey = key+text;
+    const sampleKey = id === 'sCornerStyle' ? cornerSampleKey(stickers[ui.activeIdx]) : '';
+    if (summary.dataset.renderKey === key+text+sampleKey && summary.textContent === text) return;
+    summary.dataset.renderKey = key+text+sampleKey;
     summary.replaceChildren(text);
-    if (key && PATTERN_CATALOG_MAP.has(key) && ['sBorderStyle','sCornerStyle'].includes(id)) {
-      summary.prepend(renderPatternQuickStrip(key));
+    if (id === 'sCornerStyle') {
+      summary.prepend(cornerSample(stickers[ui.activeIdx],value));
+      panel.refreshCorners?.();
     }
   });
 }
@@ -202,53 +204,6 @@ function syncStudioChoices() {
 
 function installStudioChoices() {
   installLetteringBrowser();
-  const picker = labEl('studioBorderPicker');
-  const refreshBorder = mountBorderSamples(labEl('studioBorderSamples'), labEl('sBorderStyle'));
-  const updateBorder = () => {
-    if (picker.open) refreshBorder(stickers[ui.activeIdx]);
-  };
-  picker.addEventListener('toggle', updateBorder);
-  studioSamples.set('studioBorderSamples', updateBorder);
-  const foil = labEl('sHoloStyle');
-  const foilPanel = labEl('foilVisualGallery');
-  const stock = labEl('studioFoilStock');
-  const refreshFoil = mountFoilSamples(labEl('studioFoilSamples'), stock);
-  function updateFoil() {
-    const s = stickers[ui.activeIdx];
-    foilPanel.querySelector('summary').textContent = s.backdrop === 'holo'
-      ? pickEnJa('Foil', '箔') + ' · ' + (foil.selectedOptions[0]?.text || s.holoStyle)
-      : pickEnJa('Choose foil', '箔を選択');
-    if (!foilPanel.open) return;
-    const options = Array.from(foil.options).filter(o => o.value && !o.disabled);
-    const key = JSON.stringify(options.map(o => [o.value, o.text]));
-    if (stock.dataset.key !== key) {
-      stock.replaceChildren(...options.map(o => new Option(o.text, o.value)));
-      stock.dataset.key = key;
-    }
-    stock.value = foil.value;
-    refreshFoil(s);
-  }
-  foilPanel.addEventListener('toggle', updateFoil);
-  stock.onchange = () => {
-    window._restoreLiveHoverPreview41?.();
-    stickers[ui.activeIdx].backdrop = 'holo';
-    foil.value = stock.value;
-    foil.dispatchEvent(new Event('change', {bubbles:true}));
-    syncAllControls();
-  };
-  const browse = makeLabButton('Browse foil', () => {
-    jumpToSidebarControl('sticker','background','foilVisualGallery');
-    labEl('foilVisualGallery').open = true;
-    requestAnimationFrame(() => labEl('foilVisualGallery').querySelector('summary').focus());
-  });
-  browse.id = 'browseStudioFoil';
-  foil.after(browse);
-  studioSamples.set('sHoloStyle', () => {
-    updateFoil();
-    browse.hidden = stickers[ui.activeIdx].backdrop !== 'holo';
-    browse.textContent = foil.selectedOptions[0]?.text || 'Browse foil';
-    browse.title = 'Browse foil finishes';
-  });
   labEl('sDieCutShape').hidden = true;
   labEl('sCenterFillPattern').hidden = true;
   for (const [id,selector] of [['sDieCutShape','#shapeVisualTiles, #shapeVisualTiles + details'],['sCenterFillPattern','#knockoutVisualTiles']]) {
@@ -260,7 +215,6 @@ function installStudioChoices() {
     });
   }
   for (const [id,panel,name] of [
-    ['sBorderStyle',labEl('sumBorderGallery').parentElement,'Border'],
     ['sCornerStyle',document.querySelector('.corner-gallery'),'Corners'],
     ['sCrestShape',labEl('hankoVisualBrowser73'),'Frame'],
     ['sKamonType',labEl('crestVisualBrowser73'),'Crest'],
@@ -270,9 +224,7 @@ function installStudioChoices() {
     ['sCenterFillMode','Centre fill','centerFillMode'],
     ['sStarburstMode','Rays','starburstMode'],['sArtVinylFilter','Finish','artVinylFilter']
   ]) installStudioStudies(id,name,{patch:value => ({[key]:value}),vinyl:key === 'artVinylFilter',swatches:key === 'titleFill'});
-  installStudioStudies('sStylePresetSelect','Saved style',{
-    anchor:labEl('sStylePresetSelect').parentElement, patch:key => stylePresets[key]?.data
-  });
+  labEl('sStylePresetSelect').addEventListener('change',syncStudioChoices);
   installStudioStudies('sKasaneSelect','Series inks',{
     anchor:labEl('sKasaneSelect').parentElement, swatches:true,
     patch:key => {
@@ -287,7 +239,7 @@ function installStudioChoices() {
     patch:effect => effect
   });
   labEl('letteringStudies').remove();
-  for (const id of ['sStylePresetSelect','sKasaneSelect']) {
+  for (const id of ['sKasaneSelect']) {
     const row = labEl(id).parentElement;
     row.before(row.nextElementSibling);
   }

@@ -495,7 +495,7 @@ function syncDesignControls(id) {
 }
 
 const sealBackDefaults = Object.freeze({
-  uraInfoMode: '', uraLore: '', uraLoreDraft: '', uraRumor: '', uraHeight: '', uraWeight: '', uraOrigin: '',
+  uraInfoMode: '', uraLore: '', uraLoreDraft: '', uraRumor: '', uraRumours: '', uraFieldNote: '', uraCaption: '', uraHeight: '', uraWeight: '', uraOrigin: '',
   uraPower: null, uraDefense: null, uraSpeed: null,
 });
 
@@ -908,6 +908,14 @@ function syncAllControls() {
   if (uLoreEl) uLoreEl.value = s.uraLore || '';
   const uRumorEl = document.getElementById('sUraRumor');
   if (uRumorEl) uRumorEl.value = s.uraRumor || '';
+  const noteBelow = effUraMode === 'rumour' || (effUraMode === 'stats' && s.uraCaption === 'note');
+  labEl('uraCaptionBox').hidden = effUraMode !== 'stats';
+  labEl('uraLongBox').hidden = effUraMode !== 'rumour';
+  labEl('uraFieldBox').hidden = !noteBelow;
+  labEl('uraShortBox').hidden = noteBelow;
+  labEl('sUraCaption').value = s.uraCaption === 'note' ? 'note' : 'rumour';
+  labEl('sUraRumours').value = s.uraRumours || (effUraMode === 'rumour' ? s.uraRumor : '') || '';
+  labEl('sUraFieldNote').value = s.uraFieldNote || '';
   const boxULore = document.getElementById('boxUraLore');
   const boxUStats = document.getElementById('boxUraStats');
   syncSealDescriptionPreview(s);
@@ -1099,7 +1107,8 @@ function syncAllControls() {
   const surface = document.getElementById('studioSurface');
   const effects = document.getElementById('studioEffects');
   effects.textContent = pickLocaleLabel(['Effects','効果','效果','效果','효과','เอฟเฟกต์']);
-  effects.hidden = !isFoil;
+  effects.hidden = true;
+  labEl('previewEffects').hidden = !isFoil;
   surface.setAttribute('aria-label',pickEnJa('Surface','背景'));
   // Sync always-visible Sticker Preview Backdrop buttons
   document.querySelectorAll('.bg-pill').forEach((b) => {

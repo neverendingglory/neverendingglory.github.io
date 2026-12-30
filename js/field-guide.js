@@ -541,6 +541,13 @@ function guideSpecimen47(traits, scale, ja, variation, preferred='') {
     ...guideHabits56[kind].map(tr)
   ].filter(s=>s.length<=72 && wrapSealBack43(s,38,Infinity).length<=2);
   const rumour=rumours[variation%rumours.length];
+  let longRumour = rumour;
+  for (let n=1;n<rumours.length && longRumour.length < (ja ? 42 : 88);n++) {
+    const next = rumours[(variation+n)%rumours.length];
+    const candidate = longRumour + (ja ? '' : ' ') + next;
+    if (!longRumour.includes(next) && candidate.length <= 140 && wrapSealBack43(candidate,35,Infinity).length <= 4)
+      longRumour = candidate;
+  }
   const hard = traits.surface === 'armour' || traits.kind === 'machine';
   const stats = {
     uraHeight, uraWeight,
@@ -548,7 +555,7 @@ function guideSpecimen47(traits, scale, ja, variation, preferred='') {
     uraDefense: 50 + (hard ? 25 : ['scales','soft'].includes(traits.surface) ? 15 : 0) + (traits.shape === 'wide' ? 10 : 0),
     uraSpeed: 60 + speed + (traits.feature === 'wing' ? 20 : traits.shape === 'round' ? 10 : 0) - (hard ? 10 : 0)
   };
-  return { ability, weakness, stats, rumour };
+  return { ability, weakness, stats, rumour, longRumour };
 }
 
 // Whitelist project and backup data before rendering it or restoring it to a seal.
@@ -568,13 +575,13 @@ function guideLibrary48(raw) {
 }
 function guideSealFields48(st) {
   const out={};
-  for (const [k,n] of Object.entries({uraHeight:12,uraWeight:12,uraOrigin:14,uraRumor:72})) {
+  for (const [k,n] of Object.entries({uraHeight:12,uraWeight:12,uraOrigin:14,uraRumor:72,uraRumours:140,uraFieldNote:72,uraCaption:6})) {
     if (typeof st[k]==='string' && st[k].trim()) out[k]=st[k].slice(0,n);
   }
   for (const k of ['uraPower','uraDefense','uraSpeed']) {
     if (Number.isFinite(st[k])) out[k]=Math.min(100,Math.max(0,st[k]));
   }
-  if (['lore','stats'].includes(st.uraInfoMode)) out.uraInfoMode=st.uraInfoMode;
+  if (['lore','rumour','stats'].includes(st.uraInfoMode)) out.uraInfoMode=st.uraInfoMode;
   return out;
 }
 function guideDetails48(item) {
@@ -653,7 +660,7 @@ function openFieldGuide43(trigger) {
         <label>${t('Seal back preview','裏面プレビュー')}
           <select id="guideMode46" class="folio-field-sm">
             <option value="lore">${t('Field notes','解説')}</option>
-            <option value="rumour">${t('Rumour only','ウワサのみ')}</option>
+            <option value="rumour">${t('Rumours','ウワサのみ')}</option>
             <option value="stats">${t('Specimen stats','標本データ')}</option>
           </select>
         </label>
@@ -717,7 +724,7 @@ function openFieldGuide43(trigger) {
   let preferred=guideLibrary48(profile)?.power || '';
   if (fromCreate) {
     mode.value = seal.uraInfoMode || card.backInfoMode || 'lore';
-    if (mode.value === 'rumour') rumour.checked = true;
+
   }
   let proposed={}, currentTraits={}, variation=0;
   for (const [value,[label]] of Object.entries(guideScales47)) scale.add(new Option(local(label),value));
@@ -735,23 +742,30 @@ function openFieldGuide43(trigger) {
     }
     q('#guardGuide43').hidden=stats || strip || !existing;
     q('#priorGuide43').hidden=stats || strip;
-    apply.disabled=strip ? !rumour.checked : !stats && !!existing && !check.checked;
+    apply.disabled=!strip && !stats && !!existing && !check.checked;
     apply.textContent=strip?t('Apply rumour','ウワサを適用'):stats?t('Apply stats','能力値を適用'):t('Apply field notes','解説を適用');
     proposed={uraInfoMode:mode.value};
     if (stats) {
       Object.assign(proposed,specimen.stats);
       if (!replace.checked) for (const k of kept) delete proposed[k];
     } else if (!strip) proposed.uraLore=q('#draftsGuide43 input:checked').value;
-    if (rumour.checked) proposed.uraRumor=specimen.rumour;
+    const noteBelow = stats && seal.uraCaption === 'note';
+    rumour.closest('label').hidden = noteBelow || strip;
+    q('#guideLegend47').hidden = noteBelow;
+    q('#guideReroll47').hidden = noteBelow;
+    if (strip || (rumour.checked && !noteBelow)) {
+      if (strip) proposed.uraRumours=specimen.longRumour;
+      else proposed.uraRumor=specimen.rumour;
+    }
     const draft={...seal,...proposed};
     q('#guideNumbers47').textContent=[draft.uraHeight,draft.uraWeight,'PWR '+draft.uraPower,'DEF '+draft.uraDefense,'SPD '+draft.uraSpeed].join(' · ');
     q('#guidePowers47').textContent=t('Ability','能力')+' · '+specimen.ability+' / '+t('Weakness','弱点')+' · '+specimen.weakness;
-    q('#guideLegend47').textContent=specimen.rumour;
+    q('#guideLegend47').textContent=strip ? specimen.longRumour : specimen.rumour;
     q('#guidePreview46').src=svgToDataUrl(renderStickerBackSVG(draft,'field46-',{widthAttr:'900',heightAttr:'900'}));
   }
   for (const el of [check,scale,replace,rumour]) el.onchange=preview;
   mode.onchange=()=>{
-    if (mode.value==='rumour' && !seal.uraRumor) rumour.checked=true;
+
     preview();
   };
   q('#draftsGuide43').onchange=e=>{
@@ -1113,8 +1127,9 @@ function sealSuggestion(seal, mode, turn, model = sealGuideModel(seal)) {
   }
   const scales = Object.keys(guideScales47);
   const scale = mode === 'stats' ? scales[turn % scales.length] : profile.scale;
-  const {rumour,stats} = guideSpecimen47(traits,scale,ja,turn,profile.power);
-  if (mode === 'rumour') return {uraRumor:rumour};
+  const {rumour,longRumour,stats} = guideSpecimen47(traits,scale,ja,turn,profile.power);
+  if (mode === 'shortRumour') return {uraRumor:rumour};
+  if (mode === 'rumour') return {uraRumours:longRumour};
   for (const [i,key] of ['uraPower','uraDefense','uraSpeed'].entries()) {
     const delta = Math.floor(turn / (17 ** i)) % 17 - 8;
     stats[key] = Math.min(100,Math.max(0,stats[key]+delta));

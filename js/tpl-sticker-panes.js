@@ -23,23 +23,7 @@ const TPL_STICKER_PANES = `
                 </div>
               </div>
             </div>
-            <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Saved styles</span>
-<p>Saved seal styling only. Keeps the backing card unchanged.</p>
-              <div class="flex gap-1">
-                <input aria-label="Style name" id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
-                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
-              </div>
-              <div class="flex gap-1 items-center">
-                <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
-                  <option value="">No saved presets yet</option>
-                </select>
-                <button id="btnApplyStylePreset" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-sumi shrink-0" title="Apply preset to active seal">Apply to seal</button>
-                <button id="btnApplyStylePresetAll" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply preset to all seals in series">Series</button>
-                <button id="btnDelStylePreset" type="button" class="ink-btn px-1.5 py-1 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash shrink-0" title="Delete selected preset">Delete</button>
-              </div>
-            </div>
-            </div>
+          </div>
           <!-- STAB 1: BORDER -->
           <div id="stab-border" class="stab-pane space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Seal shape</span>
@@ -58,15 +42,9 @@ const TPL_STICKER_PANES = `
                   Round square corners · 1.2 mm
                 </label>
             </div>
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Border and corners</span>
-              <details class="pressFine" id="studioBorderPicker">
-                <summary id="sumBorderGallery"></summary>
-                <label for="sBorderStyle">Border</label>
-                <select id="sBorderStyle" class="folio-field"></select>
-                <div id="studioBorderSamples" role="group"></div>
-              </details>
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
+              <select id="sBorderStyle" hidden></select>
               <div>
-                <label class="text-[10px] text-sumi-soft block mb-0.5">Corner ornaments</label>
                 <select id="sCornerStyle" class="folio-field text-[11px]"></select>
               </div>
               <details class="pressFine"><summary>Fine adjustments</summary>
@@ -391,12 +369,7 @@ const TPL_STICKER_PANES = `
           <div id="stab-background" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Printed background</span>
-              <details class="pressFine" id="foilVisualGallery">
-                <summary></summary>
-                <label for="studioFoilStock">Foil stock</label>
-                <select id="studioFoilStock" class="folio-field"></select>
-                <div id="studioFoilSamples" role="group"></div>
-              </details>
+              <details id="previewEffects" class="pressFine"><summary>Preview effects</summary></details>
               <select id="sCenterFillMode" class="folio-field" title="Leave on None / Fully Transparent so real prism holo paper shines through the center">
                 <option value="none">None / Fully Transparent (Default)</option>
                 <option value="wash">Translucent Tint Wash</option>
@@ -455,10 +428,7 @@ const TPL_STICKER_PANES = `
                   </div>
                 </div>
               </div>
-              <label class="flex items-center gap-2 text-xs font-medium text-brass-dark cursor-pointer pt-1 border-t border-brass-hair">
-                <input id="sGuides" type="checkbox" class="folio-chk" />
-                <span id="lblStickerGuides">48mm Print &amp; Safe Guides</span>
-              </label>
+
             </div>
           </div>
 `;

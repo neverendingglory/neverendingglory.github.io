@@ -1,3 +1,10 @@
+## 43.03
+
+- Create omits portable HTML and trim guides. Production retains the guide toggle. Organise designs replaces Manage series and houses saved seal styles.
+- Seal backs pair Field Notes with a Rumour, or Rumours with a Field Note. Specimen stats can use either lower caption. Print checks follow the active boxes.
+- Studio removes the floating stock bar and duplicate border and foil pickers. Corner previews use the active seal's rendering parameters. Background retains preview effects.
+- Design Lab uses compact desktop rows and keeps all seven rooms. Smaller screens retain scrolling.
+
 ## 43.02
 
 - Menu groups theme, density and text size under Appearance. Project contains one portable HTML download. Cleaned artwork ZIP remains under Export > Artwork files > ZIP.

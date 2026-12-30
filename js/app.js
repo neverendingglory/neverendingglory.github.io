@@ -542,7 +542,7 @@ function syncModeUI() {
   const isStickerBackMode = ui.mode === 'sticker-back';
   const isOfudaMode = ui.mode === 'ofuda';
   const isHeaderMode = ui.mode === 'header-card';
-  const showBackdropBar = document.body.dataset.workspace !== 'Production' && (isStickerMode || ui.mode === 'kit');
+  const showBackdropBar = document.body.dataset.workspace === 'Create' && (isStickerMode || ui.mode === 'kit');
   const inlineReverse = isStickerBackMode && document.body.dataset.workspace === 'Studio';
   syncReverseInspector(inlineReverse);
   const hasSurfaceBar = isStickerMode || showBackdropBar || (isStickerBackMode && !inlineReverse) || isOfudaMode || isHeaderMode;
@@ -1621,7 +1621,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.02`,
+      `Haku Press Studio v43.03`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

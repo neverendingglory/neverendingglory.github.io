@@ -8,6 +8,8 @@ P1 means an edit fails or the interface obscures essential work. P2 covers navig
 
 **Priority:** Complete before the next comprehensive Playwright/UI audit. This is a workflow-level review, not a cosmetic redesign.
 
+**43.03 progress** - Removed repeated stock and pattern choices in Studio. Check the desktop Design Lab home at 1280 x 720 and 1440 x 900, including favourites. Verify the corner gallery, saved styles under Organise designs, and the three seal back layouts with custom text on desktop and mobile. These changes supersede the Studio picker decisions in 42.99 and 43.00.
+
 **43.02 progress** - Consolidated appearance and download actions. Kept Asset Library as a direct shortcut to the shared browser. Kept the favourite-style comparison in Design Lab because it supports before/after previews and selective application. Check menu dismissal, focus return and mobile navigation during the visual review.
 
 **43.01 progress** - Consolidated backing-card palettes, retained seal sync and moved batch header colourways to Artwork files > ZIP. Standard Header formats and A4 sheets use their existing export routes. Isolated ink and export binding checks passed. Verify visual layout, real downloads and navigation on desktop and mobile.

@@ -241,8 +241,6 @@ const TPL_OUTPUT = `
 </section>
 </dialog>
               <button hidden id="btnPreflightCheck1" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-brass-dark">Run Pre-Flight Print Check</button>
-              <label class="flex items-center gap-2 text-xs font-medium text-brass-dark cursor-pointer pt-1 border-t border-brass-hair">
-                <input id="sGuides" type="checkbox" class="folio-chk" />
-                <span id="lblStickerGuides">Trim and safe guides</span>
-              </label>
+              <input id="sGuides" type="checkbox" hidden />
+
 `;

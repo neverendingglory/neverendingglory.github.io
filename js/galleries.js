@@ -203,6 +203,17 @@ function initVisualShapeSelector() {
   sync();
 }
 
+function cornerSampleKey(s) {
+  return [s.gold,s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle].join('/');
+}
+
+function cornerSample(s, cornerStyle) {
+  const size = 106 * (s.cornerScale || 1);
+  const edge = size + 16;
+  const motif = buildStickerCornerSVG({...s,cornerStyle}, 8, size, s.borderW || 1, s.keyline || 3);
+  return createSvgNode('<svg class="cornerSample" viewBox="0 0 '+edge+' '+edge+'" aria-hidden="true">'+motif+'</svg>');
+}
+
 function initCornerGallery() {
   const source = labEl('sCornerStyle');
   if (!source || source.dataset.cornerGalleryReady) return;
@@ -228,15 +239,7 @@ function initCornerGallery() {
       });
       btn.type = 'button';
       btn.dataset.value = val;
-      const fake = { ...s, cornerStyle: val, borderStyle: val === 'match' || val === 'none' ? s.borderStyle : val };
-      const cornerMarkup = buildStickerCornerSVG(fake, 24, 150, 74, 6);
-      btn.prepend(
-        createSvgNode(
-          '<svg viewBox="0 0 210 210" aria-hidden="true"><rect width="210" height="210" fill="#faf6ee"/>' +
-            cornerMarkup +
-            '</svg>'
-        )
-      );
+      btn.prepend(cornerSample(s,val));
       grid.append(btn);
     }
     sync();
@@ -244,6 +247,14 @@ function initCornerGallery() {
   }
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
+  panel.refreshCorners = () => {
+    if (!panel.open) return;
+    const active = stickers[ui.activeIdx];
+    for (const button of grid.querySelectorAll('button[data-value]')) {
+      button.querySelector('.cornerSample')?.replaceWith(cornerSample(active,button.dataset.value));
+    }
+    sync();
+  };
 }
 
 function initKnockoutGallery() {
@@ -570,19 +581,6 @@ function initLiveStageHoverPreview41() {
       return;
     }
 
-    if (btn.matches('#studioFoilSamples button[data-stock]')) {
-      const val = btn.dataset.stock;
-      if (!val || st.lockStock23) return;
-      if (!savedSnap) {
-        savedSnap = { idx, stickerPatch: { backdrop: st.backdrop, holoStyle: st.holoStyle }, cardPatch: null };
-      }
-      st.backdrop = 'holo';
-      st.holoStyle = val;
-      setPill(pickEnJa(`Previewing foil: ${btn.title}`, `箔プレビュー: ${btn.title}`));
-      renderStage();
-      return;
-    }
-
     const gal = btn.closest('.visual-gallery');
     const sumId = gal?.querySelector(':scope > summary')?.id;
     if (sumId === 'sumBorderGallery' && btn.dataset.value) {
@@ -599,7 +597,7 @@ function initLiveStageHoverPreview41() {
   };
 
   const HOVER_SEL =
-    '#featuredLooksGrid button[data-look], #studioFoilSamples button[data-stock], .visual-gallery button[data-value]';
+    '#featuredLooksGrid button[data-look], .visual-gallery button[data-value]';
 
   document.addEventListener(
     'pointerenter',

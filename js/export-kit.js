@@ -477,30 +477,15 @@ async function runPreflightPrintCheck() {
       card=st.cardOverride||sharedCard;
       for (const key of checkHeader42(st)) issues.push({level:'error',view:'header',plate:i,text:st.badgeNum+' · Header · '+say42(faults42[key])});
       const effMode = st.uraInfoMode || card.backInfoMode || 'lore';
-      const {loreRaw,rumorText} = sealBackContent(st);
-      const rumourOnly = effMode === 'rumour';
-      if (effMode === 'lore') {
-        const lLines = wrapUraBackCountLines(loreRaw, 35);
-        if (lLines > 4) {
-          uraOverflowCount++;
-          issues.push({
-            level: 'warn',
-            view: 'sticker-back',
-            plate: i,
-            text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Ura-seal field notes wrap to ${lLines} lines (max 4 fit on 48mm liner). Shorten back bio.`,
-          });
-        }
-      }
-      const limit = rumourOnly ? 6 : 2;
-      const rLines = wrapUraBackCountLines(rumorText, rumourOnly ? 26 : 38);
-      if (rLines > limit) {
+      const {mainText,stripText,noteBelow} = sealBackContent(st);
+      const boxes = [[stripText,38,2,noteBelow ? 'field note' : 'rumour']];
+      if (effMode !== 'stats') boxes.push([mainText,35,4,effMode === 'rumour' ? 'rumours' : 'field notes']);
+      for (const [copy,width,limit,label] of boxes) {
+        const count = wrapUraBackCountLines(copy,width);
+        if (count <= limit) continue;
         uraOverflowCount++;
-        issues.push({
-          level: 'warn',
-          view: 'sticker-back',
-          plate: i,
-          text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Seal back rumour wraps to ${rLines} lines (max ${limit} fit). Shorten the rumour.`,
-        });
+        issues.push({level:'warn',view:'sticker-back',plate:i,
+          text:`Plate ${i+1} (${st.titleText || 'Seal'}) - Seal back ${label} needs ${count} lines. Shorten it to ${limit} lines.`});
       }
     }
     card = priorCard42;
