@@ -1,3 +1,9 @@
+## 42.97
+
+- Studio and Production show the selected design number, title and series count. The selector displays artwork and marks the active design.
+- Manage series in Studio brings ordering, names, comparison, numbering, style transfer and data import/export together. Destructive actions ask for confirmation.
+- Production links directly to quantities, gang-run sheets and complete series export.
+
 ## 42.96
 
 - Production shows both sides of the seal and card at one physical scale. The plate captions open individual views.

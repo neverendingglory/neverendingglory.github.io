@@ -176,7 +176,7 @@ function initStickerEvents() {
       '05 | RAIJIN | #4A6FD6 | 雷神 | Thunder deity ringed by five mitsudomoe taiko drums.',
     ].join('\n');
   });
-  document.getElementById('btnRunBatchImport').addEventListener('click', () => {
+  document.getElementById('btnRunBatchImport').addEventListener('click', async () => {
     const raw = (document.getElementById('txtBatchCsv').value || '').trim();
     if (!raw) return toast('Paste at least one line first');
     const replace = document.getElementById('chkBatchReplace').checked;
@@ -235,6 +235,8 @@ function initStickerEvents() {
       created.push(next);
     });
     if (!created.length) return toast('No valid rows found');
+    if (replace && !(await studioConfirm(`Replace all ${stickers.length} current designs with ${created.length} imported designs?`, 'Replace series'))) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     if (replace) stickers = created;
     else stickers.push(...created);
     ui.activeIdx = replace ? 0 : stickers.length - created.length;
@@ -246,7 +248,9 @@ function initStickerEvents() {
   });
 
   // Series card management
-  document.getElementById('btnRenumberCards').addEventListener('click', () => {
+  document.getElementById('btnRenumberCards').addEventListener('click', async () => {
+    if (!(await studioConfirm(`Overwrite the numbers of all ${stickers.length} designs in the current order, starting at 01? Prefixes stay unchanged.`, 'Renumber series'))) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     stickers.forEach((st, i) => {
       st.badgeNum = String(i + 1).padStart(2, '0');
     });
@@ -255,7 +259,9 @@ function initStickerEvents() {
     renderStage();
     toast(`Renumbered ${stickers.length} plates (01–${String(stickers.length).padStart(2, '0')})`);
   });
-  document.getElementById('btnSyncAllCards').addEventListener('click', () => {
+  document.getElementById('btnSyncAllCards').addEventListener('click', async () => {
+    if (!(await studioConfirm(`Copy the current style, typography, layout and artwork placement to the other ${stickers.length - 1} designs?`, 'Apply style to series'))) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     const src = stickers[ui.activeIdx];
     const syncKeys = [...STYLE_PRESET_KEYS, ...SYNC_CARD_EXTRA_KEYS];
     stickers.forEach((st, idx) => {
@@ -299,8 +305,10 @@ function initStickerEvents() {
     else renderStage();
     toast(`Duplicated as No. ${nextNum}`);
   });
-  document.getElementById('btnDelCard').addEventListener('click', () => {
+  document.getElementById('btnDelCard').addEventListener('click', async () => {
     if (stickers.length <= 1) return toast('Keep at least 1 card in series');
+    if (!(await studioConfirm(`Delete ${designNumber(stickers[ui.activeIdx], ui.activeIdx)} ${labEl("seriesTitle").textContent} from this series?`, 'Delete current design'))) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
     stickers.splice(ui.activeIdx, 1);
     ui.activeIdx = Math.max(0, ui.activeIdx - 1);
     commitHistoryNow();

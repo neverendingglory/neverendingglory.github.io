@@ -67,7 +67,7 @@ const I18N_ID_MAP = {
     '단축키',
     'แป้นพิมพ์ลัด',
   ],
-  btnSeriesMenu: ['Series', 'シリーズ', '系列', '系列', '시리즈', 'ชุด'],
+
   toggleLayers98: ['Layers', 'レイヤー', '圖層', '图层', '레이어', 'เลเยอร์'],
   layerTitle98: ['Title', 'タイトル', '標題', '标题', '제목', 'ชื่อ'],
   layerArt98: ['Artwork', '原画', '原畫', '原画', '그림', 'ภาพ'],
@@ -97,22 +97,32 @@ const I18N_ID_MAP = {
   btnStickerGrid: ['All Grid', '一覧', '全部網格', '全部网格', '전체 보기', 'ตารางทั้งหมด'],
   fitMobile: ['Fit', '全体', '適配', '适配', '맞춤', 'พอดีจอ'],
   btnZoomFit: ['Fit', '全体', '適配', '适配', '맞춤', 'พอดีจอ'],
+  btnManageSeries: ['Manage series', 'シリーズ管理', '管理系列', '管理系列', '시리즈 관리', 'จัดการชุด'],
+  seriesHeading: ['Manage series', 'シリーズ管理', '管理系列', '管理系列', '시리즈 관리', 'จัดการชุด'],
+  seriesDone: ['Done', '完了', '完成', '完成', '완료', 'เสร็จ'],
+  seriesEarlier: ['Move earlier', '前へ移動', '往前移', '向前移', '앞으로 이동', 'เลื่อนขึ้น'],
+  seriesLater: ['Move later', '後ろへ移動', '往後移', '向后移', '뒤로 이동', 'เลื่อนลง'],
+  seriesNames: ['Edit series names', 'シリーズ名簿を編集', '編輯系列名稱', '编辑系列名称', '시리즈 이름 편집', 'แก้ไขชื่อในชุด'],
+  seriesRun: ['Print quantities and costs', '部数と費用', '印量與成本', '印量和成本', '인쇄 수량 및 비용', 'จำนวนพิมพ์และต้นทุน'],
+  seriesSheets: ['Print gang-run sheets', '面付けシート印刷', '合版印刷', '合版印刷', '합판 인쇄', 'พิมพ์แบบรวม'],
+  seriesKit: ['Export complete series kit', 'シリーズ一式を書き出す', '匯出整個系列', '导出整个系列', '전체 시리즈 내보내기', 'ส่งออกทั้งชุด'],
+  btnRenumberCards: ['Renumber all designs from 01', '全作品に01から連番を振る', '全部從01重新編號', '全部从01重新编号', '전체 번호를 01부터 다시 지정', 'เรียงเลขใหม่ทั้งหมดจาก 01'],
+  btnSyncAllCards: ['Apply current style to all designs', '全作品に現在のスタイルを適用', '套用目前樣式到全部設計', '应用当前样式到所有设计', '현재 스타일 전체 적용', 'ใช้สไตล์ปัจจุบันกับทุกแบบ'],
+  btnBatchImport: ['Import or export series data', 'シリーズデータの読み込み・書き出し', '匯入或匯出系列資料', '导入或导出系列数据', '시리즈 가져오기 및 내보내기', 'นำเข้าหรือส่งออกข้อมูลชุด'],
+  btnDelCard: ['Delete current design', '現在の作品を削除', '刪除目前設計', '删除当前设计', '현재 디자인 삭제', 'ลบแบบปัจจุบัน'],
+  btnResetPlate: ['Reset current design', '現在の作品を初期化', '重設目前設計', '重置当前设计', '현재 디자인 초기화', 'รีเซ็ตแบบปัจจุบัน'],
   lblSeriesPlates: ['Series', 'シリーズ版面', '系列版面', '系列版面', '시리즈 플레이트', 'ชุดสติกเกอร์'],
-  btnSyncAllCards: ['Sync Style', '書式統一', '同步樣式', '同步样式', '스타일 동기화', 'ซิงก์สไตล์'],
-  btnBatchImport: ['Batch', '一括', '批次', '批量', '일괄', 'นำเข้าชุด'],
-  btnAddCard: ['+ Add', '+ 追加', '+ 新增', '+ 新增', '+ 추가', '+ เพิ่ม'],
+  btnAddCard: ['Add new design', '+ 追加', '+ 新增', '+ 新增', '+ 추가', '+ เพิ่ม'],
   btnCreatePreflight: ['Check whole series','シリーズ全体を確認','檢查整個系列','检查整个系列','전체 시리즈 확인','ตรวจสอบทั้งชุด'],
   btnCreateSetMockup: ['Full set mockup · 1800 × 1200 PNG','セット画像 · 1800 × 1200 PNG','整套預覽 · 1800 × 1200 PNG','整套预览 · 1800 × 1200 PNG','세트 이미지 · 1800 × 1200 PNG','ภาพทั้งชุด · 1800 × 1200 PNG'],
   btnCreateSocialMockup: ['Social mockup · 1200 × 1200 PNG','SNS用画像 · 1200 × 1200 PNG','社群預覽 · 1200 × 1200 PNG','社交预览 · 1200 × 1200 PNG','SNS 이미지 · 1200 × 1200 PNG','ภาพโซเชียล · 1200 × 1200 PNG'],
-  btnComparePair: ['Compare','比較','比較','比较','비교','เปรียบเทียบ'],
-  btnDupCard: ['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา'],
-  btnResetPlate: ['Reset', '初期化', '重設', '重置', '초기화', 'รีเซ็ต'],
+  btnComparePair: ['Compare designs','比較','比較','比较','비교','เปรียบเทียบ'],
+  btnDupCard: ['Duplicate current design', '複製', '複製', '复制', '복제', 'ทำสำเนา'],
   btnResetBackingCard: ['Reset Card', '台紙初期化', '重設背卡', '重置背卡', '카드 초기화', 'รีเซ็ตการ์ด'],
   btnProofSplit: ['Split', '分割比較', '分割對比', '分割对比', '분할 비교', 'แบ่งจอเทียบ'],
   btnCardRound: ['2.5mm R', '角丸2.5R', '圓角2.5R', '圆角2.5R', '모서리 2.5R', 'มุมโค้ง 2.5R'],
   btnExpFrontPsd: ['Front PSD', '表面 PSD', '正面 PSD', '正面 PSD', '앞면 PSD', 'PSD หน้า'],
   btnExpBackPsd: ['Back PSD', '裏面 PSD', '背面 PSD', '背面 PSD', '뒷면 PSD', 'PSD หลัง'],
-  btnDelCard: ['Del', '削除', '刪除', '删除', '삭제', 'ลบ'],
   btnSideCard: [
     'Edit 63×88 Backing Card',
     '63×88 台紙を編集',
@@ -2954,6 +2964,7 @@ function tStageInfoText(key, vars) {
 const _i18nTextNodeOrig = new WeakMap();
 const _i18nSkipTags = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SVG']);
 const _i18nSkipIds = new Set([
+  'btnSeriesMenu', 'seriesChoices',
   'previewMount',
   'seriesStrip',
   'creditsList',
@@ -3099,12 +3110,7 @@ function applyStudioLanguage() {
   window._syncArtLockButton?.();
   window.localizeLabGroups?.();
   window.localizeCreateExtras?.();
-  const addPlate98 = document.getElementById('addPlate98');
-  if (addPlate98) {
-    addPlate98.title = I18N_ID_MAP.btnAddCard[idx];
-    addPlate98.setAttribute('aria-label', addPlate98.title);
-    document.getElementById('toggleLayers98').title = I18N_ID_MAP.toggleLayers98[idx];
-  }
+  document.getElementById('toggleLayers98').title = I18N_ID_MAP.toggleLayers98[idx];
   window.localizeProjectLibrary?.();
   translateLabDom();
   window.refreshLabHome63?.();

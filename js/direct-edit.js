@@ -543,7 +543,7 @@ function initStageContextMenu() {
     items.push([getShowSelectionBoxes() ? 'Hide selection handles' : 'Show selection handles', () => {
       labEl('btnToggleHandles')?.click();
     }]);
-    items.push(['Duplicate active plate', () => labEl('btnDupCard')?.click()]);
+    if (document.body.dataset.workspace !== 'Production') items.push(['Duplicate current design', () => labEl('btnDupCard')?.click()]);
 
     menu.replaceChildren();
     for (const [label, fn] of items) {

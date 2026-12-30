@@ -3309,7 +3309,7 @@ function installLabShell(open, dlg) {
     ['layerTitle98','text','sTitleText'], ['layerArt98','colors','sArtScale'],
     ['layerBorder98','border','sBorderStyle']
   ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
-  labEl('addPlate98').onclick = () => labEl('btnAddCard').click();
+  labEl('seriesNames').onclick = () => open('Series names');
   // Reparent the original controls so shortcuts and listeners stay attached.
   const phoneTools = labEl('phoneTools73');
   function arrangeTools98(inLab = dlg.open) {
@@ -3523,6 +3523,7 @@ function installLabShell(open, dlg) {
     const prevWorkspace42 = document.body.dataset.workspace;
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
     document.body.dataset.workspace = mode.value;
+    if (prevWorkspace42 !== mode.value) renderSeriesStrip();
     document.getElementById('sidebarResizer')?.restoreWidth?.();
     arrangeTools98();
     if (mode.value === 'Studio' && prevWorkspace42 === 'Create') {

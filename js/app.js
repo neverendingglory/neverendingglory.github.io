@@ -676,7 +676,8 @@ function init() {
   const resetPlateBtn = document.getElementById('btnResetPlate');
   if (resetPlateBtn) {
     resetPlateBtn.addEventListener('click', async () => {
-      if (!(await studioConfirm('Reset this sticker plate style to defaults? (Your head art stays intact)', 'Reset Plate'))) return;
+      if (!(await studioConfirm('Reset the current design, including artwork placement and seal back details? Its artwork, number, title, plate text and backing card are kept.', 'Reset current design'))) return;
+      if (historyDebounceTimer !== null) commitHistoryNow();
       resetActiveSticker();
     });
   }
@@ -1634,7 +1635,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.96`,
+      `Haku Press Studio v42.97`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

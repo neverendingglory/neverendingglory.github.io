@@ -281,7 +281,8 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 
 ## 2026-12-30 — Update 007: Series management and visual design selector
 
-**Status:** Pending implementation
+**Status:** Implemented - awaiting visual and regression testing
+**Target version:** 42.97
 **Basis:** Review of the Production Series dropdown screenshot.
 
 ### P1 — Contextual design selector
@@ -296,7 +297,15 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 - Lightweight syntax and existing project validation checks only; no Playwright, screenshot galleries or comprehensive regression testing. Report changed files, assumptions and limitations.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+**42.97 - Batch 4**
+
+- Studio and Production share a selector with the badge number, title, count and project artwork. Designs without artwork use the existing colour swatch. The sidebar toggle and favourites shelf retain their separate functions.
+- Studio offers Add, Duplicate and Manage series. Management includes keyboard and drag ordering, comparison, Series names, renumbering, style transfer, data import/export, reset and deletion. Moving designs preserves badge numbers. Explicit renumbering retains prefixes. Confirmations precede bulk overwrites, reset and deletion. Changes use the existing history.
+- Production routes to quantities and costs, gang-run sheets and the complete series kit. Creative series actions remain in Studio. Create retains its multi-design strip.
+- Changed index.html, css/printshop.css, js/ui-sync.js, js/desk.js, js/atelier.js, js/direct-edit.js, js/events-sticker.js, js/i18n.js, js/app.js, js/state.js, sw.js, VERSION, CHANGELOG.md, PROJECT_MAP.md and UPDATE_LOG.md.
+- Passed node --check for all nine changed scripts, git diff --check and python -X utf8 check_studio.py. No remaining runtime references to addPlate98 or the retired strip caches.
+- Deferred visual and interaction checks for phone menu placement, keyboard focus, drag ordering, undo, shared and custom backing cards, output scope, translated text and contrast across the four themes. No Playwright or gallery run.
+- Next is Update 008, Design Lab organisation and visual-first consistency.
 
 ---
 

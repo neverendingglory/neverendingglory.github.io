@@ -130,168 +130,147 @@ function populateFontDropdowns() {
   }
 }
 
-let _dragSeriesIdx = null;
-// drag plates to reorder your lineup (standard, gid, marbled, chase, secret rare, etc.)
-let _lastSeriesStripSig42 = '';
-let _lastFilmstripSig42 = '';
+function designNumber(item, index) {
+  return (item.badgePrefix || '') + (item.badgeNum || String(index + 1).padStart(2, '0'));
+}
+
+function selectSeriesDesign(index) {
+  if (index === ui.activeIdx) return;
+  ui.activeIdx = index;
+  syncAllControls();
+  loadActiveFonts().then(renderStage);
+}
+
+function moveSeriesDesign(from, to) {
+  if (document.body.dataset.workspace === 'Production' || from === to ||
+      !stickers[from] || !stickers[to]) return;
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  const [design] = stickers.splice(from, 1);
+  stickers.splice(to, 0, design);
+  ui.activeIdx = to;
+  commitHistoryNow();
+  syncAllControls();
+  loadActiveFonts().then(renderStage);
+}
+
+function enableSeriesOrdering(container) {
+  let dragged;
+  container.addEventListener('dragstart', e => {
+    dragged = e.target.closest('button[draggable=true]');
+    if (!dragged) return;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragged.dataset.sidx);
+    dragged.classList.add('series-plate-dragging');
+  });
+  function clear() {
+    dragged?.classList.remove('series-plate-dragging');
+    container.querySelectorAll('.series-plate-over').forEach(b => b.classList.remove('series-plate-over'));
+    dragged = null;
+  }
+  container.addEventListener('dragend', clear);
+  container.addEventListener('dragover', e => {
+    const row = e.target.closest('[data-sidx]');
+    if (!dragged || !row || row === dragged) return;
+    e.preventDefault();
+    row.classList.add('series-plate-over');
+  });
+  container.addEventListener('dragleave', e => e.target.closest('[data-sidx]')?.classList.remove('series-plate-over'));
+  container.addEventListener('drop', e => {
+    const row = e.target.closest('[data-sidx]');
+    if (!dragged || !row) return;
+    e.preventDefault();
+    const from = Number(dragged.dataset.sidx);
+    clear();
+    moveSeriesDesign(from, Number(row.dataset.sidx));
+    container.querySelector('[aria-pressed=true]')?.focus();
+  });
+}
+
+// Reuse the project art URL and custom backing indicator across all three views.
+function seriesDesignButton(item, index, view) {
+  const b = document.createElement('button');
+  const film = view === 'film', active = ui.activeIdx === index;
+  const number = designNumber(item, index);
+  const name = item.titleText || item.name || 'Untitled';
+  b.type = 'button';
+  b.dataset[film ? 'fidx' : 'sidx'] = index;
+  b.setAttribute('aria-pressed', String(active));
+  b.title = number + ' ' + name + (item.cardOverride ? ' (Custom backing card)' : '');
+  b.setAttribute('aria-label', b.title);
+  if (view === 'strip') b.className = 'shrink-0 px-2 py-1 border text-[11px] flex items-center gap-1.5 ' +
+    (active ? 'bg-sumi text-washi-sheet border-sumi' : 'bg-washi-sheet text-sumi-soft border-brass-rule');
+  b.draggable = view === 'strip' || view === 'order';
+  const frame = document.createElement('span');
+  frame.className = film ? 'film-thumb' : 'lab-plate-frame';
+  frame.style.backgroundColor = item.col1 || '#202421';
+  if (film) frame.style.borderColor = item.gold || '#b89455';
+  const art = getStickerArtUrl(item);
+  if (art) {
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    img.loading = 'lazy';
+    img.src = art;
+    frame.append(img);
+  }
+  const label = document.createElement('span');
+  label.className = film ? 'film-num' : 'series-label';
+  label.textContent = film ? item.badgeNum || index + 1 : number + ' ' + name;
+  b.append(frame, label);
+  if (item.cardOverride) {
+    const pip = document.createElement('span');
+    pip.className = 'plate-indep-dot';
+    b.append(pip);
+  }
+  b.onclick = () => selectSeriesDesign(index);
+  return b;
+}
+
+let lastSeriesSignature = '';
 function renderSeriesStrip() {
   document.body.dataset.seriesCount = String(stickers.length);
-  const el = document.getElementById('seriesStrip');
-  const sig = stickers
-    .map((item, i) => {
-      const art = getStickerArtUrl(item) || '';
-      const artKey = art.length > 96 ? art.length + ':' + art.slice(0, 24) + art.slice(-16) : art;
-      return `${i === ui.activeIdx ? 1 : 0}|${item.col1 || ''}|${item.badgeNum || ''}|${item.titleText || ''}|${item.cardOverride ? 1 : 0}|${artKey}`;
-    })
-    .join('\n');
-  if (el && el.children.length === stickers.length && sig === _lastSeriesStripSig42) {
-    renderStagePlateFilmstrip();
-    return;
+  const item = stickers[ui.activeIdx];
+  labEl('seriesNumber').textContent = designNumber(item, ui.activeIdx);
+  labEl('seriesTitle').textContent = item.titleText || item.name || 'Untitled';
+  labEl('seriesCount').textContent = '(' + stickers.length + ')';
+  const trigger = labEl('btnSeriesMenu');
+  trigger.title = [labEl('seriesNumber').textContent, labEl('seriesTitle').textContent,
+    '(' + stickers.length + ')'].join(' ');
+  trigger.setAttribute('aria-label', trigger.title);
+  if (labEl('seriesManager').open) renderSeriesChoices(true);
+  else if (labEl('menuSeriesPopover').matches(':popover-open')) renderSeriesChoices(false);
+  const strip = labEl('seriesStrip');
+  const create = document.body.dataset.workspace === 'Create';
+  const sig = [create, ui.activeIdx, ...stickers.map(st => {
+    const url = getStickerArtUrl(st) || '';
+    return [st.badgePrefix, st.badgeNum, st.titleText, st.name, st.col1, st.gold, !!st.cardOverride,
+      url.length, url.slice(0, 64), url.slice(-16)].join('|');
+  })].join('\n');
+  if (sig !== lastSeriesSignature) {
+    lastSeriesSignature = sig;
+    strip.replaceChildren(...(create && stickers.length > 1 ?
+      stickers.map((st, i) => seriesDesignButton(st, i, 'strip')) : []));
+    const selected = strip.querySelector('[aria-pressed=true]');
+    if (selected) strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+    labEl('stagePlateFilmstrip').replaceChildren();
   }
-  _lastSeriesStripSig42 = sig;
-  const last = el.querySelector('.bg-sumi')?.dataset.sidx;
-  el.innerHTML = stickers
-    .map((item, i) => {
-      const active = i === ui.activeIdx;
-      const cls = active
-        ? 'bg-sumi text-washi-sheet font-semibold border-sumi'
-        : 'bg-washi-sheet text-sumi-soft hover:border-sumi border-brass-rule';
-      const ownCardPip = item.cardOverride
-        ? '<span class="plate-indep-dot" title="Custom per-plate backing card"></span>'
-        : '';
-      return `<button draggable="true" data-sidx="${i}" aria-pressed="${active}" title="${item.cardOverride ? 'Custom backing card · ' : ''}Click to edit · Drag to reorder" class="shrink-0 px-2 py-1 rounded-[2px] border text-[11px] flex items-center gap-1.5 transition cursor-pointer ${cls}">
-        <span class="lab-plate-frame" style="background:${escXml(item.col1)}">${getStickerArtUrl(item) ? `<img draggable="false" alt="" src="${escXml(getStickerArtUrl(item))}"/>` : ''}</span>
-        <span class="font-mono text-[10px]">${escXml(item.badgeNum || i + 1)}</span>
-        <span>· ${escXml(item.titleText)}</span>${ownCardPip}
-      </button>`;
-    })
-    .join('');
-  if (last !== String(ui.activeIdx)) {
-    const active = el.querySelector('.bg-sumi');
-    if (active)
-      el.scrollLeft +=
-        active.getBoundingClientRect().left -
-        el.getBoundingClientRect().left -
-        (el.clientWidth - active.offsetWidth) / 2;
-  }
-  el.querySelectorAll('button[data-sidx]').forEach((b) => {
-    const idx = parseInt(b.dataset.sidx, 10);
-    b.addEventListener('click', () => {
-      ui.activeIdx = idx;
-      syncAllControls();
-      loadActiveFonts().then(renderStage);
-    });
-    b.addEventListener('dragstart', (e) => {
-      _dragSeriesIdx = idx;
-      b.classList.add('series-plate-dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    b.addEventListener('dragend', () => {
-      _dragSeriesIdx = null;
-      el.querySelectorAll('button[data-sidx]').forEach((n) =>
-        n.classList.remove('series-plate-dragging', 'series-plate-over')
-      );
-    });
-    b.addEventListener('dragover', (e) => {
-      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
-      e.preventDefault();
-      b.classList.add('series-plate-over');
-    });
-    b.addEventListener('dragleave', () => b.classList.remove('series-plate-over'));
-    b.addEventListener('drop', (e) => {
-      e.preventDefault();
-      b.classList.remove('series-plate-over');
-      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
-      const [moved] = stickers.splice(_dragSeriesIdx, 1);
-      stickers.splice(idx, 0, moved);
-      ui.activeIdx = idx;
-      _dragSeriesIdx = null;
-      commitHistoryNow();
-      syncAllControls();
-      renderStage();
-      toast('Reordered series plates');
-    });
-  });
   renderStagePlateFilmstrip();
 }
 
 function renderStagePlateFilmstrip() {
-  const bar = document.getElementById('stagePlateFilmstrip');
-  if (!bar) return;
-  const hide =
-    stickers.length < 2 ||
-    ui.stickerGrid ||
-    ui.mode === 'header-card' ||
-    ui.mode === 'ofuda';
-  bar.hidden = hide;
-  if (hide) return;
-  const filmSig = stickers
-    .map((item, i) => {
-      const art = getStickerArtUrl(item) || '';
-      const artKey = art.length > 96 ? art.length + ':' + art.slice(0, 24) + art.slice(-16) : art;
-      return `${i === ui.activeIdx ? 1 : 0}|${item.col1 || ''}|${item.gold || ''}|${item.badgeNum || ''}|${item.titleText || ''}|${item.cardOverride ? 1 : 0}|${artKey}`;
-    })
-    .join('\n');
-  if (bar.children.length === stickers.length + 1 && filmSig === _lastFilmstripSig42) return;
-  _lastFilmstripSig42 = filmSig;
-  bar.innerHTML =
-    stickers
-      .map((item, i) => {
-        const active = i === ui.activeIdx;
-        const art = getStickerArtUrl(item);
-        const label = `${item.badgeNum || i + 1} · ${item.titleText || ''}${item.cardOverride ? ' (Custom Card)' : ''}`.trim();
-        const ownPip = item.cardOverride ? '<span class="plate-indep-dot" aria-hidden="true"></span>' : '';
-        return `<button type="button" draggable="true" data-fidx="${i}" aria-pressed="${active}" title="${escXml(label)} · Drag to reorder">
-          <span class="film-thumb" style="background:${escXml(item.col1 || '#202421')};border-color:${escXml(item.gold || '#b89455')}">${art ? `<img alt="" src="${escXml(art)}" draggable="false"/>` : ''}</span>
-          <span class="film-num">${escXml(item.badgeNum || String(i + 1).padStart(2, '0'))}</span>${ownPip}
-        </button>`;
-      })
-      .join('') +
-    `<button type="button" class="film-add" id="btnFilmstripAdd" title="Add new plate">+</button>`;
-  bar.querySelectorAll('button[data-fidx]').forEach((b) => {
-    const idx = parseInt(b.dataset.fidx, 10);
-    b.addEventListener('click', () => {
-      if (Number.isNaN(idx) || idx === ui.activeIdx) return;
-      ui.activeIdx = idx;
-      syncAllControls();
-      loadActiveFonts().then(renderStage);
-    });
-    b.addEventListener('dragstart', (e) => {
-      _dragSeriesIdx = idx;
-      b.classList.add('series-plate-dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    b.addEventListener('dragend', () => {
-      _dragSeriesIdx = null;
-      bar.querySelectorAll('button[data-fidx]').forEach((n) =>
-        n.classList.remove('series-plate-dragging', 'series-plate-over')
-      );
-    });
-    b.addEventListener('dragover', (e) => {
-      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
-      e.preventDefault();
-      b.classList.add('series-plate-over');
-    });
-    b.addEventListener('dragleave', () => b.classList.remove('series-plate-over'));
-    b.addEventListener('drop', (e) => {
-      e.preventDefault();
-      b.classList.remove('series-plate-over');
-      if (_dragSeriesIdx === null || _dragSeriesIdx === idx) return;
-      const [moved] = stickers.splice(_dragSeriesIdx, 1);
-      stickers.splice(idx, 0, moved);
-      ui.activeIdx = idx;
-      _dragSeriesIdx = null;
-      commitHistoryNow();
-      syncAllControls();
-      renderStage();
-      toast('Reordered series plates');
-    });
-  });
-  const addBtn = bar.querySelector('#btnFilmstripAdd');
-  if (addBtn) {
-    addBtn.addEventListener('click', () => {
-      document.getElementById('btnAddCard')?.click();
-    });
+  const bar = labEl('stagePlateFilmstrip');
+  bar.hidden = stickers.length < 2 || ui.stickerGrid || ['header-card', 'ofuda'].includes(ui.mode);
+  if (bar.hidden || bar.childElementCount) return;
+  bar.append(...stickers.map((st, i) => seriesDesignButton(st, i, 'film')));
+  if (document.body.dataset.workspace === 'Create') {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'film-add';
+    add.id = 'btnFilmstripAdd';
+    add.title = 'Add new design';
+    add.textContent = '+';
+    add.onclick = () => labEl('btnAddCard').click();
+    bar.append(add);
   }
 }
 
@@ -1241,7 +1220,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     if (Object.hasOwn(sealBackDefaults, prop)) syncSealBackReset(stickers[ui.activeIdx]);
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);
     if (valId) document.getElementById(valId).textContent = fmtFn ? fmtFn(val) : val;
-    if (prop === 'titleText' || prop === 'badgeNum' || prop === 'col1') {
+    if (prop === 'titleText' || prop === 'badgeNum' || prop === 'badgePrefix' || prop === 'col1') {
       renderSeriesStrip();
     }
     if (prop === 'tategakiText') {

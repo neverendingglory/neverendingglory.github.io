@@ -86,7 +86,7 @@
     <div id="headerLabGroup" role="group" aria-label="Editing tools"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
 <button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers" title="Manage seal layers, extra motifs &amp; depth order">Layers</button>
 <button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
-    <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" title="Batch import, sync cards &amp; manage series plates">Series</button>
+    <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" aria-controls="menuSeriesPopover"><span id="seriesNumber"></span><span id="seriesTitle"></span><span id="seriesCount"></span></button>
     <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" aria-controls="studioSidebar" aria-expanded="true" type="button" class="items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi" title="View prism seal alongside 63×88 mm backing card front &amp; back">
           Full Kit (Seal + Card)
         </button>
@@ -171,18 +171,40 @@
 <button id="btnCopyPng" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy active plate PNG directly to clipboard">Copy PNG</button>
 <button id="btnSharePng" type="button" class="hidden ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Share active plate PNG to Photos or apps">Share PNG</button>
   </div>
-  <div popover id="menuSeriesPopover" class="header-popover">
+  <div popover id="menuSeriesPopover" class="header-popover" aria-labelledby="lblSeriesPlates">
     <strong id="lblSeriesPlates" class="menu-sec-lbl">Series</strong>
-    <button id="btnAddCard" class="ink-btn px-2 py-0.5 text-[10px] font-semibold text-sumi" title="Add a new plate to the series">+ Add</button>
-    <button id="btnDupCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Duplicate the active plate">Dup</button>
-    <button type="button" class="ink-btn px-1.5 py-0.5 text-[10px]" id="btnComparePair" title="Compare two series plates side-by-side">Compare</button>
-            <button id="btnRenumberCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi" title="Sequentially renumber plates 01, 02, 03… (drag plates to reorder)">01..N</button>
-            <button id="btnSyncAllCards" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-brass-dark" title="Copy active border, font &amp; layout geometry to every card while keeping each card's colors, number &amp; head">Sync Style</button>
-            <button id="btnBatchImport" type="button" class="ink-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold text-oxblood" title="Batch import series plates from pasted text or CSV">Batch</button>
-            <button id="btnResetPlate" type="button" title="Reset active seal style to defaults (keeps artwork)" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-sumi">Reset</button>
-            <button id="btnDelCard" class="ink-btn px-1.5 py-0.5 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash" title="Delete the active plate from this series">Del</button>
+    <div id="seriesChoices" role="group" aria-labelledby="lblSeriesPlates"></div>
+    <div id="seriesStudioActions">
+      <button id="btnAddCard">Add new design</button>
+      <button id="btnDupCard">Duplicate current design</button>
+      <button id="btnManageSeries" aria-haspopup="dialog">Manage series</button>
+    </div>
+    <div id="seriesPrintActions" hidden>
+      <button id="seriesRun">Print quantities and costs</button>
+      <button id="seriesSheets">Print gang-run sheets</button>
+      <button id="seriesKit">Export complete series kit</button>
+    </div>
   </div>
 </header>
+  <dialog id="seriesManager" aria-labelledby="seriesHeading">
+    <div class="series-heading"><h2 id="seriesHeading">Manage series</h2>
+      <button id="seriesDone" autofocus>Done</button>
+    </div>
+    <div id="seriesOrder"></div>
+    <div class="series-actions">
+      <button id="seriesEarlier">Move earlier</button>
+      <button id="seriesLater">Move later</button>
+      <button id="btnComparePair">Compare designs</button>
+      <button id="seriesNames">Edit series names</button>
+      <button id="btnRenumberCards">Renumber all designs from 01</button>
+      <button id="btnSyncAllCards">Apply current style to all designs</button>
+      <button id="btnBatchImport">Import or export series data</button>
+    </div>
+    <div class="series-actions series-danger">
+      <button id="btnResetPlate">Reset current design</button>
+      <button id="btnDelCard">Delete current design</button>
+    </div>
+  </dialog>
   <!-- Main workspace -->
   <div class="flex-1 flex flex-col-reverse lg:flex-row min-h-0">
 
@@ -191,7 +213,6 @@
 
       <!-- Active Sticker Series Strip -->
       <div id="seriesStripWrap91" class="px-2.5 py-2 border-b border-brass-rule bg-washi-ground/75 shrink-0">
-        <button id="addPlate98" type="button" title="Add plate" aria-label="Add plate">+</button>
         <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
       </div>
 

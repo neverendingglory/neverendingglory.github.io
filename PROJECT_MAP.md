@@ -153,7 +153,7 @@ python3 deploy.py
 When a change moves a feature or adds a key entry point or test, update the affected row here. Keep release history in `CHANGELOG.md`.
 
 ## Studio and Production navigation
-`arrangeTools98` in `js/atelier.js` moves the existing buttons between workspaces. Series actions live in `#menuSeriesPopover` in `index.html`. `renderSeriesStrip` supplies the count used by `css/printshop.css`. Keep preflight recheck available on single-plate projects. Test with `tests/navigation4198.py` and `tests/contextual4191.py`.
+`arrangeTools98` in `js/atelier.js` moves the existing buttons between workspaces. `installSeriesSelector` in `js/desk.js` shares one artwork list between `#menuSeriesPopover` and the Studio-only `#seriesManager`. `js/ui-sync.js` owns selection, reordering, artwork buttons and the Create strip. `js/events-sticker.js` handles series mutations and data import/export. Reset uses `js/app.js` and `js/state.js`. Production reuses Print run and the sheets and kit groups in `js/output.js`. Keep preflight recheck available on single-plate projects. Test with `tests/navigation4198.py` and `tests/contextual4191.py`.
 
 ## Offline interaction audit
 

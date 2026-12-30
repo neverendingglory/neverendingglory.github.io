@@ -188,6 +188,7 @@ function installDeskChrome() {
   );
 
   for (const menu of document.querySelectorAll('.header-popover')) {
+    if (menu.id === 'menuSeriesPopover') continue;
     const trigger = document.querySelector('[popovertarget="' + menu.id + '"]');
     function align() {
       const rect = trigger.getBoundingClientRect();
@@ -219,7 +220,6 @@ function installDeskChrome() {
       const item = e.target.closest('button,input');
       if (menu.id === 'uraBackPopover' || !item || item.hasAttribute('popovertarget')) return;
       if (menu.matches(':popover-open')) menu.hidePopover();
-      if (menu.id === 'menuSeriesPopover' && trigger.closest('#phoneTools73')) labEl('menuFilesPopover').hidePopover();
       if (item.dataset.output) labEl(item.dataset.output).click();
     });
   }
@@ -227,6 +227,7 @@ function installDeskChrome() {
   installVisualGalleries();
   installStudioChoices();
   installPressOutput();
+  installSeriesSelector();
   installDirectEditing();
   installAppearancePanel();
   installMobileTabletUx();
@@ -1870,4 +1871,93 @@ function installContextualControls91() {
     b.addEventListener('click', () => requestAnimationFrame(syncContextualControls91));
   });
   syncContextualControls91();
+}
+
+function renderSeriesChoices(manage) {
+  const list = labEl('seriesChoices');
+  const focused = list.contains(document.activeElement);
+  const production = document.body.dataset.workspace === 'Production';
+  labEl('seriesStudioActions').hidden = production;
+  labEl('seriesPrintActions').hidden = !production;
+  list.replaceChildren(...stickers.map((st, i) => seriesDesignButton(st, i, manage ? 'order' : 'choice')));
+  if (manage) {
+    labEl('seriesEarlier').disabled = ui.activeIdx === 0;
+    labEl('seriesLater').disabled = ui.activeIdx === stickers.length - 1;
+    for (const id of ['btnComparePair', 'btnSyncAllCards', 'btnDelCard'])
+      labEl(id).disabled = stickers.length < 2;
+    const active = list.children[ui.activeIdx];
+    if (focused) active.focus();
+    active.scrollIntoView({block:'nearest'});
+  }
+}
+
+function installSeriesSelector() {
+  const menu = labEl('menuSeriesPopover'), trigger = labEl('btnSeriesMenu');
+  const manager = labEl('seriesManager'), list = labEl('seriesChoices');
+  enableSeriesOrdering(list);
+  enableSeriesOrdering(labEl('seriesStrip'));
+  function align() {
+    const rect = trigger.getBoundingClientRect();
+    const below = innerHeight - rect.bottom - 14, above = rect.top - 14;
+    const up = below < 320 && above > below;
+    menu.style.maxHeight = Math.max(0, up ? above : below) + 'px';
+    menu.style.top = up ? 'auto' : rect.bottom + 6 + 'px';
+    menu.style.bottom = up ? innerHeight - rect.top + 6 + 'px' : 'auto';
+    menu.style.left = Math.max(8, Math.min(rect.left, innerWidth - 8 - Math.min(340, innerWidth - 16))) + 'px';
+  }
+  menu.addEventListener('beforetoggle', e => {
+    if (e.newState !== 'open') return;
+    renderSeriesChoices(false);
+    align();
+  });
+  menu.addEventListener('toggle', () => {
+    if (menu.matches(':popover-open')) list.children[ui.activeIdx]?.focus();
+    else if (!manager.open) list.replaceChildren();
+  });
+  function realign() {
+    if (menu.matches(':popover-open')) align();
+  }
+  window.addEventListener('resize', realign);
+  labEl('menuFilesPopover').addEventListener('scroll', realign);
+  list.addEventListener('keydown', e => {
+    const i = Number(e.target.closest('[data-sidx]')?.dataset.sidx);
+    const dest = {ArrowDown:i+1, ArrowUp:i-1, Home:0, End:stickers.length-1}[e.key];
+    if (!Number.isInteger(dest)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    list.children[Math.max(0, Math.min(stickers.length-1, dest))].focus();
+  });
+  menu.addEventListener('click', e => {
+    if (!e.target.closest('button')) return;
+    menu.hidePopover();
+    if (trigger.closest('#phoneTools73')) {
+      labEl('menuFilesPopover').hidePopover();
+      labEl('btnHeaderMenu').focus();
+    } else trigger.focus();
+  }, true);
+  labEl('btnManageSeries').onclick = () => {
+    labEl('seriesOrder').append(list);
+    list.setAttribute('aria-labelledby','seriesHeading');
+    manager.showModal();
+    renderSeriesChoices(true);
+    list.children[ui.activeIdx].focus();
+  };
+  function restoreList() {
+    if (!manager.contains(list)) return;
+    list.replaceChildren();
+    labEl('lblSeriesPlates').after(list);
+    list.setAttribute('aria-labelledby','lblSeriesPlates');
+  }
+  manager.addEventListener('close', restoreList);
+  manager.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button || list.contains(button) || ['seriesEarlier','seriesLater'].includes(button.id)) return;
+    manager.close();
+    restoreList();
+  }, true);
+  labEl('seriesEarlier').onclick = () => moveSeriesDesign(ui.activeIdx, ui.activeIdx - 1);
+  labEl('seriesLater').onclick = () => moveSeriesDesign(ui.activeIdx, ui.activeIdx + 1);
+  labEl('seriesRun').onclick = () => labEl('btnProdPrintRun').click();
+  labEl('seriesSheets').onclick = () => openPressOutput('sheets');
+  labEl('seriesKit').onclick = () => openPressOutput('kit');
 }
