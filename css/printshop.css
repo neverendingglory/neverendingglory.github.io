@@ -9685,6 +9685,25 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   }
 }
 
+#compactToolsBar .create-jp-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+#compactToolsBar .create-jp-row #inpCreateJpName {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#studioSidebar #compactToolsBar .create-jp-row #kanaSuggestion:not([hidden]) {
+  display: block;
+  width: 44%;
+  align-self: stretch;
+  padding: 2px 4px;
+  line-height: 1.25;
+  white-space: normal;
+}
+#kanaSuggestion span {display: block}
+
 /* Desktop Design. A wider sidebar should not push the next step out of view. */
 @media (min-width: 961px) {
   #studioSidebar #compactToolsBar #featuredLooksGrid .featured-mini-svg {
@@ -9696,11 +9715,11 @@ html:lang(ja) body[data-theme] #studioSidebar label.folio-head[data-chapter] {
   #studioSidebar #compactToolsBar #featuredLooksGrid .featured-mini-svg {
     max-width: clamp(72px, 100vh - 528px, 105px);
   }
-  body[data-workspace="Create"] #studioSidebar #compactToolsBar:has(> #featuredLooksGrid:not(.step-away62)) {
+  body[data-workspace="Create"] #studioSidebar #compactToolsBar:is([data-last-step="0"],[data-last-step="1"]) {
     padding-block: 8px;
     row-gap: 5px;
   }
-  #studioSidebar #compactToolsBar:has(> #featuredLooksGrid:not(.step-away62)) #createPager62 {
+  #studioSidebar #compactToolsBar:is([data-last-step="0"],[data-last-step="1"]) #createPager62 {
     margin-top: 0;
     padding-block: 6px 0;
   }

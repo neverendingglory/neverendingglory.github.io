@@ -1306,6 +1306,11 @@ function init() {
         document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
       }
       const workspace = document.body.dataset.workspace;
+      // Automatic switches (such as opening Details) are temporary.
+      if (workspace === 'Create' && event.isTrusted && window._workspaceMemory92) {
+        window._workspaceMemory92.createView = nextMode;
+        window.saveWorkspaceMemory92();
+      }
       if (packaging(nextMode) && !packaging(ui.mode)) {
         beforePackaging = {
           workspace, side: ui.sidebarPanel,

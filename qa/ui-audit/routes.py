@@ -9,7 +9,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'present',[VIEW,'#btnOpenPresent79','[data-pview=card]','#btnPresFlip79','[data-pview=suite]','[data-pview=packaging]','#chkPresBrand79','[data-pview=seal]','#btnPresClose79']
     yield 'wizard',[EXPORT,'#btnOpenExportWizard',*[s for t in ['promo','kit','proof','gang','seal'] for s in ['[data-wiz-dest='+t+']','#wizNext94','#wizNext94','[data-wstep="0"]']],'#wizClose94']
     yield 'context',['#lblStickerModeBtn','.specimen-mount:visible=right','#stageContextMenu button:visible','esc','#btnModeCardFront','.specimen-mount:visible=right','esc']
-    yield 'art',['#createStepNav button:nth-child(3)','#simpleTitle20=fill','#inpCreateJpName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Lettering")','#create-sTitleFont=select','#create-sTitleSize=key','#createStepNav button:nth-child(2)','summary:visible:has-text("Adjust artwork")','#btnChooseStarter','esc']
+    yield 'art',['#createStepNav button:nth-child(2)','#simpleTitle20=fill','#inpCreateJpName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Adjust artwork")','#btnChooseStarter','esc']
     yield 'details',['#createStepNav button:nth-child(3)','#inpCreateSeriesName=fill','#chkCreateQr','#selCreateQrStyle=select','#previewBack62','#createStepNav button:nth-child(4)','#moreFinish62 summary']
     yield 'looks',['#next128','#prev128','#createBgPills [data-bg=holo]','#selCreateFoil=select','#selCreateBorder99=select','#btnBrowseCollections','#labClose']
     yield 'settings',[MENU,*[f'[data-{k}={v}]' for k,values in [('density','compact comfortable standard'),('text-size','small large default')] for v in values.split()],'esc']

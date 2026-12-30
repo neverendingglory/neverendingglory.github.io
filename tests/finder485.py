@@ -15,9 +15,16 @@ with sync_playwright() as w:
         p.goto((root/entry).as_uri())
         C=p.click
         K=p.keyboard.press
+        C('#createStepNav button:nth-child(2)')
+        for width,height in [(1024,600),(1280,650),(1440,900)]:
+            p.set_viewport_size(dict(width=width,height=height))
+            assert p.eval_on_selector('#compactToolsBar','e=>e.scrollHeight<=e.clientHeight'), width
+            assert p.eval_on_selector('#inpCreateJpName',"""field=>{
+                const a=field.getBoundingClientRect(), b=document.querySelector('#kanaSuggestion').getBoundingClientRect();
+                return b.width>0 && a.right<=b.left && Math.abs(a.top-b.top)<2;
+            }"""), width
         p.fill('#inpCreateJpName','首')
         for name,kana in [('KUBI','クビ'),('GAROBO','ガロボ'),('SHINRA','シンラ'),('KAIRA','カイラ')]:
-            p.click('#createStepNav button:nth-child(2)')
             p.fill('#simpleTitle20',name)
             assert p.get_attribute('#kanaSuggestion','data-kana')==kana
             assert p.input_value('#inpCreateJpName')=='首'

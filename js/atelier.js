@@ -3433,6 +3433,7 @@ function installLabShell(open, dlg) {
     const savedSess = sessionStorage.getItem('haku_ws_mem_v92');
     if (savedSess) {
       const parsed = JSON.parse(savedSess);
+      if (parsed?.createView) wsMem92.createView = parsed.createView;
       if (parsed && parsed.desks) Object.assign(wsMem92.desks, parsed.desks);
       if (parsed && parsed.characters) Object.assign(wsMem92.characters, parsed.characters);
       if (parsed && parsed.assetLib) Object.assign(wsMem92.assetLib, parsed.assetLib);
@@ -3442,7 +3443,7 @@ function installLabShell(open, dlg) {
     try {
       sessionStorage.setItem(
         'haku_ws_mem_v92',
-        JSON.stringify({ desks: wsMem92.desks, characters: wsMem92.characters, assetLib: wsMem92.assetLib })
+        JSON.stringify({ desks: wsMem92.desks, characters: wsMem92.characters, assetLib: wsMem92.assetLib, createView: wsMem92.createView })
       );
     } catch {}
   };
@@ -3530,7 +3531,7 @@ function installLabShell(open, dlg) {
       ui.selectedProduct71 = 'sticker';
     }
     if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
-      ui.mode = 'kit';
+      ui.mode = box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
       ui.selectedProduct71 = 'sticker';
       ui.stickerGrid = ui.stickerCompare = false;
     }

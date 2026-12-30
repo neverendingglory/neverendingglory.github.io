@@ -2,6 +2,10 @@
 
 30 December 2026 · Local v42.83 working tree · Review only
 
+## Create follow-up checklist
+
+1. [x] **Create preview views** — Front, Back, Both sides now share the same order on desktop and mobile. Create starts on Front below 1024px and Both sides on wider screens. Explicit choices persist for the tab session. Details temporarily opens Back. Verified at 390 × 844 and 1440 × 900 in `tests/create_preview.py`.
+
 ## Implementation follow-up · 30 December
 
 The findings below describe the original audit. The first local pass removed the Design creature shortcut and repeated Create headings (part of CR01), moved Studio reverse controls into the inspector (ST01), stacked the description selector (ST02), separated Production face choices (PR01) and suppressed touch-triggered hover hints (part of MB02). See [Desktop Design](qa/ui-audit/results/phase-one/1440design.jpg), [phone reverse](qa/ui-audit/results/phase-one/390reverse.jpg) and [Japanese return](qa/ui-audit/results/phase-one/390finalJa.jpg).

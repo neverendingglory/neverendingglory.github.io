@@ -1,5 +1,11 @@
 'use strict';
 
+function createPreviewMode() {
+  const saved = window._workspaceMemory92?.createView;
+  if (['sticker', 'sticker-back', 'kit'].includes(saved)) return saved;
+  return window.innerWidth < 1024 ? 'sticker' : 'kit';
+}
+
 function mountCreateSidebar(box, open) {
   box.innerHTML = `<label><span class="create-step-title85">Design</span></label>
  <div id="featuredLooksGrid"></div>
@@ -25,7 +31,9 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No. <em class="scope-badge">Plate</em></label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
  </div>
  <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
- <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ <div class="create-jp-row">
+  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ </div>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
@@ -318,7 +326,14 @@ function mountCreateSidebar(box, open) {
     suggestion.hidden = !kana || /[a-z]/i.test(kana) || kana.length > jpInp.maxLength || kana === jpInp.value.trim();
     suggestion.dataset.kana = kana;
     const prior = jpInp.value.trim();
-    suggestion.textContent = pickLocaleLabel(['Use katakana','カタカナを使う','使用片假名','使用片假名','가타카나 사용','ใช้คาตากานะ']) + '　' + (prior ? prior + ' → ' : '') + kana;
+    const action = pickLocaleLabel(['Use katakana','カタカナを使う','使用片假名','使用片假名','가타카나 사용','ใช้คาตากานะ']);
+    suggestion.textContent = action;
+    const result = document.createElement('span');
+    result.lang = 'ja';
+    result.textContent = kana;
+    suggestion.append(result);
+    suggestion.title = action + ' ' + (prior ? prior + ' → ' : '') + kana;
+    suggestion.setAttribute('aria-label', suggestion.title);
   }
   title.addEventListener('input', suggestKana);
   jpInp.addEventListener('input', suggestKana);
@@ -541,12 +556,6 @@ function mountCreateSidebar(box, open) {
     ['sArtY',['Vertical position','上下位置','垂直位置','垂直位置','세로 위치','ตำแหน่งแนวตั้ง']],
     ['sArtRot',['Rotation','回転','旋轉','旋转','회전','หมุน'],'°'],
   ]);
-  addAdjustments(suggestion, ['Lettering','文字の調整','文字設定','文字设置','글자 설정','ตัวอักษร'], [
-    ['sTitleFont',['Name font','名前の書体','名稱字型','名称字体','이름 글꼴','แบบอักษรชื่อ']],
-    ['sTitleSize',['Name size','名前のサイズ','名稱大小','名称大小','이름 크기','ขนาดชื่อ']],
-    ['sArch',['Curve','アーチ','弧度','弧度','곡률','ความโค้ง']],
-    ['sKanjiFont',['Japanese font','日本語の書体','日文字型','日文字体','일본어 글꼴','แบบอักษรญี่ปุ่น']],
-  ]);
   box.syncSealAdjustments = () => adjustments.forEach(sync => sync());
   window.syncCreatePane = () => {
     if (!business.isConnected) return;
@@ -641,9 +650,10 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
-    if (move && selected !== i) {
-      const target = i === 2 ? 'sticker-back' : 'kit';
-      if (ui.mode !== target) labEl(i === 2 ? 'btnModeStickerBack' : 'btnModeKit').click();
+    if (move && selected !== i && (i === 2 || selected === 2)) {
+      // Details needs the reverse. Leave the user's preferred view intact.
+      const target = i === 2 ? 'sticker-back' : createPreviewMode();
+      if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
     }
     selected = Math.max(0,Math.min(3,i));
     box.dataset.lastStep = selected;
