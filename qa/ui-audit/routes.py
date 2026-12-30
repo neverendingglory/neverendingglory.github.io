@@ -99,6 +99,17 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
             '#btnModeStickerBack','visible #reverseInspector','#mobileSheetHandle',
             'visible body[data-mobile-sheet=expanded] #reverseInspector'
         ]
+    yield 'create-choices', [
+        '#cornerOptions summary','#cornerSamples button[data-value]:nth-child(3)',
+        'visible #cornerSamples button:nth-child(3)[aria-pressed=true]',
+        '#createStepNav button:nth-child(2)','#simpleTitle20=fill',
+        '#nameSamples button:last-child','#nameSamples button:first-child',
+        '#nameSamples button:nth-child(4)','visible #nameSamples button:nth-child(4)[aria-pressed=true]',
+        '#browseTitleFonts','visible #letteringBrowser[open]','#letteringBrowser header button',
+        '#presetPicker summary','#presetPicker .choiceGrid button:first-child','value #sTitleFill gold',
+        ST,'[data-stab=text]','[data-choice-for=sTitleFont]','visible #nameSamples',
+        ST,'[data-stab=border]','#cornerJump','visible #cornerSamples button:nth-child(3)[aria-pressed=true]'
+    ]
     yield 'sticker-controls', [
         ST,'[data-stab=text]','#sSubTitleText=fill','[data-stab=border]',
         '#studioSeal [aria-expanded=false].folio-collapse-btn','visible #sCrestMode',
@@ -108,7 +119,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#stab-background details[open] .choiceGrid button:nth-child(2)',
         'visible [data-choice-for=sCenterFillMode][data-selected=wash]',
         '[data-choice-for=sStarburstMode]','#stab-background details[open] .choiceGrid button:nth-child(2)',
-        'visible #sStarburstOp','[data-stab=shape]','#shapeSamples [data-value=circle]',
+        'visible #sStarburstOp','[data-stab=shape]','#shapeJump','#shapeSamples [data-value=circle]',
         'visible #shapeSamples [data-value=circle][aria-pressed=true]'
     ]
     yield 'artwork-placement', [

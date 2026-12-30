@@ -3,7 +3,7 @@
 // Selects remain the binding points for saved projects, Quick Edit and undo.
 const studioSamples = new Map();
 const letteringTargets = {
-  sTitleFont: ['Main title', () => labEl('sTitleText').value || 'HAKU'],
+  sTitleFont: ['Monster name', () => labEl('sTitleText').value || 'HAKU'],
   sKanjiFont: ['Japanese seal', () => labEl('sKanjiText').value || '鬼'],
   sBadgeFont: ['Number badge', () => labEl('sBadgePrefix').value + labEl('sBadgeNum').value || '01']
 };
@@ -83,17 +83,24 @@ function installLetteringBrowser() {
   for (const [id,[name,sample]] of Object.entries(letteringTargets)) {
     const field = labEl(id);
     field.hidden = true;
-    const trigger = makeLabButton('', () => {
+    const browse = () => {
       source = field;
-      labEl('typeTarget').textContent = name+' · Choose font';
+      labEl('typeTarget').textContent = tUi(name)+' · '+tUi('Choose font');
       dialog.showModal();
       paint();
       grid.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
-    });
-    trigger.className = 'typeChoice';
+    };
+    const isTitle = id === 'sTitleFont';
+    if (isTitle) field.browseFonts = browse;
+    const trigger = makeLabButton('', isTitle ? () => openCreateChoice('createNameFont') : browse);
+    trigger.className = isTitle ? 'createJump' : 'typeChoice';
     trigger.dataset.choiceFor = id;
     field.after(trigger);
     studioSamples.set(id, () => {
+      if (isTitle) {
+        trigger.textContent = tUi('Font')+' · '+field.value+' → '+tUi('Create')+' / '+tUi('Creature');
+        return;
+      }
       const line = document.createElement('span');
       line.textContent = sample();
       line.style.fontFamily = JSON.stringify(field.value);
@@ -162,6 +169,10 @@ function installStudioStudies(sourceId, name, options) {
         if (url) { img.src = url; button.prepend(img); }
       } else {
         const art = createSvgNode(labPreview(draft));
+        if (options.effects) {
+          const y = Math.max(0,Math.min(600,(draft.titleY || 188)-200));
+          art.setAttribute('viewBox','0 '+y+' 1000 400');
+        }
         art.setAttribute('aria-hidden','true');
         button.prepend(art);
       }
@@ -201,6 +212,15 @@ function syncStudioChoices() {
 function installStudioChoices() {
   installLetteringBrowser();
   mountStudioSampleRows();
+  for (const [key,id] of [['shape','sDieCutShape'],['corner','sCornerStyle']]) {
+    const jump = labEl(key+'Jump');
+    // While mounted in Create these selects no longer bubble to stickerPanes.
+    labEl(key+'Picker').addEventListener('change',syncStudioChoices);
+    jump.onclick = () => openCreateChoice(key+'Picker');
+    studioSamples.set(key+'Jump', () => {
+      jump.textContent = (labEl(id).selectedOptions[0]?.text || '')+' → '+tUi('Create')+' / '+tUi('Design');
+    });
+  }
   for (const [id,panel,name] of [
     ['sCrestShape',labEl('hankoVisualBrowser73'),'Frame'],
     ['sKamonType',labEl('crestVisualBrowser73'),'Crest'],
@@ -225,6 +245,7 @@ function installStudioChoices() {
     patch:effect => effect
   });
   labEl('letteringStudies').remove();
+  labEl('presetPicker').querySelector('summary').textContent = tUi('Lettering presets');
   for (const id of ['sKasaneSelect']) {
     const row = labEl(id).parentElement;
     row.before(row.nextElementSibling);

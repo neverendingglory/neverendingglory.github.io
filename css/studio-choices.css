@@ -319,12 +319,12 @@ body[data-theme] :is(#backingStudio,#studioKit) {
 #studioSidebar #stickerPanes .studioSampleRow button {
   height:clamp(52px,6.4vh,72px);min-height:52px
 }
-#studioSidebar #stab-shape #shapeSamples + button,
+#studioSidebar #stab-shape #shapeJump + button,
 #studioSidebar #stab-text #check36 {
   padding:6px 10px;min-height:36px;border:1px solid var(--hp-brass-rule);
   background:var(--sheet);color:var(--ink);font:600 12px/1.4 var(--hp-ui);text-decoration:none
 }
-#studioSidebar #stab-shape #shapeSamples + button {width:100%}
+#studioSidebar #stab-shape #shapeJump + button {width:100%}
 #studioSidebar #stab-text .titleFitRow {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #studioSidebar #stab-text #fitInfo31 {font:500 12px/1.4 var(--hp-ui);color:var(--muted)}
 #studioSidebar #stickerPanes summary[data-choice-for] {
@@ -390,4 +390,61 @@ body[data-theme] :is(#backingStudio,#studioKit) {
     :is(#editTargets98,#mobileSheetHandle) {position:relative;top:auto}
   body[data-workspace=Studio] #studioSidebar:has(:is(#toggleLayers98,#studioTools)[aria-expanded=true])
     #stickerTabsNav {top:var(--phone-stage75,0px)}
+}
+
+
+/* Create owns the catalogue choices. Studio links back to the same controls. */
+#studioSidebar #stickerPanes :is(#shapePicker,#cornerPicker,#presetPicker)[hidden] {display:none!important}
+#studioSidebar .createJump {
+  width:100%;padding:8px 10px;border:1px solid var(--hp-brass-rule);background:var(--sheet);
+  font:600 13px/1.4 var(--hp-ui);color:var(--red);cursor:pointer
+}
+#studioSidebar #compactToolsBar .createEdges {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;grid-column:1/-1
+}
+#studioSidebar #compactToolsBar .createEdges details[open] {grid-column:1/-1}
+#studioSidebar #compactToolsBar .createEdges:has(details[open]) {grid-template-columns:minmax(0,1fr)}
+#studioSidebar #compactToolsBar :is(.createEdges,#presetPicker) summary {
+  display:list-item;cursor:pointer;padding:8px 6px;font:600 12px/1.4 var(--hp-ui);color:var(--ink);
+  border-top:1px solid var(--hp-brass-rule)
+}
+#studioSidebar #compactToolsBar :is(#shapePicker,#cornerPicker) select {width:100%;min-width:0}
+#studioSidebar #compactToolsBar .studioSampleRow {
+  grid-template-columns:34px repeat(4,minmax(0,1fr)) 34px;gap:4px
+}
+#studioSidebar #compactToolsBar .studioSampleRow button {
+  height:54px;min-width:0;padding:0;background:var(--sheet);color:var(--ink);
+  border:1px solid var(--hp-brass-rule);border-radius:var(--hp-radius)
+}
+#studioSidebar #compactToolsBar .studioSampleRow button[hidden] {display:none!important}
+#studioSidebar #compactToolsBar .studioSampleRow button[aria-pressed=true] {
+  border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)
+}
+#studioSidebar #compactToolsBar #cornerSamples button[data-value] {background:var(--ink)}
+#studioSidebar #compactToolsBar .studioSampleRow button svg {padding:4px}
+#studioSidebar #compactToolsBar #createNameFont {min-width:0;grid-column:1/-1}
+#studioSidebar #compactToolsBar .nameFontBar {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 12px/1.3 var(--hp-ui)
+}
+#studioSidebar #compactToolsBar #browseTitleFonts {
+  width:auto;flex:none;color:var(--red);padding:4px 6px;font:600 12px/1.3 var(--hp-ui)
+}
+#studioSidebar #compactToolsBar #nameSamples button[data-family] {container-type:inline-size}
+#studioSidebar #compactToolsBar #nameSamples span {
+  display:block;padding:0 3px;font-size:clamp(8px,var(--sample-size),24px);line-height:1.1;
+  white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none
+}
+@media(max-width:800px) {
+  #studioSidebar #compactToolsBar .studioSampleRow {grid-template-columns:44px repeat(4,minmax(0,1fr)) 44px}
+  #studioSidebar #compactToolsBar :is(.createEdges summary,#presetPicker summary,#browseTitleFonts) {min-height:44px}
+}
+
+#studioSidebar #compactToolsBar #presetPicker .choiceGrid {
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:4px
+}
+#studioSidebar #compactToolsBar #presetPicker .choiceGrid button {
+  width:100%;min-width:0;padding:4px 2px;font:600 11px/1.2 var(--hp-ui)
+}
+#studioSidebar #compactToolsBar #presetPicker .choiceGrid button>svg {
+  width:100%!important;height:auto!important;aspect-ratio:5/2;max-height:none;pointer-events:none
 }

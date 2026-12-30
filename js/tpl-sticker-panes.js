@@ -6,7 +6,8 @@ const TPL_STICKER_PANES = `
 
           <div id="stab-shape" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Seal shape</span>
-                  <select id="sDieCutShape" aria-label="Seal shape" class="folio-field text-[11px]">
+                  <button type="button" class="createJump" id="shapeJump"></button>
+              <div id="shapePicker" hidden><select id="sDieCutShape" aria-label="Seal shape" class="folio-field text-[11px]">
                     <option value="square">Square Seal</option>
                     <option value="circle">Circle Die-Cut</option>
                     <option value="octagon">Octagon Seal</option>
@@ -16,7 +17,7 @@ const TPL_STICKER_PANES = `
                     <option value="diamond">Kamon Diamond</option>
                     <option value="stamp">Vintage Stamp</option>
                   </select>
-              <div class="studioSampleRow" role="group" id="shapeSamples"></div>
+              <div class="studioSampleRow" role="group" id="shapeSamples"></div></div>
                 <label class="flex items-center gap-1.5 cursor-pointer" title="Clip sticker to realistic 1.2mm die-cut rounded corners">
                   <input id="sDieCutCorners" type="checkbox" class="folio-chk" />
                   Round square corners · 1.2 mm
@@ -27,11 +28,12 @@ const TPL_STICKER_PANES = `
           <div id="stab-border" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
               <select id="sBorderStyle" hidden></select>
-              <div class="cornerChoice">
+              <button type="button" class="createJump" id="cornerJump"></button>
+              <div id="cornerPicker" hidden><div class="cornerChoice">
                 <select id="sCornerStyle" aria-label="Corner ornaments" class="folio-field text-[11px]"></select>
                 <button type="button" id="favouriteCorner" class="ink-btn" aria-pressed="false" aria-label="Favourite corner ornament">☆</button>
               </div>
-              <div class="studioSampleRow" role="group" id="cornerSamples"></div>
+              <div class="studioSampleRow" role="group" id="cornerSamples"></div></div>
               <details class="pressFine"><summary>Fine adjustments</summary>
                 <div>
                   <select id="sBorderFill" class="folio-field text-[11px]">
@@ -123,10 +125,10 @@ const TPL_STICKER_PANES = `
           <div id="stab-text" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
-                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Main title</span>
+                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Monster name</span>
                 <span id="fontStatusBadge" class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">Ready</span>
               </div>
-              <input aria-label="Main title" id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
+              <input aria-label="Monster name" id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
               <input aria-label="Subtitle" id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional arched subtitle" />
               <select id="sTitleFont" class="folio-field"></select>
               <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="folio-chk" id="sAutoTitle31" checked><span id="fitLabel31">Keep title clear of frame and artwork</span></label>
@@ -145,7 +147,7 @@ const TPL_STICKER_PANES = `
                 <label class="folio-swatch col-span-2"><span class="text-[10px] font-medium text-sumi-soft">Extrude Shadow</span><input id="sShadow" type="color" class="w-5 h-5" /></label>
               </div>
               <button id="btnStudioOpenTypo75" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold" title="Open visual Typography Studio with Japanese &amp; Latin aesthetic groups, title treatments, and collision detection">Typography Studio · 書体スタジオ</button>
-<div id="letteringStudies"></div>
+<div id="presetPicker" hidden><div id="letteringStudies"></div></div>
               <details class="pressFine"><summary>Fine adjustments</summary>
               <div class="grid grid-cols-2 gap-2 pt-0.5">
                 <div><div class="folio-range-row"><span>Arch Curve</span><span id="vArch" class="folio-val">18</span></div><input id="sArch" type="range" min="-30" max="55" value="18" class="w-full" /></div>

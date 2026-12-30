@@ -18,6 +18,10 @@ function mountCreateSidebar(box, open) {
   <div id="foilSamples97" role="group"></div>
   <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
   <div id="borderSamples99" role="group"></div>
+  <div class="createEdges">
+   <details id="shapeOptions"><summary></summary></details>
+   <details id="cornerOptions"><summary></summary></details>
+  </div>
  </div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
@@ -26,8 +30,12 @@ function mountCreateSidebar(box, open) {
  <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
-  <div><label class="create-field-lbl" for="simpleTitle20">Character name <em class="scope-badge">Plate</em></label><input aria-label="Character name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="simpleTitle20">Monster name <em class="scope-badge">Plate</em></label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
   <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No. <em class="scope-badge">Plate</em></label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
+ </div>
+ <div id="createNameFont">
+  <div class="nameFontBar"><strong></strong><button type="button" id="browseTitleFonts" aria-haspopup="dialog"></button></div>
+  <div class="studioSampleRow" role="group" id="nameSamples"></div>
  </div>
  <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
  <div class="create-jp-row">
@@ -173,6 +181,7 @@ function mountCreateSidebar(box, open) {
     labEl('cBrandLeft').value = name;
     labEl('cBrandLeft').dispatchEvent(new Event('input', { bubbles: true }));
   };
+  const choices = mountCreateChoices();
   const title = labEl('simpleTitle20');
   title.value = stickers[ui.activeIdx].titleText;
   title.oninput = () => {
@@ -486,6 +495,7 @@ function mountCreateSidebar(box, open) {
     const s = stickers[ui.activeIdx];
     if (!s) return;
     box.syncSealAdjustments();
+    choices.sync(s);
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.revealControl66) describeStep();
@@ -579,6 +589,7 @@ function mountCreateSidebar(box, open) {
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
       child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
     describeStep();
+    choices.sync(stickers[ui.activeIdx]);
     if (!move) return;
     if (phone) {
       const target=positions75.get(selected) ?? Math.min(window.scrollY,labEl('pressHeader').offsetHeight);
@@ -614,6 +625,7 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
+    choices.restore();
     delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
@@ -624,6 +636,7 @@ function mountCreateSidebar(box, open) {
     if (!jumps.isConnected) return;
     for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
     box.syncSealAdjustments();
+    choices.sync(stickers[ui.activeIdx]);
     labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
     labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
     labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
@@ -990,6 +1003,97 @@ function mountSealGuide(root) {
 }
 
 // Browsing either catalogue leaves the active seal and undo history untouched.
+
+// Reuse the original pickers and their event handlers across workspace changes.
+function openCreateChoice(id) {
+  document.querySelector('#workspaceTabs [data-workspace=Create]').click();
+  const target = labEl(id);
+  const panel = target.closest('[data-create-panel]');
+  labEl('createStepNav').children[Number(panel.dataset.createPanel)].click();
+  requestAnimationFrame(() => {
+    if (!target.isConnected || document.body.dataset.workspace !== 'Create') return;
+    revealCreateControl66(id);
+    target.querySelector('select,button')?.focus({preventScroll:true});
+  });
+}
+
+function mountCreateChoices() {
+  const font = labEl('sTitleFont'), block = labEl('createNameFont');
+  const browse = labEl('browseTitleFonts');
+  browse.onclick = () => font.browseFonts();
+  const moved = [];
+  for (const key of ['shape','corner','preset']) {
+    const picker = labEl(key+'Picker');
+    const marker = document.createComment(key);
+    picker.before(marker);
+    moved.push([marker,picker]);
+    if (key === 'preset') block.append(picker);
+    else labEl(key+'Options').append(picker);
+    picker.hidden = false;
+  }
+  const compatible = document.createElement('select');
+  compatible.setAttribute('aria-label',tUi('Monster name font'));
+  compatible.onchange = () => {
+    setStudioChoice(font,compatible.value);
+    recordRecentFont38(compatible.value);
+  };
+  let sample, catalogue, version;
+  const paint = sampleRow99(labEl('nameSamples'),compatible,'titleFont','family',[
+    ['Previous fonts','前の書体','上一組字型','上一组字体','이전 글꼴','แบบอักษรก่อนหน้า'],
+    ['Next fonts','次の書体','下一組字型','下一组字体','다음 글꼴','แบบอักษรถัดไป']
+  ], () => [sample,version], (_,family) => {
+    const entry = catalogue.get(family);
+    const line = document.createElement('span');
+    line.style.fontFamily = JSON.stringify(family);
+    line.style.fontWeight = entry?.weight || 400;
+    const chars = Array.from(sample);
+    const split = chars.length > 9 ? Math.ceil(chars.length/2) : chars.length;
+    line.textContent = chars.slice(0,split).join('')+(split < chars.length ? '\n'+chars.slice(split).join('') : '');
+    line.style.setProperty('--sample-size',Math.min(28,105/split)+'cqw');
+    if (entry) ensureFontLoaded(entry,sample).catch(() => {
+      line.title = tUi('Font unavailable. Showing a fallback.');
+    });
+    return line;
+  });
+
+  function sync(s) {
+    if (!s) return;
+    for (const [key,id,label] of [['corner','sCornerStyle','Corner ornaments'],['shape','sDieCutShape','Seal shape']]) {
+      const summary = labEl(key+'Options').querySelector('summary');
+      summary.textContent = tUi(label);
+      summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
+    }
+    if (block.classList.contains('step-away62') || !font.options.length) return;
+    const name = s.titleText?.trim() || 'HAKU';
+    const signature = [name,font.options.length,studioLang,LOCAL_FONTS.map(f => f.family)].join('/');
+    compatible.value = font.value;
+    if (version !== signature || compatible.selectedIndex < 0) {
+      if (sample !== name) labEl('presetPicker').querySelector('details')?.removeAttribute('open');
+      version = signature;
+      sample = name;
+      catalogue = new Map(getAllLetteringFonts38().map(f => [f.family,f]));
+      compatible.replaceChildren();
+      for (const opt of font.options) {
+        if (opt.value && (opt.selected || checkFontGlyphCoverage38(catalogue.get(opt.value),sample).ok))
+          compatible.add(new Option(opt.text,opt.value));
+      }
+    }
+    compatible.value = font.value;
+    block.querySelector('strong').textContent = tUi('Font')+' · '+font.value;
+    browse.textContent = tUi('Browse all fonts');
+    const caption = labEl('presetPicker').querySelector('summary');
+    if (caption) caption.textContent = tUi('Lettering presets');
+    paint(s);
+  }
+  return {sync,restore() {
+    for (const [marker,picker] of moved) {
+      picker.hidden = true;
+      picker.querySelectorAll('details').forEach(d => d.open = false);
+      marker.replaceWith(picker);
+    }
+  }};
+}
+
 function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice') {
   const size = 4;
   let page = 0, previousSelection = '', previousPage = '';
@@ -1039,8 +1143,11 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
         chip.dataset[dataKey] = opt.value;
         chip.title = opt.textContent;
         chip.setAttribute('aria-label', chip.title);
-        chip.innerHTML = draw(s, opt.value, i);
-        chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
+        const preview = draw(s, opt.value, i);
+        if (typeof preview === 'string') {
+          chip.innerHTML = preview;
+          chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
+        } else chip.replaceChildren(preview);
         chip.firstElementChild.setAttribute('aria-hidden', 'true');
       });
       previousPage = key;

@@ -1,3 +1,8 @@
+## 43.13
+
+- Create → Creature previews the monster name in four fonts at a time. Browse all fonts opens the shared catalogue. Lettering presets sit below the previews.
+- Create → Design places seal shape and corner ornaments under Border. Studio links to these choices and retains detailed adjustments and custom cutting.
+
 ## 43.12
 
 - On portrait phones, Studio places Expand editor, Layers and Tools together above the sticker tabs. The back editor retains its full-width resize handle.

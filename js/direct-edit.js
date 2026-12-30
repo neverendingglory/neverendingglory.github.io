@@ -462,7 +462,7 @@ function initStageContextMenu() {
         }]);
       }
       items.push(['Open Artwork settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
-      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sCornerStyle')]);
+      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'cornerJump')]);
     } else if (ui.mode === 'ofuda') {
       items.push(['Open Ofuda Studio', () => {
         if (typeof openOfudaStudio === 'function') openOfudaStudio();

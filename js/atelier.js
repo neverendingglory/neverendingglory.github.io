@@ -3371,7 +3371,7 @@ function installLabShell(open, dlg) {
   };
   for (const [id, tab, field] of [
     ['layerTitle98','text','sTitleText'], ['layerArt98','colors','sArtScale'],
-    ['layerBorder98','border','sCornerStyle']
+    ['layerBorder98','border','cornerJump']
   ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
   labEl('seriesNames').onclick = () => open('Series names');
   // Reparent the original controls so shortcuts and listeners stay attached.
@@ -3619,7 +3619,7 @@ function installLabShell(open, dlg) {
   }
   mode.onchange = update;
   update();
-  labEl('shapeSamples').after(makeLabButton('Design a custom cut', () => open('Cuts')));
+  labEl('shapeJump').after(makeLabButton('Design a custom cut', () => open('Cuts')));
   observeLabLocale(dlg);
 }
 let motionTiltHandler = null;

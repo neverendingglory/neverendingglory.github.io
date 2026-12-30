@@ -481,7 +481,7 @@ function syncPrintSettings() {
 // without a second stage render, synthetic event or history entry.
 const CREATE_MIRRORS = new Set([
   'sTitleText', 'sKanjiText', 'sBadgeNum', 'cBrandLeft', 'cQrUrl', 'cQrStyle', 'cShowQr',
-  'sHoloStyle', 'sHoloTexture', 'sBorderStyle', 'sBorderFill', 'sBorderW', 'sTitleFont',
+  'sHoloStyle', 'sHoloTexture', 'sBorderStyle', 'sBorderFill', 'sBorderW', 'sTitleFont', 'sDieCutShape', 'sCornerStyle',
   'sCol1', 'sCol2', 'sGold', 'sAccent', 'sShadow', 'sCrestMode', 'sCrestShape', 'sKamonType',
 ]);
 function syncDesignControls(id) {
