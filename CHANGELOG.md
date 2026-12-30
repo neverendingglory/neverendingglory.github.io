@@ -1,3 +1,9 @@
+## 42.95
+
+- Studio separates Style, Border, Lettering, Artwork and Background. Product and side selection use existing view modes. Browser sizes live inside catalogues.
+- Added a shared font chooser and previews for seal styling, kit cards, lettering, ink harmonies, finishes and printed backgrounds. Select the target before importing a font.
+- Production holds print settings and proof sheets. Export groups artwork formats, print files, promotional layouts and series kits. Portable HTML lives with project files.
+
 ## 42.94
 
 - Design Lab groups all 28 borders beside a live preview. Choose a strip to preview, compare, inspect, favourite or apply. The pattern guide and contact sheet remain in Pattern tools & export.

@@ -107,6 +107,21 @@ function syncProductFamily() {
     kit.textContent = pickLocaleLabel(['Full kit','フルキット','完整套組','完整套组','풀 키트','ชุดเต็ม']);
     face.textContent = getStickerMm() + '×' + getStickerMm() + ' ' + pickLocaleLabel(['Seal','シール','貼紙','贴纸','씰','ซีล']);
   }
+  const view = document.getElementById('studioSides');
+  if (view) {
+    const isCard = ['spread','card-front','card-back'].includes(ui.mode);
+    view.hidden = !studio || !['spread','kit','sticker','sticker-back','card-front','card-back'].includes(ui.mode);
+    view.value = ['spread','kit'].includes(ui.mode) ? 'both' : ui.mode.endsWith('-back') ? 'back' : 'front';
+    view.onchange = () => {
+      const modes = isCard ? {both:spread,front,back:cardBack} : {both:kit,front:face,back};
+      modes[view.value].click();
+    };
+    if (studio) {
+      strip.dataset.product = isCard ? 'card' : view.hidden ? 'other' : 'seal';
+      kit.setAttribute('aria-label',kit.textContent);
+      spread.setAttribute('aria-label',spread.textContent);
+    }
+  }
   const active = strip.querySelector('[data-mode="' + ui.mode + '"]');
   if (active && strip.clientWidth) {
     const r = active.getBoundingClientRect(), v = strip.getBoundingClientRect();

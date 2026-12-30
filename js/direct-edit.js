@@ -127,13 +127,16 @@ function jumpToSidebarControl(side, tab, inputId) {
   const sideBtn = labEl(side === 'card' ? 'btnSideCard' : 'btnSideSticker');
   if (sideBtn) sideBtn.click();
   const attr = side === 'card' ? 'ctab' : 'stab';
+  const owner = inputId && labEl(inputId)?.closest('.stab-pane,.ctab-pane');
+  if (owner) tab = owner.id.slice(5);
   const tabBtn = document.querySelector('[data-' + attr + '="' + tab + '"]');
   if (tabBtn) tabBtn.click();
   if (!inputId) return;
   requestAnimationFrame(() => {
-    const el = labEl(inputId);
+    const el = document.querySelector('[data-choice-for="'+CSS.escape(inputId)+'"]') || labEl(inputId);
     if (!el) return;
     for (let a = el.parentElement; a; a = a.parentElement) {
+      if (a.tagName === 'DETAILS') a.open = true;
       if (a.classList && a.classList.contains('is-collapsed')) {
         const tog = a.querySelector('.folio-collapse-btn');
         if (tog) tog.click();
@@ -457,7 +460,7 @@ function initStageContextMenu() {
           toast('Reset crest & badge position');
         }]);
       }
-      items.push(['Open Art & BG settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
+      items.push(['Open Artwork settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
       items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sBorderStyle')]);
     } else if (ui.mode === 'ofuda') {
       items.push(['Open Ofuda Studio', () => {

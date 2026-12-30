@@ -1429,6 +1429,7 @@ function init() {
       const target = btn.dataset.stab;
       document.querySelectorAll('.stab-btn').forEach((b) => {
         const on = b.dataset.stab === target;
+        b.setAttribute("aria-pressed", String(on));
         b.className = on
           ? 'stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet'
           : 'stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi';
@@ -1436,6 +1437,8 @@ function init() {
       document
         .querySelectorAll('.stab-pane')
         .forEach((p) => p.classList.toggle('hidden', p.id !== `stab-${target}`));
+      inspector.scrollTop = 0;
+      syncStudioChoices();
       ui.selectedProduct71 = 'sticker';
       if (typeof window.syncStudioCategoryBanner88 === 'function') window.syncStudioCategoryBanner88();
       if (typeof syncSelectedProductHighlight71 === 'function') {
@@ -1626,7 +1629,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.94`,
+      `Haku Press Studio v42.95`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

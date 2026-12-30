@@ -558,7 +558,9 @@ function initMediaEvents() {
       document.fonts.add(face);
       LOCAL_FONTS.unshift({ family, weight: 400, url: null, dataUrl, format });
       populateFontDropdowns();
-      stickers[ui.activeIdx].titleFont = family;
+      const target = e.target.dataset.fontTarget || 'sTitleFont';
+      const property = {sKanjiFont:'kanjiFont', sBadgeFont:'badgeFont'}[target] || 'titleFont';
+      stickers[ui.activeIdx][property] = family;
       syncAllControls();
       renderStage();
       commitHistoryNow();

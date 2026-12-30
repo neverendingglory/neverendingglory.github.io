@@ -185,7 +185,7 @@ async function runPreflightPrintCheck() {
   let missingArt=0;
   const plates=stickers.slice(), initial=ui.activeIdx;
   const numbers=new Map();
-  const busy=document.querySelector('#btnProdPreflight:disabled, #wizFullPreflight94:disabled, #btnCreatePreflight:disabled, #btnPreflightCheck1:disabled, #btnPreflightCheck2:disabled');
+  const busy=document.querySelector('#btnProdPreflight:disabled, #wizFullPreflight94:disabled, #btnCreatePreflight:disabled, #btnPreflightCheck1:disabled');
   const progress=(part,n,total)=>{ if(busy) busy.textContent=part+' '+n+' / '+total; };
   for(let i=0;i<plates.length;i++) {
     progress(pickEnJa('Sticker','シール'),i+1,plates.length);
@@ -556,7 +556,7 @@ async function runPreflightPrintCheck() {
     labEl('seriesStrip').before(jump);
   }
   jump.hidden=true;
-  const recheck=()=>labEl('btnPreflightCheck2').click();
+  const recheck=()=>labEl('btnPreflightCheck1').click();
   function edit(row) {
     const idx=stickers.indexOf(plates[row.plate]);
     if(idx<0) return toast('Series changed. Run the check again.');

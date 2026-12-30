@@ -10359,6 +10359,8 @@ body[data-workspace=Studio] #editTargets98 #studioTools[aria-expanded=true] ~ #s
 .card-pair-label span {color:var(--red);font-weight:500;margin-right:3px}
 @media(max-width:800px) {
   body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#studioTools,#studioPins,#toggleLayers98) {min-height:44px}
+}
+@supports selector(:popover-open) {
   body[data-workspace=Studio] #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) {
     width:100%;min-width:0;justify-content:center;gap:4px;
   }
@@ -10366,8 +10368,8 @@ body[data-workspace=Studio] #editTargets98 #studioTools[aria-expanded=true] ~ #s
   #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) :is(#studioSurface,#studioEffects:not([hidden])) {
     display:block;min-width:0;min-height:44px;background:var(--sheet);border:1px solid var(--line);color:var(--ink);padding:4px;font:600 13px/1.2 var(--hp-ui);
   }
-  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #studioSurface {order:-1;width:25%}
-  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #sHoloStyle {min-width:0;width:46%;flex-shrink:1}
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #studioSurface {order:-1;width:25%;max-width:124px}
+  #stageSurfaceBar #stickerBackdropBar:has(#studioEffectsPanel[popover]) #sHoloStyle {min-width:0;width:46%;max-width:190px;flex-shrink:1}
   #stageSurfaceBar #studioEffectsPanel[popover]:popover-open {
     display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;background:var(--sheet);color:var(--ink);
     border:1px solid var(--line);border-top:3px solid var(--red);inset:auto 0 max(12px,env(safe-area-inset-bottom));margin-inline:auto;width:min(320px,90vw);box-shadow:0 8px 32px #21170933;

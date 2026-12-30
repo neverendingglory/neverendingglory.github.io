@@ -2297,9 +2297,7 @@ function pressRun(area) {
   labEl('selRunPaper83').onchange = (e) => {
     ui.gangPaper = e.target.value;
     const s1 = document.getElementById('selGangPaperSticker');
-    const s2 = document.getElementById('selGangPaperCard');
     if (s1) s1.value = ui.gangPaper;
-    if (s2) s2.value = ui.gangPaper;
     commitHistoryNow();
     update();
   };

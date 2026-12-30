@@ -162,3 +162,10 @@ Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-
 ## Design Lab borders
 
 `js/workshop.js` owns the border patch, plate/series actions and sheet export. `mountMaterialSampleBook4235` in `js/galleries.js` groups catalogue records, previews and inspects them, and uses the existing preset favourites store. `js/pattern-names.js` supplies pattern strips and the guide. Keep catalogue indices independent of heading nodes. Responsive rules live under `.borderDesk` in `css/printshop.css`.
+
+## Studio editing and output · 42.95
+
+- `js/tpl-sticker-panes.js` retains the internal keys border, text and colors for saved navigation. Style uses style and printed backgrounds use background. `js/direct-edit.js` resolves the owner from the live field. Studio uses kit for the paired seal and spread for the paired card. `js/lab-home.js` maps the sides selector to existing mode buttons. Production continues to interpret kit separately.
+- `js/studio-choices.js` builds the shared lettering chooser and on-demand design studies. Keep the original selects as state bindings. `js/galleries.js` owns the existing pattern, shape, frame, crest, kit and foil browsers. `processHeadArt(draft, true)` limits the raster preview to 192 px and skips asset registration. Use `css/studio-choices.css` for these controls.
+- `js/tpl-output.js` is mounted by `js/tpl-modals.js`. `js/output.js` opens one dialog for the selected intent. `js/atelier.js` launches print configuration in Production. The global menu still has quick downloads. Both use `js/events-export.js` and shared ui settings. Keep print dimensions, bleed and white mask logic out of display code. Preflight shortcuts target btnPreflightCheck1. The sticker and card sheet controls use selGangPaperSticker for shared paper.
+- Review the removed selectors listed in UPDATE_LOG.md before the next browser testing phase. No test expectations changed in this release.

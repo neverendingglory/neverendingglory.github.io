@@ -2,7 +2,6 @@
 
 // Workspace preferences stay local. Neither resizing nor focusing changes the print data.
 function installDeskChrome() {
-  registerVisualGallery('sTitleFont', 'sumFontGallery');
   registerVisualGallery('sBorderStyle', 'sumBorderGallery');
   registerVisualGallery('cPattern', 'sumPatternGallery');
 
@@ -219,13 +218,15 @@ function installDeskChrome() {
     menu.addEventListener('click', (e) => {
       const item = e.target.closest('button,input');
       if (menu.id === 'uraBackPopover' || !item || item.hasAttribute('popovertarget')) return;
-      menu.hidePopover();
+      if (menu.matches(':popover-open')) menu.hidePopover();
       if (menu.id === 'menuSeriesPopover' && trigger.closest('#phoneTools73')) labEl('menuFilesPopover').hidePopover();
       if (item.dataset.output) labEl(item.dataset.output).click();
     });
   }
   installSidebarUx();
   installVisualGalleries();
+  installStudioChoices();
+  installPressOutput();
   installDirectEditing();
   installAppearancePanel();
   installMobileTabletUx();
@@ -251,12 +252,10 @@ function registerVisualGallery(id, label) {
   source.after(panel);
   let lang;
   const grid = panel.lastElementChild;
-  const fonts = id === 'sTitleFont';
   const filter = attachGalleryFilter(grid, source);
   function sync() {
     for (const item of grid.children) {
       item.setAttribute('aria-pressed', String(item.dataset.value === source.value));
-      if (fonts) item.firstElementChild.textContent = labEl('sTitleText').value || '箔';
     }
   }
   function paint() {
@@ -266,8 +265,6 @@ function registerVisualGallery(id, label) {
     for (const option of source.options) {
       const value = option.value;
       if (!value || value === 'none' || value === 'match') continue;
-      if (fonts && !Object.hasOwn(localFontFaces, value) && !LOCAL_FONTS.some((f) => f.family === value))
-        continue;
       const button = makeLabButton(option.textContent, () => {
         source.value = value;
         source.dispatchEvent(new Event('change', { bubbles: true }));
@@ -275,12 +272,7 @@ function registerVisualGallery(id, label) {
       });
       button.type = 'button';
       button.dataset.value = value;
-      if (fonts) {
-        const sample = document.createElement('span');
-        sample.style.fontFamily = JSON.stringify(value);
-        sample.style.fontWeight = findFont(value, TITLE_FONTS).weight;
-        button.prepend(sample);
-      } else button.prepend(renderPatternQuickStrip(value));
+      button.prepend(renderPatternQuickStrip(value));
       grid.append(button);
     }
     sync();
@@ -290,7 +282,6 @@ function registerVisualGallery(id, label) {
   }
   panel.ontoggle = paint;
   source.addEventListener('change', sync);
-  if (fonts) labEl('sTitleText').addEventListener('input', sync);
   panel.refreshGallery = () => {
     if (panel.open) lang === studioLang ? sync() : paint();
   };
@@ -323,7 +314,7 @@ function initCollapsibleCards() {
       const ownerPane = cardEl.closest('.stab-pane, .ctab-pane')?.id || 'pane';
       const n = paneChapterCounts69.get(ownerPane) || 0;
       paneChapterCounts69.set(ownerPane, n + 1);
-      if (!head.dataset.chapter) head.dataset.chapter = daiji69[n] || String(n + 1);
+      if (ownerPane.startsWith('ctab-') && !head.dataset.chapter) head.dataset.chapter = daiji69[n] || String(n + 1);
     }
     if (!head || cardEl.dataset.collapsibleReady) return;
     cardEl.dataset.collapsibleReady = '1';
@@ -375,7 +366,8 @@ function initCollapsibleCards() {
     }
 
     cardEl.prepend(headerBar);
-    if (collapsedMap[slug]) cardEl.classList.add('is-collapsed');
+    const secondary = pane?.id === 'stab-text' && !cardEl.querySelector('#sTitleText');
+    if (collapsedMap[slug] ?? secondary) cardEl.classList.add('is-collapsed');
     toggleBtn.setAttribute('aria-expanded',String(!collapsedMap[slug]));
 
     toggleBtn.onclick = () => {
@@ -383,7 +375,7 @@ function initCollapsibleCards() {
       toggleBtn.setAttribute('aria-expanded', String(!isNowCollapsed));
       const latest = readStudioPref('collapsedCards', {});
       if (isNowCollapsed) latest[slug] = 1;
-      else delete latest[slug];
+      else latest[slug] = 0;
       writeStudioPref('collapsedCards', latest);
     };
   });
@@ -944,7 +936,9 @@ function attachGalleryFilter(grid, source, opts = {}) {
   catBar.setAttribute('aria-label', 'Filter by category');
 
   grid.classList.add('gallery-filter-results');
-  box.append(bar, catBar, grid);
+  const compact = ['sBorderStyle','sCornerStyle','sKitThemeSelect','sCrestShape'].includes(browserKey);
+  if (compact) box.append(grid);
+  else box.append(bar, catBar, grid);
 
   let activeCat = 'all';
   const fold = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1100,6 +1094,7 @@ function attachGalleryFilter(grid, source, opts = {}) {
 
 function localizeOutputMenu() {
   const label = (id,values) => {labEl(id).textContent = pickLocaleLabel(values);};
+  syncOutputLabels();
   const px = labEl('selStickerRes').value || 2048;
   const dpi = labEl('selCardDpi').value || 600;
   label('lblExportSticker',['Seal','シール','貼紙','贴纸','씰','ซีล']);
@@ -1122,34 +1117,8 @@ function localizeOutputMenu() {
 }
 
 function installArtSectionNav() {
-  const pane = labEl('stab-colors');
-  const links = [
-    [pane.querySelector('.folio-card'), ['Inks','配色','配色','配色','색상','สี']],
-    [labEl('artDropZone').closest('.folio-card'), ['Heads','原画','頭像','头像','머리','หัว']],
-    [labEl('headPlacementCard'), ['Position','配置','位置','位置','배치','ตำแหน่ง']],
-    [labEl('artControls').querySelector('#sArtBgTol').closest('.folio-subbox'), ['Cleanup','切り抜き','去背','去背','배경 제거','ลบพื้นหลัง']],
-    [labEl('sArtVinylFilter').closest('.folio-subbox'), ['Finish','質感','質感','质感','마감','พื้นผิว']],
-    [labEl('sCenterFillMode').closest('.folio-card'), ['Background','背景','背景','背景','배경','พื้นหลัง']]
-  ];
-  installStudioSectionNav(pane, links);
   const card = id => labEl(id).closest('.folio-card');
   const panels = {
-    'stab-border': [
-      [card('sKitThemeSelect'), 'Themes|テーマ|主題|主题|테마|ธีม'],
-      [card('sStylePresetName'), 'Presets|プリセット|預設|预设|프리셋|ค่าที่ตั้งไว้'],
-      [card('sBorderStyle'), 'Borders|枠|邊框|边框|테두리|กรอบ'],
-      [labEl('sDieCutShape').parentElement.parentElement, 'Shape|形状|形狀|形状|모양|รูปทรง'],
-      [labEl('sCornerStyle').parentElement, 'Corners|四隅|角飾|角饰|모서리|มุม'],
-      [labEl('sBorderW').parentElement.parentElement, 'Width|太さ|寬度|宽度|너비|ความกว้าง']
-    ],
-    'stab-text': [
-      [card('sTitleText'), 'Name|名前|名稱|名称|이름|ชื่อ'],
-      [labEl('sArch').parentElement.parentElement, 'Spacing|字間・位置|字距|字距|간격|ระยะห่าง'],
-      [card('sCrestMode'), 'Crest|紋|紋章|纹章|문장|ตรา'],
-      [card('sBadgeNum'), 'Number|番号|編號|编号|번호|หมายเลข'],
-      [labEl('sShowPlate').closest('label') || labEl('sShowPlate').parentElement, 'Caption|銘板|標牌|铭牌|명판|ป้ายชื่อ'],
-      [card('inpLocalFont'), 'Load font|書体追加|載入字型|加载字体|글꼴 추가|เพิ่มฟอนต์']
-    ],
     'ctab-style': [
       [card('btnCardScopeShared'), 'Scope|適用範囲|範圍|范围|범위|ขอบเขต'],
       [card('cPalettePreset'), 'Palette|配色|配色|配色|색상|ชุดสี'],
@@ -1547,14 +1516,6 @@ const STUDIO_CATEGORY_META88 = {
     subtitle: ["Character art cleanup, Dentōshoku pigments & foil knockout", "原画切り抜き・日本の伝統色・ホロ箔抜き", "清理圖稿、傳統色和留空區域", "清理图稿、传统色和留空区域", "그림 정리, 전통색, 박 제외 영역", "ปรับภาพ สีดั้งเดิม และส่วนเว้นฟอยล์"],
     art: '<circle cx="44" cy="32" r="18"/><path d="M36 28l5 3-5 3M52 28l-5 3 5 3M38 40q6 4 12 0"/><circle cx="72" cy="22" r="6"/><circle cx="76" cy="40" r="8"/>',
   },
-  'stab-export': {
-    seal: '刷',
-    ink: '#753537',
-    gold: '#f7d396',
-    title: ["Seal Print & Export", "シール書き出し", "貼紙印刷與匯出", "贴纸印刷与导出", "스티커 인쇄 및 내보내기", "พิมพ์และส่งออกสติกเกอร์"],
-    subtitle: ["Press-ready PNG, vector SVG, Spot White mask & CMYK PSD", "印刷用PNG・SVG・白版マスク・CMYK PSD", "PNG、SVG、白墨遮罩和 CMYK PSD", "PNG、SVG、白墨蒙版和 CMYK PSD", "PNG, SVG, 백색 잉크 마스크, CMYK PSD", "PNG, SVG, มาสก์หมึกขาว และ CMYK PSD"],
-    art: '<rect x="26" y="12" width="48" height="22" rx="2"/><rect x="20" y="26" width="60" height="24" rx="2"/><path d="M32 38h36M32 44h24"/>',
-  },
   'ctab-style': {
     seal: '装',
     ink: '#583952',
@@ -1587,14 +1548,6 @@ const STUDIO_CATEGORY_META88 = {
     subtitle: ["Folded sofubi bag headers, die-cut silhouettes & Ofuda strips", "ソフビ袋ヘッダー・型抜き・封印御札ストリップ", "摺疊袋頭卡、模切形狀和御札", "折叠袋头卡、模切形状和御札", "접이식 헤더, 칼선, 부적", "ป้ายหัวถุงแบบพับ รูปทรงไดคัต และยันต์"],
     art: '<rect x="16" y="12" width="46" height="22" rx="2"/><path d="M33 18h12"/><rect x="24" y="34" width="30" height="20"/><rect x="70" y="10" width="14" height="44" rx="1"/>',
   },
-  'ctab-cexport': {
-    seal: '刷',
-    ink: '#753537',
-    gold: '#f7d396',
-    title: ["Card & Packaging Export", "台紙・包装書き出し", "背卡與包裝匯出", "背卡与包装导出", "카드 및 포장 내보내기", "ส่งออกการ์ดและบรรจุภัณฑ์"],
-    subtitle: ["Front/back PDFs, gang-run sheets, header dielines & release ZIP", "表裏PDF・面付けシート・ヘッダー展開図・ZIP", "雙面 PDF、拼版、刀模和 ZIP", "双面 PDF、拼版、刀模和 ZIP", "양면 PDF, 판배열, 칼선, ZIP", "PDF สองด้าน การจัดวางแผ่น เส้นไดคัต และ ZIP"],
-    art: '<rect x="22" y="10" width="36" height="44" rx="2"/><path d="M62 20h16v24H62"/><path d="M30 24h20M30 32h20M30 40h14"/>',
-  },
 };
 
 function installStudioRedesign88() {
@@ -1616,7 +1569,7 @@ function installStudioRedesign88() {
     '<div class="studio-cat-tools88">' +
       '<input type="search" id="inpStudioFilter88" placeholder="Filter settings…" aria-label="Filter Studio settings">' +
       '<button type="button" id="btnStudioAssetLib89" title="Open unified Asset Library for this category">Assets</button>' +
-      '<button type="button" id="btnStudioAdv91" aria-pressed="false" title="Show or hide advanced setting groups in this tab">Adv</button>' +
+      '<button type="button" id="btnStudioAdv91" aria-pressed="false" title="Show or hide advanced setting groups in this tab">Advanced</button>' +
       '<button type="button" id="btnStudioExpandAll88" title="Expand all setting groups in this tab">Expand</button>' +
       '<button type="button" id="btnStudioCollapseAll88" title="Collapse all setting groups in this tab">Collapse</button>' +
     '</div>';
@@ -1683,6 +1636,7 @@ function installStudioRedesign88() {
     const pane = getActivePane88();
     if (!pane) return;
     const meta = STUDIO_CATEGORY_META88[pane.id] || STUDIO_CATEGORY_META88['stab-border'];
+    banner.hidden = pane.id.startsWith('stab-');
     banner.dataset.activePane = pane.id;
     banner.style.setProperty('--studio-cat-ink', meta.ink);
     const sealEl = banner.querySelector('.studio-cat-seal88');
@@ -1741,7 +1695,7 @@ function installStudioRedesign88() {
       const slug = cardEl.dataset.cardKey;
       if (slug) {
         if (collapse) latest[slug] = 1;
-        else delete latest[slug];
+        else latest[slug] = 0;
       }
     });
     writeStudioPref('collapsedCards', latest);
@@ -1754,12 +1708,12 @@ function installStudioRedesign88() {
       'stab-border': 'borders',
       'stab-text': 'crests',
       'stab-colors': 'artwork',
-      'stab-export': 'materials',
+      'stab-background': 'materials',
+      'stab-style': 'palettes',
       'ctab-style': 'patterns',
       'ctab-front': 'logos',
       'ctab-back': 'palettes',
       'ctab-header': 'materials',
-      'ctab-cexport': 'materials',
     };
     studioAssetsBtn89.onclick = () => {
       const pane = getActivePane88();
@@ -1837,7 +1791,7 @@ function installContextualControls91() {
     if (!head.querySelector('.adv-tag91')) {
       const tag = document.createElement('span');
       tag.className = 'adv-tag91';
-      tag.textContent = pickEnJa('Adv', '詳細');
+      tag.textContent = pickEnJa('Advanced', '詳細');
       head.append(tag);
     }
     const slug = cardEl.dataset.cardKey;
@@ -1870,7 +1824,7 @@ function installContextualControls91() {
     if (!advCards.length) return;
     const anyOpen = advCards.some((c) => !c.classList.contains('is-collapsed'));
     advBtn.setAttribute('aria-pressed', String(anyOpen));
-    advBtn.textContent = pickLocaleLabel(['Adv','詳細','進階','高级','고급','ขั้นสูง']) + (anyOpen ? ' ✓' : '');
+    advBtn.textContent = pickLocaleLabel(['Advanced','詳細','進階','高级','고급','ขั้นสูง']) + (anyOpen ? ' ✓' : '');
   };
 
   if (advBtn) {

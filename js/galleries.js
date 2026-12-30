@@ -9,8 +9,6 @@ function installVisualGalleries() {
   initGallerySizeControls();
 
   // Live font previews across all remaining font selectors
-  registerFontGallery('sKanjiFont', 'Preview kanji fonts', () => labEl('sKanjiText')?.value || '鬼');
-  registerFontGallery('sBadgeFont', 'Preview badge fonts', () => labEl('sBadgeNum')?.value || '01');
   registerFontGallery('cHeadFont', 'Preview header fonts', () => labEl('cBrandLeft')?.value || 'HAKU PRESS');
 
   // Visual selectors for sticker shapes, corners, knockout effects, animated foils, card frames & card palettes
@@ -79,13 +77,13 @@ function initGallerySizeControls() {
   };
   applySize(readStudioPref('galSize', 'm'));
 
-  // Inject S/M/L size pills inside every .visual-gallery summary
+  // Size changes affect specimen thumbnails only.
   document.querySelectorAll('.visual-gallery > summary').forEach((sum) => attachGallerySizePills(sum, applySize));
   window._attachGallerySizePills = (sum) => attachGallerySizePills(sum, applySize);
 }
 
 function attachGallerySizePills(summaryEl, applySize) {
-  if (!summaryEl || summaryEl.querySelector('.gallery-size-wrap')) return;
+  if (!summaryEl || summaryEl.parentElement?.querySelector(':scope > .gallery-size-wrap')) return;
   const wrap = document.createElement('span');
   wrap.className = 'gallery-size-wrap';
   const cur = document.body.dataset.galSize || 'm';
@@ -104,7 +102,8 @@ function attachGallerySizePills(summaryEl, applySize) {
     };
     wrap.append(b);
   }
-  summaryEl.append(wrap);
+  if (summaryEl.parentElement) summaryEl.after(wrap);
+  else summaryEl.append(wrap);
 }
 
 function createCollapsibleGallery(afterEl, summaryText, extraClass) {
@@ -171,31 +170,25 @@ function initVisualShapeSelector() {
   const wrap = document.createElement('div');
   wrap.id = 'shapeVisualTiles';
   wrap.className = 'visual-strip';
-  const shapes = {
-    square: '<rect x="8" y="8" width="48" height="48" rx="4"/>',
-    circle: '<circle cx="32" cy="32" r="24"/>',
-    octagon: '<polygon points="21,8 43,8 56,21 56,43 43,56 21,56 8,43 8,21"/>',
-    shield: '<path d="M12,10 H52 V34 C52,46 32,56 32,56 C32,56 12,46 12,34 Z"/>',
-    ema: '<polygon points="32,8 56,21 56,54 8,54 8,21"/>',
-    scallop: '<path d="M32,7 Q38,11 44,10 Q48,16 53,19 Q53,26 57,32 Q53,38 53,45 Q48,48 44,54 Q38,53 32,57 Q26,53 20,54 Q16,48 11,45 Q11,38 7,32 Q11,26 11,19 Q16,16 20,10 Q26,11 32,7 Z"/>',
-    diamond: '<polygon points="32,6 58,32 32,58 6,32"/>',
-    stamp: '<rect x="10" y="10" width="44" height="44" stroke-dasharray="5 3"/>',
-  };
+  const more = document.createElement('details');
+  more.className = 'pressFine';
+  more.innerHTML = '<summary>More cut shapes</summary><div class="visual-strip"></div>';
   function sync() {
-    for (const b of wrap.children) {
+    for (const b of [...wrap.children,...more.lastElementChild.children]) {
       b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
     }
   }
   for (const opt of source.options) {
     const val = opt.value;
-    if (!shapes[val]) continue;
+    if (!val) continue;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.value = val;
     btn.title = opt.textContent;
+    btn.setAttribute('aria-label',opt.textContent);
     btn.innerHTML =
-      '<svg viewBox="0 0 64 64" fill="rgba(183,155,103,0.18)" stroke="currentColor" stroke-width="3.2" aria-hidden="true">' +
-      shapes[val] +
+      '<svg viewBox="0 0 1000 1000" fill="rgba(183,155,103,0.18)" stroke="currentColor" stroke-width="26" aria-hidden="true">' +
+      getDieCutPathData({dieCutShape:val},45) +
       '</svg><span>' +
       escXml(opt.textContent.replace(/\s*(Seal|Die-Cut|Showa)\s*/g, ' ').trim()) +
       '</span>';
@@ -204,9 +197,9 @@ function initVisualShapeSelector() {
       source.dispatchEvent(new Event('change', { bubbles: true }));
       sync();
     };
-    wrap.append(btn);
+    (opt.index < 8 ? wrap : more.lastElementChild).append(btn);
   }
-  source.after(wrap);
+  source.after(wrap,more);
   source.addEventListener('change', sync);
   sync();
 }
@@ -228,7 +221,7 @@ function initCornerGallery() {
     const s = stickers[ui.activeIdx];
     for (const opt of source.options) {
       const val = opt.value;
-      if (!val || val === 'match') continue;
+      if (!val) continue;
       const btn = makeLabButton(opt.textContent, () => {
         source.value = val;
         source.dispatchEvent(new Event('change', { bubbles: true }));
@@ -236,7 +229,7 @@ function initCornerGallery() {
       });
       btn.type = 'button';
       btn.dataset.value = val;
-      const fake = { ...s, cornerStyle: val, borderStyle: val === 'none' ? s.borderStyle : val };
+      const fake = { ...s, cornerStyle: val, borderStyle: val === 'match' || val === 'none' ? s.borderStyle : val };
       const cornerMarkup = buildStickerCornerSVG(fake, 24, 150, 74, 6);
       btn.prepend(
         createSvgNode(
@@ -300,7 +293,7 @@ function initKnockoutGallery() {
 
 function initAnimatedFoilGallery() {
   const holoSel = labEl('sHoloStyle');
-  const anchor = labEl('sCenterFillMode');
+  const anchor = labEl('materialPicker');
   if (!holoSel || !anchor || labEl('foilVisualGallery')) return;
   const { panel, grid } = createCollapsibleGallery(anchor, pickEnJa('Browse foil finishes', '箔仕上げを一覧表示'), 'foil-gallery');
   panel.id = 'foilVisualGallery';
@@ -318,12 +311,13 @@ function initAnimatedFoilGallery() {
     const s = stickers[ui.activeIdx];
     for (const opt of holoSel.options) {
       const val = opt.value;
-      if (!val || val === 'custom21') continue;
+      if (!val || opt.disabled) continue;
       const btn = makeLabButton(opt.textContent, () => {
         stickers[ui.activeIdx].backdrop = 'holo';
         holoSel.value = val;
         holoSel.dispatchEvent(new Event('change', { bubbles: true }));
         recordRecentMaterial('foil', val, opt.textContent);
+        syncAllControls();
         sync();
       });
       btn.type = 'button';
@@ -781,23 +775,26 @@ function initKitThemeBrowser73() {
       const btn = makeLabButton(preset.name, () => {
         source.value = preset.id;
         source.dispatchEvent(new Event('change', { bubbles: true }));
-        const applyBtn = labEl('btnApplyKitTheme');
-        if (applyBtn) applyBtn.click();
+        panel.open = false;
+        panel.querySelector('summary').focus();
         sync();
       });
       btn.type = 'button';
       btn.dataset.value = preset.id;
       btn.dataset.label = preset.name;
-      const draft = { ...base, ...preset.sticker, artRawAssetId: null, artCleanAssetId: null, builder20: null };
-      const pid = 'kittpl73-' + (++_gallerySeq) + '-';
-      const svg = renderStickerSVG(draft, pid, {
-        includeBackdrop: true,
-        includeGuides: false,
-        includeArt: false,
-        widthAttr: 120,
-        heightAttr: 120,
-      });
-      btn.prepend(createSvgNode(svg));
+      const draft = {...base,...preset.sticker};
+      const pair = document.createElement('span');
+      pair.className = 'kitStudy';
+      pair.setAttribute('aria-hidden','true');
+      pair.append(createSvgNode(labPreview(draft)));
+      // Card renderers read the active binding. Restore it before yielding to any event.
+      const saved = card;
+      try {
+        card = {...saved,...preset.card};
+        pair.append(createSvgNode(renderCardFrontSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})),
+          createSvgNode(renderCardBackSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})));
+      } finally { card = saved; }
+      btn.prepend(pair);
       grid.append(btn);
     }
     sync();

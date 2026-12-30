@@ -431,5 +431,5 @@ function mountStudioTemplates() {
   const stickerEl = document.getElementById('stickerPanes');
   if (stickerEl && !stickerEl.children.length) stickerEl.innerHTML = TPL_STICKER_PANES;
   const modalsEl = document.getElementById('modalsMount');
-  if (modalsEl && !modalsEl.children.length) modalsEl.innerHTML = TPL_MODALS;
+  if (modalsEl && !modalsEl.children.length) modalsEl.innerHTML = TPL_MODALS + TPL_OUTPUT;
 }

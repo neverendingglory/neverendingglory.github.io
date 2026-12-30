@@ -3239,7 +3239,7 @@ function openHeader42() {
       );
       btn(area, t('Check series|全版確認|檢查系列|检查系列|시리즈 확인|ตรวจชุด'), () => {
         done();
-        labEl('btnPreflightCheck2').click();
+        labEl('btnPreflightCheck1').click();
       });
 
       // Phase 5: Gang-Run Sheet PDF imposition inside Header Studio Print tab

@@ -3596,7 +3596,8 @@ function installLabShell(open, dlg) {
       ].filter(Boolean).join('\n');
     };
     window._refreshProdSpecSummary = fillProdSpec;
-    box.append(spec, preflight, guide, run);
+    const settings = makeLabButton(t('Edit print settings','印刷設定'), () => openPressOutput('print'));
+    box.append(spec, settings, preflight, guide, run);
     fillProdSpec();
 
     const mkLayerToggle = (id, source, key) => {
@@ -3679,7 +3680,7 @@ function installLabShell(open, dlg) {
   }
   mode.onchange = update;
   update();
-  document.querySelector('#sDieCutShape').after(makeLabButton('Contour cut', () => open('Cuts')));
+  document.querySelector('#sDieCutShape').after(makeLabButton('Design a custom cut', () => open('Cuts')));
   observeLabLocale(dlg);
 }
 let motionTiltHandler = null;

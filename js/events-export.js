@@ -134,11 +134,6 @@ function initExportEvents() {
     bPs1.addEventListener('click', () =>
       applyPrintShopPreset(document.getElementById('selPrintShopPreset1')?.value)
     );
-  const bPs2 = document.getElementById('btnApplyPrintShop2');
-  if (bPs2)
-    bPs2.addEventListener('click', () =>
-      applyPrintShopPreset(document.getElementById('selPrintShopPreset2')?.value)
-    );
   for (const [id, key] of Object.entries(PRINT_FIELDS)) {
     document.getElementById(id)?.addEventListener('change', ({ target }) => {
       ui[key] = target.type === 'checkbox' ? target.checked : target.value;
@@ -204,53 +199,23 @@ function initExportEvents() {
     commitHistoryNow();
   });
 
-  const syncEmbedToggle = (checked) => {
-    ui.embedFonts = checked;
+  document.getElementById('chkEmbedFontsSticker').addEventListener('change', ({target}) => {
+    ui.embedFonts = target.checked;
     syncPrintSettings();
     commitHistoryNow();
-    const a = document.getElementById('chkEmbedFontsSticker');
-    const b = document.getElementById('chkEmbedFontsCard');
-    if (a) a.checked = checked;
-    if (b) b.checked = checked;
-  };
-  document
-    .getElementById('chkEmbedFontsSticker')
-    .addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
-  document
-    .getElementById('chkEmbedFontsCard')
-    .addEventListener('change', (e) => syncEmbedToggle(e.target.checked));
+  });
 
-  const syncOutlineToggle = (checked) => {
-    ui.outlineText = checked;
+  document.getElementById('chkOutlineTextSticker').addEventListener('change', ({target}) => {
+    ui.outlineText = target.checked;
     syncPrintSettings();
     commitHistoryNow();
-    const a = document.getElementById('chkOutlineTextSticker');
-    const b = document.getElementById('chkOutlineTextCard');
-    if (a) a.checked = checked;
-    if (b) b.checked = checked;
-  };
-  document
-    .getElementById('chkOutlineTextSticker')
-    .addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
-  document
-    .getElementById('chkOutlineTextCard')
-    .addEventListener('change', (e) => syncOutlineToggle(e.target.checked));
+  });
 
-  const syncCutContourToggle = (checked) => {
-    ui.cutContour = checked;
+  document.getElementById('chkCutContourSticker').addEventListener('change', ({target}) => {
+    ui.cutContour = target.checked;
     syncPrintSettings();
     commitHistoryNow();
-    const a = document.getElementById('chkCutContourSticker');
-    const b = document.getElementById('chkCutContourCard');
-    if (a) a.checked = checked;
-    if (b) b.checked = checked;
-  };
-  document
-    .getElementById('chkCutContourSticker')
-    .addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
-  document
-    .getElementById('chkCutContourCard')
-    .addEventListener('change', (e) => syncCutContourToggle(e.target.checked));
+  });
 
   document.getElementById('chkCardCropMarks').addEventListener('change', (e) => {
     ui.cropMarks = e.target.checked;
@@ -308,21 +273,11 @@ function initExportEvents() {
     );
   });
 
-  const syncKitPerCard = (checked) => {
-    ui.kitPerCardBacking = checked;
+  document.getElementById('chkKitPerCard1').addEventListener('change', ({target}) => {
+    ui.kitPerCardBacking = target.checked;
     syncPrintSettings();
     commitHistoryNow();
-    const a = document.getElementById('chkKitPerCard1');
-    const b = document.getElementById('chkKitPerCard2');
-    if (a) a.checked = checked;
-    if (b) b.checked = checked;
-  };
-  document
-    .getElementById('chkKitPerCard1')
-    .addEventListener('change', (e) => syncKitPerCard(e.target.checked));
-  document
-    .getElementById('chkKitPerCard2')
-    .addEventListener('change', (e) => syncKitPerCard(e.target.checked));
+  });
 
   // Head asset & standalone HTML exports
   bindExportClick('btnExportHeadsZip', 'Zipping…', exportCleanedHeadsZip);
@@ -815,7 +770,6 @@ function initExportEvents() {
 
   // Pre-flight & Release Kit
   bindExportClick('btnPreflightCheck1', 'Checking…', runPreflightPrintCheck);
-  bindExportClick('btnPreflightCheck2', 'Checking…', runPreflightPrintCheck);
   document.getElementById('btnClosePreflight').addEventListener('click', () => {
     document.getElementById('preflightModal').classList.add('hidden');
   });
@@ -1044,5 +998,4 @@ function initExportEvents() {
   });
 
   bindExportClick('btnExpReleaseKit1', 'Building Kit…', exportCompleteReleaseKit);
-  bindExportClick('btnExpReleaseKit2', 'Building Kit…', exportCompleteReleaseKit);
 }

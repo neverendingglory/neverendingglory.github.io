@@ -1,0 +1,91 @@
+/* Studio selection and shared output controls */
+#studioSidebar #stickerTabsNav {grid-template-columns:.78fr .9fr 1.07fr 1fr 1.35fr}
+#studioSidebar #cardTabsNav {grid-template-columns:repeat(4,minmax(0,1fr))}
+#studioSidebar #studioCategoryBanner88[hidden],
+#studioSidebar #stickerPanes :is(select,input)[hidden],
+#studioSidebar #fontStatusBadge:not([data-loading="1"]),
+#pressOutput [hidden], #pressHeader #studioSides[hidden] {display:none!important}
+#studioSidebar #stickerPanes .folio-head::before {content:none}
+#studioSidebar #stickerPanes .is-collapsed .folio-collapse-btn::after {
+  content:attr(data-current);margin-left:auto;font:500 12px var(--hp-ui);max-width:42%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)
+}
+#studioSidebar .pressFine {border-top:1px solid var(--hp-brass-rule);padding-block:3px}
+#studioSidebar :is(.pressFine,.visual-gallery)>summary,
+#studioSidebar .typeChoice {cursor:pointer;min-height:36px;padding:7px 4px;overflow-wrap:anywhere;
+  font:600 12px/1.45 var(--hp-ui);color:var(--ink);white-space:normal}
+#studioSidebar .typeChoice {display:grid;width:100%;gap:3px;background:var(--sheet);border:1px solid var(--hp-brass-rule)}
+#studioSidebar .typeChoice span {font-size:22px;line-height:1.3}
+#studioSidebar .visual-gallery summary .patternQuickStrip {display:block;width:100%;height:34px;margin-bottom:4px}
+#studioSidebar .visual-gallery>.gallery-size-wrap {display:flex;justify-content:flex-end;margin-block:5px}
+#studioSidebar .pressFine[open] > * + * {margin-top:8px}
+#studioSidebar #stickerPanes p {font:400 12px/1.45 var(--hp-ui);color:var(--muted)}
+#studioSidebar #stickerPanes .folio-body {min-width:0}
+#studioSidebar #stickerPanes :is(input,select) {min-width:0;max-width:100%}
+#studioSidebar #stickerPanes .kitStudy {display:grid;grid-template-columns:1.35fr 1fr 1fr;align-items:center;gap:3px}
+#studioSidebar .kitStudy svg {width:100%;height:auto;max-height:100px}
+#studioSidebar #kitThemeVisualBrowser73 .gallery-filter-results {grid-template-columns:1fr}
+#studioSidebar #sCenterFillFoilMode {grid-column:1/-1}
+#studioSidebar #headSizeQuickBar button {min-width:44px}
+body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#studioTools) {padding:3px 8px;min-height:32px}
+body[data-workspace=Studio] #pressHeader #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeCardBack,#btnModeCardFront) {display:none!important}
+body[data-workspace=Studio] #headerViewModes[data-product=seal] #btnModeKit,
+body[data-workspace=Studio] #headerViewModes[data-product=card] #btnModeSpread {box-shadow:inset 0 -3px var(--red)}
+#pressHeader #studioSides {min-height:32px;max-width:108px;flex:none;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);font:600 12px var(--hp-ui)}
+:is(#pressOutput,#letteringBrowser) {
+  margin:auto;inset:0;width:min(580px,95vw);max-width:95vw;max-height:88dvh;padding:0 16px 18px;
+  overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);
+  border-top:3px solid var(--red);font:400 14px/1.45 var(--hp-ui);box-shadow:var(--hp-elev-1)
+}
+:is(#pressOutput,#letteringBrowser)::backdrop {background:rgb(23 17 12 / .46)}
+:is(#pressOutput,#letteringBrowser)>header {
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding-block:9px;background:var(--sheet);border-bottom:1px solid var(--hp-brass-rule)
+}
+:is(#pressOutput,#letteringBrowser) :is(h2,h3) {font:600 18px/1.35 var(--hp-title);color:var(--ink)}
+#pressOutput section {display:grid;gap:9px;margin-top:12px}
+#pressOutput section + section {border-top:1px solid var(--hp-brass-rule);padding-top:10px}
+#pressOutput [data-formats] {display:flex;flex-wrap:wrap;gap:6px}
+#pressOutput [data-formats] button {flex:1 1 135px}
+#pressOutput label, #letteringBrowser .fontActions {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#pressOutput :is(button,select), #letteringBrowser button, #studioSidebar .choiceGrid button {
+  color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);min-width:0;
+  padding:7px;min-height:36px;max-width:100%;font:600 13px/1.4 var(--hp-ui);white-space:normal;overflow-wrap:anywhere
+}
+#pressOutput :is(.ink-btn-oxblood,.ink-btn-sumi) {background:var(--ink);color:var(--sheet)}
+:is(#pressOutput,#letteringBrowser) p {font-size:13px;color:var(--muted);margin:8px 0}
+:is(#studioSidebar,#letteringBrowser) .choiceGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+:is(#studioSidebar,#letteringBrowser) .choiceGrid button {display:grid;align-content:center;justify-items:center;gap:5px}
+:is(#studioSidebar,#letteringBrowser) .choiceGrid button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--red)}
+:is(#studioSidebar,#letteringBrowser,#pressOutput) :is(button,summary,select,input):focus-visible {
+  outline:2px solid var(--red);outline-offset:2px
+}
+#studioSidebar .choiceGrid :is(svg,img) {width:100%;height:auto;max-height:145px;object-fit:contain;aspect-ratio:1}
+#studioSidebar .inkStrip {display:flex;width:100%;height:13px}
+#studioSidebar .inkStrip i {flex:1}
+#letteringBrowser .choiceGrid span {font-size:25px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+body[data-gal-size=s] #letteringBrowser .choiceGrid span {font-size:18px}
+body[data-gal-size=l] #letteringBrowser .choiceGrid {grid-template-columns:1fr}
+body[data-gal-size=l] #letteringBrowser .choiceGrid span {font-size:34px}
+#promoFormats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px}
+#promoFormats figure {margin:0;text-align:center}
+#promoFormats figure div {display:grid;gap:3px;align-items:center;background:var(--paper);padding:5px}
+#promoFormats svg {display:block;min-width:0;min-height:0;width:100%;height:100%}
+@media(max-width:800px) {
+  #studioSidebar :is(.pressFine,.visual-gallery)>summary, #studioSidebar .typeChoice,
+  #pressOutput :is(button,select,label), #letteringBrowser button, #pressHeader #studioSides,
+  #studioSidebar #headSizeQuickBar button, #studioSidebar #stickerPanes button,
+  body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#studioTools) {min-height:44px}
+  #pressOutput .flex {flex-wrap:wrap}
+  #pressOutput section .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pressOutput select {font-size:16px}
+  #letteringBrowser .fontActions {justify-content:space-between}
+}
+
+#browseStudioFoil,body[data-workspace=Studio] #stickerBackdropBar #sHoloStyle {display:none!important}
+body[data-workspace=Studio] #stickerBackdropBar #browseStudioFoil:not([hidden]) {
+  display:block!important;min-width:0;max-width:min(175px,44%);min-height:44px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--sheet);
+  padding:4px 8px;border:1px solid var(--hp-brass-rule);color:var(--ink)
+}
+#stickerBackdropBar #browseStudioFoil::after {content:' ▾'}

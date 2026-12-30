@@ -34,7 +34,7 @@
 
 ## 2026-12-30 — Update 002: Studio UI consolidation and visual style selection
 
-**Status:** Pending implementation
+**Status:** Implemented — awaiting visual and regression testing
 **Target version:** Next available build after Update 001
 **Basis:** Review of three Studio Border screenshots.
 
@@ -81,13 +81,18 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 - Responsive layout and accessible labels are retained; no new redundant browsers or toolbars.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed, deferred items and outstanding limitations after implementation.
+
+**42.95 · Batch 2**
+
+- Replaced the seal tabs with Style, Border, Lettering, Artwork and Background. Retained the compact Layers drawer and Tools menu. Separated Studio product choice from Front, Back and Both sides using the existing buttons and mode values. View now owns the guide checkbox. The vertical line on the back is the optional peel slit in renderStickerBackSVG, left intact.
+- Style separates active seal plus bound card themes from named seal presets. Kit previews render the seal and both card faces before Apply. Saved presets keep seal and series actions. Confirm overwrite and deletion. Border uses the shape renderer for the eight main and eight additional silhouettes. Custom cutting opens the existing Cuts tool. Match is included in the visual corner browser. S/M/L affects thumbnail sizes only. Kept distinct per-field, section and specialist resets.
+- Verify browser focus, selected and current states, hover previews, favourites, collapsed summaries, tab memory, all themes, short and narrow panels, paired views, pan, rulers, zoom, fit, 1:1, undo and saved presets. Check old projects with custom shapes and per-plate backing overrides.
 
 ---
 
 ## 2026-12-30 — Update 003: Studio Lettering and visual typography redesign
 
-**Status:** Pending implementation
+**Status:** Implemented — awaiting visual and regression testing
 **Basis:** Review of four Studio Type screenshots.
 **Dependency:** Coordinate with Update 002; reuse its shared visual browsers and sidebar conventions.
 
@@ -121,13 +126,18 @@ Pending. Record implemented version, changed files, checks performed, deferred i
 - Report assumptions, changed files, deferred items and validation limitations.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+
+**42.95 · Batch 2**
+
+- Grouped title, Japanese seal, number badge, nameplate and vertical lettering. Retained separate title fitting, overlap checks and typography editing. Fine adjustments include effect resets. The 1.2 mm rounded cut is a seal silhouette option in getDieCutPathData, now in Border. Nameplate and vertical text remain stored while disabled.
+- Shared font chooser uses the target's options, current text, Typography Studio coverage metadata and lazy loading. Local font files follow the existing project serialization path. Known script conflicts can be filtered. Unknown and imported fonts can fall back, with no new binary font parser. Added contextual Kanji glosses, existing Hanko and Kamon galleries and three effects built from existing fields.
+- Verify Japanese glosses and glyph coverage, offline fonts, local font round trips, fallback and focus return, fit warnings, all effect reset scopes, language changes and text visibility after switching plates.
 
 ---
 
 ## 2026-12-30 — Update 004: Studio Artwork, Colour and Background redesign
 
-**Status:** Pending implementation
+**Status:** Implemented — awaiting visual and regression testing
 **Basis:** Review of six Studio Art & BG screenshots.
 **Dependency:** Coordinate Updates 002–004 as one Studio UX refactor; reuse shared Design Lab browsers and existing renderers.
 
@@ -168,13 +178,19 @@ Pending. Record implemented version, changed files, checks performed and outstan
 - Report changed files, assumptions, deferred work and validation limitations.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+
+**42.95 · Batch 2**
+
+- Removed the six scroll anchors. Artwork retains library, bulk assignment, placement, cleanup and brush. Original range readout opens precise entry. Kept the 80% default, nudge and default buttons and direct canvas manipulation. Auto-avoid, title protection, explicit overlap repair and title fitting retain their original scopes.
+- Reused inks, eyedropper, colour extraction and the existing Japanese Colour Studio. Kasane previews show the active plate's part of the sequence. Apply to seal uses that part and Apply Series cycles all palettes. Title inks and extrusion shadow live in Lettering. Shared trim and accent inks live in Style. Vinyl samples use the existing processor on draft artwork at reduced resolution, with no saved asset writes.
+- Studio canvas retains surface, foil and effects. Foil opens the Background gallery. Texture stays with foil settings, tilt and shimmer remain preview effects. Printed centre, rays, speedlines and white-blocking choices retain their underlying fields. Portable HTML moved to Files. Clean PNG and cleaned artwork ZIP moved to Export.
+- Verify artwork slot changes, bulk import, scale and placement, overlap interactions, cleanup/grade ordering, actual export versus preview colours, material selection, custom foil, colour extraction, undo and mobile scrolling.
 
 ---
 
 ## 2026-12-30 — Update 005: Studio Export removal and Production consolidation
 
-**Status:** Pending implementation
+**Status:** Implemented — awaiting visual and regression testing
 **Basis:** Three Studio Export screenshots; actual duplication with Production and global Export requires source verification.
 **Dependency:** Coordinate Updates 002–005 as a single Studio refactor.
 
@@ -201,7 +217,18 @@ Pending. Record implemented version, changed files, checks performed and outstan
 - Report changed files, assumptions, deferred items and checks performed.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+
+**42.95 · Batch 2**
+
+- Removed the seal and backing card Export tabs after mapping their controls. Production opens shared print configuration, masks, proof sheets, quantities and gang runs. Consolidated duplicate print profiles, font embedding, text outlines, CutContour, gang paper, matched cards, preflight and release-kit bindings. Retained separate bleed, resolution and output settings where distinct. Existing guide and quick actions use the existing export handlers.
+- Export includes format-specific artwork controls, print-ready PDFs, promo layouts and dimensions, and release-kit contents. Promo thumbnails illustrate framing with active assets. They are approximate and do not simulate every motion frame or a complete series. PNG labels reflect the transparency flag. Supplier descriptions reflect stored presets only. Current supplier requirements have not been independently confirmed.
+- Verify every format, profile application and restore, plate and series scope, matched and overridden backing cards, mask levels, bleed, spot channels, release ZIP contents, print and PDF dimensions, wizard links, packaging, promo fidelity and modal focus. No output files were rendered for this check.
+
+### Shared batch 2 record · Updates 002–005
+
+- Files changed across these four updates: index.html, styles.css, css/printshop.css, css/studio-choices.css, js/app.js, js/art-engine.js, js/atelier.js, js/desk.js, js/direct-edit.js, js/events-export.js, js/events-media.js, js/events-sticker.js, js/export-kit.js, js/galleries.js, js/header.js, js/lab-home.js, js/output.js, js/state.js, js/studio-choices.js, js/tpl-card-panes.js, js/tpl-modals.js, js/tpl-output.js, js/tpl-sticker-panes.js, js/ui-sync.js, js/workshop.js, sw.js, VERSION, CHANGELOG.md, PROJECT_MAP.md and UPDATE_LOG.md. The ownership rules in DESIGN.md from 42.94 still apply.
+- Lightweight checks: JavaScript syntax, template nesting and ID inventory, local script paths, git diff --check and check_studio.py. No Playwright, screenshots, layout, export or regression runs. New interface strings need multilingual review. Existing tests are unchanged. Review legacy selectors in create.py, desk.py, export4168.py, inspector412.py, navigation406.py, preferences4218.py, preflight410.py, prepress465.py and presets4173.py before browser testing.
+- Next: Update 006 Production workflow and paired proofing. Then 007 series management and 008 Design Lab. Production still has the original proofing shortcuts and guide until 006.
 
 ---
 

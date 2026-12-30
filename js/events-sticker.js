@@ -36,10 +36,12 @@ function initStickerEvents() {
   }
 
   // Kanji quick-pick chips
+  const kanjiGloss = ['neck / head', 'oni', 'strange / mysterious', 'beast', 'demon', 'dragon',
+    'supernatural', 'soul', 'poison', 'curse', 'fang', 'head'];
   const chipWrap = document.getElementById('kanjiChips');
   chipWrap.innerHTML = KANJI_CHIPS.map(
-    (ch) =>
-      `<button type="button" data-kchip="${ch}" class="py-1 rounded-[2px] bg-washi-well hover:bg-oxblood-wash border border-brass-rule font-serif text-xs font-bold text-oxblood transition">${ch}</button>`
+    (ch, i) =>
+      `<button type="button" title="${kanjiGloss[i]}" aria-label="${ch} · ${kanjiGloss[i]}" data-kchip="${ch}" class="py-1 rounded-[2px] bg-washi-well hover:bg-oxblood-wash border border-brass-rule font-serif text-xs font-bold text-oxblood transition">${ch}</button>`
   ).join('');
   chipWrap.querySelectorAll('button[data-kchip]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -100,11 +102,12 @@ function initStickerEvents() {
   if (typeof KASANE_SETS !== 'undefined') {
     populateSelect('sKasaneSelect', KASANE_SETS, 'id', 'name');
   }
-  document.getElementById('btnApplyKasane').addEventListener('click', () => {
+  const applyKasane = all => {
     const id = document.getElementById('sKasaneSelect').value;
     const set = KASANE_SETS.find((k) => k.id === id);
     if (!set) return;
     stickers.forEach((st, i) => {
+      if (!all && i !== ui.activeIdx) return;
       const p = set.plates[i % set.plates.length];
       st.col1 = p.col1;
       st.col2 = p.col2;
@@ -114,8 +117,10 @@ function initStickerEvents() {
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    toast(`Applied Kasane harmony: ${set.name}`);
-  });
+    toast(set.name + (all ? ' · Applied to series' : ' · Applied to active seal'));
+  };
+  labEl('btnApplyKasane').onclick = () => applyKasane(true);
+  labEl('applyKasaneSeal').onclick = () => applyKasane(false);
   document.getElementById('btnScreenEyeDropper').addEventListener('click', async () => {
     if (typeof window.EyeDropper === 'undefined') {
       return toast('Screen EyeDropper requires Chrome or Edge');
@@ -262,7 +267,7 @@ function initStickerEvents() {
     commitHistoryNow();
     syncAllControls();
     loadActiveFonts().then(renderStage);
-    toast(`Synced border, typography & layout to all ${stickers.length} cards`);
+    toast(`Synced border, typography & layout to all ${stickers.length} seals`);
   });
   document.getElementById('btnAddCard').addEventListener('click', () => {
     const nextNum = String(stickers.length + 1).padStart(2, '0');
@@ -334,13 +339,11 @@ function initStickerEvents() {
   if (backdropBar) {
     const surface = document.getElementById('studioSurface');
     const panel = document.getElementById('studioEffectsPanel');
-    const compact = matchMedia('(max-width: 800px)');
     function syncSurfaceLayout() {
-      if (compact.matches && document.body.dataset.workspace === 'Studio' && 'showPopover' in panel) {
+      if (document.body.dataset.workspace === 'Studio' && 'showPopover' in panel) {
         panel.setAttribute('popover','auto');
       } else panel.removeAttribute('popover');
     }
-    compact.addEventListener('change',syncSurfaceLayout);
     new MutationObserver(syncSurfaceLayout).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
     syncSurfaceLayout();
     surface.onchange = () => backdropBar.querySelector('.bg-pill[data-bg="'+surface.value+'"]')?.click();
@@ -355,7 +358,7 @@ function initStickerEvents() {
   }
 
   // Named Style Presets
-  document.getElementById('btnSaveStylePreset').addEventListener('click', () => {
+  document.getElementById('btnSaveStylePreset').addEventListener('click', async () => {
     const inp = document.getElementById('sStylePresetName');
     const name = (inp.value || '').trim();
     if (!name) return toast('Enter a preset name first');
@@ -365,6 +368,7 @@ function initStickerEvents() {
       data[k] = src[k];
     });
     const existing = stylePresets.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (existing >= 0 && !await studioConfirm('Replace the saved style “'+name+'”?', 'Replace style')) return;
     if (existing >= 0) stylePresets[existing] = { name, data };
     else stylePresets.push({ name, data });
     inp.value = '';
@@ -373,6 +377,7 @@ function initStickerEvents() {
     document.getElementById('sStylePresetSelect').value = String(
       existing >= 0 ? existing : stylePresets.length - 1
     );
+    syncStudioChoices();
     scheduleAutosave();
     toast(`Saved style preset "${name}"`);
   });
@@ -393,8 +398,8 @@ function initStickerEvents() {
     loadActiveFonts().then(renderStage);
     toast(
       applyAll
-        ? `Applied "${preset.name}" to all ${stickers.length} cards`
-        : `Applied "${preset.name}" to active card`
+        ? `Applied "${preset.name}" to all ${stickers.length} seals`
+        : `Applied "${preset.name}" to active seal`
     );
   };
   document
@@ -403,13 +408,17 @@ function initStickerEvents() {
   document
     .getElementById('btnApplyStylePresetAll')
     .addEventListener('click', () => applySelectedStylePreset(true));
-  document.getElementById('btnDelStylePreset').addEventListener('click', () => {
+  document.getElementById('btnDelStylePreset').addEventListener('click', async () => {
     const sel = document.getElementById('sStylePresetSelect');
     const idx = parseInt(sel.value, 10);
     if (isNaN(idx) || !stylePresets[idx]) return toast('No preset selected');
+    const preset = stylePresets[idx];
+    if (!await studioConfirm('Delete “'+preset.name+'” from saved styles?', 'Delete style')) return;
+    if (stylePresets[idx] !== preset) return;
     const removed = stylePresets.splice(idx, 1)[0];
     saveStylePresetsToLocal();
     renderStylePresetSelect();
+    syncStudioChoices();
     scheduleAutosave();
     toast(`Deleted preset "${removed.name}"`);
   });

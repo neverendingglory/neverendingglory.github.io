@@ -40,7 +40,7 @@ function sampleCornerBackgroundColor(d, w, h) {
 }
 
 // capped at 2048px so 3000px sticker exports stay crisp without melting integrated graphics
-function processHeadArt(sticker) {
+function processHeadArt(sticker, previewOnly = false) {
   return new Promise((resolve) => {
     const src = getStickerSourceArtUrl(sticker);
     if (
@@ -56,7 +56,7 @@ function processHeadArt(sticker) {
       !sticker.artDefringe &&
       !sticker.artRemoveIslands
     ) {
-      sticker.artCleanAssetId = registerArtAsset(src);
+      if (!previewOnly) sticker.artCleanAssetId = registerArtAsset(src);
       return resolve(src);
     }
     if (!src) {
@@ -66,7 +66,7 @@ function processHeadArt(sticker) {
     const img = new Image();
     img.onload = () => {
       try {
-        const MAX_DIM = 2048;
+        const MAX_DIM = previewOnly ? 192 : 2048;
         const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
@@ -520,12 +520,13 @@ function processHeadArt(sticker) {
         octx.drawImage(gradeC, pad, pad);
 
         const cleanedPng = outC.toDataURL('image/png');
+        if (previewOnly) return resolve(cleanedPng);
         sticker.artCleanAssetId = registerArtAsset(cleanedPng);
         measureHeadBounds(sticker,outC);
         resolve(cleanedPng);
       } catch (err) {
         console.error('Head art filter error:', err);
-        sticker.artCleanAssetId = registerArtAsset(src);
+        if (!previewOnly) sticker.artCleanAssetId = registerArtAsset(src);
         resolve(src);
       }
     };

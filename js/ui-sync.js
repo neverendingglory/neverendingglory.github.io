@@ -487,7 +487,7 @@ function renderStylePresetSelect() {
 
 const PRINT_FIELDS = {
   selStickerRes: 'stickerRes', selCardDpi: 'cardDpi', chkCardBleed: 'cardBleed',
-  selProofPaper: 'proofPaper', selGangPaperSticker: 'gangPaper', selGangPaperCard: 'gangPaper',
+  selProofPaper: 'proofPaper', selGangPaperSticker: 'gangPaper',
 };
 
 function syncPrintSettings() {
@@ -1039,17 +1039,11 @@ function syncAllControls() {
   document.getElementById('chkExportTransparent').checked = ui.exportTransparent;
   document.getElementById('chkExportArt').checked = ui.exportArt;
   const embS = document.getElementById('chkEmbedFontsSticker');
-  const embC = document.getElementById('chkEmbedFontsCard');
   if (embS) embS.checked = ui.embedFonts;
-  if (embC) embC.checked = ui.embedFonts;
   const outS = document.getElementById('chkOutlineTextSticker');
-  const outC = document.getElementById('chkOutlineTextCard');
   if (outS) outS.checked = ui.outlineText;
-  if (outC) outC.checked = ui.outlineText;
   const ccS = document.getElementById('chkCutContourSticker');
-  const ccC = document.getElementById('chkCutContourCard');
   if (ccS) ccS.checked = ui.cutContour;
-  if (ccC) ccC.checked = ui.cutContour;
   const cropEl = document.getElementById('chkCardCropMarks');
   if (cropEl) cropEl.checked = ui.cropMarks;
   const chokeEl = document.getElementById('sChokeMm');
@@ -1068,13 +1062,11 @@ function syncAllControls() {
   if (wmCB) wmCB.value = String(wm.crestBadge);
   if (wmBord) wmBord.value = String(wm.border);
   const ps1 = document.getElementById('selPrintShopPreset1');
-  const ps2 = document.getElementById('selPrintShopPreset2');
   if (ps1 && ui.printShopPreset) ps1.value = ui.printShopPreset;
-  if (ps2 && ui.printShopPreset) ps2.value = ui.printShopPreset;
   const kp1 = document.getElementById('chkKitPerCard1');
-  const kp2 = document.getElementById('chkKitPerCard2');
   const variants = stickers.some(st=>st.cardOverride);
-  for (const cb of [kp1,kp2]) if(cb){
+  if (kp1) {
+    const cb = kp1;
     cb.checked = variants || ui.kitPerCardBacking;
     cb.disabled = variants;
     cb.title = variants ? 'Custom backing cards require a pair per sticker' : '';
@@ -1170,6 +1162,8 @@ function syncAllControls() {
   document.querySelectorAll('.launch42').forEach(b=>b.textContent=headerName42());
   document.querySelectorAll('.studio-section-nav').forEach(nav => nav.refreshLabels());
 
+  syncStudioChoices();
+  syncOutputLabels();
   const cmykBtn = document.getElementById('btnCmykProof');
   if (cmykBtn) {
     cmykBtn.setAttribute('aria-pressed', String(!!ui.cmykProof));
