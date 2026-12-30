@@ -1,3 +1,9 @@
+## 42.96
+
+- Production shows both sides of the seal and card at one physical scale. The plate captions open individual views.
+- Grouped print settings, project check, proofing and run controls. Prepare print files shares Guided export. Print Guide keeps all ten demonstrations.
+- Design Lab groups cutting, packaging generation and box dielines with Bag Studio.
+
 ## 42.95
 
 - Studio separates Style, Border, Lettering, Artwork and Background. Product and side selection use existing view modes. Browser sizes live inside catalogues.

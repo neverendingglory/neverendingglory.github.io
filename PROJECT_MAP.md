@@ -30,7 +30,7 @@ Canvas selection uses `quick-edit.js` for SVG hit testing and field mappings, `d
 
 The Character Creator and Photo Studio use `mountBench67` in `js/atelier.js` with `.bench67` in `css/printshop.css`. Keep the action buttons outside the redrawn preview. Backdrop samples share `renderStudioBackdrop57` with exports. Run `python tests/benches4167.py` for gallery, mobile, upload, PNG and ZIP checks.
 
-Guided export starts in `js/atelier.js` (Production) or `js/events-export.js` (Export). In `js/export-kit.js`, `openExportWizard94` forwards review changes to existing Studio inputs. Use `stickerPngPixels68` in `js/export-print.js` for bleed-aware sizing. Run `python tests/export4168.py` for all destinations and actual PNG dimensions.
+Guided export starts in `js/production.js` (Production) or `js/events-export.js` (Export). In `js/export-kit.js`, `openExportWizard94` forwards review changes to shared output inputs. Use `stickerPngPixels68` in `js/export-print.js` for bleed-aware sizing. Run `python tests/export4168.py` for all destinations and actual PNG dimensions.
 
 ## Editor design system
 
@@ -169,3 +169,9 @@ Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-
 - `js/studio-choices.js` builds the shared lettering chooser and on-demand design studies. Keep the original selects as state bindings. `js/galleries.js` owns the existing pattern, shape, frame, crest, kit and foil browsers. `processHeadArt(draft, true)` limits the raster preview to 192 px and skips asset registration. Use `css/studio-choices.css` for these controls.
 - `js/tpl-output.js` is mounted by `js/tpl-modals.js`. `js/output.js` opens one dialog for the selected intent. `js/atelier.js` launches print configuration in Production. The global menu still has quick downloads. Both use `js/events-export.js` and shared ui settings. Keep print dimensions, bleed and white mask logic out of display code. Preflight shortcuts target btnPreflightCheck1. The sticker and card sheet controls use selGangPaperSticker for shared paper.
 - Review the removed selectors listed in UPDATE_LOG.md before the next browser testing phase. No test expectations changed in this release.
+
+## Production · 42.96
+
+`js/atelier.js` mounts `mountProductionDesk` from `js/production.js`. The project summary reads existing UI settings. The four Production output groups (print, white, proof and sheets) use `js/output.js` and `js/tpl-output.js`. White ink links to the existing registration inspector. Print Guide opens the read-only education dialog. The project check in `js/export-kit.js` records counts against the history snapshot and prompts for recheck after edits.
+
+Production kit dimensions come from `productionKitMetrics`. Fit and calibrated zoom in `js/app.js`, the rulers and four plate renderers in `js/stage.js` share the same base scale. Production proofs show 69 × 94 mm card stock including the 3 mm proof margins. The export bleed switch is independent. Studio and Create retain their own paired seal view. Packaging authoring is in Design Lab under Packaging & cutting.

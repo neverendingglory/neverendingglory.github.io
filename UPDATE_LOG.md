@@ -234,7 +234,7 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 
 ## 2026-12-30 — Update 006: Production workflow and proofing consolidation
 
-**Status:** Pending implementation
+**Status:** Implemented — awaiting visual and regression testing
 **Basis:** Review of four Production screenshots.
 **Dependency:** Coordinate with Update 005; do not simply transfer Studio Export clutter into Production.
 
@@ -265,7 +265,17 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 - Lightweight syntax and existing project validation checks only; no Playwright, screenshot galleries or comprehensive regression testing. Report unverified visual behaviour and output fidelity, changed files, assumptions and deferred items.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+
+**42.96 · Batch 3**
+
+- Grouped project profile and product dimensions, bleed, choke and output marks above Print check, Proofing and Print run. Prepare print files uses the same Guided export handler as global Export. The check displays results only after preflight and requests rechecking after history changes. No result is persisted across reloads.
+- Split the existing output dialog by intent. White ink combines the live mask switch, layer and choke settings, mask exports and a link to the full registration inspector. ICC and calibration remain separate. Guide switches use the existing overlay controls. Guide text moved outside Production kit artwork. One Print Guide entry opens all ten non-mutating demonstrations. The star opens the shared Favourites and recent designs shelf, so it remains.
+- Four plates use a common scale in Production. Fit selects a row, paired rows or a scrollable column by available stage width. Each caption opens that face. Card proofs retain 3 mm margins even if card export bleed is disabled. The dimensions on the captions refer to trim. Existing Studio and Create pairs are unchanged.
+- Packaging & cutting in Design Lab groups Bag Studio, Packaging generator, Die-cut shapes and Box dielines. Original editors and exports remain accessible. This also addresses part of 008.
+- Changed js/production.js, js/atelier.js, js/app.js, js/stage.js, js/state.js, js/ui-sync.js, js/export-kit.js, js/output.js, js/tpl-output.js, js/lab-home.js, js/workshop.js, css/printshop.css, index.html, sw.js, VERSION, PROJECT_MAP.md, CHANGELOG.md and UPDATE_LOG.md.
+- Passed node --check for 12 scripts, check_studio.py, git diff --check and static checks for referenced modules, output groups, four plate types and version markers. No browser or export runs. Prior tests interface4126.py, mirrors4221.py, prepress460.py and print_education4241.py reference replaced controls. Tests kept unchanged.
+- Deferred: confirm plate scale against a physical ruler after calibration, compare Fit at 390–1920 px, pan and caption focus, guide and mask alignment with bleed on/off, colour proof and registration, check status after edits and undo, registration PDF, duplex sheets, quantities, costs, all guide topics, Lab return paths, translated labels and theme contrast. Output fidelity and supplier requirements remain unverified.
+- Next: Update 007 series management, then 008 Design Lab. Repository-only delivery. Do not generate release archives for these batches.
 
 ---
 
