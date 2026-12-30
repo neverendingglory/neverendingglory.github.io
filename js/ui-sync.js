@@ -495,10 +495,7 @@ function syncPrintSettings() {
     const control = document.getElementById(id);
     if (control) control[control.type === 'checkbox' ? 'checked' : 'value'] = ui[key];
   }
-  for (const [id, key] of [['btnProdLayerWhite', 'previewWhiteMask'], ['btnProdLayerCut', 'cutContour'],
-    ['btnProdLayerCrops', 'cropMarks']]) {
-    document.getElementById(id)?.setAttribute('aria-pressed', String(!!ui[key]));
-  }
+  window._refreshProdSpecSummary?.();
 }
 
 // Quick Edit dispatches the original Studio control's event. Reflect it once

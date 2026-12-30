@@ -180,6 +180,7 @@ function inspectOfudaPreflight(c, s) {
 }
 
 async function runPreflightPrintCheck() {
+  const checkedSnapshot = lastHistorySnapshot;
   const issues = [];
   const passes = [];
   let missingArt=0;
@@ -524,6 +525,7 @@ async function runPreflightPrintCheck() {
     'สติกเกอร์ '+plates.length+' ชิ้น · การ์ด '+cardIndices.length+' ชุด'
   ]);
   const readiness = computePreflightScore(issues, passes);
+  recordProductionCheck(checkedSnapshot,readiness);
   const scoreCard = labEl('preflightScoreCard');
   const scoreVal = labEl('preflightScoreVal');
   const scoreGrade = labEl('preflightScoreGrade');

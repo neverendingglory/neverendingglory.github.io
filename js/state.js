@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.95';
+const STUDIO_VERSION = '42.96';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -1730,6 +1730,7 @@ function captureStudioSnapshot() {
 }
 
 function syncHistoryButtons() {
+  window._refreshProdSpecSummary?.();
   const uBtn = document.getElementById('btnMainUndo');
   const rBtn = document.getElementById('btnMainRedo');
   if (uBtn) uBtn.disabled = historyPast.length === 0 && historyDebounceTimer === null;

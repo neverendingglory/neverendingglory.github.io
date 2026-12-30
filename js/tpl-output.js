@@ -46,7 +46,8 @@ const TPL_OUTPUT = `
                 3mm Bleed on Header &amp; Ofuda Exports
               </label>
 </section>
-<section data-output-group="print"><h3>White ink and registration</h3>
+<section data-output-group="white"><h3>White ink and registration</h3>
+              <button type="button" id="inspectRegistration">Inspect colour, white mask and registration PDF</button>
               <label class="flex items-center gap-2 text-[11px] font-semibold text-oxblood cursor-pointer">
                 <input id="chkPreviewWhiteMask" type="checkbox" class="folio-chk" />
                 Live Magenta Choke Overlay on Stage
@@ -92,7 +93,7 @@ const TPL_OUTPUT = `
                 <button id="btnExpWhiteMaskSvg" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">White Mask SVG</button>
               </div>
 </section>
-<section data-output-group="print"><h3>Proof sheets · seal and card</h3>
+<section data-output-group="proof"><h3>Proof sheets · seal and card</h3>
 <p>Seal</p>              <div class="grid grid-cols-3 gap-1">
                 <button id="btnExpProofPdfSticker" type="button" class="ink-btn-sumi py-1.5 text-[10.5px] font-semibold">1:1 PDF</button>
                 <button id="btnExpProofSheetSticker" type="button" class="ink-btn py-1.5 text-[10.5px] font-semibold text-sumi">SVG</button>
@@ -108,7 +109,7 @@ const TPL_OUTPUT = `
                 <button id="btnPrintProofSheetCard" type="button" class="ink-btn px-2 py-1.5 text-[11px] font-semibold text-sumi">Print</button>
               </div>
 </section>
-<section data-output-group="print"><h3>Series sheets</h3>
+<section data-output-group="sheets"><h3>Series sheets</h3>
               <div class="pt-1 border-t border-brass-hair space-y-1">
                 <label class="folio-check" title="Append Page 2 with the registered Spot White underbase mask + 4-corner registration marks">
                   <input id="chkGangStickerWhite" type="checkbox" checked class="folio-chk" />

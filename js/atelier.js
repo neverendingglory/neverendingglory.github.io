@@ -3518,6 +3518,7 @@ function installLabShell(open, dlg) {
         String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('production-print') ? 'Production' : 'Lab') : mode.value))
       );
     box.teardownCreateSteps?.();
+    window._refreshProdSpecSummary = null;
     box.replaceChildren();
     const prevWorkspace42 = document.body.dataset.workspace;
     sidebar.classList.toggle('compactToolsBar', mode.value !== 'Studio');
@@ -3548,135 +3549,7 @@ function installLabShell(open, dlg) {
       mountCreateSidebar(box, open);
       return;
     }
-    box.innerHTML = '';
-    const guide = makeLabButton(pickEnJa('Guided export','書き出しガイド'), () => window.openExportWizard94());
-    guide.id = 'btnProdExportWizard';
-    guide.className = 'prod-primary-btn';
-    const t = pickEnJa;
-    const spec = document.createElement('div');
-    spec.id = 'prodSpecSummary';
-    spec.className = 'prod-spec-card';
-    const preflight = makeLabButton(t('Project preflight','入稿チェック'), event =>
-      runExportTask(event.currentTarget, t('Checking…','確認中…'), runPreflightPrintCheck));
-    preflight.id = 'btnProdPreflight';
-    const run = makeLabButton(t('Print run & costs','印刷部数と費用'), () => open('Print run'));
-    run.id = 'btnProdPrintRun';
-    const output = document.createElement('details');
-    output.id = 'prodOutputSettings';
-    output.innerHTML = '<summary></summary><div class="prod-layer-bar"></div><p></p>';
-    const layerBar = output.querySelector('.prod-layer-bar');
-    layerBar.id = 'prodLayerInspectBar';
-    const fillProdSpec = () => {
-      if (!spec.isConnected) return;
-      const mm = getStickerMm();
-      const seal = mm + ' × ' + mm + ' mm';
-      const cardSize = '63 × 88 mm';
-      const dimensions = d => d.w + ' × ' + d.h + ' mm';
-      const rows = [];
-      if (ui.mode === 'header-card') rows.push([t('Bag header','ヘッダー'), dimensions(getHeaderCardDims())]);
-      else if (ui.mode === 'ofuda') rows.push([t('Ofuda','お札'), dimensions(getOfudaDims())]);
-      else {
-        if (['kit','sticker','sticker-back'].includes(ui.mode))
-          rows.push([ui.mode === 'sticker-back' ? t('Sticker back','シール裏') : t('Sticker front','シール表'), seal]);
-        if (ui.mode === 'kit' || ui.mode === 'spread') rows.push([t('Card front & back','台紙両面'), cardSize]);
-        if (ui.mode === 'card-front') rows.push([t('Card front','台紙表'), cardSize]);
-        if (ui.mode === 'card-back') rows.push([t('Card back','台紙裏'), cardSize]);
-      }
-      if (stickers.length > 1) rows.push([t('Series','シリーズ'), stickers.length + ' ' + t('plates','版')]);
-      spec.innerHTML = rows.map(([name, value]) =>
-        `<div class="prod-spec-row"><span>${escXml(name)}</span><strong>${escXml(value)}</strong></div>`
-      ).join('');
-      const enabled = [ui.cutContour && 'CutContour', ui.cropMarks && t('Crop marks','トンボ')].filter(Boolean);
-      output.querySelector('summary').textContent = [t('Output settings','出力設定'), ...enabled].join(' · ');
-      output.querySelector('p').textContent = [
-        t('Profile','プロファイル') + ' · ' + (PRINT_SHOP_PRESETS[ui.printShopPreset]?.name || ui.printShopPreset || t('Standard','標準')),
-        t('Sticker bleed','シールの塗り足し') + ' · ' + (ui.stickerBleed ? '2 mm' : t('Off','なし')),
-        t('Choke','チョーク') + ' · ' + Number(ui.chokeMm ?? 0.2).toFixed(2) + ' mm',
-        ui.cropMarks && !ui.stickerBleed && t('Seal crop marks require bleed.','シールのトンボには塗り足しが必要です。')
-      ].filter(Boolean).join('\n');
-    };
-    window._refreshProdSpecSummary = fillProdSpec;
-    const settings = makeLabButton(t('Edit print settings','印刷設定'), () => openPressOutput('print'));
-    box.append(spec, settings, preflight, guide, run);
-    fillProdSpec();
-
-    const mkLayerToggle = (id, source, key) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.id = id;
-      button.className = 'prod-layer-pill';
-      button.textContent = I18N_ID_MAP[id] ? pickLocaleLabel(I18N_ID_MAP[id]) : 'CutContour';
-      button.setAttribute('aria-pressed', String(!!ui[key]));
-      button.onclick = () => {
-        const control = document.getElementById(source);
-        control.checked = !ui[key];
-        control.dispatchEvent(new Event('change', { bubbles: true }));
-        syncAllControls();
-      };
-      return button;
-    };
-    // Compact collapsible Commercial Print Guide (v42.41 — read-only educational previews)
-    const eduDet = document.createElement('details');
-    eduDet.id = 'prodPrintEduCard41';
-    eduDet.className = 'prod-edu-card41';
-    eduDet.innerHTML =
-      `<summary>${escXml(pickEnJa('Print Guide · 印刷の仕組み (10)', '印刷の仕組みガイド (10項目)'))}</summary>` +
-      `<div class="prod-edu-body41">` +
-        `<p class="prod-edu-intro41">${escXml(pickEnJa(
-          'Visual prepress demos on your active seal. Previews are approximate and never alter your production settings.',
-          '現在のシールを使って白版・塗り足し・カット線などを視覚的に確認できます（設定は変更されません）。'
-        ))}</p>` +
-        `<div class="prod-edu-chips41">` +
-          [
-            ['bleed-trim', 'Bleed & Trim', '塗り足し'],
-            ['safe-area', 'Safe Area', '安全領域'],
-            ['white-underbase', 'White Ink', '白版'],
-            ['choke', 'Choke', 'チョーク'],
-            ['foil-knockout', 'Foil Knockout', '箔抜き'],
-            ['cut-contour', 'CutContour', 'カット線'],
-            ['registration', 'Registration', '版ズレ'],
-            ['transparent-opaque', 'Opaque vs Clear', '透過・不透明'],
-          ]
-            .map(([tid, en, ja]) => `<button type="button" class="prod-edu-chip41" data-edu-topic="${tid}">${escXml(pickEnJa(en, ja))}</button>`)
-            .join('') +
-        `</div>` +
-        `<button type="button" id="btnOpenPrintGuide41" class="prod-edu-open41">${escXml(pickEnJa('Open Interactive Print Guide (10)', '印刷ガイドを開く（全10項目）'))} <span class="yabane" aria-hidden="true"></span></button>` +
-      `</div>`;
-    eduDet.querySelectorAll('[data-edu-topic]').forEach((btn) => {
-      btn.onclick = () => window.openPrintEducationStudio41?.(btn.dataset.eduTopic, btn);
-    });
-    const eduOpenBtn = eduDet.querySelector('#btnOpenPrintGuide41');
-    if (eduOpenBtn) eduOpenBtn.onclick = () => window.openPrintEducationStudio41?.('bleed-trim', eduOpenBtn);
-    const white = mkLayerToggle('btnProdLayerWhite', 'chkPreviewWhiteMask', 'previewWhiteMask');
-    layerBar.append(
-      mkLayerToggle('btnProdLayerCut', 'chkCutContourSticker', 'cutContour'),
-      mkLayerToggle('btnProdLayerCrops', 'chkCardCropMarks', 'cropMarks')
-    );
-    const printTool = (id, label, launch) => Object.assign(makeLabButton(label, launch), {id});
-    const proofs = document.createElement('div');
-    proofs.className = 'prod-group';
-    const label = document.createElement('span');
-    label.className = 'prod-group-lbl';
-    label.textContent = t('Proofing','校正');
-    const grid = document.createElement('div');
-    grid.className = 'prod-group-grid';
-    grid.append(
-      printTool('btnProdPrintCheck', t('White ink & registration','白版と見当合わせ'), () => open('Print check')),
-      printTool('btnProdPrintProof', t('ICC colour proof','ICC 校正'), () => open('ICC proof')),
-      white,
-      printTool('btnOpenCalibrate11', t('Calibrate screen','画面を校正'), () => window.openCalibrateModal())
-    );
-    proofs.append(label, grid);
-    const tools = document.createElement('details');
-    tools.id = 'prodPackagingTools';
-    tools.innerHTML = '<summary></summary><div class="prod-group-grid"></div>';
-    tools.firstElementChild.textContent = t('Packaging & cutting tools','包装と型抜き');
-    tools.lastElementChild.append(
-      makeLabButton(t('Die-cut shapes','型抜き'), () => open('Cuts')),
-      makeLabButton(t('Packaging generator','パッケージ作成'), () => open('Releases')),
-      printTool('btnProdBoxStudio', t('Box dieline studio','箱の展開図'), () => window.openBoxStudio99())
-    );
-    box.append(proofs, output, tools, eduDet);
+    mountProductionDesk(box, open);
   }
   mode.onchange = update;
   update();

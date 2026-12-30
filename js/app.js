@@ -80,7 +80,9 @@ function centerDesk() {
   const canvas = document.getElementById('stageCanvas');
   if (!sc || !canvas) return;
   const view = sc.getBoundingClientRect();
-  const proof = document.getElementById('previewMount').getBoundingClientRect();
+  const mount = document.getElementById('previewMount');
+  const first = ui.autoFit && mount.dataset.plates === '1' && mount.querySelector('.productionPlate');
+  const proof = (first || mount).getBoundingClientRect();
   if (!proof.width || !view.width) return;
   sc.scrollBy({
     left: proof.left - view.left + (proof.width - view.width) / 2,
@@ -125,8 +127,7 @@ function applyFitZoom() {
     if (pairedSealView()) {
       fit = Math.min((availW - (isMobile ? 28 : 60)) / 576, (availH - 44) / 288);
     } else {
-    // Three frames, two gaps, caption and ruler space are fixed pixels.
-    fit = Math.min((sc.clientWidth - (isMobile ? 68 : 148)) / 760, (availH - 34) / 326);
+      fit = fitProductionKit(sc.clientWidth,availH);
     }
   } else if (ui.mode === 'sticker' || ui.mode === 'sticker-back') {
     if (ui.mode === 'sticker' && ui.stickerCompare) {
@@ -1224,6 +1225,10 @@ function init() {
       const km = getActiveShortcutMap41();
       if (k === km.guides) {
         e.preventDefault();
+        if (document.body.dataset.workspace === 'Production') {
+          labEl('productionGuides')?.click();
+          return;
+        }
         if (ui.mode === 'sticker') ui.stickerGuides = !ui.stickerGuides;
         else card.showGuides = !card.showGuides;
         syncAllControls();
@@ -1629,7 +1634,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.95`,
+      `Haku Press Studio v42.96`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1850,7 +1855,8 @@ function init() {
     }
     const dpi = getCalibratedDpi();
     const pxPerMm = dpi / 25.4;
-    const stPx = getStickerMm() * pxPerMm;
+    const production = document.body.dataset.workspace === 'Production';
+    const stPx = (getStickerMm() + (production && ui.stickerBleed ? 4 : 0)) * pxPerMm;
     const cardPx = 69 * pxPerMm;
     const hcPx = (!ui.headerFolded && ui.packBleed ? 106 : 100) * pxPerMm;
     const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
@@ -1859,7 +1865,7 @@ function init() {
     let pct = 68;
     if ((ui.mode === 'sticker' || ui.mode === 'sticker-back') && !ui.stickerGrid && !ui.stickerCompare)
       pct = Math.round((stPx / 440) * 100);
-    else if (ui.mode === 'kit') pct = Math.round((stPx / 288) * 100);
+    else if (ui.mode === 'kit') pct = Math.round((pxPerMm / (production ? productionKitMetrics().unit : 288/getStickerMm())) * 100);
     else if (ui.mode === 'card-front' || ui.mode === 'card-back') pct = Math.round((cardPx / 350) * 100);
     else if (ui.mode === 'spread') pct = Math.round((cardPx / 305) * 100);
     else if (ui.mode === 'header-card') pct = Math.round((hcPx / 460) * 100);

@@ -56,15 +56,19 @@ function describePrintProfile() {
 function openPressOutput(group) {
   const dialog = labEl('pressOutput');
   const titles = {art:'Artwork files', ready:'Print-ready files', promo:'Social and promotional',
-    kit:'Complete release kit', print:'Print settings and proofs'};
+    kit:'Complete release kit', print:'Print settings', white:'White ink and registration',
+    proof:'1:1 proof sheets', sheets:'Gang-run sheets'};
   for (const section of dialog.querySelectorAll('[data-output-group]')) {
     section.hidden = section.dataset.outputGroup !== group;
-    section.querySelector('h3').hidden = group !== 'print';
+    section.querySelector('h3').hidden = true;
   }
   labEl('outputTitle').textContent = titles[group];
   const series = stickers.length+' seal'+(stickers.length === 1 ? '' : 's');
   labEl('outputScope').textContent = group === 'kit' ? 'Entire series · '+series :
-    group === 'print' ? 'Project-wide settings · '+series+' · changes are saved as you edit.' :
+    group === 'white' ? 'The magenta overlay is preview only. Layer coverage and choke affect exported white masks.' :
+    group === 'proof' ? 'Print at actual size. Disable printer scaling.' :
+    group === 'sheets' ? 'Series · '+series+' · use Quantities to set the print run.' :
+    group === 'print' ? 'Project-wide settings · '+series+' · bleed is set separately for each product. CutContour and crop marks affect supported exports.' :
     group === 'promo' ? 'Active design for mockup and loops. Lineup includes the series. Layout previews are approximate.' :
     'Active design · '+getStickerMm()+' mm seal · 63 × 88 mm card. ZIP files cover the series or artwork library.';
   if (group === 'promo') showPromoFormats();

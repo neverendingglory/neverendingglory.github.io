@@ -497,13 +497,15 @@ function renderStageRulerLabels(pxPerMm) {
 
 function getStagePxPerMm(scale) {
   const stMm = getStickerMm();
-  if (ui.mode === 'kit') return (288 * scale) / stMm;
+  const production = document.body.dataset.workspace === 'Production';
+  if (ui.mode === 'kit') return production ? productionKitMetrics().unit * scale : (288 * scale) / stMm;
+  const displayedMm = stMm + (production && ui.stickerBleed ? 4 : 0);
   if (ui.mode === 'sticker') {
-    if (ui.stickerCompare) return (330 * scale) / (ui.selCompareFace ? 69 : stMm);
+    if (ui.stickerCompare) return (330 * scale) / (ui.selCompareFace ? 69 : displayedMm);
     if (ui.stickerGrid) return Math.max(100, (580 * scale - 16) / 2) / stMm;
-    return (440 * scale) / stMm;
+    return (440 * scale) / displayedMm;
   }
-  if (ui.mode === 'sticker-back') return (440 * scale) / stMm;
+  if (ui.mode === 'sticker-back') return (440 * scale) / displayedMm;
   if (ui.mode === 'card-front' || ui.mode === 'card-back') return (350 * scale) / 69;
   if (ui.mode === 'spread') return (305 * scale) / 69;
   if (ui.mode === 'header-card') {
@@ -516,7 +518,7 @@ function getStagePxPerMm(scale) {
     const ofBasePx = Math.round(165 * (od.w / 30));
     return (ofBasePx * scale) / (ui.packBleed ? od.w + 6 : od.w);
   }
-  return (440 * scale) / stMm;
+  return (440 * scale) / displayedMm;
 }
 
 function syncStageRulerScale(scale) {
@@ -635,7 +637,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     bleedHtml = `<div class="pointer-events-none absolute inset-0 z-[25]" aria-hidden="true">
       <div class="absolute inset-0 border border-dashed border-[#ef4444]"></div>
       <div class="absolute border border-[#00ebff]" style="inset:${insetPct}%"></div>
-      <span class="absolute top-0.5 right-1 px-1 rounded-[1px] bg-sumi/80 text-[#00ebff] font-mono text-[8px] leading-tight">2mm BLEED</span>
+      ${document.body.dataset.workspace === 'Production' ? '' : '<span class="absolute top-0.5 right-1 px-1 rounded-[1px] bg-sumi/80 text-[#00ebff] font-mono text-[8px] leading-tight">2mm BLEED</span>'}
     </div>`;
   }
   return `<div ${dragAttr} ${holoAttr} ${styleAttr} class="relative aspect-square overflow-hidden ${borderCls} ${touchCls} ${bgCls} ${holoCardCls}">${underHtml}<div class="holo-svg-layer ${cmykCls}">${svg}</div>${overHtml}${bleedHtml}${overlayHtml}</div>`;
@@ -869,6 +871,10 @@ function renderStageNowBody() {
   const _locBg = (b) => tUi(_bgLocMap[b] || b);
   const _ts = (k, v) => tStageInfoText(k, v);
 
+  const productionSet = ui.mode === 'kit' && document.body.dataset.workspace === 'Production';
+  const measure = productionSet ? productionKitMetrics() : null;
+  if (measure) mount.dataset.plates = String(measure.columns);
+  else delete mount.dataset.plates;
   if (ui.mode === 'kit') {
     const bgLabel = _locBg(s.backdrop || 'transparent');
     info.textContent = _ts(
@@ -876,14 +882,15 @@ function renderStageNowBody() {
       { mm: stMm, bg: bgLabel },
       `Full Release Kit · ${stMm}×${stMm} Prism Seal (${bgLabel}) + 63×88 Backing Card Front & Back`
     );
+    const plateWidth = mm => 'width:' + (mm * measure.unit * scale).toFixed(2) + 'px;';
     const stickerBox = buildStickerStageCardHtml(s, 'kitst-', {
-      sizeStyle: px(288),
+      sizeStyle: measure ? plateWidth(measure.seal) : px(288),
       draggable: true,
       includeGuides: showMarks && ui.stickerGuides,
       overlayHtml: emptyArtOverlay,
       cmykCls,
     });
-    if (isCreateWs42 || document.body.dataset.workspace === 'Studio') {
+    if (!productionSet) {
       info.textContent = stMm + ' × ' + stMm + ' mm · ' + document.getElementById('btnModeKit').textContent.trim();
       const back = renderStickerBackSVG(s, 'pairback-', {showPeelSlit:ui.stickerBackSlit !== false});
       const side = (kind, label, html) => `
@@ -910,19 +917,35 @@ function renderStageNowBody() {
       includeGuides: showMarks && card.showGuides,
       includeCropMarks: showMarks && ui.cropMarks,
     });
-    mount.innerHTML = `
-      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
-        ${buildPlateCaptionHtml71(1, compactLabels ? shortLabel[0] : _ts('plate1', { mm: stMm }, `${stMm}×${stMm}mm Sticker`), ` <span class="plate-badge71 font-mono text-oxblood">No.${escXml(s.badgeNum)}</span>`)}
-        <div class="specimen-mount holo-3d-scene" data-product-kind="sticker" data-enlarge-mode="sticker" title="Double-click to enlarge seal">${stickerBox}</div>
-      </div>
-      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
-        ${buildPlateCaptionHtml71(2, compactLabels ? shortLabel[1] : _ts('plate2', {}, '63×88mm Card Front'))}
-        <div class="specimen-mount holo-3d-scene" data-product-kind="card-front" data-enlarge-mode="card-front" title="Double-click to enlarge card front"><div ${sleeveHoloAttr} style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div></div>
-      </div>
-      <div class="specimen-col71 flex flex-col items-center gap-2 shrink-0">
-        ${buildPlateCaptionHtml71(3, compactLabels ? shortLabel[2] : _ts('plate3', {}, '63×88mm Card Back'))}
-        <div class="specimen-mount" data-product-kind="card-back" data-enlarge-mode="card-back" title="Double-click to enlarge card back"><div style="${px(236)}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div></div>
+    const backSvg = renderStickerBackSVG(s, 'kitback-', {
+      includeBleed: !!ui.stickerBleed,
+      includeGuides: showMarks && ui.stickerGuides,
+      includeCropMarks: showMarks && ui.cropMarks,
+      showPeelSlit: ui.stickerBackSlit !== false,
+      stockKey: ui.stickerBackStock || 'washi',
+    });
+    const sealWidth = plateWidth(measure.seal);
+    const cardWidth = plateWidth(measure.cardWidth);
+    const boundary = ui.stickerBleed ? ' style="--trim-inset:' + (200/measure.seal) + '%"' : '';
+    const sealName = stMm+' × '+stMm+' mm';
+    const cardName = '63 × 88 mm';
+    const plate = (kind, label, dims, content) => `
+      <div class="specimen-col71 productionPlate">
+        <button type="button" data-open-plate="${kind}">${escXml(label)}<small>${dims}</small></button>
+        <div class="specimen-mount holo-3d-scene" data-product-kind="${kind}" data-enlarge-mode="${kind}">${content}</div>
       </div>`;
+    info.textContent = pickEnJa('Sticker and card · both sides','シールと台紙・両面');
+    mount.innerHTML =
+      plate('sticker',pickEnJa('Seal front','シール表'),sealName,stickerBox) +
+      plate('sticker-back',pickEnJa('Seal back','シール裏'),sealName,
+        `<div class="productionBack ${cmykCls}" style="${sealWidth}">${backSvg}${boundary ? '<i aria-hidden="true"'+boundary+'></i>' : ''}</div>`) +
+      plate('card-front',pickEnJa('Card front','台紙表'),cardName,
+        `<div ${sleeveHoloAttr} style="${cardWidth}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls} ${cardFrontCls}">${wrapProofSplit(fSvg)}${cardOverHtml}${pocketNoteHtml}</div>`) +
+      plate('card-back',pickEnJa('Card back','台紙裏'),cardName,
+        `<div style="${cardWidth}${cardCornerStyle}" class="relative aspect-[69/94] overflow-hidden border border-brass-hair ${cardCornerCls} ${matteCls}">${wrapProofSplit(bSvg)}</div>`);
+    for (const caption of mount.querySelectorAll('[data-open-plate]')) {
+      caption.onclick = () => document.querySelector('.mode-btn[data-mode="'+caption.dataset.openPlate+'"]')?.click();
+    }
     mount.querySelectorAll('.btn-drop-head-prompt').forEach((btn) => {
       btn.addEventListener('click', () => document.getElementById('inpArtFile').click());
     });

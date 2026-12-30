@@ -10465,26 +10465,69 @@ body[data-workspace=Studio] #studioSidebar :is(.reset129,.ctrl-reset91) svg {wid
 #pressLab .editorOptions > .labTools { flex-wrap: wrap; }
 #pressLab :is(#labRaw, #labSvg, #discardArt, #labAll, .lab-tools-col label, .tpl58-wrap :is(button, input, select))[hidden] { display: none !important; }
 
-/* Production keeps inspection separate from settings that change output. */
-body[data-workspace="Production"] #studioSidebar #compactToolsBar :is(button,summary) {
-  min-height:44px;
-  white-space:normal;
-  overflow-wrap:anywhere;
-  font-size:var(--hp-type-control);
+/* Production shares the print configuration with the output menu. */
+body[data-workspace=Production] #studioSidebar #compactToolsBar {
+  gap:10px;align-content:start;
 }
-body[data-workspace="Production"] #studioSidebar #compactToolsBar button {
-  justify-content:center;
-  text-align:center;
-  padding:8px;
+#compactToolsBar .productionGroup {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  border-top:1px solid var(--hp-brass-rule);padding-top:9px;min-width:0
 }
-#studioSidebar #compactToolsBar #btnProdBoxStudio {grid-column:1/-1}
-#prodOutputSettings, #prodPackagingTools {border-top:1px solid var(--line)}
-#compactToolsBar :is(#prodOutputSettings,#prodPackagingTools) summary {
-  cursor:pointer;
-  padding:12px 0;
-  font-weight:600;
+#compactToolsBar .productionGroup:first-child {border-top:none;padding-top:0}
+#compactToolsBar .productionGroup h3 {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  color:var(--ink);font:600 16px/1.3 var(--hp-title);margin:0
 }
-#prodOutputSettings p, #runPackagingEstimate {
+#compactToolsBar .productionGroup :is(h3,dl,p,#editPrintSpec,#productionGuides,#btnProdPrintCheck,#productionProofSheets) {
+  grid-column:1/-1
+}
+#compactToolsBar .productionGroup p {
+  margin:0;color:var(--muted);font:500 12px/1.4 var(--hp-ui)
+}
+#compactToolsBar .productionGroup p[role=status] {grid-column:1;align-self:center;color:var(--ink)}
+#prodSpecSummary {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;
+  font:500 13px/1.4 var(--hp-ui);color:var(--ink);margin:0
+}
+#prodSpecSummary dd {margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body[data-workspace=Production] #studioSidebar #compactToolsBar .productionGroup button {
+  background:var(--sheet);color:var(--ink);border:1px solid var(--hp-brass-rule);
+  box-shadow:none;min-width:0;min-height:36px;padding:6px 8px;
+  font:600 13px/1.3 var(--hp-ui);white-space:normal;overflow-wrap:anywhere
+}
+body[data-workspace=Production] #studioSidebar #compactToolsBar #btnOpenPrintGuide41 {
+  border:0;color:var(--red);text-decoration:underline;text-underline-offset:3px;padding-inline:2px
+}
+body[data-workspace=Production] #studioSidebar #compactToolsBar .productionGroup button:is(:hover,[aria-pressed=true],[aria-pressed=mixed]) {
+  border-color:var(--red);color:var(--red);background:var(--wash)
+}
+body[data-workspace=Production] #studioSidebar #compactToolsBar #btnProdExportWizard {
+  min-height:44px;padding:9px;background:var(--ink);color:var(--sheet);font-weight:600
+}
+#stageCanvas #previewMount[data-plates] {
+  display:grid;grid-template-columns:repeat(4,max-content);align-items:center;
+  justify-items:center;gap:16px;padding:12px
+}
+#stageCanvas #previewMount[data-plates="2"] {grid-template-columns:repeat(2,max-content)}
+#stageCanvas #previewMount[data-plates="1"] {grid-template-columns:max-content}
+#stageCanvas #previewMount[data-plates] .productionPlate {
+  display:flex;align-items:center;flex-direction:column;gap:5px
+}
+#stageCanvas .productionPlate button {
+  width:100%;contain:inline-size;min-height:32px;line-height:1.25;color:var(--ink);
+  background:var(--sheet);font-size:12px;font-weight:600;border-bottom:1px solid var(--hp-brass-rule)
+}
+#stageCanvas .productionPlate small {display:block;font:500 11px/1.25 var(--hp-ui)}
+#stageCanvas .productionBack {position:relative;aspect-ratio:1}
+#stageCanvas .productionBack i {position:absolute;inset:0;border:1px dashed #ef4444;pointer-events:none}
+#stageCanvas .productionBack i::after {content:'';position:absolute;inset:var(--trim-inset);border:1px solid #00ebff}
+body[data-workspace=Production] #previewMount [id="print-guides"] > :is(text,rect[rx]) {display:none}
+body[data-workspace=Production] :is(#stageCanvas,#compactToolsBar) button:focus-visible {outline:2px solid var(--red);outline-offset:2px}
+@media(max-width:800px),(pointer:coarse) {
+  body[data-workspace=Production] #studioSidebar #compactToolsBar .productionGroup button,
+  #stageCanvas .productionPlate button {min-height:44px}
+}
+#runPackagingEstimate {
   font:500 12px/1.5 var(--hp-ui);
   color:var(--muted);
   white-space:pre-line;

@@ -3315,6 +3315,7 @@ const TOOL_ICON_PATHS = {
   'Character library':'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16M5 9h1M17 9h1',
   Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
+  'Box dielines':'M8 3h8v5h5v8h-5v5H8v-5H3V8h5zM8 8h8v8H8z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
   'Bag Studio':'M4 4h16v17H4zM4 10h16M10 7h4m-5 8h6',
   'Sticker album':'M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4zm3 4h8M7 12h8M7 16h5',
