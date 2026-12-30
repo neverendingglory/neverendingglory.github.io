@@ -1621,7 +1621,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.06`,
+      `Haku Press Studio v43.07`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1694,7 +1694,7 @@ function init() {
     {
       sel: '#workspaceTabs',
       title: '1. Workspaces · 作業モード',
-      body: 'Switch between Create (guided), Studio (full prepress controls), Production (preflight & print runs), and Design Lab 工房 (character library, builder, collections, layers and hanko).',
+      body: 'Switch between Create (guided), Studio (detailed editing), and Design Lab 工房 (character library, builder, collections, layers and hanko).',
     },
     {
       sel: '#headerViewModes',

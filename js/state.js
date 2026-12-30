@@ -1,6 +1,8 @@
 'use strict';
 
-const STUDIO_VERSION = '43.06';
+const STUDIO_VERSION = '43.07';
+// Keep the print workspace dormant while its navigation entry is absent.
+const PRODUCTION_ENABLED = !!document.querySelector('#workspaceTabs [data-workspace="Production"]');
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.

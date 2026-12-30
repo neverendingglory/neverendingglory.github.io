@@ -948,7 +948,7 @@ function installWorkshop() {
   };
   labEl('labClose').onclick = () => dlg.close();
   // Keep these destinations for header shortcuts and project recovery.
-  const directOnly = new Set(['Search', 'Recent', 'History', ...PRODUCTION_PRINT_TOOLS]);
+  const directOnly = new Set(['Search', 'Recent', 'History', ...(PRODUCTION_ENABLED ? PRODUCTION_PRINT_TOOLS : [])]);
   const nav = dlg.querySelector('nav'),
     area = dlg.querySelector('section');
   const roomKeys = LAB_ROOMS.flatMap(room => room[7].split('|'));
@@ -962,7 +962,8 @@ function installWorkshop() {
   }
   labEl('explore').onclick = () => open('Variations');
   labEl('comparePocket24').onclick = () => open('Card fit');
-  labEl('runSetup').onclick = () => open('Print run');
+  if (PRODUCTION_ENABLED) labEl('runSetup').onclick = () => open('Print run');
+  else labEl('runSetup').remove();
   labEl('btnLayers').onclick = () => open('Layers');
   labEl('check36').onclick = () => open('Layout check');
   installLabShell(open, dlg);
@@ -1225,6 +1226,7 @@ function installWorkshop() {
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
   let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
+    if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
     const wasHome = dlg.open && area.classList.contains('is-home63');
     const isHome = tab === 'Home';
     if (isHome) labNavHistory.length = 0;

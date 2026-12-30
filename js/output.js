@@ -88,7 +88,8 @@ function installPressOutput() {
   }
   labEl('closeOutput').onclick = () => dialog.close();
   dialog.onclose = () => labEl('promoFormats').replaceChildren();
-  labEl('openProductionSettings').onclick = () => {
+  if (!PRODUCTION_ENABLED) labEl('openProductionSettings').remove();
+  else labEl('openProductionSettings').onclick = () => {
     dialog.close();
     labEl('selWorkspace').value = 'Production';
     labEl('selWorkspace').dispatchEvent(new Event('change',{bubbles:true}));

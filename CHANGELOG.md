@@ -1,3 +1,7 @@
+## 43.07
+
+- Temporarily hide Production and its search and export shortcuts. Saved Production sessions reopen in Create.
+
 ## 43.06
 
 - Apply actions name the current design or count all affected designs. Kit presets identify the backing card they change.

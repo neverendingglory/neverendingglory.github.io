@@ -151,7 +151,7 @@ const LAB_TOOL_DESCRIPTIONS76 = {
   Colourways: ['Japanese Colour Studio & Vinyl Simulator', '伝統色スタジオとソフビ配色試作'],
   Foil: ['Holographic foil stocks & Foil Editor', 'ホログラム箔選択と箔エディタ'],
   'Compare foils': ['Side-by-side foil finish comparison', '箔の輝きを並べて比較'],
-  'Light table': ['Explore gloss and translucency. Use Production for print proofs.', '透過光・光沢・白版の検品ライトボックス'],
+  'Light table': ['Explore gloss and translucency.', '透過光・光沢・白版の検品ライトボックス'],
   Rarity: ['Chase tiers, foil upgrades & wave sets', 'レア度展開とシークレット構成'],
   Artwork: ['Layer, mask and trace the current artwork', '原画の重なり・マスク・トレース'],
   'Character library': ['Browse saved characters, explore the monster encyclopaedia or upload artwork', '保存したキャラクター・妖怪図鑑・原画の追加'],

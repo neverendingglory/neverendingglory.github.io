@@ -233,7 +233,7 @@ const TPL_OUTPUT = `
               </div>
 </section>
 <section data-output-group="kit"><h3>Series release</h3>
-<p>Seal PNGs, SVGs and white masks, backing card fronts and backs, 1:1 proof sheets, header, Ofuda and print specifications. Check the project in Production before sending files to print.</p>              <label class="folio-check">
+<p>Seal PNGs, SVGs and white masks, backing card fronts and backs, 1:1 proof sheets, header, Ofuda and print specifications. Review the files before sending them to print.</p>              <label class="folio-check">
                 <input id="chkKitPerCard1" type="checkbox" class="folio-chk" />
                 Export Matched Card Front/Back per Seal
               </label>

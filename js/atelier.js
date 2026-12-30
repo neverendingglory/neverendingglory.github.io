@@ -3349,7 +3349,8 @@ function installLabShell(open, dlg) {
   box.id = 'compactToolsBar';
   sidebar.append(box);
   const pref = readStudioPref('workspace', 'Create');
-  mode.value = ['Create', 'Studio', 'Production'].includes(pref) ? pref : 'Create';
+  const desks = PRODUCTION_ENABLED ? ['Create', 'Studio', 'Production'] : ['Create', 'Studio'];
+  mode.value = desks.includes(pref) ? pref : 'Create';
   labEl('btnLabSearch').onclick = () => open('Search');
   const layerDrawer = labEl('layerDrawer98');
   const layerToggle = labEl('toggleLayers98');
@@ -3419,7 +3420,7 @@ function installLabShell(open, dlg) {
   let labReturnPos76 = null;
   window._syncWorkspaceForLabOpen = () => {
     arrangeTools98(true);
-    if (['Create', 'Studio', 'Production'].includes(mode.value)) {
+    if (desks.includes(mode.value)) {
       lastDeskWorkspace = mode.value;
     }
     const sc = labEl('stageScroll');
@@ -3564,6 +3565,7 @@ function installLabShell(open, dlg) {
   }
 
   function update() {
+    if (!desks.includes(mode.value)) mode.value = 'Create';
     // Save before replaceChildren() resets the shared Create/Production scroller.
     if (mountedDesk) captureDeskMemory92(mountedDesk);
     mountedDesk = mode.value;
@@ -3572,7 +3574,7 @@ function installLabShell(open, dlg) {
     restoreDeskMemory92(mountedDesk);
   }
   function renderDesk() {
-    if (['Create', 'Studio', 'Production'].includes(mode.value)) {
+    if (desks.includes(mode.value)) {
       lastDeskWorkspace = mode.value;
     }
     for (const button of tabs)
@@ -5216,7 +5218,7 @@ Report JSON|報告 JSON|報告 JSON|报告 JSON|보고서 JSON|รายงา�
 Ink limit %|総インキ量 %|總墨量 %|总墨量 %|잉크 한도 %|จำกัดหมึก %
 Make a sticker|シールを作る|製作貼紙|制作贴纸|스티커 만들기|สร้างสติกเกอร์
 Quick guide|使い方|快速指南|快速指南|빠른 안내|คู่มือย่อ
-Try a sample above or upload your artwork. Name the character, pick a collection and save your sticker. Switch to Studio for detailed editing or Production for printing.|上の見本か自分の画像を選び、名前とデザインを決めて保存します。細かい調整は編集、印刷は印刷準備へ。|選擇範例或上傳圖片，輸入名稱，挑選系列並儲存。進階編輯請選工作室，印刷請選印刷準備。|选择示例或上传图片，输入名称，挑选系列并保存。高级编辑请选择工作室，印刷请选择印刷准备。|샘플이나 그림을 고르고 이름과 디자인을 선택한 뒤 저장하세요. 편집은 스튜디오에서, 인쇄는 제작에서 하세요.|เลือกตัวอย่างหรืออัปโหลดภาพ ตั้งชื่อ เลือกชุดและบันทึก แก้ไขในสตูดิโอหรือเตรียมพิมพ์ในโหมดผลิต
+Try a sample above or upload your artwork. Name the character, pick a collection and save your sticker. Switch to Studio for detailed editing.|上の見本か自分の画像を選び、名前とデザインを決めて保存します。細かい調整は編集へ。|選擇範例或上傳圖片，輸入名稱，挑選系列並儲存。進階編輯請選工作室，印刷請選印刷準備。|选择示例或上传图片，输入名称，挑选系列并保存。高级编辑请选择工作室，印刷请选择印刷准备。|샘플이나 그림을 고르고 이름과 디자인을 선택한 뒤 저장하세요. 편집은 스튜디오에서, 인쇄는 제작에서 하세요.|เลือกตัวอย่างหรืออัปโหลดภาพ ตั้งชื่อ เลือกชุดและบันทึก แก้ไขในสตูดิโอหรือเตรียมพิมพ์ในโหมดผลิต
 Upload artwork, choose a look and export. Plate edits affect one sticker. Series edits affect shared cards.|原画を選び、デザインを決めて書き出します。「個別」はこのシールのみ、「共通」は共通台紙に反映されます。|上傳圖片，選擇風格並匯出。單張僅更改目前貼紙，共用會更改共用背卡。|上传图片，选择风格并导出。单张仅更改当前贴纸，共用会更改共用背卡。|그림을 올리고 스타일을 고른 뒤 내보내세요. 개별은 현재 스티커에만, 공통은 공유 카드에 적용됩니다.|อัปโหลดภาพ เลือกสไตล์แล้วส่งออก แบบเดี่ยวใช้กับสติกเกอร์นี้ แบบรวมใช้กับการ์ดที่ใช้ร่วมกัน
 01　Artwork & identity|01　原画と名前|01　圖案與名稱|01　图案与名称|01　그림과 이름|01　ภาพและชื่อ
 03　Details & QR|03　詳細とQRコード|03　連結與 QR 碼|03　链接与二维码|03　링크 및 QR|03　ลิงก์และ QR
