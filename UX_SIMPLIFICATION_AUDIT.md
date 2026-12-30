@@ -1,6 +1,59 @@
 # Haku Press Studio · UX simplification audit
 
-30 December 2026 · Local v42.83 working tree · Review only
+## Current status for v42.90
+
+30 December 2026 · Source and changelog review. The original findings and captures below describe earlier builds. Use this section for planning. No new browser run, print test or accessibility pass was performed.
+
+### Recommended order
+
+1. **Repair the audit routes (QA01).** In `qa/ui-audit/routes.py`, the Details route still looks for `#chkCreateQr`, `#previewBack62` and `#moreFinish62`. Move series-name entry to Creature. Use `#simpleGuide` for Details and `#createPairZip` for Finish. The Production helper still searches for old tool names. Target `#btnProdPrintCheck`, `#btnProdPrintRun` and `#btnProdPrintProof`. Check Tools is open before targeting its controls. Treat failures on stale routes as inconclusive.
+2. **Check the changed workflows first.** Prioritise mobile language switching, seal-back edits and actual export contents. Reuse the existing focused tests. The acceptance checks below describe what still needs browser evidence.
+3. **Review Header and Ofuda together.** Start with the narrow-screen export row and return destination. Keep the fold and bag previews. Check how users enter and leave each editor before changing navigation.
+4. **Finish the remaining simplification work.** Review Creature and Builder together, then Artwork, reusable assets and global menus. Measure navigation and performance before refactoring shared code.
+
+### Implemented in the current source
+
+These entries cover the main user-facing change. They do not constitute release sign-off.
+
+| Finding | Current behaviour |
+| --- | --- |
+| CR01, CR02 | Design leads with looks and keeps basic material choices. Advanced colour and style controls are outside Create. The face order is Front, Back, Both sides. |
+| CR04 | Customise description & stats leads with the selected layout. Traits and series settings open separately. |
+| ST01, ST02 | Sticker Back has its own inspector. Blank descriptions show the backing-card or automatic text. Switching to the card keeps a draft for Custom. |
+| ST03, ST04 | Tools contains pins and section shortcuts. Layers stays accessible. Card titles are distinct from packaging, and inspector tabs select a face. |
+| ST05 | Reset sits below the fields, checks for overrides and returns focus to the source selector. |
+| DL01, DL02, DL07 | Design Lab browsing uses shared destinations. Specialist sample tools are grouped. Production owns print checks, print runs and ICC proofing. |
+| PR01, PR03 | Production separates product faces and omits creative shuffle and foil controls. |
+| PR05, PR06 | Print run owns quantities, cost and sheet layout. Guided export retains its review during project preflight. |
+| PR07, PR09, PR10 | Production separates mask preview from output settings. Selected dimensions and primary actions precede proofs, packaging tools and help. Repeated download shortcuts were removed. |
+
+### Partly addressed or awaiting verification
+
+| Finding | Remaining decision or acceptance check |
+| --- | --- |
+| CR03 | Upload, character creation and browsing still have separate entry points in `js/create.js`. Review the Builder route before nesting it under Browse. |
+| CR05 | Logic checks covered two creatures and a draft round trip. In Studio, type notes, switch sources, randomise, undo and reopen a saved project. Compare Create, the reverse preview and a downloaded back PNG. |
+| DL03, DL04 | Builder actions and Artwork tracing were regrouped. Verify part navigation, upload to fitted preview, discard and disabled SVG explanations. |
+| DL05, DL06 | Lettering, Colourways, Collections and Templates changed. Keep palettes out of Create. Check shared colour controls and whether each asset type has one clear editing destination. |
+| PR02, EX01 | The Production view identifies sticker and card faces. Finish leads with the pair ZIP. Compare review text with actual files for a single seal and a packaged series, including the reverse and specialist outputs. |
+| PR04, PR08 | Product sizes are contextual and proof tools have distinct names. Check whether blockers are visible early enough and whether screen calibration is easy to find from actual size. |
+| MB01, MB02 | View groups zoom controls on phones. Pan and Fit remain exposed. Inspector labels and tooltip handling changed. Check repeated zoom, touch dismissal, toolbar fit and access to the editor on a narrow phone. |
+| MB03 | Recheck the original language and theme sequence below. Confirm Front and Back remain distinct after returning from both packaging editors. |
+
+### Still open
+
+| Finding | Work remaining |
+| --- | --- |
+| QA01 | Repair and validate the affected navigation scripts before using aggregate failure counts. |
+| PK01, PK02, MB04 | Review template entry points, Ofuda PDF visibility and contrast, touch targets and focus return from kit, single-face and Lab entry points. |
+| GL01, GL02 | Review project and appearance menu grouping, context actions and overlay exits. Check Escape, outside click and focus return. |
+| EN01 | Product labels and state are still split across modules. Preserve existing mode values, button IDs, shortcuts and saved projects. |
+| EN02, VD01 | Review CSS overrides and visual consistency alongside the affected screens. |
+| EN03, EN04 | Preserve deferred asset loading. Measure cold load and profile face changes, slider movement and theme changes before optimising. |
+
+## Historical review and implementation notes
+
+The original v42.83 audit and subsequent pass notes follow in chronological order of documentation. Earlier open items and the original roadmap are retained for context.
 
 ## Create follow-up checklist
 
@@ -67,7 +120,7 @@ Reviewed the local Production workspace in Chromium at 1440 × 900 and 390 × 84
 
 Before removing shortcuts, verify the same files and settings remain reachable from [Export](qa/ui-audit/results/production-review/390export.jpg) and [Guided export](qa/ui-audit/results/production-review/390wizard.jpg). Test a seal alone and a packaged series. The review traced shared handlers and checked one generated PDF. It did not validate every ZIP or print separation.
 
-## Executive summary
+## Original v42.83 executive summary
 
 Keep the paired artwork and the four Create tabs. The strongest view is [Create on a laptop](qa/ui-audit/results/ux-review/1366home.jpg). You can judge the seal, read its reverse and change the look in one place. The biggest usability problem arrives when the user changes what they are looking at and the controls still describe something else.
 
@@ -146,7 +199,7 @@ Keep Washi, Shiro, Sumi and Aizome. Let the prints carry the Shōwa colour and d
 | EN04 · V Medium | Trace one face switch, slider drag and theme change through js/desk.js, js/ui-sync.js and js/stage.js. Count event callbacks, SVG replacements and undo entries before removing handlers. Multiple entry points alone do not prove double execution. Keep one undo step per committed edit. | M / high |
 | QA01 · R High | qa/ui-audit/routes.py still targets the quick guide, old design filters and previous step locations. Update these routes before using failure totals as release criteria. Assert product, rendered text, inspector heading, focus and exported face. Run check_studio.py plus affected tests against a disposable copy before release. | M / low |
 
-## Prioritised implementation roadmap
+## Original prioritised implementation roadmap
 
 1. **Selection and legibility** · ST01–02, PR01, MB02–03, EN01, QA01. Reproduce the language sequence first. Pass when each product and face has a unique name, correct preview and matching inspector at 390 and 1440, including keyboard selection, Escape and touch.
 2. **Remove clutter** · CR01–04, ST03–05, MB01, GL01–02. Keep the four Create tabs, paired defaults, foil-only shuffle and approximately 80% initial creature scale. Confirm Details and Finish transitions and preserve saved projects, manual copy and undo under CR05.
