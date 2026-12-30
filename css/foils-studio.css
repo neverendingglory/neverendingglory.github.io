@@ -176,9 +176,9 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #createKitSummary {font:600 12px system-ui;color:var(--muted)}
 #stageStatusRail #stageBenchGroup[popover]:not(:popover-open){display:none}
 #stageStatusRail #stageBenchGroup:popover-open{
-  position:fixed;inset:auto 9px var(--view-bottom) auto; margin:0;
+  position:fixed;inset:var(--view-top,auto) 9px var(--view-bottom,auto) auto; margin:0;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
-  width:min(308px,94vw);max-height:48dvh;overflow:auto;padding:10px;
+  width:min(308px,94vw);max-height:min(48dvh,var(--view-space,48dvh));overflow:auto;padding:10px;
   background:var(--sheet);color:var(--ink);
   
 }

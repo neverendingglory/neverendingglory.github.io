@@ -518,6 +518,17 @@ function syncDesignControls(id) {
   labEl('quick88')?.refreshFields?.();
 }
 
+const sealBackDefaults = Object.freeze({
+  uraInfoMode: '', uraLore: '', uraRumor: '', uraHeight: '', uraWeight: '', uraOrigin: '',
+  uraPower: null, uraDefense: null, uraSpeed: null,
+});
+
+function syncSealBackReset(seal) {
+  const reset = document.getElementById('btnResetUraBack');
+  if (reset) reset.disabled = !seal || !Object.keys(sealBackDefaults).some(key =>
+    seal[key] != null && seal[key] !== '');
+}
+
 function syncAllControls() {
   const s = stickers[ui.activeIdx];
   renderSeriesStrip();
@@ -884,6 +895,7 @@ function syncAllControls() {
   if (tatTxtEl) tatTxtEl.value = s.tategakiText || '';
   const tatCnt = document.getElementById('vTategakiCount');
   if (tatCnt) tatCnt.textContent = `(${Array.from((s.tategakiText || '').trim()).length}/12)`;
+  syncSealBackReset(s);
   const uModeEl = document.getElementById('sUraInfoMode');
   const effUraMode = s.uraInfoMode || (card && card.backInfoMode) || 'lore';
   if (uModeEl) uModeEl.value = s.uraInfoMode || (effUraMode === 'lore' && s.uraLore?.trim() ? 'lore' : '');
@@ -1204,6 +1216,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     }
     const val = parseFn ? parseFn(raw) : raw;
     stickers[ui.activeIdx][prop] = val;
+    if (Object.hasOwn(sealBackDefaults, prop)) syncSealBackReset(stickers[ui.activeIdx]);
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);
     if (valId) document.getElementById(valId).textContent = fmtFn ? fmtFn(val) : val;
     if (prop === 'titleText' || prop === 'badgeNum' || prop === 'col1') {

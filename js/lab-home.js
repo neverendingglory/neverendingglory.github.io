@@ -64,13 +64,15 @@ function syncProductFamily() {
   const create = document.body.dataset.workspace === 'Create';
   const kit = document.getElementById('btnModeKit');
   const face = document.getElementById('lblStickerModeBtn');
-  // Keep tab order and visual order together. Other desks lead with the pair.
-  if (create && back.nextElementSibling !== kit) back.after(kit);
-  if (!create && kit.nextElementSibling !== face) face.before(kit);
   const studio = document.body.dataset.workspace === 'Studio';
   const production = document.body.dataset.workspace === 'Production';
   const spread = document.getElementById('btnModeSpread');
   const cardBack = document.getElementById('btnModeCardBack');
+  // Keep keyboard order aligned with the visible product and face buttons.
+  if (create && back.nextElementSibling !== kit) back.after(kit);
+  if (!create && kit.nextElementSibling !== face && kit.nextElementSibling !== spread) face.before(kit);
+  const after = studio ? kit : production ? back : cardBack;
+  if (after.nextElementSibling !== spread) after.after(spread);
   if (!studio && !phoneHeader73.matches) {
     spread.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
   }

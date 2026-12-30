@@ -966,11 +966,11 @@ function installWorkshop() {
   installLabShell(open, dlg);
   const expand = document.createElement('button');
   expand.id = 'btnExpandStage';
-  expand.textContent = 'Expand';
+  expand.textContent = 'Larger preview';
   labEl('stageSubInfo').before(expand);
   expand.onclick = () => {
     const on = document.querySelector('main').classList.toggle('stage-expanded');
-    expand.textContent = on ? 'Shrink' : 'Expand';
+    expand.textContent = on ? 'Restore size' : 'Larger preview';
     translateLabDom();
     requestAnimationFrame(applyFitZoom);
   };

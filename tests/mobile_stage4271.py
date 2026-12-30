@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         metrics = page.evaluate("""() => {
             const bar = document.getElementById('stageSurfaceBar').getBoundingClientRect();
             const pan = document.getElementById('panDesk').getBoundingClientRect();
-            const zout = document.getElementById('btnZoomOut').getBoundingClientRect();
+            const fit = document.getElementById('fitMobile').getBoundingClientRect();
             const stepNav = document.getElementById('createStepNav').getBoundingClientRect();
             const sealSvg = document.querySelector('#previewMount svg').getBoundingClientRect();
             return {
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
                 sealW: Math.round(sealSvg.width),
                 barH: Math.round(bar.height),
                 panFontSize: parseFloat(getComputedStyle(document.getElementById('panDesk')).fontSize),
-                panClearOfMinus: pan.right <= zout.left + 1,
+                panClearOfFit: pan.right <= fit.left + 1,
                 stepNavAboveFold: stepNav.bottom <= window.innerHeight + 2,
                 noHorizOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
             };
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         assert metrics["zoom"] >= 45, (vw, vh, metrics)
         assert metrics["sealW"] >= 195, (vw, vh, metrics)
         assert 44 <= metrics["barH"] <= 48, (vw, vh, metrics)
-        assert metrics["panFontSize"] == 0 and metrics["panClearOfMinus"], (vw, vh, metrics)
+        assert metrics["panFontSize"] == 0 and metrics["panClearOfFit"], (vw, vh, metrics)
         assert metrics["stepNavAboveFold"], (vw, vh, metrics)
         assert metrics["noHorizOverflow"], (vw, vh, metrics)
 

@@ -1,3 +1,18 @@
+## 42.88
+
+- On phones, View groups zoom and centring controls and stays open for repeated zoom changes. Pan and Fit remain on the toolbar.
+- Renamed Expand to Larger preview and positioned View on the roomier side of the toolbar.
+
+## 42.87
+
+- Matched Studio and Production keyboard navigation to the visible product and face order.
+- Disabled seal back reset until a description, layout, rumour or stat overrides the card. Reset returns focus to the layout selector.
+
+## 42.86
+
+- Create Details opens Customise description & stats with the selected back layout first. Creature traits and series tools expand separately. Rumour and stats layouts skip field note drafts.
+- Tightened spacing on short desktops and shortened Finish labels. Both sides (ZIP) stays first, followed by the three individual PNG options.
+
 ## 42.85
 
 - Combined Production quantities and costs in Print run using the PDF sheet layout. Separated white mask preview from output settings and removed repeated download shortcuts.

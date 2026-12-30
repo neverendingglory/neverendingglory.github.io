@@ -53,6 +53,8 @@ with sync_playwright() as pw:
         })""")
         page.tap('#panDesk')
         assert not page.is_visible('.art-selection-box')
+        assert not page.is_visible('#btnZoomIn')
+        page.tap('#btnStageViewMenu')
         last=front
         for _ in range(5):
             page.tap('#btnZoomIn')
@@ -61,6 +63,9 @@ with sync_playwright() as pw:
             assert 42<=size-last<=46,(last,size)
             last=size
         assert page.get_attribute('#fitMobile','aria-pressed')=='false'
+        assert page.is_visible('#zoomLabel')
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#btnZoomIn',state='hidden')
         pos=ev('stageScroll.scrollTop')
         y=ev('stageScroll.getBoundingClientRect().top+100')
         session=page.context.new_cdp_session(page)

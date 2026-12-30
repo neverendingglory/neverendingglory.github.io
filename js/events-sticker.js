@@ -631,21 +631,12 @@ function initStickerEvents() {
     const s = stickers[ui.activeIdx];
     if (!s) return;
     if (historyDebounceTimer !== null) commitHistoryNow();
-    Object.assign(s, {
-      uraInfoMode: '',
-      uraLore: '',
-      uraRumor: '',
-      uraHeight: '',
-      uraWeight: '',
-      uraOrigin: '',
-      uraPower: null,
-      uraDefense: null,
-      uraSpeed: null,
-    });
+    Object.assign(s, sealBackDefaults);
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    toast('Seal back reset to inherit card');
+    document.getElementById('sUraInfoMode').focus({preventScroll:true});
+    toast(pickEnJa('Seal back reset to inherit card','台紙の設定に戻しました'));
   });
 
   bindSticker('sTitleFill', 'titleFill');

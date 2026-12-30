@@ -507,7 +507,7 @@ function initPinnedTools() {
 
 function initDestructiveAndFeedback() {
   // Mark destructive buttons with a consistent visual danger class
-  for (const id of ['btnDelCard', 'btnResetStudio', 'btnResetPlate', 'btnResetBackingCard', 'btnClearHead', 'btnClearAllHeads', 'btnDelStylePreset', 'btnResetShortcuts41', 'btnResetUraBack']) {
+  for (const id of ['btnDelCard', 'btnResetStudio', 'btnResetPlate', 'btnResetBackingCard', 'btnClearHead', 'btnClearAllHeads', 'btnDelStylePreset', 'btnResetShortcuts41']) {
     const el = labEl(id);
     if (el) el.classList.add('btn-danger');
   }
@@ -746,6 +746,10 @@ function initStageViewTools() {
   trigger.textContent='View';
   trigger.setAttribute('popovertarget',group.id);
   rail.insertBefore(trigger,group);
+  const phone = matchMedia('(max-width:760px)');
+  const zoom = document.createElement('div');
+  zoom.id = 'viewZoomControls';
+  const controls = ['btnZoomOut','zoomLabel','btnZoomIn'].map(id => labEl(id));
   const modes = labEl('stickerViewToggle');
   modes.setAttribute('role','group');
   modes.setAttribute('aria-label',pickEnJa('Seal views','シール表示'));
@@ -754,7 +758,14 @@ function initStageViewTools() {
     const compact = rail.clientWidth < 780;
     if (compact && modes.parentElement !== group) group.prepend(modes);
     if (!compact && modes.parentElement !== rail) labEl('stageZoomGroup').before(modes);
-    const narrow=rail.clientWidth<1120 || document.body.dataset.workspace === 'Create';
+    if (phone.matches && zoom.parentElement !== group) {
+      zoom.append(...controls);
+      group.prepend(zoom);
+    } else if (!phone.matches && zoom.parentElement) {
+      labEl('panDesk').after(...controls);
+      zoom.remove();
+    }
+    const narrow=phone.matches || rail.clientWidth<1120 || document.body.dataset.workspace === 'Create';
     trigger.hidden=!narrow;
     if(narrow)group.setAttribute('popover','auto');
     else group.removeAttribute('popover');
@@ -762,11 +773,15 @@ function initStageViewTools() {
   group.addEventListener('beforetoggle',e=>{
     if(e.newState!=='open')return;
     const rect=trigger.getBoundingClientRect();
-    group.style.setProperty('--view-bottom', Math.max(8,innerHeight-rect.top+5)+'px');
+    const above = rect.top >= innerHeight - rect.bottom;
+    group.style.setProperty('--view-top', above ? 'auto' : (rect.bottom + 5) + 'px');
+    group.style.setProperty('--view-bottom', above ? (innerHeight - rect.top + 5) + 'px' : 'auto');
+    group.style.setProperty('--view-space', ((above ? rect.top : innerHeight - rect.bottom) - 14) + 'px');
   });
   group.addEventListener('click',e=>{
-    if(e.target.closest('button')&&group.matches(':popover-open'))group.hidePopover();
+    if (!zoom.contains(e.target) && e.target.closest('button') && group.matches(':popover-open')) group.hidePopover();
   });
+  phone.addEventListener('change', adapt);
   new ResizeObserver(() => requestAnimationFrame(adapt)).observe(rail);
   new MutationObserver(adapt).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
   adapt();

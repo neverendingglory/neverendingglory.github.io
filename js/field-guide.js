@@ -611,6 +611,7 @@ function openFieldGuide43(trigger) {
     if (!stale && measuredTraits55.includes(k) && valid(k,m)) observed[k] = m;
   }
   const dlg = document.createElement('dialog');
+  const fromCreate = trigger?.classList?.contains('guide-full');
   dlg.id = 'fieldGuide43';
   dlg.setAttribute('aria-labelledby','guideTitle43');
   const existing = (seal.uraLore || '').trim();
@@ -674,13 +675,34 @@ function openFieldGuide43(trigger) {
       ${button('applyGuide43',t('Apply field notes','解説を適用'),true)}</footer>`;
   document.body.append(dlg);
   const q = sel => dlg.querySelector(sel);
-  const img = q('img'), lang = q('#langGuide43'), status = q('[role=status]');
+  if (fromCreate) {
+    dlg.classList.add('create-guide');
+    q('#guideTitle43').textContent = trigger.textContent;
+    const body = q('.guideBody43');
+    const traits = q('.guideIdentity43').closest('section');
+    const writing = q('#langGuide43').closest('section');
+    const disclosure = (label, ...controls) => {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = label;
+      details.append(summary, ...controls);
+      body.append(details);
+    };
+    writing.prepend(q('#guideMode46').closest('label'));
+    writing.append(q('#guideStats47'));
+    disclosure(t('Creature traits & artwork','生き物の特徴と原画'), traits);
+    const note = document.createElement('p');
+    note.textContent = t('Save traits only leaves the printed seal unchanged.','特徴だけを保存しても印刷内容は変わりません。');
+    traits.append(note, q('#saveGuide43'));
+    disclosure(t('Series settings','シリーズ設定'), q('.guideLock49'), q('#batchGuide49'));
+  }
+  const img = q('.guideIdentity43 img'), lang = q('#langGuide43'), status = q('[role=status]');
   const voice=q('#voiceGuide50'), lock=q('#lockGuide49');
   for (const [k,[label]] of Object.entries(guideVoices50)) voice.add(new Option(local(label),k));
   voice.value=guideVoice50(profile?.voice);
   lock.checked=profile?.batchLock===true;
   const check = q('#guardGuide43 input'), apply = q('#applyGuide43');
-  q('strong').textContent = seal.titleText || t('Untitled','無題');
+  q('.guideIdentity43 strong').textContent = seal.titleText || t('Untitled','無題');
   if (url && /^data:image\//i.test(url)) img.src = url;
   else { img.hidden = true; q('#analyseGuide43').disabled = true; }
   lang.value = profile?.language === 'ja' || (!profile?.language && t('en','ja') === 'ja') ? 'ja' : 'en';
@@ -693,7 +715,7 @@ function openFieldGuide43(trigger) {
   const rumour=q('#guideRumour47');
   const powerSelect=q('#powerGuide58');
   let preferred=guideLibrary48(profile)?.power || '';
-  if (trigger?.classList?.contains('guide-full')) {
+  if (fromCreate) {
     mode.value = seal.uraInfoMode || card.backInfoMode || 'lore';
     if (mode.value === 'rumour') rumour.checked = true;
   }
@@ -706,6 +728,11 @@ function openFieldGuide43(trigger) {
     const kept=Object.keys(specimen.stats).filter(k=>seal[k]!=null && seal[k]!=='');
     q('#guideReplace47').hidden=!kept.length;
     q('#guideStats47').hidden=!stats;
+    if (fromCreate) {
+      voice.closest('label').hidden = stats || strip;
+      q('#draftsGuide43').hidden = stats || strip;
+      q('#moreGuide43').hidden = stats || strip;
+    }
     q('#guardGuide43').hidden=stats || strip || !existing;
     q('#priorGuide43').hidden=stats || strip;
     apply.disabled=strip ? !rumour.checked : !stats && !!existing && !check.checked;
@@ -872,7 +899,7 @@ function openFieldGuide43(trigger) {
   dlg.onclose = () => {
     dlg.remove();
     // Applying a profile can rebuild the Create panel while the dialog closes.
-    const target = trigger?.classList?.contains('guide-full')
+    const target = fromCreate
       ? document.querySelector('#simpleGuide .guide-full') : trigger;
     (target?.isConnected ? target : document.getElementById('btnEditUraCopy'))?.focus();
   };

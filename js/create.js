@@ -41,11 +41,11 @@ function mountCreateSidebar(box, open) {
  <label><span class="create-step-title85">Seal back</span></label>
  <div id="simpleGuide"></div>
  <label><span class="create-step-title85">Finish</span></label>
+ <button type="button" id="createPairZip"></button>
  <button id="btnDownloadSticker">Download seal PNG</button>
+ <button type="button" id="createBackPng"></button>
  <button type="button" id="btnCreateTransparent"></button>
  <small id="createPngInfo"></small>
- <button type="button" id="createBackPng"></button>
- <button type="button" id="createPairZip"></button>
  <button type="button" id="createPackaging"></button>`;
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
   labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
@@ -602,8 +602,6 @@ function mountCreateSidebar(box, open) {
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings.forEach(h => h.classList.add('sr-only-create'));
-  labEl('btnDownloadSticker').before(labEl('createPairZip'));
-  labEl('btnDownloadSticker').after(labEl('createBackPng'));
   labEl('createPackaging').onclick = () => {
     document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
     labEl('btnModeSpread').click();
@@ -707,8 +705,8 @@ function mountCreateSidebar(box, open) {
     box.syncSealAdjustments();
     labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
     labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
-    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Download front PNG','シールPNGをダウンロード（プレビュー）','貼紙 PNG（預覽）','贴纸 PNG（预览）','씰 PNG · 미리보기','PNG สติกเกอร์ · ตามภาพตัวอย่าง']);
-    labEl('createBackPng').textContent = pickLocaleLabel(['Download back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
+    labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
     labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
@@ -989,7 +987,7 @@ function mountSealGuide(root) {
       lastMode = mode;
       lastLang = studioLang;
       root.innerHTML = `<div class="guide-modes"></div>
-        <div class="guide-copy"><strong></strong><p aria-live="polite"></p><button type="button"></button></div>
+        <div class="guide-copy"><p aria-live="polite"></p><button type="button"></button></div>
         <div class="guide-choices"></div>
         <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
         <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
@@ -1055,7 +1053,6 @@ function mountSealGuide(root) {
       q('.guide-paper label').append(t(' Show peel line in preview only',' プレビューのみ剥離線を表示'));
       q('.guide-paper input').onchange = () => labEl('btnTogglePeelSlit').click();
     }
-    q('.guide-copy strong').textContent = t('On this seal','印刷内容');
     const content = sealBackContent(seal);
     q('.guide-copy p').textContent = stats
       ? [content.effHeight,content.effWeight,content.effOrigin].join(' · ') + '\n' +
