@@ -18,7 +18,7 @@ with sync_playwright() as w:
   def wait_closed():
    p.wait_for_selector('#catalogue87',state='detached')
    assert not errors,errors
-  C('#btnBrowseCollections');C('#labCatalogue')
+  C('#btnBrowseCollections');p.select_option('#collectionActions','catalogue')
   assert p.locator('#catPages87 button').count()==15
   initial=p.input_value('#sBorderStyle')
   K('ArrowRight')
@@ -30,14 +30,15 @@ with sync_playwright() as w:
   K('Escape')
   wait_closed()
   assert p.input_value('#sBorderStyle')==initial
-  C('[data-era=showa]')
+  p.select_option('#collectionEraBar','showa')
   found=p.locator('.collection-list > button:not([hidden])').count()
-  C('#labCatalogue')
+  p.select_option('#collectionActions','catalogue')
   assert p.locator('#catPages87 button').count()==found<15
   C('#catClose87')
   wait_closed()
   C('#labClose')
   C('[data-workspace=Studio]');C('#btnModeHeader')
+  C('#studio42 .template-toggle42')
   C('#headerCatalogue')
   assert p.locator('#catPages87 button').count()==6
   C('#catPages87 button:nth-child(5)')
@@ -47,6 +48,7 @@ with sync_playwright() as w:
   assert p.get_attribute('[data-showcase=kaijuCrest]','aria-pressed')=='true'
   C('#done42')
   C('#btnModeOfuda')
+  C('#ofudaStudioModal .template-toggle42')
   C('#ofudaCatalogue')
   assert p.locator('#catPages87 button').count()==8
   C('#catPages87 button:nth-child(3)')
@@ -56,7 +58,7 @@ with sync_playwright() as w:
   C('#ofudaDoneBtn')
   C('[data-workspace=Create]')
   p.set_viewport_size(dict(width=390,height=844))
-  C('#btnBrowseCollections');C('#labCatalogue')
+  C('#btnBrowseCollections');p.select_option('#collectionActions','catalogue')
   p.wait_for_timeout(350)
   s=p.context.new_cdp_session(p)
   box=p.locator('#catViewport87').bounding_box()

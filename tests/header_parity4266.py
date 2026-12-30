@@ -37,6 +37,7 @@ with sync_playwright() as pw:
     assert page.evaluate("Array.from(document.querySelectorAll('#controls42 select')).every(s => s.selectedOptions[0]?.textContent)")
 
     # 3. Verify Showcase Preset bullmark70s renders arch warp, Alfa Slab One, and worn filter inside front42()
+    page.click('#studio42 .template-toggle42')
     page.click('#headerShowcase42 button[data-showcase="bullmark70s"]')
     bm = page.evaluate("""() => {
         const svg = renderHeaderCardSVG('p66a-', { viewMode: 'folded-front', includeGuides: false });

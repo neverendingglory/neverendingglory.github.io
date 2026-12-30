@@ -24,11 +24,12 @@ with sync_playwright() as w:
         p.wait_for_selector('#previewMount svg')
 
         # 1. Open Header Studio -> Front tab and verify 6 showcase presets + safe shuffle
-        p.click('#btnCreateStartScreen')
-        p.click('#startScreenModal [data-start-target="header"]')
+        p.click('[data-workspace=Studio]')
+        p.click('#btnModeHeader')
         p.wait_for_selector('#studio42[open]')
         p.evaluate("() => { card.hcSize = '140x100'; card.hcHoleType = 'euro'; card.hcStapleCount = 3; }")
         p.click('#studio42 .right42 nav button:nth-child(2)')
+        p.click('#studio42 .template-toggle42')
         p.wait_for_selector('#headerShowcase42')
         assert p.locator('#headerShowcase42 button[data-showcase]').count() == 6
 

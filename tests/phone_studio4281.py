@@ -52,6 +52,7 @@ with sync_playwright() as pw:
                     assert p.locator('.stab-pane:not(.hidden) .folio-collapse-btn').first.get_attribute('aria-expanded')==state
         ev('document.querySelector("[data-ctab=header]").click()')
         ev('openHeader42()')
+        p.click('#studio42 .template-toggle42')
         p.wait_for_selector('#customHeaderTplBox42')
         targets('#studio42 header :is(button,select),#studio42 nav button,#studio42 footer button')
         assert ev('art42.offsetHeight>=100 && controls42.scrollWidth<=controls42.clientWidth+1')

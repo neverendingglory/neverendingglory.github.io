@@ -24,13 +24,15 @@ with sync_playwright() as w:
         p.goto(test_url(root / entry))
         p.wait_for_selector('#previewMount svg')
 
-        # 1. Open Ofuda Studio from Create mode -> verify 8 live SVG template cards
+        # 1. Open Ofuda Studio from Studio -> verify 8 live SVG template cards
+        p.click('[data-workspace=Studio]')
         p.click('#btnModeOfuda')
         p.wait_for_selector('#ofudaStudioModal[open]')
         assert p.locator('#ofudaShowcaseGrid button[data-ofuda-tpl]').count() == 8
         assert p.locator('#ofudaShowcaseGrid button[data-ofuda-tpl] svg').count() == 8
 
         # 2. Apply Edo Senjafuda template -> verify size & layout update
+        p.click('#ofudaStudioModal .template-toggle42')
         p.click('#ofudaShowcaseGrid button[data-ofuda-tpl="edo-senjafuda"]')
         assert p.evaluate("card.ofudaSize === '48x144' && card.ofudaLayout === 'senjafuda' && card.ofudaBorder === 'senja-waku'")
 

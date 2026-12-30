@@ -33,6 +33,7 @@ with sync_playwright() as pw:
     assert page.locator("#headerTemplates42 svg").count() == 10
 
     # Filter by tradition
+    page.click('#studio42 .template-toggle42')
     page.click('#headerTplFilter42 button[data-tpl-group="showa"]')
     assert page.locator("#headerTemplates42 button[data-named-tpl]").count() == 3
     page.click('#headerTplFilter42 button[data-tpl-group="traditional"]')

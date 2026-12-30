@@ -1,3 +1,8 @@
+## 42.91
+
+- Header and Ofuda group the template gallery, catalogue and historical designs under Templates. Shuffle look stays visible. Header keeps the template panel open while filtering and saving.
+- Ofuda groups all five formats under Export up to 760 px wide. Close preserves the current desk view. View on Desk appears only when it switches to a different view.
+
 ## 42.90
 
 - Studio shows the backing card text or automatic description when the seal description is blank. Switching to the backing card retains a draft for switching back to Custom.

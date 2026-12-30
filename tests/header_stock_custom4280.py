@@ -61,6 +61,7 @@ with sync_playwright() as pw:
     # 3. Save, Apply (preserving physical specs), and Delete a Custom Header Template in Header Studio
     page.evaluate("() => { card.hcSize = '150x100'; card.hcHoleType = 'euro'; card.hcStapleCount = 3; card.hcStockFinish42 = 'silver-foil'; card.hcShape = 'torii-wing'; openHeader42(); }")
     page.wait_for_selector("#studio42[open]")
+    page.click('#studio42 .template-toggle42')
     page.wait_for_selector("#customHeaderTplBox42")
     page.fill("#inpCustomHeaderTplName42", "My Kaiju Silver")
     page.click("#btnSaveCustomHeaderTpl42")

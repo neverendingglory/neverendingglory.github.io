@@ -1961,6 +1961,34 @@ function installHeader42() {
   window.syncRetail42 = sync42;
   sync42();
 }
+// Keep the template controls together without moving the editor's scroll position.
+function packagingTemplates42(head, last, id, expanded = false) {
+  const panel = document.createElement('div');
+  panel.id = id;
+  panel.className = 'packaging-templates42';
+  const contents = document.createRange();
+  contents.setStartAfter(head);
+  contents.setEndAfter(last);
+  panel.append(contents.extractContents());
+  head.after(panel);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'template-toggle42';
+  toggle.textContent = pickLocaleLabel(['Templates','テンプレート','範本','模板','템플릿','แม่แบบ']);
+  toggle.setAttribute('aria-controls', id);
+  const show = open => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.onclick = () => show(panel.hidden);
+  head.prepend(toggle);
+  show(expanded);
+}
+
+function packagingCloseLabel42() {
+  return pickLocaleLabel(['Close','閉じる','關閉','关闭','닫기','ปิด']);
+}
+
 function openHeader42() {
   if (document.getElementById('studio42')) return;
   if (historyDebounceTimer !== null) commitHistoryNow();
@@ -1975,7 +2003,7 @@ function openHeader42() {
   const q = (sel) => dlg.querySelector(sel);
   q('strong').textContent = headerName42();
   q('header span').textContent = st.badgeNum + ' · ' + st.titleText;
-  q('#done42').textContent = t('Done|完了|完成|完成|완료|เสร็จ');
+  q('#done42').textContent = packagingCloseLabel42();
   q('#proof42').textContent = t('Proof PDF|校正 PDF|校樣 PDF|校样 PDF|교정 PDF|ตัวอย่าง PDF');
   q('#zip42').textContent = t('Print ZIP|印刷 ZIP|印刷 ZIP|印刷 ZIP|인쇄 ZIP|พิมพ์ ZIP');
   const undo = q('#undo42'), redo = q('#redo44');
@@ -2047,6 +2075,7 @@ function openHeader42() {
   let nudgeActive = false;
   let nudgeTarget = 'art';
   let tplGroup42 = 'all';
+  let templatesOpen = false;
   const foldCheckBtn = btn(views, t('Check folded header|折畳み確認|摺疊檢查|折叠检查|접기 확인|ตรวจการพับ'), () => {
     nudgeActive = false;
     view = view === 'fold-check' ? 'folded-front' : 'fold-check';
@@ -2627,6 +2656,8 @@ function openHeader42() {
   }
   function build() {
     clearTimeout(tileTimer);
+    const previousTemplates = q('#headerTemplatePanel');
+    if (previousTemplates) templatesOpen = !previousTemplates.hidden;
     area.replaceChildren();
     const g = geometry42(),
       num = (k, l, d, a, b, s) => input(k, l, d, 'number', a, b, s),
@@ -2736,9 +2767,6 @@ function openHeader42() {
     } else if (tab === 1) {
       const scHead = add('div', '');
       scHead.className = 'showcase-head42';
-      const scTitle = document.createElement('h3');
-      scTitle.textContent = t('Header showcase|ヘッダー見本|吊卡精選|吊卡精选|헤더 쇼케이스|ตัวอย่างหัวกระดาษ');
-      scHead.append(scTitle);
       const shufBtn = btn(
         scHead,
         t('Shuffle look|ランダム配色|隨機風格|随机风格|스타일 셔플|สุ่มสไตล์'),
@@ -2754,13 +2782,16 @@ function openHeader42() {
       const scGrid = add('div', '');
       scGrid.id = 'headerShowcase42';
       scGrid.className = 'tiles42 showcase-tiles42';
-      scGrid.before(catalogueButton87('headerCatalogue',()=>openPackaging87(scGrid,false)));
+      const browse = document.createElement('div');
+      browse.className = 'template-browse42';
+      scGrid.before(browse);
+      browse.append(catalogueButton87('headerCatalogue',()=>openPackaging87(scGrid,false)));
       const histHdrBtn = makeLabButton(
-        t('Historical Packaging (6) →|歴史的パッケージ集 (6) →|歷史包裝系列 (6) →|历史包装系列 (6) →|역사 패키지 (6) →|แพ็กเกจญี่ปุ่น (6) →'),
+        t('Historical designs|歴史図案|歷史圖案|历史图案|역사 도안|ลวดลายย้อนยุค'),
         () => window.openHistoricalPackagingModal42?.('meiji-hikifuda', { initialSurface: 'header', triggerEl: histHdrBtn, onApplied: () => build() })
       );
       histHdrBtn.id = 'btnHeaderHistPackaging42';
-      scGrid.before(histHdrBtn);
+      browse.append(histHdrBtn);
       for (const preset of HEADER_SHOWCASE_PRESETS) {
         const sb = btn(scGrid, t(preset.label), () => {
           change({ ...preset.patch }, true, false);
@@ -2850,6 +2881,7 @@ function openHeader42() {
         }
       }
 
+      packagingTemplates42(scHead, custBox, 'headerTemplatePanel', templatesOpen);
       add('h3', t('Layout archetypes|レイアウト構成|版型構成|版型构成|레이아웃 유형|โครงสร้างเลย์เอาต์'));
       const gallery = add('div', '');
       gallery.id = 'headerArchetypes42';
@@ -3630,15 +3662,16 @@ function buildSafeOfudaShufflePatch(cur = card) {
 
 function openOfudaStudio() {
   const t = (s) => pickLocaleLabel(s.split('|'));
-  let dlg = labEl('ofudaStudioModal');
-  if (dlg) dlg.remove();
-  dlg = document.createElement('dialog');
+  const previous = labEl('ofudaStudioModal');
+  if (previous?.open) return;
+  previous?.remove();
+  const dlg = document.createElement('dialog');
   dlg.id = 'ofudaStudioModal';
   dlg.innerHTML =
     '<header><strong>' +
     escXml(t('Ofuda & Senjafuda Studio|お札・千社札スタジオ|御札與千社札工作室|御札与千社札工作室|부적 · 센자후다 스튜디오|สตูดิโอโอฟุดะและเซ็นจะฟุดะ')) +
     '</strong><span id="ofudaStudioMeta"></span><button type="button" id="ofudaDoneBtn">' +
-    escXml(t('Done|完了|完成|完成|완료|เสร็จสิ้น')) +
+    escXml(packagingCloseLabel42()) +
     '</button></header>' +
     '<div class="grid42 ofuda-grid42">' +
     '<div class="left42 ofuda-left42">' +
@@ -3662,13 +3695,16 @@ function openOfudaStudio() {
     '</div>' +
     '<footer>' +
     '<span id="ofudaStudioStatus"></span>' +
+    '<button type="button" id="ofudaExportToggle" popovertarget="ofudaFormats" hidden>' +
+    escXml(t('Export|書き出し|匯出|导出|내보내기|ส่งออก')) + '</button>' +
+    '<div id="ofudaFormats">' +
     '<button type="button" id="ofudaExpPngBtn">PNG</button>' +
     '<button type="button" id="ofudaExpSvgBtn">SVG</button>' +
     '<button type="button" id="ofudaExpPdfBtn">1:1 PDF</button>' +
     '<button type="button" id="ofudaExpPsdBtn">PSD</button>' +
     '<button type="button" id="ofudaExpGangBtn" class="primary-ofuda-btn">' +
     escXml(t('Gang-Run PDF|ギャングラン PDF|拼版 PDF|拼版 PDF|모아찍기 PDF|PDF พิมพ์รวม')) +
-    '</button>' +
+    '</button></div>' +
     '</footer>';
   document.body.append(dlg);
 
@@ -3748,17 +3784,14 @@ function openOfudaStudio() {
   const buildControls = () => {
     bodyEl.innerHTML =
       '<div class="showcase-head42">' +
-      '<h3>' +
-      escXml(t('Template gallery|テンプレート見本|範本精選|模板精选|템플릿 갤러리|แกลเลอรีเทมเพลต')) +
-      '</h3>' +
       '<button type="button" id="btnShuffleOfudaStudio" class="shuffle-btn42" title="' +
       escXml(t('Randomizes layout, stock, border & stamp while keeping your strip size and box-lid fold|サイズと折り目位置を保持したまま見た目だけランダム変更|僅隨機變更外觀，保留尺寸與折線|仅随机变更外观，保留尺寸与折线|크기와 접선을 유지하고 스타일만 변경|สุ่มเฉพาะดีไซน์โดยคงขนาดและรอยพับ')) +
       '">' +
       escXml(t('Shuffle look|ランダム変更|隨機風格|随机风格|스타일 셔플|สุ่มสไตล์')) +
       '</button>' +
       '</div>' +
-      '<div class="ofuda-hist-row42"><button type="button" id="btnOfudaHistPackaging42">' +
-      escXml(t('Historical Packaging Collections (6) →|歴史的パッケージ集 (6) →|歷史包裝系列 (6) →|历史包装系列 (6) →|역사 패키지 (6) →|แพ็กเกจญี่ปุ่น (6) →')) +
+      '<div class="template-browse42"><button type="button" id="btnOfudaHistPackaging42">' +
+      escXml(t('Historical designs|歴史図案|歷史圖案|历史图案|역사 도안|ลวดลายย้อนยุค')) +
       '</button></div>' +
       '<div id="ofudaShowcaseGrid" class="ofuda-showcase-grid"></div>' +
       '<h3>' +
@@ -3858,7 +3891,9 @@ function openOfudaStudio() {
         });
     }
     const grid = bodyEl.querySelector('#ofudaShowcaseGrid');
-    grid.before(catalogueButton87('ofudaCatalogue',()=>openPackaging87(grid,true)));
+    const historyRow = bodyEl.querySelector('.template-browse42');
+    historyRow.prepend(catalogueButton87('ofudaCatalogue',()=>openPackaging87(grid,true)));
+    packagingTemplates42(bodyEl.querySelector('.showcase-head42'), grid, 'ofudaTemplatePanel');
     for (const tpl of OFUDA_STUDIO_TEMPLATES) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -3950,18 +3985,34 @@ function openOfudaStudio() {
     paintPreview();
     renderStage();
   };
+  // Closing already reveals the Ofuda proof when it was opened from that face.
+  q('#ofudaViewOnDeskBtn').hidden = ui.mode === 'ofuda';
   q('#ofudaViewOnDeskBtn').onclick = () => {
     dlg.close();
     labEl('btnModeOfuda')?.click();
     if (ui.autoFit) applyFitZoom();
   };
   q('#ofudaDoneBtn').onclick = () => dlg.close();
+  const formats = q('#ofudaFormats');
+  const exportToggle = q('#ofudaExportToggle');
+  const narrow = matchMedia('(max-width: 760px)');
+  function arrangeExports() {
+    exportToggle.hidden = !narrow.matches;
+    if (narrow.matches) formats.setAttribute('popover','auto');
+    else formats.removeAttribute('popover');
+  }
+  arrangeExports();
+  narrow.addEventListener('change', arrangeExports);
+  formats.addEventListener('click', event => {
+    if (event.target.closest('button') && formats.matches(':popover-open')) formats.hidePopover();
+  }, true);
   q('#ofudaExpPngBtn').onclick = () => labEl('btnExpOfudaPng')?.click();
   q('#ofudaExpSvgBtn').onclick = () => labEl('btnExpOfudaSvg')?.click();
   q('#ofudaExpPdfBtn').onclick = () => labEl('btnExpOfudaPdf')?.click();
   q('#ofudaExpPsdBtn').onclick = () => labEl('btnExpOfudaPsd')?.click();
   q('#ofudaExpGangBtn').onclick = () => labEl('btnExpGangOfudaPdf')?.click();
   dlg.onclose = () => {
+    narrow.removeEventListener('change', arrangeExports);
     dlg.remove();
     renderStage();
   };

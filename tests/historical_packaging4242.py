@@ -163,12 +163,14 @@ with sync_playwright() as pw:
     page.evaluate("() => openHeader42()")
     page.wait_for_selector('#studio42[open]')
     assert page.locator('#headerShowcase42 button[data-showcase]').count() == 6
+    page.click('#studio42 .template-toggle42')
     assert page.locator('#btnHeaderHistPackaging42').is_visible()
     page.keyboard.press('Escape')
 
     page.evaluate("() => openOfudaStudio()")
     page.wait_for_selector('#ofudaStudioModal[open]')
     assert page.locator('#ofudaShowcaseGrid button[data-ofuda-tpl]').count() == 8
+    page.click('#ofudaStudioModal .template-toggle42')
     assert page.locator('#btnOfudaHistPackaging42').is_visible()
     page.click('#btnOfudaHistPackaging42')
     page.wait_for_selector('#histPackagingModal42[open]')

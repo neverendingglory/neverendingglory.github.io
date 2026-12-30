@@ -57,8 +57,15 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'character-tabs',[*tool('Builder'),*[button(t) for t in ['Body','Eyes','Nose','Gear & FX','Move & Size','Part Colour','Encyclopaedia','Library']],'#btnCharSaveActive86','#selCharSort86=select']
     yield 'borders-detail',[*tool('Borders'),'.sb-inspect-btn4235:visible','#specNext4235','#specCancel4235','.materialExtras summary','#btnOpenSashikoStudio37','esc']
     yield 'patterns',[*tool('Surfaces'),'summary:has-text("Pattern Sample Book")','.sb-inspect-btn4235:visible','#specCancel4235','#btnOpenSashikoFromSurfaces37','esc']
-    yield 'historical',[ST,HEADER,'#btnHeaderHistPackaging42','esc']
-    yield 'ofuda-catalogue',[ST,OFUDA,'#osText=fill','#osStamp=fill','#ofudaCatalogue','esc']
+    yield 'header-catalogue', [ST,HEADER,'#studio42 .template-toggle42','#headerCatalogue','visible #catalogue87','#catClose87','#done42']
+    yield 'ofuda-formats', [
+        ST,OFUDA,*(['#ofudaExportToggle'] if w<=760 else []),
+        *['visible #ofudaExp'+fmt+'Btn' for fmt in ('Png','Svg','Pdf','Psd','Gang')],
+        *(['esc','focus #ofudaExportToggle'] if w<=760 else []),
+        '#ofudaDoneBtn','visible #previewMount [data-product-kind=ofuda]',
+    ]
+    yield 'historical',[ST,HEADER,'#studio42 .template-toggle42','#btnHeaderHistPackaging42','esc']
+    yield 'ofuda-catalogue',[ST,OFUDA,'#osText=fill','#osStamp=fill','#ofudaStudioModal .template-toggle42','#ofudaCatalogue','esc']
     yield 'collector',[VIEW,'#btnCollectorDisplay42','esc']
     yield 'view-options',[ST,*[s for t in [*(['btnToggleRulers','btnCmykProof'] if w>390 else []),'btnToggleHandles','btnToggleSnapGuides','btnLockArtwork','btnFocusStage'] for s in ['?'+VIEW,'#'+t]],'esc']
 
@@ -93,13 +100,13 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'photo-tools',[ST,'[data-stab=colors]','#btnOpenArtEditor',*['.ed-tool >> nth='+str(i) for i in [1,2,3,4,5,0]],'#edSize=key','#btnEdSoftBrush','#btnEdZoomIn','#btnEdZoomOut','#btnEdZoom100','#btnEdZoomFit','#btnEdToggleChecker','#btnEdCompareOrig','#btnCloseArtEditor']
     yield 'tour',[MENU,'#btnOpenQuickTour','#btnTourNext','#btnTourPrev','#btnTourNext','#btnTourNext','#btnTourNext','#btnTourSkip']
     yield 'guide-profile',[*reverse,'#btnFieldGuide43','#analyseGuide43','summary:visible:has-text("Ecology")','#langGuide43=select','#voiceGuide50=select','#moreGuide43','#guideMode46=select','#powerGuide58=select','#guideReroll47','#cancelGuide43']
-    yield 'historical-faces',[ST,OFUDA,'#btnOfudaHistPackaging42',*['dialog[open] '+button(s) for s in ['Seal Front','Seal Back','Backing Card','Header Card','Ofuda']],'#chkHistPkgBefore42','#btnHistPkgCancel42']
+    yield 'historical-faces',[ST,OFUDA,'#ofudaStudioModal .template-toggle42','#btnOfudaHistPackaging42',*['dialog[open] '+button(s) for s in ['Seal Front','Seal Back','Backing Card','Header Card','Ofuda']],'#chkHistPkgBefore42','#btnHistPkgCancel42']
     yield 'sashiko-controls',[*tool('Surfaces'),'#btnOpenSashikoFromSurfaces37','@#pressLab','#btnSashBack37']
     yield 'proof-before',[*tool('Collections'),'#btnProofBefore','#btnProofAfter','#selCollectionCompare=select']
     yield 'seal-conditional',[ST,'[data-stab=text]','#sKanjiText=fill','#sKanjiFont=select','#sKanjiThick=key','#boxKanji summary']
     yield 'card-conditional',[ST,'#btnModeSpread','[data-ctab=front]','#cHeadEmblem=select','[data-ctab=back]','#cBackLore=fill','[data-ctab=header]','#hcAgeNote=fill','#hcCautionBody=fill']
     yield 'print-options',[EXPORT,'#btnOpenExportWizard','[data-wiz-dest=gang]','#wizNext94','#wizBleedChk94','#wizDuplexChk94','#wizPrev94','#wizClose94']
-    yield 'ofuda-guides',[ST,OFUDA,'#ofudaShowGuides','#ofudaShowBleed','#btnShuffleOfudaStudio','#ofudaViewOnDeskBtn','.specimen-mount:visible=right','esc']
+    yield 'ofuda-guides',[ST,OFUDA,'#ofudaShowGuides','#ofudaShowBleed','#btnShuffleOfudaStudio','#ofudaDoneBtn','visible #previewMount [data-product-kind=ofuda]','.specimen-mount:visible=right','esc']
     yield 'phone-return' if w<=768 else 'desk-return',[ST,'#btnModeKit','#studioTools','[data-stab=colors]',nav(6)[4],'[data-stab=border]',nav(6)[0]]
 
 
