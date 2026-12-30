@@ -255,7 +255,7 @@ function renderRarityPanel(area, s) {
  <label><input type="checkbox" id="batch37"> ${t('Preview 12 across all factions', '全陣営の12枚をプレビュー', '預覽全陣營12枚', '预览全阵营12枚', '모든 진영 12장 미리보기', 'ดูตัวอย่าง 12 แผ่นทุกฝ่าย')}</label></div>
  <div class="labTools" style="margin:12px 0">${fields.map(([key, label]) => `<label><input type="checkbox" id="${key}37" checked> ${label}</label>`).join('')}</div>
  <p id="note37"></p>
- <div class="labActions"><span id="labChoice" aria-live="polite"></span><button id="exportContactSheet">${pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'))}</button><button id="labAll">${pickLocaleLabel(LAB_I18N_WORDS.get('Apply to series'))}</button><button id="labApply" class="primary"></button></div><div class="labGrid"></div>`;
+ <div class="labActions"><span id="labChoice" aria-live="polite"></span><button id="exportContactSheet">${pickLocaleLabel(LAB_I18N_WORDS.get('Contact sheet PNG'))}</button><button id="labAll">${pickLocaleLabel(LAB_I18N_WORDS.get('Apply to all designs'))}</button><button id="labApply" class="primary"></button></div><div class="labGrid"></div>`;
   labEl('tierInk37').checked=false;
   const batch = labEl('batch37'),
     team = labEl('team37'),
@@ -314,8 +314,9 @@ function renderRarityPanel(area, s) {
           '등급을 고르고 유지할 스타일은 선택 해제하세요. 인쇄 수량은 유지됩니다.',
           'เลือกระดับ ยกเลิกเครื่องหมายเพื่อคงรูปแบบเดิม จำนวนพิมพ์ไม่เปลี่ยน'
         );
-    apply.textContent = multi ? append : pickLocaleLabel(LAB_I18N_WORDS.get('Apply to plate'));
-    all.hidden = multi;
+    apply.textContent = multi ? append : pickLocaleLabel(LAB_I18N_WORDS.get('Apply to this design'));
+    setAllDesignsAction(all);
+    if (multi) all.hidden = true;
     grid.replaceChildren();
     views.forEach((item, i) => {
       const a = document.createElement('article'),

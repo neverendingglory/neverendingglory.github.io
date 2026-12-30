@@ -1,0 +1,28 @@
+# Haku Press Studio workflow backlog
+
+## High priority - simplify the path from Create to Studio
+
+Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect implementation through v43.06. Desktop fit and interaction still need visual verification. Keep verified defects in [BUG_BACKLOG.md](BUG_BACKLOG.md).
+
+### Scope and help
+
+- [x] Replace "Apply to plate" with "Apply to this design" and "Apply to series" with "Apply to all designs (N)" where those are the actual targets. Hide the bulk action for a single design. Name any shared backing card affected, including when applying to one design.
+- [x] Replace "Manage series" with a label describing the available actions, such as "Organise designs" for adding, reordering or removing designs. Remove the shortcut if it duplicates an existing route.
+- [x] Remove question-mark buttons that repeat labels or generic instructions. Give useful guidance a descriptive link such as "Explain print warnings". Keep keyboard shortcuts and accessible labels.
+
+### Create
+
+- [x] Remove Save Portable HTML from Create and the entire Trim and Safe Guides box, including its toggle, from Design. Keep export and print controls in their respective workspaces.
+- [x] Check the sticker back in Details. Field Notes should show **Field Notes** above **Rumour**. Give **Rumours** the same writing space as Field Notes, with **Field Note** below as the proposed layout. Let Specimen Stats use either **Field Note** or **Rumour** in the lower box. Preserve both texts when switching.
+
+### Studio
+
+- [x] Open Studio without the unsolicited foil and effects pop-up. Remove the repeated foil chooser from Background and the duplicate border, pattern and fill controls from Border. Keep the selections made in Create.
+- [x] Keep all four corners independently editable. Reuse the Create Foil and Border arrows and previews for corner ornaments, seal shape and similar visual choices. Show the complete ornament in its correct orientation. Paging alone must leave the artwork unchanged.
+- [x] Remove duplicate Kit Themes and Saved Styles controls from Studio Style. Preserve existing saved work and keep any distinct reuse action in one place.
+
+### Design Lab
+
+- [x] Reduce the gap between the four upper and three lower entries. At 1280 x 720 and 1366 x 768 at normal zoom, all seven entries and labels should be visible without scrolling or clipping. Allow natural scrolling on smaller screens and at higher zoom.
+- [x] Check whether Kit Themes offers a distinct way to coordinate the sticker and backing card. If it does, group it under Collections and preview both card faces. Otherwise remove the duplicate entry.
+- [x] Preserve the separate Ofuda and Senjafuda Studio windows during navigation changes. Returning should retain the original workspace and design.

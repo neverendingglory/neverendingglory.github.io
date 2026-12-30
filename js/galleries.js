@@ -1981,7 +1981,7 @@ function openMaterialSpecimenInspector4235(opts) {
     '<footer class="spec-insp-foot4235">' +
       '<span class="spec-insp-hint4235">' + escXml(pickEnJa('Preview only — Cancel leaves design & Undo history unchanged.', 'プレビュー専用：キャンセルで元の状態と履歴を保持します。')) + '</span>' +
       '<button type="button" id="specCancel4235">' + escXml(pickEnJa('Close', '閉じる')) + '</button>' +
-      '<button type="button" id="specApply4235" class="primary">' + escXml(pickEnJa('Apply to plate', 'このシールに適用')) + '</button>' +
+      '<button type="button" id="specApply4235" class="primary">' + escXml(pickEnJa('Apply to this design', 'このシールに適用')) + '</button>' +
     '</footer>';
 
   const q = (sel) => dlg.querySelector(sel);

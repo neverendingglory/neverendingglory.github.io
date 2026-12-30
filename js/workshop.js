@@ -384,8 +384,8 @@ function renderVintagePrintPanel(area, s) {
     <div class="lab-row"><label>Worn edges</label><input id="vpWorn49" type="range" min="0" max="100" value="${cur.wornEdges}"><output id="vpWornVal49">${cur.wornEdges}%</output></div>
     <div class="lab-row"><label>Photocopy degradation</label><input id="vpCopy49" type="range" min="0" max="100" value="${cur.photocopy}"><output id="vpCopyVal49">${cur.photocopy}%</output></div>
     <div class="labTools">
-      <button type="button" id="vpApply49" class="primary">Apply to plate</button>
-      <button type="button" id="vpApplyAll49">Apply to series</button>
+      <button type="button" id="vpApply49" class="primary">Apply to this design</button>
+      <button type="button" id="vpApplyAll49">Apply to all designs</button>
       <button type="button" id="vpClear49">Reset effects</button>
     </div>`
   );
@@ -432,10 +432,11 @@ function renderVintagePrintPanel(area, s) {
     s.vintagePrint49 = readState();
     labSave('Applied vintage print effects');
   };
+  setAllDesignsAction(el('vpApplyAll49'));
   el('vpApplyAll49').onclick = () => {
     const st = readState();
     for (const plate of stickers) plate.vintagePrint49 = { ...st };
-    labSave('Applied vintage print effects to series');
+    labSave('Applied vintage print effects to all designs');
   };
   el('vpClear49').onclick = () => {
     delete s.vintagePrint49;
@@ -483,8 +484,8 @@ function renderFoilEditorPanel(area, s) {
       </div>
     </div>
     <div class="labTools">
-      <button type="button" id="feApply48" class="primary">Apply to plate</button>
-      <button type="button" id="feApplyAll48">Apply to series</button>
+      <button type="button" id="feApply48" class="primary">Apply to this design</button>
+      <button type="button" id="feApplyAll48">Apply to all designs</button>
       <button type="button" id="feClear48">Reset foil editor</button>
     </div>`
   );
@@ -578,13 +579,14 @@ function renderFoilEditorPanel(area, s) {
     s.foilEditor48 = readState();
     labSave('Applied holographic foil settings');
   };
+  setAllDesignsAction(el('feApplyAll48'));
   el('feApplyAll48').onclick = () => {
     const st = readState();
     for (const plate of stickers) {
       plate.backdrop = 'holo';
       plate.foilEditor48 = { ...st };
     }
-    labSave('Applied holographic foil settings to series');
+    labSave('Applied holographic foil settings to all designs');
   };
   el('feClear48').onclick = () => {
     delete s.foilEditor48;
@@ -631,7 +633,7 @@ function renderVinylSimulatorPanel(area, s) {
     <label><input id="vPartsOn47" type="checkbox"> Separate body / eye / teeth colours</label>
     <div class="lab-row"><label>Body</label><input id="vBodyCol47" type="color" value="${cur.bodyCol}"><label>Eyes</label><input id="vEyeCol47" type="color" value="${cur.eyeCol}"><label>Teeth</label><input id="vTeethCol47" type="color" value="${cur.teethCol}"></div>
     <div class="labTools">
-      <button type="button" id="vApply47" class="primary">Apply to plate</button>
+      <button type="button" id="vApply47" class="primary">Apply to this design</button>
       <button type="button" id="vClear47">Clear vinyl sim</button>
     </div>`
   );
@@ -1338,25 +1340,12 @@ function installWorkshop() {
       return;
     }
     // Keep the character editor mounted when switching its internal views.
-    crumb.querySelectorAll('.lab-heading-hidden,#labToolContext76,.lab-help').forEach(el => el.remove());
+    crumb.querySelectorAll('.lab-heading-hidden,.lab-ctx-cancel76').forEach(el => el.remove());
     if (tab !== 'Builder' && tab !== 'Character library') area.querySelector('.characters94')?.remove();
-    const toolDescription = getLabToolDesc76(tab);
     const heading = document.createElement('h2');
     heading.className = 'lab-heading-hidden';
     heading.textContent = activeTool?.textContent || tab;
-    const info = document.createElement('div');
-    info.id = 'labToolContext76';
-    info.popover = 'auto';
-    info.textContent = toolDescription || heading.textContent;
-    crumb.append(heading, info);
-    if (toolDescription) {
-      const help = makeLabButton('?', () => {});
-      help.type = 'button';
-      help.className = 'lab-help';
-      help.setAttribute('aria-label', pickEnJa('About this tool', 'ツールの説明'));
-      help.setAttribute('popovertarget', info.id);
-      crumb.append(help);
-    }
+    crumb.append(heading);
     if (tab === 'Builder' || tab === 'Character library') {
       const discard = makeLabButton(pickEnJa('Discard draft','下書きを破棄'), async () => {
         if (characterDrafts94.has(s) && !(await studioConfirm(pickEnJa('Discard the character draft?', '下書きを破棄しますか？')))) return;
@@ -1364,7 +1353,7 @@ function installWorkshop() {
         dlg.close();
       });
       discard.className = 'lab-ctx-cancel76';
-      info.append(discard);
+      crumb.append(discard);
     }
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
@@ -1431,7 +1420,7 @@ function installWorkshop() {
         style: t.sticker,
         card: t.card,
       }));
-      desc = 'Preview the seal and both sides of the shared backing card.';
+      desc = 'Preview the seal and both sides of the backing card.';
     }
     if (tab === 'Colourways') {
       items = pressPalettes.map((p) => ({ ...p, style: { ...p.style, tint21: !!s.tint21 } }));
@@ -1469,9 +1458,10 @@ function installWorkshop() {
       escXml(pickEnJa('Reset', 'リセット')) +
       '</button><button type="button" id="labCancel76">' +
       escXml(pickEnJa('Cancel', 'キャンセル')) +
-      '</button><button id="labAll" disabled>Apply to series</button><button id="labApply" disabled class="primary">Apply to plate</button></div><div class="labGrid"></div>';
+      '</button><button id="labAll" disabled>Apply to all designs</button><button id="labApply" disabled class="primary">Apply to this design</button></div><div class="labGrid"></div>';
     const tools = area.querySelector('.labTools'),
       grid = area.querySelector('.labGrid');
+    labelDesignActions(labEl('labApply'), labEl('labAll'), tab === 'Kit themes');
     if (tab === 'Borders') labEl('labChoice').textContent = formatPatternLabel(s.borderStyle);
     if (tab === 'Colourways') {
       tools.innerHTML = '<label><input type="checkbox" id="tint21"> Recolour main head</label>';
@@ -1482,7 +1472,6 @@ function installWorkshop() {
           item.style.tint21 = box.checked;
           grid.children[i].querySelector('.labThumb').innerHTML = labPreview({ ...s, ...item.style });
         });
-    
       const jpBtn = makeLabButton(pickEnJa('Japanese Colour Atlas', '日本の伝統色アトラス'), () => {
         area.replaceChildren();
         renderJapaneseColourStudio74(area, s, () => open('Colourways', true));
@@ -1629,7 +1618,6 @@ function installWorkshop() {
       more.append(summary,row);
       tools.after(more);
       area.querySelector(':scope > p')?.remove();
-      labEl('labAll').hidden = stickers.length < 2;
     } else tools.append(sheet);
     let selected = null;
     const mixRecipe = {};
@@ -1732,7 +1720,7 @@ function installWorkshop() {
       labSave(
         studioLang === 'ja'
           ? patchName + (all ? ' をシリーズに適用しました' : ' をシールに適用しました')
-          : patchName + ' applied to ' + (all ? 'series' : 'plate')
+          : patchName + ' applied to ' + (all ? 'all designs' : 'this design')
       );
     };
     labEl('labApply').onclick = () => apply(false);
@@ -1776,7 +1764,6 @@ function installWorkshop() {
       area.querySelector(':scope > p')?.remove();
       labEl('labChoice').classList.add('lab-heading-hidden');
       labEl('labChoice').setAttribute('aria-live','polite');
-      labEl('labAll').hidden = stickers.length < 2;
       sampleBookHandle4235 = mountMaterialSampleBook4235({
         bookKind: isFoil ? 'foil' : 'border',
         browserKey: isFoil ? 'sHoloStyle' : 'sBorderStyle',
@@ -4382,8 +4369,8 @@ function renderSashikoStudioPanel37(area, s, onBack, initialMotif) {
             <label class="sash37-check"><input type="checkbox" id="sashAnim37"> ${escXml(t('Animate stitch rhythm (preview only)', '運針アニメーション（プレビュー専用）'))}</label>
           </div>
           <div class="sash37-actions">
-            <button type="button" id="btnSashApply37" class="primary">${escXml(t('Apply to plate', 'このシールに適用'))}</button>
-            <button type="button" id="btnSashApplyAll37">${escXml(t('Apply to series', 'シリーズ全版に適用'))}</button>
+            <button type="button" id="btnSashApply37" class="primary">${escXml(t('Apply to this design', 'このシールに適用'))}</button>
+            <button type="button" id="btnSashApplyAll37">${escXml(t('Apply to all designs', 'シリーズ全版に適用'))}</button>
             <button type="button" id="btnSashClear37">${escXml(t('Clear Sashiko', '刺し子を解除'))}</button>
           </div>
         </aside>
@@ -4593,13 +4580,14 @@ function renderSashikoStudioPanel37(area, s, onBack, initialMotif) {
     }
     labSave(
       t(
-        `Sashiko (${cfg.motif}) applied to ${allPlates ? 'series' : 'plate'}`,
+        `Sashiko (${cfg.motif}) applied to ${allPlates ? 'all designs' : 'this design'}`,
         `刺し子（${cfg.motif}）を${allPlates ? 'シリーズ全版' : 'シール'}に適用しました`
       )
     );
   };
 
   el('btnSashApply37').onclick = () => applySashiko(false);
+  setAllDesignsAction(el('btnSashApplyAll37'));
   el('btnSashApplyAll37').onclick = () => applySashiko(true);
   el('btnSashClear37').onclick = () => {
     s.sashiko37 = null;

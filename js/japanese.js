@@ -277,7 +277,7 @@ function renderSeriesNamesPanel(area) {
  <button id="allLatin30">${t('All Latin', 'すべてローマ字')}</button>
  <button id="prev30" aria-label="Previous"><span class="yabane prev" aria-hidden="true"></span></button><output id="page30"></output><button id="next30" aria-label="Next"><span class="yabane" aria-hidden="true"></span></button>
  <button id="proof30">${t('Page proof · PNG', 'このページをPNGで確認')}</button>
- <button class="primary" id="apply30">${t('Apply series', '全ページに適用')}</button></div>
+ <button class="primary" id="apply30">${t('Apply names', '全ページに適用')}</button></div>
  <p id="seriesNamesStatus" role="status"></p><div id="seriesNamesGrid"></div></div>`;
   const grid = labEl('seriesNamesGrid'),
     status = labEl('seriesNamesStatus'),

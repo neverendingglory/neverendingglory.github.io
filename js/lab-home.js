@@ -203,7 +203,8 @@ const PRODUCTION_PRINT_TOOLS = new Set(['Print check', 'Print run', 'ICC proof']
 const LAB_MODE_GROUPS = [
   ['Artwork', 'Vectors', 'Layers'],
   ['Layout check', 'Card fit'],
-  ['Foil', 'Compare foils']
+  ['Foil', 'Compare foils'],
+  ['Collections', 'Kit themes']
 ];
 const LAB_ROOMS = [
     ['原画','Character Workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
@@ -211,9 +212,9 @@ const LAB_ROOMS = [
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
       'Build monsters, trace artwork and edit layers', '妖怪キャラ作成・原画切り抜き・ベクター'],
     ['装飾','Borders & Seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
-      'Borders|Crests|Hanko|Kit themes','#203f52','#eacb84',
+      'Borders|Crests|Hanko','#203f52','#eacb84',
       '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>',
-      'Frame motifs, Kamon crests, carved Hanko stamps & full kits', '伝統枠・家紋・朱肉落款・フルセットテーマ'],
+      'Frame motifs, Kamon crests, carved Hanko stamps', '伝統枠・家紋・朱肉落款'],
     ['文字','Lettering','文字組み','文字設計','文字设计','글자 디자인','ตัวอักษร',
       'Lettering|Series names|Layout check|Card fit','#415c43','#f5d595',
       '<g transform="rotate(-9 90 44)"><rect x="65" y="13" width="49" height="62"/><rect x="69" y="17" width="41" height="54"/><path d="M90 24v5m-14 7v-7h28v7M81 38h18l-9 8v15h-6m-8-13h28"/></g><path d="m121 52 18-34 5 3-18 34zM121 52q-8 4-7 14 11-4 12-11"/>',
@@ -227,7 +228,7 @@ const LAB_ROOMS = [
       '<path d="m55 24 35-15 35 15v37L90 78 55 61ZM55 24l35 16 35-16M90 40v38M71 17l36 16v18l-7-1-6 7V38L60 22M62 51l16 7m-16 0 10 4"/>',
       'Sofubi header bags, Ofuda strips, tuck boxes & release suites', '袋入りヘッダー・御札・化粧箱・連動パッケージ'],
     ['図鑑','Collections & Assets','コレクション','收藏','收藏','컬렉션','คอลเลกชัน',
-      'Collections|Templates|Variations|Sticker album|Rarity|Favourites','#295959','#efda9f',
+      'Collections|Kit themes|Templates|Variations|Sticker album|Rarity|Favourites','#295959','#efda9f',
       '<path d="M90 26Q70 14 49 19V64Q70 59 90 72Q110 59 131 64V19Q110 14 90 26V72M56 27q14-2 26 4v24q-12-6-26-4ZM99 33l23-6M99 41l23-6M99 49l23-6M99 57l13-4"/><circle cx="69" cy="40" r="6"/>',
       'Curated sets, templates, saved styles and artwork', 'コレクション・共有テンプレート・シール図鑑・レア度'],
     ['撮影','Photo Studio','撮影スタジオ','攝影棚','摄影棚','촬영실','สตูดิโอถ่ายภาพ',

@@ -1309,7 +1309,7 @@ function renderCustomFoilPanel(area, s) {
     'Custom foil',
     `<p>Drop in a square texture or a photo of your stock. Adjust the repeat before applying. The simulation stays out of transparent print exports.</p><input id="tileFile21" type="file" accept="image/jpeg,image/png,image/webp,.svg">
  <label>Tile width ${makeLabRange('tileSize21', 60, 1000, s.tile21 || 250)}</label>
- <button id="useFoil21" class="primary">Apply to plate</button><button id="allFoil21">Apply to series</button>`
+ <button id="useFoil21" class="primary">Apply to this design</button><button id="allFoil21">Apply to all designs</button>`
   );
   function draw() {
     const ready = !!getArtAsset(model.foilAsset21);
@@ -1346,6 +1346,7 @@ function renderCustomFoilPanel(area, s) {
     labSave('Custom stock applied');
   }
   labEl('useFoil21').onclick = () => apply([s]);
+  setAllDesignsAction(labEl('allFoil21'));
   labEl('allFoil21').onclick = () => apply(stickers);
   draw();
 }

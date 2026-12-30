@@ -1,3 +1,8 @@
+## 43.06
+
+- Apply actions name the current design or count all affected designs. Kit presets identify the backing card they change.
+- Kit themes now sit under Collections in Design Lab. Character draft controls are visible directly, and print checks use Explain in place of question marks.
+
 ## 43.05
 
 - Desktop Design Lab places room illustrations beside their titles, reduces the gap between rows to 6 px and uses the eighth grid cell for favourite studios. Long favourite lists scroll inside that cell. Mobile keeps the existing layout.

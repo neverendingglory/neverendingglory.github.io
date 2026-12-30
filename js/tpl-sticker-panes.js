@@ -19,7 +19,7 @@ const TPL_STICKER_PANES = `
                 <div class="flex gap-1 pt-1">
                   <select id="sKasaneSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 text-[10.5px] text-sumi"></select>
                   <button type="button" class="ink-btn px-2" id="applyKasaneSeal">Apply to seal</button>
-                  <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway across the entire series">Apply Series</button>
+                  <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway to the project designs">Apply to all designs</button>
                 </div>
               </div>
             </div>

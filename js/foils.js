@@ -257,7 +257,7 @@ async function renderFoilComparePanel(area, s, proposedStock) {
  <label><input type="checkbox" id="tilt38" checked> ${t('Tilt', '傾き', '傾斜', '倾斜', '기울기', 'เอียง')}</label>
  <button id="reset38">${t('Reset light', '光をリセット', '重設光線', '重置光线', '조명 초기화', 'รีเซ็ตแสง')}</button>
  <button id="foilComparePair" disabled>PNG · A + B</button></div>
- <div class="foilComparePair">${sides.map((a) => `<div><label>${a} <select id="stock${a}38"></select></label><canvas width="800" height="800" aria-label="${a}"></canvas><label class="resolveFoilCentreLift">${t('Centre light', '中央の明るさ', '中心亮度', '中心亮度', '중앙 밝기', 'ความสว่างกลาง')}${makeLabRange('lift' + a + '38', 0, 100, 0)}<output></output></label><button class="primary" id="use${a}38" disabled>${pickLocaleLabel(LAB_I18N_WORDS.get('Apply to plate'))} · ${a}</button></div>`).join('')}</div>
+ <div class="foilComparePair">${sides.map((a) => `<div><label>${a} <select id="stock${a}38"></select></label><canvas width="800" height="800" aria-label="${a}"></canvas><label class="resolveFoilCentreLift">${t('Centre light', '中央の明るさ', '中心亮度', '中心亮度', '중앙 밝기', 'ความสว่างกลาง')}${makeLabRange('lift' + a + '38', 0, 100, 0)}<output></output></label><button class="primary" id="use${a}38" disabled>${pickLocaleLabel(LAB_I18N_WORDS.get('Apply to this design'))} · ${a}</button></div>`).join('')}</div>
  <label class="foilAngleRow">${t('Light angle', '光の角度', '光線角度', '光线角度', '조명 각도', 'มุมแสง')} ${makeLabRange('foilAngleRow', 0, 360, 30)} <output></output></label>
  <p role="status"></p></div>`;
   const el = (k) => area.querySelector('#' + k + '38'),

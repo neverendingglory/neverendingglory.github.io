@@ -107,7 +107,7 @@ const I18N_ID_MAP = {
   seriesSheets: ['Print gang-run sheets', '面付けシート印刷', '合版印刷', '合版印刷', '합판 인쇄', 'พิมพ์แบบรวม'],
   seriesKit: ['Export complete series kit', 'シリーズ一式を書き出す', '匯出整個系列', '导出整个系列', '전체 시리즈 내보내기', 'ส่งออกทั้งชุด'],
   btnRenumberCards: ['Renumber all designs from 01', '全作品に01から連番を振る', '全部從01重新編號', '全部从01重新编号', '전체 번호를 01부터 다시 지정', 'เรียงเลขใหม่ทั้งหมดจาก 01'],
-  btnSyncAllCards: ['Apply current style to all designs', '全作品に現在のスタイルを適用', '套用目前樣式到全部設計', '应用当前样式到所有设计', '현재 스타일 전체 적용', 'ใช้สไตล์ปัจจุบันกับทุกแบบ'],
+  btnSyncAllCards: ['Apply style to other designs', '全作品に現在のスタイルを適用', '套用目前樣式到全部設計', '应用当前样式到所有设计', '현재 스타일 전체 적용', 'ใช้สไตล์ปัจจุบันกับทุกแบบ'],
   btnBatchImport: ['Import or export series data', 'シリーズデータの読み込み・書き出し', '匯入或匯出系列資料', '导入或导出系列数据', '시리즈 가져오기 및 내보내기', 'นำเข้าหรือส่งออกข้อมูลชุด'],
   btnDelCard: ['Delete current design', '現在の作品を削除', '刪除目前設計', '删除当前设计', '현재 디자인 삭제', 'ลบแบบปัจจุบัน'],
   btnResetPlate: ['Reset current design', '現在の作品を初期化', '重設目前設計', '重置当前设计', '현재 디자인 초기화', 'รีเซ็ตแบบปัจจุบัน'],
@@ -449,8 +449,8 @@ const I18N_TEXT_MAP = {
   'No styles here yet. Save a style or try Surprise me.': ['まだ登録されていません。', '目前尚無風格，請儲存風格或試試隨機靈感。', '目前暂无风格，请保存风格或试试随机灵感。', '저장된 스타일이 없습니다. 스타일을 저장하거나 랜덤 추천을 눌러보세요.', 'ยังไม่มีสไตล์ที่นี่ ลองบันทึกสไตล์หรือกดสุ่มสไตล์'],
   Before: ['変更前', '套用前', '应用前', '적용 전', 'ก่อน'],
   After: ['変更後', '套用後', '应用后', '적용 후', 'หลัง'],
-  'Apply to plate': ['この版に適用', '套用到此張', '应用到此张', '이 스티커에 적용', 'ใช้กับแผ่นนี้'],
-  'Apply to series': ['全シリーズに適用', '套用到全系列', '应用到全系列', '전체 시리즈에 적용', 'ใช้กับทั้งซีรีส์'],
+  'Apply to this design': ['この版に適用', '套用到此張', '应用到此张', '이 스티커에 적용', 'ใช้กับแผ่นนี้'],
+  'Apply to all designs': ['全シリーズに適用', '套用到全系列', '应用到全系列', '전체 시리즈에 적용', 'ใช้กับทั้งซีรีส์'],
   Remove: ['削除', '移除', '移除', '제거', 'ลบ'],
   Favourite: ['お気に入り', '收藏', '收藏', '즐겨찾기', 'รายการโปรด'],
   Customise: ['変更', '自訂', '自定义', '사용자 지정', 'ปรับแต่ง'],
@@ -1342,7 +1342,6 @@ const I18N_TEXT_MAP = {
   Save: ['保存', '儲存', '保存', '저장', 'บันทึก'],
   All: ['全版', '全部', '全部', '전체', 'ทั้งหมด'],
   Apply: ['適用', '套用', '应用', '적용', 'ใช้งาน'],
-  'Apply Series': ['全版に適用', '套用全系列', '应用全系列', '전체 적용', 'ใช้ทั้งซีรีส์'],
   Print: ['印刷', '列印', '打印', '인쇄', 'พิมพ์'],
   '+ Slot': ['+ 枠', '+ 欄位', '+ 槽位', '+ 슬롯', '+ ช่อง'],
   '+Add': ['+追加', '+新增', '+新增', '+추가', '+เพิ่ม'],
@@ -2733,6 +2732,26 @@ const LANG_TOASTS = {
   ko: '인터페이스를 한국어로 변경했습니다',
   th: 'เปลี่ยนภาษาเป็นภาษาไทยแล้ว',
 };
+
+// A second action only makes sense when it reaches more designs.
+function setAllDesignsAction(button, singleFallback = false) {
+  button.hidden = stickers.length < 2 && !singleFallback;
+  if (stickers.length === 1 && singleFallback) {
+    button.textContent = tUi('Apply to this design');
+    return;
+  }
+  button.textContent = tUi('Apply to all designs') + ' (' + stickers.length + ')';
+}
+
+function labelDesignActions(single, all, includesCard) {
+  single.textContent = tUi('Apply to this design');
+  setAllDesignsAction(all);
+  if (!includesCard) return;
+  const target = isActiveCardIndependent()
+    ? pickEnJa('current card', '現在の台紙')
+    : pickEnJa('shared card', '共通台紙');
+  for (const button of [single, all]) button.textContent += ' + ' + target;
+}
 
 function tUi(enStr) {
   const key = String(enStr || '');

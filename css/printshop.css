@@ -10154,12 +10154,6 @@ body[data-theme] #pressLab .sash37-motif-btn small {font-size:11px;color:var(--m
 #pressLab .lab-heading-hidden, #studioSidebar #compactToolsBar .sr-only-create {
   position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0;
 }
-#pressLab #lblLabPath .lab-help {flex:none;padding:0 8px;min-width:30px}
-#pressLab #labToolContext76 {
-  margin:auto;max-width:min(340px,90vw);padding:16px;background:var(--sheet);color:var(--ink);
-  border:1px solid var(--hp-brass-rule);font:14px/1.5 var(--hp-ui);white-space:normal;
-}
-#pressLab #labToolContext76 .lab-ctx-cancel76 {display:block;margin-top:10px}
 body[data-theme] #pressLab .labArt.art-workspace {
   display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);
   max-width:calc(100dvh + 210px);margin-inline:auto;gap:18px;align-items:start;

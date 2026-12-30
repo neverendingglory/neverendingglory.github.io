@@ -96,7 +96,7 @@ function initStickerEvents() {
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    toast(set.name + (all ? ' · Applied to series' : ' · Applied to active seal'));
+    toast(set.name + (all ? ' · Applied to all designs' : ' · Applied to active seal'));
   };
   labEl('btnApplyKasane').onclick = () => applyKasane(true);
   labEl('applyKasaneSeal').onclick = () => applyKasane(false);
@@ -236,10 +236,10 @@ function initStickerEvents() {
     commitHistoryNow();
     syncAllControls();
     renderStage();
-    toast(`Renumbered ${stickers.length} plates (01–${String(stickers.length).padStart(2, '0')})`);
+    toast(`Renumbered ${stickers.length} designs (01–${String(stickers.length).padStart(2, '0')})`);
   });
   document.getElementById('btnSyncAllCards').addEventListener('click', async () => {
-    if (!(await studioConfirm(`Copy the current style, typography, layout and artwork placement to the other ${stickers.length - 1} designs?`, 'Apply style to series'))) return;
+    if (!(await studioConfirm(`Copy the current style, typography, layout and artwork placement to the other ${stickers.length - 1} designs?`, 'Apply style to other designs'))) return;
     if (historyDebounceTimer !== null) commitHistoryNow();
     const src = stickers[ui.activeIdx];
     const syncKeys = [...STYLE_PRESET_KEYS, ...SYNC_CARD_EXTRA_KEYS];

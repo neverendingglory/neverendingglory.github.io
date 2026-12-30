@@ -533,6 +533,8 @@ function syncSealBackReset(seal) {
 }
 
 function syncAllControls() {
+  const kasane = labEl('btnApplyKasane');
+  if (kasane) setAllDesignsAction(kasane, true);
   const s = stickers[ui.activeIdx];
   renderSeriesStrip();
   renderHeadLibraryGrid();

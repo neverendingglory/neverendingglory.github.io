@@ -606,7 +606,7 @@ function renderCollectionsPanel(area, s, source) {
     scope.add(new Option(!hasCard ? t('This sticker','このシール') : shared
       ? t('Sticker + shared card','シールと共通台紙') : t('This sticker + card','このシールと台紙'), 'active'));
     if (shared) scope.add(new Option(t('Only this sticker + card','このシールと台紙のみ'), 'separate'));
-    scope.add(new Option(t('Entire series','全シリーズ') + ' (' + stickers.length + ')', 'series'));
+    if (stickers.length > 1) scope.add(new Option(t('All designs','全シリーズ') + ' (' + stickers.length + ')', 'series'));
     syncFavourite();
     renderProof();
   }
@@ -654,7 +654,7 @@ function renderCollectionsPanel(area, s, source) {
     const item = items[current];
     if (all && !await studioConfirm(t(
       `Apply this style to all ${stickers.length} stickers and their backing cards?`,
-      `全${stickers.length}枚のシールと台紙に適用しますか？`), t('Apply to series','全シリーズに適用'))) {
+      `全${stickers.length}枚のシールと台紙に適用しますか？`), t('Apply to all designs','全シリーズに適用'))) {
       scope.value = 'active';
       return;
     }
@@ -929,19 +929,23 @@ function renderTemplatesPanel58(area, s) {
           (tpl.note ? '<p>' + escXml(tpl.note) + '</p>' : '') +
         '</div>' +
         '<div class="tpl58-actions">' +
-          '<button type="button" data-act="plate" class="primary">Apply Plate</button>' +
-          '<button type="button" data-act="series">Series</button>' +
+          '<button type="button" data-act="plate" class="primary">Apply to this design</button>' +
+          '<button type="button" data-act="series">Apply to all designs</button>' +
           '<button type="button" data-act="share">Share Link</button>' +
           '<button type="button" data-act="json">JSON</button>' +
           '<button type="button" data-act="del" class="tpl58-del">×</button>' +
         '</div>';
-      cardEl.querySelector('[data-act="plate"]').onclick = () => {
+      const single = cardEl.querySelector('[data-act="plate"]');
+      const allDesigns = cardEl.querySelector('[data-act="series"]');
+      labelDesignActions(single, allDesigns, tpl.card && Object.keys(tpl.card).length);
+      if (!tpl.sticker || !Object.keys(tpl.sticker).length) allDesigns.hidden = true;
+      single.onclick = () => {
         applyUserTemplate58(tpl, { all: false });
-        labSave(`Applied template "${tpl.name}" to plate`);
+        labSave(`Applied template "${tpl.name}" to this design`);
       };
-      cardEl.querySelector('[data-act="series"]').onclick = () => {
+      allDesigns.onclick = () => {
         applyUserTemplate58(tpl, { all: true });
-        labSave(`Applied template "${tpl.name}" to series`);
+        labSave(`Applied template "${tpl.name}" to all designs`);
       };
       cardEl.querySelector('[data-act="share"]').onclick = async () => {
         const code = encodeTemplateShareCode58(tpl);
@@ -1714,7 +1718,7 @@ function applyHistoricalPackagingCollection42(colOrId, opts = {}) {
   window.scheduleFeaturedLooksRefresh?.();
   toast(
     pickEnJa(
-      `Applied "${col.en}" packaging collection to ${all ? 'series' : 'plate'}`,
+      `Applied "${col.en}" packaging collection to ${all ? 'all designs' : 'this design'}`,
       `「${col.ja}」パッケージ一式を${all ? 'シリーズ全版' : 'この版'}に適用しました`
     )
   );
@@ -1814,7 +1818,7 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
         <div class="hist42-scope-bar">
           <strong>${escXml(t('Include surfaces:', '適用する製品：'))}</strong>
           <label><input type="checkbox" data-hscope="sticker" checked> ${escXml(series ? t('Seal design', 'シール図案') : t('Seal & Back', 'シール表裏'))}</label>
-          ${series ? `<label><input type="checkbox" data-hscope="stock"> ${escXml(t('Back stock (all plates)', '裏紙（全版共通）'))}</label>` : ''}
+          ${series ? `<label><input type="checkbox" data-hscope="stock"> ${escXml(t('Back stock (all designs)', '裏紙（全版共通）'))}</label>` : ''}
           <label><input type="checkbox" data-hscope="card" checked> ${escXml(t('Backing Card', '台紙'))}</label>
           <label><input type="checkbox" data-hscope="header" checked> ${escXml(t('Header Card', 'ヘッダー'))}</label>
           <label><input type="checkbox" data-hscope="ofuda" checked> ${escXml(t('Ofuda', 'お札'))}</label>
@@ -1826,8 +1830,8 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
     <footer class="hist42-foot">
       <span class="hist42-foot-hint">${escXml(t('Reversible preview — Cancel leaves your design & Undo history unchanged.', 'キャンセルで現在のデザインとUndo履歴を一切変更せず戻ります。'))}</span>
       <button type="button" id="btnHistPkgCancel42">${escXml(t('Cancel', 'キャンセル'))}</button>
-      <button type="button" id="btnHistPkgApplyAll42">${escXml(t('Apply to Series', '全シリーズに適用'))}</button>
-      <button type="button" id="btnHistPkgApply42" class="primary">${escXml(t('Apply to Plate', 'この版に適用'))}</button>
+      <button type="button" id="btnHistPkgApplyAll42">${escXml(t('Apply to all designs', '全シリーズに適用'))}</button>
+      <button type="button" id="btnHistPkgApply42" class="primary">${escXml(t('Apply to this design', 'この版に適用'))}</button>
     </footer>`;
 
   const q = (sel) => dlg.querySelector(sel);
@@ -1887,16 +1891,22 @@ function openHistoricalPackagingModal42(initialId = 'meiji-hikifuda', opts = {})
     compareBefore = e.target.checked;
     renderStageArea();
   };
+  const updateApplyActions = () => {
+    const single = q('#btnHistPkgApply42');
+    const all = q('#btnHistPkgApplyAll42');
+    setAllDesignsAction(all);
+    single.disabled = !(scope.sticker || scope.card || scope.ofuda || scope.header);
+    all.disabled = !Object.values(scope).some(Boolean);
+    single.textContent = tUi('Apply to this design');
+    if (scope.card && !isActiveCardIndependent() && stickers.length > 1)
+      single.textContent += t(' + shared card', ' + 共通台紙');
+    if (scope.stock) single.textContent += t(' + shared stock', ' + 共通裏紙');
+  };
+  updateApplyActions();
   dlg.querySelectorAll('[data-hscope]').forEach((chk) => {
     chk.onchange = () => {
       scope[chk.dataset.hscope] = chk.checked;
-      const any = Object.values(scope).some(Boolean);
-      const plateButton = q('#btnHistPkgApply42');
-      plateButton.disabled = !(scope.sticker || scope.card || scope.ofuda || scope.header);
-      plateButton.textContent = scope.stock
-        ? t('Apply to Plate + Shared Stock', 'この版と全版の裏紙に適用')
-        : t('Apply to Plate', 'この版に適用');
-      q('#btnHistPkgApplyAll42').disabled = !any;
+      updateApplyActions();
       if (!compareBefore) renderStageArea();
     };
   });

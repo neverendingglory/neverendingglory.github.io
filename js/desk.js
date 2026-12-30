@@ -1881,6 +1881,9 @@ function renderSeriesChoices(manage) {
     labEl('seriesLater').disabled = ui.activeIdx === stickers.length - 1;
     for (const id of ['btnComparePair', 'btnSyncAllCards', 'btnDelCard'])
       labEl(id).disabled = stickers.length < 2;
+    const syncStyle = labEl('btnSyncAllCards');
+    syncStyle.hidden = stickers.length < 2;
+    syncStyle.textContent = pickLocaleLabel(I18N_ID_MAP.btnSyncAllCards) + ' (' + (stickers.length - 1) + ')';
     const active = list.children[ui.activeIdx];
     if (focused) active.focus();
     active.scrollIntoView({block:'nearest'});

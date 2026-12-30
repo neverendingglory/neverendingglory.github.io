@@ -598,7 +598,7 @@ async function runPreflightPrintCheck() {
       line.append(tag,message);
       const eduTopic41 = inferPreflightEduTopic41(row.text);
       if (eduTopic41) {
-        const helpBtn = makeLabButton('?', () => openPrintEducationStudio41(eduTopic41, helpBtn));
+        const helpBtn = makeLabButton(pickEnJa('Explain', '解説'), () => openPrintEducationStudio41(eduTopic41, helpBtn));
         helpBtn.className = 'preflight-edu-chip41';
         helpBtn.dataset.eduTopic = eduTopic41;
         helpBtn.setAttribute('aria-label', pickEnJa('Explain this print check', 'この印刷項目を解説'));

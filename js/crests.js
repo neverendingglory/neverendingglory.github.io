@@ -104,8 +104,8 @@ function renderCrestBrowserPanel(area, s) {
   const draft = () => ({ ...s, kamonType: selected.key, crestMode: 'kamon' });
   area.innerHTML = `<div id="cutlerCrests"><div><div id="crestSealPreview" class="labThumb"></div>
  <h3 id="name33"></h3><p id="ref33"></p>
- <div class="labTools"><button id="apply33" class="primary">${t('Apply to sticker', 'シールに適用')}</button>
- <button id="series33">${t('Apply to series', '全シールに適用')}</button></div>
+ <div class="labTools"><button id="apply33" class="primary">${t('Apply to this design', 'シールに適用')}</button>
+ <button id="series33">${t('Apply to all designs', '全シールに適用')}</button></div>
  <p>${t('Choose a crest to preview it. Use the card emblem menus to place it on packaging. Check fine lines at print size.', '紋章を選んで仕上がりを確認できます。台紙には紋章メニューで設定できます。細い線は印刷原寸で確認してください。')}</p>
  <div class="labTools"><button id="one33">${t('Selected SVG', '選択中のSVG')}</button><button id="pack33">${t('All 125 SVGs · ZIP', '全125種のSVG・ZIP')}</button></div>
  </div><div id="crestBrowser">
@@ -166,6 +166,7 @@ function renderCrestBrowserPanel(area, s) {
     drawPage();
   };
   drawPage();
+  setAllDesignsAction(labEl('series33'));
   for (const [id, all] of [
     ['apply33', false],
     ['series33', true],
