@@ -1,3 +1,8 @@
+## 42.85
+
+- Combined Production quantities and costs in Print run using the PDF sheet layout. Separated white mask preview from output settings and removed repeated download shortcuts.
+- Kept Guided export open during project preflight and screen calibration. Closing the report returns to the selected export review.
+
 ## 42.84
 
 - Reworked Design Lab Collections around a fitted preview, independent thumbnail browsing and one apply action. Surprise me now previews a choice. Applying to a series asks for confirmation.

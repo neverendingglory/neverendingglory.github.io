@@ -13,7 +13,7 @@ try {
 
 // Order for ID map: [en, ja, zh-TW, zh-CN, ko, th]
 const I18N_ID_MAP = {
-  btnProdLayerWhite: ['White Mask', '白版', '白墨版', '白墨版', '백색판', 'เพลตหมึกขาว'],
+  btnProdLayerWhite: ['Preview white mask', '白版プレビュー', '白墨版', '白墨版', '백색판', 'เพลตหมึกขาว'],
   btnProdLayerCrops: ['Crop Marks', 'トンボ', '裁切標記', '裁切标记', '재단선', 'เครื่องหมายตัด'],
   mastheadBrandTitle: [
     'Haku Press Studio',
@@ -360,7 +360,7 @@ const I18N_ID_MAP = {
     'สตูดิโอสีญี่ปุ่นดั้งเดิม',
   ],
   btnOpenExportWizard: [
-    'Export Wizard…',
+    'Guided export',
     '書き出しガイド…',
     '匯出精靈…',
     '导出向导…',
@@ -798,7 +798,7 @@ const I18N_TEXT_MAP = {
     '전체 인쇄 키트 (.ZIP)',
     'ชุดไฟล์ส่งพิมพ์ครบชุด (.ZIP)',
   ],
-  'Pre-Flight Print Check': [
+  'Project preflight': [
     '入稿前プリフライト検査',
     '印前檔案檢查',
     '印前文件检查',

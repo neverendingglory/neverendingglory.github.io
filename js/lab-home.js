@@ -83,8 +83,8 @@ function syncProductFamily() {
     for (const [btn,product,label] of [[kit,sticker,both],[spread,card,both],[face,sticker,frontLabel],
       [back,sticker,backLabel],[front,card,frontLabel],[cardBack,card,backLabel]]) {
       if (production && btn === kit) {
-        btn.textContent = phoneHeader73.matches ? kit.textContent : pickLocaleLabel(['Full kit','フルキット','完整套件','完整套件','풀 키트','ชุดเต็ม']);
-        btn.title = btn.textContent;
+        btn.title = pickEnJa('Sticker front and both card faces','シール表と台紙両面');
+        btn.textContent = phoneHeader73.matches ? pickEnJa('Set','セット') : pickEnJa('Sticker + card','シールと台紙');
       } else {
         btn.textContent = (production && btn === face) || label === both ? product : label;
         btn.title = product + ' · ' + label;

@@ -1980,10 +1980,7 @@ function computeImpositionPlan83(counts, opts = {}) {
   const paper = getGangPaperSpec(paperKey);
   const trimMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
   const bleed = typeof opts.bleed === 'boolean' ? opts.bleed : Boolean(ui.stickerBleed);
-  const cellMm = trimMm + (bleed ? 4 : 0);
-  const gapMm = cellMm >= 62 ? 4 : 6;
-  const cols = Math.max(1, Math.floor((paper.w - 16 + gapMm) / (cellMm + gapMm)));
-  const rows = Math.max(1, Math.floor((paper.h - 16 + gapMm) / (cellMm + gapMm)));
+  const {cellMm, gapMm, cols, rows} = sealSheetGrid(paper, trimMm, bleed);
   const cap = cols * rows;
   const cleanCounts = stickers.map((_, i) => Math.max(0, Math.min(9999, Math.round(Number(counts?.[i]) || 0))));
 
@@ -2179,6 +2176,7 @@ function pressRun(area) {
           </div>
           <div id="runSheetPreview83" class="run83-sheet-preview"></div>
           <div id="runStats83" class="run83-stats-grid"></div>
+          <div id="runPackagingEstimate"></div>
           <div class="run83-settings-box">
             <div class="run83-settings-grid">
               <label>${escXml(t('Paper size', '用紙サイズ'))}
@@ -2280,13 +2278,21 @@ function pressRun(area) {
       el.textContent = plan.totalSeals > 0 ? `${((counts[i] / plan.totalSeals) * 100).toFixed(0)}%` : '0%';
     });
 
+    const cards = cardSheetGrid(plan.paper);
+    const strips = ofudaSheetGrid(plan.paper, ui.packBleed).best;
+    const cardSheets = Math.ceil(plan.totalSeals / (cards.cols * cards.rows));
+    const stripSheets = Math.ceil(plan.totalSeals / strips.total);
     const statsHost = labEl('runStats83');
     statsHost.innerHTML =
       `<div class="run83-stat"><span>${escXml(t('Sheet efficiency', '面付け効率'))}</span><strong>${plan.efficiencyPct}%</strong></div>` +
       `<div class="run83-stat"><span>${escXml(t('Spare slots', '空き枠'))}</span><strong>${plan.sheetCount ? plan.spareSlots : plan.cap}</strong></div>` +
       `<div class="run83-stat"><span>${escXml(t('Complete sets', 'コンプ組数'))}</span><strong>${plan.completeSets}</strong></div>` +
-      `<div class="run83-stat"><span>${escXml(t('Est. print cost', '概算印刷費'))}</span><strong>${escXml(fmtMoney(plan.totalCost, cur))}</strong></div>`;
+      `<div class="run83-stat"><span>${escXml(t('Seal sheet cost', '概算印刷費'))}</span><strong>${escXml(fmtMoney(plan.totalCost, cur))}</strong></div>`;
 
+    labEl('runPackagingEstimate').textContent = t(
+      `One per seal on ${plan.paper.label} · ${cardSheets} card sheets · ${stripSheets} ofuda sheets. Excluded from seal cost.`,
+      `各シールに1枚ずつ（${plan.paper.label}）・台紙 ${cardSheets} 枚・お札 ${stripSheets} 枚。シール代には含みません。`
+    );
     labEl('labTotal').textContent =
       `${plan.totalSeals} ${t('seals', '枚')} · ${plan.sheetCount} × ${plan.paper.label} (${plan.cap}/${t('sheet', '枚')}) · ${plan.pdfPages} ${t('PDF pages', 'PDF頁')}`;
     const invalid = plan.totalSeals < 1 || inputs.some((n) => !n.validity.valid);
@@ -2639,7 +2645,7 @@ function renderPrintCheckPanel(area) {
     res = +labEl('selStickerRes').value || 2048;
   const pic = makeLabBlock(
     area,
-    'Print check',
+    pickEnJa('White ink & registration','白版と見当合わせ'),
     `<p>${mm} mm square · ${res} px · ${Math.round((res * 25.4) / mm)} ppi at trim</p>
  <p>${ui.exportTransparent ? 'Transparent stock areas' : 'Background included where the selected surface provides one'} · ${ui.stickerBleed ? '2 mm bleed enabled' : 'Bleed off'} · ${ui.chokeMm} mm choke</p>
  <p>${ui.exportArt ? '' : 'Artwork export is switched off. '}${stickers[idx].backdrop === 'holo' && ui.exportTransparent ? 'Foil is supplied by the stock and will be omitted from the colour file.' : ''}</p>
@@ -2692,9 +2698,7 @@ function renderPrintCheckPanel(area) {
   }
   labEl('btnOpenScreenCal81').onclick = () => {
     labEl('pressLab')?.close();
-    const calBtn = labEl('btnCalibrateScreen');
-    if (calBtn) calBtn.click();
-    else labEl('calibrateModal')?.classList.remove('hidden');
+    window.openCalibrateModal();
   };
   labEl('btnCalibSheet81').onclick = async () => {
     const b = labEl('btnCalibSheet81');

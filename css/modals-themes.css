@@ -1329,51 +1329,6 @@ body[data-theme='aizome'] .prod-layer-pill[aria-pressed='true'] {
   color: #0e1a2b;
 }
 
-.prod-cost-card {
-  padding: 7px 9px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--rad-sm);
-  font-size: 11px;
-}
-.prod-cost-card summary {
-  cursor: pointer;
-  font-weight: 650;
-  color: var(--ink);
-}
-.prod-cost-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin: 7px 0 6px;
-}
-.prod-cost-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.prod-cost-grid input {
-  width: 100%;
-  padding: 3px 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-}
-#outProdCost {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.4;
-  color: var(--red);
-  font-weight: 600;
-}
-
 /* ==========================================================================
    Batch 18: Accessibility, Mobile Touch Polish, Reduced Motion & Diagnostics (v40.62)
    ========================================================================== */
@@ -1453,19 +1408,6 @@ body[data-theme='aizome'] .prod-layer-pill[aria-pressed='true'] {
 .cal-seal-box span {
   font-size: 9.5px;
   color: var(--muted);
-}
-.prod-cost-grid-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.prod-cost-grid select {
-  width: 100%;
-  padding: 3px 4px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 2px;
 }
 #btnPreflightFixAllSafe {
   padding: 4px 10px;

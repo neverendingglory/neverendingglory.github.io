@@ -353,7 +353,6 @@ body[data-theme] #compactToolsBar {background-color:var(--sheet);}
 body[data-theme] #pressHeader .headerBrandMark > div:first-child,
 body[data-theme] #studioSidebar #compactToolsBar .create-intro h3::before,
 body[data-theme] .studio-dialog-seal,
-body[data-theme] #studioSidebar #compactToolsBar .productionTitle64::before,
 body[data-theme] #pressLab .pressHeading64::before,
 body[data-theme] :is(#studio42,#ofudaStudioModal) > header > strong::before {
   display:inline-grid;place-items:center;vertical-align:middle;flex:none;
@@ -363,12 +362,11 @@ body[data-theme] :is(#studio42,#ofudaStudioModal) > header > strong::before {
   outline:1px solid var(--hp-hanko-rim);outline-offset:-3px;transform:rotate(var(--hp-hanko-tilt));
   box-shadow:var(--hp-hanko-shadow);
 }
-#studioSidebar #compactToolsBar .productionTitle64::before {content:'印';margin-right:8px}
 #pressLab .pressHeading64::before {content:attr(data-seal)}
 body[data-theme] #studioSidebar #seriesStrip button.bg-sumi::before {
   color:var(--red);opacity:1;font:700 13px/1 serif;margin-right:1px;
 }
-body[data-theme] #studioSidebar #compactToolsBar :is(.productionTitle64,.create-intro h3) {
+body[data-theme] #studioSidebar #compactToolsBar .create-intro h3 {
   color:var(--ink);font:700 var(--hp-type-workspace)/var(--hp-leading-title) var(--hp-title);letter-spacing:.005em;
 }
 body[data-theme] #studioSidebar #compactToolsBar :is(.prod-group-lbl,label[data-step-kanji]),
@@ -10124,13 +10122,12 @@ body[data-theme] #studioSidebar #compactToolsBar .previewBar128 button {height:a
 }
 
 /* Fletched arrows echo the yabane motif on the printed seals. */
-:is(#prodCostEstimator,#prodPrintEduCard41) > summary { list-style:none }
-:is(#prodCostEstimator,#prodPrintEduCard41) > summary::-webkit-details-marker { display:none }
-:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before { content:''; margin-inline-end:7px; color:var(--red) }
-:is(#prodCostEstimator,#prodPrintEduCard41)[open] > summary::before { transform:rotate(90deg) }
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41) > summary { list-style:none }
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41) > summary::-webkit-details-marker { display:none }
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41) > summary::before { content:''; margin-inline-end:7px; color:var(--red) }
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41)[open] > summary::before { transform:rotate(90deg) }
 button .yabane,
-:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
-body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41) > summary::before {
   display:inline-block; width:22px; height:14px; flex:none; vertical-align:middle;
   background:currentColor; pointer-events:none;
   clip-path:polygon(0 18%,24% 18%,38% 43%,65% 43%,56% 0,100% 50%,56% 100%,65% 57%,38% 57%,24% 82%,0 82%,14% 50%);
@@ -10141,8 +10138,7 @@ button .yabane.prev { transform:scaleX(-1) }
 #range128 i.current { background:var(--accent); opacity:1; width:9px; height:9px }
 #pressHeader #shelf90[hidden] { display:none!important }
 
-:is(#prodCostEstimator,#prodPrintEduCard41) > summary::before,
-body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
+:is(#prodOutputSettings,#prodPackagingTools,#prodPrintEduCard41) > summary::before {
   width:16px; height:11px; color:var(--red);
 }
 
@@ -10347,3 +10343,29 @@ body[data-workspace=Studio] #studioSidebar :is(.reset129,.ctrl-reset91) svg {wid
 }
 #pressLab .editorOptions > .labTools { flex-wrap: wrap; }
 #pressLab :is(#labRaw, #labSvg, #discardArt, #labAll, .lab-tools-col label, .tpl58-wrap :is(button, input, select))[hidden] { display: none !important; }
+
+/* Production keeps inspection separate from settings that change output. */
+body[data-workspace="Production"] #studioSidebar #compactToolsBar :is(button,summary) {
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:var(--hp-type-control);
+}
+body[data-workspace="Production"] #studioSidebar #compactToolsBar button {
+  justify-content:center;
+  text-align:center;
+  padding:8px;
+}
+#studioSidebar #compactToolsBar #btnProdBoxStudio {grid-column:1/-1}
+#prodOutputSettings, #prodPackagingTools {border-top:1px solid var(--line)}
+#compactToolsBar :is(#prodOutputSettings,#prodPackagingTools) summary {
+  cursor:pointer;
+  padding:12px 0;
+  font-weight:600;
+}
+#prodOutputSettings p, #runPackagingEstimate {
+  font:500 12px/1.5 var(--hp-ui);
+  color:var(--muted);
+  white-space:pre-line;
+  margin:6px 0;
+}

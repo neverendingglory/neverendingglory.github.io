@@ -3550,44 +3550,56 @@ function installLabShell(open, dlg) {
       return;
     }
     box.innerHTML = '';
-    const head = document.createElement('h3');
-    head.textContent = 'Production';
-    head.className = 'productionTitle64';
     const guide = makeLabButton(pickEnJa('Guided export','書き出しガイド'), () => window.openExportWizard94());
-    guide.insertAdjacentHTML('beforeend', ' <span class="yabane" aria-hidden="true"></span>');
     guide.id = 'btnProdExportWizard';
     guide.className = 'prod-primary-btn';
-    box.append(head, guide);
-
+    const t = pickEnJa;
     const spec = document.createElement('div');
     spec.id = 'prodSpecSummary';
     spec.className = 'prod-spec-card';
+    const preflight = makeLabButton(t('Project preflight','入稿チェック'), event =>
+      runExportTask(event.currentTarget, t('Checking…','確認中…'), runPreflightPrintCheck));
+    preflight.id = 'btnProdPreflight';
+    const run = makeLabButton(t('Print run & costs','印刷部数と費用'), () => open('Print run'));
+    run.id = 'btnProdPrintRun';
+    const output = document.createElement('details');
+    output.id = 'prodOutputSettings';
+    output.innerHTML = '<summary></summary><div class="prod-layer-bar"></div><p></p>';
+    const layerBar = output.querySelector('.prod-layer-bar');
+    layerBar.id = 'prodLayerInspectBar';
     const fillProdSpec = () => {
-      const el = document.getElementById('prodSpecSummary');
-      if (!el) return;
-      const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
-      const choke = typeof ui.chokeMm === 'number' ? ui.chokeMm.toFixed(2) : '0.20';
-      const shop = ui.printShopPreset && ui.printShopPreset !== 'custom' ? ui.printShopPreset : 'Standard';
-      const hcD = typeof getHeaderCardDims === 'function' ? getHeaderCardDims() : { w: 100, h: 80 };
-      const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
-      const bxD = typeof getTuckBoxDims99 === 'function' ? getTuckBoxDims99(card) : { w: 100, d: 100, h: 100 };
-      el.innerHTML = `
-        <div class="prod-spec-row"><span>${escXml(tUi('Plates'))}</span><strong>${stickers.length} × ${stMm}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Bleed / Choke'))}</span><strong>${ui.stickerBleed ? '2mm' : tUi('Trim')} · ${choke}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Packaging'))}</span><strong>${tUi('Hdr')} ${hcD.w}×${hcD.h} · ${tUi('Ofuda')} ${ofD.w}×${ofD.h} · ${tUi('Box')} ${bxD.w}×${bxD.d}×${bxD.h}mm</strong></div>
-        <div class="prod-spec-row"><span>${escXml(tUi('Profile'))}</span><strong>${escXml(shop)}</strong></div>
-      `;
-      if (typeof window._refreshProdCostEstimator === 'function') window._refreshProdCostEstimator();
+      if (!spec.isConnected) return;
+      const mm = getStickerMm();
+      const seal = mm + ' × ' + mm + ' mm';
+      const cardSize = '63 × 88 mm';
+      const dimensions = d => d.w + ' × ' + d.h + ' mm';
+      const rows = [];
+      if (ui.mode === 'header-card') rows.push([t('Bag header','ヘッダー'), dimensions(getHeaderCardDims())]);
+      else if (ui.mode === 'ofuda') rows.push([t('Ofuda','お札'), dimensions(getOfudaDims())]);
+      else {
+        if (['kit','sticker','sticker-back'].includes(ui.mode))
+          rows.push([ui.mode === 'sticker-back' ? t('Sticker back','シール裏') : t('Sticker front','シール表'), seal]);
+        if (ui.mode === 'kit' || ui.mode === 'spread') rows.push([t('Card front & back','台紙両面'), cardSize]);
+        if (ui.mode === 'card-front') rows.push([t('Card front','台紙表'), cardSize]);
+        if (ui.mode === 'card-back') rows.push([t('Card back','台紙裏'), cardSize]);
+      }
+      if (stickers.length > 1) rows.push([t('Series','シリーズ'), stickers.length + ' ' + t('plates','版')]);
+      spec.innerHTML = rows.map(([name, value]) =>
+        `<div class="prod-spec-row"><span>${escXml(name)}</span><strong>${escXml(value)}</strong></div>`
+      ).join('');
+      const enabled = [ui.cutContour && 'CutContour', ui.cropMarks && t('Crop marks','トンボ')].filter(Boolean);
+      output.querySelector('summary').textContent = [t('Output settings','出力設定'), ...enabled].join(' · ');
+      output.querySelector('p').textContent = [
+        t('Profile','プロファイル') + ' · ' + (PRINT_SHOP_PRESETS[ui.printShopPreset]?.name || ui.printShopPreset || t('Standard','標準')),
+        t('Sticker bleed','シールの塗り足し') + ' · ' + (ui.stickerBleed ? '2 mm' : t('Off','なし')),
+        t('Choke','チョーク') + ' · ' + Number(ui.chokeMm ?? 0.2).toFixed(2) + ' mm',
+        ui.cropMarks && !ui.stickerBleed && t('Seal crop marks require bleed.','シールのトンボには塗り足しが必要です。')
+      ].filter(Boolean).join('\n');
     };
     window._refreshProdSpecSummary = fillProdSpec;
-    box.append(spec);
+    box.append(spec, preflight, guide, run);
     fillProdSpec();
 
-    // Quick Prepress Layer Inspection toggles (v40.60)
-    const layerBar = document.createElement('div');
-    layerBar.id = 'prodLayerInspectBar';
-    layerBar.className = 'prod-layer-bar';
-    // Delegate to the Studio checkbox so every entry point has identical history.
     const mkLayerToggle = (id, source, key) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -3603,13 +3615,6 @@ function installLabShell(open, dlg) {
       };
       return button;
     };
-    layerBar.append(
-      mkLayerToggle('btnProdLayerWhite', 'chkPreviewWhiteMask', 'previewWhiteMask'),
-      mkLayerToggle('btnProdLayerCut', 'chkCutContourSticker', 'cutContour'),
-      mkLayerToggle('btnProdLayerCrops', 'chkCardCropMarks', 'cropMarks')
-    );
-    box.append(layerBar);
-
     // Compact collapsible Commercial Print Guide (v42.41 — read-only educational previews)
     const eduDet = document.createElement('details');
     eduDet.id = 'prodPrintEduCard41';
@@ -3642,115 +3647,36 @@ function installLabShell(open, dlg) {
     });
     const eduOpenBtn = eduDet.querySelector('#btnOpenPrintGuide41');
     if (eduOpenBtn) eduOpenBtn.onclick = () => window.openPrintEducationStudio41?.('bleed-trim', eduOpenBtn);
-    box.append(eduDet);
-
-    // Quick Paper Usage & Print Cost Estimator with live currency & plate reactivity (v40.65)
-    const costDet = document.createElement('details');
-    costDet.id = 'prodCostEstimator';
-    costDet.className = 'prod-cost-card';
-    costDet.innerHTML = `<summary>Sheet &amp; Cost Estimator</summary>
-      <div class="prod-cost-grid prod-cost-grid-3">
-        <label>Qty / plate <input id="inpCostQty" type="number" min="1" max="5000" value="50"></label>
-        <label>Sheet cost <input id="inpCostSheet" type="number" min="0.1" max="50000" step="0.25" value="4.50"></label>
-        <label>Currency <select id="selCostCurrency"><option value="AUD">AUD $</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="EUR">EUR €</option></select></label>
-      </div>
-      <output id="outProdCost" aria-live="polite"></output>`;
-    const curSel = costDet.querySelector('#selCostCurrency');
-    const savedCur = typeof readStudioPref === 'function' ? readStudioPref('costCurrency', 'AUD') : 'AUD';
-    if (curSel && ['AUD', 'USD', 'JPY', 'EUR'].includes(savedCur)) curSel.value = savedCur;
-    const fmtMoney = (amt, cur) => {
-      const sym = cur === 'JPY' ? '¥' : cur === 'EUR' ? '€' : cur === 'AUD' ? 'A$' : '$';
-      return cur === 'JPY' ? `${sym}${Math.round(amt).toLocaleString()}` : `${sym}${amt.toFixed(2)}`;
-    };
-    const updateCostEst = () => {
-      const qty = Math.max(1, parseInt(costDet.querySelector('#inpCostQty').value, 10) || 50);
-      const sheetCost = Math.max(0, parseFloat(costDet.querySelector('#inpCostSheet').value) || 0);
-      const cur = (curSel && curSel.value) || 'AUD';
-      const stMm = typeof getStickerMm === 'function' ? getStickerMm() : 48;
-      const perA4 = stMm >= 60 ? 12 : stMm >= 52 ? 15 : 20;
-      const totalStickers = qty * stickers.length;
-      const sheets = Math.ceil(totalStickers / perA4);
-      const totalCost = sheets * sheetCost;
-      const perUnit = totalCost / Math.max(1, totalStickers);
-      const cardSheets = Math.ceil(totalStickers / 9);
-      const ofD = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
-      const fitOf = (pw, ph) =>
-        Math.max(1, Math.floor((pw - 18 + 5) / (ofD.w + 5))) * Math.max(1, Math.floor((ph - 18 + 5) / (ofD.h + 5)));
-      const ofPerA4 = Math.max(fitOf(210, 297), fitOf(297, 210));
-      const ofSheets = Math.ceil(totalStickers / ofPerA4);
-      const amount = fmtMoney(totalCost, cur), unit = fmtMoney(perUnit, cur);
-      costDet.querySelector('#outProdCost').textContent = pickLocaleLabel([
-        `${totalStickers} seals (${stickers.length} plates × ${qty}) → ${sheets} A4 sheets (${perA4}/sheet) · Est. ${fmtMoney(totalCost, cur)} (${fmtMoney(perUnit, cur)}/ea) · Cards: ${cardSheets} A4 · Ofuda: ${ofSheets} A4 (${ofPerA4}/sheet)`,
-        `シール${totalStickers}枚（${stickers.length}種×${qty}枚）→ A4用紙${sheets}枚（各${perA4}面）・概算${amount}（1枚${unit}）・台紙 A4 ${cardSheets}枚・お札 A4 ${ofSheets}枚（各${ofPerA4}面）`,
-        `貼紙 ${totalStickers} 張（${stickers.length} 款 × ${qty}）→ A4 ${sheets} 張（每張 ${perA4} 枚）· 估算 ${amount}（每枚 ${unit}）· 背卡 A4 ${cardSheets} 張 · 御札 A4 ${ofSheets} 張（每張 ${ofPerA4} 枚）`,
-        `贴纸 ${totalStickers} 张（${stickers.length} 款 × ${qty}）→ A4 ${sheets} 张（每张 ${perA4} 枚）· 估算 ${amount}（每枚 ${unit}）· 背卡 A4 ${cardSheets} 张 · 御札 A4 ${ofSheets} 张（每张 ${ofPerA4} 枚）`,
-        `스티커 ${totalStickers}개 (${stickers.length}종 × ${qty}) → A4 ${sheets}장 (장당 ${perA4}개) · 예상 ${amount} (개당 ${unit}) · 카드 A4 ${cardSheets}장 · 부적 A4 ${ofSheets}장 (장당 ${ofPerA4}개)`,
-        `สติกเกอร์ ${totalStickers} ดวง (${stickers.length} แบบ × ${qty}) → A4 ${sheets} แผ่น (${perA4} ดวง/แผ่น) · ประมาณ ${amount} (${unit}/ดวง) · การ์ด A4 ${cardSheets} แผ่น · ยันต์ A4 ${ofSheets} แผ่น (${ofPerA4} ชิ้น/แผ่น)`
-      ]);
-    };
-    costDet.querySelector('#inpCostQty').oninput = updateCostEst;
-    costDet.querySelector('#inpCostSheet').oninput = updateCostEst;
-    if (curSel) {
-      curSel.onchange = () => {
-        if (typeof writeStudioPref === 'function') writeStudioPref('costCurrency', curSel.value);
-        updateCostEst();
-      };
-    }
-    window._refreshProdCostEstimator = updateCostEst;
-    updateCostEst();
-    box.append(costDet);
-
-    let chapter = 0;
-    const addGroup = (title, items) => {
-      const grp = document.createElement('div');
-      grp.className = 'prod-group';
-      const lbl = document.createElement('span');
-      lbl.className = 'prod-group-lbl';
-      lbl.dataset.chapter = ['壱', '弐', '参', '肆'][chapter++] || '印';
-      lbl.textContent = title;
-      const grid = document.createElement('div');
-      grid.className = 'prod-group-grid';
-      for (const el of items) grid.append(el);
-      grp.append(lbl, grid);
-      box.append(grp);
-    };
-
-    const btnRelease = makeLabButton('Release ZIP', () => labEl('btnExpReleaseKit2').click());
-    const btnSocialKit = Object.assign(makeLabButton('Social Launch Kit', () => exportSocialLaunchKitZip()), { id: 'btnProdSocialKit' });
-    btnRelease.classList.add('prod-primary-btn');
-
-    addGroup('Pre-Flight & Proofing', [
-      makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
-      Object.assign(makeLabButton('Print check', () => open('Print check')), { id: 'btnProdPrintCheck' }),
-      Object.assign(makeLabButton('ICC proof', () => open('ICC proof')), { id: 'btnProdPrintProof' }),
-      Object.assign(makeLabButton('Calibrate 1:1', () => window.openCalibrateModal?.()), { id: 'btnOpenCalibrate11' }),
-      makeLabButton('History', () => open('History')),
-    ]);
-    addGroup('Cut & Print Files', [
-      Object.assign(makeLabButton('Print run', () => open('Print run')), { id: 'btnProdPrintRun' }),
-      makeLabButton('Cuts', () => open('Cuts')),
-      Object.assign(makeLabButton('Box Dieline Studio', () => window.openBoxStudio99?.()), { id: 'btnProdBoxStudio' }),
-      Object.assign(makeLabButton('Ofuda Gang PDF', () => labEl('btnExpGangOfudaPdf')?.click()), { id: 'btnProdGangOfuda' }),
-      Object.assign(makeLabButton('Mirrored Backs PDF', () => labEl('btnExpGangStickerBacksPdf')?.click()), { id: 'btnProdGangBacks' }),
-      makeLabButton('Releases', () => open('Releases')),
-      btnRelease,
-    ]);
-    addGroup('Launch & Sharing', [btnSocialKit, Object.assign(makeLabButton('Copy Style Link', () => labEl('btnCopyStyleLink')?.click()), { id: 'btnProdStyleLink' })]);
-    addGroup(
-      'Export Shortcuts',
-      [
-        ['Seal exports', '[data-stab="export"]'],
-        ['Card exports', '[data-ctab="cexport"]'],
-        ['Ofuda & Header', '[data-ctab="header"]'],
-      ].map(([name, id]) =>
-        makeLabButton(name, () => {
-          mode.value = 'Studio';
-          update();
-          labEl(name.startsWith('Seal') ? 'btnSideSticker' : 'btnSideCard').click();
-          document.querySelector(id).click();
-        })
-      )
+    const white = mkLayerToggle('btnProdLayerWhite', 'chkPreviewWhiteMask', 'previewWhiteMask');
+    layerBar.append(
+      mkLayerToggle('btnProdLayerCut', 'chkCutContourSticker', 'cutContour'),
+      mkLayerToggle('btnProdLayerCrops', 'chkCardCropMarks', 'cropMarks')
     );
+    const printTool = (id, label, launch) => Object.assign(makeLabButton(label, launch), {id});
+    const proofs = document.createElement('div');
+    proofs.className = 'prod-group';
+    const label = document.createElement('span');
+    label.className = 'prod-group-lbl';
+    label.textContent = t('Proofing','校正');
+    const grid = document.createElement('div');
+    grid.className = 'prod-group-grid';
+    grid.append(
+      printTool('btnProdPrintCheck', t('White ink & registration','白版と見当合わせ'), () => open('Print check')),
+      printTool('btnProdPrintProof', t('ICC colour proof','ICC 校正'), () => open('ICC proof')),
+      white,
+      printTool('btnOpenCalibrate11', t('Calibrate screen','画面を校正'), () => window.openCalibrateModal())
+    );
+    proofs.append(label, grid);
+    const tools = document.createElement('details');
+    tools.id = 'prodPackagingTools';
+    tools.innerHTML = '<summary></summary><div class="prod-group-grid"></div>';
+    tools.firstElementChild.textContent = t('Packaging & cutting tools','包装と型抜き');
+    tools.lastElementChild.append(
+      makeLabButton(t('Die-cut shapes','型抜き'), () => open('Cuts')),
+      makeLabButton(t('Packaging generator','パッケージ作成'), () => open('Releases')),
+      printTool('btnProdBoxStudio', t('Box dieline studio','箱の展開図'), () => window.openBoxStudio99())
+    );
+    box.append(proofs, output, tools, eduDet);
   }
   mode.onchange = update;
   update();

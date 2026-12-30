@@ -915,6 +915,18 @@ function getGangPaperSpec(paperKeyOpt) {
   return GANG_PAPER_SIZES[k] || GANG_PAPER_SIZES.a4;
 }
 
+// Keep estimates and the exported front and mirrored grids on the same pitch.
+function sealSheetGrid(paper, trimMm, bleed) {
+  const cellMm = trimMm + (bleed ? 4 : 0);
+  const gapMm = cellMm >= 62 ? 4 : 6;
+  const fit = span => Math.max(1, Math.floor((span - 16 + gapMm) / (cellMm + gapMm)));
+  return { cellMm, gapMm, cols: fit(paper.w), rows: fit(paper.h) };
+}
+
+function cardSheetGrid(paper) {
+  return { cols: Math.max(1, Math.floor((paper.w - 12) / 63)), rows: Math.max(1, Math.floor((paper.h - 12) / 88)) };
+}
+
 async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
   await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
   if (typeof PDFLib === 'undefined') {
@@ -927,8 +939,7 @@ async function makeGangRunCardsPdfBlob(dpi, paperKeyOpt) {
     pageH = mmToPt(paper.h);
   const cardW = mmToPt(63),
     cardH = mmToPt(88);
-  const cols = Math.max(1, Math.floor((paper.w - 12) / 63));
-  const rows = Math.max(1, Math.floor((paper.h - 12) / 88));
+  const {cols, rows} = cardSheetGrid(paper);
   const startX = (pageW - cols * cardW) / 2;
   const startY = (pageH - rows * cardH) / 2;
 
@@ -1001,10 +1012,8 @@ async function makeGangRunStickersPdfBlob(res, includeWhitePageOpt, paperKeyOpt,
   const trimSz = mmToPt(mm);
   const drawSz = mmToPt(drawMm);
   const bleedPt = mmToPt(bleedMm);
-  const gapMm = drawMm >= 62 ? 4 : 6;
+  const {gapMm, cols, rows} = sealSheetGrid(paper, mm, includeBleed);
   const gap = mmToPt(gapMm);
-  const cols = Math.max(1, Math.floor((paper.w - 16 + gapMm) / (drawMm + gapMm)));
-  const rows = Math.max(1, Math.floor((paper.h - 16 + gapMm) / (drawMm + gapMm)));
   const gridW = cols * drawSz + (cols - 1) * gap;
   const gridH = rows * drawSz + (rows - 1) * gap;
   const startX = (pageW - gridW) / 2;
@@ -1254,10 +1263,8 @@ async function makeGangRunStickerBacksPdfBlob(res, paperKeyOpt) {
   const trimSz = mmToPt(mm);
   const drawSz = mmToPt(drawMm);
   const bleedPt = mmToPt(bleedMm);
-  const gapMm = drawMm >= 62 ? 4 : 6;
+  const {gapMm, cols, rows} = sealSheetGrid(paper, mm, includeBleed);
   const gap = mmToPt(gapMm);
-  const cols = Math.max(1, Math.floor((paper.w - 16 + gapMm) / (drawMm + gapMm)));
-  const rows = Math.max(1, Math.floor((paper.h - 16 + gapMm) / (drawMm + gapMm)));
   const gridW = cols * drawSz + (cols - 1) * gap;
   const gridH = rows * drawSz + (rows - 1) * gap;
   const startX = (pageW - gridW) / 2;
@@ -1318,17 +1325,11 @@ async function makeGangRunStickerBacksPdfBlob(res, paperKeyOpt) {
 }
 
 // Multi-up gang-run press sheet PDF for Ofuda & Senjafuda strips with trim marks & fold ticks (v40.76)
-async function makeGangRunOfudaPdfBlob(dpi, includeBleed, paperKeyOpt) {
-  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
-  if (typeof PDFLib === 'undefined') {
-    toast('pdf-lib library unavailable');
-    return null;
-  }
+function ofudaSheetGrid(paper, includeBleed) {
   const dims = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
   const bleedMm = includeBleed ? 3 : 0;
   const drawW = dims.w + bleedMm * 2;
   const drawH = dims.h + bleedMm * 2;
-  const mmToPt = (v) => (v * 72) / 25.4;
   const gapMm = 5;
   const marginMm = 9;
   const fitCount = (pw, ph) => {
@@ -1336,11 +1337,21 @@ async function makeGangRunOfudaPdfBlob(dpi, includeBleed, paperKeyOpt) {
     const rows = Math.max(1, Math.floor((ph - marginMm * 2 + gapMm) / (drawH + gapMm)));
     return { pw, ph, cols, rows, total: cols * rows };
   };
-  const paper = getGangPaperSpec(paperKeyOpt);
   const port = fitCount(paper.w, paper.h);
   const land = fitCount(paper.h, paper.w);
   const best = land.total > port.total ? land : port;
+  return {dims, bleedMm, drawW, drawH, gapMm, marginMm, best};
+}
 
+async function makeGangRunOfudaPdfBlob(dpi, includeBleed, paperKeyOpt) {
+  await ensureLib('PDFLib', 'vendor/pdf-lib.min.js');
+  if (typeof PDFLib === 'undefined') {
+    toast('pdf-lib library unavailable');
+    return null;
+  }
+  const paper = getGangPaperSpec(paperKeyOpt);
+  const {dims, bleedMm, drawW, drawH, gapMm, marginMm, best} = ofudaSheetGrid(paper, includeBleed);
+  const mmToPt = (v) => (v * 72) / 25.4;
   const pageW = mmToPt(best.pw),
     pageH = mmToPt(best.ph);
   const stripW = mmToPt(drawW),

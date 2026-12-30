@@ -74,11 +74,11 @@ const TPL_MODALS = `
   </dialog>
 
   <!-- PRE-FLIGHT PRINT CHECK MODAL -->
-  <dialog id="preflightModal" role="dialog" aria-modal="true" aria-label="Pre-Flight Print Check" class="hidden folio-modal">
+  <dialog id="preflightModal" role="dialog" aria-modal="true" aria-label="Project preflight" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">検</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Pre-Flight Print Check</h2></div>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">検</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Project preflight</h2></div>
           <p class="font-mono text-[10px] text-sumi-muted">Review seal spacing, backing cards, QR codes and print settings.</p>
         </div>
         <button id="btnClosePreflight" type="button" class="ink-btn px-2.5 py-1 text-xs font-semibold">Close</button>

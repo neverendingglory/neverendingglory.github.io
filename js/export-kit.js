@@ -211,7 +211,7 @@ async function runPreflightPrintCheck() {
   let missingArt=0;
   const plates=stickers.slice(), initial=ui.activeIdx;
   const numbers=new Map();
-  const busy=document.querySelector('#btnCreatePreflight:disabled, #btnPreflightCheck1:disabled, #btnPreflightCheck2:disabled');
+  const busy=document.querySelector('#btnProdPreflight:disabled, #wizFullPreflight94:disabled, #btnCreatePreflight:disabled, #btnPreflightCheck1:disabled, #btnPreflightCheck2:disabled');
   const progress=(part,n,total)=>{ if(busy) busy.textContent=part+' '+n+' / '+total; };
   for(let i=0;i<plates.length;i++) {
     progress(pickEnJa('Sticker','シール'),i+1,plates.length);
@@ -586,6 +586,8 @@ async function runPreflightPrintCheck() {
     const idx=stickers.indexOf(plates[row.plate]);
     if(idx<0) return toast('Series changed. Run the check again.');
     if(historyDebounceTimer!==null) commitHistoryNow();
+    // Editing deliberately leaves the report and returns to the design desk.
+    labEl('exportWizard94')?.close();
     modal.classList.add('hidden');
     jump.replaceChildren(makeLabButton(pickEnJa('Recheck whole series','シリーズを再確認'),recheck),
       makeLabButton(pickEnJa('Dismiss','閉じる'),()=>jump.hidden=true));
@@ -1192,7 +1194,9 @@ function setupBatchLayoutReview(issues, plates, show, recheck) {
   heads.checked = false;
   batch.querySelector('span').textContent = t('Allow moving and shrinking unlocked heads', 'ロックされていない原画の移動・縮小を許可');
   function mode(open) {
-    for (const id of ['selPreflightFilter','btnSavePreflightReport','btnPreflightProceed']) labEl(id).hidden = open;
+    for (const id of ['selPreflightFilter','btnSavePreflightReport']) labEl(id).hidden = open;
+    // A guided export must return to its chosen files, including non-ZIP outputs.
+    labEl('btnPreflightProceed').hidden = open || Boolean(labEl('exportWizard94')?.open);
     batch.hidden = !open;
     toggle.textContent = open ? t('← Back to report','← 結果に戻る') : t('Preview layout fixes','配置の修正案');
     if (open) render();
@@ -1362,12 +1366,12 @@ function openExportWizard94() {
   dlg = document.createElement('dialog');
   dlg.id = 'exportWizard94';
   dlg.className = 'export-wizard94';
-  dlg.setAttribute('aria-label',t('Export studio','書き出し'));
+  dlg.setAttribute('aria-label',t('Guided export','書き出し'));
   dlg.innerHTML =
     '<header>' +
     '<span class="studio-dialog-seal" aria-hidden="true">刷</span>' +
     '<div><strong>' +
-    escXml(t('Export studio', '書き出し・入稿ウィザード')) +
+    escXml(t('Guided export', '書き出し・入稿ウィザード')) +
     '</strong><small id="wizSub94"></small></div>' +
     '<button type="button" id="wizClose94" aria-label="Close">×</button>' +
     '</header>' +
@@ -1506,7 +1510,7 @@ function openExportWizard94() {
           <h4>${t('Review notes','確認事項')}</h4><ul id="notes68" class="wiz-list94"></ul>
           ${print?`<h4>${t('Artwork resolution','原画の解像度')}</h4>
           <ul id="resolution68" class="wiz-list94" aria-live="polite"><li>${t('Checking…','確認中…')}</li></ul>
-          <button type="button" id="wizFullPreflight94">${t('Full project check','全体の入稿チェック')}</button>`:''}
+          <button type="button" id="wizFullPreflight94">${t('Project preflight','全体の入稿チェック')}</button>`:''}
         </div></div>`;
       if (!seal) {
         const image = document.createElement('img');
@@ -1517,7 +1521,12 @@ function openExportWizard94() {
       }
       function refresh() {
         if (seal) q('#diagram68').innerHTML = renderBleedSafeZoneSvg94();
-        q('.spec68').textContent = summary();
+        const marks = ['seal','kit'].includes(dest) && ui.cropMarks && ui.stickerBleed;
+        const output = ['seal','kit'].includes(dest) ? [
+          ui.cutContour && t('CutContour requested','カット線を指定'),
+          marks && t('Seal crop marks','シールのトンボ'),
+        ].filter(Boolean) : [];
+        q('.spec68').textContent = [summary(), ...output].join(' · ');
         q('#notes68').innerHTML = collectWarnings().map(w=>row(w.level,w.msg)).join('') ||
           row('ok',t('No additional notes for this selection.','追加の確認事項はありません。'));
       }
@@ -1534,8 +1543,10 @@ function openExportWizard94() {
         };
       }
       if (!print) return;
-      q('#wizCal11Btn94').onclick = () => { dlg.close(); window.openCalibrateModal?.(); };
-      q('#wizFullPreflight94').onclick = () => { dlg.close(); labEl('btnPreflightCheck2')?.click(); };
+      // Stack the native dialogs so dismissing them keeps the destination and step.
+      q('#wizCal11Btn94').onclick = () => window.openCalibrateModal();
+      q('#wizFullPreflight94').onclick = event =>
+        runExportTask(event.currentTarget, t('Checking…','確認中…'), runPreflightPrintCheck);
       const report = await inspectArtworkQuality94(dest==='seal'?[current]:stickers);
       if (request!==reviewId || !dlg.open) return;
       q('#resolution68').innerHTML = report.map(r=>row(r.status,r.msg,r.label)).join('');
@@ -1638,7 +1649,17 @@ function openExportWizard94() {
     }
   };
   q('#wizClose94').onclick = () => dlg.close();
-  dlg.onclose = () => dlg.remove();
+  const report = labEl('preflightModal');
+  const resumeReview = () => {
+    if (!dlg.open || step !== 1 || report.open) return;
+    renderStep();
+    q('#wizFullPreflight94')?.focus({preventScroll:true});
+  };
+  report.addEventListener('close', resumeReview);
+  dlg.onclose = () => {
+    report.removeEventListener('close', resumeReview);
+    dlg.remove();
+  };
   dlg.showModal();
   renderStep();
 }

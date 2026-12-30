@@ -3213,24 +3213,6 @@ body[data-workspace='Production'] #compactToolsBar button {
   text-align: left;
   padding: 13px;
 }
-body[data-workspace='Production'] #compactToolsBar {
-  counter-reset: steps;
-}
-body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::before {
-  counter-increment: steps;
-  content: counter(steps, decimal-leading-zero);
-  color: var(--red);
-  font: 600 11px monospace;
-}
-body[data-workspace='Production'] #compactToolsBar button:not(.prod-layer-pill)::after {
-  content: '';
-  margin-left: auto;
-  color: var(--red);
-  font: 18px/1 system-ui;
-}
-body[data-workspace='Production'] #compactToolsBar button:nth-of-type(7) {
-  margin-top: 10px;
-}
 body[data-workspace='Create'] #btnSeriesMenu {
   display: none;
 }
