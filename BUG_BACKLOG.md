@@ -8,14 +8,18 @@ P1 means an edit fails or the interface obscures essential work. P2 covers navig
 
 **Priority:** Complete before the next comprehensive Playwright/UI audit. This is a workflow-level review, not a cosmetic redesign.
 
+**43.02 progress** - Consolidated appearance and download actions. Kept Asset Library as a direct shortcut to the shared browser. Kept the favourite-style comparison in Design Lab because it supports before/after previews and selective application. Check menu dismissal, focus return and mobile navigation during the visual review.
+
+**43.01 progress** - Consolidated backing-card palettes, retained seal sync and moved batch header colourways to Artwork files > ZIP. Standard Header formats and A4 sheets use their existing export routes. Isolated ink and export binding checks passed. Verify visual layout, real downloads and navigation on desktop and mobile.
+
 **43.00 progress** - Shared foil samples with Create and grouped Studio artwork replacement tools. Kept multi-slot editing, bulk import, proofing and print-run settings because they perform distinct tasks. Removed the duplicate Production wizard shortcut and shared the check status with Guided export. Verify the handoff at desktop and phone widths.
 
 **42.99 progress** - Removed Studio kit themes and moved colour editing first. Kept user-saved styles and series inks for reuse across seals. Studio now shares the Create border sample picker and keeps independent border finishes under Fine adjustments. Static checks and isolated sample navigation passed. Desktop and mobile visual verification remains open.
 
 - [ ] Review the entire Create -> Studio -> Production journey against the workflow simplicity principles in [DESIGN.md](DESIGN.md), including desktop and mobile.
-- [ ] Remove Studio's redundant Style Kit themes and consolidate overlapping style/palette presets into their appropriate existing home.
-- [ ] Review Studio's Border Pattern and Border Fill controls against the superior existing visual border browser used in Create. Reuse that browser for replacement choices; retain only distinct, useful fine adjustments.
-- [ ] Apply the same ownership review to foil, character and full-kit restyling controls. Studio should refine existing choices, not repeat Create.
+- [x] Remove Studio's redundant Style Kit themes and consolidate overlapping style/palette presets into their appropriate existing home.
+- [x] Review Studio's Border Pattern and Border Fill controls against the superior existing visual border browser used in Create. Reuse that browser for replacement choices; retain only distinct, useful fine adjustments.
+- [x] Apply the same ownership review to foil, character and full-kit restyling controls. Studio should refine existing choices, not repeat Create.
 - [ ] Review remaining duplication in Production (preflight, proofing and export) and across Design Lab. Keep Design Lab an independent creative workshop, not a mandatory duplicate creation stage.
 - [ ] For each overlapping control, decide whether to remove, consolidate, reuse an existing interface, or retain it for a clearly distinct task. Preserve underlying capabilities, existing project data and necessary editing access.
 - [ ] Verify the simplified journey with focused checks first; defer comprehensive Playwright and screenshot capture until the interface is stable.

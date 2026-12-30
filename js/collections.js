@@ -518,6 +518,7 @@ function renderCollectionsPanel(area, s, source) {
       const row = document.createElement('div'),
         select = labEl(id).cloneNode(true);
       select.removeAttribute('id');
+      select.hidden = false;
       select.className = '';
       select.value = s[key];
       select.setAttribute('aria-label', name);

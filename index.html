@@ -121,13 +121,14 @@
   <div popover id="menuFilesPopover" class="header-popover">
     <div id="phoneTools73" role="group" aria-label="Editing tools" hidden></div>
     <strong class="menu-sec-lbl">Project</strong>
-    <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Start Screen…</button>
+    <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Choose format…</button>
     <button id="btnSaveJsonMobile" title="Download complete project as a portable .JSON file">Save project</button>
     <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
           <span id="lblLoadJsonText">Open project</span>
           <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
+    <button id="btnDownloadSelfContainedHtml" type="button" title="Save an offline copy with this project's artwork">Save portable HTML</button>
     <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
     <hr>
     <strong id="lblStageHeads" class="menu-sec-lbl">Artwork</strong>
@@ -136,13 +137,12 @@
     <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold" title="Import multiple artwork files across series plates">+ Bulk Artwork</button>
     <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium" title="Jump to artwork cleanup, outline &amp; colour filters">Picker &amp; Filters</button>
     <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-    <button id="btnStageHeadsZip" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-sumi" title="Download cleaned transparent artwork PNGs as a ZIP">Cleaned Artwork (.ZIP)</button>
-    <button id="btnStageBakeHtml" type="button" class="ink-btn w-full text-left px-2 py-1 text-[11px] font-medium text-brass-dark" title="Save an offline self-contained HTML copy of this project">Save Portable HTML</button>
     <span id="stageHeadStatus" class="font-mono text-[9.5px] text-sumi-muted hidden xl:inline">1 / 1 art</span>
-    <span hidden id="lblHeadExportsSummary"></span>
     <hr>
     <strong class="menu-sec-lbl">Workbench</strong>
-    <button id="btnToggleTheme" type="button" class="ink-btn px-2 py-1 text-[11px] font-mono font-semibold text-sumi" title="Cycle interface theme (Washi · Sumi · Shiro · Aizome)">Theme</button>
+    <details id="workbenchAppearance">
+      <summary id="appearanceSummary">Appearance</summary>
+    </details>
     <button id="btnOpenQuickTour" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Take a 4-step guided walkthrough of the studio">Quick Tour…</button>
     <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi flex items-center justify-between gap-2" title="Keyboard &amp; Mouse Shortcuts (?)"><span>Keyboard Shortcuts</span><kbd class="kbd-hint">?</kbd></button>
     <button id="btnOpenDiagnostics" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Inspect render performance, asset memory, and runtime errors">Diagnostics…</button>

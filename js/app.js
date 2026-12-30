@@ -198,11 +198,6 @@ function applyStudioTheme() {
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', info.meta);
 
-  const btn = document.getElementById('btnToggleTheme');
-  if (btn) {
-    btn.textContent = info.label;
-    btn.title = 'Cycle interface theme (Washi · Sumi · Shiro · Aizome)';
-  }
   document.querySelectorAll('.theme-picker-chip').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.themePick === themeId));
   });
@@ -803,15 +798,6 @@ function init() {
 
   // Sumi Night dark mode toggle & collapsible inspector sidebar
   applyStudioTheme();
-  const themeBtn = document.getElementById('btnToggleTheme');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const idx = STUDIO_THEMES.findIndex((t) => t.id === (ui.theme || 'washi'));
-      const next = STUDIO_THEMES[(idx + 1) % STUDIO_THEMES.length];
-      setStudioTheme(next.id);
-      toast('Theme: ' + next.label);
-    });
-  }
   const sideToggleBtn = document.getElementById('btnToggleSidebar');
   if (sideToggleBtn) {
     sideToggleBtn.addEventListener('click', () => {
@@ -1635,7 +1621,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.00`,
+      `Haku Press Studio v43.02`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

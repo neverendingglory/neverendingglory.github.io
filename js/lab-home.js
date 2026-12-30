@@ -244,9 +244,9 @@ function renderLabHome63(area, nav, open, assetLibrary) {
     'Box dielines':['Box dielines','箱の展開図'], Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
     Foil:['Foil browser & compare'], Artwork:['Artwork, vectors & layers'],
     'Layout check':['Layout & card fit'], 'Light table':['Light table preview'],
-    Favourites:['Favourite styles'], Templates:['Project templates'],
+    Favourites:['Compare favourite styles'],
     Surfaces:['Sticker material','シール素材'],
-    Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
+    Templates:['Project templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
     'Sticker album':['Sticker album','シール図鑑']
   };
   const labelForTool = (key) => {

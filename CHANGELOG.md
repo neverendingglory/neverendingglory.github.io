@@ -1,3 +1,13 @@
+## 43.02
+
+- Menu groups theme, density and text size under Appearance. Project contains one portable HTML download. Cleaned artwork ZIP remains under Export > Artwork files > ZIP.
+- Design Lab distinguishes comparing favourite styles from applying them through the global shelf. The favourite-style picker now reveals cloned controls even when their Studio source is hidden.
+
+## 43.01
+
+- Backing cards use one collapsible palette picker with five ink samples per preset. Editing a synced ink preserves the other displayed colours when the link ends.
+- Removed five duplicate Header export buttons. Batch header colourways now live in Export > Artwork files > ZIP. A4 header sheets remain in Production > Gang-run sheets.
+
 ## 43.00
 
 - Studio shares Create's foil sample controls. The canvas stock shortcut opens the picker in Printed background. Studio also supports uploaded foil and temporary desktop hover previews.

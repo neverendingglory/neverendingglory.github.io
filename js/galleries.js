@@ -349,43 +349,62 @@ function initCardFrameGallery() {
   source.addEventListener('change', sync);
 }
 
+function syncCardPaletteGallery() {
+  const grid = labEl('cardPaletteVisualGrid');
+  if (!grid) return;
+  const preset = CARD_PALETTES[card.palettePreset];
+  const selected = card.palettePreset === 'sync' || (preset &&
+    Object.keys(preset).every(key => preset[key] === card[key])) ? card.palettePreset : '';
+  for (const button of grid.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.value === selected));
+  }
+}
+
 function initCardPaletteGallery() {
   const source = labEl('cPalettePreset');
   if (!source || labEl('cardPaletteVisualGrid')) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'cardPaletteVisualGrid';
-  wrap.className = 'palette-visual-grid';
-  function sync() {
-    for (const b of wrap.children) {
-      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
-    }
-  }
-  for (const [key, pal] of Object.entries(CARD_PALETTES)) {
-    const opt = Array.from(source.options).find((o) => o.value === key);
-    if (!opt) continue;
+  const panel = document.createElement('details');
+  panel.className = 'pressFine';
+  const summary = document.createElement('summary');
+  summary.dataset.choiceFor = source.id;
+  summary.textContent = pickEnJa('Palette presets', '配色見本');
+  const grid = document.createElement('div');
+  grid.id = 'cardPaletteVisualGrid';
+  grid.className = 'palette-visual-grid';
+  for (const opt of source.options) {
+    const pal = CARD_PALETTES[opt.value];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.dataset.value = key;
-    btn.className = 'palette-visual-card';
+    btn.dataset.value = opt.value;
     btn.title = opt.textContent;
-    btn.innerHTML =
-      '<span class="palette-visual-dots" aria-hidden="true">' +
-      [pal.baseBg, pal.gold, pal.accent, pal.textCol]
-        .map((hex) => '<i style="background:' + hex + '"></i>')
-        .join('') +
-      '</span><span class="palette-visual-lbl">' +
-      escXml(key.replace(/([a-z])(\d)/g, '$1 $2')) +
-      '</span>';
+    btn.setAttribute('aria-label', opt.textContent);
+    if (pal) {
+      btn.className = 'palette-visual-card';
+      const dots = document.createElement('span');
+      dots.className = 'palette-visual-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      for (const colour of [pal.baseBg, pal.gold, pal.accent, pal.patInk, pal.textCol]) {
+        const ink = document.createElement('i');
+        ink.style.background = colour;
+        dots.append(ink);
+      }
+      const name = document.createElement('span');
+      name.className = 'palette-visual-lbl';
+      name.textContent = opt.text.split(' (')[0].replace(/^Dentoshoku\s*[-–·]\s*/, '');
+      btn.append(dots, name);
+    } else {
+      btn.className = 'ink-btn';
+      btn.textContent = opt.text;
+    }
     btn.onclick = () => {
-      source.value = key;
-      source.dispatchEvent(new Event('change', { bubbles: true }));
-      sync();
+      source.value = opt.value;
+      source.dispatchEvent(new Event('change', {bubbles:true}));
     };
-    wrap.append(btn);
+    grid.append(btn);
   }
-  source.after(wrap);
-  source.addEventListener('change', sync);
-  sync();
+  panel.append(summary, grid);
+  source.after(panel);
+  syncCardPaletteGallery();
 }
 
 function recordRecentMaterial(kind, val, label) {

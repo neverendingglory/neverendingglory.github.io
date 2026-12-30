@@ -27,7 +27,7 @@ const TPL_CARD_PANES = `
                 <label class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Card palette</label>
                 <button id="btnResetBackingCard" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono text-oxblood" title="Reset Backing Card style &amp; layout to defaults">Reset Card</button>
               </div>
-              <select id="cPalettePreset" class="folio-field">
+              <select id="cPalettePreset" hidden>
                 <option value="makie">Maki-e Lacquer (Black &amp; Gold)</option>
                 <option value="plate47">Plate 47 Aventurine (Brown &amp; Two-Tone Gold)</option>
                 <option value="cover1880">1880 Book Cover (Oxblood, Cream &amp; Gold)</option>
@@ -815,21 +815,7 @@ const TPL_CARD_PANES = `
               <p class="text-[10px] text-sumi-soft leading-snug">Generate 1:1 flat reverse-tuck box nets (100mm cube, 70mm mini, or custom mm) with magenta CutContour, cyan score lines &amp; 3D fold preview.</p>
             </div>
 
-            <div class="folio-card p-2.5 space-y-2">
-              <span class="folio-head">Quick Header Card Exports</span>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button id="btnExpHeaderPng2" type="button" class="ink-btn-sumi py-1.5 text-[11px] font-semibold">Header PNG</button>
-                <button id="btnExpHeaderSvg2" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-sumi">Header SVG</button>
-                <button id="btnExpHeaderPdf2" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-oxblood">1:1 Press PDF</button>
-                <button id="btnExpHeaderPsd2" type="button" class="ink-btn py-1.5 text-[11px] font-semibold text-oxblood" title="Layered Photoshop .PSD (Back, Front &amp; CutContour/Fold guides)">Layered PSD</button>
-              </div>
-              <button id="btnExpGangHeaderPdf2" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold text-sumi" title="Tile flat header cards onto an A4 press sheet PDF with trim &amp; fold ticks">Gang-Run A4 Sheet (Headers PDF)</button>
-              <div class="pt-1.5 border-t border-brass-hair space-y-1">
-                <label class="text-[10px] text-sumi-soft block">Batch Colourway Tags (comma-separated)</label>
-                <input id="hcBatchColorways" type="text" value="1ST COLOR, GID, MARBLE, CHASE" class="folio-field font-mono text-[10px]" placeholder="1ST COLOR, GID, MARBLE, CHASE" />
-                <button id="btnExpBatchColorwaysZip" type="button" class="ink-btn-oxblood w-full py-1.5 text-[11px] font-semibold" title="Export a ZIP with matching 300 DPI PNG + Vector SVG headers for every colorway tag">Export Batch Colorways (.ZIP)</button>
-              </div>
-            </div>
+
           </div>
 
 `;

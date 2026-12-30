@@ -540,11 +540,13 @@ function syncAllControls() {
 
   // Card controls
   document.getElementById('cPalettePreset').value = card.palettePreset;
-  document.getElementById('cBaseBg').value = card.baseBg;
-  document.getElementById('cGold').value = card.gold;
-  document.getElementById('cAccent').value = card.accent;
-  document.getElementById('cPatInk').value = card.patInk;
-  document.getElementById('cTextCol').value = card.textCol;
+  syncCardPaletteGallery();
+  const cardInks = getCardColors(s);
+  document.getElementById('cBaseBg').value = cardInks.baseBg;
+  document.getElementById('cGold').value = cardInks.gold;
+  document.getElementById('cAccent').value = cardInks.accent;
+  document.getElementById('cPatInk').value = cardInks.patInk;
+  document.getElementById('cTextCol').value = cardInks.textCol;
   document.getElementById('cPattern').value = card.pattern;
   document.getElementById('cPatOp').value = card.patOp;
   document.getElementById('vCPatOp').textContent = card.patOp + '%';

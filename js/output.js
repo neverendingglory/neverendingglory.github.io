@@ -80,7 +80,6 @@ function openPressOutput(group) {
 
 function installPressOutput() {
   const dialog = labEl('pressOutput');
-  labEl('menuFilesPopover').prepend(labEl('btnDownloadSelfContainedHtml'));
   dialog.querySelector('[data-output-group="promo"]').append(labEl('btnExportSocialKit'));
   labEl('btnQuickReleaseZip').title = 'Review release contents and card pairing';
   labEl('stageBenchGroup').append(labEl('sGuides').closest('label'));

@@ -281,14 +281,7 @@ function initExportEvents() {
 
   // Head asset & standalone HTML exports
   bindExportClick('btnExportHeadsZip', 'Zipping…', exportCleanedHeadsZip);
-  bindExportClick('btnStageHeadsZip', 'Zipping…', async () => {
-    closeDeskMenus();
-    await exportCleanedHeadsZip();
-  });
-  document
-    .getElementById('btnDownloadSelfContainedHtml')
-    .addEventListener('click', downloadStandaloneHtmlWithHeads);
-  document.getElementById('btnStageBakeHtml').addEventListener('click', () => {
+  document.getElementById('btnDownloadSelfContainedHtml').addEventListener('click', () => {
     closeDeskMenus();
     downloadStandaloneHtmlWithHeads();
   });
@@ -858,15 +851,10 @@ function initExportEvents() {
   };
 
   bindExportClick('btnExpHeaderPng', 'Rendering…', doExportHeaderPng);
-  bindExportClick('btnExpHeaderPng2', 'Rendering…', doExportHeaderPng);
   bindExportClick('btnExpHeaderSvg', 'Building…', doExportHeaderSvg);
-  bindExportClick('btnExpHeaderSvg2', 'Building…', doExportHeaderSvg);
   bindExportClick('btnExpHeaderPdf', 'Building…', doExportHeaderPdf);
-  bindExportClick('btnExpHeaderPdf2', 'Building…', doExportHeaderPdf);
   bindExportClick('btnExpHeaderPsd', 'Building…', doExportHeaderPsd);
-  bindExportClick('btnExpHeaderPsd2', 'Building…', doExportHeaderPsd);
   bindExportClick('btnExpGangHeaderPdf', 'Building…', doExportGangHeaderPdf);
-  bindExportClick('btnExpGangHeaderPdf2', 'Building…', doExportGangHeaderPdf);
 
   bindExportClick('btnExpBatchColorwaysZip', 'Building ZIP…', async () => {
     const raw = (document.getElementById('hcBatchColorways')?.value || '').trim();

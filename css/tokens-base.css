@@ -2129,7 +2129,6 @@ body[data-workspace='Create']
     #btnDelCard,
     #stickerBackdropBar,
     #btnStageJumpFilters,
-    #lblHeadExportsSummary,
     #mastheadSubTitle
   ) {
   display: none !important;

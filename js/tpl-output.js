@@ -187,6 +187,12 @@ const TPL_OUTPUT = `
                   <button id="btnExportHeadsZip" type="button" class="ink-btn py-1 px-2 text-[10px] font-semibold text-sumi">
                     Cleaned Artwork (.ZIP)
                   </button>
+                  <details class="pressFine">
+                    <summary>Header colourways</summary>
+                    <label for="hcBatchColorways">Colourway tags, separated by commas</label>
+                    <input id="hcBatchColorways" type="text" class="folio-field" value="1ST COLOR, GID, MARBLE, CHASE" />
+                    <button id="btnExpBatchColorwaysZip" type="button" class="ink-btn-oxblood w-full py-2 text-xs font-semibold">Download headers (PNG + SVG ZIP)</button>
+                  </details>
 </div></section>
 <section data-output-group="ready"><h3>Print-ready files</h3>
               <button id="btnExpCardPdf" type="button" class="ink-btn-oxblood w-full py-1.5 text-xs font-semibold">2-Page Print PDF (Front + Back)</button>
@@ -235,9 +241,6 @@ const TPL_OUTPUT = `
 </section>
 </dialog>
               <button hidden id="btnPreflightCheck1" type="button" class="ink-btn w-full py-1.5 text-xs font-semibold text-brass-dark">Run Pre-Flight Print Check</button>
-                  <button id="btnDownloadSelfContainedHtml" type="button" class="ink-btn py-1 px-2 text-[10px] font-semibold text-oxblood">
-                    Save Portable HTML
-                  </button>
               <label class="flex items-center gap-2 text-xs font-medium text-brass-dark cursor-pointer pt-1 border-t border-brass-hair">
                 <input id="sGuides" type="checkbox" class="folio-chk" />
                 <span id="lblStickerGuides">Trim and safe guides</span>

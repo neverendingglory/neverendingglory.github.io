@@ -21,10 +21,12 @@ function initCardEvents() {
   const bindCardColor = (id, prop) => {
     document.getElementById(id).addEventListener('input', (e) => {
       if (card.palettePreset === 'sync') {
+        Object.assign(card, getCardColors());
         card.palettePreset = 'makie';
         document.getElementById('cPalettePreset').value = 'makie';
       }
       card[prop] = e.target.value;
+      syncCardPaletteGallery();
       renderStage();
       scheduleHistoryCommit();
     });

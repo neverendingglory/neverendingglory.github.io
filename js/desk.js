@@ -545,10 +545,8 @@ function installAppearancePanel() {
   applyDensity(readStudioPref('uiDensity', 'standard'));
   applyTextSize(readStudioPref('uiTextSize', 'default'));
 
-  const menu = labEl('menuFilesPopover');
-  const toggleBtn = labEl('btnToggleTheme');
-  if (!menu || !toggleBtn || labEl('appearanceControlsBox')) return;
-
+  const appearance = labEl('workbenchAppearance');
+  if (!appearance || labEl('appearanceControlsBox')) return;
   const box = document.createElement('div');
   box.id = 'appearanceControlsBox';
   box.className = 'appearance-box';
@@ -587,7 +585,7 @@ function installAppearancePanel() {
     b.onclick = () => applyTextSize(b.dataset.textSize);
   });
 
-  toggleBtn.after(box);
+  appearance.append(box);
   applyStudioTheme();
   applyDensity(readStudioPref('uiDensity', 'standard'));
   applyTextSize(readStudioPref('uiTextSize', 'default'));
@@ -1137,8 +1135,7 @@ function installArtSectionNav() {
       [card('hcSize'), 'Format|仕様|規格|规格|형식|รูปแบบ'],
       [card('hcStampMode'), 'Stamp|印章|印章|印章|도장|ตรา'],
       [card('hcBackLayout'), 'Back|裏面|背面|背面|뒷면|ด้านหลัง'],
-      [card('cOfudaStock'), 'Ofuda|お札|御札|御札|부적|ยันต์'],
-      [card('btnExpHeaderPng2'), 'Export|書き出し|匯出|导出|내보내기|ส่งออก']
+      [card('cOfudaStock'), 'Ofuda|お札|御札|御札|부적|ยันต์']
     ]
   };
   for (const [id, rows] of Object.entries(panels))

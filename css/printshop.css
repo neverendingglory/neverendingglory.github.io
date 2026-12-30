@@ -10662,3 +10662,9 @@ body:not([data-workspace=Create]) #pressHeader #phoneTools73 #btnSeriesMenu {
 @media(prefers-reduced-motion:reduce) {
   #pressLab .rooms63 :is(article,button) { transition:none !important; transform:none !important; }
 }
+
+#workbenchAppearance > summary {
+  cursor:pointer; min-height:var(--hp-touch); padding:8px;
+  font:600 13px/1.4 var(--hp-ui); color:var(--ink);
+}
+#workbenchAppearance > summary:focus-visible {outline:2px solid var(--red);outline-offset:-2px}
