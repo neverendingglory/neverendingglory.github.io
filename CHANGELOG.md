@@ -1,3 +1,8 @@
+## 43.04
+
+- Studio uses Create's four-preview rows for seal shapes, corner ornaments and background knockout patterns. Arrows browse pages without applying changes. Select a preview or use the dropdown to change the design.
+- Corner previews reflect the current border, ink and inlay. The star beside the dropdown saves the selected ornament. The custom cut editor remains below the shape row.
+
 ## 43.03
 
 - Create omits portable HTML and trim guides. Production retains the guide toggle. Organise designs replaces Manage series and houses saved seal styles.

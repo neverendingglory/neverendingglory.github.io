@@ -105,11 +105,30 @@ body[data-workspace=Studio] #stageSurfaceBar #stickerBackdropBar,
 #savedSealStyles summary {cursor:pointer;font-weight:600}
 #savedSealStyles > div {flex-wrap:wrap;margin-top:6px}
 #savedSealStyles :is(input,select) {min-width:0;flex:1 1 140px}
-#studioSidebar .corner-gallery summary .cornerSample {width:40px;height:40px;flex:none}
-#studioSidebar .corner-gallery button[data-value] .cornerSample {
-  width:100%;height:clamp(60px,6vw,84px);display:block;object-fit:contain
+#studioSidebar .cornerChoice {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+#studioSidebar #favouriteCorner {min-width:36px;padding:0;font-size:18px}
+#studioSidebar #favouriteCorner[aria-pressed=true] {color:var(--red)}
+#studioSidebar #stickerPanes .studioSampleRow {
+  grid-template-columns:34px repeat(4,minmax(0,1fr)) 34px;gap:5px
 }
-#studioSidebar .corner-gallery button[data-value] {height:auto;white-space:normal}
+#studioSidebar #stickerPanes .studioSampleRow button {
+  position:relative;min-width:0;width:100%;min-height:44px;padding:0;
+  color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);
+  border-radius:var(--hp-radius);overflow:hidden;font-size:18px
+}
+#studioSidebar #stickerPanes .studioSampleRow button[hidden] {display:none!important}
+#studioSidebar #stickerPanes .studioSampleRow button:is(:hover,[aria-pressed=true]) {border-color:var(--red)}
+#studioSidebar #stickerPanes .studioSampleRow button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--red)}
+#studioSidebar #stickerPanes .studioSampleRow button > svg {inset:4px;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important}
+#studioSidebar #stickerPanes #cornerSamples button[data-value] {background:var(--ink)}
+#studioSidebar #stickerPanes #cornerSamples button[data-value="match"]::before {
+  content:'↔';position:absolute;top:0;left:0;z-index:1;font:700 12px/15px var(--hp-ui);
+  width:15px;color:var(--ink);background:var(--paper)
+}
+@media(max-width:800px) {
+  #studioSidebar #stickerPanes .studioSampleRow {grid-template-columns:44px repeat(4,minmax(0,1fr)) 44px;gap:4px}
+  #studioSidebar #favouriteCorner {min-width:44px}
+}
 #studioSidebar #studioEffectsPanel {display:flex;flex-wrap:wrap;gap:5px}
 @media (min-width:1000px) {
   body[data-theme] #pressLab > section.is-home63 {padding:10px 14px}

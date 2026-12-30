@@ -67,6 +67,8 @@ Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, ne
 
 ## Visual selection and workspace ownership
 
+For compact choices that read clearly at thumbnail size, reuse Create's foil and border picker. Show the named selection and four previews between previous and next arrows. Paging leaves the artwork unchanged. Keep silhouettes and corner ornaments fully visible. Reserve larger previews for details that need closer inspection.
+
 Show appearance-driven choices with representative previews before application. Reuse actual renderers, consistent artwork and framing, lazy loading and cached assets. Keep accessible names, visible keyboard focus and distinct current and proposed states. Explain the affected products and sides. A preview must leave project data and undo history intact.
 
 Use the current name for font samples and current artwork for foil, border and colour studies. Pair ink swatches with the rendered seal. Show both backing-card faces with a kit, the actual Hanko or crest shape, the cut silhouette, and the original alongside an effect or via a before/after switch. Packaging, scene and light choices use reduced examples from the same renderers as the full preview. Keep the text label available if a sample fails. Defer costly samples until the chooser opens.

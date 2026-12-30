@@ -27,7 +27,7 @@ const TPL_STICKER_PANES = `
           <!-- STAB 1: BORDER -->
           <div id="stab-border" class="stab-pane space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Seal shape</span>
-                  <select id="sDieCutShape" class="folio-field text-[11px]">
+                  <select id="sDieCutShape" aria-label="Seal shape" class="folio-field text-[11px]">
                     <option value="square">Square Seal</option>
                     <option value="circle">Circle Die-Cut</option>
                     <option value="octagon">Octagon Seal</option>
@@ -37,6 +37,7 @@ const TPL_STICKER_PANES = `
                     <option value="diamond">Kamon Diamond</option>
                     <option value="stamp">Vintage Stamp</option>
                   </select>
+              <div class="studioSampleRow" role="group" id="shapeSamples"></div>
                 <label class="flex items-center gap-1.5 cursor-pointer" title="Clip sticker to realistic 1.2mm die-cut rounded corners">
                   <input id="sDieCutCorners" type="checkbox" class="folio-chk" />
                   Round square corners · 1.2 mm
@@ -44,9 +45,11 @@ const TPL_STICKER_PANES = `
             </div>
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
               <select id="sBorderStyle" hidden></select>
-              <div>
-                <select id="sCornerStyle" class="folio-field text-[11px]"></select>
+              <div class="cornerChoice">
+                <select id="sCornerStyle" aria-label="Corner ornaments" class="folio-field text-[11px]"></select>
+                <button type="button" id="favouriteCorner" class="ink-btn" aria-pressed="false" aria-label="Favourite corner ornament">☆</button>
               </div>
+              <div class="studioSampleRow" role="group" id="cornerSamples"></div>
               <details class="pressFine"><summary>Fine adjustments</summary>
                 <div>
                   <select id="sBorderFill" class="folio-field text-[11px]">
@@ -383,7 +386,7 @@ const TPL_STICKER_PANES = `
                 </label>
                 <div id="boxCenterPatOpts" class="hidden space-y-2">
                   <div class="grid grid-cols-2 gap-1.5">
-                    <select id="sCenterFillPattern" class="folio-field" title="Bold graphic pattern placed below the monster and above the foil">
+                    <select id="sCenterFillPattern" aria-label="Knockout pattern" class="folio-field" title="Bold graphic pattern placed below the monster and above the foil">
                       <option value="rays">Sunburst Rays</option>
                       <option value="speedlines">Radial Speedlines</option>
                       <option value="halftone">Chunky Halftone</option>
@@ -396,6 +399,7 @@ const TPL_STICKER_PANES = `
                       <option value="tint">Tint Foil (Metallic)</option>
                     </select>
                   </div>
+              <div class="studioSampleRow" role="group" id="knockoutSamples"></div>
                   <div>
                     <div class="folio-range-row"><span>Pattern Scale</span><span id="vCenterFillScale" class="folio-val">100%</span></div>
                     <input id="sCenterFillScale" type="range" min="40" max="220" value="100" class="w-full" />

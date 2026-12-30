@@ -3307,24 +3307,8 @@ body:is([data-theme="sumi"],[data-theme="aizome"]) #studioSidebar {
   accent-color: var(--red);
 }
 #studioSidebar input[type="range"]:focus-visible { outline-offset: 6px; }
-#studioSidebar .grid > div:has(> #shapeVisualTiles),
 #studioSidebar .grid > div:has(> #sBorderFill) { grid-column: 1 / -1; min-width: 0; }
-#shapeVisualTiles { grid-template-columns: repeat(auto-fit,minmax(min(74px,100%),1fr)); }
-#shapeVisualTiles button {
-  min-width: 0;
-  font-size: 11px;
-  line-height: 1.25;
-  padding: 6px 4px;
-  border-radius: var(--control-radius);
-  justify-content: flex-start;
-}
-#shapeVisualTiles button span { max-width: 100%; overflow-wrap: anywhere; }
-#shapeVisualTiles button[aria-pressed="true"] {
-  background: var(--wash);
-  color: var(--ink);
-  border-color: var(--red);
-  box-shadow: inset 0 -2px var(--red);
-}
+
 body[data-workspace="Production"] #compactToolsBar .prod-layer-pill {
   min-height: var(--control-height);
   border-radius: var(--control-radius);

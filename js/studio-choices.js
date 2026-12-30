@@ -113,14 +113,9 @@ function studioGalleryLabel(id, panel, label) {
     const value = option?.value || '';
     const key = value === 'match' ? labEl('sBorderStyle').value : value;
     const text = label+' · '+(option?.text || 'Choose')+' · Browse';
-    const sampleKey = id === 'sCornerStyle' ? cornerSampleKey(stickers[ui.activeIdx]) : '';
-    if (summary.dataset.renderKey === key+text+sampleKey && summary.textContent === text) return;
-    summary.dataset.renderKey = key+text+sampleKey;
+    if (summary.dataset.renderKey === key+text && summary.textContent === text) return;
+    summary.dataset.renderKey = key+text;
     summary.replaceChildren(text);
-    if (id === 'sCornerStyle') {
-      summary.prepend(cornerSample(stickers[ui.activeIdx],value));
-      panel.refreshCorners?.();
-    }
   });
 }
 
@@ -204,18 +199,8 @@ function syncStudioChoices() {
 
 function installStudioChoices() {
   installLetteringBrowser();
-  labEl('sDieCutShape').hidden = true;
-  labEl('sCenterFillPattern').hidden = true;
-  for (const [id,selector] of [['sDieCutShape','#shapeVisualTiles, #shapeVisualTiles + details'],['sCenterFillPattern','#knockoutVisualTiles']]) {
-    studioSamples.set(id, () => {
-      for (const root of document.querySelectorAll(selector)) {
-        for (const b of root.querySelectorAll('button[data-value]'))
-          b.setAttribute('aria-pressed',String(b.dataset.value === labEl(id).value));
-      }
-    });
-  }
+  mountStudioSampleRows();
   for (const [id,panel,name] of [
-    ['sCornerStyle',document.querySelector('.corner-gallery'),'Corners'],
     ['sCrestShape',labEl('hankoVisualBrowser73'),'Frame'],
     ['sKamonType',labEl('crestVisualBrowser73'),'Crest'],
   ]) studioGalleryLabel(id,panel,name);

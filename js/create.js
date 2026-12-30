@@ -1000,7 +1000,7 @@ function mountSealGuide(root) {
 }
 
 // Browsing either catalogue leaves the active seal and undo history untouched.
-function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
+function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice') {
   const size = 4;
   let page = 0, previousSelection = '', previousPage = '';
   function arrow(delta) {
@@ -1029,7 +1029,8 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
     const options = select.options;
     if (!options.length) return;
     const active = field !== 'holoStyle' || s.backdrop === 'holo';
-    const selection = [ui.activeIdx, active, s[field]].join('/');
+    const selected = select.value;
+    const selection = [ui.activeIdx, active, selected].join('/');
     if (selection !== previousSelection) {
       page = Math.floor(Math.max(0, select.selectedIndex) / size);
       previousSelection = selection;
@@ -1040,7 +1041,7 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
         button.title = pickLocaleLabel(arrows[i]);
         button.setAttribute('aria-label', button.title);
       });
-      row.setAttribute('aria-label', select.previousElementSibling.textContent + ' · ' + (page + 1) + '/' + Math.ceil(options.length / size));
+      row.setAttribute('aria-label', (select.getAttribute('aria-label') || select.previousElementSibling.textContent) + ' · ' + (page + 1) + '/' + Math.ceil(options.length / size));
       chips.forEach((chip, i) => {
         const opt = options[page * size + i];
         chip.hidden = !opt;
@@ -1049,13 +1050,13 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw) {
         chip.title = opt.textContent;
         chip.setAttribute('aria-label', chip.title);
         chip.innerHTML = draw(s, opt.value, i);
-        chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
         chip.firstElementChild.setAttribute('aria-hidden', 'true');
       });
       previousPage = key;
     }
     for (const chip of chips)
-      chip.setAttribute('aria-pressed', String(active && !chip.hidden && chip.dataset[dataKey] === s[field]));
+      chip.setAttribute('aria-pressed', String(active && !chip.hidden && chip.dataset[dataKey] === selected));
   }
   return refresh;
 }

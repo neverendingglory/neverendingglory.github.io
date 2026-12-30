@@ -12,9 +12,6 @@ function installVisualGalleries() {
   registerFontGallery('cHeadFont', 'Preview header fonts', () => labEl('cBrandLeft')?.value || 'HAKU PRESS');
 
   // Visual selectors for sticker shapes, corners, knockout effects, animated foils, card frames & card palettes
-  initVisualShapeSelector();
-  initCornerGallery();
-  initKnockoutGallery();
   initCardFrameGallery();
   initCardPaletteGallery();
 
@@ -163,46 +160,6 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
   });
 }
 
-function initVisualShapeSelector() {
-  const source = labEl('sDieCutShape');
-  if (!source || labEl('shapeVisualTiles')) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'shapeVisualTiles';
-  wrap.className = 'visual-strip';
-  const more = document.createElement('details');
-  more.className = 'pressFine';
-  more.innerHTML = '<summary>More cut shapes</summary><div class="visual-strip"></div>';
-  function sync() {
-    for (const b of [...wrap.children,...more.lastElementChild.children]) {
-      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
-    }
-  }
-  for (const opt of source.options) {
-    const val = opt.value;
-    if (!val) continue;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.value = val;
-    btn.title = opt.textContent;
-    btn.setAttribute('aria-label',opt.textContent);
-    btn.innerHTML =
-      '<svg viewBox="0 0 1000 1000" fill="rgba(183,155,103,0.18)" stroke="currentColor" stroke-width="26" aria-hidden="true">' +
-      getDieCutPathData({dieCutShape:val},45) +
-      '</svg><span>' +
-      escXml(opt.textContent.replace(/\s*(Seal|Die-Cut|Showa)\s*/g, ' ').trim()) +
-      '</span>';
-    btn.onclick = () => {
-      source.value = val;
-      source.dispatchEvent(new Event('change', { bubbles: true }));
-      sync();
-    };
-    (opt.index < 8 ? wrap : more.lastElementChild).append(btn);
-  }
-  source.after(wrap,more);
-  source.addEventListener('change', sync);
-  sync();
-}
-
 function cornerSampleKey(s) {
   return [s.gold,s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle].join('/');
 }
@@ -211,58 +168,10 @@ function cornerSample(s, cornerStyle) {
   const size = 106 * (s.cornerScale || 1);
   const edge = size + 16;
   const motif = buildStickerCornerSVG({...s,cornerStyle}, 8, size, s.borderW || 1, s.keyline || 3);
-  return createSvgNode('<svg class="cornerSample" viewBox="0 0 '+edge+' '+edge+'" aria-hidden="true">'+motif+'</svg>');
+  return '<svg viewBox="0 0 '+edge+' '+edge+'">'+motif+'</svg>';
 }
 
-function initCornerGallery() {
-  const source = labEl('sCornerStyle');
-  if (!source || source.dataset.cornerGalleryReady) return;
-  source.dataset.cornerGalleryReady = '1';
-  const { panel, grid } = createCollapsibleGallery(source, pickEnJa('Browse corner ornaments', '角飾りを一覧表示'), 'corner-gallery');
-  const filter = attachGalleryFilter(grid, source, { browserKey: 'sCornerStyle' });
-  function sync() {
-    for (const b of grid.children) {
-      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
-    }
-  }
-  function paint() {
-    if (!panel.open) return;
-    grid.replaceChildren();
-    const s = stickers[ui.activeIdx];
-    for (const opt of source.options) {
-      const val = opt.value;
-      if (!val) continue;
-      const btn = makeLabButton(opt.textContent, () => {
-        source.value = val;
-        source.dispatchEvent(new Event('change', { bubbles: true }));
-        sync();
-      });
-      btn.type = 'button';
-      btn.dataset.value = val;
-      btn.prepend(cornerSample(s,val));
-      grid.append(btn);
-    }
-    sync();
-    filter();
-  }
-  panel.ontoggle = paint;
-  source.addEventListener('change', sync);
-  panel.refreshCorners = () => {
-    if (!panel.open) return;
-    const active = stickers[ui.activeIdx];
-    for (const button of grid.querySelectorAll('button[data-value]')) {
-      button.querySelector('.cornerSample')?.replaceWith(cornerSample(active,button.dataset.value));
-    }
-    sync();
-  };
-}
-
-function initKnockoutGallery() {
-  const source = labEl('sCenterFillPattern');
-  if (!source || labEl('knockoutVisualTiles')) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'knockoutVisualTiles';
-  wrap.className = 'visual-strip visual-strip-3col';
+function mountStudioSampleRows() {
   const icons = {
     rays: '<polygon points="32,32 0,0 18,0"/><polygon points="32,32 46,0 64,0"/><polygon points="32,32 64,24 64,44"/><polygon points="32,32 46,64 26,64"/><polygon points="32,32 0,44 0,24"/>',
     speedlines: '<polygon points="32,20 8,0 16,0"/><polygon points="38,24 54,0 62,0"/><polygon points="44,32 64,26 64,38"/><polygon points="38,42 60,64 50,64"/><polygon points="24,42 12,64 4,64"/><polygon points="20,32 0,38 0,26"/>',
@@ -271,34 +180,44 @@ function initKnockoutGallery() {
     stripes: '<path d="M-8,16 L16,-8 M-8,38 L38,-8 M-8,60 L60,-8 M10,64 L64,10 M32,64 L64,32" stroke="currentColor" stroke-width="8"/>',
     seigaiha: '<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="32" r="15"/><circle cx="16" cy="32" r="9"/><circle cx="48" cy="32" r="15"/><circle cx="48" cy="32" r="9"/><circle cx="32" cy="56" r="15"/><circle cx="32" cy="56" r="9"/></g>',
   };
-  function sync() {
-    for (const b of wrap.children) {
-      b.setAttribute('aria-pressed', String(b.dataset.value === source.value));
-    }
+  function mount(id, row, field, labels, signature, draw) {
+    const source = labEl(id);
+    const refresh = sampleRow99(labEl(row),source,field,'value',labels,signature,draw,'meet');
+    studioSamples.set(id, () => refresh(stickers[ui.activeIdx]));
   }
-  for (const opt of source.options) {
-    const val = opt.value;
-    if (!icons[val]) continue;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.value = val;
-    btn.title = opt.textContent;
-    btn.innerHTML =
-      '<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">' +
-      icons[val] +
-      '</svg><span>' +
-      escXml(opt.textContent.split(' ')[0]) +
-      '</span>';
-    btn.onclick = () => {
-      source.value = val;
-      source.dispatchEvent(new Event('change', { bubbles: true }));
-      sync();
-    };
-    wrap.append(btn);
+  mount('sDieCutShape','shapeSamples','dieCutShape',[
+    ['Previous shapes','前の形','上一組形狀','上一组形状','이전 모양','รูปทรงก่อนหน้า'],
+    ['Next shapes','次の形','下一組形狀','下一组形状','다음 모양','รูปทรงถัดไป']
+  ], s => [s.dieCutCorners], (s,value) =>
+    '<svg viewBox="0 0 1000 1000" fill="var(--hp-well)" stroke="currentColor" stroke-width="28">' +
+      getDieCutPathData({dieCutShape:value,dieCutCorners:s.dieCutCorners},55) + '</svg>');
+  mount('sCornerStyle','cornerSamples','cornerStyle',[
+    ['Previous corners','前の隅飾り','上一組角飾','上一组角饰','이전 모서리','มุมก่อนหน้า'],
+    ['Next corners','次の隅飾り','下一組角飾','下一组角饰','다음 모서리','มุมถัดไป']
+  ], s => [cornerSampleKey(s)],cornerSample);
+  mount('sCenterFillPattern','knockoutSamples','centerFillPattern',[
+    ['Previous patterns','前の柄','上一組圖案','上一组图案','이전 무늬','ลายก่อนหน้า'],
+    ['Next patterns','次の柄','下一組圖案','下一组图案','다음 무늬','ลายถัดไป']
+  ], () => [], (s,value) => '<svg viewBox="0 0 64 64" fill="currentColor">'+icons[value]+'</svg>');
+
+  const source = labEl('sCornerStyle'), star = labEl('favouriteCorner');
+  let previous = null;
+  function syncStar() {
+    const on = getPresetFavs73(source.id).has(source.value);
+    star.textContent = on ? '★' : '☆';
+    star.setAttribute('aria-pressed',String(on));
+    star.title = on ? pickEnJa('Remove from favourites','お気に入りから削除') : pickEnJa('Add to favourites','お気に入りに追加');
+    star.setAttribute('aria-label',star.title + ' · ' + (source.selectedOptions[0]?.text || ''));
   }
-  source.parentElement.after(wrap);
-  source.addEventListener('change', sync);
-  sync();
+  star.onclick = () => {
+    if (source.value) togglePresetFav73(source.id,source.value);
+    syncStar();
+  };
+  studioSamples.set('favouriteCorner', () => {
+    const current = source.value + '/' + studioLang;
+    if (current !== previous) syncStar();
+    previous = current;
+  });
 }
 
 function initCardFrameGallery() {

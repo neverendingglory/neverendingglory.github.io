@@ -3617,7 +3617,7 @@ function installLabShell(open, dlg) {
   }
   mode.onchange = update;
   update();
-  document.querySelector('#sDieCutShape').after(makeLabButton('Design a custom cut', () => open('Cuts')));
+  labEl('shapeSamples').after(makeLabButton('Design a custom cut', () => open('Cuts')));
   observeLabLocale(dlg);
 }
 let motionTiltHandler = null;

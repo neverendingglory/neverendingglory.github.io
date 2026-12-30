@@ -1333,7 +1333,7 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
 .toggleMotionTilt .holo-glare {
   opacity: 0.6;
 }
-#sDieCutShape + button {
+#shapeSamples + button {
   font-size: 11px;
   text-decoration: underline;
 }
