@@ -1153,7 +1153,8 @@ function installArtSectionNav() {
 
 function installStudioSectionNav(pane, links) {
   const inspector = labEl('stickerPanes').parentElement;
-  const scrollHost = () => inspector.scrollHeight > inspector.clientHeight ? inspector : document.scrollingElement;
+  const scrollHost = () => pane.closest('.backing-scroll') ||
+    (inspector.scrollHeight > inspector.clientHeight ? inspector : document.scrollingElement);
   const nav = document.createElement('nav');
   nav.className = 'studio-section-nav';
   nav.id = pane.id === 'stab-colors' ? 'artSectionNav' : pane.id+'-nav';
@@ -1164,7 +1165,7 @@ function installStudioSectionNav(pane, links) {
   let requested = -1;
   // Compute the exposed top edge even before a sticky tab reaches its pinned position.
   function sectionInset(scroller) {
-    if (scroller === inspector) return inspector.getBoundingClientRect().top + nav.offsetHeight;
+    if (scroller !== document.scrollingElement) return scroller.getBoundingClientRect().top + nav.offsetHeight;
     const tabs = tab.closest('nav') || tab.parentElement;
     const pinned = getComputedStyle(tabs).position === 'sticky';
     const stage = document.querySelector('main.workbench-desk');
@@ -1206,6 +1207,7 @@ function installStudioSectionNav(pane, links) {
     highlight(current);
     requested = -1;
   }
+  nav.trackSection = trackSection;
   inspector.addEventListener('scroll',trackSection,{passive:true});
   window.addEventListener('scroll',trackSection,{passive:true});
   tab.addEventListener('click', () => {
@@ -1706,7 +1708,7 @@ function installStudioRedesign88() {
       'stab-text': 'crests',
       'stab-colors': 'artwork',
       'stab-background': 'materials',
-      'stab-style': 'palettes',
+      'stab-shape': 'borders',
       'ctab-style': 'patterns',
       'ctab-front': 'logos',
       'ctab-back': 'palettes',

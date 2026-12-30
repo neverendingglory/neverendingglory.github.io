@@ -236,5 +236,5 @@ function installStudioChoices() {
   pane.addEventListener('click', e => {
     if (e.target.closest('[data-kchip]')) syncStudioChoices();
   });
-  document.querySelectorAll('.stab-btn').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.stab === 'border')));
+  document.querySelectorAll('.stab-btn').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.stab === 'colors')));
 }

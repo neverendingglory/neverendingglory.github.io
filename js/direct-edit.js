@@ -124,13 +124,14 @@ function jumpToSidebarControl(side, tab, inputId) {
     const studioBtn = document.querySelector('#workspaceTabs [data-workspace="Studio"]');
     if (studioBtn) studioBtn.click();
   }
-  const sideBtn = labEl(side === 'card' ? 'btnSideCard' : 'btnSideSticker');
-  if (sideBtn) sideBtn.click();
-  const attr = side === 'card' ? 'ctab' : 'stab';
   const owner = inputId && labEl(inputId)?.closest('.stab-pane,.ctab-pane');
   if (owner) tab = owner.id.slice(5);
-  const tabBtn = document.querySelector('[data-' + attr + '="' + tab + '"]');
-  if (tabBtn) tabBtn.click();
+  if (side === 'card' && tab !== 'header') openBackingCardStudio(tab);
+  else {
+    labEl(side === 'card' ? 'btnModeHeader' : 'btnSideSticker').click();
+    const attr = side === 'card' ? 'ctab' : 'stab';
+    document.querySelector('[data-' + attr + '="' + tab + '"]')?.click();
+  }
   if (!inputId) return;
   requestAnimationFrame(() => {
     const el = document.querySelector('[data-choice-for="'+CSS.escape(inputId)+'"]') || labEl(inputId);

@@ -788,8 +788,11 @@ function renderStudioFinder(area, open, previousQuery = '') {
         mode.onchange();
         if (labEl('studioSidebar').classList.contains('is-sidebar-collapsed'))
           labEl('btnToggleSidebar').click();
-        labEl(isCard ? 'btnSideCard' : 'btnSideSticker').click();
-        document.querySelector('[data-' + side + '="' + tab + '"]').click();
+        if (isCard && tab !== 'header') openBackingCardStudio(tab);
+        else {
+          labEl(isCard ? 'btnModeHeader' : 'btnSideSticker').click();
+          document.querySelector('[data-' + side + '="' + tab + '"]').click();
+        }
         for (let a = el.parentElement; a; a = a.parentElement) {
           if (a.tagName === 'DETAILS') a.open = true;
           if (a.classList && a.classList.contains('is-collapsed')) {
@@ -878,7 +881,7 @@ function restoreSidebarTabs() {
     tabs.find((b) => b.dataset[a] === readStudioPref(a, ''))?.click();
     for (const b of tabs) b.addEventListener('click', () => writeStudioPref(a, b.dataset[a]));
   }
-  if (readStudioPref('side', 'sticker') === 'card') labEl('btnSideCard').click();
+  if (document.body.dataset.workspace === 'Studio') ui.sidebarPanel = 'sticker';
   for (const side of ['Sticker', 'Card'])
     labEl('btnSide' + side).addEventListener('click', () => writeStudioPref('side', side.toLowerCase()));
 }

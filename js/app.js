@@ -1283,6 +1283,8 @@ function init() {
       }
     });
   }
+  labEl('studioBox').onclick = () => openBoxStudio99();
+  labEl('studioKitView').onclick = openStudioKit;
   let beforePackaging = null;
   const packaging = mode => mode === 'header-card' || mode === 'ofuda';
   const inspector = document.getElementById('cardPanes').parentElement;
@@ -1293,6 +1295,15 @@ function init() {
         document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
       }
       const workspace = document.body.dataset.workspace;
+      if (workspace === 'Studio' && ['card-front','card-back','spread'].includes(nextMode)) {
+        openBackingCardStudio(nextMode === 'card-back' ? 'back' : nextMode === 'spread' ? 'style' : 'front');
+        return;
+      }
+      if (workspace === 'Studio' && event.isTrusted && packaging(nextMode)) {
+        if (nextMode === 'header-card') openHeader42();
+        else openOfudaStudio();
+        return;
+      }
       // Automatic switches (such as opening Details) are temporary.
       if (workspace === 'Create' && event.isTrusted && window._workspaceMemory92) {
         window._workspaceMemory92.createView = nextMode;
@@ -1373,7 +1384,7 @@ function init() {
     if (typeof syncSelectedProductHighlight71 === 'function') syncSelectedProductHighlight71(document.getElementById('previewMount'));
   });
   document.getElementById('btnSideCard').addEventListener('click', () => {
-    if (document.body.dataset.workspace === 'Studio') return document.getElementById('btnModeSpread').click();
+    if (document.body.dataset.workspace === 'Studio') return openBackingCardStudio();
     ui.sidebarPanel = 'card';
     ui.selectedProduct71 = 'card-front';
     syncModeUI();

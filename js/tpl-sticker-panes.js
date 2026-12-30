@@ -4,28 +4,7 @@
 // yes this is a big template literal. beats running a local dev server just to make a sticker.
 const TPL_STICKER_PANES = `
 
-          <div id="stab-style" class="stab-pane hidden space-y-2.5">
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
-              <div class="grid grid-cols-2 gap-1.5">
-                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold Trim</span><input id="sGold" type="color" class="w-5 h-5" /></label>
-                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Accent</span><input id="sAccent" type="color" class="w-5 h-5" /></label>
-              </div>
-              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi-muted">Dentōshoku Pigments</span>
-                  <button id="btnScreenEyeDropper" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Sample any pixel from your screen into Primary color">Eyedropper</button>
-                </div>
-                <div id="dentoshokuSwatches" class="grid grid-cols-6 gap-1"></div>
-                <div class="flex gap-1 pt-1">
-                  <select id="sKasaneSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 text-[10.5px] text-sumi"></select>
-                  <button type="button" class="ink-btn px-2" id="applyKasaneSeal">Apply to seal</button>
-                  <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway to the project designs">Apply to all designs</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- STAB 1: BORDER -->
-          <div id="stab-border" class="stab-pane space-y-2.5">
+          <div id="stab-shape" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Seal shape</span>
                   <select id="sDieCutShape" aria-label="Seal shape" class="folio-field text-[11px]">
                     <option value="square">Square Seal</option>
@@ -43,6 +22,9 @@ const TPL_STICKER_PANES = `
                   Round square corners · 1.2 mm
                 </label>
             </div>
+          </div>
+          <!-- STAB 1: BORDER -->
+          <div id="stab-border" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
               <select id="sBorderStyle" hidden></select>
               <div class="cornerChoice">
@@ -79,6 +61,64 @@ const TPL_STICKER_PANES = `
                 Woodblock border
               </label>
               </details>
+            </div>
+            <div class="folio-card p-2.5 space-y-2">
+              <div class="flex items-center justify-between border-b border-brass-hair pb-1">
+                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Japanese seal</span>
+                <select aria-label="Japanese seal mode" id="sCrestMode" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[11px] text-sumi">
+                  <option value="kanji">Kanji / Text</option>
+                  <option value="kamon">Emblem</option>
+                  <option value="custom">Custom PNG/SVG</option>
+                  <option value="none">Hidden</option>
+                </select>
+              </div>
+              <div id="boxKanji" class="space-y-2">
+                  <input aria-label="Seal text" id="sKanjiText" type="text" maxlength="4" class="w-16 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-center font-serif text-base font-bold text-oxblood" />
+                  <select id="sKanjiFont" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi"></select>
+                <div id="kanjiChips" class="grid grid-cols-6 gap-1"></div>
+              <details class="pressFine"><summary>Fine adjustments</summary>
+                <div><div class="folio-range-row"><span>Brush Thickening</span><span id="vKanjiThick" class="folio-val">3.5</span></div><input id="sKanjiThick" type="range" min="0" max="10" step="0.5" value="3.5" class="w-full" /></div>
+              </details>
+              </div>
+              <div id="boxKamon" class="hidden">
+                <select id="sKamonType" class="folio-field"></select>
+              </div>
+              <div id="boxCustomCrest" class="hidden flex items-center gap-1.5">
+                <label class="flex-1 text-center py-1 px-2 rounded-[2px] bg-washi-well hover:bg-brass-wash border border-dashed border-brass-dark text-[11px] text-sumi cursor-pointer">
+                  Upload Crest Logo (PNG/SVG)
+                  <input id="inpCrestCustom" type="file" accept="image/png,image/svg+xml,image/webp" class="hidden" />
+                </label>
+                <button id="btnTraceCrestSvg" type="button" class="ink-btn px-1.5 py-1 text-brass-dark text-[10px] font-semibold" title="Trace uploaded raster PNG into pure vector SVG paths via imagetracerjs">Vectorize</button>
+                <button id="btnClearCrestCustom" type="button" class="ink-btn px-2 py-1 text-oxblood text-[10px] font-semibold" title="Remove uploaded custom crest image">Clear</button>
+              </div>
+              <select id="sCrestShape" class="folio-field-sm">
+                <option value="double-circle">Double Circle</option>
+                <option value="single-circle">Single Circle</option>
+                <option value="octagon">Octagon</option>
+                <option value="square">Rounded Square</option>
+                <option value="diamond">Diamond</option>
+                <option value="hanko">Hand-Carved Vermilion Hanko (Square)</option>
+                <option value="hanko-gourd">Hand-Carved Vermilion Gourd (Hyōtan)</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold Trim</span><input id="sGold" type="color" class="w-5 h-5" /></label>
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Accent</span><input id="sAccent" type="color" class="w-5 h-5" /></label>
+              </div>
+              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi-muted">Dentōshoku Pigments</span>
+                  <button id="btnScreenEyeDropper" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Sample any pixel from your screen into Primary color">Eyedropper</button>
+                </div>
+                <div id="dentoshokuSwatches" class="grid grid-cols-6 gap-1"></div>
+                <div class="flex gap-1 pt-1">
+                  <select id="sKasaneSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 text-[10.5px] text-sumi"></select>
+                  <button type="button" class="ink-btn px-2" id="applyKasaneSeal">Apply to seal</button>
+                  <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway to the project designs">Apply to all designs</button>
+                </div>
+              </div>
             </div>
           </div>
           <!-- STAB 2: TEXT & FONTS -->
@@ -144,46 +184,6 @@ const TPL_STICKER_PANES = `
               </details>
             </div>
 
-            <div class="folio-card p-2.5 space-y-2">
-              <div class="flex items-center justify-between border-b border-brass-hair pb-1">
-                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Japanese seal</span>
-                <select aria-label="Japanese seal mode" id="sCrestMode" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[11px] text-sumi">
-                  <option value="kanji">Kanji / Text</option>
-                  <option value="kamon">Emblem</option>
-                  <option value="custom">Custom PNG/SVG</option>
-                  <option value="none">Hidden</option>
-                </select>
-              </div>
-              <div id="boxKanji" class="space-y-2">
-                  <input aria-label="Seal text" id="sKanjiText" type="text" maxlength="4" class="w-16 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-center font-serif text-base font-bold text-oxblood" />
-                  <select id="sKanjiFont" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi"></select>
-                <div id="kanjiChips" class="grid grid-cols-6 gap-1"></div>
-              <details class="pressFine"><summary>Fine adjustments</summary>
-                <div><div class="folio-range-row"><span>Brush Thickening</span><span id="vKanjiThick" class="folio-val">3.5</span></div><input id="sKanjiThick" type="range" min="0" max="10" step="0.5" value="3.5" class="w-full" /></div>
-              </details>
-              </div>
-              <div id="boxKamon" class="hidden">
-                <select id="sKamonType" class="folio-field"></select>
-              </div>
-              <div id="boxCustomCrest" class="hidden flex items-center gap-1.5">
-                <label class="flex-1 text-center py-1 px-2 rounded-[2px] bg-washi-well hover:bg-brass-wash border border-dashed border-brass-dark text-[11px] text-sumi cursor-pointer">
-                  Upload Crest Logo (PNG/SVG)
-                  <input id="inpCrestCustom" type="file" accept="image/png,image/svg+xml,image/webp" class="hidden" />
-                </label>
-                <button id="btnTraceCrestSvg" type="button" class="ink-btn px-1.5 py-1 text-brass-dark text-[10px] font-semibold" title="Trace uploaded raster PNG into pure vector SVG paths via imagetracerjs">Vectorize</button>
-                <button id="btnClearCrestCustom" type="button" class="ink-btn px-2 py-1 text-oxblood text-[10px] font-semibold" title="Remove uploaded custom crest image">Clear</button>
-              </div>
-              <select id="sCrestShape" class="folio-field-sm">
-                <option value="double-circle">Double Circle</option>
-                <option value="single-circle">Single Circle</option>
-                <option value="octagon">Octagon</option>
-                <option value="square">Rounded Square</option>
-                <option value="diamond">Diamond</option>
-                <option value="hanko">Hand-Carved Vermilion Hanko (Square)</option>
-                <option value="hanko-gourd">Hand-Carved Vermilion Gourd (Hyōtan)</option>
-                <option value="none">None</option>
-              </select>
-            </div>
 
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Number badge</span>
@@ -213,7 +213,7 @@ const TPL_STICKER_PANES = `
                 <input id="inpLocalFont" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
           </div>
           <!-- STAB 3: ART & CENTER -->
-          <div id="stab-colors" class="stab-pane hidden space-y-2.5">
+          <div id="stab-colors" class="stab-pane space-y-2.5">
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork</span>

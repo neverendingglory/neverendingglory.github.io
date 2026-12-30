@@ -119,7 +119,12 @@ function syncProductFamily() {
     if (studio) {
       strip.dataset.product = isCard ? 'card' : view.hidden ? 'other' : 'seal';
       kit.setAttribute('aria-label',kit.textContent);
-      spread.setAttribute('aria-label',spread.textContent);
+      spread.textContent = pickEnJa('Card','台紙');
+      spread.title = pickEnJa('Backing Card Studio','台紙工房');
+      spread.setAttribute('aria-label',spread.title);
+      spread.setAttribute('aria-haspopup','dialog');
+      labEl('studioBox').textContent = pickEnJa('Box','箱');
+      labEl('studioKitView').textContent = pickEnJa('Full kit','フルキット');
     }
   }
   const active = strip.querySelector('[data-mode="' + ui.mode + '"]');

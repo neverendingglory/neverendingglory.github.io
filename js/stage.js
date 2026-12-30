@@ -730,6 +730,7 @@ function renderStageNow() {
   const hadScrollOffset = prevScrollLeft > 1 || prevScrollTop > 1;
   try {
     renderStageNowBody();
+    document.getElementById('backingStudio')?.refreshProof?.();
   } finally {
     if (stageSc) {
       if (hadScrollOffset) {
