@@ -3108,55 +3108,79 @@ body[data-theme] #pressLab .lab-fav-header-btn76[hidden] {
 @media(max-width:760px) {
   #pressLab .materialExtras :is(summary,button) {min-height:44px}
   #pressLab .materialExtras .labTools > button {white-space:normal;flex:1 1 130px}
-  #pressLab .labTools #borderSearchInput {grid-column:1/-1}
-}
-#pressLab > section:has(#borderSearchInput) > .labTools {
-  gap: 6px;
-  align-items: center;
-}
-#pressLab .labTools #borderSearchInput { flex: 1 1 140px; max-width: 260px; }
-#pressLab .labTools #groups32 { min-width: 0; max-width: 100%; }
-#pressLab > section:has(#borderSearchInput) > p { margin-block: 6px; }
-#pressLab > section:has(#borderSearchInput) > .labActions {
-  padding-block: 6px;
-  margin-bottom: 8px;
-  gap: 6px;
-}
-#pressLab > section:has(#borderSearchInput) > .labGrid {
-  align-content: start;
-  gap: 8px;
 }
 
-@media (min-width:641px) and (max-width:1023px) {
-  #pressLab .labTools:has(#borderSearchInput) > button {
-    font-size:12px;
-    padding-inline:4px;
-    white-space:normal;
-  }
-  #pressLab .labTools #borderSearchInput {flex-basis:110px}
+/* One scroll surface. The plate stays alongside the catalogue, or above it on phones. */
+#pressLab .borderDesk {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(310px, 45%);
+  gap:var(--hp-space-3);
+  align-items:start;
 }
-@media (max-width:640px) {
-  #pressLab > section:has(#borderSearchInput) > .labTools {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:8px;
-  }
-  #pressLab .labTools:has(#borderSearchInput) > output {grid-column:1/-1}
-  #pressLab .labTools #borderSearchInput,
-  #pressLab .labTools #groups32 {
-    width:100%;
-    min-width:0;
-    font-size:16px;
-    min-height:44px;
-  }
-  #pressLab .labTools:has(#borderSearchInput) > button {
-    min-width:0;
-    min-height:44px;
+#pressLab .borderDesk .labGrid {
+  grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));
+  gap:8px;
+  padding:4px;
+}
+#pressLab .borderDesk h3 {
+  grid-column:1/-1;
+  margin:6px 0 0;
+  padding-bottom:5px;
+  border-bottom:1px solid var(--hp-brass-rule);
+  color:var(--ink);
+  font:600 14px/1.4 var(--hp-ui);
+}
+#pressLab .borderDesk .labGrid article button:first-child {
+  padding:7px;
+  gap:5px;
+  text-align:center;
+  justify-content:center;
+}
+#pressLab .borderDesk .starred .sb-card-title4235::before {content:'★ ';color:var(--red)}
+#pressLab .borderDesk [aria-current=true] {border-color:var(--ink)}
+#pressLab .borderDesk .sample-book-stage4235 {
+  position:sticky;
+  top:0;
+  z-index:2;
+  margin:0;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  background:var(--sheet);
+  text-align:center;
+}
+#pressLab .borderDesk .sb-stage-thumbs4235 {justify-content:center;min-width:0}
+#pressLab .borderDesk .sb-stage-card4235 {width:min(100%,42dvh);min-width:0}
+#pressLab .borderDesk .labThumb {width:100%;height:auto;aspect-ratio:1;min-width:0}
+#pressLab .borderDesk .sb-stage-info4235 {min-width:0;overflow-wrap:anywhere}
+#pressLab .borderDesk .sb-stage-note4235 {margin:0}
+#pressLab .borderDesk .sb-stage-kicker4235[hidden] {display:none}
+#pressLab .borderDesk :is(.labActions,.sb-stage-controls4235) {
+  position:static;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:0;
+  padding:0;
+  border:0;
+}
+#pressLab .borderDesk button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--red)}
+#pressLab .borderDesk button:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:900px) {
+  #pressLab .borderDesk {grid-template-columns:minmax(0,1fr)}
+  #pressLab .borderDesk .sample-book-stage4235 {
+    grid-row:1;
+    grid-template-columns:42% minmax(0,1fr);
     padding:6px;
-    align-self:stretch;
-    white-space:normal;
-    overflow-wrap:anywhere;
+    gap:4px;
   }
+  #pressLab .borderDesk .labActions {grid-column:1/-1}
+  #pressLab .borderDesk .sb-stage-note4235 {display:none}
+  #pressLab .borderDesk .sb-stage-card4235 {width:min(100%,18dvh)}
+  #pressLab .borderDesk :is(button,.sb-cmp-toggle4235) {min-height:44px;white-space:normal}
+  #pressLab .borderDesk .labGrid {grid-template-columns:repeat(auto-fit,minmax(min(122px,46%),1fr))}
+  #pressLab .borderDesk article {scroll-margin-top:40dvh}
+}
+@media(max-height:600px) {
+  #pressLab .borderDesk .sample-book-stage4235 {position:static}
 }
 
 .lab-tool-context76 {

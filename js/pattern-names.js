@@ -137,61 +137,7 @@ function renderPatternQuickStrip(key) {
  ${buildStickerCornerSVG({ cornerStyle: key, gold, accent: ink }, 1, 40, 0.7, 1)}`;
   return svg;
 }
-function mountBorderSearchBar(tools, grid, items, sheet) {
-  const input = document.createElement('input'),
-    groups = document.createElement('select'),
-    count = document.createElement('output');
-  input.type = 'search';
-  input.id = 'borderSearchInput';
-  input.placeholder = tUi('Search patterns');
-  input.setAttribute('aria-label', input.placeholder);
-  groups.id = 'groups32';
-  groups.setAttribute('aria-label', tUi('All patterns'));
-  ['All patterns', 'Classic patterns', 'Monster motifs'].forEach((k, i) =>
-    groups.add(new Option(tUi(k), String(i)))
-  );
-  const norm = (s) =>
-    s
-      .toLowerCase()
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
-  const keys = items.map((item, i) =>
-    norm(
-      PATTERN_CATALOG_MAP.get(item.style.borderStyle).labels.join(' ') +
-        (i >= 18 ? ' horror monster 怪奇' : '')
-    )
-  );
-  const update = () => {
-    const q = norm(input.value);
-    let n = 0;
-    items.forEach((item, i) => {
-      const p = PATTERN_CATALOG_MAP.get(item.style.borderStyle);
-      const match =
-        (!q || (/^\d+$/.test(q) ? +p.number === +q : keys[i].includes(q))) &&
-        (groups.value === '0' || (groups.value === '1' ? +p.number <= 18 : +p.number > 18));
-      grid.children[i].hidden = !match;
-      if (match) n++;
-    });
-    count.textContent = n ? n + ' / ' + items.length : tUi('No matching patterns');
-    sheet.disabled = !n;
-    if (grid.querySelector('.selected[hidden]')) {
-      grid.querySelector('.selected').classList.remove('selected');
-      labEl('labChoice').textContent = pickLocaleLabel(
-        LAB_I18N_WORDS.get('Choose a design') || [
-          'Choose a design',
-          'デザインを選択',
-          '選擇設計',
-          '选择设计',
-          '디자인 선택',
-          'เลือกแบบ',
-        ]
-      );
-      labEl('labApply').disabled = labEl('labAll').disabled = true;
-    }
-  };
-  input.oninput = groups.onchange = update;
-  count.textContent = items.length + ' / ' + items.length;
+function mountPatternGuide(tools) {
   const guide = makeLabButton(tUi('Pattern guide PNG'), async () => {
     guide.disabled = true;
     try {
@@ -203,7 +149,7 @@ function mountBorderSearchBar(tools, grid, items, sheet) {
     }
   });
   guide.id = 'exportPatternGuidePng';
-  tools.append(input, groups, count, guide);
+  tools.append(guide);
 }
 const syncFoilControlLabels = `Engraving|銅版画|銅版畫|铜版画|동판화|ภาพแกะสลัก
 Manga ink|漫画のペン画|漫畫墨線|漫画墨线|만화 펜화|เส้นหมึกมังงะ

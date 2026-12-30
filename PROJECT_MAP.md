@@ -158,3 +158,7 @@ When a change moves a feature or adds a key entry point or test, update the affe
 ## Offline interaction audit
 
 Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-audit/README.md` for scope, checkpoints, selective retries and gallery generation. Reviewed findings live in `BUG_BACKLOG.md`. Generated captures and traces stay under the Git-ignored `qa/ui-audit/results/`.
+
+## Design Lab borders
+
+`js/workshop.js` owns the border patch, plate/series actions and sheet export. `mountMaterialSampleBook4235` in `js/galleries.js` groups catalogue records, previews and inspects them, and uses the existing preset favourites store. `js/pattern-names.js` supplies pattern strips and the guide. Keep catalogue indices independent of heading nodes. Responsive rules live under `.borderDesk` in `css/printshop.css`.

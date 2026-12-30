@@ -1571,13 +1571,12 @@ function installWorkshop() {
     }
     const sheet = document.createElement('button');
     if (tab === 'Borders') {
-      mountBorderSearchBar(tools, grid, items, sheet);
-      const sashBtn = makeLabButton(pickEnJa('Sashiko Studio · 刺し子', '刺し子工房'), () => {
+      mountPatternGuide(tools);
+      const sashBtn = makeLabButton(pickEnJa('Sashiko Studio', '刺し子工房'), () => {
         enterLabDetail(area, back => renderSashikoStudioPanel37(area, s, back), () => open('Borders', true));
       });
       sashBtn.id = 'btnOpenSashikoStudio37';
-      sashBtn.className = 'primary';
-      const encBtn = makeLabButton(pickEnJa('Pattern Encyclopaedia · 和柄図鑑', '和柄・文様図鑑'), () => {
+      const encBtn = makeLabButton(pickEnJa('Pattern Encyclopaedia', '文様図鑑'), () => {
         area.replaceChildren();
         renderPatternEncyclopaediaPanel40(area, s, () => open('Borders', true));
       });
@@ -1586,15 +1585,10 @@ function installWorkshop() {
     }
     sheet.textContent = 'Contact sheet PNG';
     sheet.onclick = async () => {
-      const chosen = items.filter((_, i) => grid.children[i].classList.contains('starred'));
+      const chosen = tab === 'Borders' ? items : items.filter((_, i) => grid.children[i].classList.contains('starred'));
       sheet.disabled = true;
       try {
-        const views =
-          tab === 'Borders'
-            ? items.filter((_, i) => !grid.children[i].hidden)
-            : chosen.length
-              ? chosen
-              : items;
+        const views = chosen.length ? chosen : items;
         await exportContactSheet(s, views, sheet, tab);
       } catch (e) {
         await studioAlert('Could not create contact sheet. ' + (e.message || ''), 'Contact Sheet');
@@ -1755,7 +1749,7 @@ function installWorkshop() {
         if (isFoil ? child !== tools.firstElementChild : child.tagName === 'BUTTON') row.append(child);
       }
       if (isFoil) extras.append(area.querySelector('.reflectiveLayers'));
-      else labEl('groups32').hidden = true;
+      else tools.remove();
       area.querySelector(':scope > p')?.remove();
       labEl('labChoice').classList.add('lab-heading-hidden');
       labEl('labChoice').setAttribute('aria-live','polite');
@@ -1772,7 +1766,6 @@ function installWorkshop() {
         items,
         sticker: s,
         sheetBtn: sheet,
-        syncSelectEl: isFoil ? null : labEl('groups32'),
         onSelectRecord: (rec) => {
           selected = rec.item;
           labEl('labChoice').textContent = rec.item.name;

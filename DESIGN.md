@@ -64,3 +64,9 @@ Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, ne
 - Don't put explanatory subtitles inside buttons or bloat cards with redundant help paragraphs.
 - Don't introduce generic SaaS blues/purples, glassmorphism blur on panels, or decorative drop shadows on flat cards.
 - Don't duplicate controls across panels without a clear workflow reason, and don't add external runtime dependencies or CDN fonts.
+
+## Visual selection and workspace ownership
+
+Show appearance-driven choices with representative previews before application. Reuse actual renderers, consistent artwork and framing, lazy loading and cached assets. Keep accessible names, visible keyboard focus and distinct current and proposed states. Explain the affected products and sides. A preview must leave project data and undo history intact.
+
+Create assembles a quick design. Studio refines its artwork. Design Lab authors and browses reusable assets. Production prepares, proofs and validates the print job. Global Export generates files using the shared settings.

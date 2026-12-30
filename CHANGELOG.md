@@ -1,3 +1,7 @@
+## 42.94
+
+- Design Lab groups all 28 borders beside a live preview. Choose a strip to preview, compare, inspect, favourite or apply. The pattern guide and contact sheet remain in Pattern tools & export.
+
 ## 42.93
 
 - Design Lab Artwork imports a fitted draft. Raster images support background removal and trimming. Applying replaces the seal artwork, while Discard leaves the seal untouched.

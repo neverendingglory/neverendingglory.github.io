@@ -1933,16 +1933,6 @@ body.theme-sumi-night ::-webkit-scrollbar-thumb:hover {
 #seriesNamesStatus {
   color: #a42019;
 }
-#pressLab input#borderSearchInput {
-  min-width: 0;
-  width: clamp(145px, 28vw, 260px);
-  background: #fffdf6;
-  border: 1px solid #b4a488;
-  color: #321b14;
-  border-radius: 4px;
-  padding: 7px 9px;
-  font-size: 14px;
-}
 #pressLab .labGrid article[hidden] {
   display: none;
 }

@@ -2267,7 +2267,6 @@ function mountMaterialSampleBook4235(config) {
     onSelectRecord,
     onApplyRecord,
     onResetSelection,
-    syncSelectEl,
   } = config;
 
   const records = buildMaterialSpecimenRecords4235(bookKind, items, sticker);
@@ -2294,7 +2293,25 @@ function mountMaterialSampleBook4235(config) {
         '<button type="button" class="sb-inspect-btn4235" data-sb-inspect-stage disabled>' + escXml(pickEnJa('Inspect 4×', '拡大見本')) + '</button>' +
       '</div>' +
     '</div>';
-  grid.before(previewBox);
+  const borders = bookKind === 'border';
+  let favourite;
+  if (borders) {
+    const desk = document.createElement('div');
+    desk.className = 'borderDesk';
+    grid.setAttribute('aria-label', bookTitle + pickEnJa(
+      '. Use arrows to browse, Enter to preview, F to favourite and I to inspect.',
+      '。矢印で移動、Enterでプレビュー、Fでお気に入り、Iで拡大。'
+    ));
+    grid.before(desk);
+    desk.append(grid, previewBox);
+    const actions = area.querySelector('.labActions');
+    favourite = document.createElement('button');
+    favourite.type = 'button';
+    actions.querySelector('#labAll').before(favourite);
+    previewBox.append(actions);
+    previewBox.querySelector('.sb-stage-kicker4235').hidden = true;
+    previewBox.querySelector('[data-sb-name]').setAttribute('aria-live', 'polite');
+  } else grid.before(previewBox);
 
   const beforeWrap = previewBox.querySelector('.sb-stage-before4235');
   const beforeThumb = previewBox.querySelector('[data-sb-before]');
@@ -2311,22 +2328,26 @@ function mountMaterialSampleBook4235(config) {
   let selectedRec = null;
   const renderLiveStage = (rec) => {
     const shown = rec || activeRec;
-    if (!beforeThumb.dataset.rendered) {
+    if (cmpChk.checked && !beforeThumb.dataset.rendered) {
       beforeThumb.innerHTML = labPreview({ ...sticker });
       beforeThumb.dataset.rendered = '1';
     }
     beforeWrap.hidden = !cmpChk.checked;
     if (shown) {
-      afterThumb.innerHTML = shown.renderCharacter();
+      afterThumb.innerHTML = borders && !rec ? labPreview({ ...sticker }) : shown.renderCharacter();
       afterLbl.textContent = rec
         ? rec.catCode + ' · ' + pickEnJa('Preview', 'プレビュー')
         : shown.catCode + ' · ' + pickEnJa('Current', '現在');
       codeEl.textContent = shown.catCode;
       catEl.textContent = sbLoc4235(shown.category);
       nameEl.textContent = shown.primaryName + (shown.secondaryName && shown.secondaryName !== shown.primaryName ? ' · ' + shown.secondaryName : '');
-      noteEl.textContent = shown.note;
+      noteEl.textContent = borders
+        ? pickEnJa('Apply sets a band border and matching corners.', '帯枠と同じ柄の四隅を適用します。')
+        : shown.note;
       stageInspectBtn.disabled = false;
     } else {
+      nameEl.textContent = bookTitle;
+      noteEl.textContent = '';
       afterThumb.innerHTML = labPreview({ ...sticker });
       afterLbl.textContent = pickEnJa('Current', '現在');
       codeEl.textContent = '—';
@@ -2342,9 +2363,8 @@ function mountMaterialSampleBook4235(config) {
   filterStrip.setAttribute('role', 'toolbar');
   filterStrip.setAttribute('aria-label', pickEnJa('Sample book filters', '素材見本帳フィルター'));
 
-  let searchInput = bookKind === 'border' ? tools.querySelector('#borderSearchInput') : null;
-  let countOut = bookKind === 'border' ? tools.querySelector('output') : null;
-  if (!searchInput) {
+  let searchInput, countOut;
+  if (!borders) {
     searchInput = document.createElement('input');
     searchInput.type = 'search';
     searchInput.id = bookKind === 'foil' ? 'foilSearchInput4235' : 'patternSearchInput4235';
@@ -2363,7 +2383,7 @@ function mountMaterialSampleBook4235(config) {
       ? ['all', 'favs', 'prism', 'metallic', 'sparkle', 'specialty']
       : bookKind === 'pattern'
         ? ['all', 'favs', 'recent', 'effect', 'wagara', 'monster']
-        : ['all', 'favs', 'wagara', 'monster'];
+        : [];
 
   let activeCat = 'all';
   const pillMap = new Map();
@@ -2377,15 +2397,12 @@ function mountMaterialSampleBook4235(config) {
     pill.onclick = () => {
       activeCat = ck;
       for (const [k, b] of pillMap.entries()) b.setAttribute('aria-pressed', String(k === ck));
-      if (syncSelectEl && bookKind === 'border') {
-        syncSelectEl.value = ck === 'wagara' ? '1' : ck === 'monster' ? '2' : '0';
-      }
       applyFilter();
     };
     pillMap.set(ck, pill);
     filterStrip.append(pill);
   }
-  previewBox.after(filterStrip);
+  if (!borders) previewBox.after(filterStrip);
 
   // 3. Lazy SVG preview renderer (renders only visible cards in small batches)
   const tileEls = [];
@@ -2404,7 +2421,7 @@ function mountMaterialSampleBook4235(config) {
   };
 
   let observer = null;
-  if (typeof IntersectionObserver === 'function') {
+  if (!borders && typeof IntersectionObserver === 'function') {
     observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -2422,6 +2439,13 @@ function mountMaterialSampleBook4235(config) {
 
   const refreshFavStars = () => {
     const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
+    if (favourite) {
+      const shown = selectedRec || activeRec;
+      favourite.disabled = !shown;
+      const on = !!shown && favs.has(shown.key);
+      favourite.setAttribute('aria-pressed', String(on));
+      favourite.textContent = (on ? '★ ' : '☆ ') + pickEnJa('Favourite', 'お気に入り');
+    }
     records.forEach((rec, i) => {
       const tile = tileEls[i];
       if (!tile) return;
@@ -2436,6 +2460,14 @@ function mountMaterialSampleBook4235(config) {
     });
   };
 
+  const toggleStar = (rec) => {
+    if (!rec) return;
+    togglePresetFav73(browserKey, rec.key);
+    refreshFavStars();
+    if (!borders) applyFilter();
+  };
+  if (favourite) favourite.onclick = () => toggleStar(selectedRec || activeRec);
+
   const selectRecord = (rec) => {
     selectedRec = rec;
     grid.querySelector('.selected')?.classList.remove('selected');
@@ -2447,6 +2479,7 @@ function mountMaterialSampleBook4235(config) {
       tile.querySelector('button')?.setAttribute('aria-pressed', 'true');
     }
     renderLiveStage(rec);
+    if (borders) refreshFavStars();
     if (typeof onSelectRecord === 'function') onSelectRecord(rec);
   };
 
@@ -2502,10 +2535,24 @@ function mountMaterialSampleBook4235(config) {
     const thumb = document.createElement('span');
     thumb.className = 'labThumb sb-specimen-thumb4235';
 
-    btn.append(headMeta, thumb);
-    if (bookKind === 'border') {
+    if (borders) {
+      if (records[i - 1]?.category !== rec.category) {
+        const heading = document.createElement('h3');
+        heading.textContent = sbLoc4235(rec.category);
+        grid.append(heading);
+      }
       btn.append(renderPatternQuickStrip(rec.key));
-    }
+      btn.tabIndex = i === (activeRec?.index ?? 0) ? 0 : -1;
+      btn.onfocus = () => {
+        const previous = grid.querySelector('button[tabindex="0"]');
+        if (previous) previous.tabIndex = -1;
+        btn.tabIndex = 0;
+      };
+      if (rec.isCurrent) {
+        btn.setAttribute('aria-current', 'true');
+        btn.append(headMeta.querySelector('.sb-card-active4235'));
+      }
+    } else btn.append(headMeta, thumb);
 
     if (rec.secondaryName && rec.secondaryName !== rec.primaryName && bookKind !== 'border') {
       const sub = document.createElement('span');
@@ -2523,51 +2570,53 @@ function mountMaterialSampleBook4235(config) {
     btn.onclick = () => selectRecord(rec);
     btn.ondblclick = () => openInspectorFor(rec, btn);
 
-    // Non-button accessible overlay controls (keeps `.labGrid article button` strictly 1:1)
-    const favCtrl = document.createElement('span');
-    favCtrl.setAttribute('role', 'button');
-    favCtrl.tabIndex = 0;
-    favCtrl.className = 'sb-card-fav4235' + (initialFavs.has(rec.key) ? ' is-fav' : '');
-    favCtrl.dataset.sbFav4235 = rec.key;
-    favCtrl.textContent = initialFavs.has(rec.key) ? '★' : '☆';
-    favCtrl.setAttribute('aria-pressed', String(initialFavs.has(rec.key)));
-    favCtrl.setAttribute('aria-label', pickEnJa('Toggle favourite: ', 'お気に入り切替: ') + rec.primaryName);
-    favCtrl.title = pickEnJa('Favourite (F)', 'お気に入り (F)');
-    const doFav = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof togglePresetFav73 === 'function') togglePresetFav73(browserKey, rec.key);
-      refreshFavStars();
-      applyFilter();
-    };
-    favCtrl.onclick = doFav;
-    favCtrl.onkeydown = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') doFav(e);
-    };
+    if (borders) tile.append(btn);
+    else {
+      // Non-button accessible overlay controls (keeps `.labGrid article button` strictly 1:1)
+      const favCtrl = document.createElement('span');
+      favCtrl.setAttribute('role', 'button');
+      favCtrl.tabIndex = 0;
+      favCtrl.className = 'sb-card-fav4235' + (initialFavs.has(rec.key) ? ' is-fav' : '');
+      favCtrl.dataset.sbFav4235 = rec.key;
+      favCtrl.textContent = initialFavs.has(rec.key) ? '★' : '☆';
+      favCtrl.setAttribute('aria-pressed', String(initialFavs.has(rec.key)));
+      favCtrl.setAttribute('aria-label', pickEnJa('Toggle favourite: ', 'お気に入り切替: ') + rec.primaryName);
+      favCtrl.title = pickEnJa('Favourite (F)', 'お気に入り (F)');
+      const doFav = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleStar(rec);
+      };
+      favCtrl.onclick = doFav;
+      favCtrl.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') doFav(e);
+      };
 
-    const inspCtrl = document.createElement('span');
-    inspCtrl.setAttribute('role', 'button');
-    inspCtrl.tabIndex = 0;
-    inspCtrl.className = 'sb-card-inspect4235';
-    inspCtrl.dataset.sbInspect4235 = rec.key;
-    inspCtrl.textContent = '⤢';
-    inspCtrl.setAttribute('aria-label', pickEnJa('Inspect specimen: ', '見本を拡大表示: ') + rec.primaryName);
-    inspCtrl.title = pickEnJa('Inspect 4× (I)', '拡大見本 (I)');
-    const doInsp = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openInspectorFor(rec, btn);
-    };
-    inspCtrl.onclick = doInsp;
-    inspCtrl.onkeydown = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') doInsp(e);
-    };
+      const inspCtrl = document.createElement('span');
+      inspCtrl.setAttribute('role', 'button');
+      inspCtrl.tabIndex = 0;
+      inspCtrl.className = 'sb-card-inspect4235';
+      inspCtrl.dataset.sbInspect4235 = rec.key;
+      inspCtrl.textContent = '⤢';
+      inspCtrl.setAttribute('aria-label', pickEnJa('Inspect specimen: ', '見本を拡大表示: ') + rec.primaryName);
+      inspCtrl.title = pickEnJa('Inspect 4× (I)', '拡大見本 (I)');
+      const doInsp = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openInspectorFor(rec, btn);
+      };
+      inspCtrl.onclick = doInsp;
+      inspCtrl.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') doInsp(e);
+      };
 
-    tile.append(btn, favCtrl, inspCtrl);
+      tile.append(btn, favCtrl, inspCtrl);
+    }
     grid.append(tile);
     tileEls.push(tile);
 
     // Render first 12 immediately; defer the rest via IntersectionObserver
+    if (borders) return;
     if (i < 12 || !observer) {
       renderCardPreview(rec, tile);
     } else {
@@ -2584,6 +2633,7 @@ function mountMaterialSampleBook4235(config) {
       .trim();
 
   const applyFilter = () => {
+    if (borders) return;
     const q = norm(searchInput ? searchInput.value : '');
     const favs = typeof getPresetFavs73 === 'function' ? getPresetFavs73(browserKey) : new Set();
     const recents = typeof getPresetRecents73 === 'function' ? new Set(getPresetRecents73(browserKey)) : new Set();
@@ -2623,15 +2673,6 @@ function mountMaterialSampleBook4235(config) {
   };
 
   if (searchInput) searchInput.oninput = applyFilter;
-  if (syncSelectEl && bookKind === 'border') {
-    syncSelectEl.onchange = () => {
-      const next = syncSelectEl.value === '1' ? 'wagara' : syncSelectEl.value === '2' ? 'monster' : 'all';
-      activeCat = next;
-      for (const [k, b] of pillMap.entries()) b.setAttribute('aria-pressed', String(k === next));
-      applyFilter();
-    };
-  }
-
   // 5. Full keyboard navigation across visible specimen cards (Arrow keys, Home, End, F, I)
   grid.addEventListener('keydown', (e) => {
     const btn = e.target.closest('article > button');
@@ -2645,7 +2686,7 @@ function mountMaterialSampleBook4235(config) {
 
     if (e.key === 'f' || e.key === 'F') {
       e.preventDefault();
-      btn.parentElement.querySelector('[data-sb-fav4235]')?.click();
+      toggleStar(records[Number(btn.parentElement.dataset.sbIdx)]);
       return;
     }
     if (e.key === 'i' || e.key === 'I') {
@@ -2676,6 +2717,7 @@ function mountMaterialSampleBook4235(config) {
   });
 
   renderLiveStage(null);
+  refreshFavStars();
   applyFilter();
 
   return {
@@ -2685,6 +2727,7 @@ function mountMaterialSampleBook4235(config) {
       grid.querySelector('.selected')?.classList.remove('selected');
       grid.querySelectorAll('article > button[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
       renderLiveStage(null);
+      refreshFavStars();
     },
     destroy() {
       if (observer) observer.disconnect();
