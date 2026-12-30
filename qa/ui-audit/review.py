@@ -3,7 +3,7 @@ import os, sys, json
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
-from sweep import ROOT, OUT, LAB, PROD, ST, MENU, HEADER, OFUDA, SIZES, action
+from sweep import ROOT, OUT, LAB, ST, MENU, HEADER, OFUDA, BOX, SIZES, action
 
 AFTER = OUT/'after'
 BASE = {'design':('create',0),'character':('create',2),'details':('create',3),
@@ -115,10 +115,10 @@ def check(size):
                 const css=getComputedStyle(e), a=lum(css.color), b=lum(css.backgroundColor);
                 return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;
             })''')
-            go('#btnModeSpread','[data-ctab=header]','#hcFont42=select')
-            font=p.locator('#hcFont42').input_value()
-            go('[data-ctab=style]','[data-ctab=header]')
-            assert font and p.evaluate('card.hcFont42')==font==p.locator('#hcFont42').input_value()
+            go(LAB,HEADER,'#studio42 nav button:text-is("Front")','#studio42 [data-key=hcFont42]=select')
+            font=p.locator('#studio42 [data-key=hcFont42]').input_value()
+            go('#studio42 nav button:text-is("Size")','#studio42 nav button:text-is("Front")')
+            assert font and p.evaluate('card.hcFont42')==font==p.locator('#studio42 [data-key=hcFont42]').input_value()
         def lab():
             go(ST,*([MENU] if w==390 else []),'#shelf90','visible #drawer90')
             snap('recent')
@@ -176,7 +176,7 @@ def check(size):
                 p.locator(selector).first.wait_for()
                 targets(selector)
                 go('#labClose')
-            go(ST,OFUDA)
+            go(LAB,OFUDA)
             targets('#ofudaDoneBtn,#btnShuffleOfudaStudio')
         def compare():
             original=p.evaluate('stickers[ui.activeIdx].holoStyle')
@@ -194,11 +194,11 @@ def check(size):
             go('#btnMainRedo')
             assert p.evaluate('stickers[ui.activeIdx].holoStyle')==choice
         def bag():
-            go(ST,HEADER,'#btnBagMockup42')
+            go(LAB,HEADER,'#btnBagMockup42')
             snap('bag')
             go('#btnFlipBag42','#btnBagStudioJump42')
         def box():
-            go(PROD,'#prodPackagingTools > summary','#btnProdBoxStudio')
+            go(LAB,BOX)
             snap('box')
             if w<=768:
                 a=p.locator('#boxSizeReadout99').bounding_box()

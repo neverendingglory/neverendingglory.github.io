@@ -149,7 +149,7 @@ function openStudioKit() {
     [t('Sticker front','シール表'),renderStickerSVG(s,'kitview-sf-',options),() => labEl('lblStickerModeBtn').click()],
     [t('Sticker back','シール裏'),renderStickerBackSVG(s,'kitview-sb-',{...options,stockKey:ui.stickerBackStock || 'washi',
       showPeelSlit:ui.stickerBackSlit !== false}),() => labEl('btnModeStickerBack').click()],
-    [t('Card front','台紙表'),renderCardFrontSVG('kitview-cf-',options),() => openBackingCardStudio('front')],
+    [t('Card front','台紙表'),renderCardFrontSVG('kitview-cf-',{...options,showSleeve:card.previewSleeve,deskPreview:true}),() => openBackingCardStudio('front')],
     [t('Card back','台紙裏'),renderCardBackSVG('kitview-cb-',options),() => openBackingCardStudio('back')]
   ]) {
     const button = document.createElement('button');

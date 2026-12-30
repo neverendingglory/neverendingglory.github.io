@@ -6,13 +6,12 @@ function recentIds90() {
 }
 
 function goTo90(mode) {
-  if (mode === 'box') {
-    if (typeof openBoxStudio99 === 'function') openBoxStudio99();
-    return;
-  }
+  if (mode === 'box') return openBoxStudio99();
+  if (mode === 'header-card') return openHeader42();
+  if (mode === 'ofuda') return openOfudaStudio();
+  if (mode === 'spread') return openBackingCardStudio('style');
+  if (mode === 'card-front' || mode === 'card-back') return openBackingCardStudio(mode.slice(5));
   document.querySelector('.mode-btn[data-mode="' + mode + '"]')?.click();
-  if (mode === 'header-card') openHeader42();
-  if (mode === 'ofuda') openOfudaStudio();
 }
 
 function editorSwitch90(dialog) {
@@ -24,13 +23,12 @@ function editorSwitch90(dialog) {
   const label = pickEnJa('Switch to…', '切り替え…');
   select.setAttribute('aria-label', label);
   select.add(new Option(label, ''));
-  for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
-    if (button.dataset.mode === currentMode) continue;
-    select.add(new Option(button.textContent.trim(), button.dataset.mode));
-  }
-  if (currentMode !== 'box' && typeof openBoxStudio99 === 'function') {
-    select.add(new Option(pickEnJa('Tuck-Box Dieline', '箱ダイライン'), 'box'));
-  }
+  for (const [mode, title] of [
+    ['spread',pickEnJa('Backing cards','台紙')],
+    ['header-card',headerName42()],
+    ['ofuda',pickEnJa('Ofuda & Senjafuda','お札・千社札')],
+    ['box',pickEnJa('Boxes','箱')]
+  ]) if (mode !== currentMode) select.add(new Option(title,mode));
   select.onchange = () => {
     const mode = select.value;
     select.value = '';

@@ -4,7 +4,7 @@
 #studioSidebar #studioCategoryBanner88[hidden],
 #studioSidebar #stickerPanes :is(select,input)[hidden],
 #studioSidebar #fontStatusBadge:not([data-loading="1"]),
-#pressOutput [hidden], #pressHeader #studioSides[hidden] {display:none!important}
+#pressOutput [hidden] {display:none!important}
 #studioSidebar #stickerPanes .folio-head::before {content:none}
 #studioSidebar #stickerPanes .is-collapsed .folio-collapse-btn::after {
   content:attr(data-current);margin-left:auto;font:500 12px var(--hp-ui);max-width:42%;
@@ -28,10 +28,9 @@
 #studioSidebar #sCenterFillFoilMode {grid-column:1/-1}
 #studioSidebar #headSizeQuickBar button {min-width:44px}
 body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#studioTools) {padding:3px 8px;min-height:32px}
-body[data-workspace=Studio] #pressHeader #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeCardBack,#btnModeCardFront) {display:none!important}
-body[data-workspace=Studio] #headerViewModes[data-product=seal] #btnModeKit,
-body[data-workspace=Studio] #headerViewModes[data-product=card] #btnModeSpread {box-shadow:inset 0 -3px var(--red)}
-#pressHeader #studioSides {min-height:32px;max-width:108px;flex:none;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);font:600 12px var(--hp-ui)}
+body[data-workspace=Studio] #pressHeader #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeKit) {
+  display:inline-flex!important;justify-content:center;align-items:center;min-width:0
+}
 :is(#pressOutput,#letteringBrowser) {
   margin:auto;inset:0;width:min(580px,95vw);max-width:95vw;max-height:88dvh;padding:0 16px 18px;
   overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);
@@ -73,7 +72,7 @@ body[data-gal-size=l] #letteringBrowser .choiceGrid span {font-size:34px}
 #promoFormats svg {display:block;min-width:0;min-height:0;width:100%;height:100%}
 @media(max-width:800px) {
   #studioSidebar :is(.pressFine,.visual-gallery)>summary, #studioSidebar .typeChoice,
-  #pressOutput :is(button,select,label), #letteringBrowser button, #pressHeader #studioSides,
+  #pressOutput :is(button,select,label), #letteringBrowser button,
   #studioSidebar #headSizeQuickBar button, #studioSidebar #stickerPanes button,
   body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#studioTools) {min-height:44px}
   #pressOutput .flex {flex-wrap:wrap}
@@ -174,23 +173,38 @@ body[data-workspace=Studio] #stageSurfaceBar #stickerBackdropBar,
   body[data-theme] #pressLab .rooms63 .room-desc76 {display:none}
 }
 
+/* Artwork placement stays available while specialised controls fold away. */
+#studioSidebar #headPlacementCard {padding:0 0 10px}
+#studioSidebar #artControls :is(.placement-actions,.art-guards) {
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px
+}
+#studioSidebar #artControls .placement-actions button {
+  flex:1 1 auto;min-height:34px;font:600 12px/1.3 var(--hp-ui);padding:5px 7px
+}
+#studioSidebar #artControls .art-guards {margin-top:10px;column-gap:12px}
+#studioSidebar #artControls .art-guards :is(button,label) {font:500 12px/1.3 var(--hp-ui);min-height:32px}
+#studioSidebar #artControls .art-guards button {margin-inline-start:auto}
+#studioSidebar #artControls .folio-range-row {font:500 12px/1.4 var(--hp-ui)}
+#studioSidebar #artControls > details > summary {padding:10px 2px;min-height:40px;font-size:13px}
+#studioSidebar #artControls > details[open] {padding-bottom:12px}
+#studioSidebar #artControls #btnSampleHeadColors {margin-top:8px;font:600 12px/1.3 var(--hp-ui)}
+@media(max-width:760px) {
+  #studioSidebar #artControls .placement-actions button,
+  #studioSidebar #artControls .art-guards :is(button,label),
+  #studioSidebar #artControls > details > summary {min-height:44px}
+  #studioSidebar #artControls .art-guards {column-gap:8px}
+}
+
 /* Card and kit windows */
 body[data-workspace=Studio] #pressHeader #headerViewModes {
   min-width:0;overflow-x:auto;scroll-padding-inline:6px;scrollbar-width:thin
-}
-body[data-workspace=Studio] #pressHeader #headerViewModes .studio-product:is(:hover,:focus-visible) {
-  border-color:var(--red);color:var(--red)
 }
 #backingStudio .backing-settings,#backingStudio .backing-desk {min-width:0}
 #backingStudio .backing-scroll {overflow-wrap:anywhere}
 #backingStudio .backing-scroll .folio-body > * {max-width:100%}
 #backingStudio .backing-history [hidden] {display:none!important}
-body:not([data-workspace=Studio]) #pressHeader .studio-product {display:none!important}
-body[data-workspace=Studio] #pressHeader #headerViewModes .studio-product {
-  display:inline-flex;align-items:center;flex:none;padding:5px 9px;min-height:32px;
-  color:var(--ink);background:transparent;border:1px solid var(--hp-brass-rule);
-  font:600 12px/1.3 var(--hp-ui);white-space:nowrap
-}
+/* Packaging dialogs live in Design Lab. Keep internal view targets for project links. */
+body[data-workspace=Studio] #pressHeader #headerViewModes :is(#btnModeSpread,#btnModeCardFront,#btnModeCardBack,#btnModeHeader,#btnModeOfuda) {display:none!important}
 body[data-workspace=Studio] #studioSidebar #stickerTabsNav {
   grid-template-columns:1fr 1fr 1.18fr 1.28fr .78fr;gap:0
 }
@@ -260,7 +274,7 @@ body[data-theme] :is(#backingStudio,#studioKit) {
 #backingStudio .studio-section-nav {display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px;
   position:sticky;top:0;background:var(--sheet);padding:4px 0 8px;z-index:3}
 #backingStudio .studio-section-nav button {padding:5px;border:1px solid var(--hp-brass-rule);font:600 12px var(--hp-ui);min-height:32px}
-#backingStudio .studio-section-nav [aria-current=location] {color:var(--red);border-color:currentColor}
+#backingStudio .studio-section-nav [aria-current=location] {color:var(--sheet);background:var(--ink);border-color:var(--ink)}
 #backingStudio .folio-card {padding:10px 0;border:0;border-top:1px solid var(--hp-brass-rule);background:transparent;box-shadow:none}
 #backingStudio .folio-bar {display:flex;align-items:center;justify-content:space-between;gap:5px}
 #backingStudio .folio-collapse-btn {display:flex;align-items:center;justify-content:space-between;flex:1;gap:6px;min-height:32px}
@@ -285,9 +299,16 @@ body[data-theme] :is(#backingStudio,#studioKit) {
   #backingStudio h2 {padding:8px 14px 4px;font-size:15px}
   #backingStudio .backing-scroll {padding:0 12px 32px}
   #backingStudio .folio-body :is(input,select,textarea) {font-size:16px}
-  #studioKit .kit-proofs {grid-template-columns:1fr 1fr;grid-template-rows:2fr 3fr;padding:16px}
+  /* Size both rows to their artwork instead of stretching them across a tall phone. */
+  body[data-theme] #studioKit {height:fit-content;max-height:96dvh;width:min(96vw,600px);border-radius:5px;overflow:auto}
+  #studioKit .kit-proofs {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;
+    gap:20px 12px;padding:16px 12px;align-content:center}
+  #studioKit .kit-proofs button {container-type:normal;gap:7px;padding:0}
+  #studioKit .kit-proofs button:nth-child(n) .backing-sheet {width:min(100%,calc((96dvh - 175px) * .417))}
 }
 @media(max-height:520px) and (orientation:landscape) {
+  #studioKit .kit-proofs {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+  #studioKit .kit-proofs button:nth-child(n) .backing-sheet {width:min(100%,calc((96dvh - 125px) * .71))}
   #backingStudio .backing-layout {grid-template-columns:44% 56%;grid-template-rows:100%}
   #backingStudio .backing-desk {padding:6px;gap:5px}
   #backingStudio .backing-views button {min-width:0}

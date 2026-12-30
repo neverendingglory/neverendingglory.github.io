@@ -1116,7 +1116,7 @@ function installWorkshop() {
   menu.onchange = () => {
     if (menu.value === '__back') back.click();
     else open(menu.value);
-    if (menu.offsetWidth) menu.focus({preventScroll:true});
+    if (menu.offsetWidth && !document.querySelector('dialog:modal')) menu.focus({preventScroll:true});
   };
   const rail = document.createElement('div');
   rail.id = 'labNavRail';
@@ -1227,6 +1227,14 @@ function installWorkshop() {
   let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
     if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
+    const launch = PACKAGING_EDITORS.get(tab);
+    if (launch) {
+      // Keep the current Lab page, history and scroll position behind the editor.
+      menu.value = menu.dataset.current || 'Home';
+      showRail(false);
+      launch();
+      return;
+    }
     const wasHome = dlg.open && area.classList.contains('is-home63');
     const isHome = tab === 'Home';
     if (isHome) labNavHistory.length = 0;
@@ -1255,7 +1263,7 @@ function installWorkshop() {
     const owner = printTool ? 'Production' : 'Lab';
     for (const button of document.querySelectorAll('#workspaceTabs [data-workspace]'))
       button.setAttribute('aria-pressed', String(button.dataset.workspace === owner));
-    menu.value = tab;
+    menu.dataset.current = menu.value = tab;
     showRail(false);
     if (fromRail && !isHome) railToggle.focus({preventScroll:true});
     dlg.classList.toggle('lab-home', isHome);
@@ -3345,6 +3353,9 @@ const TOOL_ICON_PATHS = {
   'Character library':'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16M5 9h1M17 9h1',
   Builder:'M4 10 3 3l6 4q3-1 6 0l6-4-1 7c5 15-21 15-16 0zM7 12l2 1m8-1-2 1m-6 4h6',
   Vectors:'M4 17C4 1 20 1 20 17M2 17h4v4H2zM18 17h4v4h-4zM2 5h8m4 0h8M10 3h4v4h-4z',
+  'Backing cards':'M3 6h12v16H3zM7 6V2h13v16h-5M6 10h6M6 17h6',
+  'Header cards':'M2 5h20v14H2zM2 12h20M10 8h4',
+  'Ofuda & Senjafuda':'M7 2h10v20H7zM10 6h4M12 6v10M10 13h4',
   'Box dielines':'M8 3h8v5h5v8h-5v5H8v-5H3V8h5zM8 8h8v8H8z',
   Cuts:'M10 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0M9 9l12 10M9 15 21 5',
   'Bag Studio':'M4 4h16v17H4zM4 10h16M10 7h4m-5 8h6',

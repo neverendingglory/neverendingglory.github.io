@@ -41,9 +41,9 @@
  const overlay = [...document.querySelectorAll('dialog[open],:popover-open')].map(name).join('/');
  const layout = {
   workspace:document.body.dataset.workspace, overlay,
-  product:active('#headerViewModes [aria-pressed=true]'),
-  step:document.querySelector('#createStepNav [aria-current],#createStepNav [aria-pressed=true]')?.textContent.trim(),
-  pane:active('#studioSidebar :is(.stab-pane,.ctab-pane):not(.hidden):not([hidden])'),
+  product:active('#headerViewModes [data-mode][aria-pressed=true]'),
+  step:document.querySelector('#createStepNav [aria-current=step],#createStepNav [aria-pressed=true]')?.textContent.trim(),
+  pane:active('#studioSidebar :is(#stickerPanes,#cardPanes):not(.hidden) > :is(.stab-pane,.ctab-pane):not(.hidden)'),
   tool:document.querySelector('#pressLab[open] nav [aria-pressed=true]')?.dataset.panel,
   face:document.querySelector('#backingStudio[open]')?.dataset.face,
   lang:document.documentElement.lang, theme:document.documentElement.dataset.theme,

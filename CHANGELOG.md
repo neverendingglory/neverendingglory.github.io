@@ -1,3 +1,13 @@
+## 43.10
+
+- Studio keeps artwork placement and touch-up tools together. Background cleanup, colour adjustments and outline effects open separately.
+- Full kit sizes its mobile preview around the two rows of artwork.
+
+## 43.09
+
+- Design Lab groups backing cards, headers, Ofuda, boxes, bags and packaging sets under Packaging. Die-cut shapes are in Decoration.
+- Studio uses the same Front, Back and Both sides controls as Create. Full kit is available with the preview controls. Create opens the backing card editor directly from Finish.
+
 ## 43.08
 
 - Studio opens one Backing Card Studio for both sides. Select a face to edit it, or choose Both for the shared design controls.

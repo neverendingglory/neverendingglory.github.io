@@ -69,14 +69,14 @@ function syncProductFamily() {
   const spread = document.getElementById('btnModeSpread');
   const cardBack = document.getElementById('btnModeCardBack');
   // Keep keyboard order aligned with the visible product and face buttons.
-  if (create && back.nextElementSibling !== kit) back.after(kit);
-  if (!create && kit.nextElementSibling !== face && kit.nextElementSibling !== spread) face.before(kit);
+  if ((create || studio) && back.nextElementSibling !== kit) back.after(kit);
+  if (!create && !studio && kit.nextElementSibling !== face && kit.nextElementSibling !== spread) face.before(kit);
   const after = studio ? kit : production ? back : cardBack;
   if (after.nextElementSibling !== spread) after.after(spread);
   if (!studio && !phoneHeader73.matches) {
     spread.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']);
   }
-  if (studio || production) {
+  if (production) {
     const frontLabel = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
     const backLabel = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
     const sticker = pickLocaleLabel(['Sticker','シール','貼紙','贴纸','스티커','สติกเกอร์']);
@@ -94,7 +94,7 @@ function syncProductFamily() {
       btn.setAttribute('aria-label', btn.title);
       btn.removeAttribute('aria-description');
     }
-  } else if (create) {
+  } else if (create || studio) {
     kit.textContent = pickLocaleLabel(['Both sides','両面','雙面','双面','양면','สองด้าน']);
     face.textContent = pickLocaleLabel(['Front','表面','正面','正面','앞면','ด้านหน้า']);
     back.textContent = pickLocaleLabel(['Back','裏面','背面','背面','뒷면','ด้านหลัง']);
@@ -107,26 +107,7 @@ function syncProductFamily() {
     kit.textContent = pickLocaleLabel(['Full kit','フルキット','完整套組','完整套组','풀 키트','ชุดเต็ม']);
     face.textContent = getStickerMm() + '×' + getStickerMm() + ' ' + pickLocaleLabel(['Seal','シール','貼紙','贴纸','씰','ซีล']);
   }
-  const view = document.getElementById('studioSides');
-  if (view) {
-    const isCard = ['spread','card-front','card-back'].includes(ui.mode);
-    view.hidden = !studio || !['spread','kit','sticker','sticker-back','card-front','card-back'].includes(ui.mode);
-    view.value = ['spread','kit'].includes(ui.mode) ? 'both' : ui.mode.endsWith('-back') ? 'back' : 'front';
-    view.onchange = () => {
-      const modes = isCard ? {both:spread,front,back:cardBack} : {both:kit,front:face,back};
-      modes[view.value].click();
-    };
-    if (studio) {
-      strip.dataset.product = isCard ? 'card' : view.hidden ? 'other' : 'seal';
-      kit.setAttribute('aria-label',kit.textContent);
-      spread.textContent = pickEnJa('Card','台紙');
-      spread.title = pickEnJa('Backing Card Studio','台紙工房');
-      spread.setAttribute('aria-label',spread.title);
-      spread.setAttribute('aria-haspopup','dialog');
-      labEl('studioBox').textContent = pickEnJa('Box','箱');
-      labEl('studioKitView').textContent = pickEnJa('Full kit','フルキット');
-    }
-  }
+  labEl('studioKitView').textContent = pickEnJa('Full kit','フルキット');
   const active = strip.querySelector('[data-mode="' + ui.mode + '"]');
   if (active && strip.clientWidth) {
     const r = active.getBoundingClientRect(), v = strip.getBoundingClientRect();
@@ -211,15 +192,22 @@ const LAB_MODE_GROUPS = [
   ['Foil', 'Compare foils'],
   ['Collections', 'Kit themes']
 ];
+// Home, search, favourites and the mobile tool menu share these destinations.
+const PACKAGING_EDITORS = new Map([
+  ['Backing cards', () => openBackingCardStudio('style')],
+  ['Header cards', () => openHeader42()],
+  ['Ofuda & Senjafuda', () => openOfudaStudio()],
+  ['Box dielines', () => openBoxStudio99()]
+]);
 const LAB_ROOMS = [
     ['原画','Character Workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Character library|Builder|Artwork|Vectors|Layers','#943724','#f7c274',
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
       'Build monsters, trace artwork and edit layers', '妖怪キャラ作成・原画切り抜き・ベクター'],
-    ['装飾','Borders & Seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
-      'Borders|Crests|Hanko','#203f52','#eacb84',
+    ['装飾','Decoration','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
+      'Borders|Crests|Hanko|Cuts','#203f52','#eacb84',
       '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>',
-      'Frame motifs, Kamon crests, carved Hanko stamps', '伝統枠・家紋・朱肉落款'],
+      'Borders, crests, Hanko stamps and die-cut shapes', '伝統枠・家紋・朱肉落款'],
     ['文字','Lettering','文字組み','文字設計','文字设计','글자 디자인','ตัวอักษร',
       'Lettering|Series names|Layout check|Card fit','#415c43','#f5d595',
       '<g transform="rotate(-9 90 44)"><rect x="65" y="13" width="49" height="62"/><rect x="69" y="17" width="41" height="54"/><path d="M90 24v5m-14 7v-7h28v7M81 38h18l-9 8v15h-6m-8-13h28"/></g><path d="m121 52 18-34 5 3-18 34zM121 52q-8 4-7 14 11-4 12-11"/>',
@@ -228,10 +216,10 @@ const LAB_ROOMS = [
       'Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table','#583952','#f0bb95',
       Array.from({length:7},(_,i)=>'<g transform="rotate('+(i-3)*21+' 90 69)"><rect x="81" y="13" width="18" height="60" rx="2" fill="'+['#ce5944','#d48c4d','#d5b86d','#598479','#426783','#766083','#be6a76'][i]+'"/><path d="M82 27h16M82 32h16"/></g>').join('')+'<circle cx="90" cy="68" r="3"/>',
       'Traditional Japanese inks, holographic foils & vintage press effects', '伝統色・ホロ箔・レトロ印刷・透過ライトテーブル'],
-    ['包装','Packaging & Cutting','包装と台紙','包裝','包装','포장','บรรจุภัณฑ์',
-      'Bag Studio|Releases|Cuts|Box dielines','#87512a','#ffe1a1',
+    ['包装','Packaging','包装と台紙','包裝','包装','포장','บรรจุภัณฑ์',
+      'Backing cards|Header cards|Ofuda & Senjafuda|Box dielines|Bag Studio|Releases','#87512a','#ffe1a1',
       '<path d="m55 24 35-15 35 15v37L90 78 55 61ZM55 24l35 16 35-16M90 40v38M71 17l36 16v18l-7-1-6 7V38L60 22M62 51l16 7m-16 0 10 4"/>',
-      'Sofubi header bags, Ofuda strips, tuck boxes & release suites', '袋入りヘッダー・御札・化粧箱・連動パッケージ'],
+      'Backing cards, headers, paper seals, boxes and bags', '袋入りヘッダー・御札・化粧箱・連動パッケージ'],
     ['図鑑','Collections & Assets','コレクション','收藏','收藏','컬렉션','คอลเลกชัน',
       'Collections|Kit themes|Templates|Variations|Sticker album|Rarity|Favourites','#295959','#efda9f',
       '<path d="M90 26Q70 14 49 19V64Q70 59 90 72Q110 59 131 64V19Q110 14 90 26V72M56 27q14-2 26 4v24q-12-6-26-4ZM99 33l23-6M99 41l23-6M99 49l23-6M99 57l13-4"/><circle cx="69" cy="40" r="6"/>',
@@ -247,7 +235,7 @@ function renderLabHome63(area, nav, open, assetLibrary) {
   root.className = 'rooms63';
   const friendlyNames = {
     'Character library':['Creature library','キャラクター庫'], Builder:['Creature Builder','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
-    'Box dielines':['Box dielines','箱の展開図'], Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
+    'Box dielines':['Boxes','箱の展開図'], Releases:['Packaging sets','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
     Foil:['Foil browser & compare'], Artwork:['Artwork, vectors & layers'],
     'Layout check':['Layout & card fit'], 'Light table':['Light table preview'],
     Favourites:['Compare favourite styles'],
@@ -260,15 +248,15 @@ function renderLabHome63(area, nav, open, assetLibrary) {
     return friendlyNames[key]?.[STUDIO_LANGS.indexOf(studioLang)] || (source ? source.textContent : key);
   };
 
-  const launchTool = key => key === 'Box dielines' ? window.openBoxStudio99() : open(key);
   function link(key, rich = false) {
     const modes = LAB_MODE_GROUPS.find(group => group[0] === key);
     const label = modes && studioLang !== 'en'
       ? modes.map(labelForTool).join(' / ') : labelForTool(key);
     const desc = getLabToolDesc76(key);
-    const button = makeLabButton('', () => launchTool(key));
+    const button = makeLabButton('', () => open(key));
     button.type = 'button';
     button.dataset.tool = key;
+    if (PACKAGING_EDITORS.has(key)) button.setAttribute('aria-haspopup','dialog');
     if (desc) button.title = label + ' — ' + desc;
     if (rich) {
       button.className = 'lab-tool-card-btn76';
@@ -339,7 +327,7 @@ function renderLabHome63(area, nav, open, assetLibrary) {
         getLabToolIconSvg76(k, 16) +
         '<span>' + escXml(lbl) + '</span>' +
         '<i class="lab-quick-star76" aria-hidden="true">★</i>';
-      chip.onclick = () => launchTool(k);
+      chip.onclick = () => open(k);
       row.append(chip);
     }
     box.append(head, row);

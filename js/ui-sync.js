@@ -598,7 +598,7 @@ function syncAllControls() {
   const btnIndep = document.getElementById('btnCardScopeIndependent');
   const scopeActs = document.getElementById('boxCardScopeActions');
   if (scopeBadge) {
-    scopeBadge.textContent = pickLocaleLabel(indep ? ['This Plate Only','このシールのみ','僅此貼紙','仅此贴纸','이 스티커만','เฉพาะแผ่นนี้'] : ['Shared Series','共通台紙','共用背卡','共用背卡','공유 카드','การ์ดร่วม']);
+    scopeBadge.textContent = pickLocaleLabel(indep ? ['This design only','このシールのみ','僅此貼紙','仅此贴纸','이 스티커만','เฉพาะแผ่นนี้'] : ['Shared card','共通台紙','共用背卡','共用背卡','공유 카드','การ์ดร่วม']);
     scopeBadge.classList.toggle('scope-series', !indep);
   }
   if (btnShared) btnShared.setAttribute('aria-pressed', String(!indep));

@@ -6,7 +6,7 @@
 @media(max-width:680px){#pair{grid-template-columns:1fr}dialog img{height:32vh}header{position:static}}
 </style>
 <header><h1>Haku Press Studio · Interaction proofs</h1>
-<nav><select id="size" aria-label="Viewport"><option value="">All sizes</option></select><select id="batch" aria-label="Route"><option value="">All routes</option></select><input id="search" placeholder="Find a control or route" aria-label="Search"><select id="filter" aria-label="Status"><option value="">Unique frames</option><option value="all">All steps</option><option value="fail">Failed actions</option><option value="flags">Measurement flags</option></select><a href="COVERAGE.md">Coverage</a><a href="../../../BUG_BACKLOG.md">Backlog</a></nav>
+<nav><select id="size" aria-label="Viewport"><option value="">All sizes</option></select><select id="batch" aria-label="Route"><option value="">All routes</option></select><input id="search" placeholder="Find a control or route" aria-label="Search"><select id="filter" aria-label="Status"><option value="">Unique frames</option><option value="all">All steps</option><option value="fail">Failed actions</option><option value="flags">Measurement flags</option></select><a href="COVERAGE.md">Coverage</a><a href="../../../../BUG_BACKLOG.md">Backlog</a></nav>
 <div id="status"></div></header>
 <main></main><button id="more">Show next 72</button>
 <dialog><button id="prev">← Previous</button> <button id="next">Next →</button> <button id="close">Close</button><p id="label"></p><div id="pair"></div><div id="info"></div></dialog>
@@ -19,23 +19,23 @@ function show(i){
  const [size,batch,step,act,after,before,fail,flags]=matches[index];
  $('#label').textContent=[size,batch,step,act].join(' · ');
  $('#pair').replaceChildren();
- for(const [label,src] of [['Before',before],['After',after]]){
+ for(const [label,src] of [['Previous capture',before],[fail?'Failure':'Layout',after]]){
   if(!src)continue;
   const a=document.createElement('a');a.href=src;a.target='_blank';a.textContent=label+' ↗';const img=new Image();img.src=src;img.alt=label;a.append(img);$('#pair').append(a)
  }
- $('#info').textContent=fail+'\n'+flags.join('\n');if(!dlg.open)dlg.showModal();
+ $('#info').textContent=(after?'':'No screenshot for this step.\n')+fail+'\n'+flags.join('\n');if(!dlg.open)dlg.showModal();
 }
 function more(){
  for(let end=Math.min(count+72,matches.length);count<end;count++){
   let i=count;
   const [size,batch,step,act,after,before,fail,flags]=matches[i];
   const b=document.createElement('button'),img=new Image(),cap=document.createElement('small');
-  img.loading='lazy';img.alt='';if(after||before)img.src='thumbs/'+(after||before).split('/').pop();
+  img.loading='lazy';img.alt='';if(after)img.src='thumbs/'+after.split('/').pop();
   cap.textContent=size+' · '+batch+' · '+step+(fail?' · Failed':'');
   if(fail)cap.className='bad';
-  b.append(img,cap,act);b.onclick=()=>show(i);$('main').append(b)
+  if(after)b.append(img);b.append(cap,act);b.onclick=()=>show(i);$('main').append(b)
  }
- $('#more').hidden=count===matches.length;$('#status').textContent=count+' of '+matches.length+' results · Select a frame to compare. Open either image for full resolution.'
+ $('#more').hidden=count===matches.length;$('#status').textContent=count+' of '+matches.length+' results · Select a step for details. Open an image for full resolution.'
 }
 function render(){
  const seen=new Set(),mode=$('#filter').value;

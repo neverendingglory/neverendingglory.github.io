@@ -526,10 +526,7 @@ function mountCreateSidebar(box, open) {
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings.forEach(h => h.classList.add('sr-only-create'));
-  labEl('createPackaging').onclick = () => {
-    document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
-    labEl('btnModeSpread').click();
-  };
+  labEl('createPackaging').onclick = () => openBackingCardStudio('style');
   const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   // Keep existing inputs and listeners mounted. Direct-child selectors also
@@ -609,7 +606,7 @@ function mountCreateSidebar(box, open) {
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
-    createPackaging:'Releases'
+    createPackaging:'Backing cards'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
     const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
@@ -632,7 +629,7 @@ function mountCreateSidebar(box, open) {
     labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
     labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
-    labEl('createPackaging').textContent = pickLocaleLabel(['Create matching packaging','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
+    labEl('createPackaging').textContent = pickLocaleLabel(['Edit backing card','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
@@ -691,33 +688,18 @@ function renderStudioFinder(area, open, previousQuery = '') {
   };
   const view = pickLocaleLabel(['View','表示','檢視','视图','보기','มุมมอง']);
   const workspace = pickLocaleLabel(['Workspace','作業画面','工作區','工作区','작업 공간','พื้นที่ทำงาน']);
-  const commands = [
-    ['btnModeHeader', 'Header Studio', 'folded bag packaging sofubi ヘッダー 台紙', openHeader42],
-    ['btnModeOfuda', 'Ofuda & Senjafuda Studio', 'talisman strip box seal お札 千社札', openOfudaStudio],
-  ];
-  for (const [id,name,keywords,launch] of commands) {
-    const button = labEl(id);
-    if (!button) continue;
-    rows.push([studioLang === 'en' ? name : button.textContent.trim() + ' · ' + name,
-      keywords, leave(() => { button.click(); launch(); }), view]);
-  }
   rows.push([
     pickEnJa('Creature Builder', 'キャラクター作成 · Character Creator'),
     'character creator builder yokai chibi body props parts キャラクター作成 妖怪',
     () => open('Builder'),
     'Design Lab',
   ]);
-  rows.push([
-    pickEnJa('Tuck-Box Dieline Studio', '箱ダイラインスタジオ · Tuck-Box Dieline Studio'),
-    'blind box cube packaging dieline cutcontour 箱 展開図',
-    leave(() => { if (typeof openBoxStudio99 === 'function') openBoxStudio99(); }),
-    view,
-  ]);
+  rows.push([labEl('studioKitView').textContent, 'preview sticker card full kit', leave(openStudioKit), view]);
   rows.push([pickEnJa('Asset Library', '素材ライブラリ · Asset Library'), "assets library artwork logos borders crests patterns palettes materials foil 素材 原画 ロゴ 枠 家紋 地紋 配色", leave(() => openAssetLibrary89('artwork')), view]);
   rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
   rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
   for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
-    if (!commands.some(([id]) => button.id === id)) {
+    if (['kit','sticker','sticker-back'].includes(button.dataset.mode)) {
       rows.push([button.textContent.trim(), button.dataset.mode, leave(() => button.click()), view]);
     }
   }
@@ -726,6 +708,10 @@ function renderStudioFinder(area, open, previousQuery = '') {
       leave(() => button.click()),workspace]);
   }
   const aliases = {
+    'Backing cards': 'card front back packaging studio QR credits',
+    'Header cards': 'Header Studio folded bag packaging sofubi',
+    'Ofuda & Senjafuda': 'paper seal talisman strip studio',
+    'Box dielines': 'Tuck-Box Studio blind box packaging',
     'Print check': 'TAC total ink coverage bleed dpi preflight',
     'ICC proof': 'CMYK channels split separation colour profile gamut',
     'Compare foils': 'holographic tilt reflection',
@@ -761,6 +747,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
     if (!pane || el.type === 'hidden' || el.type === 'file') continue;
     const [side, tab] = pane.id.split('-'),
       isCard = side === 'ctab';
+    if (tab === 'header') continue; // Packaging editors have dedicated Lab results.
     const label = el.closest('label')?.cloneNode(true);
     label?.querySelectorAll('input,select,textarea,button').forEach((n) => n.remove());
     const prev = el.previousElementSibling;
@@ -782,16 +769,16 @@ function renderStudioFinder(area, open, previousQuery = '') {
       (name || words) + ' · ' + (isCard ? 'Card' : 'Sticker'),
       words + ' ' + tab + ' ' + el.id,
       () => {
-        labEl('pressLab').close();
-        const mode = labEl('selWorkspace');
-        mode.value = 'Studio';
-        mode.onchange();
-        if (labEl('studioSidebar').classList.contains('is-sidebar-collapsed'))
-          labEl('btnToggleSidebar').click();
-        if (isCard && tab !== 'header') openBackingCardStudio(tab);
+        if (isCard) openBackingCardStudio(tab);
         else {
-          labEl(isCard ? 'btnModeHeader' : 'btnSideSticker').click();
-          document.querySelector('[data-' + side + '="' + tab + '"]').click();
+          labEl('pressLab').close();
+          const mode = labEl('selWorkspace');
+          mode.value = 'Studio';
+          mode.onchange();
+          if (labEl('studioSidebar').classList.contains('is-sidebar-collapsed'))
+            labEl('btnToggleSidebar').click();
+          labEl('btnSideSticker').click();
+          document.querySelector('[data-stab="' + tab + '"]').click();
         }
         for (let a = el.parentElement; a; a = a.parentElement) {
           if (a.tagName === 'DETAILS') a.open = true;

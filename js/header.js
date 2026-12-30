@@ -3986,7 +3986,7 @@ function openOfudaStudio() {
     renderStage();
   };
   // Closing already reveals the Ofuda proof when it was opened from that face.
-  q('#ofudaViewOnDeskBtn').hidden = ui.mode === 'ofuda';
+  q('#ofudaViewOnDeskBtn').hidden = ui.mode === 'ofuda' || labEl('pressLab')?.open;
   q('#ofudaViewOnDeskBtn').onclick = () => {
     dlg.close();
     labEl('btnModeOfuda')?.click();

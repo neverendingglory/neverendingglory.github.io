@@ -217,19 +217,19 @@ const TPL_STICKER_PANES = `
             <div class="folio-card p-2.5 space-y-2">
               <div class="flex items-center justify-between border-b border-brass-hair pb-1">
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork</span>
-                <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold" title="Remove artwork from the active seal plate">Clear</button>
+                <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold" title="Remove artwork from this design">Clear</button>
               </div>
               <details class="pressFine" id="artSourceOptions">
                 <summary>Change artwork</summary>
               <div class="grid grid-cols-2 gap-1.5">
                 <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
-                  <span class="text-[11px] font-semibold text-sumi block">Add Artwork (This Plate)</span>
+                  <span class="text-[11px] font-semibold text-sumi block">Add artwork</span>
                   <span class="font-mono text-[9px] text-sumi-muted block">PNG / JPG / WebP / SVG</span>
                   <input id="inpArtFile" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
                 <label class="block border border-dashed border-oxblood hover:bg-oxblood-wash rounded-[2px] p-2 text-center cursor-pointer bg-oxblood-wash/40 transition">
                   <span class="text-[11px] font-semibold text-oxblood block">Bulk Add Artwork</span>
-                  <span class="font-mono text-[9px] text-sumi-muted block">Auto-adds plates if needed</span>
+                  <span class="font-mono text-[9px] text-sumi-muted block">Adds designs as needed</span>
                   <input id="inpBulkArt" type="file" multiple accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
                 </label>
               </div>
@@ -248,15 +248,14 @@ const TPL_STICKER_PANES = `
               </div>
               </details>
 
-              <div id="artControls" class="hidden space-y-2 pt-1">
-                <!-- Placement Sliders -->
-                <div id="headPlacementCard" class="space-y-1.5 folio-subbox">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Artwork Placement</span>
-                    <div class="flex items-center gap-1">
+              <div id="artControls" class="hidden">
+                <div id="headPlacementCard" class="space-y-1.5">
+                  <div class="placement-actions">
                       <button id="btnFlipHeadX" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Flip head horizontally">Flip horizontally</button>
                       <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset position</button>
-                    </div>
+                  <button id="btnOpenArtEditor" type="button" class="ink-btn-oxblood py-1.5 px-2 text-[11px] font-semibold" title="Open brush, lasso &amp; magic wand touch-up editor">
+                    Touch-up brush
+                  </button>
                   </div>
                   <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">${DEFAULT_HEAD_SCALE}%</span></div><input id="sArtScale" type="range" min="20" max="125" value="${DEFAULT_HEAD_SCALE}" class="w-full" /></div>
                   <div id="headSizeQuickBar">
@@ -265,14 +264,15 @@ const TPL_STICKER_PANES = `
                     <button type="button" data-step="5">+5%</button>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <div><div class="folio-range-row"><span>X</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
-                    <div><div class="folio-range-row"><span>Y</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Horizontal</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Vertical</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
                   </div>
+                  <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
+                  <div class="art-guards">
                   <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer pt-0.5" title="Automatically nudge head Y and scale clear of the title and bottom frame as you edit">
                     <input id="chkAutoAvoidOverlap" type="checkbox" class="folio-chk" />
                     <span>Auto-avoid overlap</span>
                   </label>
-                  <div class="flex items-center justify-between gap-1.5 pt-0.5">
                     <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer" title="Protect curved title, corner seal, number and border by moving head down before scaling">
                       <input id="chkProtectTitle" type="checkbox" class="folio-chk" />
                       <span>Protect title</span>
@@ -280,11 +280,9 @@ const TPL_STICKER_PANES = `
                     <button id="btnProtectTitleFix" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="One-click undoable fix: move head clear of title without shrinking title size">Fix overlap</button>
                   </div>
                   <div id="protectTitleConflict" class="hidden text-[10px] text-oxblood font-medium" role="status"></div>
-                  <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
                 </div>
-                <!-- Smart Cleanup Filters -->
-                <div class="folio-subbox">
-                  <span class="block font-serif text-[10px] font-bold uppercase tracking-wider text-oxblood">Cleanup (2048px)</span>
+                <details id="artCleanup" class="pressFine">
+                  <summary>Background cleanup</summary>
                   <div class="flex items-center gap-1.5">
                     <select id="sArtBgMode" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" title="Edge flood-fill removes solid backgrounds without cutting enclosed interior details">
                       <option value="none">Keep Original BG (Off)</option>
@@ -313,17 +311,7 @@ const TPL_STICKER_PANES = `
                     <input id="sArtAutoTrim" type="checkbox" checked class="folio-chk" />
                     Auto-Trim &amp; Center Head
                   </label>
-                  <button id="btnOpenArtEditor" type="button" class="ink-btn-oxblood py-1.5 px-2 text-[11px] font-semibold" title="Open brush, lasso &amp; magic wand touch-up editor">
-                    Fix / Touch-Up Brush
-                  </button>
-                </div>
-
-                <!-- Visual Pop, Vinyl Paint Mockups & Die-Cut Outline Filters -->
-                <div class="folio-subbox">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi">Vinyl Finish &amp; Grade</span>
-                    <button id="btnResetArtGrade" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono text-oxblood" title="Reset Hue, Saturation, Temperature, Contrast &amp; Vinyl Filter">Reset Grade</button>
-                  </div>
+                </details>
                   <select id="sArtVinylFilter" class="folio-field-sm" title="One-click sofubi vinyl material preview">
                     <option value="none">Standard (Original Paint)</option>
                     <option value="etching">Engraving</option><option value="manga">Manga ink</option><option value="riso">Risograph</option><option value="catalogue">Aged catalogue</option><option value="woodprint">Woodblock</option><option value="stamp">Red ink stamp</option><option value="stencil">Black stencil</option><option value="screen">Three ink screen print</option><option value="negative">Negative</option>
@@ -332,13 +320,18 @@ const TPL_STICKER_PANES = `
                     <option value="blank">Unpainted Blank (Test Pull)</option>
                     <option value="halftone">Manga Halftone (Screen Tone)</option>
                   </select>
-              <details class="pressFine"><summary>Fine adjustments</summary>
+                <details id="artGrade" class="pressFine">
+                  <summary>Colour adjustments</summary>
                   <div class="grid grid-cols-2 gap-2">
                     <div><div class="folio-range-row"><span>Hue Shift</span><span id="vArtHue" class="folio-val">0°</span></div><input id="sArtHue" type="range" min="-180" max="180" step="5" value="0" class="w-full" /></div>
                     <div><div class="folio-range-row"><span>Temperature</span><span id="vArtTemp" class="folio-val">0</span></div><input id="sArtTemp" type="range" min="-100" max="100" step="5" value="0" class="w-full" /></div>
                     <div><div class="folio-range-row"><span>Vibrance</span><span id="vArtVib" class="folio-val">100%</span></div><input id="sArtVib" type="range" min="0" max="200" value="100" class="w-full" /></div>
                     <div><div class="folio-range-row"><span>Contrast</span><span id="vArtCon" class="folio-val">100%</span></div><input id="sArtCon" type="range" min="50" max="170" value="100" class="w-full" /></div>
                   </div>
+                    <button id="btnResetArtGrade" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono text-oxblood" title="Reset Hue, Saturation, Temperature, Contrast &amp; Vinyl Filter">Reset colour and finish</button>
+                </details>
+                <details id="artOutline" class="pressFine">
+                  <summary>Outline and shadow</summary>
                   <div class="pt-1 border-t border-brass-hair space-y-1.5">
                     <div class="flex items-center gap-1.5">
                       <div class="flex-1">
@@ -360,9 +353,8 @@ const TPL_STICKER_PANES = `
                     <input id="sArtShadow" type="range" min="0" max="24" value="0" class="w-full" />
                   </div>
               </details>
-                </div>
                 <button id="btnSampleHeadColors" type="button" class="ink-btn w-full py-1.5 px-2 text-[11px] font-semibold text-brass-dark">
-                  Sample Seal Palette from Artwork
+                  Sample colours from artwork
                 </button>
 
 

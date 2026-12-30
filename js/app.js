@@ -1264,7 +1264,7 @@ function init() {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const keys = ['ArrowLeft','ArrowRight','Home','End'];
       if (!keys.includes(event.key)) return;
-      const buttons = [...group.querySelectorAll('button[data-mode],button[data-workspace],button.studio-product')]
+      const buttons = [...group.querySelectorAll('button[data-mode],button[data-workspace]')]
         .filter(b => b.offsetWidth && !b.disabled);
       const i = buttons.indexOf(event.target);
       if (i < 0) return;
@@ -1283,7 +1283,6 @@ function init() {
       }
     });
   }
-  labEl('studioBox').onclick = () => openBoxStudio99();
   labEl('studioKitView').onclick = openStudioKit;
   let beforePackaging = null;
   const packaging = mode => mode === 'header-card' || mode === 'ofuda';
@@ -1632,7 +1631,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.08`,
+      `Haku Press Studio v43.10`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1688,9 +1687,8 @@ function init() {
     if (target === 'sticker') {
       document.getElementById('lblStickerModeBtn')?.click();
     } else if (target === 'kit') {
-      document.getElementById('btnModeKit')?.click();
+      openStudioKit();
     } else if (target === 'header') {
-      document.getElementById('btnModeHeader')?.click();
       openHeader42();
     } else if (target === 'ofuda') {
       if (typeof openOfudaStudio === 'function') openOfudaStudio();

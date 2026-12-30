@@ -2,9 +2,9 @@
 import argparse, json, os, re, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from capture import Capture, DEFAULT_LIMIT, PRIORITY
+from capture import Capture, DEFAULT_LIMIT, PRIORITY, checkpoint as save
 from playwright.sync_api import sync_playwright, Error, expect
-from routes import PRINT_TOOLS, routes
+from routes import PRINT_TOOLS, routes, HEADER, OFUDA, CARD, BOX, FACE
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -17,15 +17,8 @@ ST='[data-workspace=Studio]'
 PROD='[data-workspace=Production]'
 MENU='#btnHeaderMenu'
 VIEW='#btnStageViewMenu'
-HEADER='#btnModeHeader'
-OFUDA='#btnModeOfuda'
 EXPORT='#btnHeaderExport'
 lock=threading.Lock()
-
-def save(path,obj):
-    temp=path.with_suffix('.tmp')
-    temp.write_text(json.dumps(obj,ensure_ascii=False),'utf8')
-    temp.replace(path)
 
 def batches(w):
     yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3,4,1)],LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
@@ -34,11 +27,9 @@ def batches(w):
         zoom = [VIEW,*zoom,'esc']
     yield 'products', [
         ST,'#btnModeKit','#lblStickerModeBtn','#btnModeStickerBack','#sUraInfoMode=select',
-        '#btnModeSpread','#btnModeCardFront','visible #previewMount [data-product-kind=card-front]',
-        'visible #studioCategoryBanner88[data-active-pane=ctab-front] #studioCatTitle88',
-        '#btnModeCardBack','visible #previewMount [data-product-kind=card-back]','visible #ctab-back',
-        'visible #studioCategoryBanner88[data-active-pane=ctab-back] #studioCatTitle88',
-        '#btnModeSpread',*zoom,
+        '#btnModeKit',LAB,CARD,FACE+'front]', 'visible #backingStudio [data-side=front] svg',
+        'visible #backingStudio #ctab-front',FACE+'back]', 'visible #backingStudio [data-side=back] svg',
+        'visible #backingStudio #ctab-back',FACE+'style]','#backingStudio [data-done]','#labClose',*zoom,
         *(['#fitMobile','#panDesk','#mobileSheetHandle'] if w<=768 else
           ['#btnZoomActual','#btnZoomFit','#panDesk','#btnToggleSidebar','#btnToggleSidebar']),
     ]
@@ -46,16 +37,34 @@ def batches(w):
         PROD,'#btnProdLayerWhite','#prodOutputSettings > summary','#btnProdLayerCut','#btnProdLayerCrops',
         *([MENU] if w==390 else []),'#btnSeriesMenu','esc','#btnProdExportWizard','esc',
     ]
-    yield 'header',[ST,HEADER,*['#studio42 nav button:text-is("'+s+'")' for s in ['On bag']],'esc']
-    yield 'ofuda',[ST,OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
-    for side,tabs in [('Sticker','border text colors export'),('Card','style front back header cexport')]:
-        yield side,[ST,'#btnModeKit' if side=='Sticker' else '#btnModeSpread',*[f'[data-{side[0].lower()}tab={t}]' for t in tabs.split()],'#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
+    yield 'header',[LAB,HEADER,'#btnBagMockup42','esc']
+    yield 'ofuda',[LAB,OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
+    yield 'Sticker',[ST,'#btnModeKit',*[f'[data-stab={t}]' for t in ('border','text','colors','shape','background')],
+                     '#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
+    yield 'Card',[LAB,CARD,*[FACE+t+']' for t in ('style','front','back')], '#backingStudio [data-done]', HEADER, '#done42']
+    yield 'lab-packaging',[LAB, *(['reveal '+CARD] if w<=768 else []), 'visible '+CARD, 'visible '+HEADER, 'visible '+OFUDA, 'visible '+BOX,
+                            HEADER,'visible #studio42[open]','#done42',
+                            OFUDA,'visible #ofudaStudioModal[open]','#ofudaDoneBtn',
+                            BOX,'visible #boxStudioModal99[open]','#boxDoneBtn99','visible '+CARD]
+    yield 'preview-kit',[VIEW,'#studioKitView','visible #studioKit[open] .kit-proofs',
+                         '#studioKit .kit-proofs button:last-child','visible #backingStudio #ctab-back',
+                         '#backingStudio [data-done]','visible #createStepNav']
+    yield 'create-card',['#createStepNav button:nth-child(4)','#createPackaging','visible #backingStudio[open]',
+                         '#backingStudio [data-done]', 'visible #createPackaging']
     for title in 'Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']
     for btn in ['Projects','OpenStartScreen','MenuAssetLib89','OpenQuickTour','ShowShortcuts','OpenDiagnostics']:
         yield btn,[MENU,'#btn'+btn,'esc']
     yield 'export',[EXPORT,'#btnOpenExportWizard','esc']
     yield 'stage',[VIEW,*(['#selDeskSurface=select'] if w>390 else []),'esc',VIEW,'#btnOpenPresent79','esc']
+    yield 'studio-card-window', [
+        LAB, CARD, 'visible #backingStudio[open] .backing-sheet svg',
+        '#backingStudio [data-face=front]', 'visible #backingStudio #ctab-front',
+        '#backingStudio [data-face=back]', 'visible #backingStudio #ctab-back',
+        '#backingStudio [data-face=style]', 'visible #backingStudio #ctab-style',
+        '#backingStudio [data-done]', 'visible '+CARD,
+    ]
+    yield 'studio-sticker-tabs', [ST, '#lblStickerModeBtn', '#btnModeStickerBack', 'visible #reverseInspector', '#btnModeKit', *[f'[data-stab={tab}]' for tab in ('colors','text','border','background','shape')]]
     yield from extra(w)
 
 def extra(w):
@@ -63,6 +72,7 @@ def extra(w):
 
 def action(p,s):
     if s=='-':return
+    if s.startswith('reveal '):return p.locator(s[7:]).first.evaluate("el => el.scrollIntoView({block:'center'})")
     if s.startswith('visible '):
         return expect(p.locator(s[8:]).first).to_be_visible(timeout=3000)
     if s.startswith('focus '):
@@ -131,7 +141,7 @@ def run(size, pattern, limit):
             p.on('dialog',lambda d:d.dismiss())
             p.set_default_timeout(3000)
             rows=[]
-            capture.previous=None
+            capture.start_route(n)
             try:
                 p.goto((ROOT/'index.html').as_uri(),timeout=30000)
                 p.wait_for_selector('#previewMount svg',timeout=15000)
@@ -155,7 +165,7 @@ def run(size, pattern, limit):
                         else:p.wait_for_timeout(160)
                         row.update(p.evaluate(MEASURE))
                         if n=='font-change':
-                            row['font']=p.evaluate("()=>[document.querySelector('#hcFont42')?.value,card.hcFont42]")
+                            row['font']=p.evaluate("()=>[document.querySelector('#studio42 [data-key=hcFont42]')?.value,card.hcFont42]")
                     except (Error,ValueError,AssertionError) as e:
                         row['failure']=str(e)[:1200]
                     capture.step(p,row)
@@ -179,12 +189,13 @@ def main():
     parser.add_argument('batch_regex', nargs='?', default='.')
     parser.add_argument('--max-screenshots', type=int, default=os.getenv('MAX_SCREENSHOTS',str(DEFAULT_LIMIT)),
                         help='Shared layout budget (default 200, 0 for failures only). Failures are always attempted.')
+    parser.add_argument('--primary-only',action='store_true',help='Target only the two visual review sizes.')
     args=parser.parse_args()
     if args.max_screenshots < 0:
         parser.error('--max-screenshots must be non-negative')
     pattern=re.compile(args.batch_regex)
     (AUDIT/'thumbs').mkdir(exist_ok=True,parents=True)
-    ordered=sorted(SIZES,key=lambda size: size not in PRIORITY)
+    ordered=sorted(PRIORITY if args.primary_only else SIZES,key=lambda size: size not in PRIORITY)
     with ThreadPoolExecutor(int(os.getenv('JOBS','2'))) as pool:
         list(pool.map(lambda size: run(size,pattern,args.max_screenshots),ordered))
 
