@@ -311,7 +311,8 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 
 ## 2026-12-30 — Update 008: Design Lab organisation and visual-first consistency
 
-**Status:** Pending implementation
+**Status:** Implemented - awaiting visual and regression testing
+**Target version:** 42.98
 **Basis:** Review of two Design Lab landing-page screenshots.
 
 ### P1 — Preserve identity and clarify tool ownership
@@ -337,4 +338,13 @@ Make Studio a restrained Japanese printmaker's workbench, with artwork as the pr
 - Lightweight syntax and existing project validation checks only; no Playwright, screenshot galleries or comprehensive regression testing. Report changed files, assumptions, deferred items and unverified visual behaviour.
 
 ### Completion record
-Pending. Record implemented version, changed files, checks performed and outstanding limitations after implementation.
+**42.98 - Batch 5**
+
+- Retained all seven illustrations, chapter numbering and room colours. Banner heights now range from 62 to 90 px. Cards size to content. Collections & Assets contains the existing Asset Library button. The Production return button is hidden on Lab home only when arriving from Production.
+- Artwork groups editing, vector conversion and layers. Layout check and Card fit share navigation but retain distinct clearance and pocket checks. The foil browser passes the proposed stock to comparison A without applying it. Secondary destinations remain available through the rail, search, favourites and mobile selector.
+- Kept reusable project templates separate from coordinated kit styles, and saved style favourites separate from the asset catalogue. Series names and Variations already share their Studio handlers. Packaging & Cutting retains all four destinations from 006. Light table is a creative preview. Production owns print validation and proofing.
+- Shared the seal and backing-card renderer and ink swatches with Studio. Added on-demand Japanese typeface, Hanko, packaging, scene and lighting choices. Retained the existing foil and border books, crest gallery, contour preview, and Original/Preview switch for vintage effects. Documented the permanent selection rule in DESIGN.md.
+- Changed js/lab-home.js, js/workshop.js, js/foils.js, js/atelier.js, js/galleries.js, js/studio-choices.js, js/japanese.js, js/project-hub.js, css/printshop.css, DESIGN.md, PROJECT_MAP.md, CHANGELOG.md, UPDATE_LOG.md, VERSION, js/state.js, js/app.js and sw.js.
+- Passed node --check for all 11 modified scripts, python -X utf8 check_studio.py and git diff --check. No new dependencies or test changes.
+- Packaging samples use a representative first serial and standard box dimensions. Scene and light samples are square. Check the full preview for edited dimensions, text and final framing. Visual fit, keyboard and touch interaction, localisation, theme contrast, reduced motion, preview and output fidelity, navigation and project regression checks remain unverified.
+- All eight implementation updates are recorded. Stop here for the separate final test phase. No Playwright run or screenshot gallery in this batch.

@@ -1,3 +1,9 @@
+## 42.98
+
+- Compact Design Lab home keeps seven illustrated rooms. Artwork, layout and foil each group related tools, and Collections & Assets includes the Asset Library.
+- Compare foils starts with the proposed finish. Production retains print proofing and validation.
+- Added kit and colourway previews, Japanese name samples, Hanko options, packaging thumbnails and photo scene and lighting studies.
+
 ## 42.97
 
 - Studio and Production show the selected design number, title and series count. The selector displays artwork and marks the active design.

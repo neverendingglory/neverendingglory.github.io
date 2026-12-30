@@ -69,4 +69,18 @@ Two-layer hierarchy: Mincho/editorial serif for headings and studio identity, ne
 
 Show appearance-driven choices with representative previews before application. Reuse actual renderers, consistent artwork and framing, lazy loading and cached assets. Keep accessible names, visible keyboard focus and distinct current and proposed states. Explain the affected products and sides. A preview must leave project data and undo history intact.
 
+Use the current name for font samples and current artwork for foil, border and colour studies. Pair ink swatches with the rendered seal. Show both backing-card faces with a kit, the actual Hanko or crest shape, the cut silhouette, and the original alongside an effect or via a before/after switch. Packaging, scene and light choices use reduced examples from the same renderers as the full preview. Keep the text label available if a sample fails. Defer costly samples until the chooser opens.
+
+Keep the seven numbered illustrations on Design Lab home. Group related tools behind one entry while preserving individual destinations for search, favourites and keyboard navigation. Light table is a creative preview. Use Production for output checks.
+
 Create assembles a quick design. Studio refines its artwork. Design Lab authors and browses reusable assets. Production prepares, proofs and validates the print job. Global Export generates files using the shared settings.
+
+## Workflow simplicity and feature ownership
+
+- **One feature, one primary home.** Assign each user decision to the workspace where it naturally occurs. Reuse the best existing picker or editor when another workspace genuinely needs access; do not build a second catalogue.
+- **Optimise the complete journey, not isolated screens.** Create establishes the design; Studio refines it; Production prepares it for manufacture. Design Lab is an independent, optional creative workshop for browsing and authoring reusable assets.
+- **Do not make users repeat decisions.** Carry the choices made in Create into Studio and Production. Provide a direct route to the original chooser if a choice needs changing.
+- **Remove before redesigning.** Preserving capabilities and project data does not require preserving every existing control. Consolidate or remove redundant, inferior, or low-value interfaces before improving their appearance.
+- **Studio is refinement, not a second creation wizard.** Prioritise precise positioning, proportions, lettering, individual colour adjustments and artwork editing over repeated style, kit, foil, border or character selection.
+- **Every visible control must earn its place.** Retain controls that support a distinct user task; disclose genuine advanced adjustments when appropriate. Do not add navigation, filters, badges, copy or presets simply to fill space.
+- **Review workflow ownership before implementation.** For any new or redesigned feature, identify its primary home, existing equivalents, the distinct user need and whether removal or reuse is simpler. Preserve project state, undo and access to necessary capabilities.

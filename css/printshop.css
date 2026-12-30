@@ -10613,3 +10613,58 @@ body:not([data-workspace=Create]) #pressHeader #phoneTools73 #btnSeriesMenu {
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
+
+/* 42.98 - Design Lab rooms and shared visual selectors */
+#pressLab .rooms63 { align-items: start; }
+#pressLab .rooms63 .roomArt63 { height: clamp(62px,5.2vw,90px); }
+#pressLab .rooms63 h3 { margin: 9px 12px 5px; }
+#pressLab .rooms63 #btnLabHomeAssetLib89 { margin: 0; }
+#pressLab .rooms63 .lab-tool-card-btn76 { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#pressLab .rooms63 .lab-tool-card-btn76 svg { flex: none; }
+#pressLab #labClose[hidden], #pressLab .lab-sample-source[hidden] { display: none !important; }
+@media(min-width: 1000px) {
+  #pressLab .rooms63 { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+  #pressLab .rooms63 .room-desc76 { margin: 0 12px 8px !important; }
+  #pressLab .rooms63 .room-tools-list76 { gap: 5px; padding-bottom: 10px; }
+}
+#pressLab .lab-mode-choices { display: inline-flex; align-items: center; gap: 4px; }
+#pressLab .lab-mode-choices button { min-height: 34px; padding: 5px 9px; }
+#pressLab .lab-mode-choices button[aria-pressed=true],
+#pressLab .lab-samples button[aria-pressed=true] {
+  box-shadow: inset 0 -3px currentColor;
+  font-weight: 700;
+}
+#pressLab .labGrid.kit-studies { grid-template-columns: repeat(auto-fill,minmax(min(260px,100%),1fr)); }
+#pressLab .kitStudy { display: grid; width:100%; grid-template-columns: 1.35fr 1fr 1fr; align-items:center; gap:4px; }
+#pressLab .kitStudy svg { width:100%; height:auto; max-height:150px; }
+#pressLab .inkStrip { display:flex; width:100%; height:14px; }
+#pressLab .inkStrip i { flex:1; }
+#pressLab .lab-samples { min-width:0; grid-column:1/-1; margin-block:4px; }
+#pressLab .lab-samples summary {
+  cursor:pointer; min-height:44px; padding:10px; color:var(--ink); background:var(--hp-well);
+  border:1px solid var(--line); border-radius:var(--hp-radius); overflow-wrap:anywhere;
+}
+#pressLab .lab-samples > div {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr)); gap:6px; margin-top:6px;
+}
+#pressLab .lab-samples button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  min-width:0; min-height:44px; width:100%; height:auto; white-space:normal; overflow-wrap:anywhere;
+  color:var(--ink); background:var(--sheet); padding:8px; font:500 13px/1.35 var(--hp-ui);
+}
+#pressLab .lab-samples :is(img,canvas) { display:block; width:100%; height:100px; object-fit:contain; }
+#pressLab .typeface-study { font-size:22px; line-height:1.35; max-width:100%; overflow-wrap:anywhere; }
+#pressLab :is(.lab-samples,.lab-mode-choices,.rooms63) :is(button,summary):focus-visible {
+  outline:2px solid currentColor; outline-offset:-3px;
+}
+@media(pointer:coarse), (max-width: 998px) {
+  body[data-theme] #pressLab .rooms63 button.lab-tool-card-btn76,
+  #pressLab .lab-mode-choices button { min-height:44px; }
+}
+@media(max-width:760px) {
+  /* The grouped mobile select includes each secondary mode. */
+  #pressLab .lab-breadcrumb76 .lab-mode-choices { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #pressLab .rooms63 :is(article,button) { transition:none !important; transform:none !important; }
+}

@@ -175,3 +175,9 @@ Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-
 `js/atelier.js` mounts `mountProductionDesk` from `js/production.js`. The project summary reads existing UI settings. The four Production output groups (print, white, proof and sheets) use `js/output.js` and `js/tpl-output.js`. White ink links to the existing registration inspector. Print Guide opens the read-only education dialog. The project check in `js/export-kit.js` records counts against the history snapshot and prompts for recheck after edits.
 
 Production kit dimensions come from `productionKitMetrics`. Fit and calibrated zoom in `js/app.js`, the rulers and four plate renderers in `js/stage.js` share the same base scale. Production proofs show 69 × 94 mm card stock including the 3 mm proof margins. The export bleed switch is independent. Studio and Create retain their own paired seal view. Packaging authoring is in Design Lab under Packaging & cutting.
+
+## Design Lab navigation and previews (42.98)
+
+- `LAB_ROOMS` and `LAB_MODE_GROUPS` in `js/lab-home.js` define the home cards and the related Artwork, Layout check and Foil modes. `js/workshop.js` retains the individual routes for search, shortcuts, favourites and the mobile selector. `js/foils.js` accepts an optional proposed stock for comparison A.
+- `kitStudyPreview` and `inkStudyStrip` in `js/galleries.js` serve Studio and Design Lab. `mountLabSamples` in `js/atelier.js` renders samples on disclosure, forwarding selections to existing controls. Packaging and photo samples use the original renderers. Lettering and Hanko supply their own samples from `js/japanese.js` and `js/project-hub.js`.
+- Series names and Variations use the existing Lab routes from Studio. Templates save reusable designs, Kit themes pair seal and backing styles, Favourite styles recalls saved looks and Asset Library manages reusable resources.

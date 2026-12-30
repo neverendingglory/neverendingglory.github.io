@@ -506,6 +506,16 @@ function renderHankoGenerator(area) {
     };
   }
 
+  for (const [id, key] of [['selHankoShape','shape'], ['selHankoMode','mode']]) {
+    mountLabSamples(labEl(id), opt => {
+      const img = new Image();
+      img.alt = '';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        buildPersonalHankoSvg({...currentOpts(), [key]:opt.value}));
+      return img;
+    });
+  }
+
   function redraw() {
     const opts = currentOpts();
     writeStudioPref('hankoOpts', opts);

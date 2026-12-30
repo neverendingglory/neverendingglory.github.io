@@ -2836,7 +2836,7 @@ const RELEASE_PRODUCTS = {
   'Authenticity seal': [38, 38],
 };
 async function renderReleasePaper(kind, s, opts) {
-  const { tag, link, note, page, secret, box } = opts;
+  const { tag, link, note, page, secret, box, thumbnail = false } = opts;
   const [w, h, depth] = box;
   const dims =
     kind === 'Blind box'
@@ -2869,14 +2869,14 @@ async function renderReleasePaper(kind, s, opts) {
       card = previous;
     }
     const svg = await injectEmbeddedFontsIntoSvg(raw, getCardFontSpecs());
-    return { c: await svgStringToCanvas(svg, 1488, 2079), dims };
+    return { c: await svgStringToCanvas(svg, thumbnail ? 179 : 1488, thumbnail ? 250 : 2079), dims };
   }
   if (kind === 'Numbered seal')
     return {
-      c: await renderStickerCanvas(makeNumberedSticker(s, tag), Number(labEl('selStickerRes').value) || 1024),
+      c: await renderStickerCanvas(makeNumberedSticker(s, tag), thumbnail ? 250 : Number(labEl('selStickerRes').value) || 1024),
       dims,
     };
-  const scale = Math.min(300 / 25.4, 4300 / Math.max(W, H)),
+  const scale = Math.min(300 / 25.4, (thumbnail ? 250 : 4300) / Math.max(W, H)),
     c = createCanvas(Math.round(W * scale), Math.round(H * scale)),
     g = c.getContext('2d');
   g.scale(c.width / W, c.height / H);
@@ -2910,7 +2910,7 @@ async function renderReleasePaper(kind, s, opts) {
   }
   const brand = card.brandLeft || 'HAKU PRESS',
     name = s.titleText || 'SEAL';
-  const seal = await renderStickerCanvas(s, 800, true);
+  const seal = await renderStickerCanvas(s, thumbnail ? 144 : 800, true);
   const stamp = (x, y, k) => g.drawImage(seal, x, y, k, k);
   if (kind === 'Collector checklist' || kind === 'Toy catalogue') {
     panel(0, 0, W, H);
@@ -2928,7 +2928,7 @@ async function renderReleasePaper(kind, s, opts) {
         y = 36 + Math.floor(i / cols) * th,
         k = list ? 31 : 56,
         hide = secret && ['Secret', 'One of one'].includes(st.rarity);
-      const art = await renderStickerCanvas(st, 640, true);
+      const art = await renderStickerCanvas(st, thumbnail ? 96 : 640, true);
       if (hide) {
         rect(x + (tw - k) / 2, y, k, k, dark);
         text('?', x + tw / 2, y + k / 2, k, 16, cream);
@@ -3153,6 +3153,62 @@ function renderCoordinatedSuitePanel50(area, s) {
   renderGrid();
 }
 
+// Keep the original controls as the single source for previews and exports.
+function mountLabSamples(source, render) {
+  const label = source.closest('label');
+  const title = label.firstChild.textContent.trim();
+  const panel = document.createElement('details');
+  panel.className = 'lab-samples';
+  const summary = document.createElement('summary');
+  const grid = document.createElement('div');
+  panel.append(summary, grid);
+  label.after(panel);
+  label.hidden = true;
+  label.classList.add('lab-sample-source');
+  function sync() {
+    summary.textContent = title + ' / ' + (source.selectedOptions[0]?.text || source.value);
+    for (const button of grid.children)
+      button.setAttribute('aria-pressed', String(button.dataset.value === source.value));
+  }
+  source.addEventListener('change',sync);
+  sync();
+  let generation = 0;
+  panel.ontoggle = async () => {
+    const ticket = ++generation;
+    grid.replaceChildren();
+    if (!panel.open) return;
+    const current = () => panel.open && panel.isConnected && ticket === generation;
+    for (const opt of source.options) {
+      const button = makeLabButton(opt.text, () => {
+        if (source.disabled) return;
+        source.value = opt.value;
+        panel.open = false;
+        summary.focus();
+        source.dispatchEvent(new Event('input',{bubbles:true}));
+        source.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      button.type = 'button';
+      button.dataset.value = opt.value;
+      button.setAttribute('aria-label',opt.text);
+      grid.append(button);
+    }
+    sync();
+    for (const opt of source.options) {
+      await new Promise(requestAnimationFrame);
+      if (!current()) return;
+      try {
+        const art = await render(opt);
+        if (!current()) return;
+        art.setAttribute('aria-hidden','true');
+        grid.children[opt.index].prepend(art);
+      } catch (err) {
+        if (current()) grid.children[opt.index].title = 'Preview unavailable';
+      }
+    }
+  };
+  return sync;
+}
+
 function renderReleasePanel(area, s) {
   const pic = makeLabBlock(
     area,
@@ -3252,6 +3308,13 @@ function renderReleasePanel(area, s) {
         kind.disabled = false;
       });
   }
+  mountLabSamples(kind, async opt => {
+    const result = await renderReleasePaper(opt.value, s, {
+      thumbnail:true, tag:serial20(1, Number(s.printQty) || 50, ''), link:'', note:'',
+      secret:true, page:0, box:[90,110,90]
+    });
+    return result.c;
+  });
   kind.onchange = () => {
     sync();
     go('view');
@@ -4472,7 +4535,6 @@ async function renderMockupPanel(area, s) {
   bench.addEventListener('input',syncProof67);
   try {
     const canvas = createCanvas(1800, 1800);
-    const g = canvas.getContext('2d');
     pic.replaceChildren(canvas);
     const src = getStickerArtUrl(s),
       dims = getHeaderCardDims(),
@@ -4532,19 +4594,20 @@ async function renderMockupPanel(area, s) {
     if (!pic.isConnected) return;
 
     const originalToy = toy;
-    function drawScene(overrideSceneIdx = null) {
+    function drawScene(overrideSceneIdx = null, target = canvas, rigOverride = null) {
+      const g = target.getContext('2d');
       const aspectKey = labEl('aspect57')?.value || 'square';
       const aspect = PHOTO_STUDIO_ASPECTS57[aspectKey] || PHOTO_STUDIO_ASPECTS57.square;
-      if (canvas.width !== aspect.w || canvas.height !== aspect.h) {
+      if (target === canvas && (canvas.width !== aspect.w || canvas.height !== aspect.h)) {
         canvas.width = aspect.w;
         canvas.height = aspect.h;
       }
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = target.width;
+      const H = target.height;
       const light = +labEl('light20').value / 100;
       const scene = overrideSceneIdx != null ? overrideSceneIdx : labEl('scene20').selectedIndex;
       const backdropKey = labEl('backdrop57')?.value || 'hinoki';
-      const lightRigKey = labEl('lightRig57')?.value || 'softbox';
+      const lightRigKey = rigOverride || labEl('lightRig57')?.value || 'softbox';
       const gradeKey = labEl('grade57')?.value || 'clean';
       const angleDeg = Number(labEl('angle57')?.value || -28);
       const reflectAmt = Number(labEl('reflect57')?.value || 28) / 100;
@@ -4947,6 +5010,13 @@ async function renderMockupPanel(area, s) {
       applyPhotoGrade57(g, W, H, gradeKey);
     }
 
+    function photoSample(index, rig) {
+      const sample = createCanvas(220,220);
+      drawScene(index, sample, rig);
+      return sample;
+    }
+    mountLabSamples(labEl('scene20'), opt => photoSample(opt.index, null));
+    mountLabSamples(labEl('lightRig57'), opt => photoSample(null, opt.value));
     const draw = () => drawScene(null);
     for (const el of bench.querySelectorAll('input:not([type=file]),select')) el.oninput = draw;
     const upload = labEl('photo20'), reset = labEl('resetToy67');

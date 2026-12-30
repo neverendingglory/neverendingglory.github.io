@@ -168,7 +168,19 @@ function renderLetteringPanel(area, s) {
     el('charDyVal').textContent = String(cur.dy);
     el('charRotVal').textContent = cur.rot + '°';
   }
+  const syncTypeface = mountLabSamples(el('font'), opt => {
+    const sample = document.createElement('span');
+    sample.className = 'typeface-study';
+    sample.textContent = value('jp') || build().titleText || s.titleText;
+    sample.style.fontFamily = opt.value;
+    const font = findFont(opt.value, [...TITLE_FONTS,...KANJI_FONTS]);
+    if (font) ensureFontLoaded(font, sample.textContent).catch(() => {
+      sample.title = 'Font unavailable. Showing a fallback.';
+    });
+    return sample;
+  });
   function redraw() {
+    syncTypeface();
     const draft = build();
     const banner = ['left','right'].includes(value('side'));
     for (const key of ['tatStyle','strip']) el(key).closest('label').hidden = !banner;

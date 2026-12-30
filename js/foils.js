@@ -241,13 +241,13 @@ function renderFoilStockSvg(prefix, key, value) {
   return `<g id="${prefix}backdrop"  data-stock38="${key}"><defs><linearGradient id="${id}base" x2=".85" y2=".59">${stops(base)}</linearGradient>${extra}<pattern id="${id}pattern" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${texture}</pattern></defs>${fill('base', baseOp)}${angExtra}${fill('pattern', opacity)}${fill('centre', lift)}<rect width="1000" height="1000" fill="url(#${prefix}holoSheen)" opacity="${sheenOp}"/></g>`;
 }
 
-async function renderFoilComparePanel(area, s) {
+async function renderFoilComparePanel(area, s, proposedStock) {
   const idx = ui.activeIdx,
     t = (...terms) => pickLocaleLabel(terms);
   const choices = labOptions('sHoloStyle').filter(
     (o) => o.value !== 'custom21' || getArtAsset(s.foilAsset21)
   );
-  const first =
+  const first = choices.some(o => o.value === proposedStock) ? proposedStock :
     s.backdrop === 'holo' && choices.some((o) => o.value === s.holoStyle) ? s.holoStyle : 'diamond38';
   const sides = ['A', 'B'];
   area.innerHTML = `<div class="renderFoilComparePanel">

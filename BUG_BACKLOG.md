@@ -4,6 +4,21 @@
 
 P1 means an edit fails or the interface obscures essential work. P2 covers navigation and readability problems with workarounds. P3 covers consistency and discoverability. The linked [local gallery](qa/ui-audit/results/index.html) and [coverage report](qa/ui-audit/results/COVERAGE.md) are excluded from Git. Each route name below can be entered in the gallery search.
 
+## High priority - workflow simplification and feature elimination (open)
+
+**Priority:** Complete before the next comprehensive Playwright/UI audit. This is a workflow-level review, not a cosmetic redesign.
+
+- [ ] Review the entire Create -> Studio -> Production journey against the workflow simplicity principles in [DESIGN.md](DESIGN.md), including desktop and mobile.
+- [ ] Remove Studio's redundant Style Kit themes and consolidate overlapping style/palette presets into their appropriate existing home.
+- [ ] Review Studio's Border Pattern and Border Fill controls against the superior existing visual border browser used in Create. Reuse that browser for replacement choices; retain only distinct, useful fine adjustments.
+- [ ] Apply the same ownership review to foil, character and full-kit restyling controls. Studio should refine existing choices, not repeat Create.
+- [ ] Review remaining duplication in Production (preflight, proofing and export) and across Design Lab. Keep Design Lab an independent creative workshop, not a mandatory duplicate creation stage.
+- [ ] For each overlapping control, decide whether to remove, consolidate, reuse an existing interface, or retain it for a clearly distinct task. Preserve underlying capabilities, existing project data and necessary editing access.
+- [ ] Verify the simplified journey with focused checks first; defer comprehensive Playwright and screenshot capture until the interface is stable.
+
+**Acceptance criterion:** Users can move from Create to Studio to Production without having to complete the same design decisions twice. Each retained control has a clear purpose and primary home; later workspaces use the choices already made rather than presenting inferior duplicate selection interfaces.
+
+
 ## Implementation review · 29 December 2026
 
 The issue descriptions and evidence below record the original behaviour. The working tree includes changes for UI-01 through UI-10 and the Artwork and Create review, BUG-01 through BUG-16. The latter includes layout preferences and enhancements. See the [48 before and after pairs](qa/ui-audit/results/after/index.html) for visual review.

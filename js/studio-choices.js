@@ -167,16 +167,7 @@ function installStudioStudies(sourceId, name, options) {
         art.setAttribute('aria-hidden','true');
         button.prepend(art);
       }
-      if (options.swatches) {
-        const row = document.createElement('span');
-        row.className = 'inkStrip';
-        for (const colour of [draft.col1,draft.col2,draft.gold,draft.accent]) {
-          const chip = document.createElement('i');
-          chip.style.backgroundColor = colour;
-          row.append(chip);
-        }
-        button.append(row);
-      }
+      if (options.swatches) button.append(inkStudyStrip(draft));
       grid.append(button);
       if (grid.childElementCount % 4 === 0) await new Promise(requestAnimationFrame);
     }

@@ -151,7 +151,7 @@ const LAB_TOOL_DESCRIPTIONS76 = {
   Colourways: ['Japanese Colour Studio & Vinyl Simulator', '伝統色スタジオとソフビ配色試作'],
   Foil: ['Holographic foil stocks & Foil Editor', 'ホログラム箔選択と箔エディタ'],
   'Compare foils': ['Side-by-side foil finish comparison', '箔の輝きを並べて比較'],
-  'Light table': ['Inspect translucency, gloss & white mask', '透過光・光沢・白版の検品ライトボックス'],
+  'Light table': ['Explore gloss and translucency. Use Production for print proofs.', '透過光・光沢・白版の検品ライトボックス'],
   Rarity: ['Chase tiers, foil upgrades & wave sets', 'レア度展開とシークレット構成'],
   Artwork: ['Layer, mask and trace the current artwork', '原画の重なり・マスク・トレース'],
   'Character library': ['Browse saved characters, explore the monster encyclopaedia or upload artwork', '保存したキャラクター・妖怪図鑑・原画の追加'],
@@ -199,12 +199,18 @@ function toggleFavLabTool76(key) {
 // The index references the same tool IDs as the navigation rail.
 // Each little two-ink print is self-contained and uses no external assets.
 const PRODUCTION_PRINT_TOOLS = new Set(['Print check', 'Print run', 'ICC proof']);
+// Secondary modes remain addressable in search, saved tools and the mobile menu.
+const LAB_MODE_GROUPS = [
+  ['Artwork', 'Vectors', 'Layers'],
+  ['Layout check', 'Card fit'],
+  ['Foil', 'Compare foils']
+];
 const LAB_ROOMS = [
-    ['原画','Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
+    ['原画','Character Workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Character library|Builder|Artwork|Vectors|Layers','#943724','#f7c274',
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',
-      'Browse characters, build monsters and prepare artwork', '妖怪キャラ作成・原画切り抜き・ベクター'],
-    ['装飾','Borders & seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
+      'Build monsters, trace artwork and edit layers', '妖怪キャラ作成・原画切り抜き・ベクター'],
+    ['装飾','Borders & Seals','縁飾りと印','邊框與印章','边框与印章','테두리와 인장','กรอบและตรา',
       'Borders|Crests|Hanko|Kit themes','#203f52','#eacb84',
       '<circle cx="90" cy="44" r="34"/><circle cx="90" cy="44" r="30"/>'+Array.from({length:12},(_,i)=>'<ellipse cx="90" cy="26" rx="4" ry="11" transform="rotate('+i*30+' 90 44)"/>').join('')+'<circle cx="90" cy="44" r="6"/>',
       'Frame motifs, Kamon crests, carved Hanko stamps & full kits', '伝統枠・家紋・朱肉落款・フルセットテーマ'],
@@ -212,30 +218,33 @@ const LAB_ROOMS = [
       'Lettering|Series names|Layout check|Card fit','#415c43','#f5d595',
       '<g transform="rotate(-9 90 44)"><rect x="65" y="13" width="49" height="62"/><rect x="69" y="17" width="41" height="54"/><path d="M90 24v5m-14 7v-7h28v7M81 38h18l-9 8v15h-6m-8-13h28"/></g><path d="m121 52 18-34 5 3-18 34zM121 52q-8 4-7 14 11-4 12-11"/>',
       'Japanese & Latin Typography Studio, batch names & fit checks', '書体スタジオ・和文レタリング・余白と台紙合わせ'],
-    ['色箔','Colour & foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์',
+    ['色箔','Colour & Foil','色と箔','色彩與箔','色彩与箔','색상과 박','สีและฟอยล์',
       'Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table','#583952','#f0bb95',
       Array.from({length:7},(_,i)=>'<g transform="rotate('+(i-3)*21+' 90 69)"><rect x="81" y="13" width="18" height="60" rx="2" fill="'+['#ce5944','#d48c4d','#d5b86d','#598479','#426783','#766083','#be6a76'][i]+'"/><path d="M82 27h16M82 32h16"/></g>').join('')+'<circle cx="90" cy="68" r="3"/>',
       'Traditional Japanese inks, holographic foils & vintage press effects', '伝統色・ホロ箔・レトロ印刷・透過ライトテーブル'],
-    ['包装','Packaging & cutting','包装と台紙','包裝','包装','포장','บรรจุภัณฑ์',
+    ['包装','Packaging & Cutting','包装と台紙','包裝','包装','포장','บรรจุภัณฑ์',
       'Bag Studio|Releases|Cuts|Box dielines','#87512a','#ffe1a1',
       '<path d="m55 24 35-15 35 15v37L90 78 55 61ZM55 24l35 16 35-16M90 40v38M71 17l36 16v18l-7-1-6 7V38L60 22M62 51l16 7m-16 0 10 4"/>',
       'Sofubi header bags, Ofuda strips, tuck boxes & release suites', '袋入りヘッダー・御札・化粧箱・連動パッケージ'],
-    ['図鑑','Collections','コレクション','收藏','收藏','컬렉션','คอลเลกชัน',
+    ['図鑑','Collections & Assets','コレクション','收藏','收藏','컬렉션','คอลเลกชัน',
       'Collections|Templates|Variations|Sticker album|Rarity|Favourites','#295959','#efda9f',
       '<path d="M90 26Q70 14 49 19V64Q70 59 90 72Q110 59 131 64V19Q110 14 90 26V72M56 27q14-2 26 4v24q-12-6-26-4ZM99 33l23-6M99 41l23-6M99 49l23-6M99 57l13-4"/><circle cx="69" cy="40" r="6"/>',
-      'Curated collections, shareable templates, sticker albums & waves', 'コレクション・共有テンプレート・シール図鑑・レア度'],
-    ['撮影','Photo studio','撮影スタジオ','攝影棚','摄影棚','촬영실','สตูดิโอถ่ายภาพ',
+      'Curated sets, templates, saved styles and artwork', 'コレクション・共有テンプレート・シール図鑑・レア度'],
+    ['撮影','Photo Studio','撮影スタジオ','攝影棚','摄影棚','촬영실','สตูดิโอถ่ายภาพ',
       'Mockups','#413d56','#f0c697',
       '<path d="M53 29h19l6-10h24l6 10h19v39H53zM58 23h9m45 13h7"/><circle cx="90" cy="48" r="17"/><circle cx="90" cy="48" r="12"/><path d="M83 47q1-6 7-6M133 12v14m-7-7h14"/>',
       'Realistic studio lighting, tabletops & 4-shot social drop packs', '照明・背景・反射を調整するソフビ撮影スタジオ'],
   ];
-function renderLabHome63(area, nav, open) {
+function renderLabHome63(area, nav, open, assetLibrary) {
   const chapters = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌'];
   const root = document.createElement('div');
   root.className = 'rooms63';
   const friendlyNames = {
     'Character library':['Creature library','キャラクター庫'], Builder:['Creature Builder','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
     'Box dielines':['Box dielines','箱の展開図'], Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
+    Foil:['Foil browser & compare'], Artwork:['Artwork, vectors & layers'],
+    'Layout check':['Layout & card fit'], 'Light table':['Light table preview'],
+    Favourites:['Favourite styles'], Templates:['Project templates'],
     Surfaces:['Sticker material','シール素材'],
     Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
     'Sticker album':['Sticker album','シール図鑑']
@@ -247,7 +256,9 @@ function renderLabHome63(area, nav, open) {
 
   const launchTool = key => key === 'Box dielines' ? window.openBoxStudio99() : open(key);
   function link(key, rich = false) {
-    const label = labelForTool(key);
+    const modes = LAB_MODE_GROUPS.find(group => group[0] === key);
+    const label = modes && studioLang !== 'en'
+      ? modes.map(labelForTool).join(' / ') : labelForTool(key);
     const desc = getLabToolDesc76(key);
     const button = makeLabButton('', () => launchTool(key));
     button.type = 'button';
@@ -262,6 +273,7 @@ function renderLabHome63(area, nav, open) {
     }
     return button;
   }
+  const secondary = new Set(LAB_MODE_GROUPS.flatMap(group => group.slice(1)));
   LAB_ROOMS.forEach(([jp,en,ja,tw,zh,ko,th,keys,ink,gold,paths,descEn,descJa], idx) => {
     const tile = document.createElement('article');
     tile.dataset.room = keys;
@@ -290,11 +302,12 @@ function renderLabHome63(area, nav, open) {
     summary.textContent = studioLang === 'ja' ? descJa : descEn;
     const links = document.createElement('div');
     links.className = 'room-tools-list76';
-    for (const name of names) links.append(link(name, true));
+    for (const name of names) if (!secondary.has(name)) links.append(link(name, true));
+    if (names.includes('Collections')) links.append(assetLibrary);
     tile.append(hero, title, summary, links);
     root.append(tile);
   });
-  const visibleTools = new Set([...root.querySelectorAll('[data-tool]')].map(button => button.dataset.tool));
+  const visibleTools = new Set(LAB_ROOMS.flatMap(room => room[7].split('|')));
   const favTools = getFavLabTools76().filter(key => visibleTools.has(key));
   if (favTools.length) {
     const shelves = document.createElement('section');

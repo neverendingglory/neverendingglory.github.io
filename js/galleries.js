@@ -749,6 +749,34 @@ function mountAlbumGallery65(select, formats) {
 
 // === v41.73 — Visual Preset Browsers (Kit/Card Templates, Japanese Crests, Hanko Stamps, Ofuda & Header Card Templates) ===
 
+function kitStudyPreview(draft, cardPatch) {
+  const pair = document.createElement('span');
+  pair.className = 'kitStudy';
+  pair.setAttribute('aria-hidden','true');
+  pair.append(createSvgNode(labPreview(draft)));
+  // Card renderers read the active binding. Restore it before yielding to any event.
+  const saved = card;
+  try {
+    card = {...saved,...cardPatch};
+    pair.append(createSvgNode(renderCardFrontSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})),
+      createSvgNode(renderCardBackSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})));
+  } finally { card = saved; }
+  return pair;
+}
+
+function inkStudyStrip(draft) {
+  const row = document.createElement('span');
+  row.className = 'inkStrip';
+  row.setAttribute('aria-hidden','true');
+  for (const colour of [draft.col1,draft.col2,draft.gold,draft.accent]) {
+    if (!colour) continue;
+    const chip = document.createElement('i');
+    chip.style.backgroundColor = colour;
+    row.append(chip);
+  }
+  return row;
+}
+
 function initKitThemeBrowser73() {
   const source = labEl('sKitThemeSelect');
   const row = source && source.parentElement;
@@ -782,18 +810,7 @@ function initKitThemeBrowser73() {
       btn.type = 'button';
       btn.dataset.value = preset.id;
       btn.dataset.label = preset.name;
-      const draft = {...base,...preset.sticker};
-      const pair = document.createElement('span');
-      pair.className = 'kitStudy';
-      pair.setAttribute('aria-hidden','true');
-      pair.append(createSvgNode(labPreview(draft)));
-      // Card renderers read the active binding. Restore it before yielding to any event.
-      const saved = card;
-      try {
-        card = {...saved,...preset.card};
-        pair.append(createSvgNode(renderCardFrontSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})),
-          createSvgNode(renderCardBackSVG('kitStudy'+ ++_gallerySeq+'-', {plate26:draft})));
-      } finally { card = saved; }
+      const pair = kitStudyPreview({...base,...preset.sticker}, preset.card);
       btn.prepend(pair);
       grid.append(btn);
     }

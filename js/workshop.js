@@ -1001,12 +1001,13 @@ function installWorkshop() {
   const assetLibBtn = makeLabButton('', () => { if (typeof openAssetLibrary89 === 'function') openAssetLibrary89('artwork'); });
   assetLibBtn.type = 'button';
   assetLibBtn.id = 'btnLabHomeAssetLib89';
-  assetLibBtn.className = 'lab-bar-tool76';
+  assetLibBtn.className = 'lab-tool-card-btn76';
   function syncLabHeader() {
     const origin = document.body.dataset.workspace;
     const source = document.querySelector('#workspaceTabs [data-workspace="'+origin+'"]');
     const name = source?.textContent.trim() || origin;
     const close = labEl('labClose');
+    close.hidden = dlg.classList.contains('lab-home') && origin === 'Production';
     close.textContent = '← ' + name;
     close.setAttribute('aria-label',pickEnJa('Return to ' + name,name + 'に戻る'));
     menu.setAttribute('aria-label', pickEnJa('Design Lab tools','デザインラボの道具'));
@@ -1196,7 +1197,7 @@ function installWorkshop() {
   };
   window.refreshLabRailShelves76 = () => {
     renderFavLabRail76(menu.value);
-    if (dlg.open && menu.value === 'Home') renderLabHome63(area, nav, open);
+    if (dlg.open && menu.value === 'Home') renderLabHome63(area, nav, open, assetLibBtn);
   };
 
   const noResults = document.createElement('small');
@@ -1213,13 +1214,14 @@ function installWorkshop() {
   };
   window.refreshLabHome63 = () => {
     if (dlg.open && menu.value === 'Home') {
-      renderLabHome63(area, nav, open);
+      renderLabHome63(area, nav, open, assetLibBtn);
       filter.oninput();
     }
   };
   window.openBag42=()=>open('Bag Studio');
   const characterPanel = room => room === 'builder' ? 'Builder' : 'Character library';
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
+  let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
     const wasHome = dlg.open && area.classList.contains('is-home63');
     const isHome = tab === 'Home';
@@ -1232,6 +1234,7 @@ function installWorkshop() {
     }
     const fromRail = rail.contains(document.activeElement);
     const previous = nav.querySelector('[aria-pressed=true]')?.dataset.panel;
+    if (!dlg.open || tab !== 'Compare foils' || previous !== 'Foil') comparisonStock = null;
     if (!dlg.open) {
       labNavHistory.length = 0;
       if (typeof window._syncWorkspaceForLabOpen === 'function') {
@@ -1288,7 +1291,25 @@ function installWorkshop() {
       if (!printTool) crumb.append(home);
       if (activeGroupName && activeGroupName !== curCrumb.textContent) crumb.append(sep1, catCrumb);
       if (!printTool) crumb.append(sep2);
-      crumb.append(curCrumb, menu);
+      const modes = LAB_MODE_GROUPS.find(group => group.includes(tab));
+      if (modes) {
+        const choices = document.createElement('div');
+        choices.className = 'lab-mode-choices';
+        choices.setAttribute('role','group');
+        choices.setAttribute('aria-label',activeGroupName);
+        for (const mode of modes) {
+          const label = nav.querySelector('[data-panel="' + mode + '"]').textContent;
+          const button = makeLabButton(label, () => {
+            if (mode === tab) return;
+            open(mode);
+            crumb.querySelector('.lab-mode-choices [aria-pressed=true]')?.focus();
+          });
+          button.type = 'button';
+          button.setAttribute('aria-pressed',String(mode === tab));
+          choices.append(button);
+        }
+        crumb.append(choices, menu);
+      } else crumb.append(curCrumb, menu);
       if (activeTool.hidden) {
         filter.value = '';
         filter.oninput();
@@ -1311,7 +1332,7 @@ function installWorkshop() {
       crumb.replaceChildren();
       filter.value = '';
       filter.oninput();
-      renderLabHome63(area, nav, open);
+      renderLabHome63(area, nav, open, assetLibBtn);
       area.scrollTop = labPanelScroll;
       if (homeTool) area.querySelector('.lab-tool-card-btn76[data-tool="'+homeTool+'"]')?.focus({preventScroll:true});
       return;
@@ -1356,7 +1377,7 @@ function installWorkshop() {
         })
         .catch(showLabError);
     if (tab === 'Lettering') return renderLetteringPanel(area, s);
-    if (tab === 'Compare foils') return renderFoilComparePanel(area, s).catch(showLabError);
+    if (tab === 'Compare foils') return renderFoilComparePanel(area, s, comparisonStock).catch(showLabError);
     if (tab === 'Light table') return renderLightTablePanel(area, s).catch(showLabError);
     if (tab === 'Surfaces') return renderSurfacesPanel(area, s);
     if (tab === 'Vintage print') return renderVintagePrintPanel(area, s);
@@ -1410,7 +1431,7 @@ function installWorkshop() {
         style: t.sticker,
         card: t.card,
       }));
-      desc = 'The seal is shown here. Applying a kit also changes the shared backing card.';
+      desc = 'Preview the seal and both sides of the shared backing card.';
     }
     if (tab === 'Colourways') {
       items = pressPalettes.map((p) => ({ ...p, style: { ...p.style, tint21: !!s.tint21 } }));
@@ -1524,7 +1545,6 @@ function installWorkshop() {
       tools.innerHTML =
         '<label>Desk reflection &nbsp; <input type="range" min="0" max="100" id="labGlare"></label>';
       tools.append(makeLabButton('Motion tilt', toggleMotionTilt));
-      tools.prepend(makeLabButton(tUi('Compare foils'), () => open('Compare foils')));
       const own = makeLabButton('Custom foil', () => {
         area.replaceChildren();
         renderCustomFoilPanel(area, s);
@@ -1724,7 +1744,10 @@ function installWorkshop() {
       labResetBtn.onclick = () => {
         selected = null;
         if (sampleBookHandle4235) sampleBookHandle4235.reset();
-        else grid.querySelector('.selected')?.classList.remove('selected');
+        else {
+          grid.querySelector('.selected button')?.setAttribute('aria-pressed','false');
+          grid.querySelector('.selected')?.classList.remove('selected');
+        }
         for (const k of Object.keys(mixRecipe)) delete mixRecipe[k];
         for (const k of Object.keys(mixSources)) delete mixSources[k];
         labEl('labChoice').textContent = pickEnJa('Choose a design', 'デザインを選択');
@@ -1768,6 +1791,7 @@ function installWorkshop() {
         sheetBtn: sheet,
         onSelectRecord: (rec) => {
           selected = rec.item;
+          if (isFoil) comparisonStock = selected.style.holoStyle;
           labEl('labChoice').textContent = rec.item.name;
           labEl('labApply').disabled = labEl('labAll').disabled = false;
           if (labResetBtn) labResetBtn.disabled = false;
@@ -1777,6 +1801,7 @@ function installWorkshop() {
           apply(!!all);
         },
         onResetSelection: () => {
+          if (isFoil) comparisonStock = null;
           selected = null;
           labEl('labChoice').textContent = pickEnJa('Choose a design', 'デザインを選択');
           labEl('labApply').disabled = labEl('labAll').disabled = true;
@@ -1784,16 +1809,32 @@ function installWorkshop() {
         },
       });
     } else {
+      if (tab === 'Kit themes') grid.classList.add('kit-studies');
       items.forEach((item) => {
         const tile = document.createElement('article'),
           btn = document.createElement('button');
         const model = { ...s, ...item.style };
         if (item.style.titleFont) ensureFontLoaded(findFont(model.titleFont, TITLE_FONTS), model.titleText);
         if (item.style.kanjiFont) ensureFontLoaded(findFont(model.kanjiFont, KANJI_FONTS), model.kanjiText);
-        btn.innerHTML =
-          '<span class="labThumb">' + labPreview(model) + '</span><span>' + escXml(item.name) + '</span>';
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed','false');
+        const caption = document.createElement('span');
+        caption.textContent = item.name;
+        if (tab === 'Kit themes') {
+          btn.append(kitStudyPreview(model, item.card));
+        } else {
+          const art = document.createElement('span');
+          art.className = 'labThumb';
+          art.setAttribute('aria-hidden','true');
+          art.innerHTML = labPreview(model);
+          btn.append(art);
+        }
+        if (tab === 'Colourways') btn.append(inkStudyStrip(model));
+        btn.append(caption);
         btn.onclick = () => {
+          grid.querySelector('.selected button')?.setAttribute('aria-pressed','false');
           grid.querySelector('.selected')?.classList.remove('selected');
+          btn.setAttribute('aria-pressed','true');
           tile.classList.add('selected');
           selected = item;
           if (tab !== 'Variations' || !Object.keys(mixRecipe).length) {
