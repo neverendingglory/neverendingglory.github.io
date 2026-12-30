@@ -33,8 +33,10 @@ def batches(w):
     yield 'ofuda',[OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
     for side,tabs in [('Sticker','border text colors export'),('Card','style front back header cexport')]:
         yield side,[ST,'#btnModeKit' if side=='Sticker' else '#btnModeSpread',*[f'[data-{side[0].lower()}tab={t}]' for t in tabs.split()],'#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
-    for title in 'Search|Recent|History|Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups|Print check|Print run|ICC proof'.split('|'):
+    for title in 'Search|Recent|History|Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']
+    for title in ('Print check','Print run','ICC proof'):
+        yield 'production-'+title.replace(' ','-'),[PROD,f'.prod-group button:text-is("{title}")']
     for btn in ['Projects','OpenStartScreen','MenuAssetLib89','OpenQuickTour','ShowShortcuts','OpenDiagnostics']:
         yield btn,[MENU,'#btn'+btn,'esc']
     yield 'export',[EXPORT,'#btnOpenExportWizard','esc']

@@ -3407,7 +3407,7 @@ function installLabShell(open, dlg) {
   for (const button of tabs)
     button.onclick = () => {
       if (button.dataset.workspace === 'Lab') {
-        if (dlg.open) {
+        if (dlg.open && !dlg.classList.contains('production-print')) {
           dlg.close();
         } else {
           open('Home');
@@ -3516,7 +3516,7 @@ function installLabShell(open, dlg) {
     for (const button of tabs)
       button.setAttribute(
         'aria-pressed',
-        String(button.dataset.workspace === (dlg.open ? 'Lab' : mode.value))
+        String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('production-print') ? 'Production' : 'Lab') : mode.value))
       );
     box.teardownCreateSteps?.();
     box.replaceChildren();
@@ -3721,13 +3721,13 @@ function installLabShell(open, dlg) {
 
     addGroup('Pre-Flight & Proofing', [
       makeLabButton('Preflight', () => labEl('btnPreflightCheck2').click()),
-      makeLabButton('Print check', () => open('Print check')),
-      makeLabButton('ICC proof', () => open('ICC proof')),
+      Object.assign(makeLabButton('Print check', () => open('Print check')), { id: 'btnProdPrintCheck' }),
+      Object.assign(makeLabButton('ICC proof', () => open('ICC proof')), { id: 'btnProdPrintProof' }),
       Object.assign(makeLabButton('Calibrate 1:1', () => window.openCalibrateModal?.()), { id: 'btnOpenCalibrate11' }),
       makeLabButton('History', () => open('History')),
     ]);
     addGroup('Cut & Print Files', [
-      makeLabButton('Print run', () => open('Print run')),
+      Object.assign(makeLabButton('Print run', () => open('Print run')), { id: 'btnProdPrintRun' }),
       makeLabButton('Cuts', () => open('Cuts')),
       Object.assign(makeLabButton('Box Dieline Studio', () => window.openBoxStudio99?.()), { id: 'btnProdBoxStudio' }),
       Object.assign(makeLabButton('Ofuda Gang PDF', () => labEl('btnExpGangOfudaPdf')?.click()), { id: 'btnProdGangOfuda' }),

@@ -23,8 +23,8 @@ with sync_playwright() as x:
     p.wait_for_selector('#pressLab',state='hidden')
     p.evaluate("()=>{ui.mode='kit';card.previewSleeve=true;Object.assign(stickers[0],{backdrop:'holo',holoStyle:'ice22'});renderStageNow()}")
     assert p.locator('#previewMount .foil-spectral').count()==2
-    p.tap('#explore')
-    p.select_option('#labMobileMenu','Print check')
+    p.tap('[data-workspace=Production]')
+    p.tap('#btnProdPrintCheck')
     p.wait_for_selector('#proof22:enabled')
     p.select_option('#view22','White overlay')
     print(p.inner_text('#message20'))

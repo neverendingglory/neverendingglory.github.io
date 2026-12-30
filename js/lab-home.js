@@ -181,6 +181,7 @@ function toggleFavLabTool76(key) {
 
 // The index references the same tool IDs as the navigation rail.
 // Each little two-ink print is self-contained and uses no external assets.
+const PRODUCTION_PRINT_TOOLS = new Set(['Print check', 'Print run', 'ICC proof']);
 const LAB_ROOMS = [
     ['原画','Character workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Character library|Builder|Artwork|Vectors|Layers|Cuts','#943724','#f7c274',
@@ -210,10 +211,6 @@ const LAB_ROOMS = [
       'Mockups','#413d56','#f0c697',
       '<path d="M53 29h19l6-10h24l6 10h19v39H53zM58 23h9m45 13h7"/><circle cx="90" cy="48" r="17"/><circle cx="90" cy="48" r="12"/><path d="M83 47q1-6 7-6M133 12v14m-7-7h14"/>',
       'Realistic studio lighting, tabletops & 4-shot social drop packs', '照明・背景・反射を調整するソフビ撮影スタジオ'],
-    ['印刷','Print workshop','印刷工房','印刷工房','印刷工房','인쇄 공방','งานพิมพ์',
-      'Print check|Print run|ICC proof','#753537','#f7d396',
-      '<path d="M65 30V10h50v20M64 61H52V30h76v31h-12M61 48h58M67 48v29h46V48M75 57h30M75 64h21M60 38h7"/><circle cx="117" cy="38" r="2"/>',
-      'White underbase registration, print counts & CMYK ICC proofing', '白版見当確認・印刷部数・ICC色域チェック']
   ];
 function renderLabHome63(area, nav, open) {
   const chapters = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌'];
@@ -222,7 +219,7 @@ function renderLabHome63(area, nav, open) {
   const friendlyNames = {
     Builder:['Character creator','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
     Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
-    'ICC proof':['Print colour preview','印刷色の確認'], Surfaces:['Sticker material','シール素材'],
+    Surfaces:['Sticker material','シール素材'],
     Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],
     'Sticker album':['Sticker album','シール図鑑']
   };
@@ -279,7 +276,8 @@ function renderLabHome63(area, nav, open) {
     tile.append(hero, title, summary, links);
     root.append(tile);
   });
-  const favTools = getFavLabTools76().filter((k) => nav.querySelector('[data-panel="'+k+'"]'));
+  const visibleTools = new Set([...root.querySelectorAll('[data-tool]')].map(button => button.dataset.tool));
+  const favTools = getFavLabTools76().filter(key => visibleTools.has(key));
   if (favTools.length) {
     const shelves = document.createElement('section');
     shelves.id = 'labQuickShelves76';

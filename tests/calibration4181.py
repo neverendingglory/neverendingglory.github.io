@@ -37,9 +37,9 @@ with sync_playwright() as w:
     }""")
     assert all(core.values()), core
 
-    # 2. Open Design Lab -> ICC proof and run built-in soft proof without needing an external .icc upload
-    p.click('[data-workspace="Lab"]')
-    p.click('#pressLab nav button[data-panel="ICC proof"]')
+    # 2. Open Production -> ICC proof and run built-in soft proof without needing an external .icc upload
+    p.click('[data-workspace="Production"]')
+    p.click('#btnProdPrintProof')
     p.wait_for_selector('#iccPreset81')
     assert p.locator('#iccInkSwatches81 .icc81-swatch-card').count() == 4
     p.select_option('#iccPreset81', 'japan-uncoated')
@@ -48,8 +48,9 @@ with sync_playwright() as w:
     p.wait_for_function("document.getElementById('iccReportText')?.textContent.includes('% peak')")
     assert p.is_enabled('#proofPNG20') and p.is_enabled('#report20')
 
-    # 3. Open Design Lab -> Print check and test X/Y calibration + A4 Calibration PDF
-    p.click('#pressLab nav button[data-panel="Print check"]')
+    # 3. Open Production -> Print check and test X/Y calibration + A4 Calibration PDF
+    p.click('#labClose')
+    p.click('#btnProdPrintCheck')
     p.wait_for_selector('#measureY81')
     p.fill('#measure22', '99.2')
     p.fill('#measureY81', '100.5')

@@ -2111,7 +2111,7 @@ body[data-theme='aizome'] .wall-face-toggle button[aria-pressed='true'] {
 #pressLab #finderResults small{width:8em;flex:none;color:var(--red);font-size:11px;font-weight:600;letter-spacing:.04em}
 #pressLab #finderResults button[aria-selected=true]{border-color:var(--red);box-shadow:inset 3px 0 var(--red);background:color-mix(in srgb,var(--red) 8%,var(--sheet));color:var(--ink)}
 #pressLab #finderResults button:hover small{color:inherit}
-@media(max-width:540px){#pressLab #finderResults small{width:6em}}
+@media(max-width:540px){#pressLab #finderResults small{display:block;width:7em;overflow-wrap:anywhere}}
 
 /* 40.86 · Japanese inks */
 #studioSidebar .ink86-launch{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:9px;margin:6px 0;border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);font-weight:650}

@@ -47,11 +47,11 @@ with sync_playwright() as pw:
     }""", ESSENTIAL_7)
     assert all(data_ok.values()), data_ok
 
-    # 2. Verify Design Lab Home keeps exact 8 studio cards & 35 tool links contract
+    # 2. Verify Design Lab Home keeps exact 7 studio cards & 29 tool links contract
     page.click('[data-workspace="Lab"]')
     page.wait_for_selector('.rooms63 article')
-    assert page.locator('.rooms63 article').count() == 8
-    assert page.locator('#labNavRail nav button').count() == 35
+    assert page.locator('.rooms63 article').count() == 7
+    assert page.locator('#labNavRail nav button:not([hidden])').count() == 29
 
     # 3. Open Pattern Encyclopaedia from Borders toolbar
     page.click('#pressLab .rooms63 [data-tool="Borders"]')

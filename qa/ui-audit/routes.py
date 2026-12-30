@@ -1,6 +1,9 @@
 def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     def button(label):return 'button:visible:text-is("'+label+'")'
-    def tool(name):return [LAB,f'.rooms63 [data-tool="{name}"]']
+    def tool(name):
+        if name in ('Print check','Print run','ICC proof'):
+            return [PROD,'.prod-group '+button(name)]
+        return [LAB,f'.rooms63 [data-tool="{name}"]']
     def nav(count):return [f'.studio-section-nav:visible button:nth-child({i})' for i in range(1,count+1)]
     yield 'header-tabs',[HEADER,*['#studio42 nav '+button(t) for t in ['Size','Front','Back','Print']],*['#face44=>'+v for v in ['folded-back','flat','fold-check','bag-mockup','spot-plate','folded-front']],'#btnNudgeHeader42','#btnNudgeHeader42','#btnCheckFolded42','#btnBagMockup42','#done42']
     yield 'sections-seal',[ST,'#btnModeKit','#studioTools','[data-stab=border]',*nav(6),'[data-stab=text]',*nav(6),'[data-stab=colors]',*nav(6)]

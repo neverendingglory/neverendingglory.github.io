@@ -44,7 +44,13 @@ This pass addresses parts of DL03–DL06. Builder keeps Mutate and Apply to seal
 
 Local Chromium checks covered 390 × 844 and 1440 × 900. See [Builder](qa/ui-audit/results/lab-editors/1440newBuilder.jpg), [Artwork](qa/ui-audit/results/lab-editors/390newArtwork.jpg), [Lettering](qa/ui-audit/results/lab-editors/1440newLettering.jpg), [Colourways](qa/ui-audit/results/lab-editors/390newColourways.jpg) and [saved template](qa/ui-audit/results/lab-editors/390saved.jpg). The preview fit checks covered all six audit sizes.
 
-Still open are Builder part navigation, the upload handoff into Artwork, shared palette controls and Asset Library routing. Next review the overlap between Design Lab and Production for print checks, print runs and ICC proofing (DL07).
+Still open are Builder part navigation, the upload handoff into Artwork, shared palette controls and Asset Library routing.
+
+### Phase 3 — Production print tools (DL07)
+
+Production now owns Print check and ICC proof under Pre-Flight & Proofing, and Print run under Cut & Print Files. Design Lab has seven rooms and 29 tool links. The former print room, navigation links and print favourites are hidden from Lab browsing. Stored favourites remain intact. Search and contextual shortcuts still open the shared editors and return to the originating desk. The separate Collections favourites destination remains open for review.
+
+Regression coverage includes desktop and phone navigation in `tests/production_print.py`, proofing and calibration in `tests/calibration4181.py` and sheet layout in `tests/imposition4183.py`.
 
 ## Executive summary
 

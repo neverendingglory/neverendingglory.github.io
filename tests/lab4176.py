@@ -28,7 +28,7 @@ with sync_playwright() as w:
     p.click('[data-workspace="Lab"]')
     p.wait_for_selector('.rooms63 article')
 
-    # 1. Verify exact 8 studio cards & 32 tool links contract + larger SVG icons + descriptions
+    # 1. Verify exact 7 studio cards & 29 tool links contract + larger SVG icons + descriptions
     home_ok = p.evaluate("""() => {
         const articles = document.querySelectorAll('.rooms63 article');
         const nav = [...document.querySelectorAll('#labNavRail nav button:not([hidden])')].map(b => b.dataset.panel);
@@ -36,10 +36,10 @@ with sync_playwright() as w:
         const svgs = document.querySelectorAll('.rooms63 .lab-tool-svg76').length;
         const descs = document.querySelectorAll('.rooms63 .room-desc76').length;
         return {
-            eightStudios: articles.length === 8,
-            sameTools: nav.length === 32 && new Set(links).size === 32 && nav.join() === links.join(),
-            hasLineIcons: svgs >= 32,
-            hasDescriptions: descs === 8 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 35,
+            sevenStudios: articles.length === 7,
+            sameTools: nav.length === 29 && new Set(links).size === 29 && nav.join() === links.join(),
+            hasLineIcons: svgs >= 29,
+            hasDescriptions: descs === 7 && Object.keys(LAB_TOOL_DESCRIPTIONS76).length >= 35,
             cleanToolButtons: document.querySelectorAll('.rooms63 .lab-tool-card-btn76 small').length === 0,
         };
     }""")

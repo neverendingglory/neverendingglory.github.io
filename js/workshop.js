@@ -946,7 +946,7 @@ function installWorkshop() {
   };
   labEl('labClose').onclick = () => dlg.close();
   // Keep these destinations for header shortcuts and project recovery.
-  const directOnly = new Set(['Search', 'Recent', 'History']);
+  const directOnly = new Set(['Search', 'Recent', 'History', ...PRODUCTION_PRINT_TOOLS]);
   const nav = dlg.querySelector('nav'),
     area = dlg.querySelector('section');
   const roomKeys = LAB_ROOMS.flatMap(room => room[7].split('|'));
@@ -1243,6 +1243,11 @@ function installWorkshop() {
       labNavHistory.push({tab:previous, query:labEl('inpFinderQuery')?.value || ''});
       if (labNavHistory.length > 32) labNavHistory.shift();
     }
+    const printTool = PRODUCTION_PRINT_TOOLS.has(tab);
+    dlg.classList.toggle('production-print', printTool);
+    const owner = printTool ? 'Production' : 'Lab';
+    for (const button of document.querySelectorAll('#workspaceTabs [data-workspace]'))
+      button.setAttribute('aria-pressed', String(button.dataset.workspace === owner));
     menu.value = tab;
     showRail(false);
     if (fromRail && !isHome) railToggle.focus({preventScroll:true});
@@ -1280,9 +1285,10 @@ function installWorkshop() {
       const curCrumb = document.createElement('strong');
       curCrumb.className = 'lab-crumb-cur76';
       curCrumb.textContent = activeTool.textContent;
-      crumb.append(home);
+      if (!printTool) crumb.append(home);
       if (activeGroupName && activeGroupName !== curCrumb.textContent) crumb.append(sep1, catCrumb);
-      crumb.append(sep2, curCrumb, menu);
+      if (!printTool) crumb.append(sep2);
+      crumb.append(curCrumb, menu);
       if (activeTool.hidden) {
         filter.value = '';
         filter.oninput();

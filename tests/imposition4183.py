@@ -42,9 +42,9 @@ with sync_playwright() as w:
     }""")
     assert all(math_ok.values()), math_ok
 
-    # 2. Open Design Lab -> Print run and test Rarity Mix, Fill Spare Slots (100% efficiency), paper switch & save
-    p.click('[data-workspace="Lab"]')
-    p.click('#pressLab nav button[data-panel="Print run"]')
+    # 2. Open Production -> Print run and test Rarity Mix, Fill Spare Slots (100% efficiency), paper switch & save
+    p.click('[data-workspace="Production"]')
+    p.click('#btnProdPrintRun')
     p.wait_for_selector('#runSheetPreview83 svg.imp83-sheet-svg')
     assert p.locator('#labRows .run83-row').count() == 3
 

@@ -51,7 +51,7 @@ with sync_playwright() as x:
     p.wait_for_selector('#snapshotList button')
     print('history',p.inner_text('#snapshotList')[:95])
     if os.getenv('ICC'):
-        tab('ICC proof')
+        C('[data-workspace=Production]');C('#btnProdPrintProof')
         p.set_input_files('#icc20',os.environ['ICC'])
         E('labEl("selStickerRes").value="1024"')
         with p.expect_download(timeout=45000) as dl:C('#cmyk21')

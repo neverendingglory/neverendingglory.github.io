@@ -33,17 +33,17 @@ with sync_playwright() as w:
         click("#btnModeStickerBack")
         click("#btnModeKit")
         click("[data-workspace=Lab]")
-        assert p.locator(".rooms63 article").count() == 8
+        assert p.locator(".rooms63 article").count() == 7
         assert p.locator(".rooms63").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-        nav = p.locator("#labNavRail nav button").evaluate_all("bs=>bs.map(b=>b.dataset.panel)")
+        nav = p.locator("#labNavRail nav button:not([hidden])").evaluate_all("bs=>bs.map(b=>b.dataset.panel)")
         links = p.locator(".rooms63 [data-tool]:not(.roomArt63)").evaluate_all("bs=>bs.map(b=>b.dataset.tool)")
-        assert len(nav) == len(links) == 35 and sorted(nav) == sorted(links)
+        assert len(nav) == len(links) == 29 and sorted(nav) == sorted(links)
         if width == 1440:
             p.select_option("#selStudioLang","ja")
             p.wait_for_selector('.rooms63 h2:has-text("デザイン工房")')
             p.select_option("#selStudioLang","en")
             p.fill("#inpLabFilter","foil")
-            assert 0 < p.locator(".rooms63 article:visible").count() < 8
+            assert 0 < p.locator(".rooms63 article:visible").count() < 7
             p.fill("#inpLabFilter","")
         for key in links if width == 1440 else ["Templates","Sticker album","Builder"]:
             print(width,key,flush=True)

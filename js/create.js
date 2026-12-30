@@ -818,7 +818,10 @@ function renderStudioFinder(area, open, previousQuery = '') {
 
   for (const b of document.querySelectorAll('#pressLab nav button')) {
     const tab = b.dataset.panel;
-    if (tab !== 'Search') rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab), 'Design Lab']);
+    if (!tab || tab === 'Search') continue;
+    const owner = PRODUCTION_PRINT_TOOLS.has(tab) ? 'Production' : 'Lab';
+    const label = document.querySelector(`#workspaceTabs [data-workspace="${owner}"]`).textContent.trim();
+    rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab), label]);
   }
   STUDIO_COLLECTIONS.forEach(([jp, en], i) =>
     rows.push([
