@@ -398,11 +398,7 @@ function mountCreateSidebar(box, open) {
     commitHistoryNow();
   };
 
-  const syncSamples = sampleRow99(labEl('foilSamples97'), foilQuick, 'holoStyle', 'stock', [
-    ['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า'],
-    ['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']
-  ], s => [s.col1, s.foilTint30, s.foilLift38], (s, holoStyle, i) =>
-    buildFoilSampleSvg97({ holoStyle, col1: s.col1, foilTint30: s.foilTint30, foilLift38: s.foilLift38 }, 'quickFoil97-' + i + '-'));
+  const syncSamples = mountFoilSamples(labEl('foilSamples97'), foilQuick);
 
   const borderQuick = labEl('selCreateBorder99');
   borderQuick.onchange = () => {
@@ -1063,4 +1059,12 @@ function mountBorderSamples(row, borderQuick) {
     return `<svg viewBox="0 0 60 40"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
       <rect width="60" height="40" fill="${paper}"/><rect width="60" height="40" fill="url(#${id})"/></svg>`;
   });
+}
+
+function mountFoilSamples(row, foilQuick) {
+  return sampleRow99(row, foilQuick, 'holoStyle', 'stock', [
+    ['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า'],
+    ['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']
+  ], s => [s.col1, s.foilTint30, s.foilLift38, s.foilAsset21], (s, holoStyle, i) =>
+    buildFoilSampleSvg97({ holoStyle, foilAsset21: s.foilAsset21, col1: s.col1, foilTint30: s.foilTint30, foilLift38: s.foilLift38 }, row.id + '-' + i + '-'));
 }

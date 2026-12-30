@@ -8,6 +8,8 @@ P1 means an edit fails or the interface obscures essential work. P2 covers navig
 
 **Priority:** Complete before the next comprehensive Playwright/UI audit. This is a workflow-level review, not a cosmetic redesign.
 
+**43.00 progress** - Shared foil samples with Create and grouped Studio artwork replacement tools. Kept multi-slot editing, bulk import, proofing and print-run settings because they perform distinct tasks. Removed the duplicate Production wizard shortcut and shared the check status with Guided export. Verify the handoff at desktop and phone widths.
+
 **42.99 progress** - Removed Studio kit themes and moved colour editing first. Kept user-saved styles and series inks for reuse across seals. Studio now shares the Create border sample picker and keeps independent border finishes under Fine adjustments. Static checks and isolated sample navigation passed. Desktop and mobile visual verification remains open.
 
 - [ ] Review the entire Create -> Studio -> Production journey against the workflow simplicity principles in [DESIGN.md](DESIGN.md), including desktop and mobile.

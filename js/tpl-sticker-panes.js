@@ -238,6 +238,8 @@ const TPL_STICKER_PANES = `
                 <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork</span>
                 <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold" title="Remove artwork from the active seal plate">Clear</button>
               </div>
+              <details class="pressFine" id="artSourceOptions">
+                <summary>Change artwork</summary>
               <div class="grid grid-cols-2 gap-1.5">
                 <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
                   <span class="text-[11px] font-semibold text-sumi block">Add Artwork (This Plate)</span>
@@ -263,6 +265,7 @@ const TPL_STICKER_PANES = `
                 </div>
                 <div id="headLibraryGrid" class="grid grid-cols-5 gap-1.5"></div>
               </div>
+              </details>
 
               <div id="artControls" class="hidden space-y-2 pt-1">
                 <!-- Placement Sliders -->
@@ -386,11 +389,14 @@ const TPL_STICKER_PANES = `
             </div>
             </div>
           <div id="stab-background" class="stab-pane hidden space-y-2.5">
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Material</span>
-<div id="materialPicker">Choose the surface on the canvas. A foil selection sets the seal stock. Tilt and shimmer are preview only.</div>
-            </div>
             <div class="folio-card p-2.5 space-y-2">
               <span class="folio-head">Printed background</span>
+              <details class="pressFine" id="foilVisualGallery">
+                <summary></summary>
+                <label for="studioFoilStock">Foil stock</label>
+                <select id="studioFoilStock" class="folio-field"></select>
+                <div id="studioFoilSamples" role="group"></div>
+              </details>
               <select id="sCenterFillMode" class="folio-field" title="Leave on None / Fully Transparent so real prism holo paper shines through the center">
                 <option value="none">None / Fully Transparent (Default)</option>
                 <option value="wash">Translucent Tint Wash</option>

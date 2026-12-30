@@ -1,3 +1,9 @@
+## 43.00
+
+- Studio shares Create's foil sample controls. The canvas stock shortcut opens the picker in Printed background. Studio also supports uploaded foil and temporary desktop hover previews.
+- Artwork placement stays visible while upload, bulk import and artwork slots sit under Change artwork. Empty seals open the source controls automatically.
+- Guided export lives in the global Export menu. Its print review shows the same project check status as Production, including changes since the last check.
+
 ## 42.99
 
 - Studio opens Style with colour adjustments. Coordinated kit themes remain in Design Lab. Saved styles and series inks remain available in Studio.

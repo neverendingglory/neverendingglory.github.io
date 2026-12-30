@@ -15,7 +15,6 @@ function installVisualGalleries() {
   initVisualShapeSelector();
   initCornerGallery();
   initKnockoutGallery();
-  initAnimatedFoilGallery();
   initCardFrameGallery();
   initCardPaletteGallery();
 
@@ -291,56 +290,6 @@ function initKnockoutGallery() {
   sync();
 }
 
-function initAnimatedFoilGallery() {
-  const holoSel = labEl('sHoloStyle');
-  const anchor = labEl('materialPicker');
-  if (!holoSel || !anchor || labEl('foilVisualGallery')) return;
-  const { panel, grid } = createCollapsibleGallery(anchor, pickEnJa('Browse foil finishes', '箔仕上げを一覧表示'), 'foil-gallery');
-  panel.id = 'foilVisualGallery';
-  const filter = attachGalleryFilter(grid, holoSel, { browserKey: 'sHoloStyle' });
-
-  function sync() {
-    const s = stickers[ui.activeIdx];
-    for (const b of grid.children) {
-      b.setAttribute('aria-pressed', String(s.backdrop === 'holo' && b.dataset.value === (s.holoStyle || 'prism')));
-    }
-  }
-  function paint() {
-    if (!panel.open) return;
-    grid.replaceChildren();
-    const s = stickers[ui.activeIdx];
-    for (const opt of holoSel.options) {
-      const val = opt.value;
-      if (!val || opt.disabled) continue;
-      const btn = makeLabButton(opt.textContent, () => {
-        stickers[ui.activeIdx].backdrop = 'holo';
-        holoSel.value = val;
-        holoSel.dispatchEvent(new Event('change', { bubbles: true }));
-        recordRecentMaterial('foil', val, opt.textContent);
-        syncAllControls();
-        sync();
-      });
-      btn.type = 'button';
-      btn.dataset.value = val;
-      btn.className = 'foil-swatch-btn';
-      const pid = 'foilsample-' + (++_gallerySeq) + '-';
-      const bd = buildStickerBackdropSVG(pid, 'holo', s.col1 || '#e01b24', val, { ...s, backdrop: 'holo', holoStyle: val });
-      btn.prepend(
-        createSvgNode(
-          '<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-            bd +
-            '</svg>'
-        )
-      );
-      grid.append(btn);
-    }
-    sync();
-    filter();
-  }
-  panel.ontoggle = paint;
-  holoSel.addEventListener('change', sync);
-}
-
 function initCardFrameGallery() {
   const source = labEl('cFrameStyle');
   if (!source || source.dataset.frameGalleryReady) return;
@@ -602,15 +551,15 @@ function initLiveStageHoverPreview41() {
       return;
     }
 
-    if (btn.matches('#foilVisualGallery .foil-swatch-btn[data-value]')) {
-      const val = btn.dataset.value;
+    if (btn.matches('#studioFoilSamples button[data-stock]')) {
+      const val = btn.dataset.stock;
       if (!val || st.lockStock23) return;
       if (!savedSnap) {
         savedSnap = { idx, stickerPatch: { backdrop: st.backdrop, holoStyle: st.holoStyle }, cardPatch: null };
       }
       st.backdrop = 'holo';
       st.holoStyle = val;
-      setPill(pickEnJa(`Previewing foil: ${btn.textContent.trim()}`, `箔プレビュー: ${btn.textContent.trim()}`));
+      setPill(pickEnJa(`Previewing foil: ${btn.title}`, `箔プレビュー: ${btn.title}`));
       renderStage();
       return;
     }
@@ -631,7 +580,7 @@ function initLiveStageHoverPreview41() {
   };
 
   const HOVER_SEL =
-    '#featuredLooksGrid button[data-look], #foilVisualGallery .foil-swatch-btn[data-value], .visual-gallery button[data-value]';
+    '#featuredLooksGrid button[data-look], #studioFoilSamples button[data-stock], .visual-gallery button[data-value]';
 
   document.addEventListener(
     'pointerenter',

@@ -940,6 +940,14 @@ function syncAllControls() {
 
   const hasArt = hasStickerArt(s);
   document.getElementById('btnClearArt').classList.toggle('hidden', !hasArt);
+  const sources = document.getElementById('artSourceOptions');
+  if (sources.plate !== s || sources.hasArt !== hasArt) {
+    sources.plate = s;
+    sources.hasArt = hasArt;
+    sources.open = !hasArt;
+    sources.querySelector('summary').textContent = hasArt
+      ? pickEnJa('Change artwork', '作品を変更') : pickEnJa('Add artwork', '作品を追加');
+  }
   document.getElementById('artControls').classList.toggle('hidden', !hasArt);
   const bgMode = s.artBgMode || 'none';
   document.getElementById('sArtBgMode').value = bgMode;

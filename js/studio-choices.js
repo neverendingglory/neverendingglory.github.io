@@ -210,6 +210,32 @@ function installStudioChoices() {
   picker.addEventListener('toggle', updateBorder);
   studioSamples.set('studioBorderSamples', updateBorder);
   const foil = labEl('sHoloStyle');
+  const foilPanel = labEl('foilVisualGallery');
+  const stock = labEl('studioFoilStock');
+  const refreshFoil = mountFoilSamples(labEl('studioFoilSamples'), stock);
+  function updateFoil() {
+    const s = stickers[ui.activeIdx];
+    foilPanel.querySelector('summary').textContent = s.backdrop === 'holo'
+      ? pickEnJa('Foil', '箔') + ' · ' + (foil.selectedOptions[0]?.text || s.holoStyle)
+      : pickEnJa('Choose foil', '箔を選択');
+    if (!foilPanel.open) return;
+    const options = Array.from(foil.options).filter(o => o.value && !o.disabled);
+    const key = JSON.stringify(options.map(o => [o.value, o.text]));
+    if (stock.dataset.key !== key) {
+      stock.replaceChildren(...options.map(o => new Option(o.text, o.value)));
+      stock.dataset.key = key;
+    }
+    stock.value = foil.value;
+    refreshFoil(s);
+  }
+  foilPanel.addEventListener('toggle', updateFoil);
+  stock.onchange = () => {
+    window._restoreLiveHoverPreview41?.();
+    stickers[ui.activeIdx].backdrop = 'holo';
+    foil.value = stock.value;
+    foil.dispatchEvent(new Event('change', {bubbles:true}));
+    syncAllControls();
+  };
   const browse = makeLabButton('Browse foil', () => {
     jumpToSidebarControl('sticker','background','foilVisualGallery');
     labEl('foilVisualGallery').open = true;
@@ -218,6 +244,7 @@ function installStudioChoices() {
   browse.id = 'browseStudioFoil';
   foil.after(browse);
   studioSamples.set('sHoloStyle', () => {
+    updateFoil();
     browse.hidden = stickers[ui.activeIdx].backdrop !== 'holo';
     browse.textContent = foil.selectedOptions[0]?.text || 'Browse foil';
     browse.title = 'Browse foil finishes';

@@ -1487,6 +1487,7 @@ function openExportWizard94() {
           <h4>${t('Review notes','確認事項')}</h4><ul id="notes68" class="wiz-list94"></ul>
           ${print?`<h4>${t('Artwork resolution','原画の解像度')}</h4>
           <ul id="resolution68" class="wiz-list94" aria-live="polite"><li>${t('Checking…','確認中…')}</li></ul>
+          <p role="status">${escXml(productionCheckSummary())}</p>
           <button type="button" id="wizFullPreflight94">${t('Project preflight','全体の入稿チェック')}</button>`:''}
         </div></div>`;
       if (!seal) {

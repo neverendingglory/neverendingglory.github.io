@@ -28,6 +28,14 @@ function recordProductionCheck(snapshot, result) {
   window._refreshProdSpecSummary?.();
 }
 
+function productionCheckSummary() {
+  const t = pickEnJa;
+  const r = lastProductionCheck;
+  const stale = r && (!r.snapshots.has(lastHistorySnapshot) || historyDebounceTimer !== null);
+  return !r ? t('Not checked yet','未確認') : stale ? t('Project changed. Check again.','変更あり。再確認してください。') :
+    t('Last check','前回の確認')+' · '+r.errors+t(' errors, ',' エラー、')+r.warnings+t(' warnings, ',' 警告、')+r.notes+t(' notes',' 注記');
+}
+
 function mountProductionDesk(box, open) {
   const t = pickEnJa;
   labEl('inspectRegistration').onclick = () => {
@@ -88,9 +96,6 @@ function mountProductionDesk(box, open) {
   const run = section(t('Print run','印刷部数'));
   run.append(button('btnProdPrintRun',t('Quantities and costs','部数と費用'),()=>open('Print run')),
     button('productionSheets',t('Gang-run sheets','面付け'),()=>openPressOutput('sheets')));
-  const prepare = button('btnProdExportWizard',t('Prepare print files','印刷用ファイルを準備'),openExportWizard94);
-  prepare.className = 'prod-primary-btn';
-  box.append(prepare);
 
   function refresh() {
     if (!box.contains(spec)) return;
@@ -118,10 +123,7 @@ function mountProductionDesk(box, open) {
       content.append(dt,dd);
     }
     if (content.textContent !== rows.textContent) rows.replaceChildren(content);
-    const r = lastProductionCheck;
-    const stale = r && (!r.snapshots.has(lastHistorySnapshot) || historyDebounceTimer !== null);
-    const text = !r ? t('Not checked yet','未確認') : stale ? t('Project changed. Check again.','変更あり。再確認してください。') :
-      t('Last check','前回の確認')+' · '+r.errors+t(' errors, ',' エラー、')+r.warnings+t(' warnings, ',' 警告、')+r.notes+t(' notes',' 注記');
+    const text = productionCheckSummary();
     if (status.textContent !== text) status.textContent = text;
     const on = ui.mode === 'kit' && !!ui.stickerGuides !== !!card.showGuides ? 'mixed' :
       String(!!(seal ? ui.stickerGuides : card.showGuides));
