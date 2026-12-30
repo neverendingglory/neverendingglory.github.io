@@ -37,7 +37,8 @@ with sync_playwright() as w:
                 if width >= 1280 and key=='btnCreateUpload':
                     assert border!='0px' and padding!='0px', (entry,width,values)
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (entry,width)
-        p.click('#btnCreateCharacterCreator')
+        p.click('#btnChooseStarter')
+        p.click('[data-room84=builder]')
         p.wait_for_selector('#pressLab [data-panel="Builder"][aria-pressed="true"]')
         p.click('#labClose')
         p.click('#btnHeaderExport')

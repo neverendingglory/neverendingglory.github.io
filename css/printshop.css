@@ -543,7 +543,7 @@ body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
 #pressLab .labArt.bench67 #yokaiArchetypeRow {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;
 }
-#pressLab #yokaiArchetypeRow:not(.expanded67) button:nth-child(n+6) {display:none}
+#pressLab .labArt.bench67 #yokaiArchetypeRow[hidden] {display:none}
 #pressLab .labArt.bench67 .yokai-archetype-chip {
   display:flex;flex-direction:column;gap:4px;padding:5px 2px;white-space:normal;
   overflow-wrap:anywhere;line-height:1.12;font-size:12px;
@@ -587,7 +587,6 @@ body[data-theme] #pressLab .lab-row input[type=range] {min-width:0}
   #pressLab .labArt.bench67 {grid-template-columns:minmax(0,1fr)}
   #pressLab .bench67 .proof67 {max-width:400px;margin:auto}
   #pressLab .labArt.bench67 #yokaiArchetypeRow {grid-template-columns:repeat(3,minmax(0,1fr))}
-  #pressLab #yokaiArchetypeRow:not(.expanded67) button:nth-child(n+4) {display:none}
 }
 #pressLab .photo67 .upload67 input {min-width:0;max-width:100%}
 #pressLab .photo67 #resetToy67 {justify-self:start}
@@ -5232,7 +5231,7 @@ body[data-theme] #pressLab .run83-stepper input {
 }
 
 /* Give identity fields an extra row of space in Create. */
-#studioSidebar #compactToolsBar .art-entry128 {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px}
+#studioSidebar #compactToolsBar .art-entry128 {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:5px}
 #studioSidebar #compactToolsBar .art-entry128 button {
   display:grid;
   grid-template-rows:22px 1fr;
@@ -5522,7 +5521,7 @@ body[data-theme] #pressLab .char-folder-bar86 .folder-pill {
 }
 .char-prof-fav86,
 .char-prof-sync86,
-.upload-save-chk86 {
+.upload-destination86 {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -5569,8 +5568,18 @@ body[data-theme] #pressLab .char-folder-bar86 .folder-pill {
   gap: 8px;
   margin: 12px 0 8px;
 }
-.upload-save-chk86 {
-  margin-bottom: 4px;
+.upload-destination86 {
+  margin-block:12px 4px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+#upload84 .upload-profile86[hidden] {display:none}
+#upload84 .upload-destination86 select {max-width:100%;min-height:40px}
+#pressLab .lib-actions86 details summary {cursor:pointer;padding:8px;font-size:13px}
+@media(max-width:720px) {
+  #pressLab .folio84 .bar84 button,
+  #pressLab .lib-actions86 :is(button,summary),
+  #upload84 .upload-destination86 select {min-height:44px}
 }
 
 @media (max-width: 720px) {

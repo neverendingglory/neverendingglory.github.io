@@ -16,12 +16,13 @@ with sync_playwright() as w:
         page.set_default_timeout(15000)
         page.goto((root/'index.html').as_uri())
         page.click("#createStepNav button:nth-child(2)")
-        page.click('#btnCreateCharacterCreator')
+        page.click('#btnChooseStarter')
+        page.click('[data-room84=builder]')
         page.click('.starters67')
         assert page.locator('[data-archetype]:visible').count() == 13
         page.locator('[data-archetype]').last.click()
         page.click('.starters67')
-        assert page.locator('[data-archetype]:visible').count() in (3,5)
+        assert page.locator('[data-archetype]:visible').count() == 0
         def check_layout():
             assert page.locator('.bench67').evaluate("""e=>e.getBoundingClientRect().right<=innerWidth+1
               && e.scrollWidth<=e.clientWidth+1 && e.querySelector('#labPreviewBox').getBoundingClientRect().bottom

@@ -2992,18 +2992,6 @@ body[data-theme='aizome'] .cc95-thumb-btn[aria-pressed='true'] {
   }
 }
 
-/* v40.97 — Direct Character Creator launch button in Create workspace */
-#studioSidebar #compactToolsBar #btnCreateCharacterCreator {
-  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
-  color: var(--red);
-  font-weight: 650;
-}
-#studioSidebar #compactToolsBar #btnCreateCharacterCreator:hover {
-  background: var(--red);
-  color: var(--on-red);
-  border-color: var(--red);
-}
-
 /* ==========================================================================
    v40.99 — Tuck-Box & Blind-Box Dieline Studio Modal (#boxStudioModal99)
    ========================================================================== */

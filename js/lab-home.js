@@ -219,7 +219,7 @@ function renderLabHome63(area, nav, open) {
   const root = document.createElement('div');
   root.className = 'rooms63';
   const friendlyNames = {
-    Builder:['Character creator','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
+    'Character library':['Creature library','キャラクター庫'], Builder:['Creature Builder','キャラクター作成'], Mockups:['Photo studio','撮影スタジオ'],
     Releases:['Packaging generator','一括パッケージ作成'], Cuts:['Die-cut shapes','型抜き'],
     Surfaces:['Sticker material','シール素材'],
     Templates:['Templates','テンプレート'], 'Vintage print':['Vintage print','レトロ印刷'],

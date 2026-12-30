@@ -43,10 +43,11 @@ with sync_playwright() as w:
         }""")
         assert ok_svg
 
-        # 2. Open Character Creator directly from Create mode -> verify starter label & visual thumbnails
+        # 2. Open Builder through Browse creatures -> verify starter label & visual thumbnails
         p.click('#createStepNav button:nth-child(2)')
-        assert 'characters & foils' in p.inner_text('#btnChooseStarter').lower()
-        p.click('#btnCreateCharacterCreator')
+        assert 'browse creatures' in p.inner_text('#btnChooseStarter').lower()
+        p.click('#btnChooseStarter')
+        p.click('[data-room84=builder]')
         p.wait_for_selector('#ccThumbGrid95 .cc95-thumb-btn')
         assert p.locator('#ccThumbGrid95 .cc95-thumb-btn svg').count() >= 5
 

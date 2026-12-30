@@ -21,8 +21,7 @@ function mountCreateSidebar(box, open) {
  </div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
- <button type="button" id="btnCreateCharacterCreator" class="create-creator-btn" title="Mix and match heads, chibi bodies, costumes, props, and SFX stamps in Character Creator">Character creator</button>
- <button type="button" id="btnChooseStarter"><span></span><span aria-hidden="true"></span></button>
+ <button type="button" id="btnChooseStarter" aria-haspopup="dialog"><span></span><span aria-hidden="true"></span></button>
  </div>
  <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
@@ -187,8 +186,6 @@ function mountCreateSidebar(box, open) {
   const starter = labEl('btnChooseStarter');
   starter.lastElementChild.innerHTML = getLabToolIconSvg76('Character library', 22);
   starter.onclick = () => window.openCharacters84('gallery');
-  const creatorBtn = labEl('btnCreateCharacterCreator');
-  if (creatorBtn) creatorBtn.onclick = () => window.openCharacters84('builder');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
   // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
   labEl('btnCreateAutoFit').onclick = async () => {
@@ -684,7 +681,7 @@ function mountCreateSidebar(box, open) {
   };
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
-    btnCreateCharacterCreator:'Builder', btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
+    btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
     createPackaging:'Releases'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
@@ -713,8 +710,7 @@ function mountCreateSidebar(box, open) {
     renderFeaturedLooks();
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
-    starter.firstChild.textContent = pickLocaleLabel(['Browse characters','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
-    if (creatorBtn) creatorBtn.textContent = pickLocaleLabel(['Character Creator','キャラクター作成','角色製作器','角色制作器','캐릭터 제작기','สร้างตัวละคร']);
+    starter.firstChild.textContent = pickLocaleLabel(['Browse creatures','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
     describeStep();
     syncBorder99(stickers[ui.activeIdx]);
   };
@@ -779,8 +775,8 @@ function renderStudioFinder(area, open, previousQuery = '') {
       keywords, leave(() => { button.click(); launch(); }), view]);
   }
   rows.push([
-    pickEnJa('Character Creator', 'キャラクター作成 · Character Creator'),
-    'builder yokai chibi body props parts キャラクター作成 妖怪',
+    pickEnJa('Creature Builder', 'キャラクター作成 · Character Creator'),
+    'character creator builder yokai chibi body props parts キャラクター作成 妖怪',
     () => open('Builder'),
     'Design Lab',
   ]);

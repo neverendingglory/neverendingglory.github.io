@@ -114,7 +114,8 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
 
     yield 'kit-previews',[ST,'#btnModeSpread','[data-ctab=header]','#btnHcViewFlat','#btnHcViewFront','#btnHcViewBack','#btnHcView3d']
     yield 'batch-sample',[ST,*([MENU] if w==390 else []),'#btnSeriesMenu','#btnBatchImport','#btnBatchSample','#chkBatchReplace','#btnCloseBatchModal']
-    yield 'character-upload',[*tool('Character library'),'fixture #upload84 input']
+    yield 'character-upload',[*tool('Character library'),'[data-room84=upload]','fixture #upload84 input[type=file]',
+        '#uploadDestination86=>library','#upload84 button:enabled','visible #charProfileDrawer86']
     yield 'fixture-mockup',[*tool('Mockups'),'fixture #photo20']
     yield 'fixture-foil',[*tool('Foil'),'.materialExtras summary','#custom21','fixture #tileFile21']
     yield 'fixture-bag',[*tool('Bag Studio'),'fixture #photo25','fixture #photoBack25','#btnBagFlip3d']
@@ -123,7 +124,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'layer-tools',[*tool('Layers'),'#add21','#btnLayerUndo82','#btnLayerRedo82','#add34','#fullscreen21','esc']
     yield 'lab-favourites',[*tool('Foil'),'#btnLabFavTool76','.sb-inspect-btn4235:visible','#specFav4235','#specCompare4235','#specClose4235','.materialExtras summary','#labGlare=key','#labReset76','#labCancel76']
     yield 'builder-variants',[*tool('Builder'),'#btnCcChibiToggle95','#mutate20','#ccUndo56','#ccRedo56','#ccOutput summary','#ccBatch4Btn56']
-    yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button:nth-child(2)','#btnCreateAutoFit','#btnCreateAutoMatch','#btnCreateCharacterCreator']
+    yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button:nth-child(2)','#btnCreateAutoFit','#btnCreateAutoMatch','#btnChooseStarter','[data-room84=builder]','visible #ccThumbGrid95']
     yield 'stage-hover',['#lblStickerModeBtn','~.specimen-mount:visible',*([VIEW,'~#btnZoomIn','esc'] if w<=760 else ['~#btnZoomIn']),'~#btnHeaderExport','~[data-workspace=Lab]']
     yield 'projects-saved',[MENU,'#btnProjects','#inpNewProjectName=fill','#btnSaveProjectAs','#btnCloseProjects',MENU,'#btnProjects','#inpProjectFilter=fill','#btnCloseProjects']
     yield 'series-dup',[ST,*([MENU] if w==390 else []),'#btnSeriesMenu','#btnDupCard','#lblStickerModeBtn','#btnStickerCompare','#btnStickerGrid','#btnStickerSingle']

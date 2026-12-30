@@ -1772,7 +1772,7 @@ function builder20(area, s) {
 
   const pic = makeLabBlock(
     area,
-    t('Character creator|キャラクター作成|角色製作|角色制作|캐릭터 제작|สร้างตัวละคร'),
+    t('Creature Builder|キャラクター作成|角色製作|角色制作|캐릭터 제작|สร้างตัวละคร'),
     '<div class="cc95-top-actions">' +
       '<label class="cc95-seal-toggle"><input type="checkbox" id="chkCcSealPreview95"> ' +
       escXml(t('Preview in seal|シール内で確認|在貼紙中預覽|在贴纸中预览|씰 안에서 미리보기|ดูตัวอย่างในซีล')) +
@@ -1883,13 +1883,12 @@ function builder20(area, s) {
     toggle.type = 'button';
     toggle.className = 'starters67';
     toggle.setAttribute('aria-controls', starters.id);
+    toggle.textContent = pickLocaleLabel(['Starter creatures','素体を選ぶ','初始角色','初始角色','기본 캐릭터','ตัวละครเริ่มต้น']);
     const expand = on => {
-      starters.classList.toggle('expanded67', on);
+      starters.hidden = !on;
       toggle.setAttribute('aria-expanded', String(on));
-      toggle.textContent = on ? pickEnJa('Show fewer', '閉じる') :
-        pickEnJa('More characters', 'ほかのキャラクター');
     };
-    toggle.onclick = () => expand(!starters.classList.contains('expanded67'));
+    toggle.onclick = () => expand(starters.hidden);
     expand(false);
     starters.before(toggle);
   }

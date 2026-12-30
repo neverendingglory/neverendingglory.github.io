@@ -58,7 +58,7 @@ with sync_playwright() as w:
     p.click('#charLibToolbar86 [data-cscope86="all"]')
     p.click('#charFolderBar86 .folder-pill[data-cfolder86=""]')
 
-    # 4. Upload a character via Upload tab with Save to Character Library checked -> verify uploaded character appears
+    # 4. Upload a character via Upload tab with Seal and library selected -> verify uploaded character appears
     p.click('[data-room84="upload"]')
     p.set_input_files('#upload84 input', root / 'icon-192.png')
     p.wait_for_selector('#upload84 button:enabled')
@@ -72,6 +72,20 @@ with sync_playwright() as w:
     p.click('.rooms63 .roomArt63[data-tool="Character library"]')
     p.click('#charLibToolbar86 [data-cscope86="uploaded"]')
     assert p.locator('.tiles84 strong').all_text_contents() == ['Haku Mascot']
+
+    # A library-only upload must leave the seal and its artwork untouched.
+    original = p.evaluate('JSON.stringify(stickers[ui.activeIdx])')
+    p.click('[data-room84="upload"]')
+    p.select_option('#uploadDestination86','seal')
+    assert p.is_hidden('#upload84 .upload-profile86')
+    p.select_option('#uploadDestination86','library')
+    p.set_input_files('#upload84 input[type=file]', root / 'icon-192.png')
+    p.wait_for_selector('#upload84 button:enabled')
+    p.fill('#uploadName86','Library copy')
+    p.click('#upload84 button')
+    p.wait_for_selector('#charProfileDrawer86')
+    assert p.evaluate('JSON.stringify(stickers[ui.activeIdx])') == original
+    assert 'Library copy' in p.locator('.tiles84 strong').all_text_contents()
 
     # 5. Verify JSON backup export & import round-trip
     backup_ok = p.evaluate("""async () => {

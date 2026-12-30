@@ -1,3 +1,8 @@
+## 42.92
+
+- Create offers Upload artwork and Browse creatures. Builder is available inside Browse, directly in Design Lab and via the existing shortcut. Starter creatures expand on demand.
+- Combined library imports into a single preview with three destinations. Library only saves a profile without changing the active seal. Backup and restore share a disclosure.
+
 ## 42.91
 
 - Header and Ofuda group the template gallery, catalogue and historical designs under Templates. Shuffle look stays visible. Header keeps the template panel open while filtering and saving.

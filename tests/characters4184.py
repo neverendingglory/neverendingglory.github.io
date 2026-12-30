@@ -37,7 +37,8 @@ with sync_playwright() as w:
     p.wait_for_timeout(150)
     assert p.evaluate('[ui.activeIdx,getStickerArtUrl(stickers[ui.activeIdx])]')==original
     p.click('#createStepNav button:nth-child(2)')
-    c('#btnCreateCharacterCreator')
+    c('#btnChooseStarter')
+    c('[data-room84=builder]')
     c('#btnCcChibiToggle95')
     c('[data-room84=gallery]')
     c('[data-room84=builder]')

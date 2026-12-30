@@ -91,8 +91,9 @@ with sync_playwright() as w:
     p.click('#btnMainUndo')
     assert chosen.get_attribute('data-stock') == stock
     p.click('#createStepNav button:nth-child(2)')
-    # Step 1 (Character): Upload & Character Creator share top row, brand stays accessible, packaging stays in Studio
+    # Step 1 (Character): Upload & Browse creatures share top row, brand stays accessible, packaging stays in Studio
     p.wait_for_selector('#btnCreateUpload')
+    assert p.locator('.art-entry128 button').count() == 2
     assert p.locator('.art-entry128 button').evaluate_all(
         'buttons => buttons.every(b => b.offsetTop === buttons[0].offsetTop && b.offsetHeight === buttons[0].offsetHeight)')
     assert p.is_visible('#simpleTitle20') and p.is_visible('#inpStudioBrand')

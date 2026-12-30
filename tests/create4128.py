@@ -18,7 +18,7 @@ with sync_playwright() as w:
         if entry!='index.html':p.set_viewport_size(dict(width=390,height=850))
         C=p.click
         p.click('#createStepNav button:nth-child(2)')
-        assert p.locator('#btnCreateUpload').bounding_box()['y']==p.locator('#btnCreateCharacterCreator').bounding_box()['y']
+        assert p.locator('#btnCreateUpload').bounding_box()['y']==p.locator('#btnChooseStarter').bounding_box()['y']
         assert not p.is_visible('#createArtPalettes')
         C('#createStepNav button:first-child')
         def looks():

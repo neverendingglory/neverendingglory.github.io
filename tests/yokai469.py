@@ -42,6 +42,7 @@ with sync_playwright() as w:
         # 3. Verify Yōkai builder archetype chip switches parts cleanly
         p.click('#workspaceTabs [data-workspace="Design Lab"]')
         p.click('#pressLab nav button[data-panel="Builder"]')
+        p.click('.starters67')
         p.wait_for_selector('#yokaiArchetypeRow')
         p.click('.yokai-archetype-chip[data-archetype="2"]')
         assert p.input_value('#pieceHead') == 'Kitsune Fox'

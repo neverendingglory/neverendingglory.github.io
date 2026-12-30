@@ -1076,7 +1076,7 @@ function init() {
     backdrop: 'Cycle Seal Backdrop',
     sidebar: 'Collapse / Expand Sidebar',
     shuffle: 'Shuffle Unlocked Styles',
-    creator: 'Open Character Creator',
+    creator: 'Open Creature Builder',
     exportWizard: 'Open Export Wizard',
   };
   let recordingShortcut41 = null;
@@ -1254,13 +1254,7 @@ function init() {
         document.getElementById('btnShuffleStyle')?.click();
       } else if (k === km.creator) {
         e.preventDefault();
-        const createBtn = document.getElementById('btnCreateCharacterCreator');
-        if (createBtn) {
-          createBtn.click();
-        } else {
-          document.querySelector('#workspaceTabs button[data-workspace="Lab"]')?.click();
-          document.querySelector('#pressLab nav button[data-panel="Builder"]')?.click();
-        }
+        window.openCharacters84('builder');
       } else if (k === km.exportWizard) {
         e.preventDefault();
         if (typeof openExportWizard94 === 'function') openExportWizard94();
@@ -1632,7 +1626,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v42.91`,
+      `Haku Press Studio v42.92`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1714,8 +1708,8 @@ function init() {
     },
     {
       sel: '#studioSidebar',
-      title: '3. Character Creator & Inspector · 編集パネル',
-      body: 'Upload or paste (Ctrl+V) artwork, open Character Creator for chibi bodies & props, switch plates, and dial in borders, foils, and Japanese typography.',
+      title: '3. Creature Builder & Inspector · 編集パネル',
+      body: 'Upload or paste (Ctrl+V) artwork, open Browse creatures and choose Builder for bodies & props, switch plates, and dial in borders, foils, and Japanese typography.',
     },
     {
       sel: '#btnHeaderExport',

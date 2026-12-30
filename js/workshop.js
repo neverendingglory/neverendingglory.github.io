@@ -3243,12 +3243,11 @@ function renderCharacters84(area, seal, initial, onRoom) {
     <div class="bar84" role="group" aria-label="${t('Character tools','キャラクターツール')}">
       <button data-room84="gallery">${t('Library','キャラクター庫')}</button>
       <button data-room84="zukan">${t('Encyclopaedia','妖怪図鑑')}</button>
-      <button data-room84="builder">${t('Builder','作成')}</button>
+      <button data-room84="builder">${pickLocaleLabel(['Builder','作成','建立角色','创建角色','만들기','สร้างตัวละคร'])}</button>
       <button data-room84="upload">${t('Upload artwork','原画を追加')}</button>
       <span></span>
     </div>
     <div id="gallery84">
-      <h3 class="pressHeading64" data-seal="絵">${t('Character library','キャラクターライブラリ')}</h3>
       <div class="filter84"><input type="search" placeholder="${t('Search name, Japanese, tags, bio or folder…','名前・和名・タグ・設定・フォルダを検索…')}" aria-label="${t('Search characters','キャラクターを検索')}">
       <button type="button" aria-pressed="false">${t('Saved only','保存済みのみ')}</button></div>
       <div id="charLibToolbar86" class="lib-bar86">
@@ -3265,10 +3264,10 @@ function renderCharacters84(area, seal, initial, onRoom) {
         </select>
         <div class="lib-actions86">
           <button type="button" id="btnCharSaveActive86" title="${t('Save the active seal’s character artwork and name into your Character Library','現在のシールの原画と名前をライブラリに保存')}">${t('+ Save Active','+ 現在を保存')}</button>
-          <button type="button" id="btnCharQuickUpload86" title="${t('Save an uploaded PNG, JPEG, WebP or SVG directly to your Character Library','画像ファイルを直接ライブラリに保存')}">${t('+ Add File','+ 画像保存')}</button>
+          <details><summary>${pickLocaleLabel(['Backup & restore','バックアップと復元','備份與還原','备份与恢复','백업 및 복원','สำรองและกู้คืน'])}</summary>
           <button type="button" id="btnCharBackupExp86" title="${t('Download all saved characters, profiles & folders as a portable .JSON backup','全キャラクター・プロフィールを .JSON でバックアップ')}">${t('Backup .JSON','バックアップ')}</button>
           <button type="button" id="btnCharBackupImp86" title="${t('Restore or merge characters from a .JSON backup file','バックアップ .JSON から復元・統合')}">${t('Restore…','復元…')}</button>
-          <input type="file" id="inpCharQuickUpload86" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          </details>
           <input type="file" id="inpCharBackup86" accept=".json,application/json" hidden>
         </div>
       </div>
@@ -3299,15 +3298,20 @@ function renderCharacters84(area, seal, initial, onRoom) {
     </div>
     <div id="builder84" hidden></div>
     <div id="upload84" hidden>
-      <h3 class="pressHeading64" data-seal="画">${t('Upload artwork','原画を追加')}</h3>
       <label class="drop84"><img alt="" hidden><strong>${t('Drop a character here or choose a file','ここに画像をドロップ、またはファイルを選択')}</strong>
       <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+      <label class="upload-destination86">${pickLocaleLabel(['Destination','保存先','儲存位置','保存位置','저장 위치','ปลายทาง'])}
+        <select id="uploadDestination86">
+          <option value="both">${pickLocaleLabel(['Seal and library','シールとライブラリ','貼紙與素材庫','贴纸和素材库','스티커 및 보관함','สติกเกอร์และคลัง'])}</option>
+          <option value="seal">${pickLocaleLabel(['Seal only','シールのみ','僅貼紙','仅贴纸','스티커만','สติกเกอร์เท่านั้น'])}</option>
+          <option value="library">${pickLocaleLabel(['Library only','ライブラリのみ','僅素材庫','仅素材库','보관함만','คลังเท่านั้น'])}</option>
+        </select>
+      </label>
       <div class="upload-profile86">
         <label>${t('Character name','キャラクター名')} <input type="text" id="uploadName86" maxlength="40" placeholder="${t('e.g. Kubi Oni','例：首鬼')}"></label>
         <label>${t('Japanese name','和名（任意）')} <input type="text" id="uploadJpName86" maxlength="24" placeholder="${t('e.g. 首鬼','例：首鬼')}"></label>
         <label>${t('Folder','フォルダ')} <input type="text" id="uploadFolder86" maxlength="24" placeholder="${t('e.g. Wave 1','例：第1弾')}"></label>
       </div>
-      <label class="upload-save-chk86"><input type="checkbox" id="chkSaveUploadLib86" checked> ${t('Also save to Character Library','キャラクターライブラリにも保存する')}</label>
       <p role="status">${t('PNG, JPEG, WebP or SVG. Preview before replacing the active artwork.','PNG・JPEG・WebP・SVG。適用前に原画を確認できます。')}</p>
       <button type="button" class="primary" disabled>${t('Apply to seal','シールに適用')}</button>
     </div></div>`;
@@ -3386,6 +3390,9 @@ function renderCharacters84(area, seal, initial, onRoom) {
         if (seal.artLocked) return toast(t('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。'));
         applyModel();
       };
+    }
+    if (room === 'upload' && !file) {
+      q('#uploadFolder86').value = activeFolder86 === '__uncat__' ? '' : activeFolder86;
     }
     if (!gallery.hidden) {
       populate();
@@ -3780,43 +3787,6 @@ function renderCharacters84(area, seal, initial, onRoom) {
     }
   };
 
-  // Direct quick upload to Character Library
-  const quickUpInp = q('#inpCharQuickUpload86');
-  q('#btnCharQuickUpload86').onclick = () => quickUpInp.click();
-  quickUpInp.onchange = async () => {
-    const f = quickUpInp.files && quickUpInp.files[0];
-    quickUpInp.value = '';
-    if (!f) return;
-    try {
-      const rawData = await new Promise((resolve, reject) => {
-        const rd = new FileReader();
-        rd.onload = () => resolve(rd.result);
-        rd.onerror = reject;
-        rd.readAsDataURL(f);
-      });
-      const finalUrl = isPressSvg(rawData) || /\.svg$/i.test(f.name)
-        ? pressVector(rawData).data
-        : typeof capRasterDataUrl === 'function'
-          ? (await capRasterDataUrl(rawData, 1024)).dataUrl
-          : rawData;
-      const baseName = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Uploaded Character';
-      const entry = await upsertCharacterLibraryItem86({
-        kind: 'uploaded',
-        name: baseName,
-        folder: activeFolder86 && activeFolder86 !== '__uncat__' ? activeFolder86 : '',
-        dataUrl: finalUrl,
-      });
-      if (entry) {
-        renderProfileDrawer86(entry);
-        populate();
-        toast(t(`Added "${entry.name}" to Character Library`, `「${entry.name}」をライブラリに追加しました`));
-        if (typeof playHankoStamp77 === 'function') playHankoStamp77('保', t('Saved', '保存済'));
-      }
-    } catch {
-      toast(t('Could not read that image file.', '画像ファイルを読み込めませんでした。'));
-    }
-  };
-
   // Backup Export & Import
   q('#btnCharBackupExp86').onclick = async () => {
     const list = await loadCharacterLibrary86();
@@ -3842,12 +3812,21 @@ function renderCharacters84(area, seal, initial, onRoom) {
     }
   };
 
-  // Upload tab (preserves strict single #upload84 button contract for characters4184.py)
+  // All upload destinations share one decoded preview.
   const drop = q('.drop84'),
     input = q('.drop84 input'),
     img = q('.drop84 img');
   const apply = q('#upload84 button'),
     status = q('#upload84 p');
+  const destination = q('#uploadDestination86');
+  function syncDestination() {
+    q('.upload-profile86').hidden = destination.value === 'seal';
+    apply.textContent = destination.value === 'library'
+      ? pickLocaleLabel(['Save to library','ライブラリに保存','儲存到素材庫','保存到素材库','보관함에 저장','บันทึกในคลัง']) : t('Apply to seal','シールに適用');
+  }
+  destination.onchange = syncDestination;
+  if (seal.artLocked) destination.value = 'library';
+  syncDestination();
   async function preview(candidate) {
     if (!candidate || busy) return;
     const id = ++sequence;
@@ -3895,40 +3874,57 @@ function renderCharacters84(area, seal, initial, onRoom) {
     preview(e.dataTransfer.files[0]);
   };
   apply.onclick = async () => {
-    if (!file || busy || stickers[ui.activeIdx] !== seal) return;
-    if (seal.artLocked) {
-      status.textContent = t('Unlock the artwork on the desk first.', '編集画面で原画のロックを解除してください。');
+    const libraryOnly = destination.value === 'library';
+    if (!file || busy || (!libraryOnly && stickers[ui.activeIdx] !== seal)) return;
+    if (!libraryOnly && seal.artLocked) {
+      status.textContent = t('Unlock the artwork on the desk first.', '先に作業台で原画のロックを解除してください。');
       return;
     }
-    busy = input.disabled = apply.disabled = true;
+    busy = destination.disabled = input.disabled = apply.disabled = true;
+    let entry, applied = false;
     try {
-      const saveToLib = Boolean(q('#chkSaveUploadLib86')?.checked);
-      const upName = (q('#uploadName86')?.value || '').trim() || file.name.replace(/\.[^.]+$/, '');
-      const upJp = (q('#uploadJpName86')?.value || '').trim();
-      const upFolder = (q('#uploadFolder86')?.value || '').trim();
-      const ok = await window.importCharacter84(file);
-      if (ok) {
-        if (saveToLib && previewDataUrl) {
-          const libUrl = isPressSvg(previewDataUrl)
-            ? previewDataUrl
-            : typeof capRasterDataUrl === 'function'
-              ? (await capRasterDataUrl(previewDataUrl, 1024)).dataUrl
-              : previewDataUrl;
-          await upsertCharacterLibraryItem86({
-            kind: 'uploaded',
-            name: upName,
-            jpName: upJp,
-            folder: upFolder,
-            dataUrl: libUrl,
-          });
+      const name = q('#uploadName86').value.trim() || file.name.replace(/\.[^.]+$/, '');
+      const jpName = q('#uploadJpName86').value.trim();
+      const folder = q('#uploadFolder86').value.trim();
+      if (!libraryOnly) {
+        applied = await window.importCharacter84(file);
+        if (!applied) {
+          status.textContent = t('Could not import artwork.', '原画を読み込めませんでした。');
+          return;
         }
-        if (upload.isConnected) labEl('pressLab').close();
-      } else {
-        status.textContent = t('Could not import artwork.', '原画を読み込めませんでした。');
       }
+      if (destination.value !== 'seal') {
+        const dataUrl = isPressSvg(previewDataUrl) || typeof capRasterDataUrl !== 'function'
+          ? previewDataUrl : (await capRasterDataUrl(previewDataUrl, 1024)).dataUrl;
+        entry = await upsertCharacterLibraryItem86({kind:'uploaded',name,jpName,folder,dataUrl});
+        if (!entry) throw new Error('Library save failed');
+      }
+    } catch {
+      if (applied) {
+        destination.value = 'library';
+        syncDestination();
+      }
+      status.textContent = applied
+        ? t('Applied to seal. Try saving to the library again.', 'シールに適用しました。ライブラリへの保存を再試行してください。')
+        : t('Could not save artwork.', '原画を保存できませんでした。');
+      return;
     } finally {
-      busy = input.disabled = apply.disabled = false;
+      busy = destination.disabled = input.disabled = apply.disabled = false;
     }
+    if (!upload.isConnected) return;
+    if (libraryOnly) {
+      file = null;
+      previewDataUrl = input.value = '';
+      img.hidden = true;
+      img.removeAttribute('src');
+      apply.disabled = true;
+      q('#uploadName86').value = q('#uploadJpName86').value = '';
+      status.textContent = t('Choose another file to save.', '次に保存するファイルを選んでください。');
+      show('gallery');
+      renderProfileDrawer86(entry);
+      q('[data-room84="gallery"]').focus();
+      toast(t('Saved to creature library','ライブラリに保存しました'));
+    } else labEl('pressLab').close();
   };
 
   // Monster Encyclopaedia (v41.87)
