@@ -584,8 +584,7 @@ function initStickerEvents() {
   document.getElementById('sUraInfoMode')?.addEventListener('change', (e) => {
     if (historyDebounceTimer !== null) commitHistoryNow();
     const seal = stickers[ui.activeIdx];
-    seal.uraInfoMode = e.target.value;
-    if (!e.target.value) seal.uraLore = '';
+    selectSealBackSource(seal, e.target.value);
     syncAllControls();
     renderStage();
     commitHistoryNow();
@@ -602,10 +601,12 @@ function initStickerEvents() {
       const value = profile.traits[key] || model[key] || observed[key];
       if (value && value !== '-') traits[key] = value;
     }
+    const previous = sealBackContent(seal).loreRaw;
     const drafts = fieldDrafts43(traits, seal.titleText, studioLang === 'ja', Math.floor(Math.random() * 64),
-      profile.voice || 'atlas', profile.power, profile.ecology).filter(note => note !== seal.uraLore);
+      profile.voice || 'atlas', profile.power, profile.ecology).filter(note => note !== previous);
     if (!drafts.length) return;
     if (historyDebounceTimer !== null) commitHistoryNow();
+    seal.uraLoreDraft = '';
     seal.uraLore = drafts[Math.floor(Math.random() * drafts.length)];
     seal.uraInfoMode = 'lore';
     syncAllControls();

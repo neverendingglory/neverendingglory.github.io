@@ -2978,6 +2978,7 @@ const _i18nSkipIds = new Set([
   'lblStickerGuides',
 ]);
 const _i18nSkipSelectIds = new Set([
+  'uraHelp',
   'sBorderStyle',
   'sCornerStyle',
   'cPattern',
@@ -3067,6 +3068,29 @@ function translateAllPlaceholders(idx) {
       el.setAttribute('placeholder', idx === 0 ? en : I18N_PLACEHOLDER_MAP[en][idx - 1] || en);
     }
   });
+}
+
+function syncStudioHints(idx) {
+  const hints = {
+    btnHeaderMenu: I18N_ID_MAP.btnHeaderMenu,
+    btnLayers: ['Manage layers','レイヤーを管理','管理圖層','管理图层','레이어 관리','จัดการเลเยอร์'],
+    btnStudioAssetLib89: ['Open asset library','素材集を開く','開啟素材庫','打开素材库','소재 모음 열기','เปิดคลังภาพ'],
+    btnStudioAdv91: ['Toggle advanced settings','詳細設定の表示切替','切換進階設定','切换高级设置','고급 설정 전환','สลับการตั้งค่าขั้นสูง'],
+    btnStudioExpandAll88: ['Expand all sections','すべて展開','全部展開','全部展开','모두 펼치기','ขยายทั้งหมด'],
+    btnStudioCollapseAll88: ['Collapse all sections','すべて折りたたむ','全部收合','全部折叠','모두 접기','ย่อทั้งหมด'],
+    panDesk: ['Drag to pan','ドラッグして移動','拖曳平移','拖动平移','드래그하여 이동','ลากเพื่อเลื่อน'],
+    btnZoomOut: ['Zoom out','縮小','縮小','缩小','축소','ซูมออก'],
+    btnZoomIn: ['Zoom in','拡大','放大','放大','확대','ซูมเข้า'],
+    zoomLabel: ['Centre view at current zoom','倍率を保って中央に戻す','保持縮放並置中','保持缩放并居中','배율을 유지하고 중앙 정렬','จัดกึ่งกลางโดยคงระดับซูม'],
+    fitMobile: ['Fit artwork to screen','画面に合わせる','符合螢幕大小','适应屏幕','화면에 맞추기','พอดีหน้าจอ'],
+  };
+  for (const [id, labels] of Object.entries(hints)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    delete el.dataset.savedTitle91;
+    el.title = labels[idx];
+    if (id === 'btnZoomIn' || id === 'btnZoomOut') el.setAttribute('aria-label', el.title);
+  }
 }
 
 function applyStudioLanguage() {
@@ -3215,6 +3239,9 @@ function applyStudioLanguage() {
   if (statsEl) {
     statsEl.textContent = getArtAssetsStats().label;
   }
+  window.syncStudioCategoryBanner88?.();
+  window.syncContextualControls91?.();
+  syncStudioHints(idx);
   applyNaturalPhraseBreaks4234();
 }
 
@@ -3234,7 +3261,7 @@ const _JA_TRAILING_PARTICLES4234 = new Set([
 ]);
 const _ZH_TRAILING_PARTICLES4234 = new Set(['的', '了', '著', '着', '過', '过', '嗎', '吗', '呢', '吧', '與', '与', '和', '及', '或']);
 const _PHRASE_SKIP_SELECTOR4234 =
-  'input, textarea, select, option, code, kbd, pre, svg, [contenteditable], #previewMount, #labPreviewBox, .labThumb, .album59-preview, #artEditorCanvas, .pres79-card-wrap';
+  'input, textarea, select, option, code, kbd, pre, svg, [contenteditable], #uraHelp, #previewMount, #labPreviewBox, .labThumb, .album59-preview, #artEditorCanvas, .pres79-card-wrap';
 const _PHRASE_TARGET_SELECTOR4234 =
   'h1, h2, h3, h4, p, small, label, summary, li, .pressHeading64, .folio-head, .prod-group-lbl, .room-desc76, .zukan-bio-excerpt87, .zukan-det-bio87, .alib89-empty, .lab-tool-card-btn76, .gallery-filter-results button, .look-primary42, .look-sub42, #jpTooltip91, #toast';
 

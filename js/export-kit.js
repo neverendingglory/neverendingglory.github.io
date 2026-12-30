@@ -129,33 +129,7 @@ function computePreflightScore(issues, passes) {
 
 
 function wrapUraBackCountLines(text, maxUnits) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!clean) return 0;
-  const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
-  let lines = 1;
-  let curW = 0;
-  for (const tok of clean.split(/(\s+)/)) {
-    if (!tok) continue;
-    if (/^\s+$/.test(tok)) {
-      if (curW > 0 && curW + 1 <= maxUnits) curW += 1;
-      continue;
-    }
-    let tokW = 0;
-    for (const ch of Array.from(tok)) tokW += charW(ch);
-    if (tokW > maxUnits) {
-      for (const ch of Array.from(tok)) {
-        const cw = charW(ch);
-        if (curW > 0 && curW + cw > maxUnits) {
-          lines++;
-          curW = cw;
-        } else curW += cw;
-      }
-    } else if (curW > 0 && curW + tokW > maxUnits) {
-      lines++;
-      curW = tokW;
-    } else curW += tokW;
-  }
-  return lines;
+  return wrapSealBack43(text, maxUnits, Infinity).length;
 }
 
 function inspectOfudaPreflight(c, s) {
@@ -502,9 +476,10 @@ async function runPreflightPrintCheck() {
       card=st.cardOverride||sharedCard;
       for (const key of checkHeader42(st)) issues.push({level:'error',view:'header',plate:i,text:st.badgeNum+' · Header · '+say42(faults42[key])});
       const effMode = st.uraInfoMode || card.backInfoMode || 'lore';
-      if (effMode !== 'stats') {
-        const loreStr = (st.uraLore && st.uraLore.trim()) || (card.backLore && card.backLore.trim()) || '';
-        const lLines = wrapUraBackCountLines(loreStr, 35);
+      const {loreRaw,rumorText} = sealBackContent(st);
+      const rumourOnly = effMode === 'rumour';
+      if (effMode === 'lore') {
+        const lLines = wrapUraBackCountLines(loreRaw, 35);
         if (lLines > 4) {
           uraOverflowCount++;
           issues.push({
@@ -515,15 +490,15 @@ async function runPreflightPrintCheck() {
           });
         }
       }
-      const rumStr = (st.uraRumor && st.uraRumor.trim()) || (card.eggCaption && card.eggCaption.trim()) || '';
-      const rLines = wrapUraBackCountLines(rumStr, 38);
-      if (rLines > 2) {
+      const limit = rumourOnly ? 6 : 2;
+      const rLines = wrapUraBackCountLines(rumorText, rumourOnly ? 26 : 38);
+      if (rLines > limit) {
         uraOverflowCount++;
         issues.push({
           level: 'warn',
           view: 'sticker-back',
           plate: i,
-          text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Ura-seal rumor strip wraps to ${rLines} lines (max 2 fit). Trim rumor copy.`,
+          text: `Plate ${i + 1} (${st.titleText || 'Seal'}) — Seal back rumour wraps to ${rLines} lines (max ${limit} fit). Shorten the rumour.`,
         });
       }
     }

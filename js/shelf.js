@@ -279,10 +279,12 @@ function initJapaneseTooltips91() {
 
   let activeTarget = null;
   let showTimer = null;
+  let pendingTarget = null;
 
   const hideTip = () => {
     clearTimeout(showTimer);
     showTimer = null;
+    pendingTarget = null;
     if (activeTarget && activeTarget.dataset.savedTitle91 && !activeTarget.getAttribute('title')) {
       activeTarget.setAttribute('title', activeTarget.dataset.savedTitle91);
       delete activeTarget.dataset.savedTitle91;
@@ -346,11 +348,16 @@ function initJapaneseTooltips91() {
     const el = findTipTarget(e.target);
     if (!el || el === activeTarget) return;
     hideTip();
-    showTimer = setTimeout(() => showTip(el), 340);
+    pendingTarget = el;
+    showTimer = setTimeout(() => {
+      pendingTarget = null;
+      if (el.matches(':hover') && el.getClientRects().length) showTip(el);
+    }, 340);
   }, true);
 
   document.addEventListener('pointerleave', (e) => {
-    if (activeTarget && (e.target === activeTarget || !activeTarget.contains(e.relatedTarget))) {
+    const target = activeTarget || pendingTarget;
+    if (target && (e.target === target || !target.contains(e.relatedTarget))) {
       hideTip();
     }
   }, true);
@@ -369,6 +376,9 @@ function initJapaneseTooltips91() {
   });
 
   document.addEventListener('focusout', hideTip);
+  document.addEventListener('click', hideTip, true);
+  document.addEventListener('change', hideTip, true);
+  window.addEventListener('blur', hideTip);
   document.addEventListener('keydown', (e) => {
     touchFocus = false;
     if (e.key === 'Escape') hideTip();

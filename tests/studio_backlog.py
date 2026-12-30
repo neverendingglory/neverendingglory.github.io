@@ -67,7 +67,13 @@ def editor(p):
     p.click('#btnModeStickerBack')
     p.evaluate("()=>{card.backInfoMode='lore';card.backLore='Card text';commitHistoryNow();syncAllControls()}")
     p.wait_for_selector('#reverseInspector #sUraInfoMode')
+    assert 'Card text' in p.inner_text('#uraHelp') and not p.input_value('#sUraLore')
     p.fill('#sUraLore','Typed description')
+    assert p.is_hidden('#uraHelp')
+    p.select_option('#sUraInfoMode','')
+    assert 'Card text' in p.inner_text('#uraHelp') and not p.input_value('#sUraLore')
+    p.select_option('#sUraInfoMode','lore')
+    assert p.input_value('#sUraLore') == 'Typed description'
     p.click('#btnRandomLore')
     note = p.input_value('#sUraLore')
     assert note and note != 'Typed description'

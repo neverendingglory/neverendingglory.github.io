@@ -519,9 +519,36 @@ function syncDesignControls(id) {
 }
 
 const sealBackDefaults = Object.freeze({
-  uraInfoMode: '', uraLore: '', uraRumor: '', uraHeight: '', uraWeight: '', uraOrigin: '',
+  uraInfoMode: '', uraLore: '', uraLoreDraft: '', uraRumor: '', uraHeight: '', uraWeight: '', uraOrigin: '',
   uraPower: null, uraDefense: null, uraSpeed: null,
 });
+
+// Keep the inactive draft out of the printed fields and the shared card.
+function selectSealBackSource(seal, mode) {
+  if (!mode && seal.uraLore?.trim()) {
+    seal.uraLoreDraft = seal.uraLore;
+    seal.uraLore = '';
+  } else if (mode === 'lore') {
+    if (!seal.uraLore?.trim()) seal.uraLore = typeof seal.uraLoreDraft === 'string' ? seal.uraLoreDraft : '';
+    seal.uraLoreDraft = '';
+  }
+  seal.uraInfoMode = mode;
+}
+
+function syncSealDescriptionPreview(seal) {
+  const help = document.getElementById('uraHelp');
+  const mode = seal.uraInfoMode || card.backInfoMode || 'lore';
+  help.hidden = mode !== 'lore' || !!seal.uraLore?.trim();
+  if (help.hidden) {
+    help.replaceChildren();
+    return;
+  }
+  const source = document.createElement('strong');
+  source.textContent = pickLocaleLabel(card.backLore?.trim()
+    ? ['From backing card','台紙の説明','來自背卡','来自背卡','카드 설명','จากการ์ด']
+    : ['Automatic description','自動生成の説明','自動產生的說明','自动生成的说明','자동 설명','คำอธิบายอัตโนมัติ']);
+  help.replaceChildren(source, sealBackContent(seal).loreRaw);
+}
 
 function syncSealBackReset(seal) {
   const reset = document.getElementById('btnResetUraBack');
@@ -905,7 +932,7 @@ function syncAllControls() {
   if (uRumorEl) uRumorEl.value = s.uraRumor || '';
   const boxULore = document.getElementById('boxUraLore');
   const boxUStats = document.getElementById('boxUraStats');
-  document.getElementById('uraHelp').hidden = effUraMode !== 'lore';
+  syncSealDescriptionPreview(s);
   if (boxULore) boxULore.classList.toggle('hidden', effUraMode !== 'lore');
   if (boxUStats) boxUStats.classList.toggle('hidden', effUraMode !== 'stats');
   const setUra = (id, v) => {
@@ -1216,6 +1243,10 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     }
     const val = parseFn ? parseFn(raw) : raw;
     stickers[ui.activeIdx][prop] = val;
+    if (prop === 'uraLore') {
+      stickers[ui.activeIdx].uraLoreDraft = '';
+      syncSealDescriptionPreview(stickers[ui.activeIdx]);
+    }
     if (Object.hasOwn(sealBackDefaults, prop)) syncSealBackReset(stickers[ui.activeIdx]);
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);
     if (valId) document.getElementById(valId).textContent = fmtFn ? fmtFn(val) : val;
@@ -1243,6 +1274,7 @@ function bindCard(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     const raw = el.type === 'checkbox' ? el.checked : el.value;
     const val = parseFn ? parseFn(raw) : raw;
     card[prop] = val;
+    if (prop === 'backLore') syncSealDescriptionPreview(stickers[ui.activeIdx]);
     if (typeof userEditedFields !== 'undefined') userEditedFields.add(prop);
     if (valId) document.getElementById(valId).textContent = fmtFn ? fmtFn(val) : val;
 

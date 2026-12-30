@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '42.88';
+const STUDIO_VERSION = '42.90';
 const DEFAULT_HEAD_SCALE = 80;
 
 // EMBEDDED_STATE is declared inline in index.html so standalone HTML exports can inject saved heads.
@@ -1510,6 +1510,7 @@ function makeSticker(o) {
     uraInfoMode: '',
     guideSeed: Math.floor(Math.random()*1000000),
     uraLore: '',
+    uraLoreDraft: '',
     uraRumor: '',
     uraHeight: '',
     uraWeight: '',

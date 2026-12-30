@@ -1527,90 +1527,72 @@ const STUDIO_CATEGORY_META88 = {
     seal: '枠',
     ink: '#203f52',
     gold: '#eacb84',
-    en: 'Seal Border & Frame',
-    ja: 'シール枠・形状',
-    subEn: 'Die-cut silhouette, traditional patterns & corner ornaments',
-    subJa: '型抜き形状・和柄フレーム・角飾り',
+    title: ["Seal Border & Frame", "シール枠・形状", "貼紙外框與形狀", "贴纸边框与形状", "스티커 테두리와 모양", "กรอบและรูปทรงสติกเกอร์"],
+    subtitle: ["Die-cut silhouette, traditional patterns & corner ornaments", "型抜き形状・和柄フレーム・角飾り", "模切輪廓、和風圖案和角飾", "模切轮廓、日式图案和角饰", "칼선, 전통 문양, 모서리 장식", "เส้นไดคัต ลายญี่ปุ่น และลายมุม"],
     art: '<rect x="16" y="10" width="68" height="44" rx="4"/><rect x="23" y="16" width="54" height="32" rx="2"/><circle cx="23" cy="16" r="3"/><circle cx="77" cy="16" r="3"/><circle cx="23" cy="48" r="3"/><circle cx="77" cy="48" r="3"/>',
   },
   'stab-text': {
     seal: '字',
     ink: '#415c43',
     gold: '#f5d595',
-    en: 'Typography & Crests',
-    ja: '文字組み・紋章',
-    subEn: 'Arched title, Japanese lettering, badge number & Kamon crest',
-    subJa: 'アーチ文字・和文表記・番号バッジ・家紋',
+    title: ["Typography & Crests", "文字組み・紋章", "文字與家紋", "文字与家纹", "글자와 가문 문장", "ตัวอักษรและตราตระกูล"],
+    subtitle: ["Arched title, Japanese lettering, badge number & Kamon crest", "アーチ文字・和文表記・番号バッジ・家紋", "弧形標題、日文、編號和家紋", "弧形标题、日文、编号和家纹", "곡선 제목, 일본어, 번호, 가문 문장", "ชื่อโค้ง อักษรญี่ปุ่น หมายเลข และตราตระกูล"],
     art: '<path d="M22 44 Q50 14 78 44"/><path d="M34 30h32M50 18v28"/><circle cx="26" cy="22" r="7"/>',
   },
   'stab-colors': {
     seal: '画',
     ink: '#943724',
     gold: '#f7c274',
-    en: 'Artwork, Foil & Inks',
-    ja: '原画・箔・配色',
-    subEn: 'Character art cleanup, Dentōshoku pigments & foil knockout',
-    subJa: '原画切り抜き・日本の伝統色・ホロ箔抜き',
+    title: ["Artwork, Foil & Inks", "原画・箔・配色", "圖稿、箔與油墨", "图稿、箔与油墨", "그림, 박, 잉크", "ภาพ ฟอยล์ และหมึก"],
+    subtitle: ["Character art cleanup, Dentōshoku pigments & foil knockout", "原画切り抜き・日本の伝統色・ホロ箔抜き", "清理圖稿、傳統色和留空區域", "清理图稿、传统色和留空区域", "그림 정리, 전통색, 박 제외 영역", "ปรับภาพ สีดั้งเดิม และส่วนเว้นฟอยล์"],
     art: '<circle cx="44" cy="32" r="18"/><path d="M36 28l5 3-5 3M52 28l-5 3 5 3M38 40q6 4 12 0"/><circle cx="72" cy="22" r="6"/><circle cx="76" cy="40" r="8"/>',
   },
   'stab-export': {
     seal: '刷',
     ink: '#753537',
     gold: '#f7d396',
-    en: 'Seal Print & Export',
-    ja: 'シール書き出し',
-    subEn: 'Press-ready PNG, vector SVG, Spot White mask & CMYK PSD',
-    subJa: '印刷用PNG・SVG・白版マスク・CMYK PSD',
+    title: ["Seal Print & Export", "シール書き出し", "貼紙印刷與匯出", "贴纸印刷与导出", "스티커 인쇄 및 내보내기", "พิมพ์และส่งออกสติกเกอร์"],
+    subtitle: ["Press-ready PNG, vector SVG, Spot White mask & CMYK PSD", "印刷用PNG・SVG・白版マスク・CMYK PSD", "PNG、SVG、白墨遮罩和 CMYK PSD", "PNG、SVG、白墨蒙版和 CMYK PSD", "PNG, SVG, 백색 잉크 마스크, CMYK PSD", "PNG, SVG, มาสก์หมึกขาว และ CMYK PSD"],
     art: '<rect x="26" y="12" width="48" height="22" rx="2"/><rect x="20" y="26" width="60" height="24" rx="2"/><path d="M32 38h36M32 44h24"/>',
   },
   'ctab-style': {
     seal: '装',
     ink: '#583952',
     gold: '#f0bb95',
-    en: 'Card Palette & Stock',
-    ja: '台紙配色・地紋',
-    subEn: 'Backing card colourways, Japanese patterns, frames & paper grain',
-    subJa: '台紙パレット・和柄地紋・額縁・和紙質感',
+    title: ["Card Palette & Stock", "台紙配色・地紋", "背卡配色與紙材", "背卡配色与纸材", "카드 색상과 용지", "สีและกระดาษของการ์ด"],
+    subtitle: ["Backing card colourways, Japanese patterns, frames & paper grain", "台紙パレット・和柄地紋・額縁・和紙質感", "配色、和風圖案、邊框和紙紋", "配色、日式图案、边框和纸纹", "색상, 일본 문양, 테두리, 종이 질감", "ชุดสี ลายญี่ปุ่น กรอบ และผิวกระดาษ"],
     art: '<rect x="22" y="10" width="24" height="44" rx="2"/><rect x="42" y="12" width="24" height="44" rx="2" transform="rotate(8 54 34)"/><circle cx="74" cy="24" r="7"/>',
   },
   'ctab-front': {
     seal: '表',
     ink: '#295959',
     gold: '#efda9f',
-    en: 'Card Front & Pocket',
-    ja: '台紙表面・ポケット',
-    subEn: 'Header, logos, sleeve preview & sticker pocket',
-    subJa: 'ブランドヘッダー・ロゴ・スリーブ・シール枠',
+    title: ["Card Front & Pocket", "台紙表面・ポケット", "背卡正面與貼紙袋", "背卡正面与贴纸袋", "카드 앞면과 포켓", "ด้านหน้าการ์ดและช่องใส่สติกเกอร์"],
+    subtitle: ["Header, logos, sleeve preview & sticker pocket", "ブランドヘッダー・ロゴ・スリーブ・シール枠", "標題、標誌和貼紙袋", "标题、标志和贴纸袋", "제목, 로고, 스티커 포켓", "ชื่อ โลโก้ และช่องใส่สติกเกอร์"],
     art: '<rect x="28" y="8" width="44" height="48" rx="3"/><path d="M34 16h32"/><rect x="37" y="23" width="26" height="26" rx="2"/>',
   },
   'ctab-back': {
     seal: '裏',
     ink: '#413d56',
     gold: '#f0c697',
-    en: 'Card Back, Lore & QR',
-    ja: '台紙裏面・解説・QR',
-    subEn: 'Credits table, ura-seal biography, QR code & edition stamp',
-    subJa: 'クレジット・キャラクター解説・QRコード・印',
+    title: ["Card Back, Lore & QR", "台紙裏面・解説・QR", "背卡背面、故事與 QR 碼", "背卡背面、故事与二维码", "카드 뒷면, 이야기, QR 코드", "ด้านหลังการ์ด เรื่องราว และคิวอาร์โค้ด"],
+    subtitle: ["Credits table, ura-seal biography, QR code & edition stamp", "クレジット・キャラクター解説・QRコード・印", "製作資訊、簡介、QR 碼和版次章", "制作信息、简介、二维码和版次章", "제작 정보, 소개, QR 코드, 판본 도장", "เครดิต ประวัติ คิวอาร์โค้ด และตรารุ่น"],
     art: '<rect x="28" y="8" width="44" height="48" rx="3"/><path d="M35 18h30M35 25h30M35 32h18"/><rect x="52" y="36" width="13" height="13"/>',
   },
   'ctab-header': {
     seal: '袋',
     ink: '#87512a',
     gold: '#ffe1a1',
-    en: 'Header Card & Ofuda',
-    ja: 'ヘッダー・御札帯',
-    subEn: 'Folded sofubi bag headers, die-cut silhouettes & Ofuda strips',
-    subJa: 'ソフビ袋ヘッダー・型抜き・封印御札ストリップ',
+    title: ["Header Card & Ofuda", "ヘッダー・御札帯", "袋頭卡與御札", "袋头卡与御札", "헤더 카드와 부적", "ป้ายหัวถุงและยันต์"],
+    subtitle: ["Folded sofubi bag headers, die-cut silhouettes & Ofuda strips", "ソフビ袋ヘッダー・型抜き・封印御札ストリップ", "摺疊袋頭卡、模切形狀和御札", "折叠袋头卡、模切形状和御札", "접이식 헤더, 칼선, 부적", "ป้ายหัวถุงแบบพับ รูปทรงไดคัต และยันต์"],
     art: '<rect x="16" y="12" width="46" height="22" rx="2"/><path d="M33 18h12"/><rect x="24" y="34" width="30" height="20"/><rect x="70" y="10" width="14" height="44" rx="1"/>',
   },
   'ctab-cexport': {
     seal: '刷',
     ink: '#753537',
     gold: '#f7d396',
-    en: 'Card & Packaging Export',
-    ja: '台紙・包装書き出し',
-    subEn: 'Front/back PDFs, gang-run sheets, header dielines & release ZIP',
-    subJa: '表裏PDF・面付けシート・ヘッダー展開図・ZIP',
+    title: ["Card & Packaging Export", "台紙・包装書き出し", "背卡與包裝匯出", "背卡与包装导出", "카드 및 포장 내보내기", "ส่งออกการ์ดและบรรจุภัณฑ์"],
+    subtitle: ["Front/back PDFs, gang-run sheets, header dielines & release ZIP", "表裏PDF・面付けシート・ヘッダー展開図・ZIP", "雙面 PDF、拼版、刀模和 ZIP", "双面 PDF、拼版、刀模和 ZIP", "양면 PDF, 판배열, 칼선, ZIP", "PDF สองด้าน การจัดวางแผ่น เส้นไดคัต และ ZIP"],
     art: '<rect x="22" y="10" width="36" height="44" rx="2"/><path d="M62 20h16v24H62"/><path d="M30 24h20M30 32h20M30 40h14"/>',
   },
 };
@@ -1622,7 +1604,7 @@ function installStudioRedesign88() {
   const banner = document.createElement('section');
   banner.id = 'studioCategoryBanner88';
   banner.className = 'studio-cat-banner88';
-  banner.setAttribute('aria-label', 'Studio section overview');
+  banner.setAttribute('aria-labelledby', 'studioCatTitle88');
   banner.innerHTML =
     '<div class="studio-cat-hero88">' +
       '<div class="studio-cat-art88" aria-hidden="true"></div>' +
@@ -1701,15 +1683,14 @@ function installStudioRedesign88() {
     const pane = getActivePane88();
     if (!pane) return;
     const meta = STUDIO_CATEGORY_META88[pane.id] || STUDIO_CATEGORY_META88['stab-border'];
-    const ja = typeof studioLang !== 'undefined' && studioLang === 'ja';
     banner.dataset.activePane = pane.id;
     banner.style.setProperty('--studio-cat-ink', meta.ink);
     const sealEl = banner.querySelector('.studio-cat-seal88');
     if (sealEl) sealEl.textContent = meta.seal;
     const titleEl = labEl('studioCatTitle88');
-    if (titleEl) titleEl.textContent = ja ? meta.ja : meta.en;
+    if (titleEl) titleEl.textContent = pickLocaleLabel(meta.title);
     const subEl = labEl('studioCatSub88');
-    if (subEl) subEl.textContent = ja ? meta.subJa : meta.subEn;
+    if (subEl) subEl.textContent = pickLocaleLabel(meta.subtitle);
     if (ui.mode === 'sticker-back' && pane.id === 'ctab-back' && subEl) {
       subEl.textContent = pickLocaleLabel([
         'Card defaults · Use Edit Seal Back for this seal', '台紙の設定です。個別の設定は「裏面編集」へ',
@@ -1736,12 +1717,16 @@ function installStudioRedesign88() {
     labEl('studioTools').textContent = pickLocaleLabel(['Tools','道具','工具','工具','도구','เครื่องมือ']);
     if (pane.id === 'ctab-front' && subEl) {
       const mm = getStickerMm(), pocket = getCardPocketMetrics().width;
-      subEl.textContent = ja ? `シール ${mm} mm · ポケット ${pocket} mm` : `${mm} mm sticker · ${pocket} mm pocket`;
+      subEl.textContent = pickLocaleLabel([
+        `${mm} mm sticker · ${pocket} mm pocket`, `シール ${mm} mm · ポケット ${pocket} mm`,
+        `貼紙 ${mm} mm · 貼紙袋 ${pocket} mm`, `贴纸 ${mm} mm · 贴纸袋 ${pocket} mm`,
+        `스티커 ${mm} mm · 포켓 ${pocket} mm`, `สติกเกอร์ ${mm} มม. · ช่อง ${pocket} มม.`
+      ]);
     }
     const assetsBtn = labEl('btnStudioAssetLib89');
-    if (assetsBtn) assetsBtn.textContent = ja ? '素材庫' : 'Assets';
-    if (expandBtn) expandBtn.textContent = ja ? '全開' : 'Expand';
-    if (collapseBtn) collapseBtn.textContent = ja ? '全閉' : 'Collapse';
+    assetsBtn.textContent = pickLocaleLabel(['Assets','素材集','素材','素材','소재','คลังภาพ']);
+    expandBtn.textContent = pickLocaleLabel(['Expand','展開','展開','展开','펼치기','ขยาย']);
+    collapseBtn.textContent = pickLocaleLabel(['Collapse','折畳','收合','折叠','접기','ย่อ']);
     applyStudioFilter88();
   };
   window.syncStudioCategoryBanner88 = syncStudioCategoryBanner88;
@@ -1822,6 +1807,7 @@ function installStudioRedesign88() {
   });
 
   syncStudioCategoryBanner88();
+  syncStudioHints(Math.max(0, STUDIO_LANGS.indexOf(studioLang)));
 }
 
 
@@ -1884,7 +1870,7 @@ function installContextualControls91() {
     if (!advCards.length) return;
     const anyOpen = advCards.some((c) => !c.classList.contains('is-collapsed'));
     advBtn.setAttribute('aria-pressed', String(anyOpen));
-    advBtn.textContent = pickEnJa(anyOpen ? 'Adv ✓' : 'Adv', anyOpen ? '詳細 ✓' : '詳細');
+    advBtn.textContent = pickLocaleLabel(['Adv','詳細','進階','高级','고급','ขั้นสูง']) + (anyOpen ? ' ✓' : '');
   };
 
   if (advBtn) {

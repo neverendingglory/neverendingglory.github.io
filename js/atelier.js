@@ -2506,7 +2506,7 @@ function builder20(area, s) {
       // A different part recipe is a new character, not just another colourway.
       if (guideFamily49(s) !== guideFamily49({ ...plate, builder20:variant })) {
         Object.assign(plate, {
-          monsterProfile43:null, uraInfoMode:'', uraLore:'', uraRumor:'',
+          monsterProfile43:null, uraInfoMode:'', uraLore:'', uraLoreDraft:'', uraRumor:'',
           uraHeight:'', uraWeight:'', uraOrigin:'', uraPower:null, uraDefense:null, uraSpeed:null
         });
       }
@@ -5306,6 +5306,7 @@ Surprise me|おまかせ|隨機搭配|随机搭配|무작위 조합|สุ่ม
 Download sticker PNG|シールPNGを保存|下載貼紙 PNG|下载贴纸 PNG|스티커 PNG 저장|ดาวน์โหลด PNG
 Store / business name|店名・屋号|商店／公司名稱|店铺／公司名称|상점 / 업체명|ชื่อร้าน / ธุรกิจ
 Character name|キャラクター名|角色名稱|角色名称|캐릭터 이름|ชื่อตัวละคร
+Layers|レイヤー|圖層|图层|레이어|เลเยอร์
 Pan|手のひら|平移|平移|이동|เลื่อน
 Create|作成|建立|创建|만들기|สร้าง
 Collections|コレクション|系列|系列|컬렉션|คอลเลกชัน

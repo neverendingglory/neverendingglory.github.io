@@ -1,3 +1,13 @@
+## 42.90
+
+- Studio shows the backing card text or automatic description when the seal description is blank. Switching to the backing card retains a draft for switching back to Custom.
+- Randomise skips the displayed description. Preflight checks the rendered seal back text and uses the larger rumour-only layout when selected.
+
+## 42.89
+
+- Refresh Studio inspector headings, tool labels and mobile view hints when the language changes. Added translations for both Chinese variants, Korean and Thai.
+- Cancel pending hover hints when the pointer leaves and dismiss visible hints on click, change or window blur.
+
 ## 42.88
 
 - On phones, View groups zoom and centring controls and stays open for repeated zoom changes. Pan and Fit remain on the toolbar.

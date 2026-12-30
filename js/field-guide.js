@@ -886,6 +886,7 @@ function openFieldGuide43(trigger) {
     if (write && apply.disabled) return;
     if (historyDebounceTimer !== null) commitHistoryNow();
     if (!write || mode.value!=='rumour') seal.monsterProfile43 = draftProfile();
+    if (write && proposed.uraLore) seal.uraLoreDraft = '';
     if (write) Object.assign(seal,proposed);
     commitHistoryNow();
     dlg.close();
@@ -1078,6 +1079,7 @@ function reviewSeries49(parent, active, draft, turn) {
     if (historyDebounceTimer!==null) commitHistoryNow();
     for (const row of chosen) {
       row.st.monsterProfile43=row.profile;
+      row.st.uraLoreDraft='';
       row.st.uraLore=row.note;
       row.st.uraInfoMode='lore';
     }
@@ -1107,7 +1109,7 @@ function sealSuggestion(seal, mode, turn, model = sealGuideModel(seal)) {
   const {traits,profile,ja} = model;
   if (mode === 'lore') {
     const lines = fieldDrafts43(traits,seal.titleText,ja,turn,profile.voice,profile.power,profile.ecology);
-    return {uraLore:lines[turn % lines.length]};
+    return {uraLore:lines[turn % lines.length],uraLoreDraft:''};
   }
   const scales = Object.keys(guideScales47);
   const scale = mode === 'stats' ? scales[turn % scales.length] : profile.scale;

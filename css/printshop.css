@@ -10228,6 +10228,16 @@ body[data-workspace=Studio] #pressHeader #headerViewModes:is([data-family=card],
 #studioSidebar:has(#reverseInspector:not([hidden])) :is(#editTargets98,#pinnedToolsBar,#stickerTabsNav,#cardTabsNav,#studioCategoryBanner88,#stickerPanes,#cardPanes,#btnEditUraCopy) {display:none!important}
 #reverseInspector:not([hidden]) {display:grid;gap:14px;margin:0}
 #reverseInspector #stickerBackBar {display:flex;flex-wrap:wrap;gap:4px}
+#uraHelp:not([hidden]) {
+  display:block;
+  padding:8px 10px;
+  background:var(--wash);
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#uraHelp strong {display:block;margin-bottom:3px}
 #reverseInspector #lblUraStock {display:none}
 #reverseInspector #stickerBackBar button {flex:1;min-width:48px;font-size:12px}
 #reverseInspector #btnTogglePeelSlit {flex-basis:100%}
