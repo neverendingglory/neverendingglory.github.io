@@ -1,14 +1,15 @@
 """Run from repo with python qa/ui-audit/sweep.py [batch-regex]."""
-import hashlib, io, json, os, re, sys, threading
+import argparse, json, os, re, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from PIL import Image
+from capture import Capture, DEFAULT_LIMIT, PRIORITY
 from playwright.sync_api import sync_playwright, Error, expect
 from routes import PRINT_TOOLS, routes
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 OUT=HERE/'results'
+AUDIT=OUT/'compact'
 MEASURE=(HERE/'measure.js').read_text('utf8')
 SIZES=[(390,844),(1440,900),(768,1024),(1366,768),(1280,720),(1920,1080)]
 LAB='[data-workspace=Lab]'
@@ -106,14 +107,15 @@ def action(p,s):
     elif p.viewport_size['width']<=768:e.tap()
     else:e.click()
 
-def run(size):
+def run(size, pattern, limit):
     w,h=size
-    dest=OUT/f'{w}x{h}'
+    dest=AUDIT/f'{w}x{h}'
     dest.mkdir(exist_ok=True,parents=True)
     progress=dest/'progress.json'
     done=json.loads(progress.read_text('utf8')) if progress.exists() else {}
-    todo=[(n,a) for n,a in batches(w) if re.search(sys.argv[1] if len(sys.argv)>1 else '.',n) and (n not in done or os.getenv('FORCE') or os.getenv('RETRY') and done[n]['fail'])]
+    todo=[(n,a) for n,a in batches(w) if pattern.search(n) and (n not in done or os.getenv('FORCE') or os.getenv('RETRY') and done[n]['fail'])]
     if not todo:return
+    capture=Capture(AUDIT,size,limit)
     with sync_playwright() as pw:
         exe=os.getenv('CHROMIUM') or next((Path.home()/'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'),None)
         b=pw.chromium.launch(executable_path=exe,args=['--disable-background-networking'])
@@ -129,6 +131,7 @@ def run(size):
             p.on('dialog',lambda d:d.dismiss())
             p.set_default_timeout(3000)
             rows=[]
+            capture.previous=None
             try:
                 p.goto((ROOT/'index.html').as_uri(),timeout=30000)
                 p.wait_for_selector('#previewMount svg',timeout=15000)
@@ -136,11 +139,11 @@ def run(size):
                 queue=['-']+steps
                 while queue:
                     s=queue.pop(0)
+                    current=s
                     if s.startswith('@'):
                         queue[:0]=p.evaluate((HERE/'fields.js').read_text('utf8'),s[1:])
                         continue
                     if s=='-' and rows:continue
-                    current=s
                     row={'action':s}
                     try:
                         action(p,s)
@@ -153,37 +156,37 @@ def run(size):
                         row.update(p.evaluate(MEASURE))
                         if n=='font-change':
                             row['font']=p.evaluate("()=>[document.querySelector('#hcFont42')?.value,card.hcFont42]")
-                        data=p.screenshot(type='jpeg',quality=86,timeout=10000)
-                        digest=hashlib.sha256(data).hexdigest()[:20]
-                        key=(w,digest)
-                        if key not in seen:
-                            file=folder/(digest+'.jpg')
-                            file.write_bytes(data)
-                            thumb=Image.open(io.BytesIO(data))
-                            thumb.thumbnail((320,210))
-                            thumb.save(OUT/'thumbs'/file.name,quality=78)
-                            seen[key]=file.relative_to(OUT).as_posix()
-                        row['image']=seen[key]
                     except (Error,ValueError,AssertionError) as e:
                         row['failure']=str(e)[:1200]
+                    capture.step(p,row)
                     rows.append(row)
-            except Error as e:rows.append({'failure':str(e)[:1200]})
+            except Error as e:
+                row={'action':current,'failure':str(e)[:1200]}
+                capture.step(p,row)
+                rows.append(row)
             finally:c.close()
             save(folder/'trace.json',dict(browser=b.version,rows=rows,errors=errors))
-            done[n]=dict(fail=sum('failure' in r for r in rows),errors=len(errors),steps=len(rows))
+            done[n]=dict(fail=sum('failure' in r for r in rows),errors=len(errors),steps=len(rows),
+                         layouts=sum(r.get('capture')=='layout' for r in rows),
+                         failure_images=sum(r.get('capture')=='failure' for r in rows),
+                         capture_errors=sum('capture_error' in r for r in rows))
             save(progress,done)
             with lock:print(w,n,done[n],flush=True)
         b.close()
 
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('batch_regex', nargs='?', default='.')
+    parser.add_argument('--max-screenshots', type=int, default=os.getenv('MAX_SCREENSHOTS',str(DEFAULT_LIMIT)),
+                        help='Shared layout budget (default 200, 0 for failures only). Failures are always attempted.')
+    args=parser.parse_args()
+    if args.max_screenshots < 0:
+        parser.error('--max-screenshots must be non-negative')
+    pattern=re.compile(args.batch_regex)
+    (AUDIT/'thumbs').mkdir(exist_ok=True,parents=True)
+    ordered=sorted(SIZES,key=lambda size: size not in PRIORITY)
+    with ThreadPoolExecutor(int(os.getenv('JOBS','2'))) as pool:
+        list(pool.map(lambda size: run(size,pattern,args.max_screenshots),ordered))
+
 if __name__=='__main__':
-    (OUT/'thumbs').mkdir(exist_ok=True,parents=True)
-    seen={(int(f.parents[1].name.split('x')[0]),f.stem):f.relative_to(OUT).as_posix() for f in OUT.glob('*x*/*/*.jpg')}
-    with ThreadPoolExecutor(int(os.getenv('JOBS','2'))) as pool:list(pool.map(run,SIZES))
-
-
-
-
-
-
-
-
+    main()

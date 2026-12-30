@@ -37,5 +37,16 @@
  for(const e of root.querySelectorAll('dialog[open],#previewMount,#previewMount>svg,#art42,canvas,.labPreview,#studioSidebar,#pressLab,:popover-open')){
   if(e.clientWidth&&e.checkVisibility())stages.push([name(e),box(rect(e)),e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]);
  }
- return {controls,flags,stages,width:document.documentElement.scrollWidth,scroll:scrollY,lang:document.documentElement.lang};
+ const active = selector => document.querySelector(selector)?.id || '';
+ const overlay = [...document.querySelectorAll('dialog[open],:popover-open')].map(name).join('/');
+ const layout = {
+  workspace:document.body.dataset.workspace, overlay,
+  product:active('#headerViewModes [aria-pressed=true]'),
+  step:document.querySelector('#createStepNav [aria-current],#createStepNav [aria-pressed=true]')?.textContent.trim(),
+  pane:active('#studioSidebar :is(.stab-pane,.ctab-pane):not(.hidden):not([hidden])'),
+  tool:document.querySelector('#pressLab[open] nav [aria-pressed=true]')?.dataset.panel,
+  face:document.querySelector('#backingStudio[open]')?.dataset.face,
+  lang:document.documentElement.lang, theme:document.documentElement.dataset.theme,
+ };
+ return {layout,controls,flags,stages,width:document.documentElement.scrollWidth,scroll:scrollY,lang:document.documentElement.lang};
 }

@@ -571,8 +571,7 @@ async function runPreflightPrintCheck() {
       return;
     }
     if(row.view==='back'||row.view==='front') {
-      labEl(row.view==='back'?'btnModeCardBack':'btnModeCardFront').click();
-      document.querySelector('[data-ctab="'+row.view+'"]').click();
+      openBackingCardStudio(row.view);
     } else {
       labEl('lblStickerModeBtn').click();
       labEl('btnStickerSingle').click();

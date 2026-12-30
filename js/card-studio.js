@@ -89,6 +89,7 @@ function openBackingCardStudio(face = 'front') {
     }
     scroll.scrollTop = positions[next] || 0;
     paint();
+    updateSection();
   }
   dialog.selectFace = selectFace;
   dialog.refreshProof = paint;
@@ -114,6 +115,7 @@ function openBackingCardStudio(face = 'front') {
   function finish() {
     if (!marker.parentNode) return;
     marker.replaceWith(panes);
+    renderStage();
     if (dialog.open) dialog.close();
     dialog.remove();
   }
@@ -145,7 +147,8 @@ function openStudioKit() {
   const options = {includeBleed:false};
   for (const [label,svg,edit] of [
     [t('Sticker front','シール表'),renderStickerSVG(s,'kitview-sf-',options),() => labEl('lblStickerModeBtn').click()],
-    [t('Sticker back','シール裏'),renderStickerBackSVG(s,'kitview-sb-',options),() => labEl('btnModeStickerBack').click()],
+    [t('Sticker back','シール裏'),renderStickerBackSVG(s,'kitview-sb-',{...options,stockKey:ui.stickerBackStock || 'washi',
+      showPeelSlit:ui.stickerBackSlit !== false}),() => labEl('btnModeStickerBack').click()],
     [t('Card front','台紙表'),renderCardFrontSVG('kitview-cf-',options),() => openBackingCardStudio('front')],
     [t('Card back','台紙裏'),renderCardBackSVG('kitview-cb-',options),() => openBackingCardStudio('back')]
   ]) {

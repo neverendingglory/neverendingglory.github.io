@@ -175,6 +175,16 @@ body[data-workspace=Studio] #stageSurfaceBar #stickerBackdropBar,
 }
 
 /* Card and kit windows */
+body[data-workspace=Studio] #pressHeader #headerViewModes {
+  min-width:0;overflow-x:auto;scroll-padding-inline:6px;scrollbar-width:thin
+}
+body[data-workspace=Studio] #pressHeader #headerViewModes .studio-product:is(:hover,:focus-visible) {
+  border-color:var(--red);color:var(--red)
+}
+#backingStudio .backing-settings,#backingStudio .backing-desk {min-width:0}
+#backingStudio .backing-scroll {overflow-wrap:anywhere}
+#backingStudio .backing-scroll .folio-body > * {max-width:100%}
+#backingStudio .backing-history [hidden] {display:none!important}
 body:not([data-workspace=Studio]) #pressHeader .studio-product {display:none!important}
 body[data-workspace=Studio] #pressHeader #headerViewModes .studio-product {
   display:inline-flex;align-items:center;flex:none;padding:5px 9px;min-height:32px;

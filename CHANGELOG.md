@@ -1,3 +1,9 @@
+## 43.08
+
+- Studio opens one Backing Card Studio for both sides. Select a face to edit it, or choose Both for the shared design controls.
+- Full kit opens a four-face preview. Select a sticker or card face to edit it. Header, Ofuda and Box open their own editors.
+- Sticker editing is grouped into Artwork, Lettering, Decoration, Background and Shape. Decoration includes ornaments, seals and inks.
+
 ## 43.07
 
 - Temporarily hide Production and its search and export shortcuts. Saved Production sessions reopen in Create.
