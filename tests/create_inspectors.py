@@ -39,9 +39,25 @@ with sync_playwright() as pw:
             }''',timeout=5000)
         panels(True,True)
         assert page.locator('#createStepNav button').all_text_contents() == ['Foil','Border','Creature','Seal Back']
+        def catalogue(row, source):
+            assert not page.is_visible(source)
+            tiles = page.locator(row + ' button[aria-pressed]:visible')
+            assert tiles.count() == 6
+            if width != 1366: return
+            options = page.locator(source+' option').all_text_contents()
+            seen = []
+            original = page.input_value(source)
+            for _ in range((len(options)+5)//6):
+                seen.extend(tiles.evaluate_all('els=>els.map(e=>e.title)'))
+                page.locator(row+' button:last-child').press('Enter')
+            assert sorted(seen) == sorted(options) and page.input_value(source)==original
+        catalogue('#foilSamples97','#selCreateFoil')
         page.locator('#createBrightness').press('ArrowRight')
         assert page.evaluate("stickers[ui.activeIdx].foilLift38 === +document.querySelector('#createBrightness').value")
-        page.click('#createPager62 button')
+        page.click('#createStepNav [data-step="3"]')
+        catalogue('#borderSamples99','#selCreateBorder99')
+        catalogue('#cornerSamples','#sCornerStyle')
+        assert page.locator('.createInks span').all_text_contents()==['Custom trim','Custom accent']
         page.click('#createBorder #borderSamples99 button[aria-pressed=false]')
         page.click('#createBorder #cornerSamples button[aria-pressed=false]')
         assert page.input_value('#sCornerStyle') == page.evaluate('stickers[ui.activeIdx].cornerStyle')
@@ -127,15 +143,20 @@ with sync_playwright() as pw:
             for panel in ('#compactToolsBar',left,right):
                 overflow = page.locator(panel).evaluate('el => el.scrollHeight - el.clientHeight')
                 assert overflow <= 1, (width,height,i,panel,overflow)
-            r = page.locator('#createPager62 button').bounding_box()
-            assert r['y']+r['height'] <= height
+            assert not page.is_visible('#createPager62 button')
             if i==3:
                 page.click('#createAppearance .seal-adjust summary')
                 page.locator('#create-sArtScale').press('ArrowRight')
                 assert page.input_value('#create-sArtScale') == page.input_value('#sArtScale')
+        slit = page.locator('#createAppearance #btnTogglePeelSlit')
+        old = slit.get_attribute('aria-pressed')
+        slit.click()
+        assert slit.get_attribute('aria-pressed') != old
+        slit.click()
+        assert slit.get_attribute('aria-pressed') == old
         page.click('#createAppearance [data-ura-stock=sky]')
         assert page.evaluate("ui.stickerBackStock === 'sky'")
-        page.click('#createPager62 button')
+        page.click('#workspaceTabs [data-workspace=Finish]')
         assert page.is_visible('#createPairZip') and not page.locator(right).count()
         assert page.locator('#stickerBackBar .ura-stock-pill').count()==4
         page.click('#workspaceTabs [data-workspace=Create]')

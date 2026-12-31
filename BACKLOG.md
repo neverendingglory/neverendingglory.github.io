@@ -6,6 +6,17 @@
 - [x] v43.26 Preview six lettering finishes and edit the name colours independently. Widen the Border and Corner Ornaments dropdown scrollbars to match Foil.
 - [x] v43.27 Move the four Create steps to the desktop toolbar, remove Panel and Appearance, and remove the repeated Design Lab landing header.
 - [x] v43.28 Align the desktop inspector controls with the workflow tabs and move Advanced lettering into Lettering.
+
+### Desktop Create simplification · v43.29
+
+- [x] Replace the visible Foil, Border and Corner Ornaments dropdowns with two rows of three samples. Preserve keyboard paging, names, tooltips and Match Border Style.
+- [x] Remove the four desktop next-step buttons. Use the toolbar and the main Finish tab.
+- [x] Use Custom trim and Custom accent. Explain that the inks can also affect ornaments and lettering.
+- [x] Review Foil, Border and Creature at 1366×768 and 1920×1080. Six larger previews fit at the existing sidebar width. Keep Browse all fonts and wrap long name samples.
+- [x] Review Seal Back. Keep story and stats on the left. Expose the existing peel line preview beside the paper controls on the right. Retain advanced editing and defer additional inks until renderer support is established.
+
+### Future ideas
+
 - [ ] First lettering follow-up. Check existing curved type and Rainbow behaviour, then preview individually coloured characters with a heavy outline using the actual creature name.
 - [ ] Explore optional manga sound effects in Design Lab using original lettering.
 - [ ] Evaluate interchangeable horns, eyes, props and accessories in Design Lab's Creature Maker. Check existing tools before adding controls.

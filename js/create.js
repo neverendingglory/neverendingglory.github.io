@@ -341,7 +341,8 @@ function createInspectors(box, stage, addAdjustments) {
   range.onchange = () => { commitHistoryNow(); window.syncCreatePane(); };
   const inks = document.createElement('div');
   inks.className = 'createInks';
-  groups[3].append(inks);
+  const inkHelp = document.createElement('small');
+  groups[3].append(inks,inkHelp);
   for (const id of ['sGold','sAccent']) {
     const label = document.createElement('label');
     label.innerHTML = '<input type="color"><span></span>';
@@ -405,12 +406,16 @@ function createInspectors(box, stage, addAdjustments) {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
+    groups[2].querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
+    const peel = labEl('btnTogglePeelSlit');
+    peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
     border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
     for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
-    inks.children[0].lastElementChild.textContent = t('Shared trim','共通の縁色');
-    inks.children[1].lastElementChild.textContent = t('Shared accent','共通の差し色');
+    inks.children[0].lastElementChild.textContent = pickLocaleLabel(['Custom trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
+    inks.children[1].lastElementChild.textContent = pickLocaleLabel(['Custom accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
+    inkHelp.textContent = pickLocaleLabel(['These colours can also affect ornaments and lettering.','装飾や文字の色も変わる場合があります。','這些顏色也可能影響裝飾和文字。','这些颜色也可能影响装饰和文字。','장식과 글자 색상도 바뀔 수 있습니다.','สีเหล่านี้อาจมีผลต่อเครื่องประดับและตัวอักษรด้วย']);
     adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
     title();
     const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
@@ -456,6 +461,7 @@ function createInspectors(box, stage, addAdjustments) {
     const picker = labEl('cornerPicker');
     const wasHidden = picker.hidden;
     move(picker,border);
+    studioSamples.get("sCornerStyle")?.();
     picker.hidden = false;
     restore.push(() => {picker.hidden = wasHidden;});
     const advanced = box.querySelector('[data-seal-tool="Corners & seals"]');
@@ -477,7 +483,14 @@ function createInspectors(box, stage, addAdjustments) {
       b.style.setProperty('--stock',URA_SEAL_STOCKS[b.dataset.uraStock].paper);
       restore.push(() => b.style.removeProperty('--stock'));
     }
-    move(box.querySelector('[data-seal-tool="Seal back"]'),2);
+    const slit = labEl('btnTogglePeelSlit');
+    const oldLabel = slit.textContent;
+    restore.push(() => {slit.textContent = oldLabel;});
+    move(slit,2);
+    const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
+    const backLabel = advancedBack.textContent;
+    restore.push(() => {advancedBack.textContent = backLabel;});
+    move(advancedBack,2);
     localize();
     sync();
   }
@@ -487,6 +500,7 @@ function createInspectors(box, stage, addAdjustments) {
     paired = undefined;
     restore.splice(0).forEach(fn => fn());
     border.remove();
+    studioSamples.get("sCornerStyle")?.();
     tools.remove();
     pane.remove();
     ui.sidebarCollapsed = originalLeft;
@@ -1147,6 +1161,7 @@ function mountCreateSidebar(box, open) {
   }
   function buildTabs() {
     (desktopCreate.matches ? labEl('headerModeStrip') : box).prepend(jumps);
+    footer.hidden = desktopCreate.matches;
     jumps.replaceChildren();
     for (const i of order()) {
       const jump = makeLabButton('',()=>selectStep(i,true));
@@ -1160,6 +1175,9 @@ function mountCreateSidebar(box, open) {
     buildTabs();
     selectStep(selected,false);
     box.syncSealAdjustments();
+    syncSamples(stickers[ui.activeIdx]);
+    syncBorder99(stickers[ui.activeIdx]);
+    studioSamples.get('sCornerStyle')?.();
   }
   buildTabs();
   desktopCreate.addEventListener('change',resizeSteps);
@@ -1678,7 +1696,8 @@ function mountCreateChoices() {
 }
 
 function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice', getModel = () => stickers[ui.activeIdx]) {
-  const size = 4;
+  const grid = ['foilSamples97','borderSamples99','cornerSamples','nameSamples'].includes(row.id);
+  let size = 4;
   let page = 0, previousSelection = '', previousPage = '';
   function arrow(delta) {
     const button = makeLabButton(delta < 0 ? '‹' : '›', () => {
@@ -1692,27 +1711,32 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
     return button;
   }
   const prev = arrow(-1);
-  const chips = Array.from({ length: size }, () => {
+  function addChip() {
     const chip = makeLabButton('', () => {
       select.value = chip.dataset[dataKey];
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
     chip.type = 'button';
-    row.append(chip);
+    row.insertBefore(chip,next);
     return chip;
-  });
+  }
   const next = arrow(1);
+  const chips = [];
   function refresh(s) {
     const options = select.options;
     if (!options.length) return;
+    // The same corner controls also appear outside desktop Create.
+    size = grid && desktopCreate.matches && row.closest('#compactToolsBar') ? 6 : 4;
+    while (chips.length < size) chips.push(addChip());
+    while (chips.length > size) chips.pop().remove();
     const active = field !== 'holoStyle' || s.backdrop === 'holo';
     const selected = select.value;
-    const selection = [ui.activeIdx, active, selected].join('/');
+    const selection = [size,ui.activeIdx, active, selected].join('/');
     if (selection !== previousSelection) {
       page = Math.floor(Math.max(0, select.selectedIndex) / size);
       previousSelection = selection;
     }
-    const key = JSON.stringify([page, studioLang, options.length, ...signature(s)]);
+    const key = JSON.stringify([size,page, studioLang, options.length, ...signature(s)]);
     if (previousPage !== key) {
       [prev, next].forEach((button, i) => {
         button.title = pickLocaleLabel(arrows[i]);
@@ -1725,6 +1749,9 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
         if (!opt) return;
         chip.dataset[dataKey] = opt.value;
         chip.title = opt.textContent;
+        if (row.id === 'cornerSamples' && opt.value === 'match') {
+          chip.dataset.match = pickLocaleLabel(['Match','連動','匹配','匹配','일치','จับคู่']);
+        }
         chip.setAttribute('aria-label', chip.title);
         const preview = draw(s, opt.value, i);
         if (typeof preview === 'string') {
@@ -1748,8 +1775,9 @@ function mountBorderSamples(row, borderQuick) {
     const id = row.id + '-' + i;
     const ink = escXml(s.accent || '#29211f');
     const paper = escXml(s.gold || '#eac568');
-    return `<svg viewBox="0 0 60 40"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
-      <rect width="60" height="40" fill="${paper}"/><rect width="60" height="40" fill="url(#${id})"/></svg>`;
+    const height = desktopCreate.matches ? 70 : 40;
+    return `<svg viewBox="0 0 60 ${height}"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
+      <rect width="60" height="${height}" fill="${paper}"/><rect width="60" height="${height}" fill="url(#${id})"/></svg>`;
   });
 }
 

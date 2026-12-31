@@ -48,7 +48,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#sUraInfoMode=>', 'visible #uraHelp', '#sUraInfoMode=>lore',
         'value #sUraLore Haku QA', 'rendered Haku QA',
     ]
-    yield 'looks',['#next128','#prev128','#createBgPills [data-bg=holo]','#selCreateFoil=select',*(['#createStepNav [data-step="3"]'] if w>=1200 else []),'#selCreateBorder99=select','#createStepNav button:first-child','#btnBrowseCollections','#labClose']
+    yield 'looks',['#next128','#prev128','#createBgPills [data-bg=holo]',('#foilSamples97 button[aria-pressed=false]:visible' if w>=1200 else '#selCreateFoil=select'),*(['#createStepNav [data-step="3"]'] if w>=1200 else []),('#borderSamples99 button[aria-pressed=false]:visible' if w>=1200 else '#selCreateBorder99=select'),'#createStepNav button:first-child','#btnBrowseCollections','#labClose']
     yield 'settings',[MENU,*[f'[data-{k}={v}]' for k,values in [('density','compact comfortable standard'),('text-size','small large default')] for v in values.split()],'esc']
     for lang in (['en','ja'] if w in [390,1440] else ['en']):
         yield 'themes-'+lang,['#selStudioLang=>'+lang,*[s for t in ['shiro','sumi','aizome','washi'] for s in ['?'+MENU,'[data-theme-pick='+t+']','esc']]]

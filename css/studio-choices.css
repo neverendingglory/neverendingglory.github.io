@@ -610,30 +610,30 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
 #createEffects input[type=color] {width:100%;height:26px;cursor:pointer}
 #createEffects input[type=range] {min-width:0;flex-basis:100%}
 
-/* Foil, border and corner catalogues: give mouse users a full-width target and a grabbable thumb. */
+/* Keep native fields bound for project sync. Desktop choices use the visual grid. */
 @media (min-width:1200px) {
-  #studioSidebar #compactToolsBar :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle) {
-    min-height:40px;padding:6px 10px;text-overflow:ellipsis;font-size:14px;cursor:pointer;
-    scrollbar-width:auto;scrollbar-color:var(--muted) var(--sheet)
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#createPager62,.quick-look-row:has(#selCreateFoil),#selCreateBorder99,#sCornerStyle) {display:none!important}
+  #createBorder .quick-look-row label {font-weight:700}
+  #createBorder #cornerPicker {position:relative}
+  #createBorder .cornerChoice {position:absolute;right:0;bottom:calc(100% + 7px)}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99,#cornerSamples,#nameSamples):not([hidden]) {
+    display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr)) 28px;
+    grid-template-rows:repeat(2,clamp(52px,9vh,90px));gap:5px;align-items:stretch
   }
-  :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle)::-webkit-scrollbar {width:18px}
-  @supports (appearance:base-select) and selector(::picker(select)) {
-    #studioSidebar #compactToolsBar :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle),
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle)::picker(select) {appearance:base-select}
-    #studioSidebar #compactToolsBar :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle) {background-image:none!important}
-    #createBorder .cornerChoice {min-width:0}
-    #createBorder #sCornerStyle {flex:1 1 0}
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle)::picker-icon {font-size:17px;color:var(--ink)}
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle)::picker(select) {
-      min-width:min(370px,95vw);max-height:min(52vh,440px);overflow-y:auto;overscroll-behavior:contain;
-      scrollbar-width:auto;scrollbar-color:var(--muted) var(--sheet);
-      background:var(--sheet);color:var(--ink);border:1px solid var(--hp-brass-rule);
-      box-shadow:0 5px 18px #25160026;font:500 14px/1.4 var(--hp-ui)
-    }
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle) option {min-height:38px;padding:7px 10px;cursor:pointer;align-items:center}
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle) option:checked {color:var(--red);font-weight:700}
-    :is(#selCreateFoil,#selCreateBorder99,#sCornerStyle) option:is(:hover,:focus-visible) {background:var(--red);color:var(--sheet)}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99,#cornerSamples,#nameSamples) button:not([hidden]) {
+    height:100%!important;max-height:none;min-width:0;min-height:0;padding:0
   }
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99,#cornerSamples,#nameSamples) button:is(:first-child,:last-child) {
+    grid-row:1/3;font-size:18px
+  }
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#foilSamples97,#borderSamples99,#cornerSamples,#nameSamples) button:last-child {grid-column:-2}
+  #studioSidebar #compactToolsBar #cornerSamples button[data-value="match"]::before {
+    content:attr(data-match);position:absolute;left:0;top:0;z-index:1;padding:0 3px;color:var(--ink);background:var(--sheet);font:700 11px/14px var(--hp-ui)
+  }
+  #createAppearance [data-seal-tool="Seal back"]::after {content:' ↗'}
+  #createAppearance #btnTogglePeelSlit {font:600 14px var(--hp-ui);padding:9px;border:1px solid var(--hp-brass-rule)}
+  #createAppearance #btnTogglePeelSlit[aria-pressed=true]::before {content:'✓  '}
+  #createAppearance .createInks + small {font:13px/1.35 var(--hp-ui);color:var(--muted)}
 }
 
 /* Short desktop windows, including the space lost to browser toolbars.

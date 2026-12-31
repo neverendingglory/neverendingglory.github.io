@@ -1,3 +1,8 @@
+## 43.29
+
+- Desktop Create shows six foil, border, corner and font samples at a time. Keep names available on hover and to assistive technology. Use the toolbar for step navigation and Finish for downloads.
+- Rename the custom trim and accent controls and explain their shared effects. Put the existing peel line preview beside backing paper and keep the advanced seal back editor available.
+
 ## 43.28
 
 - Align desktop Creature and Lettering with the Create steps. Move Advanced lettering into Lettering and put the other inspector headings in the toolbar.
