@@ -490,7 +490,7 @@ function initStageContextMenu() {
       items.push(['Export Ofuda Layered PSD', () => labEl('btnExpOfudaPsd')?.click()]);
     } else if (ui.mode === 'sticker-back') {
       items.push(['Edit Seal Back', () => {
-        if (document.body.dataset.workspace === 'Create') return labEl('createStepNav').children[2].click();
+        if (document.body.dataset.workspace === 'Create') return labEl('createStepNav').querySelector('[data-step="2"]').click();
         if (!labEl('reverseInspector').hidden) return labEl('sUraInfoMode').focus();
         const pop = labEl('uraBackPopover');
         if (pop && typeof pop.showPopover === 'function') pop.showPopover();

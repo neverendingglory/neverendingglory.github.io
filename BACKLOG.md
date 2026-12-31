@@ -58,8 +58,10 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 ### Workflow roadmap to v44.00
 
 - [x] v43.19 Finish follows Design Lab in primary navigation and opens directly from Seal Back. Reuse dimensions, resolution and downloads. Keep header Export for quick access to the wizard.
-- [ ] v43.20 Add Colours between Creature and Seal Back. Move auto-match and reuse the palette engine for artwork, lettering and trim choices.
-- [ ] v43.21 Finish migrating seal marks and inks into specialist tools.
+- [x] v43.20 Desktop Create foundation with independent inspectors, contextual controls and temporary Both sides inspection.
+- [x] v43.21 Split Foil and Border on desktop. Include foil brightness, corner thumbnails, trim palettes, shared ink editing and border adjustments.
+- [ ] Review creature variation thumbnails and separate artwork recolouring from matching design inks to artwork. Evaluate lettering, foil and backing paper palettes against renderer support.
+- [ ] Finish migrating seal marks and inks into specialist tools.
 - [ ] v43.22 Move printed background and shape refinements into Colour & Foil and Cuts.
 - [ ] v43.23 Give advanced Seal Back controls a dedicated proof and inspector.
 - [ ] v43.24 Verify and retire remaining Seal Editor routes, including library and layer shortcuts.

@@ -17,8 +17,8 @@ with sync_playwright() as pw:
         page.wait_for_selector('#previewMount svg')
         page.on('pageerror',lambda e:print(e,flush=True))
         finish = '#workspaceTabs [data-workspace=Finish]'
-        assert page.locator('#createStepNav button').count() == 3
-        page.click('#createStepNav button:nth-child(3)')
+        assert page.locator('#createStepNav button').count() == (4 if width >= 1200 else 3)
+        page.click('#createStepNav button[data-step="2"]')
         page.click('#createPager62 button')
         page.wait_for_selector('#createPairZip')
         assert page.get_attribute(finish,'aria-pressed') == 'true'
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         page.click('#labClose')
         page.wait_for_selector('#createPairZip')
         page.click('#workspaceTabs [data-workspace=Create]')
-        assert page.get_attribute('#createStepNav button:nth-child(3)','aria-current') == 'step'
+        assert page.get_attribute('#createStepNav button[data-step="2"]','aria-current') == 'step'
         page.click('#workspaceTabs [data-workspace=Lab]')
         page.click(finish)
         page.wait_for_selector('#createPairZip')

@@ -517,3 +517,85 @@ body[data-workspace=Finish] #studioSidebar #compactToolsBar {padding:16px;gap:10
 body[data-workspace=Finish] #studioSidebar #compactToolsBar > button {min-height:44px}
 body[data-workspace=Finish] #finishTitle {margin:0 0 6px;font:600 20px/1.4 var(--hp-title);color:var(--ink)}
 body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)}
+
+/* Desktop Create. Keep the preview in the flexible middle column. */
+@media (min-width:1200px) {
+  body[data-workspace=Create] #pressHeader #headerViewModes #btnToggleSidebar,
+  body[data-workspace=Create] #pressHeader #headerViewModes #toggleAppearance {
+    display:inline-flex!important;align-items:center;gap:7px;padding:5px 12px;
+    font:600 12px/1.4 var(--hp-ui);color:var(--ink);border:1px solid var(--hp-brass-rule)
+  }
+  #toggleAppearance::before {
+    content:"";width:16px;height:13px;border:1px solid;border-right:5px solid;
+    border-radius:2px;color:var(--red)
+  }
+  #toggleAppearance[aria-expanded=false]::before {border-right-width:1px}
+  body[data-workspace=Create] #headerViewModes [data-mode=kit] {order:2}
+  body[data-workspace=Create] #pressHeader #headerViewModes #btnToggleSidebar {margin-right:auto;min-width:120px}
+  body[data-workspace=Create] #pressHeader #headerViewModes #toggleAppearance {order:3;margin-left:auto;min-width:120px}
+  #createAppearance [hidden] {display:none!important}
+  #createAppearance :is(#borderSamples99,.studioSampleRow) button {position:relative}
+  body[data-workspace=Create] #stickerBackBar {display:none!important}
+  #createAppearance {
+    flex:0 0 clamp(300px,21vw,390px);min-width:0;overflow:auto;
+    background:var(--sheet);color:var(--ink);border-left:1px solid var(--hp-brass-rule);
+    padding:clamp(14px,1.2vw,24px);font:500 14px/1.45 var(--hp-ui)
+  }
+  #createAppearance h2 {
+    display:flex;align-items:center;gap:10px;font:600 21px/1.4 var(--hp-title);
+    border-bottom:1px solid var(--hp-brass-rule);padding-bottom:14px;margin:0 0 18px
+  }
+  #createAppearance h2::before {
+    content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--red);margin:0 3px
+  }
+  #createAppearance section:not([hidden]),#createAppearance .createEdges {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  #createAppearance :is(button,select,summary) {cursor:pointer}
+  #createAppearance :is(select,button[data-seal-tool]) {
+    width:100%;min-height:40px;padding:8px;border:1px solid var(--hp-brass-rule);
+    color:var(--ink);background:var(--sheet);font:600 13px/1.4 var(--hp-ui)
+  }
+  #createAppearance .quick-look-row label {display:none}
+  #createAppearance #borderSamples99 {grid-template-columns:26px repeat(4,minmax(0,1fr)) 26px;gap:4px}
+  #createAppearance #borderSamples99 button {min-height:48px;border:1px solid var(--hp-brass-rule);overflow:hidden}
+  #createAppearance #borderSamples99 svg {width:100%;height:100%}
+  #createAppearance button[aria-pressed=true] {outline:2px solid var(--red);outline-offset:1px}
+  #createAppearance summary {font-weight:650;padding:10px 0;border-top:1px solid var(--hp-brass-rule)}
+  #createAppearance .seal-adjust label {display:flex;justify-content:space-between;margin:14px 0 4px}
+  #createAppearance input[type=range] {width:100%;accent-color:var(--red)}
+  #createAppearance .seal-adjust button {margin-top:18px}
+  #createAppearance .ura-stock-pill {
+    display:flex;align-items:center;gap:14px;font:600 15px var(--hp-ui);padding:9px;
+    border:1px solid var(--hp-brass-rule);color:var(--ink);background:var(--sheet)
+  }
+  #createAppearance .ura-stock-pill::before {
+    content:"";width:60px;height:42px;border:1px solid #73552744;background:var(--stock,#f5ebd8)
+  }
+}
+
+@media (min-width:1200px) {
+  body[data-workspace=Create] #studioSidebar #compactToolsBar #createStepNav {
+    grid-template-columns:.72fr .96fr 1.12fr 1.2fr
+  }
+  body[data-workspace=Create] #studioSidebar #compactToolsBar #createStepNav button {
+    font-size:13px;padding-inline:2px;min-width:0
+  }
+  #studioSidebar #compactToolsBar .createEdges:empty,
+  #studioSidebar #compactToolsBar #createBorder.step-away62 {display:none!important}
+  #studioSidebar #compactToolsBar #createBorder:not(.step-away62) {
+    display:flex;flex-direction:column;gap:12px;padding:12px
+  }
+  #createBorder strong {border-top:1px solid var(--hp-brass-rule);padding-top:14px}
+  #createBorder #cornerPicker {display:grid;gap:8px}
+  #createBorder .cornerChoice {display:flex;gap:6px}
+  #createBorder select {min-width:0;width:100%}
+  #createBorder button[data-seal-tool] {color:var(--red);padding:10px;border:1px solid var(--hp-brass-rule)}
+  #createAppearance section > label {display:grid;grid-template-columns:1fr auto;gap:10px}
+  #createAppearance section > label input {grid-column:1/-1}
+  #createAppearance .trimPalettes,#createAppearance .createInks {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #createAppearance .trimPalettes button {display:grid;gap:7px;padding:9px;border:1px solid var(--hp-brass-rule);font-weight:600}
+  #createAppearance .trimPalettes button::before {
+    content:"";height:36px;background:linear-gradient(115deg,var(--trim) 50%,var(--ink-sample) 50%)
+  }
+  #createAppearance .createInks label {display:grid;gap:5px;font-size:13px;text-align:center}
+  #createAppearance .createInks input {width:100%;height:38px;cursor:pointer}
+}

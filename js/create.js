@@ -1,9 +1,233 @@
 'use strict';
 
+const desktopCreate = matchMedia('(min-width:1200px)');
+
+function createInspectors(box, stage, addAdjustments) {
+  const right = document.createElement('button');
+  right.type = 'button';
+  right.id = 'toggleAppearance';
+  right.setAttribute('aria-controls','createAppearance');
+  const pane = document.createElement('aside');
+  pane.id = 'createAppearance';
+  pane.setAttribute('aria-labelledby','appearanceTitle');
+  pane.innerHTML = '<h2 id="appearanceTitle"></h2><section data-create-panel="0"></section><section data-create-panel="1"></section><section data-create-panel="2"></section><section data-create-panel="3"></section>';
+  const groups = [...pane.querySelectorAll('section')];
+  const modes = ['sticker','sticker-back','kit'].map(mode =>
+    document.querySelector('#headerViewModes [data-mode="'+mode+'"]'));
+  const adjustment = labEl('create-sArtScale').closest('details');
+  const shape = labEl('shapeOptions');
+  const prefs = readStudioPref('createInspectors',{}) || {};
+  const originalLeft = ui.sidebarCollapsed;
+  const restore = [];
+  let step = 0, paired, enabled = false;
+
+  // Preserve the original nodes, including their input handlers and undo bindings.
+  function move(node, group) {
+    const mark = document.createComment('Create');
+    node.before(mark);
+    (typeof group === "number" ? groups[group] : group).append(node);
+    restore.push(() => mark.replaceWith(node));
+  }
+  const border = document.createElement('div');
+  border.id = 'createBorder';
+  border.dataset.createPanel = '3';
+  border.className = 'create-quick-look step-away62';
+  const corners = document.createElement('strong');
+  const lift = document.createElement('label');
+  lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
+  groups[0].append(lift);
+  const range = lift.querySelector('input');
+  range.oninput = () => {
+    stickers[ui.activeIdx].foilLift38 = +range.value;
+    lift.querySelector('output').value = range.value + '%';
+    renderStage();
+    scheduleAutosave();
+  };
+  range.onchange = () => { commitHistoryNow(); window.syncCreatePane(); };
+  const inks = document.createElement('div');
+  inks.className = 'createInks';
+  groups[3].append(inks);
+  for (const id of ['sGold','sAccent']) {
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="color"><span></span>';
+    const input = label.firstElementChild;
+    input.id = 'create-' + id;
+    input.oninput = () => {
+      const source = labEl(id);
+      source.value = input.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    input.onchange = () => commitHistoryNow();
+    inks.append(label);
+  }
+  const presets = document.createElement('div');
+  presets.className = 'trimPalettes';
+  inks.before(presets);
+  for (const [name,ja,gold,accent] of [
+    ['Classic','金と墨','#eac568','#29211f'],['Aizome','藍染','#f6ebcc','#193d61'],
+    ['Vermilion','朱色','#ffd071','#9d261c'],['Jade','翡翠','#e3d6a3','#155649']
+  ]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.gold = gold;
+    b.dataset.accent = accent;
+    b.style.setProperty('--trim',gold);
+    b.style.setProperty('--ink-sample',accent);
+    b.dataset.name = name;
+    b.dataset.ja = ja;
+    b.onclick = () => {
+      Object.assign(stickers[ui.activeIdx],{gold,accent});
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    };
+    presets.append(b);
+  }
+  addAdjustments(inks,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
+    ['sBorderW',['Width','幅','宽度','寬度','너비','ความกว้าง'],'×'],
+    ['sPatternDens',['Pattern density','模様の密度','图案密度','圖案密度','패턴 밀도','ความหนาแน่น'],'×'],
+    ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
+  ]);
+  groups[3].querySelector('details').open = true;
+  function paint(s) {
+    if (!enabled) return;
+    lift.hidden = s.backdrop !== 'holo';
+    range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
+    lift.querySelector('output').value = range.value + '%';
+    inks.querySelector('#create-sGold').value = s.gold;
+    inks.querySelector('#create-sAccent').value = s.accent;
+    for (const b of presets.children)
+      b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent));
+  }
+  box.paintAppearance = paint;
+  function title() {
+    pane.firstElementChild.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Artwork','イラスト'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+  }
+  function localize() {
+    if (!enabled) return;
+    const t = pickEnJa;
+    right.textContent = t('Appearance','外観');
+    corners.textContent = t('Corner ornaments','角飾り');
+    border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
+    for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
+    lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
+    inks.children[0].lastElementChild.textContent = t('Shared trim','共通の縁色');
+    inks.children[1].lastElementChild.textContent = t('Shared accent','共通の差し色');
+    title();
+    const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
+    modes.forEach((b,i) => { b.title = b.textContent = labels[i]; });
+  }
+  function layout(hideLeft, hideRight) {
+    ui.sidebarCollapsed = !!hideLeft;
+    applySidebarCollapsedUI();
+    pane.hidden = !!hideRight;
+    right.setAttribute('aria-expanded',String(!pane.hidden));
+    ui.autoFit = true;
+    ui.actualZoom = false;
+    scheduleAutoCenter90(true);
+  }
+  function sync() {
+    if (!enabled || paired === (ui.mode === 'kit')) return;
+    paired = ui.mode === 'kit';
+    layout(paired || prefs.left, paired || prefs.right);
+  }
+  function toggle(side) {
+    const hideLeft = side === 'left' ? !ui.sidebarCollapsed : ui.sidebarCollapsed;
+    const hideRight = side === 'right' ? !pane.hidden : pane.hidden;
+    layout(hideLeft,hideRight);
+    if (!paired) {
+      prefs.left = hideLeft;
+      prefs.right = hideRight;
+      writeStudioPref('createInspectors',prefs);
+    }
+  }
+  right.onclick = () => toggle('right');
+  box.toggleCreateLeft = () => {
+    if (!enabled) return false;
+    toggle('left');
+    return true;
+  };
+  box.syncCreateView = sync;
+  function attach() {
+    if (!desktopCreate.matches) return detach();
+    enabled = true;
+    stage.after(pane);
+    labEl('headerViewModes').append(right);
+    for (const button of modes) {
+      const {title,textContent} = button;
+      restore.push(() => Object.assign(button,{title,textContent}));
+    }
+    for (const det of [shape,adjustment]) {
+      const open = det.open;
+      restore.push(() => {det.open = open;});
+      det.open = true;
+    }
+    box.querySelector('.create-quick-look').after(border);
+    move(labEl('selCreateBorder99').parentElement,border);
+    move(labEl('borderSamples99'),border);
+    border.append(corners);
+    const picker = labEl('cornerPicker');
+    const wasHidden = picker.hidden;
+    move(picker,border);
+    picker.hidden = false;
+    restore.push(() => {picker.hidden = wasHidden;});
+    const advanced = box.querySelector('[data-seal-tool="Corners & seals"]');
+    const previousLabel = advanced.textContent;
+    move(advanced,border);
+    restore.push(() => {advanced.textContent = previousLabel;});
+    move(shape,0);
+    paint(stickers[ui.activeIdx]);
+    move(adjustment,1);
+    move(labEl('createArtPalettes'),1);
+    for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
+      move(b,2);
+      b.style.setProperty('--stock',URA_SEAL_STOCKS[b.dataset.uraStock].paper);
+      restore.push(() => b.style.removeProperty('--stock'));
+    }
+    move(box.querySelector('[data-seal-tool="Seal back"]'),2);
+    localize();
+    sync();
+  }
+  function detach() {
+    if (!enabled) return;
+    enabled = false;
+    paired = undefined;
+    restore.splice(0).forEach(fn => fn());
+    border.remove();
+    pane.remove();
+    right.remove();
+    ui.sidebarCollapsed = originalLeft;
+    applySidebarCollapsedUI();
+  }
+  desktopCreate.addEventListener('change',attach);
+  attach();
+  return {
+    localize,
+    select(i) {
+      if (step !== i) pane.scrollTop = 0;
+      step = i;
+      groups.forEach((group,n) => {group.hidden = n !== step;});
+      if (enabled) title();
+    },
+    reveal(el) {
+      if (!enabled) return;
+      if (pane.contains(el) && pane.hidden) toggle('right');
+      if (box.contains(el) && ui.sidebarCollapsed) toggle('left');
+    },
+    destroy() {
+      desktopCreate.removeEventListener('change',attach);
+      detach();
+      delete box.toggleCreateLeft;
+      delete box.paintAppearance;
+      delete box.syncCreateView;
+    }
+  };
+}
+
 function createPreviewMode() {
   const saved = window._workspaceMemory92?.createView;
   if (['sticker', 'sticker-back', 'kit'].includes(saved)) return saved;
-  return window.innerWidth < 1024 ? 'sticker' : 'kit';
+  return window.innerWidth < 1024 || desktopCreate.matches ? 'sticker' : 'kit';
 }
 
 function mountCreateSidebar(box, open) {
@@ -240,6 +464,7 @@ function mountCreateSidebar(box, open) {
       if (artPalBox) {
         artPalBox.replaceChildren();
         artPalBox.hidden = false;
+        inspectors.reveal(artPalBox);
         suggestions.forEach((pal, idx) => {
           const chip = document.createElement('button');
           chip.type = 'button';
@@ -497,6 +722,7 @@ function mountCreateSidebar(box, open) {
     const s = stickers[ui.activeIdx];
     if (!s) return;
     box.syncSealAdjustments();
+    box.paintAppearance?.(s);
     choices.sync(s);
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
@@ -552,27 +778,36 @@ function mountCreateSidebar(box, open) {
     if (index >= 0) child.dataset.createPanel = index;
   }
 
+  // Keep panel IDs stable for saved workspaces and direct editing.
+  const order = () => desktopCreate.matches ? [0,3,1,2] : [0,1,2];
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const next = makeLabButton('', () => {
-    if (selected === steps.length - 1) document.querySelector('#workspaceTabs [data-workspace=Finish]').click();
-    else selectStep(selected+1, true);
+    if (selected === 2) document.querySelector('#workspaceTabs [data-workspace=Finish]').click();
+    else selectStep(order()[order().indexOf(selected)+1], true);
   });
   next.type = 'button';
   footer.append(next);
   let selected = Number(box.dataset.lastStep || 0);
 
+  const inspectors = createInspectors(box,stage,addAdjustments);
   function describeStep() {
+    inspectors.select(selected);
     if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
-    labels.push(pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']));
+    if (desktopCreate.matches) {
+      labels[0] = pickLocaleLabel(['Foil','箔','箔','箔','포일','ฟอยล์']);
+      labels[3] = pickLocaleLabel(['Border','枠','边框','邊框','테두리','กรอบ']);
+    }
+    const finish = pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']);
     next.replaceChildren();
-    next.append(labels[selected+1] + ' ', next128.firstElementChild.cloneNode());
+    next.append((labels[order()[order().indexOf(selected)+1]] || finish) + ' ', next128.firstElementChild.cloneNode());
     headings.forEach((h, i) => {
       const span = h.querySelector('.create-step-title85');
       if (span && labels[i]) span.textContent = labels[i];
     });
-    Array.from(jumps.children).forEach((b,i)=>{
+    Array.from(jumps.children).forEach(b=>{
+      const i = Number(b.dataset.step);
       b.setAttribute('aria-current', i===selected ? 'step' : 'false');
       b.setAttribute('aria-label', labels[i]);
       b.textContent = labels[i];
@@ -586,12 +821,12 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
-    if (move && selected !== i && (i === 2 || selected === 2)) {
+    if (move && selected !== i && (desktopCreate.matches || i === 2 || selected === 2)) {
       // Details needs the reverse. Leave the user's preferred view intact.
-      const target = i === 2 ? 'sticker-back' : createPreviewMode();
+      const target = i === 2 ? 'sticker-back' : desktopCreate.matches ? 'sticker' : createPreviewMode();
       if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
     }
-    selected = Math.max(0,Math.min(steps.length-1,i));
+    selected = order().includes(i) ? i : 0;
     box.dataset.lastStep = selected;
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
       child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
@@ -602,23 +837,35 @@ function mountCreateSidebar(box, open) {
       const target=positions75.get(selected) ?? Math.min(window.scrollY,labEl('pressHeader').offsetHeight);
       window.scrollTo({top:target,behavior:'instant'});
     } else box.scrollTop = 0;
-    jumps.children[selected].focus({preventScroll:true});
+    jumps.children[order().indexOf(selected)].focus({preventScroll:true});
     if (!phone && box.scrollHeight <= box.clientHeight && jumps.getBoundingClientRect().top < 0)
       jumps.scrollIntoView({block:'start'});
   }
-  steps.forEach((_,i)=>{
-    const jump = makeLabButton('',()=>selectStep(i,true));
-    applyToolIcon(jump,['Colourways','Builder','Series names'][i]);
-    jump.type = 'button';
-    jumps.append(jump);
-  });
+  function buildTabs() {
+    jumps.replaceChildren();
+    for (const i of order()) {
+      const jump = makeLabButton('',()=>selectStep(i,true));
+      jump.dataset.step = i;
+      applyToolIcon(jump,['Colourways','Builder','Series names','Borders'][i]);
+      jump.type = 'button';
+      jumps.append(jump);
+    }
+  }
+  function resizeSteps() {
+    buildTabs();
+    selectStep(selected,false);
+    box.syncSealAdjustments();
+  }
+  buildTabs();
+  desktopCreate.addEventListener('change',resizeSteps);
   box.prepend(jumps);
   box.append(footer);
   box.revealControl66 = el => {
+    inspectors.reveal(el);
     const det = el.closest('details');
-    if (det && box.contains(det)) det.open = true;
+    if (det) det.open = true;
     const panel = el.closest('[data-create-panel]');
-    if (panel && box.contains(panel) && Number(panel.dataset.createPanel) !== selected)
+    if (panel && Number(panel.dataset.createPanel) !== selected)
       selectStep(Number(panel.dataset.createPanel), false);
   };
   selectStep(selected,false);
@@ -631,6 +878,8 @@ function mountCreateSidebar(box, open) {
   });
   ro.observe(stage);
   box.teardownCreateSteps = () => {
+    desktopCreate.removeEventListener('change',resizeSteps);
+    inspectors.destroy();
     choices.restore();
     labEl('headerModeStrip').append(shuffle);
     delete box.syncSealAdjustments;
@@ -649,6 +898,7 @@ function mountCreateSidebar(box, open) {
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     starter.firstChild.textContent = pickLocaleLabel(['Browse creatures','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
+    inspectors.localize();
     describeStep();
     syncBorder99(stickers[ui.activeIdx]);
   };
@@ -1039,7 +1289,7 @@ function openCreateChoice(id) {
   document.querySelector('#workspaceTabs [data-workspace=Create]').click();
   const target = labEl(id);
   const panel = target.closest('[data-create-panel]');
-  labEl('createStepNav').children[Number(panel.dataset.createPanel)].click();
+  labEl('createStepNav').querySelector('[data-step="'+panel.dataset.createPanel+'"]').click();
   requestAnimationFrame(() => {
     if (!target.isConnected || document.body.dataset.workspace !== 'Create') return;
     revealCreateControl66(id);

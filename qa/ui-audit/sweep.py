@@ -21,7 +21,7 @@ EXPORT='#btnHeaderExport'
 lock=threading.Lock()
 
 def batches(w):
-    yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3)],'#createPager62 button','#workspaceTabs [data-workspace=Create]','#createStepNav button:first-child',LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
+    yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button[data-step="{i}"]' for i in ((3,1,2) if w>=1200 else (1,2))],'#createPager62 button','#workspaceTabs [data-workspace=Create]','#createStepNav button:first-child',LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
     zoom = ['#btnZoomIn','#btnZoomOut']
     if w <= 760:
         zoom = [VIEW,*zoom,'esc']

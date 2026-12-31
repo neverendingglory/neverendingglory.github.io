@@ -1,3 +1,13 @@
+## 43.21
+
+- Split desktop Create into Foil, Border, Creature and Seal Back. Keep Finish separate and retain the narrower three-step flow.
+- Adjust foil brightness, choose corners and edit border width, density and corner size. Four palette pairs and custom colour inputs use the seal's shared trim and accent inks.
+
+## 43.20
+
+- Give desktop Create an independent Appearance panel for border and shape, artwork adjustments and backing paper. Use existing controls and keep the three Create steps.
+- Start new desktop sessions on Front. Both sides temporarily hides the inspectors and single-side views restore their previous arrangement.
+
 ## 43.19
 
 - Move Finish after Design Lab. Seal Back goes directly to a two-sided proof with seal size, PNG and paired downloads. More export options opens the existing export wizard.

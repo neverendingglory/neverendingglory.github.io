@@ -94,7 +94,7 @@ Create assembles a quick design. Studio refines its artwork. Design Lab authors 
 
 ## Create and Design Lab workflow (v43.15)
 
-Create currently has three steps for ordinary sticker making. Design owns the style, shuffle, background, foil, border and silhouette. Creature owns artwork, basic placement, name, font, numbering, Japanese name and branding. Seal Back owns the story and statistics. The separate Finish workspace owns the paired proof, physical seal size and downloads. Keep the header Export shortcut to the existing wizard available throughout the workflow.
+Desktop Create has four steps. Foil owns styles, shuffle, background and seal shape. Border owns pattern, corner ornaments, trim and accent colours. Creature owns artwork, basic placement, name, font, numbering, Japanese name and branding. Seal Back owns the story and statistics. The separate Finish workspace owns the paired proof, physical seal size and downloads. Keep the header Export shortcut to the existing wizard available throughout the workflow.
 
 Design Lab’s Seal editor owns corner ornaments, lettering presets and detailed adjustments, including liner stock and peel-line proofing on the reverse. Design Lab owns packaging editors. Keep one binding for each design choice and retain existing settings on workspace changes.
 
@@ -111,8 +111,12 @@ Create owns basic seal appearance, identity and storytelling. Design Lab owns ad
 
 Borders owns the catalogue, corner ornaments and trim adjustment. The corner workbench uses the same four-sample carousel as Create, with one target selector for all four or a single corner. Preview the orientation actually used by the seal; paging changes no artwork. Existing designs retain their linked corners, and explicit individual overrides survive border changes until the user links them again. Keep Hanko and Crests dedicated to marks, and retain the remaining seal-mark and ink inspector until those controls have a single specialist home.
 
-### Artwork and the planned three-workspace flow
+### Artwork and desktop Create
 
 Create keeps basic size, position and rotation. Character Workshop’s Artwork editor owns advanced placement, cleanup, touch-up, layering and effects. Changes stay in its draft until Apply, including changes made with the touch-up brush. The artwork library and bulk import remain available during migration.
 
-The primary navigation is Create, Design Lab and Finish. Keep the path from making a seal to downloading it usable without a Design Lab visit. The next planned step is Colours after Creature. Reuse the existing palette and export systems.
+The primary navigation is Create, Design Lab and Finish. Keep the path from making a seal to downloading it usable without a Design Lab visit. Keep colour choices beside the component they affect. Reuse the existing palette and export systems.
+
+At desktop widths of 1200 px and above, keep content and selection on the left, the live proof in the centre and appearance controls on the right. Foil exposes brightness only for foil backgrounds. Border offers coordinated pairs of existing trim and accent inks, which can also affect lettering and ornaments. Creature exposes artwork adjustments and sampled palettes. Seal Back exposes paper choices. Below 1200 px, keep the original Design, Creature and Seal Back flow. Use stable step identifiers for links and tests across both layouts.
+
+Allow either inspector to collapse independently. Fit the proof to the remaining space. Both sides temporarily collapses both panels. Reopening one during inspection must leave the user's single-side preferences intact.

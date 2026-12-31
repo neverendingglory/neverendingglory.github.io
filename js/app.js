@@ -528,6 +528,7 @@ function syncReverseInspector(inline) {
 }
 
 function syncModeUI() {
+  document.getElementById('compactToolsBar')?.syncCreateView?.();
   syncProductFamily();
   window._refreshProdSpecSummary?.();
   document.getElementById('sidebarResizer')?.restoreWidth?.();
@@ -801,6 +802,7 @@ function init() {
   const sideToggleBtn = document.getElementById('btnToggleSidebar');
   if (sideToggleBtn) {
     sideToggleBtn.addEventListener('click', () => {
+      if (document.getElementById('compactToolsBar')?.toggleCreateLeft?.()) return;
       ui.sidebarCollapsed = !ui.sidebarCollapsed;
       applySidebarCollapsedUI();
       if (ui.autoFit) scheduleAutoCenter90(true); else requestAnimationFrame(() => syncStageRulerScale(ui.zoom / 100));
@@ -1229,9 +1231,7 @@ function init() {
         if (actualBtn) actualBtn.click();
       } else if (k === km.sidebar) {
         e.preventDefault();
-        ui.sidebarCollapsed = !ui.sidebarCollapsed;
-        applySidebarCollapsedUI();
-        requestAnimationFrame(() => (ui.autoFit ? applyFitZoom() : syncStageRulerScale(ui.zoom / 100)));
+        sideToggleBtn.click();
       } else if (k === km.backdrop && (ui.mode === 'sticker' || ui.mode === 'kit')) {
         e.preventDefault();
         const cycle = ['transparent', 'white', 'black', 'holo', 'mat'];
@@ -1636,7 +1636,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.19`,
+      `Haku Press Studio v43.21`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

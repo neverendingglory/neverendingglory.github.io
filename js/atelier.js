@@ -3488,7 +3488,7 @@ function installLabShell(open, dlg) {
         lastDeskWorkspace = mode.value;
         update();
       }
-      if (ui.sidebarCollapsed) labEl('btnToggleSidebar').click();
+      if (ui.sidebarCollapsed && !(mode.value === 'Create' && desktopCreate.matches)) labEl('btnToggleSidebar').click();
     };
   // v41.92 — Workspace Memory (zoom, pan position, selections, filters, scroll positions & unsaved drafts)
   const wsMem92 = (window._workspaceMemory92 = window._workspaceMemory92 || {

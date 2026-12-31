@@ -34,9 +34,9 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'present',[VIEW,'#btnOpenPresent79','[data-pview=card]','#btnPresFlip79','[data-pview=suite]','[data-pview=packaging]','#chkPresBrand79','[data-pview=seal]','#btnPresClose79']
     yield 'wizard',[EXPORT,'#btnOpenExportWizard',*[s for t in ['promo','kit','proof','gang','seal'] for s in ['[data-wiz-dest='+t+']','#wizNext94','#wizNext94','[data-wstep="0"]']],'#wizClose94']
     yield 'context',[ST,'#lblStickerModeBtn','.specimen-mount:visible=right','#stageContextMenu button:visible','esc',LAB,CARD,FACE+'front]','#backingStudio [data-side=front]=right','esc']
-    yield 'art',['#createStepNav button:nth-child(2)','#simpleTitle20=fill','#inpCreateJpName=fill','#inpCreateSeriesName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Adjust artwork")','#btnChooseStarter','esc']
+    yield 'art',['#createStepNav button[data-step="1"]','#simpleTitle20=fill','#inpCreateJpName=fill','#inpCreateSeriesName=fill','#btnMainUndo','#btnMainRedo','summary:visible:has-text("Adjust artwork")','#btnChooseStarter','esc']
     yield 'details', [
-        '#createStepNav button:nth-child(3)', 'visible #simpleGuide',
+        '#createStepNav button[data-step="2"]', 'visible #simpleGuide',
         'visible #previewMount [data-product-kind=sticker-back] svg',
         *['#simpleGuide [data-layout='+mode+']' for mode in ('rumour','stats','lore')],
         '#simpleGuide .guide-full', 'visible #fieldGuide43 #guideMode46', '#cancelGuide43',
@@ -48,7 +48,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#sUraInfoMode=>', 'visible #uraHelp', '#sUraInfoMode=>lore',
         'value #sUraLore Haku QA', 'rendered Haku QA',
     ]
-    yield 'looks',['#next128','#prev128','#createBgPills [data-bg=holo]','#selCreateFoil=select','#selCreateBorder99=select','#btnBrowseCollections','#labClose']
+    yield 'looks',['#next128','#prev128','#createBgPills [data-bg=holo]','#selCreateFoil=select',*(['#createStepNav [data-step="3"]'] if w>=1200 else []),'#selCreateBorder99=select','#createStepNav button:first-child','#btnBrowseCollections','#labClose']
     yield 'settings',[MENU,*[f'[data-{k}={v}]' for k,values in [('density','compact comfortable standard'),('text-size','small large default')] for v in values.split()],'esc']
     for lang in (['en','ja'] if w in [390,1440] else ['en']):
         yield 'themes-'+lang,['#selStudioLang=>'+lang,*[s for t in ['shiro','sumi','aizome','washi'] for s in ['?'+MENU,'[data-theme-pick='+t+']','esc']]]
@@ -100,24 +100,24 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
             'visible body[data-mobile-sheet=expanded] #reverseInspector'
         ]
     yield 'seal-editor-return', [
-        '#createStepNav button:nth-child(2)','[data-seal-tool="Name lettering"]',
+        '#createStepNav button[data-step="1"]','[data-seal-tool="Name lettering"]',
         'visible #typoLiveSeal75 svg','#labClose','visible #nameSamples',
-        '#createStepNav button:nth-child(3)','[data-seal-tool="Seal back"]',
+        '#createStepNav button[data-step="2"]','[data-seal-tool="Seal back"]',
         'visible #reverseInspector','#sealEditorDone','visible #simpleGuide',
         LAB,'.rooms63 [data-tool="Printed background"]','visible #stab-background',
         '#sealEditorDone','visible #simpleGuide'
     ]
     yield 'create-choices', [
-        '#shapeOptions summary','#shapeSamples [data-value=circle]',
+        *([] if w>=1200 else ['#shapeOptions summary']),'#shapeSamples [data-value=circle]',
         'visible #shapeSamples [data-value=circle][aria-pressed=true]',
-        '#createStepNav button:nth-child(2)','#simpleTitle20=fill',
+        '#createStepNav button[data-step="1"]','#simpleTitle20=fill',
         '#nameSamples button:last-child','#nameSamples button:first-child',
         '#nameSamples button:nth-child(4)','visible #nameSamples button:nth-child(4)[aria-pressed=true]',
         '#browseTitleFonts','visible #letteringBrowser[open]','#letteringBrowser header button',
         '#workspaceTabs [data-workspace=Finish]','#createSealSize=>52','value #selStickerMm 52',
         '#createRefine','.rooms63 .room-tools-list76 [data-tool="Lettering"]','#btnOpenTypoStudio75',
         '#typoTreatmentsGrid75 [data-treatment=gold-relief]','#btnTypoApply75','value #sTitleFill gold',
-        '#workspaceTabs [data-workspace=Create]','#createStepNav button:nth-child(2)','visible #nameSamples',
+        '#workspaceTabs [data-workspace=Create]','#createStepNav button[data-step="1"]','visible #nameSamples',
         ST,'[data-stab=border]','#borderCornersJump','#cornerDraftSamples button:nth-child(3)',
         'visible #cornerDraftSamples button:nth-child(3)[aria-pressed=true]','#cornerDraftCancel'
     ]
@@ -142,7 +142,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#labOutline summary','visible #labTouchup','#labUse',
     ]
     yield 'art-editor',[*tool('Artwork'),'#labTouchup','esc']
-    yield 'art-adjust',['#createStepNav button:nth-child(2)','.seal-adjust summary','@.seal-adjust']
+    yield 'art-adjust',['#createStepNav button[data-step="1"]',*([] if w>=1200 else ['.seal-adjust summary']),'@.seal-adjust:visible']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:
         yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else ['#colourOptions summary'] if name=='Colourways' else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
     yield 'preflight-return', [
@@ -194,7 +194,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'layer-tools',[*tool('Layers'),'#add21','#btnLayerUndo82','#btnLayerRedo82','#add34','#fullscreen21','esc']
     yield 'lab-favourites',[*tool('Foil'),'#btnLabFavTool76','.sb-inspect-btn4235:visible','#specFav4235','#specCompare4235','#specClose4235','.materialExtras summary','#labGlare=key','#labReset76','#labCancel76']
     yield 'builder-variants',[*tool('Builder'),'#btnCcChibiToggle95','#mutate20','#ccUndo56','#ccRedo56','#ccOutput summary','#ccBatch4Btn56']
-    yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button:nth-child(2)','#btnCreateAutoFit','#btnCreateAutoMatch','#btnChooseStarter','[data-room84=builder]','visible #ccThumbGrid95']
+    yield 'quick-start',['#btnShuffleStyle','#btnMainUndo','#createStepNav button[data-step="1"]','#btnCreateAutoFit','#btnCreateAutoMatch','#btnChooseStarter','[data-room84=builder]','visible #ccThumbGrid95']
     yield 'stage-hover',['#lblStickerModeBtn','~.specimen-mount:visible',*([VIEW,'~#btnZoomIn','esc'] if w<=760 else ['~#btnZoomIn']),'~#btnHeaderExport','~[data-workspace=Lab]']
     yield 'projects-saved',[MENU,'#btnProjects','#inpNewProjectName=fill','#btnSaveProjectAs','#btnCloseProjects',MENU,'#btnProjects','#inpProjectFilter=fill','#btnCloseProjects']
     yield 'series-dup',[ST,*([MENU] if w==390 else []),'#btnSeriesMenu','#btnDupCard','#lblStickerModeBtn','#btnStickerCompare','#btnStickerGrid','#btnStickerSingle']
