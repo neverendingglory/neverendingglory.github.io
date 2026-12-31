@@ -523,16 +523,19 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
   body[data-workspace=Create] #pressHeader #headerViewModes #btnToggleSidebar {display:none!important}
   body[data-workspace=Create] #headerViewModes [data-mode=kit] {order:2}
   body[data-workspace=Create] #pressHeader #headerViewModes {justify-content:center}
-  #pressHeader #headerModeStrip > #createStepNav {
+  #pressHeader #headerModeStrip > :is(#createStepNav,#createInspectorTools) {
     position:absolute;left:12px;align-self:center;display:flex;gap:3px;z-index:1
   }
-  #pressHeader #createStepNav button {
+  #pressHeader #headerModeStrip > #createInspectorTools {left:auto;right:12px}
+  #pressHeader #createInspectorTools:is([hidden]),#createInspectorTools [hidden] {display:none!important}
+  #createInspectorTools #colourSubjects:not([hidden]) {display:flex;gap:3px}
+  #pressHeader :is(#createStepNav,#colourSubjects) button {
     padding:5px clamp(9px,1vw,18px);min-height:32px;font:600 13px/1.3 var(--hp-ui);
     color:var(--ink);background:transparent;border:1px solid transparent;border-radius:3px
   }
   #pressHeader #createStepNav button::before {display:none}
-  #pressHeader #createStepNav button:hover {border-color:var(--red)}
-  #pressHeader #createStepNav button[aria-current=step] {background:var(--red);color:var(--on-red)}
+  #pressHeader :is(#createStepNav,#colourSubjects) button:hover {border-color:var(--red)}
+  #pressHeader #createStepNav button[aria-current=step],#pressHeader #colourSubjects button[aria-pressed=true] {background:var(--red);color:var(--on-red)}
   #pressLab.lab-home:not(.production-print) > header {display:none!important}
   #pressLab.lab-home:not(.production-print) {grid-template-rows:minmax(0,1fr)!important}
   #createAppearance [hidden] {display:none!important}
@@ -543,13 +546,11 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
     background:var(--sheet);color:var(--ink);border-left:1px solid var(--hp-brass-rule);
     padding:clamp(14px,1.2vw,24px);font:500 14px/1.45 var(--hp-ui)
   }
-  #createAppearance h2 {
-    display:flex;align-items:center;gap:10px;font:600 21px/1.4 var(--hp-title);
-    border-bottom:1px solid var(--hp-brass-rule);padding-bottom:14px;margin:0 0 18px
+  #pressHeader #appearanceTitle {
+    display:flex;align-items:center;gap:9px;margin:0;padding:0 10px;
+    color:var(--ink);font:600 15px/32px var(--hp-title)
   }
-  #createAppearance h2::before {
-    content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--red);margin:0 3px
-  }
+  #appearanceTitle::before {content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--red)}
   #createAppearance section:not([hidden]),#createAppearance .createEdges {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
   #createAppearance :is(button,select,summary) {cursor:pointer}
   #createAppearance :is(select,button[data-seal-tool]) {
@@ -642,9 +643,6 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
     --panel-gap:clamp(6px,calc(4vh - 17px),14px);
     padding-block:var(--panel-gap)
   }
-  #createAppearance h2 {
-    font-size:19px;margin-bottom:var(--panel-gap);padding-bottom:var(--panel-gap)
-  }
   #createAppearance section:not([hidden]),#createAppearance section > label,
   #createAppearance .trimPalettes,#createAppearance .createInks {gap:var(--panel-gap)}
   #createAppearance summary {padding-block:var(--panel-gap)}
@@ -716,18 +714,10 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
 }
 
 /* Switch subjects in place so both colour pickers get the full inspector. */
-#createAppearance:has(section[data-create-panel="1"]:not([hidden])) h2 {
-  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0
-}
-#createAppearance .editingName > :not(#colourSubjects,#nameColours) {display:none!important}
-#colourSubjects,.nameFinishes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#colourSubjects {padding:3px;border:1px solid var(--hp-brass-rule);background:var(--paper)}
-#colourSubjects button,#nameColours button {
-  font:600 14px/1.3 var(--hp-ui);color:var(--ink);padding:8px 4px
-}
-#createAppearance #colourSubjects button[aria-pressed=true] {
-  outline:none;background:var(--red);color:var(--on-red);border-radius:var(--hp-radius)
-}
+#createAppearance .editingName > :not(#nameColours) {display:none!important}
+.nameFinishes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#nameColours button {font:600 14px/1.3 var(--hp-ui);color:var(--ink);padding:8px 4px}
+#nameColours [data-seal-tool]::after {content:' ↗'}
 #nameColours {display:grid;gap:clamp(9px,2vh,22px)}
 .nameFinishes {gap:10px}
 #nameColours button {

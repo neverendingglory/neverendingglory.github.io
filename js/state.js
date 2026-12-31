@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '43.27';
+const STUDIO_VERSION = '43.28';
 // Keep the print workspace dormant while its navigation entry is absent.
 const PRODUCTION_ENABLED = !!document.querySelector('#workspaceTabs [data-workspace="Production"]');
 const DEFAULT_HEAD_SCALE = 80;

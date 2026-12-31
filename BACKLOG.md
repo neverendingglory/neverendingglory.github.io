@@ -5,6 +5,7 @@
 - [x] v43.25 Preview creature colour variations with the active artwork.
 - [x] v43.26 Preview six lettering finishes and edit the name colours independently. Widen the Border and Corner Ornaments dropdown scrollbars to match Foil.
 - [x] v43.27 Move the four Create steps to the desktop toolbar, remove Panel and Appearance, and remove the repeated Design Lab landing header.
+- [x] v43.28 Align the desktop inspector controls with the workflow tabs and move Advanced lettering into Lettering.
 - [ ] First lettering follow-up. Check existing curved type and Rainbow behaviour, then preview individually coloured characters with a heavy outline using the actual creature name.
 - [ ] Explore optional manga sound effects in Design Lab using original lettering.
 - [ ] Evaluate interchangeable horns, eyes, props and accessories in Design Lab's Creature Maker. Check existing tools before adding controls.

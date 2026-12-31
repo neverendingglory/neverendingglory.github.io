@@ -1,3 +1,7 @@
+## 43.28
+
+- Align desktop Creature and Lettering with the Create steps. Move Advanced lettering into Lettering and put the other inspector headings in the toolbar.
+
 ## 43.27
 
 - Move Foil, Border, Creature and Seal Back into the desktop preview toolbar. Remove Panel and Appearance. Reopen both inspectors when returning from Both sides to a Create step.

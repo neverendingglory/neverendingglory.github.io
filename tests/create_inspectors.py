@@ -56,6 +56,7 @@ with sync_playwright() as pw:
         assert page.input_value('#selCreateBorder99') == page.evaluate('stickers[ui.activeIdx].borderStyle')
         page.click(pair)
         panels(False,False)
+        assert not page.is_visible("#createInspectorTools")
         fits()
         page.click(front)
         panels(True,True)
@@ -64,6 +65,12 @@ with sync_playwright() as pw:
         panels(True,True)
         for i in (1,2,3,4):
             page.click('#createStepNav button:nth-child('+str(i)+')')
+            tools = page.locator('#headerModeStrip > #createInspectorTools').bounding_box()
+            tabs = page.locator('#createStepNav').bounding_box()
+            centre = page.locator(pair).bounding_box()
+            assert tools and abs(tabs['y']-tools['y']) < 3 and tools['x'] >= centre['x']+centre['width']
+            assert page.is_visible('#colourSubjects') == (i==3)
+            assert page.is_visible('#appearanceTitle') == (i!=3)
             if i==1:
                 page.click('#createEffects [data-effect=speedlines]')
             if i==3:
@@ -88,6 +95,7 @@ with sync_playwright() as pw:
                     page.click('#btnMainRedo')
                     page.wait_for_selector('[data-variation=none][aria-pressed=true]')
                 page.click('#colourSubjects button:last-child')
+                assert page.is_visible('#nameColours [data-seal-tool="Name lettering"]')
                 page.fill('#simpleTitle20','ONI')
                 assert page.locator('#nameColours svg text:last-child').all_text_contents() == ['ONI']*6
                 before = page.evaluate('''() => {

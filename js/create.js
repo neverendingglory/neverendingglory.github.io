@@ -189,7 +189,7 @@ function mountNameColours(group) {
   nav.setAttribute('role','group');
   nav.setAttribute('aria-labelledby','appearanceTitle');
   nav.innerHTML = '<button type="button"></button><button type="button"></button>';
-  group.prepend(nav);
+
   const [creature,lettering] = nav.children;
   const panel = document.createElement('div');
   panel.id = 'nameColours';
@@ -294,7 +294,7 @@ function mountNameColours(group) {
     }
   }
   choose(false);
-  return {sync,showCreature:()=>choose(false)};
+  return {sync,nav,panel,choose};
 }
 
 function createInspectors(box, stage, addAdjustments) {
@@ -302,6 +302,10 @@ function createInspectors(box, stage, addAdjustments) {
   pane.id = 'createAppearance';
   pane.setAttribute('aria-labelledby','appearanceTitle');
   pane.innerHTML = '<h2 id="appearanceTitle"></h2><section data-create-panel="0"></section><section data-create-panel="1"></section><section data-create-panel="2"></section><section data-create-panel="3"></section>';
+  const tools = document.createElement('div');
+  tools.id = 'createInspectorTools';
+  const heading = pane.firstElementChild;
+  tools.append(heading);
   const groups = [...pane.querySelectorAll('section')];
   const modes = ['sticker','sticker-back','kit'].map(mode =>
     document.querySelector('#headerViewModes [data-mode="'+mode+'"]'));
@@ -393,7 +397,9 @@ function createInspectors(box, stage, addAdjustments) {
   }
   box.paintAppearance = paint;
   function title() {
-    pane.firstElementChild.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+    heading.hidden = step === 1;
+    nameColours.nav.hidden = step !== 1;
+    heading.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
   }
   function localize() {
     if (!enabled) return;
@@ -413,7 +419,7 @@ function createInspectors(box, stage, addAdjustments) {
   function layout(hideLeft, hideRight) {
     ui.sidebarCollapsed = !!hideLeft;
     applySidebarCollapsedUI();
-    pane.hidden = !!hideRight;
+    tools.hidden = pane.hidden = !!hideRight;
     ui.autoFit = true;
     ui.actualZoom = false;
     scheduleAutoCenter90(true);
@@ -462,6 +468,9 @@ function createInspectors(box, stage, addAdjustments) {
     adjustment.open = false;
     syncColours ||= mountCreatureColours(groups[1]);
     nameColours ||= mountNameColours(groups[1]);
+    tools.append(nameColours.nav);
+    labEl('headerModeStrip').append(tools);
+    move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel);
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
       move(b,2);
@@ -478,6 +487,7 @@ function createInspectors(box, stage, addAdjustments) {
     paired = undefined;
     restore.splice(0).forEach(fn => fn());
     border.remove();
+    tools.remove();
     pane.remove();
     ui.sidebarCollapsed = originalLeft;
     applySidebarCollapsedUI();
@@ -503,7 +513,7 @@ function createInspectors(box, stage, addAdjustments) {
     },
     reveal(el) {
       if (!enabled) return;
-      if (groups[1].contains(el)) nameColours.showCreature();
+      if (groups[1].contains(el)) nameColours.choose(nameColours.panel.contains(el));
       if (pane.contains(el) && pane.hidden) layout(ui.sidebarCollapsed,false);
       if (box.contains(el) && ui.sidebarCollapsed) layout(false,pane.hidden);
     },
