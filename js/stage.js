@@ -572,7 +572,7 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     ? `holo-3d-card holo-style-${escXml(stickerObj.holoStyle || 'prism')}${ui.holo3dTilt ? ' holo-tilt-on' : ''}${ui.autoShimmer ? ' is-shimmering' : ''}`
     : '';
   const bgCls = getStickerBackdropClass(stickerObj.backdrop);
-  const isCreateWs42 = document.body.dataset.workspace === 'Create';
+  const isCreateWs42 = ['Create','Finish'].includes(document.body.dataset.workspace);
   const showBleed42 = !!ui.stickerBleed && !isCreateWs42;
   const svg = renderStickerSVG(stickerObj, idPrefix, {
     includeBackdrop: !isHolo,
@@ -763,7 +763,7 @@ function renderStageNowBody() {
   const info = document.getElementById('stageInfo');
   const sub = document.getElementById('stageSubInfo');
   const s = stickers[ui.activeIdx];
-  const isCreateWs42 = document.body.dataset.workspace === 'Create';
+  const isCreateWs42 = ['Create','Finish'].includes(document.body.dataset.workspace);
   const showMarks =
     !document.body.classList.contains('is-stage-focused') &&
     !document.body.classList.contains('is-collector-display42') &&

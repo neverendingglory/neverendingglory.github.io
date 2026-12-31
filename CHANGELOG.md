@@ -1,3 +1,8 @@
+## 43.19
+
+- Move Finish after Design Lab. Seal Back goes directly to a two-sided proof with seal size, PNG and paired downloads. More export options opens the existing export wizard.
+- Restore the previous Create step when returning to editing. Keep Production hidden.
+
 ## 43.18
 
 - Open the Artwork editor directly from Create and Character Workshop. Placement, cleanup, flip, title clearance, brush touch-ups, colour grading, vinyl finishes, outlines and shadows share its draft and proof.

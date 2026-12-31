@@ -39,7 +39,7 @@ function placeAnchor130(anchor,x,y) {
 
 let pendingView130 = 0;
 function pairedSealView() {
-  return ui.mode === 'kit' && ['Studio','Create'].includes(document.body.dataset.workspace);
+  return ui.mode === 'kit' && ['Studio','Create','Finish'].includes(document.body.dataset.workspace);
 }
 
 function stageZoomLimit() {
@@ -1636,7 +1636,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.18`,
+      `Haku Press Studio v43.19`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

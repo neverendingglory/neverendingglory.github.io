@@ -49,24 +49,10 @@ function mountCreateSidebar(box, open) {
  <label><span class="create-step-title85">Seal back</span></label>
  <div id="simpleGuide"></div>
  <button type="button" data-seal-tool="Seal back">Liner &amp; peel line</button>
- <label><span class="create-step-title85">Finish</span></label>
- <button type="button" id="createPairZip"></button>
- <button id="btnDownloadSticker">Download seal PNG</button>
- <button type="button" id="createBackPng"></button>
- <button type="button" id="btnCreateTransparent"></button>
- <small id="createPngInfo"></small>
- <label class="create-field-lbl" for="createSealSize">Seal size</label><select id="createSealSize"></select>
- <button type="button" id="createRefine"></button>`;
+`;
   const shuffle = labEl('btnShuffleStyle');
   labEl('createShuffleSlot').append(shuffle);
-  const size = labEl('createSealSize'), originalSize = labEl('selStickerMm');
-  size.replaceChildren(...Array.from(originalSize.options,o=>o.cloneNode(true)));
-  size.onchange = () => {
-    originalSize.value = size.value;
-    originalSize.dispatchEvent(new Event('change',{bubbles:true}));
-  };
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
-  labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
     const clean = Array.isArray(saved)
@@ -512,7 +498,6 @@ function mountCreateSidebar(box, open) {
     if (!s) return;
     box.syncSealAdjustments();
     choices.sync(s);
-    size.value = String(getStickerMm());
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.revealControl66) describeStep();
@@ -548,12 +533,11 @@ function mountCreateSidebar(box, open) {
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
     ['btnCreateUpload',['Creature','キャラクター','角色','角色','캐릭터','ตัวละคร']],
     ['simpleGuide',['Seal Back','シール裏面','貼紙背面','贴纸背面','스티커 뒷면','ด้านหลังสติกเกอร์']],
-    ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
+
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings.forEach(h => h.classList.add('sr-only-create'));
-  labEl('createRefine').onclick = () => open('Home');
   for (const button of box.querySelectorAll('[data-seal-tool]')) {
     button.onclick = () => openSealEditor(button.dataset.sealTool);
   }
@@ -570,7 +554,10 @@ function mountCreateSidebar(box, open) {
 
   const footer = document.createElement('div');
   footer.id = 'createPager62';
-  const next = makeLabButton('', () => selectStep(selected+1, true));
+  const next = makeLabButton('', () => {
+    if (selected === steps.length - 1) document.querySelector('#workspaceTabs [data-workspace=Finish]').click();
+    else selectStep(selected+1, true);
+  });
   next.type = 'button';
   footer.append(next);
   let selected = Number(box.dataset.lastStep || 0);
@@ -578,9 +565,9 @@ function mountCreateSidebar(box, open) {
   function describeStep() {
     if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
-    footer.hidden = selected === 3;
+    labels.push(pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']));
     next.replaceChildren();
-    if (selected < 3) next.append(labels[selected+1] + ' ', next128.firstElementChild.cloneNode());
+    next.append(labels[selected+1] + ' ', next128.firstElementChild.cloneNode());
     headings.forEach((h, i) => {
       const span = h.querySelector('.create-step-title85');
       if (span && labels[i]) span.textContent = labels[i];
@@ -604,7 +591,7 @@ function mountCreateSidebar(box, open) {
       const target = i === 2 ? 'sticker-back' : createPreviewMode();
       if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
     }
-    selected = Math.max(0,Math.min(3,i));
+    selected = Math.max(0,Math.min(steps.length-1,i));
     box.dataset.lastStep = selected;
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
       child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
@@ -621,7 +608,7 @@ function mountCreateSidebar(box, open) {
   }
   steps.forEach((_,i)=>{
     const jump = makeLabButton('',()=>selectStep(i,true));
-    applyToolIcon(jump,['Colourways','Builder','Series names','Save'][i]);
+    applyToolIcon(jump,['Colourways','Builder','Series names'][i]);
     jump.type = 'button';
     jumps.append(jump);
   });
@@ -637,7 +624,6 @@ function mountCreateSidebar(box, open) {
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
-    createRefine:'Layers'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
     const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
@@ -658,12 +644,6 @@ function mountCreateSidebar(box, open) {
     for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
     box.syncSealAdjustments();
     choices.sync(stickers[ui.activeIdx]);
-    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
-    labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
-    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
-    labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
-    labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
-    labEl('createRefine').textContent = pickLocaleLabel(['Refine in Design Lab','デザインラボで調整','在設計室精修','在设计室精修','디자인 랩에서 조정','ปรับแต่งในดีไซน์แล็บ']);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
@@ -672,6 +652,45 @@ function mountCreateSidebar(box, open) {
     describeStep();
     syncBorder99(stickers[ui.activeIdx]);
   };
+  window.localizeCreateExtras();
+
+}
+
+function mountFinishSidebar(box, open) {
+  box.innerHTML = `<h2 id="finishTitle" class="pressHeading64" data-seal="仕"></h2>
+    <label class="create-field-lbl" for="createSealSize">Seal size</label>
+    <select id="createSealSize"></select>
+ <button type="button" id="createPairZip"></button>
+ <button id="btnDownloadSticker">Download seal PNG</button>
+ <button type="button" id="createBackPng"></button>
+ <button type="button" id="btnCreateTransparent"></button>
+ <small id="createPngInfo"></small>
+    <button type="button" id="finishAdvanced"></button>
+    <button type="button" id="createRefine"></button>`;
+  const size = labEl('createSealSize'), originalSize = labEl('selStickerMm');
+  size.replaceChildren(...Array.from(originalSize.options,o=>o.cloneNode(true)));
+  size.onchange = () => {
+    originalSize.value = size.value;
+    originalSize.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
+  labEl('createRefine').onclick = () => open('Home');
+  labEl('finishAdvanced').onclick = () => openExportWizard94();
+  window.syncCreatePane = () => {
+    if (size.isConnected) size.value = String(getStickerMm());
+  };
+  window.localizeCreateExtras = () => {
+    if (!size.isConnected) return;
+    labEl('finishTitle').textContent = pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']);
+    labEl('finishAdvanced').textContent = pickEnJa('More export options','その他の書き出し');
+    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
+    labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
+    labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
+    labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
+    labEl('createRefine').textContent = pickLocaleLabel(['Refine in Design Lab','デザインラボで調整','在設計室精修','在设计室精修','디자인 랩에서 조정','ปรับแต่งในดีไซน์แล็บ']);
+  };
+  window.syncCreatePane();
   window.localizeCreateExtras();
   labEl('createBackPng').onclick = labEl('createPairZip').onclick =
   labEl('btnCreateTransparent').onclick = labEl('btnDownloadSticker').onclick = async (e) => {
@@ -703,6 +722,7 @@ function mountCreateSidebar(box, open) {
     }
   };
 }
+
 function renderStudioFinder(area, open, previousQuery = '') {
   area.innerHTML =
     '<input type="search" id="inpFinderQuery" placeholder="Search tools, settings or styles" aria-label="Search"><div id="finderResults"></div>';

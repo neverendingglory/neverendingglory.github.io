@@ -507,3 +507,13 @@ body[data-workspace=Studio] #pressHeader #workspaceTabs [data-workspace=Create] 
 #pressLab .cornerTrimFields output { color: var(--muted); }
 #pressLab .cornerWorkbench [hidden] { display: none !important; }
 #pressLab .cornerWorkbench .labActions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Finish shares the seal proof and keeps only output actions beside it. */
+body[data-workspace=Create] #studioSidebar #compactToolsBar #createStepNav {grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-workspace=Finish] #pressHeader :is(#btnShuffleStyle,#explore,#shelf90),
+body[data-workspace=Finish] #pressHeader #headerViewModes .mode-btn:not([data-mode=kit],[data-mode=sticker],[data-mode=sticker-back]),
+body[data-workspace=Finish] :is(#stickerBackdropBar,#stickerViewToggle,#btnToggleHandles,#reverseInspector) {display:none!important}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar {padding:16px;gap:10px;align-content:start}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar > button {min-height:44px}
+body[data-workspace=Finish] #finishTitle {margin:0 0 6px;font:600 20px/1.4 var(--hp-title);color:var(--ink)}
+body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)}

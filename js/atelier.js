@@ -3349,7 +3349,7 @@ function installLabShell(open, dlg) {
   box.id = 'compactToolsBar';
   sidebar.append(box);
   const pref = readStudioPref('workspace', 'Create');
-  const desks = PRODUCTION_ENABLED ? ['Create', 'Studio', 'Production'] : ['Create', 'Studio'];
+  const desks = ['Create', 'Finish', 'Studio', ...(PRODUCTION_ENABLED ? ['Production'] : [])];
   mode.value = desks.includes(pref) && pref !== 'Studio' ? pref : 'Create';
   labEl('btnLabSearch').onclick = () => open('Search');
   const layerDrawer = labEl('layerDrawer98');
@@ -3379,7 +3379,7 @@ function installLabShell(open, dlg) {
   function arrangeTools98(inLab = dlg.open) {
     const search = labEl('btnLabSearch'), layers = labEl('btnLayers'), variations = labEl('explore');
     const shelf = labEl('shelf90'), shuffle = labEl('btnShuffleStyle'), series = labEl('btnSeriesMenu');
-    const create = mode.value === 'Create';
+    const create = mode.value === 'Create' || mode.value === 'Finish';
     shelf.hidden = create;
     phoneTools.hidden = !phoneHeader73.matches;
     if (phoneHeader73.matches) {
@@ -3601,6 +3601,11 @@ function installLabShell(open, dlg) {
       ui.sidebarPanel = 'sticker';
       ui.selectedProduct71 = 'sticker';
     }
+    if (mode.value === 'Finish' && prevWorkspace42 !== 'Finish') {
+      ui.mode = 'kit';
+      ui.selectedProduct71 = 'sticker';
+      ui.stickerGrid = ui.stickerCompare = false;
+    }
     if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
       ui.mode = box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
       ui.selectedProduct71 = 'sticker';
@@ -3620,6 +3625,7 @@ function installLabShell(open, dlg) {
       mountCreateSidebar(box, open);
       return;
     }
+    if (mode.value === 'Finish') return mountFinishSidebar(box, open);
     mountProductionDesk(box, open);
   }
   mode.onchange = update;

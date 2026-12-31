@@ -21,7 +21,7 @@ EXPORT='#btnHeaderExport'
 lock=threading.Lock()
 
 def batches(w):
-    yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3,4,1)],LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
+    yield 'create',['-', '~#btnHeaderMenu',*[f'#createStepNav button:nth-child({i})' for i in (2,3)],'#createPager62 button','#workspaceTabs [data-workspace=Create]','#createStepNav button:first-child',LAB,'.rooms63 [data-tool="Foil"]','.sb-inspect-btn4235:visible','#sealLightPosition=key','#specNext4235','#specPrev4235','#sealLightReset','#specCancel4235','#labClose']
     zoom = ['#btnZoomIn','#btnZoomOut']
     if w <= 760:
         zoom = [VIEW,*zoom,'esc']
@@ -50,7 +50,7 @@ def batches(w):
     yield 'preview-kit',[VIEW,'#studioKitView','visible #studioKit[open] .kit-proofs',
                          '#studioKit .kit-proofs button:last-child','visible #backingStudio #ctab-back',
                          '#backingStudio [data-done]','visible #createStepNav']
-    yield 'create-card',['#createStepNav button:nth-child(4)', 'visible #createRefine',LAB,CARD,
+    yield 'create-card',['#workspaceTabs [data-workspace=Finish]', 'visible #createRefine',LAB,CARD,
                          'visible #backingStudio[open]','#backingStudio [data-done]']
     for title in 'Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']

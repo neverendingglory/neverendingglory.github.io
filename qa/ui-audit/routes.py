@@ -40,7 +40,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         'visible #previewMount [data-product-kind=sticker-back] svg',
         *['#simpleGuide [data-layout='+mode+']' for mode in ('rumour','stats','lore')],
         '#simpleGuide .guide-full', 'visible #fieldGuide43 #guideMode46', '#cancelGuide43',
-        'focus #simpleGuide .guide-full', '#createStepNav button:nth-child(4)',
+        'focus #simpleGuide .guide-full', '#workspaceTabs [data-workspace=Finish]',
         *['visible #'+name for name in ('createPairZip','btnDownloadSticker','createBackPng','btnCreateTransparent')],
     ]
     yield 'reverse-draft', [
@@ -114,10 +114,10 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#nameSamples button:last-child','#nameSamples button:first-child',
         '#nameSamples button:nth-child(4)','visible #nameSamples button:nth-child(4)[aria-pressed=true]',
         '#browseTitleFonts','visible #letteringBrowser[open]','#letteringBrowser header button',
-        '#createStepNav button:nth-child(4)','#createSealSize=>52','value #selStickerMm 52',
+        '#workspaceTabs [data-workspace=Finish]','#createSealSize=>52','value #selStickerMm 52',
         '#createRefine','.rooms63 .room-tools-list76 [data-tool="Lettering"]','#btnOpenTypoStudio75',
         '#typoTreatmentsGrid75 [data-treatment=gold-relief]','#btnTypoApply75','value #sTitleFill gold',
-        '#createStepNav button:nth-child(2)','visible #nameSamples',
+        '#workspaceTabs [data-workspace=Create]','#createStepNav button:nth-child(2)','visible #nameSamples',
         ST,'[data-stab=border]','#borderCornersJump','#cornerDraftSamples button:nth-child(3)',
         'visible #cornerDraftSamples button:nth-child(3)[aria-pressed=true]','#cornerDraftCancel'
     ]
