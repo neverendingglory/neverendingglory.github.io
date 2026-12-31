@@ -1,0 +1,1907 @@
+﻿
+Path                                                                                 Bytes Lines
+----                                                                                 ----- -----
+.gitattributes                                                                          66      
+.gitignore                                                                             167      
+.prettierignore                                                                         91      
+.prettierrc.json                                                                       112 6    
+AGENTS.md                                                                             2769 17   
+apple-touch-icon.png                                                                  6096      
+BACKLOG.md                                                                            9359 71   
+BUG_BACKLOG.md                                                                       21491 124  
+build/colour-engine-entry.js                                                           222 3    
+build/colour-engine-license.txt                                                       1193      
+build/dog.txt                                                                            2      
+build/rebuild-colour.sh                                                                434      
+build/slice_font.py                                                                   7262 167  
+build/tailwind.cjs                                                                    1176      
+build/utilities.css                                                                     56 1    
+bundle.py                                                                             6006 107  
+capture_docs.py                                                                       1384 34   
+CHANGELOG.md                                                                        206786 1269 
+check_studio.py                                                                       7472 172  
+css/foils-studio.css                                                                 88523 2358 
+css/layout-chrome.css                                                                11231 458  
+css/modals-themes.css                                                               129681 4333 
+css/printshop.css                                                                   330705 10467
+css/studio-choices.css                                                               50111 751  
+css/tokens-base.css                                                                  92104 3998 
+css/workspace.css                                                                    12850 308  
+deploy.py                                                                             2823 52   
+DESIGN.md                                                                            14604 88   
+docs/BUG_FIX_PROGRESS.md                                                              7942 40   
+docs/create.png                                                                     592659      
+docs/create414.png                                                                  380597      
+docs/gallery415.png                                                                 345027      
+docs/header42.png                                                                   378419      
+docs/header44.png                                                                   390938      
+docs/HISTORICAL_PACKAGING_SOURCES.md                                                  4501 33   
+docs/lab414.png                                                                     668273      
+docs/PATTERN_ENCYCLOPAEDIA_SOURCES.md                                                 5185 34   
+docs/process.png                                                                    629612      
+docs/themes.png                                                                     419051      
+docs/VISUAL_REGRESSION.md                                                             3828 46   
+favicon.svg                                                                            381      
+fonts/alfa-slab-one-400-000.woff                                                     14884      
+fonts/anton-400-000.woff                                                             15632      
+fonts/cormorant-garamond-700-000.woff                                                30248      
+fonts/dela-gothic-one-400-000.woff                                                    3452      
+fonts/dela-gothic-one-400-001.woff                                                    5184      
+fonts/dela-gothic-one-400-002.woff                                                    1488      
+fonts/dela-gothic-one-400-003.woff                                                   18588      
+fonts/dela-gothic-one-400-004.woff                                                    2784      
+fonts/dela-gothic-one-400-005.woff                                                   21528      
+fonts/dela-gothic-one-400-006.woff                                                   26312      
+fonts/dela-gothic-one-400-007.woff                                                   27580      
+fonts/dela-gothic-one-400-008.woff                                                   24720      
+fonts/dela-gothic-one-400-009.woff                                                   24788      
+fonts/dela-gothic-one-400-010.woff                                                   27104      
+fonts/dela-gothic-one-400-011.woff                                                   25324      
+fonts/dela-gothic-one-400-012.woff                                                   21444      
+fonts/dela-gothic-one-400-013.woff                                                   21924      
+fonts/dela-gothic-one-400-014.woff                                                   20692      
+fonts/dela-gothic-one-400-015.woff                                                   24768      
+fonts/dela-gothic-one-400-016.woff                                                   20972      
+fonts/dela-gothic-one-400-017.woff                                                   23680      
+fonts/dela-gothic-one-400-018.woff                                                   20448      
+fonts/dela-gothic-one-400-019.woff                                                   26512      
+fonts/dela-gothic-one-400-020.woff                                                   21572      
+fonts/dela-gothic-one-400-021.woff                                                   23144      
+fonts/dela-gothic-one-400-022.woff                                                   22980      
+fonts/dela-gothic-one-400-023.woff                                                   30968      
+fonts/dela-gothic-one-400-024.woff                                                   27484      
+fonts/dela-gothic-one-400-025.woff                                                   25024      
+fonts/dela-gothic-one-400-026.woff                                                   21568      
+fonts/dela-gothic-one-400-027.woff                                                   19848      
+fonts/dela-gothic-one-400-028.woff                                                   23480      
+fonts/dela-gothic-one-400-029.woff                                                   24492      
+fonts/dela-gothic-one-400-030.woff                                                   25164      
+fonts/dela-gothic-one-400-031.woff                                                   30040      
+fonts/dela-gothic-one-400-032.woff                                                   25508      
+fonts/dela-gothic-one-400-033.woff                                                   21032      
+fonts/dela-gothic-one-400-034.woff                                                   28068      
+fonts/dela-gothic-one-400-035.woff                                                   24292      
+fonts/dela-gothic-one-400-036.woff                                                   20196      
+fonts/dela-gothic-one-400-037.woff                                                   23136      
+fonts/dela-gothic-one-400-038.woff                                                   19436      
+fonts/dela-gothic-one-400-039.woff                                                   24392      
+fonts/dela-gothic-one-400-040.woff                                                   21024      
+fonts/dela-gothic-one-400-041.woff                                                   24540      
+fonts/dela-gothic-one-400-042.woff                                                   20280      
+fonts/dela-gothic-one-400-043.woff                                                   19264      
+fonts/dela-gothic-one-400-044.woff                                                   22596      
+fonts/dela-gothic-one-400-045.woff                                                   18772      
+fonts/dela-gothic-one-400-046.woff                                                   16740      
+fonts/dela-gothic-one-400-047.woff                                                   18524      
+fonts/dela-gothic-one-400-048.woff                                                   21936      
+fonts/dela-gothic-one-400-049.woff                                                   19044      
+fonts/dela-gothic-one-400-050.woff                                                   11084      
+fonts/dela-gothic-one-400-051.woff                                                    3572      
+fonts/dela-gothic-one-400-052.woff                                                    2456      
+fonts/dela-gothic-one-400-053.woff                                                    1368      
+fonts/dela-gothic-one-400-054.woff                                                    2528      
+fonts/dela-gothic-one-400-055.woff                                                    1144      
+fonts/dela-gothic-one-400-056.woff                                                    4104      
+fonts/dela-gothic-one-400-057.woff                                                   10984      
+fonts/dela-gothic-one-400-058.woff                                                   12016      
+fonts/dela-gothic-one-400-059.woff                                                   11420      
+fonts/dela-gothic-one-400-060.woff                                                   10712      
+fonts/dela-gothic-one-400-061.woff                                                   10032      
+fonts/dela-gothic-one-400-062.woff                                                   12188      
+fonts/dela-gothic-one-400-063.woff                                                   11624      
+fonts/dela-gothic-one-400-064.woff                                                   10336      
+fonts/dela-gothic-one-400-065.woff                                                   10168      
+fonts/dela-gothic-one-400-066.woff                                                   11428      
+fonts/dela-gothic-one-400-067.woff                                                   11072      
+fonts/dela-gothic-one-400-068.woff                                                   11240      
+fonts/dela-gothic-one-400-069.woff                                                   10048      
+fonts/dela-gothic-one-400-070.woff                                                   11844      
+fonts/dela-gothic-one-400-071.woff                                                   10964      
+fonts/dela-gothic-one-400-072.woff                                                   10424      
+fonts/dela-gothic-one-400-073.woff                                                   10312      
+fonts/dela-gothic-one-400-074.woff                                                   10148      
+fonts/dela-gothic-one-400-075.woff                                                   11008      
+fonts/dela-gothic-one-400-076.woff                                                   11132      
+fonts/dela-gothic-one-400-077.woff                                                   10952      
+fonts/dela-gothic-one-400-078.woff                                                   10452      
+fonts/dela-gothic-one-400-079.woff                                                   10376      
+fonts/dela-gothic-one-400-080.woff                                                   10936      
+fonts/dela-gothic-one-400-081.woff                                                   10640      
+fonts/dela-gothic-one-400-082.woff                                                   10348      
+fonts/dela-gothic-one-400-083.woff                                                   10016      
+fonts/dela-gothic-one-400-084.woff                                                    9636      
+fonts/dela-gothic-one-400-085.woff                                                   10928      
+fonts/dela-gothic-one-400-086.woff                                                   10192      
+fonts/dela-gothic-one-400-087.woff                                                   10516      
+fonts/dela-gothic-one-400-088.woff                                                   10620      
+fonts/dela-gothic-one-400-089.woff                                                   10752      
+fonts/dela-gothic-one-400-090.woff                                                   10156      
+fonts/dela-gothic-one-400-091.woff                                                   10016      
+fonts/dela-gothic-one-400-092.woff                                                   10452      
+fonts/dela-gothic-one-400-093.woff                                                    9932      
+fonts/dela-gothic-one-400-094.woff                                                   10108      
+fonts/dela-gothic-one-400-095.woff                                                   10008      
+fonts/dela-gothic-one-400-096.woff                                                   10772      
+fonts/dela-gothic-one-400-097.woff                                                   10836      
+fonts/dela-gothic-one-400-098.woff                                                   11352      
+fonts/dela-gothic-one-400-099.woff                                                    9480      
+fonts/dela-gothic-one-400-100.woff                                                   10168      
+fonts/dela-gothic-one-400-101.woff                                                   10132      
+fonts/dela-gothic-one-400-102.woff                                                   10388      
+fonts/dela-gothic-one-400-103.woff                                                   10132      
+fonts/dela-gothic-one-400-104.woff                                                   11020      
+fonts/dela-gothic-one-400-105.woff                                                    9736      
+fonts/dela-gothic-one-400-106.woff                                                   10672      
+fonts/dela-gothic-one-400-107.woff                                                    9280      
+fonts/dela-gothic-one-400-108.woff                                                    9232      
+fonts/dela-gothic-one-400-109.woff                                                   10012      
+fonts/dela-gothic-one-400-110.woff                                                    9296      
+fonts/dela-gothic-one-400-111.woff                                                    8796      
+fonts/dela-gothic-one-400-112.woff                                                    8724      
+fonts/dela-gothic-one-400-113.woff                                                    9104      
+fonts/dela-gothic-one-400-114.woff                                                    9044      
+fonts/dela-gothic-one-400-115.woff                                                    7268      
+fonts/dela-gothic-one-400-116.woff                                                   12900      
+fonts/dela-gothic-one-400-117.woff                                                   16392      
+fonts/dela-gothic-one-400-118.woff                                                    9192      
+fonts/dela-gothic-one-400-119.woff                                                    6636      
+fonts/dela-gothic-one-400-120.woff                                                    6292      
+fonts/dela-gothic-one-400-121.woff                                                   11732      
+fonts/dela-gothic-one-400-122.woff                                                   17448      
+fonts/ibm-plex-mono-400-000.woff                                                     13116      
+fonts/ibm-plex-mono-600-001.woff                                                     13176      
+fonts/ibm-plex-sans-400-000.woff                                                     22104      
+fonts/ibm-plex-sans-600-001.woff                                                     23876      
+fonts/ibm-plex-sans-700-002.woff                                                     22280      
+fonts/montserrat-700-000.woff                                                        20672      
+fonts/montserrat-900-001.woff                                                        19504      
+fonts/noto-sans-jp-900-000.woff                                                      20924      
+fonts/noto-sans-jp-900-001.woff                                                      63192      
+fonts/noto-sans-jp-900-002.woff                                                      44408      
+fonts/noto-sans-jp-900-003.woff                                                      36868      
+fonts/noto-sans-jp-900-004.woff                                                      38812      
+fonts/noto-sans-jp-900-005.woff                                                      44464      
+fonts/noto-sans-jp-900-006.woff                                                      43508      
+fonts/noto-sans-jp-900-007.woff                                                      47844      
+fonts/noto-sans-jp-900-008.woff                                                      48748      
+fonts/noto-sans-jp-900-009.woff                                                      46304      
+fonts/noto-sans-jp-900-010.woff                                                      46504      
+fonts/noto-sans-jp-900-011.woff                                                      46828      
+fonts/noto-sans-jp-900-012.woff                                                      45316      
+fonts/noto-sans-jp-900-013.woff                                                      45996      
+fonts/noto-sans-jp-900-014.woff                                                      47112      
+fonts/noto-sans-jp-900-015.woff                                                      47968      
+fonts/noto-sans-jp-900-016.woff                                                      47712      
+fonts/noto-sans-jp-900-017.woff                                                      49552      
+fonts/noto-sans-jp-900-018.woff                                                      12092      
+fonts/noto-serif-jp-900-000.woff                                                     27684      
+fonts/noto-serif-jp-900-001.woff                                                     76168      
+fonts/noto-serif-jp-900-002.woff                                                     59336      
+fonts/noto-serif-jp-900-003.woff                                                     48556      
+fonts/noto-serif-jp-900-004.woff                                                     53452      
+fonts/noto-serif-jp-900-005.woff                                                     59440      
+fonts/noto-serif-jp-900-006.woff                                                     57280      
+fonts/noto-serif-jp-900-007.woff                                                     66092      
+fonts/noto-serif-jp-900-008.woff                                                     64260      
+fonts/noto-serif-jp-900-009.woff                                                     63056      
+fonts/noto-serif-jp-900-010.woff                                                     61900      
+fonts/noto-serif-jp-900-011.woff                                                     64640      
+fonts/noto-serif-jp-900-012.woff                                                     61432      
+fonts/noto-serif-jp-900-013.woff                                                     62092      
+fonts/noto-serif-jp-900-014.woff                                                     63844      
+fonts/noto-serif-jp-900-015.woff                                                     64948      
+fonts/noto-serif-jp-900-016.woff                                                     66848      
+fonts/noto-serif-jp-900-017.woff                                                     67860      
+fonts/noto-serif-jp-900-018.woff                                                     16852      
+fonts/yuji-boku-400-000.woff                                                          6448      
+fonts/yuji-boku-400-001.woff                                                          4772      
+fonts/yuji-boku-400-002.woff                                                          3740      
+fonts/yuji-boku-400-003.woff                                                         57344      
+fonts/yuji-boku-400-004.woff                                                          7180      
+fonts/yuji-boku-400-005.woff                                                         58520      
+fonts/yuji-boku-400-006.woff                                                         72608      
+fonts/yuji-boku-400-007.woff                                                         75384      
+fonts/yuji-boku-400-008.woff                                                         65152      
+fonts/yuji-boku-400-009.woff                                                         66300      
+fonts/yuji-boku-400-010.woff                                                         72664      
+fonts/yuji-boku-400-011.woff                                                         70784      
+fonts/yuji-boku-400-012.woff                                                         63348      
+fonts/yuji-boku-400-013.woff                                                         55436      
+fonts/yuji-boku-400-014.woff                                                         76268      
+fonts/yuji-boku-400-015.woff                                                         72064      
+fonts/yuji-boku-400-016.woff                                                         72300      
+fonts/yuji-boku-400-017.woff                                                         72780      
+fonts/yuji-boku-400-018.woff                                                         64200      
+fonts/yuji-boku-400-019.woff                                                         71980      
+fonts/yuji-boku-400-020.woff                                                         60932      
+fonts/yuji-boku-400-021.woff                                                         68804      
+fonts/yuji-boku-400-022.woff                                                         63968      
+fonts/yuji-boku-400-023.woff                                                         83524      
+fonts/yuji-boku-400-024.woff                                                         71592      
+fonts/yuji-boku-400-025.woff                                                         67852      
+fonts/yuji-boku-400-026.woff                                                         55488      
+fonts/yuji-boku-400-027.woff                                                         55056      
+fonts/yuji-boku-400-028.woff                                                         66576      
+fonts/yuji-boku-400-029.woff                                                         51276      
+fonts/yuji-boku-400-030.woff                                                         62552      
+fonts/yuji-boku-400-031.woff                                                         63776      
+fonts/yuji-boku-400-032.woff                                                         62136      
+fonts/yuji-boku-400-033.woff                                                         46736      
+fonts/yuji-boku-400-034.woff                                                         74532      
+fonts/yuji-boku-400-035.woff                                                         69300      
+fonts/yuji-boku-400-036.woff                                                         62132      
+fonts/yuji-boku-400-037.woff                                                         66512      
+fonts/yuji-boku-400-038.woff                                                         55460      
+fonts/yuji-boku-400-039.woff                                                         74176      
+fonts/yuji-boku-400-040.woff                                                         60248      
+fonts/yuji-boku-400-041.woff                                                         69624      
+fonts/yuji-boku-400-042.woff                                                         63596      
+fonts/yuji-boku-400-043.woff                                                         54412      
+fonts/yuji-boku-400-044.woff                                                         62112      
+fonts/yuji-boku-400-045.woff                                                         52624      
+fonts/yuji-boku-400-046.woff                                                         47252      
+fonts/yuji-boku-400-047.woff                                                         53752      
+fonts/yuji-boku-400-048.woff                                                         56288      
+fonts/yuji-boku-400-049.woff                                                         54780      
+fonts/yuji-boku-400-050.woff                                                         24788      
+fonts/yuji-boku-400-051.woff                                                          8152      
+fonts/yuji-boku-400-052.woff                                                         39816      
+fonts/yuji-boku-400-053.woff                                                         23384      
+fonts/yuji-boku-400-054.woff                                                          4852      
+fonts/yuji-boku-400-055.woff                                                          2756      
+fonts/yuji-boku-400-056.woff                                                          9388      
+fonts/yuji-boku-400-057.woff                                                          6616      
+fonts/yuji-boku-400-058.woff                                                         23780      
+fonts/yuji-boku-400-059.woff                                                         18484      
+fonts/yuji-boku-400-060.woff                                                         34244      
+fonts/yuji-boku-400-061.woff                                                         31352      
+fonts/yuji-boku-400-062.woff                                                         32180      
+fonts/yuji-boku-400-063.woff                                                         28968      
+fonts/yuji-boku-400-064.woff                                                         34596      
+fonts/yuji-boku-400-065.woff                                                         36180      
+fonts/yuji-boku-400-066.woff                                                         31440      
+fonts/yuji-boku-400-067.woff                                                         32220      
+fonts/yuji-boku-400-068.woff                                                         34184      
+fonts/yuji-boku-400-069.woff                                                         32252      
+fonts/yuji-boku-400-070.woff                                                         31460      
+fonts/yuji-boku-400-071.woff                                                         32488      
+fonts/yuji-boku-400-072.woff                                                         33612      
+fonts/yuji-boku-400-073.woff                                                         33116      
+fonts/yuji-boku-400-074.woff                                                         30932      
+fonts/yuji-boku-400-075.woff                                                         30828      
+fonts/yuji-boku-400-076.woff                                                         30420      
+fonts/yuji-boku-400-077.woff                                                         31988      
+fonts/yuji-boku-400-078.woff                                                         31500      
+fonts/yuji-boku-400-079.woff                                                         32180      
+fonts/yuji-boku-400-080.woff                                                         30796      
+fonts/yuji-boku-400-081.woff                                                         30764      
+fonts/yuji-boku-400-082.woff                                                         32908      
+fonts/yuji-boku-400-083.woff                                                         30480      
+fonts/yuji-boku-400-084.woff                                                         30276      
+fonts/yuji-boku-400-085.woff                                                         29692      
+fonts/yuji-boku-400-086.woff                                                         29168      
+fonts/yuji-boku-400-087.woff                                                         31404      
+fonts/yuji-boku-400-088.woff                                                         30680      
+fonts/yuji-boku-400-089.woff                                                         29340      
+fonts/yuji-boku-400-090.woff                                                         31884      
+fonts/yuji-boku-400-091.woff                                                         32568      
+fonts/yuji-boku-400-092.woff                                                         32196      
+fonts/yuji-boku-400-093.woff                                                         28816      
+fonts/yuji-boku-400-094.woff                                                         31580      
+fonts/yuji-boku-400-095.woff                                                         28172      
+fonts/yuji-boku-400-096.woff                                                         30124      
+fonts/yuji-boku-400-097.woff                                                         29896      
+fonts/yuji-boku-400-098.woff                                                         29308      
+fonts/yuji-boku-400-099.woff                                                         33628      
+fonts/yuji-boku-400-100.woff                                                         31344      
+fonts/yuji-boku-400-101.woff                                                         28252      
+fonts/yuji-boku-400-102.woff                                                         29816      
+fonts/yuji-boku-400-103.woff                                                         30776      
+fonts/yuji-boku-400-104.woff                                                         29580      
+fonts/yuji-boku-400-105.woff                                                         31716      
+fonts/yuji-boku-400-106.woff                                                         33324      
+fonts/yuji-boku-400-107.woff                                                         29452      
+fonts/yuji-boku-400-108.woff                                                         30900      
+fonts/yuji-boku-400-109.woff                                                         26848      
+fonts/yuji-boku-400-110.woff                                                         29364      
+fonts/yuji-boku-400-111.woff                                                         28708      
+fonts/yuji-boku-400-112.woff                                                         29668      
+fonts/yuji-boku-400-113.woff                                                         27708      
+fonts/yuji-boku-400-114.woff                                                         26120      
+fonts/yuji-boku-400-115.woff                                                         27524      
+fonts/yuji-boku-400-116.woff                                                         26056      
+fonts/yuji-boku-400-117.woff                                                         23676      
+fonts/yuji-boku-400-118.woff                                                         34784      
+fonts/yuji-boku-400-119.woff                                                         53040      
+fonts/yuji-boku-400-120.woff                                                         16940      
+fonts/yuji-boku-400-121.woff                                                          5240      
+fonts/yuji-boku-400-122.woff                                                         49264      
+GEMINI.md                                                                              522 3    
+icon-192.png                                                                         15860      
+icon-512.png                                                                         77089      
+index.html                                                                           46897 500  
+js/app.js                                                                           105025 2199 
+js/art-engine.js                                                                     52922 1338 
+js/atelier.js                                                                       243561 5264 
+js/bag.js                                                                            35699 982  
+js/card-studio.js                                                                    11145 257  
+js/catalog.js                                                                       181116 955  
+js/catalogue.js                                                                       8581 178  
+js/collection.js                                                                     36066 707  
+js/collections.js                                                                    74738 1899 
+js/colour-engine.js                                                                 460234 20   
+js/composer.js                                                                       56064 1319 
+js/create.js                                                                         84356 1757 
+js/creatures.js                                                                     868010 3    
+js/crest-paths.js                                                                  1440455 2    
+js/crests.js                                                                          9608 207  
+js/desk.js                                                                           90119 1861 
+js/direct-edit.js                                                                    23802 548  
+js/events-card.js                                                                    16942 430  
+js/events-export.js                                                                  40453 936  
+js/events-media.js                                                                   23226 562  
+js/events-sticker.js                                                                 28073 641  
+js/export-kit.js                                                                    145736 2613 
+js/export-outlines.js                                                                28725 758  
+js/export-print.js                                                                   55849 1328 
+js/export-promo.js                                                                   55214 1261 
+js/export-psd.js                                                                     27633 770  
+js/field-guide.js                                                                    68646 1117 
+js/foils.js                                                                          19897 422  
+js/galleries.js                                                                     133863 2537 
+js/guide-ecology.js                                                                  17775 250  
+js/header.js                                                                        219262 4154 
+js/i18n.js                                                                          199313 3428 
+js/inks.js                                                                           76728 1740 
+js/japanese.js                                                                       81386 1448 
+js/lab-home.js                                                                       23770 363  
+js/layout.js                                                                         17498 414  
+js/light.js                                                                          27214 761  
+js/output.js                                                                          5428 104  
+js/pattern-names.js                                                                  66955 846  
+js/photos.js                                                                          6586 178  
+js/production.js                                                                      7467 134  
+js/project-hub.js                                                                    42124 923  
+js/quick-edit.js                                                                     15100 307  
+js/shelf.js                                                                          15983 368  
+js/stage.js                                                                          60451 1239 
+js/starter-gallery.js                                                                 7847 116  
+js/state.js                                                                          62909 1761 
+js/studio-choices.js                                                                 11581 255  
+js/svg-card.js                                                                      219955 3594 
+js/svg-patterns.js                                                                   30904 432  
+js/svg-sticker.js                                                                   124813 2077 
+js/textiles.js                                                                        6168 97   
+js/tpl-card-panes.js                                                                 57925 798  
+js/tpl-modals.js                                                                     33781 422  
+js/tpl-output.js                                                                     23654 244  
+js/tpl-sticker-panes.js                                                              36698 422  
+js/turkey.txt                                                                            2      
+js/typefaces.js                                                                     199825 4    
+js/ui-sync.js                                                                        64373 1238 
+js/versions.js                                                                        9768 187  
+js/workshop.js                                                                      244177 4871 
+LICENSE                                                                               1090      
+manifest.webmanifest                                                                   647      
+map/soulkiller.ps1                                                                     950      
+og-preview.png                                                                      108050      
+pack_dev.py                                                                           1342 33   
+prism_seal_studio_bundled.html                                                    20396720 87736
+PROJECT_MAP.md                                                                       32666 132  
+qa/ui-audit/audit.cjs                                                                19579      
+qa/ui-audit/BUGFIX_Artwork_Workspace.md                                              19769 101  
+qa/ui-audit/capture.py                                                                4187 93   
+qa/ui-audit/fields.js                                                                 1146 28   
+qa/ui-audit/gallery.html                                                              4727 51   
+qa/ui-audit/measure.js                                                                3421 52   
+qa/ui-audit/README.md                                                                 6980 63   
+qa/ui-audit/report.py                                                                 7848 94   
+qa/ui-audit/results/1280x720/art/trace.json                                          45910 1    
+qa/ui-audit/results/1280x720/art-editor/trace.json                                   35864 1    
+qa/ui-audit/results/1280x720/asset-library/trace.json                                64884 1    
+qa/ui-audit/results/1280x720/bag-finishes/trace.json                                 44271 1    
+qa/ui-audit/results/1280x720/batch-import/trace.json                                 30219 1    
+qa/ui-audit/results/1280x720/batch-sample/trace.json                                 31492 1    
+qa/ui-audit/results/1280x720/borders-detail/trace.json                               52190 1    
+qa/ui-audit/results/1280x720/box-preview/trace.json                                  25453 1    
+qa/ui-audit/results/1280x720/builder-variants/trace.json                             53962 1    
+qa/ui-audit/results/1280x720/calibration/trace.json                                  15763 1    
+qa/ui-audit/results/1280x720/Card/trace.json                                         77931 1    
+qa/ui-audit/results/1280x720/card-conditional/trace.json                             82983 1    
+qa/ui-audit/results/1280x720/catalogue-views/trace.json                              26569 1    
+qa/ui-audit/results/1280x720/character-index/trace.json                              35178 1    
+qa/ui-audit/results/1280x720/character-tabs/trace.json                               84991 1    
+qa/ui-audit/results/1280x720/character-upload/trace.json                             25194 1    
+qa/ui-audit/results/1280x720/collector/trace.json                                    24289 1    
+qa/ui-audit/results/1280x720/context/trace.json                                      50447 1    
+qa/ui-audit/results/1280x720/create/trace.json                                       76403 1    
+qa/ui-audit/results/1280x720/desk-return/trace.json                                  56667 1    
+qa/ui-audit/results/1280x720/details/trace.json                                      29602 1    
+qa/ui-audit/results/1280x720/export/trace.json                                       20991 1    
+qa/ui-audit/results/1280x720/field-guide/trace.json                                  37265 1    
+qa/ui-audit/results/1280x720/fields-Artwork/trace.json                               34822 1    
+qa/ui-audit/results/1280x720/fields-back/trace.json                                 308214 1    
+qa/ui-audit/results/1280x720/fields-Bag-Studio/trace.json                            57941 1    
+qa/ui-audit/results/1280x720/fields-border/trace.json                               266914 1    
+qa/ui-audit/results/1280x720/fields-Builder/trace.json                               47468 1    
+qa/ui-audit/results/1280x720/fields-Card-fit/trace.json                              30075 1    
+qa/ui-audit/results/1280x720/fields-cexport/trace.json                              101481 1    
+qa/ui-audit/results/1280x720/fields-Collections/trace.json                           24925 1    
+qa/ui-audit/results/1280x720/fields-colors/trace.json                               314458 1    
+qa/ui-audit/results/1280x720/fields-Colourways/trace.json                            24334 1    
+qa/ui-audit/results/1280x720/fields-Compare-foils/trace.json                         53538 1    
+qa/ui-audit/results/1280x720/fields-Crests/trace.json                                26636 1    
+qa/ui-audit/results/1280x720/fields-Cuts/trace.json                                  21625 1    
+qa/ui-audit/results/1280x720/fields-export/trace.json                               123671 1    
+qa/ui-audit/results/1280x720/fields-Foil/trace.json                                  63969 1    
+qa/ui-audit/results/1280x720/fields-front/trace.json                                150641 1    
+qa/ui-audit/results/1280x720/fields-Hanko/trace.json                                 39936 1    
+qa/ui-audit/results/1280x720/fields-header/trace.json                               605389 1    
+qa/ui-audit/results/1280x720/fields-History/trace.json                               21543 1    
+qa/ui-audit/results/1280x720/fields-ICC-proof/trace.json                             50859 1    
+qa/ui-audit/results/1280x720/fields-Layers/trace.json                                36340 1    
+qa/ui-audit/results/1280x720/fields-Layout-check/trace.json                          37640 1    
+qa/ui-audit/results/1280x720/fields-Lettering/trace.json                             98657 1    
+qa/ui-audit/results/1280x720/fields-Light-table/trace.json                           52587 1    
+qa/ui-audit/results/1280x720/fields-Mockups/trace.json                               70465 1    
+qa/ui-audit/results/1280x720/fields-Print-check/trace.json                           30993 1    
+qa/ui-audit/results/1280x720/fields-Print-run/trace.json                             56237 1    
+qa/ui-audit/results/1280x720/fields-Rarity/trace.json                                44122 1    
+qa/ui-audit/results/1280x720/fields-Releases/trace.json                              44983 1    
+qa/ui-audit/results/1280x720/fields-Series-names/trace.json                          34405 1    
+qa/ui-audit/results/1280x720/fields-Sticker-album/trace.json                         73667 1    
+qa/ui-audit/results/1280x720/fields-style/trace.json                                357138 1    
+qa/ui-audit/results/1280x720/fields-Surfaces/trace.json                              47579 1    
+qa/ui-audit/results/1280x720/fields-Templates/trace.json                             47447 1    
+qa/ui-audit/results/1280x720/fields-text/trace.json                                 405746 1    
+qa/ui-audit/results/1280x720/fields-Vintage-print/trace.json                         54354 1    
+qa/ui-audit/results/1280x720/finder/trace.json                                       54636 1    
+qa/ui-audit/results/1280x720/fixture-bag/trace.json                                  33291 1    
+qa/ui-audit/results/1280x720/fixture-foil/trace.json                                 35266 1    
+qa/ui-audit/results/1280x720/fixture-mockup/trace.json                               24058 1    
+qa/ui-audit/results/1280x720/focus-tools/trace.json                                  45743 1    
+qa/ui-audit/results/1280x720/foil-adjust/trace.json                                  54051 1    
+qa/ui-audit/results/1280x720/font-change/trace.json                                  61362 1    
+qa/ui-audit/results/1280x720/guide-chapters/trace.json                               39594 1    
+qa/ui-audit/results/1280x720/guide-profile/trace.json                                57788 1    
+qa/ui-audit/results/1280x720/header/trace.json                                       22834 1    
+qa/ui-audit/results/1280x720/header-brand/trace.json                                 29955 1    
+qa/ui-audit/results/1280x720/header-tabs/trace.json                                  57011 1    
+qa/ui-audit/results/1280x720/historical/trace.json                                   20088 1    
+qa/ui-audit/results/1280x720/historical-faces/trace.json                             23587 1    
+qa/ui-audit/results/1280x720/history-version/trace.json                              29613 1    
+qa/ui-audit/results/1280x720/ink-filters/trace.json                                  87566 1    
+qa/ui-audit/results/1280x720/kit-previews/trace.json                                 72060 1    
+qa/ui-audit/results/1280x720/lab-Artwork/trace.json                                  18759 1    
+qa/ui-audit/results/1280x720/lab-Bag-Studio/trace.json                               19293 1    
+qa/ui-audit/results/1280x720/lab-Borders/trace.json                                  26943 1    
+qa/ui-audit/results/1280x720/lab-Builder/trace.json                                  21613 1    
+qa/ui-audit/results/1280x720/lab-Card-fit/trace.json                                 18769 1    
+qa/ui-audit/results/1280x720/lab-Character-library/trace.json                        20569 1    
+qa/ui-audit/results/1280x720/lab-Collections/trace.json                              21054 1    
+qa/ui-audit/results/1280x720/lab-Colourways/trace.json                               19841 1    
+qa/ui-audit/results/1280x720/lab-Compare-foils/trace.json                            18978 1    
+qa/ui-audit/results/1280x720/lab-Crests/trace.json                                   19553 1    
+qa/ui-audit/results/1280x720/lab-Cuts/trace.json                                     18470 1    
+qa/ui-audit/results/1280x720/lab-Favourites/trace.json                               90885 1    
+qa/ui-audit/results/1280x720/lab-Foil/trace.json                                     28344 1    
+qa/ui-audit/results/1280x720/lab-Hanko/trace.json                                    18901 1    
+qa/ui-audit/results/1280x720/lab-History/trace.json                                  18429 1    
+qa/ui-audit/results/1280x720/lab-ICC-proof/trace.json                                19189 1    
+qa/ui-audit/results/1280x720/lab-Kit-themes/trace.json                               19170 1    
+qa/ui-audit/results/1280x720/lab-Layers/trace.json                                   18998 1    
+qa/ui-audit/results/1280x720/lab-Layout-check/trace.json                             18542 1    
+qa/ui-audit/results/1280x720/lab-Lettering/trace.json                                19261 1    
+qa/ui-audit/results/1280x720/lab-Light-table/trace.json                              18871 1    
+qa/ui-audit/results/1280x720/lab-Mockups/trace.json                                  19757 1    
+qa/ui-audit/results/1280x720/lab-Print-check/trace.json                              18822 1    
+qa/ui-audit/results/1280x720/lab-Print-run/trace.json                                19669 1    
+qa/ui-audit/results/1280x720/lab-Rarity/trace.json                                   19330 1    
+qa/ui-audit/results/1280x720/lab-Recent/trace.json                                   18325 1    
+qa/ui-audit/results/1280x720/lab-Releases/trace.json                                 18924 1    
+qa/ui-audit/results/1280x720/lab-Search/trace.json                                   48338 1    
+qa/ui-audit/results/1280x720/lab-Series-names/trace.json                             18619 1    
+qa/ui-audit/results/1280x720/lab-Sticker-album/trace.json                            19675 1    
+qa/ui-audit/results/1280x720/lab-Surfaces/trace.json                                 19082 1    
+qa/ui-audit/results/1280x720/lab-Templates/trace.json                                19321 1    
+qa/ui-audit/results/1280x720/lab-Variations/trace.json                               23314 1    
+qa/ui-audit/results/1280x720/lab-Vectors/trace.json                                  18317 1    
+qa/ui-audit/results/1280x720/lab-Vintage-print/trace.json                            19170 1    
+qa/ui-audit/results/1280x720/layer-tools/trace.json                                  53213 1    
+qa/ui-audit/results/1280x720/looks/trace.json                                        59202 1    
+qa/ui-audit/results/1280x720/MenuAssetLib89/trace.json                               22000 1    
+qa/ui-audit/results/1280x720/menu-card-back/trace.json                               32627 1    
+qa/ui-audit/results/1280x720/menu-header/trace.json                                  62894 1    
+qa/ui-audit/results/1280x720/menu-kit/trace.json                                     24537 1    
+qa/ui-audit/results/1280x720/menu-liner/trace.json                                   52247 1    
+qa/ui-audit/results/1280x720/nested-btnFoilEditor48/trace.json                       65326 1    
+qa/ui-audit/results/1280x720/nested-btnJpColourStudio74/trace.json                  107144 1    
+qa/ui-audit/results/1280x720/nested-btnOpenCoordSuite50/trace.json                   57193 1    
+qa/ui-audit/results/1280x720/nested-btnOpenPatternEncyclopaedia40/trace.json         43993 1    
+qa/ui-audit/results/1280x720/nested-btnOpenTypoStudio75/trace.json                  215424 1    
+qa/ui-audit/results/1280x720/nested-btnPrintCheckEdu41/trace.json                    37246 1    
+qa/ui-audit/results/1280x720/nested-btnVinylSim47/trace.json                         80919 1    
+qa/ui-audit/results/1280x720/nested-custom21/trace.json                              41162 1    
+qa/ui-audit/results/1280x720/ofuda/trace.json                                        32416 1    
+qa/ui-audit/results/1280x720/ofuda-catalogue/trace.json                              17876 1    
+qa/ui-audit/results/1280x720/ofuda-guides/trace.json                                 36098 1    
+qa/ui-audit/results/1280x720/open-btnAutosaveStatus/trace.json                       15754 1    
+qa/ui-audit/results/1280x720/open-btnBrowseCollections/trace.json                    19074 1    
+qa/ui-audit/results/1280x720/open-btnOpenFavourites/trace.json                       16973 1    
+qa/ui-audit/results/1280x720/open-btnOpenRecent/trace.json                           16671 1    
+qa/ui-audit/results/1280x720/open-createCatalogue/trace.json                         14588 1    
+qa/ui-audit/results/1280x720/open-createInkLibrary/trace.json                        30373 1    
+qa/ui-audit/results/1280x720/OpenDiagnostics/trace.json                              21460 1    
+qa/ui-audit/results/1280x720/OpenQuickTour/trace.json                                27527 1    
+qa/ui-audit/results/1280x720/OpenStartScreen/trace.json                              21829 1    
+qa/ui-audit/results/1280x720/output-Card/trace.json                                  17224 1    
+qa/ui-audit/results/1280x720/output-Ofuda/trace.json                                 20218 1    
+qa/ui-audit/results/1280x720/output-Seal/trace.json                                  16896 1    
+qa/ui-audit/results/1280x720/patterns/trace.json                                     63497 1    
+qa/ui-audit/results/1280x720/photo-tools/trace.json                                  60081 1    
+qa/ui-audit/results/1280x720/plate-controls/trace.json                               68454 1    
+qa/ui-audit/results/1280x720/preflight-detail/trace.json                             18935 1    
+qa/ui-audit/results/1280x720/present/trace.json                                      25025 1    
+qa/ui-audit/results/1280x720/print-options/trace.json                                25099 1    
+qa/ui-audit/results/1280x720/print-quantities/trace.json                             44499 1    
+qa/ui-audit/results/1280x720/prod-btnOpenCalibrate11/trace.json                      14841 1    
+qa/ui-audit/results/1280x720/prod-btnProdBoxStudio/trace.json                        15757 1    
+qa/ui-audit/results/1280x720/prod-preflight/trace.json                               15430 1    
+qa/ui-audit/results/1280x720/production/trace.json                                   40207 1    
+qa/ui-audit/results/1280x720/production-panels/trace.json                            20324 1    
+qa/ui-audit/results/1280x720/products/trace.json                                    136075 1    
+qa/ui-audit/results/1280x720/progress.json                                           10115 1    
+qa/ui-audit/results/1280x720/Projects/trace.json                                     23350 1    
+qa/ui-audit/results/1280x720/projects-saved/trace.json                               45448 1    
+qa/ui-audit/results/1280x720/project-tabs/trace.json                                 31029 1    
+qa/ui-audit/results/1280x720/project-views/trace.json                                33296 1    
+qa/ui-audit/results/1280x720/proof-before/trace.json                                 38353 1    
+qa/ui-audit/results/1280x720/quick-canvas/trace.json                                 21161 1    
+qa/ui-audit/results/1280x720/quick-start/trace.json                                  44488 1    
+qa/ui-audit/results/1280x720/sashiko-controls/trace.json                            106741 1    
+qa/ui-audit/results/1280x720/seal-conditional/trace.json                             67247 1    
+qa/ui-audit/results/1280x720/seal-grid/trace.json                                    30875 1    
+qa/ui-audit/results/1280x720/sections-card/trace.json                               215227 1    
+qa/ui-audit/results/1280x720/sections-seal/trace.json                               228708 1    
+qa/ui-audit/results/1280x720/series-dup/trace.json                                   63177 1    
+qa/ui-audit/results/1280x720/settings/trace.json                                     67561 1    
+qa/ui-audit/results/1280x720/ShowShortcuts/trace.json                                22089 1    
+qa/ui-audit/results/1280x720/source-library/trace.json                               32750 1    
+qa/ui-audit/results/1280x720/stage/trace.json                                        41582 1    
+qa/ui-audit/results/1280x720/stage-hover/trace.json                                  37368 1    
+qa/ui-audit/results/1280x720/Sticker/trace.json                                      70706 1    
+qa/ui-audit/results/1280x720/studio-tools/trace.json                                 44262 1    
+qa/ui-audit/results/1280x720/styles/trace.json                                      112745 1    
+qa/ui-audit/results/1280x720/template-save/trace.json                                33463 1    
+qa/ui-audit/results/1280x720/themes-en/trace.json                                    98889 1    
+qa/ui-audit/results/1280x720/tour/trace.json                                         56463 1    
+qa/ui-audit/results/1280x720/type-edit/trace.json                                    32177 1    
+qa/ui-audit/results/1280x720/view-options/trace.json                                109112 1    
+qa/ui-audit/results/1280x720/wizard/trace.json                                       38045 1    
+qa/ui-audit/results/1366x768/art/trace.json                                          45677 1    
+qa/ui-audit/results/1366x768/art-editor/trace.json                                   35735 1    
+qa/ui-audit/results/1366x768/asset-library/trace.json                                64890 1    
+qa/ui-audit/results/1366x768/bag-finishes/trace.json                                 44271 1    
+qa/ui-audit/results/1366x768/batch-import/trace.json                                 30226 1    
+qa/ui-audit/results/1366x768/batch-sample/trace.json                                 31500 1    
+qa/ui-audit/results/1366x768/borders-detail/trace.json                               52060 1    
+qa/ui-audit/results/1366x768/box-preview/trace.json                                  25139 1    
+qa/ui-audit/results/1366x768/builder-variants/trace.json                             54247 1    
+qa/ui-audit/results/1366x768/calibration/trace.json                                  15763 1    
+qa/ui-audit/results/1366x768/Card/trace.json                                         77931 1    
+qa/ui-audit/results/1366x768/card-conditional/trace.json                             82543 1    
+qa/ui-audit/results/1366x768/catalogue-views/trace.json                              25888 1    
+qa/ui-audit/results/1366x768/character-index/trace.json                              34747 1    
+qa/ui-audit/results/1366x768/character-tabs/trace.json                               85638 1    
+qa/ui-audit/results/1366x768/character-upload/trace.json                             24984 1    
+qa/ui-audit/results/1366x768/collector/trace.json                                    24286 1    
+qa/ui-audit/results/1366x768/context/trace.json                                      50448 1    
+qa/ui-audit/results/1366x768/create/trace.json                                       76387 1    
+qa/ui-audit/results/1366x768/desk-return/trace.json                                  56810 1    
+qa/ui-audit/results/1366x768/details/trace.json                                      29602 1    
+qa/ui-audit/results/1366x768/export/trace.json                                       20991 1    
+qa/ui-audit/results/1366x768/field-guide/trace.json                                  37269 1    
+qa/ui-audit/results/1366x768/fields-Artwork/trace.json                               34307 1    
+qa/ui-audit/results/1366x768/fields-back/trace.json                                 307746 1    
+qa/ui-audit/results/1366x768/fields-Bag-Studio/trace.json                            57295 1    
+qa/ui-audit/results/1366x768/fields-border/trace.json                               269007 1    
+qa/ui-audit/results/1366x768/fields-Builder/trace.json                               47675 1    
+qa/ui-audit/results/1366x768/fields-Card-fit/trace.json                              30075 1    
+qa/ui-audit/results/1366x768/fields-cexport/trace.json                              101274 1    
+qa/ui-audit/results/1366x768/fields-Collections/trace.json                           24935 1    
+qa/ui-audit/results/1366x768/fields-colors/trace.json                               315061 1    
+qa/ui-audit/results/1366x768/fields-Colourways/trace.json                            24152 1    
+qa/ui-audit/results/1366x768/fields-Compare-foils/trace.json                         53556 1    
+qa/ui-audit/results/1366x768/fields-Crests/trace.json                                26340 1    
+qa/ui-audit/results/1366x768/fields-Cuts/trace.json                                  21623 1    
+qa/ui-audit/results/1366x768/fields-export/trace.json                               122670 1    
+qa/ui-audit/results/1366x768/fields-Foil/trace.json                                  63236 1    
+qa/ui-audit/results/1366x768/fields-front/trace.json                                147247 1    
+qa/ui-audit/results/1366x768/fields-Hanko/trace.json                                 38743 1    
+qa/ui-audit/results/1366x768/fields-header/trace.json                               598741 1    
+qa/ui-audit/results/1366x768/fields-History/trace.json                               21334 1    
+qa/ui-audit/results/1366x768/fields-ICC-proof/trace.json                             49257 1    
+qa/ui-audit/results/1366x768/fields-Layers/trace.json                                36340 1    
+qa/ui-audit/results/1366x768/fields-Layout-check/trace.json                          37638 1    
+qa/ui-audit/results/1366x768/fields-Lettering/trace.json                             98393 1    
+qa/ui-audit/results/1366x768/fields-Light-table/trace.json                           53091 1    
+qa/ui-audit/results/1366x768/fields-Mockups/trace.json                               68218 1    
+qa/ui-audit/results/1366x768/fields-Print-check/trace.json                           30502 1    
+qa/ui-audit/results/1366x768/fields-Print-run/trace.json                             57445 1    
+qa/ui-audit/results/1366x768/fields-Rarity/trace.json                                44173 1    
+qa/ui-audit/results/1366x768/fields-Releases/trace.json                              44263 1    
+qa/ui-audit/results/1366x768/fields-Series-names/trace.json                          34405 1    
+qa/ui-audit/results/1366x768/fields-Sticker-album/trace.json                         73607 1    
+qa/ui-audit/results/1366x768/fields-style/trace.json                                354006 1    
+qa/ui-audit/results/1366x768/fields-Surfaces/trace.json                              47578 1    
+qa/ui-audit/results/1366x768/fields-Templates/trace.json                             47180 1    
+qa/ui-audit/results/1366x768/fields-text/trace.json                                 399634 1    
+qa/ui-audit/results/1366x768/fields-Vintage-print/trace.json                         54358 1    
+qa/ui-audit/results/1366x768/finder/trace.json                                       54636 1    
+qa/ui-audit/results/1366x768/fixture-bag/trace.json                                  32935 1    
+qa/ui-audit/results/1366x768/fixture-foil/trace.json                                 34993 1    
+qa/ui-audit/results/1366x768/fixture-mockup/trace.json                               23736 1    
+qa/ui-audit/results/1366x768/focus-tools/trace.json                                  45750 1    
+qa/ui-audit/results/1366x768/foil-adjust/trace.json                                  52658 1    
+qa/ui-audit/results/1366x768/font-change/trace.json                                  61267 1    
+qa/ui-audit/results/1366x768/guide-chapters/trace.json                               39348 1    
+qa/ui-audit/results/1366x768/guide-profile/trace.json                                57789 1    
+qa/ui-audit/results/1366x768/header/trace.json                                       22744 1    
+qa/ui-audit/results/1366x768/header-brand/trace.json                                 29867 1    
+qa/ui-audit/results/1366x768/header-tabs/trace.json                                  56188 1    
+qa/ui-audit/results/1366x768/historical/trace.json                                   20085 1    
+qa/ui-audit/results/1366x768/historical-faces/trace.json                             23429 1    
+qa/ui-audit/results/1366x768/history-version/trace.json                              29198 1    
+qa/ui-audit/results/1366x768/ink-filters/trace.json                                  87731 1    
+qa/ui-audit/results/1366x768/kit-previews/trace.json                                 72058 1    
+qa/ui-audit/results/1366x768/lab-Artwork/trace.json                                  18655 1    
+qa/ui-audit/results/1366x768/lab-Bag-Studio/trace.json                               19204 1    
+qa/ui-audit/results/1366x768/lab-Borders/trace.json                                  26944 1    
+qa/ui-audit/results/1366x768/lab-Builder/trace.json                                  21768 1    
+qa/ui-audit/results/1366x768/lab-Card-fit/trace.json                                 18770 1    
+qa/ui-audit/results/1366x768/lab-Character-library/trace.json                        20460 1    
+qa/ui-audit/results/1366x768/lab-Collections/trace.json                              21055 1    
+qa/ui-audit/results/1366x768/lab-Colourways/trace.json                               19746 1    
+qa/ui-audit/results/1366x768/lab-Compare-foils/trace.json                            18981 1    
+qa/ui-audit/results/1366x768/lab-Crests/trace.json                                   19454 1    
+qa/ui-audit/results/1366x768/lab-Cuts/trace.json                                     18467 1    
+qa/ui-audit/results/1366x768/lab-Favourites/trace.json                               90937 1    
+qa/ui-audit/results/1366x768/lab-Foil/trace.json                                     28255 1    
+qa/ui-audit/results/1366x768/lab-Hanko/trace.json                                    18699 1    
+qa/ui-audit/results/1366x768/lab-History/trace.json                                  18325 1    
+qa/ui-audit/results/1366x768/lab-ICC-proof/trace.json                                18987 1    
+qa/ui-audit/results/1366x768/lab-Kit-themes/trace.json                               18962 1    
+qa/ui-audit/results/1366x768/lab-Layers/trace.json                                   18998 1    
+qa/ui-audit/results/1366x768/lab-Layout-check/trace.json                             18542 1    
+qa/ui-audit/results/1366x768/lab-Lettering/trace.json                                19261 1    
+qa/ui-audit/results/1366x768/lab-Light-table/trace.json                              18928 1    
+qa/ui-audit/results/1366x768/lab-Mockups/trace.json                                  19596 1    
+qa/ui-audit/results/1366x768/lab-Print-check/trace.json                              18698 1    
+qa/ui-audit/results/1366x768/lab-Print-run/trace.json                                19626 1    
+qa/ui-audit/results/1366x768/lab-Rarity/trace.json                                   19339 1    
+qa/ui-audit/results/1366x768/lab-Recent/trace.json                                   18326 1    
+qa/ui-audit/results/1366x768/lab-Releases/trace.json                                 18827 1    
+qa/ui-audit/results/1366x768/lab-Search/trace.json                                   48338 1    
+qa/ui-audit/results/1366x768/lab-Series-names/trace.json                             18617 1    
+qa/ui-audit/results/1366x768/lab-Sticker-album/trace.json                            19668 1    
+qa/ui-audit/results/1366x768/lab-Surfaces/trace.json                                 19080 1    
+qa/ui-audit/results/1366x768/lab-Templates/trace.json                                19322 1    
+qa/ui-audit/results/1366x768/lab-Variations/trace.json                               23312 1    
+qa/ui-audit/results/1366x768/lab-Vectors/trace.json                                  18214 1    
+qa/ui-audit/results/1366x768/lab-Vintage-print/trace.json                            19170 1    
+qa/ui-audit/results/1366x768/layer-tools/trace.json                                  53093 1    
+qa/ui-audit/results/1366x768/looks/trace.json                                        59202 1    
+qa/ui-audit/results/1366x768/MenuAssetLib89/trace.json                               22119 1    
+qa/ui-audit/results/1366x768/menu-card-back/trace.json                               32625 1    
+qa/ui-audit/results/1366x768/menu-header/trace.json                                  62899 1    
+qa/ui-audit/results/1366x768/menu-kit/trace.json                                     24537 1    
+qa/ui-audit/results/1366x768/menu-liner/trace.json                                   52248 1    
+qa/ui-audit/results/1366x768/nested-btnFoilEditor48/trace.json                       64600 1    
+qa/ui-audit/results/1366x768/nested-btnJpColourStudio74/trace.json                  105186 1    
+qa/ui-audit/results/1366x768/nested-btnOpenCoordSuite50/trace.json                   56366 1    
+qa/ui-audit/results/1366x768/nested-btnOpenPatternEncyclopaedia40/trace.json         43975 1    
+qa/ui-audit/results/1366x768/nested-btnOpenTypoStudio75/trace.json                  214666 1    
+qa/ui-audit/results/1366x768/nested-btnPrintCheckEdu41/trace.json                    36999 1    
+qa/ui-audit/results/1366x768/nested-btnVinylSim47/trace.json                         79803 1    
+qa/ui-audit/results/1366x768/nested-custom21/trace.json                              40896 1    
+qa/ui-audit/results/1366x768/ofuda/trace.json                                        33122 1    
+qa/ui-audit/results/1366x768/ofuda-catalogue/trace.json                              18088 1    
+qa/ui-audit/results/1366x768/ofuda-guides/trace.json                                 36500 1    
+qa/ui-audit/results/1366x768/open-btnAutosaveStatus/trace.json                       15648 1    
+qa/ui-audit/results/1366x768/open-btnBrowseCollections/trace.json                    18404 1    
+qa/ui-audit/results/1366x768/open-btnOpenFavourites/trace.json                       16294 1    
+qa/ui-audit/results/1366x768/open-btnOpenRecent/trace.json                           15992 1    
+qa/ui-audit/results/1366x768/open-createCatalogue/trace.json                         13909 1    
+qa/ui-audit/results/1366x768/open-createInkLibrary/trace.json                        30538 1    
+qa/ui-audit/results/1366x768/OpenDiagnostics/trace.json                              21577 1    
+qa/ui-audit/results/1366x768/OpenQuickTour/trace.json                                27653 1    
+qa/ui-audit/results/1366x768/OpenStartScreen/trace.json                              21949 1    
+qa/ui-audit/results/1366x768/output-Card/trace.json                                  17224 1    
+qa/ui-audit/results/1366x768/output-Ofuda/trace.json                                 20218 1    
+qa/ui-audit/results/1366x768/output-Seal/trace.json                                  16897 1    
+qa/ui-audit/results/1366x768/patterns/trace.json                                     63477 1    
+qa/ui-audit/results/1366x768/photo-tools/trace.json                                  59950 1    
+qa/ui-audit/results/1366x768/plate-controls/trace.json                               68367 1    
+qa/ui-audit/results/1366x768/preflight-detail/trace.json                             18934 1    
+qa/ui-audit/results/1366x768/present/trace.json                                      25027 1    
+qa/ui-audit/results/1366x768/print-options/trace.json                                24799 1    
+qa/ui-audit/results/1366x768/print-quantities/trace.json                             44239 1    
+qa/ui-audit/results/1366x768/prod-btnOpenCalibrate11/trace.json                      14841 1    
+qa/ui-audit/results/1366x768/prod-btnProdBoxStudio/trace.json                        15454 1    
+qa/ui-audit/results/1366x768/prod-preflight/trace.json                               18585 1    
+qa/ui-audit/results/1366x768/production/trace.json                                   40205 1    
+qa/ui-audit/results/1366x768/production-panels/trace.json                            20014 1    
+qa/ui-audit/results/1366x768/products/trace.json                                    136036 1    
+qa/ui-audit/results/1366x768/progress.json                                           10115 1    
+qa/ui-audit/results/1366x768/Projects/trace.json                                     23470 1    
+qa/ui-audit/results/1366x768/projects-saved/trace.json                               45454 1    
+qa/ui-audit/results/1366x768/project-tabs/trace.json                                 31028 1    
+qa/ui-audit/results/1366x768/project-views/trace.json                                33095 1    
+qa/ui-audit/results/1366x768/proof-before/trace.json                                 38364 1    
+qa/ui-audit/results/1366x768/quick-canvas/trace.json                                 20900 1    
+qa/ui-audit/results/1366x768/quick-start/trace.json                                  42650 1    
+qa/ui-audit/results/1366x768/sashiko-controls/trace.json                            104874 1    
+qa/ui-audit/results/1366x768/seal-conditional/trace.json                             67361 1    
+qa/ui-audit/results/1366x768/seal-grid/trace.json                                    30879 1    
+qa/ui-audit/results/1366x768/sections-card/trace.json                               215117 1    
+qa/ui-audit/results/1366x768/sections-seal/trace.json                               227472 1    
+qa/ui-audit/results/1366x768/series-dup/trace.json                                   63034 1    
+qa/ui-audit/results/1366x768/settings/trace.json                                     67580 1    
+qa/ui-audit/results/1366x768/ShowShortcuts/trace.json                                22209 1    
+qa/ui-audit/results/1366x768/source-library/trace.json                               32760 1    
+qa/ui-audit/results/1366x768/stage/trace.json                                        41586 1    
+qa/ui-audit/results/1366x768/stage-hover/trace.json                                  37372 1    
+qa/ui-audit/results/1366x768/Sticker/trace.json                                      70707 1    
+qa/ui-audit/results/1366x768/studio-tools/trace.json                                 44261 1    
+qa/ui-audit/results/1366x768/styles/trace.json                                      112464 1    
+qa/ui-audit/results/1366x768/template-save/trace.json                                33332 1    
+qa/ui-audit/results/1366x768/themes-en/trace.json                                    98559 1    
+qa/ui-audit/results/1366x768/tour/trace.json                                         56463 1    
+qa/ui-audit/results/1366x768/type-edit/trace.json                                    32178 1    
+qa/ui-audit/results/1366x768/view-options/trace.json                                109118 1    
+qa/ui-audit/results/1366x768/wizard/trace.json                                       37945 1    
+qa/ui-audit/results/1440x900/art/trace.json                                          45886 1    
+qa/ui-audit/results/1440x900/art-editor/trace.json                                   36363 1    
+qa/ui-audit/results/1440x900/asset-library/trace.json                                64888 1    
+qa/ui-audit/results/1440x900/bag-finishes/trace.json                                 43467 1    
+qa/ui-audit/results/1440x900/batch-import/trace.json                                 30157 1    
+qa/ui-audit/results/1440x900/batch-sample/trace.json                                 31430 1    
+qa/ui-audit/results/1440x900/borders-detail/trace.json                               52235 1    
+qa/ui-audit/results/1440x900/box-preview/trace.json                                  25152 1    
+qa/ui-audit/results/1440x900/builder-variants/trace.json                             53883 1    
+qa/ui-audit/results/1440x900/calibration/trace.json                                  15766 1    
+qa/ui-audit/results/1440x900/Card/trace.json                                         77941 1    
+qa/ui-audit/results/1440x900/card-conditional/trace.json                             83082 1    
+qa/ui-audit/results/1440x900/catalogue-views/trace.json                              25923 1    
+qa/ui-audit/results/1440x900/character-index/trace.json                              34668 1    
+qa/ui-audit/results/1440x900/character-tabs/trace.json                               84545 1    
+qa/ui-audit/results/1440x900/character-upload/trace.json                             24940 1    
+qa/ui-audit/results/1440x900/collector/trace.json                                    24290 1    
+qa/ui-audit/results/1440x900/context/trace.json                                      50448 1    
+qa/ui-audit/results/1440x900/create/trace.json                                       76029 1    
+qa/ui-audit/results/1440x900/desk-return/trace.json                                  57289 1    
+qa/ui-audit/results/1440x900/details/trace.json                                      29607 1    
+qa/ui-audit/results/1440x900/export/trace.json                                       20994 1    
+qa/ui-audit/results/1440x900/field-guide/trace.json                                  37266 1    
+qa/ui-audit/results/1440x900/fields-Artwork/trace.json                               34433 1    
+qa/ui-audit/results/1440x900/fields-back/trace.json                                 309217 1    
+qa/ui-audit/results/1440x900/fields-Bag-Studio/trace.json                            58711 1    
+qa/ui-audit/results/1440x900/fields-border/trace.json                               264678 1    
+qa/ui-audit/results/1440x900/fields-Builder/trace.json                               47616 1    
+qa/ui-audit/results/1440x900/fields-Card-fit/trace.json                              30076 1    
+qa/ui-audit/results/1440x900/fields-cexport/trace.json                              100218 1    
+qa/ui-audit/results/1440x900/fields-Collections/trace.json                           24926 1    
+qa/ui-audit/results/1440x900/fields-colors/trace.json                               312362 1    
+qa/ui-audit/results/1440x900/fields-Colourways/trace.json                            23899 1    
+qa/ui-audit/results/1440x900/fields-Compare-foils/trace.json                         53906 1    
+qa/ui-audit/results/1440x900/fields-Crests/trace.json                                26341 1    
+qa/ui-audit/results/1440x900/fields-Cuts/trace.json                                  21808 1    
+qa/ui-audit/results/1440x900/fields-export/trace.json                               122040 1    
+qa/ui-audit/results/1440x900/fields-Foil/trace.json                                  63033 1    
+qa/ui-audit/results/1440x900/fields-front/trace.json                                146881 1    
+qa/ui-audit/results/1440x900/fields-Hanko/trace.json                                 38748 1    
+qa/ui-audit/results/1440x900/fields-header/trace.json                               592195 1    
+qa/ui-audit/results/1440x900/fields-History/trace.json                               21322 1    
+qa/ui-audit/results/1440x900/fields-ICC-proof/trace.json                             50490 1    
+qa/ui-audit/results/1440x900/fields-Layers/trace.json                                36341 1    
+qa/ui-audit/results/1440x900/fields-Layout-check/trace.json                          37644 1    
+qa/ui-audit/results/1440x900/fields-Lettering/trace.json                             98156 1    
+qa/ui-audit/results/1440x900/fields-Light-table/trace.json                           54064 1    
+qa/ui-audit/results/1440x900/fields-Mockups/trace.json                               70484 1    
+qa/ui-audit/results/1440x900/fields-Print-check/trace.json                           30847 1    
+qa/ui-audit/results/1440x900/fields-Print-run/trace.json                             54700 1    
+qa/ui-audit/results/1440x900/fields-Rarity/trace.json                                45143 1    
+qa/ui-audit/results/1440x900/fields-Releases/trace.json                              44701 1    
+qa/ui-audit/results/1440x900/fields-Series-names/trace.json                          34406 1    
+qa/ui-audit/results/1440x900/fields-Sticker-album/trace.json                         73685 1    
+qa/ui-audit/results/1440x900/fields-style/trace.json                                355682 1    
+qa/ui-audit/results/1440x900/fields-Surfaces/trace.json                              47583 1    
+qa/ui-audit/results/1440x900/fields-Templates/trace.json                             47178 1    
+qa/ui-audit/results/1440x900/fields-text/trace.json                                 390491 1    
+qa/ui-audit/results/1440x900/fields-Vintage-print/trace.json                         54355 1    
+qa/ui-audit/results/1440x900/finder/trace.json                                       54637 1    
+qa/ui-audit/results/1440x900/fixture-bag/trace.json                                  33552 1    
+qa/ui-audit/results/1440x900/fixture-foil/trace.json                                 34908 1    
+qa/ui-audit/results/1440x900/fixture-mockup/trace.json                               24154 1    
+qa/ui-audit/results/1440x900/focus-tools/trace.json                                  45762 1    
+qa/ui-audit/results/1440x900/foil-adjust/trace.json                                  51500 1    
+qa/ui-audit/results/1440x900/font-change/trace.json                                  60882 1    
+qa/ui-audit/results/1440x900/guide-chapters/trace.json                               39519 1    
+qa/ui-audit/results/1440x900/guide-profile/trace.json                                57789 1    
+qa/ui-audit/results/1440x900/header/trace.json                                       22738 1    
+qa/ui-audit/results/1440x900/header-brand/trace.json                                 29539 1    
+qa/ui-audit/results/1440x900/header-tabs/trace.json                                  53892 1    
+qa/ui-audit/results/1440x900/historical/trace.json                                   19773 1    
+qa/ui-audit/results/1440x900/historical-faces/trace.json                             24252 1    
+qa/ui-audit/results/1440x900/history-version/trace.json                              29174 1    
+qa/ui-audit/results/1440x900/ink-filters/trace.json                                  85632 1    
+qa/ui-audit/results/1440x900/kit-previews/trace.json                                 72071 1    
+qa/ui-audit/results/1440x900/lab-Artwork/trace.json                                  18680 1    
+qa/ui-audit/results/1440x900/lab-Bag-Studio/trace.json                               19359 1    
+qa/ui-audit/results/1440x900/lab-Borders/trace.json                                  26949 1    
+qa/ui-audit/results/1440x900/lab-Builder/trace.json                                  21700 1    
+qa/ui-audit/results/1440x900/lab-Card-fit/trace.json                                 18770 1    
+qa/ui-audit/results/1440x900/lab-Character-library/trace.json                        20441 1    
+qa/ui-audit/results/1440x900/lab-Collections/trace.json                              21055 1    
+qa/ui-audit/results/1440x900/lab-Colourways/trace.json                               19625 1    
+qa/ui-audit/results/1440x900/lab-Compare-foils/trace.json                            19020 1    
+qa/ui-audit/results/1440x900/lab-Crests/trace.json                                   19454 1    
+qa/ui-audit/results/1440x900/lab-Cuts/trace.json                                     18560 1    
+qa/ui-audit/results/1440x900/lab-Favourites/trace.json                               89863 1    
+qa/ui-audit/results/1440x900/lab-Foil/trace.json                                     28229 1    
+qa/ui-audit/results/1440x900/lab-Hanko/trace.json                                    18699 1    
+qa/ui-audit/results/1440x900/lab-History/trace.json                                  18320 1    
+qa/ui-audit/results/1440x900/lab-ICC-proof/trace.json                                19142 1    
+qa/ui-audit/results/1440x900/lab-Kit-themes/trace.json                               18904 1    
+qa/ui-audit/results/1440x900/lab-Layers/trace.json                                   18999 1    
+qa/ui-audit/results/1440x900/lab-Layout-check/trace.json                             18543 1    
+qa/ui-audit/results/1440x900/lab-Lettering/trace.json                                19262 1    
+qa/ui-audit/results/1440x900/lab-Light-table/trace.json                              19036 1    
+qa/ui-audit/results/1440x900/lab-Mockups/trace.json                                  19802 1    
+qa/ui-audit/results/1440x900/lab-Print-check/trace.json                              18783 1    
+qa/ui-audit/results/1440x900/lab-Print-run/trace.json                                19660 1    
+qa/ui-audit/results/1440x900/lab-Rarity/trace.json                                   19501 1    
+qa/ui-audit/results/1440x900/lab-Recent/trace.json                                   18326 1    
+qa/ui-audit/results/1440x900/lab-Releases/trace.json                                 18889 1    
+qa/ui-audit/results/1440x900/lab-Search/trace.json                                   48339 1    
+qa/ui-audit/results/1440x900/lab-Series-names/trace.json                             18623 1    
+qa/ui-audit/results/1440x900/lab-Sticker-album/trace.json                            19680 1    
+qa/ui-audit/results/1440x900/lab-Surfaces/trace.json                                 19081 1    
+qa/ui-audit/results/1440x900/lab-Templates/trace.json                                19322 1    
+qa/ui-audit/results/1440x900/lab-Variations/trace.json                               23318 1    
+qa/ui-audit/results/1440x900/lab-Vectors/trace.json                                  18251 1    
+qa/ui-audit/results/1440x900/lab-Vintage-print/trace.json                            19171 1    
+qa/ui-audit/results/1440x900/layer-tools/trace.json                                  53274 1    
+qa/ui-audit/results/1440x900/looks/trace.json                                        59217 1    
+qa/ui-audit/results/1440x900/MenuAssetLib89/trace.json                               22116 1    
+qa/ui-audit/results/1440x900/menu-card-back/trace.json                               32626 1    
+qa/ui-audit/results/1440x900/menu-header/trace.json                                  62899 1    
+qa/ui-audit/results/1440x900/menu-kit/trace.json                                     24541 1    
+qa/ui-audit/results/1440x900/menu-liner/trace.json                                   52245 1    
+qa/ui-audit/results/1440x900/nested-btnFoilEditor48/trace.json                       64386 1    
+qa/ui-audit/results/1440x900/nested-btnJpColourStudio74/trace.json                  103920 1    
+qa/ui-audit/results/1440x900/nested-btnOpenCoordSuite50/trace.json                   56870 1    
+qa/ui-audit/results/1440x900/nested-btnOpenPatternEncyclopaedia40/trace.json         43999 1    
+qa/ui-audit/results/1440x900/nested-btnOpenTypoStudio75/trace.json                  213639 1    
+qa/ui-audit/results/1440x900/nested-btnPrintCheckEdu41/trace.json                    37169 1    
+qa/ui-audit/results/1440x900/nested-btnVinylSim47/trace.json                         78304 1    
+qa/ui-audit/results/1440x900/nested-custom21/trace.json                              40824 1    
+qa/ui-audit/results/1440x900/ofuda/trace.json                                        32155 1    
+qa/ui-audit/results/1440x900/ofuda-catalogue/trace.json                              17658 1    
+qa/ui-audit/results/1440x900/ofuda-guides/trace.json                                 35949 1    
+qa/ui-audit/results/1440x900/open-btnAutosaveStatus/trace.json                       15644 1    
+qa/ui-audit/results/1440x900/open-btnBrowseCollections/trace.json                    18439 1    
+qa/ui-audit/results/1440x900/open-btnOpenFavourites/trace.json                       16328 1    
+qa/ui-audit/results/1440x900/open-btnOpenRecent/trace.json                           16031 1    
+qa/ui-audit/results/1440x900/open-createCatalogue/trace.json                         13949 1    
+qa/ui-audit/results/1440x900/open-createInkLibrary/trace.json                        29721 1    
+qa/ui-audit/results/1440x900/OpenDiagnostics/trace.json                              21574 1    
+qa/ui-audit/results/1440x900/OpenQuickTour/trace.json                                27652 1    
+qa/ui-audit/results/1440x900/OpenStartScreen/trace.json                              21946 1    
+qa/ui-audit/results/1440x900/output-Card/trace.json                                  17227 1    
+qa/ui-audit/results/1440x900/output-Ofuda/trace.json                                 20221 1    
+qa/ui-audit/results/1440x900/output-Seal/trace.json                                  16899 1    
+qa/ui-audit/results/1440x900/patterns/trace.json                                     62916 1    
+qa/ui-audit/results/1440x900/photo-tools/trace.json                                  60573 1    
+qa/ui-audit/results/1440x900/plate-controls/trace.json                               68585 1    
+qa/ui-audit/results/1440x900/preflight-detail/trace.json                             18936 1    
+qa/ui-audit/results/1440x900/present/trace.json                                      25027 1    
+qa/ui-audit/results/1440x900/print-options/trace.json                                24835 1    
+qa/ui-audit/results/1440x900/print-quantities/trace.json                             44438 1    
+qa/ui-audit/results/1440x900/prod-btnOpenCalibrate11/trace.json                      14844 1    
+qa/ui-audit/results/1440x900/prod-btnProdBoxStudio/trace.json                        15456 1    
+qa/ui-audit/results/1440x900/prod-preflight/trace.json                               15431 1    
+qa/ui-audit/results/1440x900/production/trace.json                                   40213 1    
+qa/ui-audit/results/1440x900/production-panels/trace.json                            20018 1    
+qa/ui-audit/results/1440x900/products/trace.json                                    136044 1    
+qa/ui-audit/results/1440x900/progress.json                                           10167 1    
+qa/ui-audit/results/1440x900/Projects/trace.json                                     23474 1    
+qa/ui-audit/results/1440x900/projects-saved/trace.json                               45450 1    
+qa/ui-audit/results/1440x900/project-tabs/trace.json                                 31017 1    
+qa/ui-audit/results/1440x900/project-views/trace.json                                33078 1    
+qa/ui-audit/results/1440x900/proof-before/trace.json                                 38355 1    
+qa/ui-audit/results/1440x900/quick-canvas/trace.json                                 20883 1    
+qa/ui-audit/results/1440x900/quick-start/trace.json                                  42684 1    
+qa/ui-audit/results/1440x900/sashiko-controls/trace.json                            106951 1    
+qa/ui-audit/results/1440x900/seal-conditional/trace.json                             66527 1    
+qa/ui-audit/results/1440x900/seal-grid/trace.json                                    30883 1    
+qa/ui-audit/results/1440x900/sections-card/trace.json                               214920 1    
+qa/ui-audit/results/1440x900/sections-seal/trace.json                               228361 1    
+qa/ui-audit/results/1440x900/series-dup/trace.json                                   62911 1    
+qa/ui-audit/results/1440x900/settings/trace.json                                     67174 1    
+qa/ui-audit/results/1440x900/ShowShortcuts/trace.json                                22206 1    
+qa/ui-audit/results/1440x900/source-library/trace.json                               32767 1    
+qa/ui-audit/results/1440x900/stage/trace.json                                        41592 1    
+qa/ui-audit/results/1440x900/stage-hover/trace.json                                  37369 1    
+qa/ui-audit/results/1440x900/Sticker/trace.json                                      71182 1    
+qa/ui-audit/results/1440x900/studio-tools/trace.json                                 44268 1    
+qa/ui-audit/results/1440x900/styles/trace.json                                      112083 1    
+qa/ui-audit/results/1440x900/template-save/trace.json                                33330 1    
+qa/ui-audit/results/1440x900/themes-en/trace.json                                    98573 1    
+qa/ui-audit/results/1440x900/themes-ja/trace.json                                    99144 1    
+qa/ui-audit/results/1440x900/tour/trace.json                                         56474 1    
+qa/ui-audit/results/1440x900/type-edit/trace.json                                    32178 1    
+qa/ui-audit/results/1440x900/view-options/trace.json                                109133 1    
+qa/ui-audit/results/1440x900/wizard/trace.json                                       37948 1    
+qa/ui-audit/results/1920x1080/art/trace.json                                         45094 1    
+qa/ui-audit/results/1920x1080/art-editor/trace.json                                  38629 1    
+qa/ui-audit/results/1920x1080/asset-library/trace.json                               64898 1    
+qa/ui-audit/results/1920x1080/bag-finishes/trace.json                                43479 1    
+qa/ui-audit/results/1920x1080/batch-import/trace.json                                31950 1    
+qa/ui-audit/results/1920x1080/batch-sample/trace.json                                33225 1    
+qa/ui-audit/results/1920x1080/borders-detail/trace.json                              52091 1    
+qa/ui-audit/results/1920x1080/box-preview/trace.json                                 26565 1    
+qa/ui-audit/results/1920x1080/builder-variants/trace.json                            53927 1    
+qa/ui-audit/results/1920x1080/calibration/trace.json                                 17172 1    
+qa/ui-audit/results/1920x1080/Card/trace.json                                        87205 1    
+qa/ui-audit/results/1920x1080/card-conditional/trace.json                            89512 1    
+qa/ui-audit/results/1920x1080/catalogue-views/trace.json                             25550 1    
+qa/ui-audit/results/1920x1080/character-index/trace.json                             34485 1    
+qa/ui-audit/results/1920x1080/character-tabs/trace.json                              84899 1    
+qa/ui-audit/results/1920x1080/character-upload/trace.json                            24858 1    
+qa/ui-audit/results/1920x1080/collector/trace.json                                   24294 1    
+qa/ui-audit/results/1920x1080/context/trace.json                                     50456 1    
+qa/ui-audit/results/1920x1080/create/trace.json                                      75262 1    
+qa/ui-audit/results/1920x1080/desk-return/trace.json                                 61736 1    
+qa/ui-audit/results/1920x1080/details/trace.json                                     29615 1    
+qa/ui-audit/results/1920x1080/export/trace.json                                      21005 1    
+qa/ui-audit/results/1920x1080/field-guide/trace.json                                 37274 1    
+qa/ui-audit/results/1920x1080/fields-Artwork/trace.json                              34631 1    
+qa/ui-audit/results/1920x1080/fields-back/trace.json                                322644 1    
+qa/ui-audit/results/1920x1080/fields-Bag-Studio/trace.json                           57147 1    
+qa/ui-audit/results/1920x1080/fields-border/trace.json                              276788 1    
+qa/ui-audit/results/1920x1080/fields-Builder/trace.json                              47159 1    
+qa/ui-audit/results/1920x1080/fields-Card-fit/trace.json                             30087 1    
+qa/ui-audit/results/1920x1080/fields-cexport/trace.json                             108898 1    
+qa/ui-audit/results/1920x1080/fields-Collections/trace.json                          24933 1    
+qa/ui-audit/results/1920x1080/fields-colors/trace.json                              335586 1    
+qa/ui-audit/results/1920x1080/fields-Colourways/trace.json                           23906 1    
+qa/ui-audit/results/1920x1080/fields-Compare-foils/trace.json                        52516 1    
+qa/ui-audit/results/1920x1080/fields-Crests/trace.json                               26350 1    
+qa/ui-audit/results/1920x1080/fields-Cuts/trace.json                                 21737 1    
+qa/ui-audit/results/1920x1080/fields-export/trace.json                              133598 1    
+qa/ui-audit/results/1920x1080/fields-Foil/trace.json                                 62272 1    
+qa/ui-audit/results/1920x1080/fields-front/trace.json                               154049 1    
+qa/ui-audit/results/1920x1080/fields-Hanko/trace.json                                38758 1    
+qa/ui-audit/results/1920x1080/fields-header/trace.json                              621623 1    
+qa/ui-audit/results/1920x1080/fields-History/trace.json                              21343 1    
+qa/ui-audit/results/1920x1080/fields-ICC-proof/trace.json                            50285 1    
+qa/ui-audit/results/1920x1080/fields-Layers/trace.json                               36354 1    
+qa/ui-audit/results/1920x1080/fields-Layout-check/trace.json                         37654 1    
+qa/ui-audit/results/1920x1080/fields-Lettering/trace.json                            97943 1    
+qa/ui-audit/results/1920x1080/fields-Light-table/trace.json                          52070 1    
+qa/ui-audit/results/1920x1080/fields-Mockups/trace.json                              68276 1    
+qa/ui-audit/results/1920x1080/fields-Print-check/trace.json                          30993 1    
+qa/ui-audit/results/1920x1080/fields-Print-run/trace.json                            55015 1    
+qa/ui-audit/results/1920x1080/fields-Rarity/trace.json                               43820 1    
+qa/ui-audit/results/1920x1080/fields-Releases/trace.json                             44312 1    
+qa/ui-audit/results/1920x1080/fields-Series-names/trace.json                         34419 1    
+qa/ui-audit/results/1920x1080/fields-Sticker-album/trace.json                        74451 1    
+qa/ui-audit/results/1920x1080/fields-style/trace.json                               371693 1    
+qa/ui-audit/results/1920x1080/fields-Surfaces/trace.json                             47597 1    
+qa/ui-audit/results/1920x1080/fields-Templates/trace.json                            47195 1    
+qa/ui-audit/results/1920x1080/fields-text/trace.json                                414714 1    
+qa/ui-audit/results/1920x1080/fields-Vintage-print/trace.json                        54376 1    
+qa/ui-audit/results/1920x1080/finder/trace.json                                      54646 1    
+qa/ui-audit/results/1920x1080/fixture-bag/trace.json                                 32939 1    
+qa/ui-audit/results/1920x1080/fixture-foil/trace.json                                34629 1    
+qa/ui-audit/results/1920x1080/fixture-mockup/trace.json                              23750 1    
+qa/ui-audit/results/1920x1080/focus-tools/trace.json                                 47740 1    
+qa/ui-audit/results/1920x1080/foil-adjust/trace.json                                 50754 1    
+qa/ui-audit/results/1920x1080/font-change/trace.json                                 65089 1    
+qa/ui-audit/results/1920x1080/guide-chapters/trace.json                              39607 1    
+qa/ui-audit/results/1920x1080/guide-profile/trace.json                               57803 1    
+qa/ui-audit/results/1920x1080/header/trace.json                                      22587 1    
+qa/ui-audit/results/1920x1080/header-brand/trace.json                                29392 1    
+qa/ui-audit/results/1920x1080/header-tabs/trace.json                                 53911 1    
+qa/ui-audit/results/1920x1080/historical/trace.json                                  19770 1    
+qa/ui-audit/results/1920x1080/historical-faces/trace.json                            23154 1    
+qa/ui-audit/results/1920x1080/history-version/trace.json                             29213 1    
+qa/ui-audit/results/1920x1080/ink-filters/trace.json                                 85641 1    
+qa/ui-audit/results/1920x1080/kit-previews/trace.json                                76974 1    
+qa/ui-audit/results/1920x1080/lab-Artwork/trace.json                                 18725 1    
+qa/ui-audit/results/1920x1080/lab-Bag-Studio/trace.json                              19211 1    
+qa/ui-audit/results/1920x1080/lab-Borders/trace.json                                 26960 1    
+qa/ui-audit/results/1920x1080/lab-Builder/trace.json                                 21714 1    
+qa/ui-audit/results/1920x1080/lab-Card-fit/trace.json                                18777 1    
+qa/ui-audit/results/1920x1080/lab-Character-library/trace.json                       20402 1    
+qa/ui-audit/results/1920x1080/lab-Collections/trace.json                             21062 1    
+qa/ui-audit/results/1920x1080/lab-Colourways/trace.json                              19628 1    
+qa/ui-audit/results/1920x1080/lab-Compare-foils/trace.json                           18869 1    
+qa/ui-audit/results/1920x1080/lab-Crests/trace.json                                  19461 1    
+qa/ui-audit/results/1920x1080/lab-Cuts/trace.json                                    18529 1    
+qa/ui-audit/results/1920x1080/lab-Favourites/trace.json                              89783 1    
+qa/ui-audit/results/1920x1080/lab-Foil/trace.json                                    28139 1    
+qa/ui-audit/results/1920x1080/lab-Hanko/trace.json                                   18706 1    
+qa/ui-audit/results/1920x1080/lab-History/trace.json                                 18335 1    
+qa/ui-audit/results/1920x1080/lab-ICC-proof/trace.json                               19122 1    
+qa/ui-audit/results/1920x1080/lab-Kit-themes/trace.json                              18911 1    
+qa/ui-audit/results/1920x1080/lab-Layers/trace.json                                  19006 1    
+qa/ui-audit/results/1920x1080/lab-Layout-check/trace.json                            18550 1    
+qa/ui-audit/results/1920x1080/lab-Lettering/trace.json                               19363 1    
+qa/ui-audit/results/1920x1080/lab-Light-table/trace.json                             18819 1    
+qa/ui-audit/results/1920x1080/lab-Mockups/trace.json                                 19608 1    
+qa/ui-audit/results/1920x1080/lab-Print-check/trace.json                             18826 1    
+qa/ui-audit/results/1920x1080/lab-Print-run/trace.json                               19705 1    
+qa/ui-audit/results/1920x1080/lab-Rarity/trace.json                                  19284 1    
+qa/ui-audit/results/1920x1080/lab-Recent/trace.json                                  18333 1    
+qa/ui-audit/results/1920x1080/lab-Releases/trace.json                                18841 1    
+qa/ui-audit/results/1920x1080/lab-Search/trace.json                                  48346 1    
+qa/ui-audit/results/1920x1080/lab-Series-names/trace.json                            18625 1    
+qa/ui-audit/results/1920x1080/lab-Sticker-album/trace.json                           19745 1    
+qa/ui-audit/results/1920x1080/lab-Surfaces/trace.json                                19089 1    
+qa/ui-audit/results/1920x1080/lab-Templates/trace.json                               19329 1    
+qa/ui-audit/results/1920x1080/lab-Variations/trace.json                              23320 1    
+qa/ui-audit/results/1920x1080/lab-Vectors/trace.json                                 18285 1    
+qa/ui-audit/results/1920x1080/lab-Vintage-print/trace.json                           19178 1    
+qa/ui-audit/results/1920x1080/layer-tools/trace.json                                 53065 1    
+qa/ui-audit/results/1920x1080/looks/trace.json                                       59222 1    
+qa/ui-audit/results/1920x1080/MenuAssetLib89/trace.json                              22126 1    
+qa/ui-audit/results/1920x1080/menu-card-back/trace.json                              33332 1    
+qa/ui-audit/results/1920x1080/menu-header/trace.json                                 67112 1    
+qa/ui-audit/results/1920x1080/menu-kit/trace.json                                    24545 1    
+qa/ui-audit/results/1920x1080/menu-liner/trace.json                                  52253 1    
+qa/ui-audit/results/1920x1080/nested-btnFoilEditor48/trace.json                      63638 1    
+qa/ui-audit/results/1920x1080/nested-btnJpColourStudio74/trace.json                 103944 1    
+qa/ui-audit/results/1920x1080/nested-btnOpenCoordSuite50/trace.json                  56488 1    
+qa/ui-audit/results/1920x1080/nested-btnOpenPatternEncyclopaedia40/trace.json        44009 1    
+qa/ui-audit/results/1920x1080/nested-btnOpenTypoStudio75/trace.json                 213016 1    
+qa/ui-audit/results/1920x1080/nested-btnPrintCheckEdu41/trace.json                   37299 1    
+qa/ui-audit/results/1920x1080/nested-btnVinylSim47/trace.json                        78334 1    
+qa/ui-audit/results/1920x1080/nested-custom21/trace.json                             40555 1    
+qa/ui-audit/results/1920x1080/ofuda/trace.json                                       32180 1    
+qa/ui-audit/results/1920x1080/ofuda-catalogue/trace.json                             17668 1    
+qa/ui-audit/results/1920x1080/ofuda-guides/trace.json                                35961 1    
+qa/ui-audit/results/1920x1080/open-btnAutosaveStatus/trace.json                      15654 1    
+qa/ui-audit/results/1920x1080/open-btnBrowseCollections/trace.json                   18129 1    
+qa/ui-audit/results/1920x1080/open-btnOpenFavourites/trace.json                      16348 1    
+qa/ui-audit/results/1920x1080/open-btnOpenRecent/trace.json                          16046 1    
+qa/ui-audit/results/1920x1080/open-createCatalogue/trace.json                        13564 1    
+qa/ui-audit/results/1920x1080/open-createInkLibrary/trace.json                       29724 1    
+qa/ui-audit/results/1920x1080/OpenDiagnostics/trace.json                             21584 1    
+qa/ui-audit/results/1920x1080/OpenQuickTour/trace.json                               27664 1    
+qa/ui-audit/results/1920x1080/OpenStartScreen/trace.json                             21956 1    
+qa/ui-audit/results/1920x1080/output-Card/trace.json                                 18630 1    
+qa/ui-audit/results/1920x1080/output-Ofuda/trace.json                                21624 1    
+qa/ui-audit/results/1920x1080/output-Seal/trace.json                                 18302 1    
+qa/ui-audit/results/1920x1080/patterns/trace.json                                    62797 1    
+qa/ui-audit/results/1920x1080/photo-tools/trace.json                                 62858 1    
+qa/ui-audit/results/1920x1080/plate-controls/trace.json                              72729 1    
+qa/ui-audit/results/1920x1080/preflight-detail/trace.json                            20343 1    
+qa/ui-audit/results/1920x1080/present/trace.json                                     25037 1    
+qa/ui-audit/results/1920x1080/print-options/trace.json                               24812 1    
+qa/ui-audit/results/1920x1080/print-quantities/trace.json                            44675 1    
+qa/ui-audit/results/1920x1080/prod-btnOpenCalibrate11/trace.json                     16248 1    
+qa/ui-audit/results/1920x1080/prod-btnProdBoxStudio/trace.json                       16860 1    
+qa/ui-audit/results/1920x1080/prod-preflight/trace.json                              16835 1    
+qa/ui-audit/results/1920x1080/production/trace.json                                  47406 1    
+qa/ui-audit/results/1920x1080/production-panels/trace.json                           22122 1    
+qa/ui-audit/results/1920x1080/products/trace.json                                   151481 1    
+qa/ui-audit/results/1920x1080/progress.json                                          10115 1    
+qa/ui-audit/results/1920x1080/Projects/trace.json                                    23485 1    
+qa/ui-audit/results/1920x1080/projects-saved/trace.json                              45459 1    
+qa/ui-audit/results/1920x1080/project-tabs/trace.json                                31026 1    
+qa/ui-audit/results/1920x1080/project-views/trace.json                               33103 1    
+qa/ui-audit/results/1920x1080/proof-before/trace.json                                38366 1    
+qa/ui-audit/results/1920x1080/quick-canvas/trace.json                                20892 1    
+qa/ui-audit/results/1920x1080/quick-start/trace.json                                 42336 1    
+qa/ui-audit/results/1920x1080/sashiko-controls/trace.json                           105131 1    
+qa/ui-audit/results/1920x1080/seal-conditional/trace.json                            71468 1    
+qa/ui-audit/results/1920x1080/seal-grid/trace.json                                   30881 1    
+qa/ui-audit/results/1920x1080/sections-card/trace.json                              231506 1    
+qa/ui-audit/results/1920x1080/sections-seal/trace.json                              245490 1    
+qa/ui-audit/results/1920x1080/series-dup/trace.json                                  67476 1    
+qa/ui-audit/results/1920x1080/settings/trace.json                                    67176 1    
+qa/ui-audit/results/1920x1080/ShowShortcuts/trace.json                               22216 1    
+qa/ui-audit/results/1920x1080/source-library/trace.json                              32762 1    
+qa/ui-audit/results/1920x1080/stage/trace.json                                       41611 1    
+qa/ui-audit/results/1920x1080/stage-hover/trace.json                                 37375 1    
+qa/ui-audit/results/1920x1080/Sticker/trace.json                                     79417 1    
+qa/ui-audit/results/1920x1080/studio-tools/trace.json                                49176 1    
+qa/ui-audit/results/1920x1080/styles/trace.json                                     119331 1    
+qa/ui-audit/results/1920x1080/template-save/trace.json                               33341 1    
+qa/ui-audit/results/1920x1080/themes-en/trace.json                                   98579 1    
+qa/ui-audit/results/1920x1080/tour/trace.json                                        56482 1    
+qa/ui-audit/results/1920x1080/type-edit/trace.json                                   32183 1    
+qa/ui-audit/results/1920x1080/view-options/trace.json                               113665 1    
+qa/ui-audit/results/1920x1080/wizard/trace.json                                      37973 1    
+qa/ui-audit/results/390x844/art/trace.json                                           44961 1    
+qa/ui-audit/results/390x844/art-editor/trace.json                                    35776 1    
+qa/ui-audit/results/390x844/asset-library/trace.json                                 65661 1    
+qa/ui-audit/results/390x844/bag-finishes/trace.json                                  27393 1    
+qa/ui-audit/results/390x844/batch-import/trace.json                                  44808 1    
+qa/ui-audit/results/390x844/batch-sample/trace.json                                  46173 1    
+qa/ui-audit/results/390x844/borders-detail/trace.json                                42166 1    
+qa/ui-audit/results/390x844/box-preview/trace.json                                   31663 1    
+qa/ui-audit/results/390x844/builder-variants/trace.json                              38892 1    
+qa/ui-audit/results/390x844/calibration/trace.json                                   15787 1    
+qa/ui-audit/results/390x844/Card/trace.json                                          78130 1    
+qa/ui-audit/results/390x844/card-conditional/trace.json                              84645 1    
+qa/ui-audit/results/390x844/catalogue-views/trace.json                               30076 1    
+qa/ui-audit/results/390x844/character-index/trace.json                               24906 1    
+qa/ui-audit/results/390x844/character-tabs/trace.json                                58056 1    
+qa/ui-audit/results/390x844/character-upload/trace.json                              18963 1    
+qa/ui-audit/results/390x844/collector/trace.json                                     23199 1    
+qa/ui-audit/results/390x844/context/trace.json                                       47189 1    
+qa/ui-audit/results/390x844/create/trace.json                                        72437 1    
+qa/ui-audit/results/390x844/details/trace.json                                       28426 1    
+qa/ui-audit/results/390x844/export/trace.json                                        21320 1    
+qa/ui-audit/results/390x844/field-guide/trace.json                                   35266 1    
+qa/ui-audit/results/390x844/fields-Artwork/trace.json                                20744 1    
+qa/ui-audit/results/390x844/fields-back/trace.json                                  309290 1    
+qa/ui-audit/results/390x844/fields-Bag-Studio/trace.json                             37087 1    
+qa/ui-audit/results/390x844/fields-border/trace.json                                267986 1    
+qa/ui-audit/results/390x844/fields-Builder/trace.json                                32378 1    
+qa/ui-audit/results/390x844/fields-Card-fit/trace.json                               19304 1    
+qa/ui-audit/results/390x844/fields-cexport/trace.json                               106004 1    
+qa/ui-audit/results/390x844/fields-Collections/trace.json                            19120 1    
+qa/ui-audit/results/390x844/fields-colors/trace.json                                306322 1    
+qa/ui-audit/results/390x844/fields-Colourways/trace.json                             17607 1    
+qa/ui-audit/results/390x844/fields-Compare-foils/trace.json                          34005 1    
+qa/ui-audit/results/390x844/fields-Crests/trace.json                                 18039 1    
+qa/ui-audit/results/390x844/fields-Cuts/trace.json                                   14346 1    
+qa/ui-audit/results/390x844/fields-export/trace.json                                130706 1    
+qa/ui-audit/results/390x844/fields-Foil/trace.json                                   47326 1    
+qa/ui-audit/results/390x844/fields-front/trace.json                                 152189 1    
+qa/ui-audit/results/390x844/fields-Hanko/trace.json                                  24698 1    
+qa/ui-audit/results/390x844/fields-header/trace.json                                592572 1    
+qa/ui-audit/results/390x844/fields-History/trace.json                                14064 1    
+qa/ui-audit/results/390x844/fields-ICC-proof/trace.json                              28896 1    
+qa/ui-audit/results/390x844/fields-Layers/trace.json                                 24580 1    
+qa/ui-audit/results/390x844/fields-Layout-check/trace.json                           22602 1    
+qa/ui-audit/results/390x844/fields-Lettering/trace.json                              60531 1    
+qa/ui-audit/results/390x844/fields-Light-table/trace.json                            31694 1    
+qa/ui-audit/results/390x844/fields-Mockups/trace.json                                40429 1    
+qa/ui-audit/results/390x844/fields-Print-check/trace.json                            19143 1    
+qa/ui-audit/results/390x844/fields-Print-run/trace.json                              37930 1    
+qa/ui-audit/results/390x844/fields-Rarity/trace.json                                 30223 1    
+qa/ui-audit/results/390x844/fields-Releases/trace.json                               25983 1    
+qa/ui-audit/results/390x844/fields-Series-names/trace.json                           22618 1    
+qa/ui-audit/results/390x844/fields-Sticker-album/trace.json                          48208 1    
+qa/ui-audit/results/390x844/fields-style/trace.json                                 331362 1    
+qa/ui-audit/results/390x844/fields-Surfaces/trace.json                               34898 1    
+qa/ui-audit/results/390x844/fields-Templates/trace.json                              31035 1    
+qa/ui-audit/results/390x844/fields-text/trace.json                                  408948 1    
+qa/ui-audit/results/390x844/fields-Vintage-print/trace.json                          35551 1    
+qa/ui-audit/results/390x844/finder/trace.json                                        45512 1    
+qa/ui-audit/results/390x844/fixture-bag/trace.json                                   21882 1    
+qa/ui-audit/results/390x844/fixture-foil/trace.json                                  26339 1    
+qa/ui-audit/results/390x844/fixture-mockup/trace.json                                16603 1    
+qa/ui-audit/results/390x844/focus-tools/trace.json                                   47736 1    
+qa/ui-audit/results/390x844/foil-adjust/trace.json                                   51132 1    
+qa/ui-audit/results/390x844/font-change/trace.json                                   62929 1    
+qa/ui-audit/results/390x844/guide-chapters/trace.json                                45078 1    
+qa/ui-audit/results/390x844/guide-profile/trace.json                                 56352 1    
+qa/ui-audit/results/390x844/header/trace.json                                        16485 1    
+qa/ui-audit/results/390x844/header-brand/trace.json                                  20627 1    
+qa/ui-audit/results/390x844/header-tabs/trace.json                                   54006 1    
+qa/ui-audit/results/390x844/historical/trace.json                                    20668 1    
+qa/ui-audit/results/390x844/historical-faces/trace.json                              31406 1    
+qa/ui-audit/results/390x844/history-version/trace.json                               17484 1    
+qa/ui-audit/results/390x844/ink-filters/trace.json                                   87277 1    
+qa/ui-audit/results/390x844/kit-previews/trace.json                                  74678 1    
+qa/ui-audit/results/390x844/lab-Artwork/trace.json                                   13677 1    
+qa/ui-audit/results/390x844/lab-Bag-Studio/trace.json                                14279 1    
+qa/ui-audit/results/390x844/lab-Borders/trace.json                                   22100 1    
+qa/ui-audit/results/390x844/lab-Builder/trace.json                                   16267 1    
+qa/ui-audit/results/390x844/lab-Card-fit/trace.json                                  14037 1    
+qa/ui-audit/results/390x844/lab-Character-library/trace.json                         16004 1    
+qa/ui-audit/results/390x844/lab-Collections/trace.json                               16675 1    
+qa/ui-audit/results/390x844/lab-Colourways/trace.json                                15048 1    
+qa/ui-audit/results/390x844/lab-Compare-foils/trace.json                             14413 1    
+qa/ui-audit/results/390x844/lab-Crests/trace.json                                    14855 1    
+qa/ui-audit/results/390x844/lab-Cuts/trace.json                                      13412 1    
+qa/ui-audit/results/390x844/lab-Favourites/trace.json                                80097 1    
+qa/ui-audit/results/390x844/lab-Foil/trace.json                                      23780 1    
+qa/ui-audit/results/390x844/lab-Hanko/trace.json                                     14024 1    
+qa/ui-audit/results/390x844/lab-History/trace.json                                   13265 1    
+qa/ui-audit/results/390x844/lab-ICC-proof/trace.json                                 13986 1    
+qa/ui-audit/results/390x844/lab-Kit-themes/trace.json                                14188 1    
+qa/ui-audit/results/390x844/lab-Layers/trace.json                                    14442 1    
+qa/ui-audit/results/390x844/lab-Layout-check/trace.json                              13756 1    
+qa/ui-audit/results/390x844/lab-Lettering/trace.json                                 14375 1    
+qa/ui-audit/results/390x844/lab-Light-table/trace.json                               14031 1    
+qa/ui-audit/results/390x844/lab-Mockups/trace.json                                   14504 1    
+qa/ui-audit/results/390x844/lab-Print-check/trace.json                               13682 1    
+qa/ui-audit/results/390x844/lab-Print-run/trace.json                                 14957 1    
+qa/ui-audit/results/390x844/lab-Rarity/trace.json                                    14773 1    
+qa/ui-audit/results/390x844/lab-Recent/trace.json                                    13556 1    
+qa/ui-audit/results/390x844/lab-Releases/trace.json                                  14035 1    
+qa/ui-audit/results/390x844/lab-Search/trace.json                                    43558 1    
+qa/ui-audit/results/390x844/lab-Series-names/trace.json                              14090 1    
+qa/ui-audit/results/390x844/lab-Sticker-album/trace.json                             15088 1    
+qa/ui-audit/results/390x844/lab-Surfaces/trace.json                                  14143 1    
+qa/ui-audit/results/390x844/lab-Templates/trace.json                                 14437 1    
+qa/ui-audit/results/390x844/lab-Variations/trace.json                                19018 1    
+qa/ui-audit/results/390x844/lab-Vectors/trace.json                                   13153 1    
+qa/ui-audit/results/390x844/lab-Vintage-print/trace.json                             14342 1    
+qa/ui-audit/results/390x844/layer-tools/trace.json                                   40289 1    
+qa/ui-audit/results/390x844/looks/trace.json                                         57542 1    
+qa/ui-audit/results/390x844/MenuAssetLib89/trace.json                                22597 1    
+qa/ui-audit/results/390x844/menu-card-back/trace.json                                30383 1    
+qa/ui-audit/results/390x844/menu-header/trace.json                                   66455 1    
+qa/ui-audit/results/390x844/menu-kit/trace.json                                      23674 1    
+qa/ui-audit/results/390x844/menu-liner/trace.json                                    49797 1    
+qa/ui-audit/results/390x844/nested-btnFoilEditor48/trace.json                        45508 1    
+qa/ui-audit/results/390x844/nested-btnJpColourStudio74/trace.json                    82610 1    
+qa/ui-audit/results/390x844/nested-btnOpenCoordSuite50/trace.json                    37904 1    
+qa/ui-audit/results/390x844/nested-btnOpenPatternEncyclopaedia40/trace.json          35168 1    
+qa/ui-audit/results/390x844/nested-btnOpenTypoStudio75/trace.json                   185408 1    
+qa/ui-audit/results/390x844/nested-btnPrintCheckEdu41/trace.json                     39425 1    
+qa/ui-audit/results/390x844/nested-btnVinylSim47/trace.json                          55220 1    
+qa/ui-audit/results/390x844/nested-custom21/trace.json                               32001 1    
+qa/ui-audit/results/390x844/ofuda/trace.json                                         36928 1    
+qa/ui-audit/results/390x844/ofuda-catalogue/trace.json                               21219 1    
+qa/ui-audit/results/390x844/ofuda-guides/trace.json                                  38197 1    
+qa/ui-audit/results/390x844/open-btnAutosaveStatus/trace.json                        11919 1    
+qa/ui-audit/results/390x844/open-btnBrowseCollections/trace.json                     14859 1    
+qa/ui-audit/results/390x844/open-btnOpenFavourites/trace.json                        10096 1    
+qa/ui-audit/results/390x844/open-btnOpenRecent/trace.json                             9012 1    
+qa/ui-audit/results/390x844/open-createCatalogue/trace.json                          14170 1    
+qa/ui-audit/results/390x844/open-createInkLibrary/trace.json                         30040 1    
+qa/ui-audit/results/390x844/OpenDiagnostics/trace.json                               22053 1    
+qa/ui-audit/results/390x844/OpenQuickTour/trace.json                                 28022 1    
+qa/ui-audit/results/390x844/OpenStartScreen/trace.json                               22423 1    
+qa/ui-audit/results/390x844/output-Card/trace.json                                   17559 1    
+qa/ui-audit/results/390x844/output-Ofuda/trace.json                                  20553 1    
+qa/ui-audit/results/390x844/output-Seal/trace.json                                   17231 1    
+qa/ui-audit/results/390x844/patterns/trace.json                                      49525 1    
+qa/ui-audit/results/390x844/phone-return/trace.json                                  57565 1    
+qa/ui-audit/results/390x844/photo-tools/trace.json                                   60097 1    
+qa/ui-audit/results/390x844/plate-controls/trace.json                                67727 1    
+qa/ui-audit/results/390x844/preflight-detail/trace.json                              20195 1    
+qa/ui-audit/results/390x844/present/trace.json                                       28150 1    
+qa/ui-audit/results/390x844/print-options/trace.json                                 25891 1    
+qa/ui-audit/results/390x844/print-quantities/trace.json                              29712 1    
+qa/ui-audit/results/390x844/prod-btnOpenCalibrate11/trace.json                       14865 1    
+qa/ui-audit/results/390x844/prod-btnProdBoxStudio/trace.json                         16126 1    
+qa/ui-audit/results/390x844/prod-preflight/trace.json                                18559 1    
+qa/ui-audit/results/390x844/production/trace.json                                    58117 1    
+qa/ui-audit/results/390x844/production-panels/trace.json                             19984 1    
+qa/ui-audit/results/390x844/products/trace.json                                     110013 1    
+qa/ui-audit/results/390x844/progress.json                                            10169 1    
+qa/ui-audit/results/390x844/Projects/trace.json                                      23838 1    
+qa/ui-audit/results/390x844/projects-saved/trace.json                                47267 1    
+qa/ui-audit/results/390x844/project-tabs/trace.json                                  31796 1    
+qa/ui-audit/results/390x844/project-views/trace.json                                 29308 1    
+qa/ui-audit/results/390x844/proof-before/trace.json                                  29419 1    
+qa/ui-audit/results/390x844/quick-canvas/trace.json                                  24017 1    
+qa/ui-audit/results/390x844/quick-start/trace.json                                   38915 1    
+qa/ui-audit/results/390x844/sashiko-controls/trace.json                              69351 1    
+qa/ui-audit/results/390x844/seal-conditional/trace.json                              68612 1    
+qa/ui-audit/results/390x844/seal-grid/trace.json                                     39739 1    
+qa/ui-audit/results/390x844/sections-card/trace.json                                206426 1    
+qa/ui-audit/results/390x844/sections-seal/trace.json                                218558 1    
+qa/ui-audit/results/390x844/series-dup/trace.json                                    76400 1    
+qa/ui-audit/results/390x844/settings/trace.json                                      76345 1    
+qa/ui-audit/results/390x844/ShowShortcuts/trace.json                                 22685 1    
+qa/ui-audit/results/390x844/source-library/trace.json                                33961 1    
+qa/ui-audit/results/390x844/stage/trace.json                                         30924 1    
+qa/ui-audit/results/390x844/stage-hover/trace.json                                   34024 1    
+qa/ui-audit/results/390x844/Sticker/trace.json                                       71467 1    
+qa/ui-audit/results/390x844/studio-tools/trace.json                                  46989 1    
+qa/ui-audit/results/390x844/styles/trace.json                                       100102 1    
+qa/ui-audit/results/390x844/template-save/trace.json                                 22908 1    
+qa/ui-audit/results/390x844/themes-en/trace.json                                    108728 1    
+qa/ui-audit/results/390x844/themes-ja/trace.json                                    109567 1    
+qa/ui-audit/results/390x844/tour/trace.json                                          56732 1    
+qa/ui-audit/results/390x844/type-edit/trace.json                                     30347 1    
+qa/ui-audit/results/390x844/view-options/trace.json                                  78490 1    
+qa/ui-audit/results/390x844/wizard/trace.json                                        38910 1    
+qa/ui-audit/results/768x1024/art/trace.json                                          47698 1    
+qa/ui-audit/results/768x1024/art-editor/trace.json                                   36644 1    
+qa/ui-audit/results/768x1024/asset-library/trace.json                                66237 1    
+qa/ui-audit/results/768x1024/bag-finishes/trace.json                                 28592 1    
+qa/ui-audit/results/768x1024/batch-import/trace.json                                 30869 1    
+qa/ui-audit/results/768x1024/batch-sample/trace.json                                 32140 1    
+qa/ui-audit/results/768x1024/borders-detail/trace.json                               52173 1    
+qa/ui-audit/results/768x1024/box-preview/trace.json                                  26005 1    
+qa/ui-audit/results/768x1024/builder-variants/trace.json                             53360 1    
+qa/ui-audit/results/768x1024/calibration/trace.json                                  16610 1    
+qa/ui-audit/results/768x1024/Card/trace.json                                         81327 1    
+qa/ui-audit/results/768x1024/card-conditional/trace.json                             84942 1    
+qa/ui-audit/results/768x1024/catalogue-views/trace.json                              26242 1    
+qa/ui-audit/results/768x1024/character-index/trace.json                              34215 1    
+qa/ui-audit/results/768x1024/character-tabs/trace.json                               83543 1    
+qa/ui-audit/results/768x1024/character-upload/trace.json                             24830 1    
+qa/ui-audit/results/768x1024/collector/trace.json                                    25241 1    
+qa/ui-audit/results/768x1024/context/trace.json                                      49659 1    
+qa/ui-audit/results/768x1024/create/trace.json                                       77151 1    
+qa/ui-audit/results/768x1024/details/trace.json                                      30606 1    
+qa/ui-audit/results/768x1024/export/trace.json                                       21934 1    
+qa/ui-audit/results/768x1024/field-guide/trace.json                                  37054 1    
+qa/ui-audit/results/768x1024/fields-Artwork/trace.json                               33915 1    
+qa/ui-audit/results/768x1024/fields-back/trace.json                                 303548 1    
+qa/ui-audit/results/768x1024/fields-Bag-Studio/trace.json                            56743 1    
+qa/ui-audit/results/768x1024/fields-border/trace.json                               256270 1    
+qa/ui-audit/results/768x1024/fields-Builder/trace.json                               46919 1    
+qa/ui-audit/results/768x1024/fields-Card-fit/trace.json                              30309 1    
+qa/ui-audit/results/768x1024/fields-cexport/trace.json                              104524 1    
+qa/ui-audit/results/768x1024/fields-Collections/trace.json                           25161 1    
+qa/ui-audit/results/768x1024/fields-colors/trace.json                               307266 1    
+qa/ui-audit/results/768x1024/fields-Colourways/trace.json                            24134 1    
+qa/ui-audit/results/768x1024/fields-Compare-foils/trace.json                         52712 1    
+qa/ui-audit/results/768x1024/fields-Crests/trace.json                                26575 1    
+qa/ui-audit/results/768x1024/fields-Cuts/trace.json                                  21603 1    
+qa/ui-audit/results/768x1024/fields-export/trace.json                               127995 1    
+qa/ui-audit/results/768x1024/fields-Foil/trace.json                                  62482 1    
+qa/ui-audit/results/768x1024/fields-front/trace.json                                148634 1    
+qa/ui-audit/results/768x1024/fields-Hanko/trace.json                                 38974 1    
+qa/ui-audit/results/768x1024/fields-header/trace.json                               577834 1    
+qa/ui-audit/results/768x1024/fields-History/trace.json                               21327 1    
+qa/ui-audit/results/768x1024/fields-ICC-proof/trace.json                             49031 1    
+qa/ui-audit/results/768x1024/fields-Layers/trace.json                                36879 1    
+qa/ui-audit/results/768x1024/fields-Layout-check/trace.json                          37870 1    
+qa/ui-audit/results/768x1024/fields-Lettering/trace.json                             97809 1    
+qa/ui-audit/results/768x1024/fields-Light-table/trace.json                           52286 1    
+qa/ui-audit/results/768x1024/fields-Mockups/trace.json                               67762 1    
+qa/ui-audit/results/768x1024/fields-Print-check/trace.json                           30485 1    
+qa/ui-audit/results/768x1024/fields-Print-run/trace.json                             53714 1    
+qa/ui-audit/results/768x1024/fields-Rarity/trace.json                                44036 1    
+qa/ui-audit/results/768x1024/fields-Releases/trace.json                              43671 1    
+qa/ui-audit/results/768x1024/fields-Series-names/trace.json                          34638 1    
+qa/ui-audit/results/768x1024/fields-Sticker-album/trace.json                         72453 1    
+qa/ui-audit/results/768x1024/fields-style/trace.json                                325122 1    
+qa/ui-audit/results/768x1024/fields-Surfaces/trace.json                              47816 1    
+qa/ui-audit/results/768x1024/fields-Templates/trace.json                             47432 1    
+qa/ui-audit/results/768x1024/fields-text/trace.json                                 387720 1    
+qa/ui-audit/results/768x1024/fields-Vintage-print/trace.json                         54583 1    
+qa/ui-audit/results/768x1024/finder/trace.json                                       54871 1    
+qa/ui-audit/results/768x1024/fixture-bag/trace.json                                  32917 1    
+qa/ui-audit/results/768x1024/fixture-foil/trace.json                                 34854 1    
+qa/ui-audit/results/768x1024/fixture-mockup/trace.json                               23848 1    
+qa/ui-audit/results/768x1024/focus-tools/trace.json                                  45132 1    
+qa/ui-audit/results/768x1024/foil-adjust/trace.json                                  56222 1    
+qa/ui-audit/results/768x1024/font-change/trace.json                                  63480 1    
+qa/ui-audit/results/768x1024/guide-chapters/trace.json                               39454 1    
+qa/ui-audit/results/768x1024/guide-profile/trace.json                                57566 1    
+qa/ui-audit/results/768x1024/header/trace.json                                       22744 1    
+qa/ui-audit/results/768x1024/header-brand/trace.json                                 21343 1    
+qa/ui-audit/results/768x1024/header-tabs/trace.json                                  53598 1    
+qa/ui-audit/results/768x1024/historical/trace.json                                   20338 1    
+qa/ui-audit/results/768x1024/historical-faces/trace.json                             26372 1    
+qa/ui-audit/results/768x1024/history-version/trace.json                              28947 1    
+qa/ui-audit/results/768x1024/ink-filters/trace.json                                  87874 1    
+qa/ui-audit/results/768x1024/kit-previews/trace.json                                 75851 1    
+qa/ui-audit/results/768x1024/lab-Artwork/trace.json                                  18675 1    
+qa/ui-audit/results/768x1024/lab-Bag-Studio/trace.json                               19284 1    
+qa/ui-audit/results/768x1024/lab-Borders/trace.json                                  27194 1    
+qa/ui-audit/results/768x1024/lab-Builder/trace.json                                  21726 1    
+qa/ui-audit/results/768x1024/lab-Card-fit/trace.json                                 19012 1    
+qa/ui-audit/results/768x1024/lab-Character-library/trace.json                        20406 1    
+qa/ui-audit/results/768x1024/lab-Collections/trace.json                              21297 1    
+qa/ui-audit/results/768x1024/lab-Colourways/trace.json                               19764 1    
+qa/ui-audit/results/768x1024/lab-Compare-foils/trace.json                            19001 1    
+qa/ui-audit/results/768x1024/lab-Crests/trace.json                                   19696 1    
+qa/ui-audit/results/768x1024/lab-Cuts/trace.json                                     18488 1    
+qa/ui-audit/results/768x1024/lab-Favourites/trace.json                               90234 1    
+qa/ui-audit/results/768x1024/lab-Foil/trace.json                                     28281 1    
+qa/ui-audit/results/768x1024/lab-Hanko/trace.json                                    18941 1    
+qa/ui-audit/results/768x1024/lab-History/trace.json                                  18350 1    
+qa/ui-audit/results/768x1024/lab-ICC-proof/trace.json                                19074 1    
+qa/ui-audit/results/768x1024/lab-Kit-themes/trace.json                               19146 1    
+qa/ui-audit/results/768x1024/lab-Layers/trace.json                                   19396 1    
+qa/ui-audit/results/768x1024/lab-Layout-check/trace.json                             18785 1    
+qa/ui-audit/results/768x1024/lab-Lettering/trace.json                                19504 1    
+qa/ui-audit/results/768x1024/lab-Light-table/trace.json                              18953 1    
+qa/ui-audit/results/768x1024/lab-Mockups/trace.json                                  19678 1    
+qa/ui-audit/results/768x1024/lab-Print-check/trace.json                              18774 1    
+qa/ui-audit/results/768x1024/lab-Print-run/trace.json                                19651 1    
+qa/ui-audit/results/768x1024/lab-Rarity/trace.json                                   19424 1    
+qa/ui-audit/results/768x1024/lab-Recent/trace.json                                   18568 1    
+qa/ui-audit/results/768x1024/lab-Releases/trace.json                                 18855 1    
+qa/ui-audit/results/768x1024/lab-Search/trace.json                                   48580 1    
+qa/ui-audit/results/768x1024/lab-Series-names/trace.json                             18860 1    
+qa/ui-audit/results/768x1024/lab-Sticker-album/trace.json                            19693 1    
+qa/ui-audit/results/768x1024/lab-Surfaces/trace.json                                 19323 1    
+qa/ui-audit/results/768x1024/lab-Templates/trace.json                                19564 1    
+qa/ui-audit/results/768x1024/lab-Variations/trace.json                               23555 1    
+qa/ui-audit/results/768x1024/lab-Vectors/trace.json                                  18236 1    
+qa/ui-audit/results/768x1024/lab-Vintage-print/trace.json                            19412 1    
+qa/ui-audit/results/768x1024/layer-tools/trace.json                                  54932 1    
+qa/ui-audit/results/768x1024/looks/trace.json                                        61596 1    
+qa/ui-audit/results/768x1024/MenuAssetLib89/trace.json                               23490 1    
+qa/ui-audit/results/768x1024/menu-card-back/trace.json                               32612 1    
+qa/ui-audit/results/768x1024/menu-header/trace.json                                  66149 1    
+qa/ui-audit/results/768x1024/menu-kit/trace.json                                     24582 1    
+qa/ui-audit/results/768x1024/menu-liner/trace.json                                   52001 1    
+qa/ui-audit/results/768x1024/nested-btnFoilEditor48/trace.json                       64085 1    
+qa/ui-audit/results/768x1024/nested-btnJpColourStudio74/trace.json                  103789 1    
+qa/ui-audit/results/768x1024/nested-btnOpenCoordSuite50/trace.json                   55946 1    
+qa/ui-audit/results/768x1024/nested-btnOpenPatternEncyclopaedia40/trace.json         44456 1    
+qa/ui-audit/results/768x1024/nested-btnOpenTypoStudio75/trace.json                  213450 1    
+qa/ui-audit/results/768x1024/nested-btnPrintCheckEdu41/trace.json                    37200 1    
+qa/ui-audit/results/768x1024/nested-btnVinylSim47/trace.json                         78770 1    
+qa/ui-audit/results/768x1024/nested-custom21/trace.json                              41003 1    
+qa/ui-audit/results/768x1024/ofuda/trace.json                                        32922 1    
+qa/ui-audit/results/768x1024/ofuda-catalogue/trace.json                              18432 1    
+qa/ui-audit/results/768x1024/ofuda-guides/trace.json                                 36410 1    
+qa/ui-audit/results/768x1024/open-btnAutosaveStatus/trace.json                       16150 1    
+qa/ui-audit/results/768x1024/open-btnBrowseCollections/trace.json                    18504 1    
+qa/ui-audit/results/768x1024/open-btnOpenFavourites/trace.json                       16406 1    
+qa/ui-audit/results/768x1024/open-btnOpenRecent/trace.json                           16108 1    
+qa/ui-audit/results/768x1024/open-createCatalogue/trace.json                         14256 1    
+qa/ui-audit/results/768x1024/open-createInkLibrary/trace.json                        30680 1    
+qa/ui-audit/results/768x1024/OpenDiagnostics/trace.json                              22950 1    
+qa/ui-audit/results/768x1024/OpenQuickTour/trace.json                                29271 1    
+qa/ui-audit/results/768x1024/OpenStartScreen/trace.json                              23320 1    
+qa/ui-audit/results/768x1024/output-Card/trace.json                                  18387 1    
+qa/ui-audit/results/768x1024/output-Ofuda/trace.json                                 21312 1    
+qa/ui-audit/results/768x1024/output-Seal/trace.json                                  17990 1    
+qa/ui-audit/results/768x1024/patterns/trace.json                                     62918 1    
+qa/ui-audit/results/768x1024/phone-return/trace.json                                 58572 1    
+qa/ui-audit/results/768x1024/photo-tools/trace.json                                  60886 1    
+qa/ui-audit/results/768x1024/plate-controls/trace.json                               69939 1    
+qa/ui-audit/results/768x1024/preflight-detail/trace.json                             23179 1    
+qa/ui-audit/results/768x1024/present/trace.json                                      25733 1    
+qa/ui-audit/results/768x1024/print-options/trace.json                                25726 1    
+qa/ui-audit/results/768x1024/print-quantities/trace.json                             43757 1    
+qa/ui-audit/results/768x1024/prod-btnOpenCalibrate11/trace.json                      15686 1    
+qa/ui-audit/results/768x1024/prod-btnProdBoxStudio/trace.json                        16300 1    
+qa/ui-audit/results/768x1024/prod-preflight/trace.json                               19671 1    
+qa/ui-audit/results/768x1024/production/trace.json                                   43155 1    
+qa/ui-audit/results/768x1024/production-panels/trace.json                            21225 1    
+qa/ui-audit/results/768x1024/products/trace.json                                    117499 1    
+qa/ui-audit/results/768x1024/progress.json                                           10116 1    
+qa/ui-audit/results/768x1024/Projects/trace.json                                     24845 1    
+qa/ui-audit/results/768x1024/projects-saved/trace.json                               47920 1    
+qa/ui-audit/results/768x1024/project-tabs/trace.json                                 32371 1    
+qa/ui-audit/results/768x1024/project-views/trace.json                                33976 1    
+qa/ui-audit/results/768x1024/proof-before/trace.json                                 38588 1    
+qa/ui-audit/results/768x1024/quick-canvas/trace.json                                 25727 1    
+qa/ui-audit/results/768x1024/quick-start/trace.json                                  43648 1    
+qa/ui-audit/results/768x1024/sashiko-controls/trace.json                            104957 1    
+qa/ui-audit/results/768x1024/seal-conditional/trace.json                             66739 1    
+qa/ui-audit/results/768x1024/seal-grid/trace.json                                    30860 1    
+qa/ui-audit/results/768x1024/sections-card/trace.json                               214638 1    
+qa/ui-audit/results/768x1024/sections-seal/trace.json                               224679 1    
+qa/ui-audit/results/768x1024/series-dup/trace.json                                   62809 1    
+qa/ui-audit/results/768x1024/settings/trace.json                                     73817 1    
+qa/ui-audit/results/768x1024/ShowShortcuts/trace.json                                23582 1    
+qa/ui-audit/results/768x1024/source-library/trace.json                               34107 1    
+qa/ui-audit/results/768x1024/stage/trace.json                                        43043 1    
+qa/ui-audit/results/768x1024/stage-hover/trace.json                                  37292 1    
+qa/ui-audit/results/768x1024/Sticker/trace.json                                      73942 1    
+qa/ui-audit/results/768x1024/studio-tools/trace.json                                 47049 1    
+qa/ui-audit/results/768x1024/styles/trace.json                                      104732 1    
+qa/ui-audit/results/768x1024/template-save/trace.json                                33575 1    
+qa/ui-audit/results/768x1024/themes-en/trace.json                                   107020 1    
+qa/ui-audit/results/768x1024/tour/trace.json                                         59331 1    
+qa/ui-audit/results/768x1024/type-edit/trace.json                                    31578 1    
+qa/ui-audit/results/768x1024/view-options/trace.json                                113259 1    
+qa/ui-audit/results/768x1024/wizard/trace.json                                       38850 1    
+qa/ui-audit/results/after/1280x720/errors.json                                          19 3    
+qa/ui-audit/results/after/1280x720/errors-all.json                                       2 1    
+qa/ui-audit/results/after/1280x720/errors-compare.json                                   2 1    
+qa/ui-audit/results/after/1366x768/errors.json                                          19 3    
+qa/ui-audit/results/after/1366x768/errors-all.json                                       2 1    
+qa/ui-audit/results/after/1366x768/errors-compare.json                                   2 1    
+qa/ui-audit/results/after/1440x900/errors.json                                          19 3    
+qa/ui-audit/results/after/1440x900/errors-all.json                                       2 1    
+qa/ui-audit/results/after/1440x900/errors-touch,compare.json                             2 1    
+qa/ui-audit/results/after/1736x864/errors.json                                          19 3    
+qa/ui-audit/results/after/1736x864/errors-all.json                                       2 1    
+qa/ui-audit/results/after/1736x864/errors-compare.json                                   2 1    
+qa/ui-audit/results/after/1736x864/errors-vector,resize.json                             2 1    
+qa/ui-audit/results/after/1920x1080/errors.json                                         19 3    
+qa/ui-audit/results/after/1920x1080/errors-all.json                                      2 1    
+qa/ui-audit/results/after/1920x1080/errors-compare.json                                  2 1    
+qa/ui-audit/results/after/390x844/errors.json                                           19 3    
+qa/ui-audit/results/after/390x844/errors-all.json                                        2 1    
+qa/ui-audit/results/after/390x844/errors-touch,compare.json                              2 1    
+qa/ui-audit/results/after/390x844/errors-touch.json                                      2 1    
+qa/ui-audit/results/after/768x1024/errors.json                                          19 3    
+qa/ui-audit/results/after/768x1024/errors-all.json                                       2 1    
+qa/ui-audit/results/after/768x1024/errors-compare.json                                   2 1    
+qa/ui-audit/results/after/index.html                                                 13468 147  
+qa/ui-audit/results/check.log                                                           75      
+qa/ui-audit/results/compact/1920x1080/artwork-placement/trace.json                  140185 1    
+qa/ui-audit/results/compact/1920x1080/create-card/trace.json                         19565 1    
+qa/ui-audit/results/compact/1920x1080/create-choices/trace.json                      90120 1    
+qa/ui-audit/results/compact/1920x1080/lab-packaging/trace.json                       65719 1    
+qa/ui-audit/results/compact/1920x1080/layouts.json                                     867 1    
+qa/ui-audit/results/compact/1920x1080/preview-kit/trace.json                         27391 1    
+qa/ui-audit/results/compact/1920x1080/progress.json                                    909 1    
+qa/ui-audit/results/compact/1920x1080/sticker-controls/trace.json                    98882 1    
+qa/ui-audit/results/compact/1920x1080/studio-card-window/trace.json                  50180 1    
+qa/ui-audit/results/compact/1920x1080/studio-sticker-tabs/trace.json                 48483 1    
+qa/ui-audit/results/compact/390x844/artwork-placement/trace.json                    115241 1    
+qa/ui-audit/results/compact/390x844/create-card/trace.json                           19245 1    
+qa/ui-audit/results/compact/390x844/create-choices/trace.json                        80076 1    
+qa/ui-audit/results/compact/390x844/lab-packaging/trace.json                         67625 1    
+qa/ui-audit/results/compact/390x844/layouts.json                                       867 1    
+qa/ui-audit/results/compact/390x844/phone-editor-bar/trace.json                      63331 1    
+qa/ui-audit/results/compact/390x844/preview-kit/trace.json                           28454 1    
+qa/ui-audit/results/compact/390x844/progress.json                                     1024 1    
+qa/ui-audit/results/compact/390x844/sticker-controls/trace.json                      73194 1    
+qa/ui-audit/results/compact/390x844/studio-card-window/trace.json                    54955 1    
+qa/ui-audit/results/compact/390x844/studio-sticker-tabs/trace.json                   34088 1    
+qa/ui-audit/results/compact/capture-errors.csv                                          33      
+qa/ui-audit/results/compact/controls.csv                                             36008      
+qa/ui-audit/results/compact/COVERAGE.md                                               3282 28   
+qa/ui-audit/results/compact/errors.csv                                                  27      
+qa/ui-audit/results/compact/failures.csv                                                54      
+qa/ui-audit/results/compact/index.html                                               70140 51   
+qa/ui-audit/results/compact/interactions.csv                                         60011      
+qa/ui-audit/results/compact/progress.json                                            20034 1    
+qa/ui-audit/results/controls.csv                                                   1586066      
+qa/ui-audit/results/COVERAGE.md                                                       4525 49   
+qa/ui-audit/results/create-43.14/index.html                                           2973 1    
+qa/ui-audit/results/errors.csv                                                        1659      
+qa/ui-audit/results/failures.csv                                                     11266      
+qa/ui-audit/results/fifth.log                                                         7157      
+qa/ui-audit/results/fourth.log                                                        6486      
+qa/ui-audit/results/index.html                                                     3511556 51   
+qa/ui-audit/results/interactions.csv                                               3324183      
+qa/ui-audit/results/p.log                                                             3813      
+qa/ui-audit/results/probe.py                                                           964 16   
+qa/ui-audit/results/probefix.py                                                       1928 31   
+qa/ui-audit/results/progress.json                                                    19162 1    
+qa/ui-audit/results/run.log                                                          16622      
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/backing-card/trace.json       17728 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/header-card/trace.json        17940 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Artwork/trace.json        13628 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Borders/trace.json        17406 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Colourways/trace.json     15023 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Crests/trace.json         14903 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Cuts/trace.json           12811 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Foil/trace.json           31169 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Hanko/trace.json          13550 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Lettering/trace.json      14008 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/lab-Surfaces/trace.json       14271 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/layouts.json                    784 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/ofuda-benchmark/trace.json    13199 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/progress.json                  1421 1    
+qa/ui-audit/results/seal-design-review-43.15/1920x1080/seal-editor/trace.json       115513 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Artwork/trace.json          12114 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Borders/trace.json          16172 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Colourways/trace.json       13789 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Crests/trace.json           16578 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Cuts/trace.json             11669 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Foil/trace.json             30903 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Hanko/trace.json            12738 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Lettering/trace.json        12698 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/lab-Surfaces/trace.json         13209 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/layouts.json                      781 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/ofuda-benchmark/trace.json      13013 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/progress.json                    1202 1    
+qa/ui-audit/results/seal-design-review-43.15/390x844/seal-editor/trace.json          97661 1    
+qa/ui-audit/results/seal-design-review-43.15/index.html                               6998 1    
+qa/ui-audit/results/second.log                                                       10597      
+qa/ui-audit/results/seventh.log                                                          0      
+qa/ui-audit/results/sixth.log                                                         3382      
+qa/ui-audit/results/studio-pairs/index.html                                           3034 1    
+qa/ui-audit/results/studio-panels/index.html                                          4876 3    
+qa/ui-audit/results/studio-refined/index.html                                         2462 1    
+qa/ui-audit/results/studio-review/1280x720/progress.json                                49 1    
+qa/ui-audit/results/studio-review/1280x720/studio/trace.json                         77314 1    
+qa/ui-audit/results/studio-review/1366x768/progress.json                                49 1    
+qa/ui-audit/results/studio-review/1366x768/studio/trace.json                         77315 1    
+qa/ui-audit/results/studio-review/1440x900/packaging/trace.json                      53908 1    
+qa/ui-audit/results/studio-review/1440x900/progress.json                               150 1    
+qa/ui-audit/results/studio-review/1440x900/sidebar/trace.json                        86580 1    
+qa/ui-audit/results/studio-review/1440x900/studio/trace.json                         77319 1    
+qa/ui-audit/results/studio-review/1920x1080/progress.json                               49 1    
+qa/ui-audit/results/studio-review/1920x1080/studio/trace.json                        83632 1    
+qa/ui-audit/results/studio-review/390x844/packaging/trace.json                       51587 1    
+qa/ui-audit/results/studio-review/390x844/progress.json                                150 1    
+qa/ui-audit/results/studio-review/390x844/sidebar/trace.json                         82846 1    
+qa/ui-audit/results/studio-review/390x844/studio/trace.json                          71920 1    
+qa/ui-audit/results/studio-review/768x1024/progress.json                                99 1    
+qa/ui-audit/results/studio-review/768x1024/sidebar/trace.json                        85854 1    
+qa/ui-audit/results/studio-review/768x1024/studio/trace.json                         76179 1    
+qa/ui-audit/results/studio-review/controls.csv                                       73732      
+qa/ui-audit/results/studio-review/COVERAGE.md                                         1132 19   
+qa/ui-audit/results/studio-review/errors.csv                                            27      
+qa/ui-audit/results/studio-review/failures.csv                                          40      
+qa/ui-audit/results/studio-review/index.html                                         24954 51   
+qa/ui-audit/results/studio-review/interactions.csv                                   18029      
+qa/ui-audit/results/studio-review/progress.json                                        383 1    
+qa/ui-audit/results/studio-review/STUDIO_AUDIT.md                                     4750 22   
+qa/ui-audit/results/studio-review/STUDIO_SECOND_OPINION.md                            2946 13   
+qa/ui-audit/results/third.log                                                        19368      
+qa/ui-audit/review.py                                                                13520 248  
+qa/ui-audit/routes.py                                                                20946 207  
+qa/ui-audit/sweep.py                                                                 12370 202  
+qa/ui-audit/test_capture.py                                                           3739 76   
+qa/ui-audit/UI_AUDIT.md                                                              11003 62   
+qa/ui-audit/verify.py                                                                 2527 47   
+README.md                                                                            19444 79   
+repo_map.txt                                                                        186407      
+serve.py                                                                              1810 49   
+start-studio.bat                                                                       253      
+start-studio.sh                                                                         58      
+styles.css                                                                             349 8    
+sw.js                                                                                 2312 44   
+tests/album4159.py                                                                    2259 51   
+tests/artwork_analysis4255.py                                                         5906 120  
+tests/artwork_consolidation.py                                                        2667 51   
+tests/artwork_invariance4224.py                                                       5402 102  
+tests/assetlib4189.py                                                                 3819 73   
+tests/atelier432.py                                                                   2685 61   
+tests/atelier433.py                                                                   1961 37   
+tests/atelier434.py                                                                   1426 28   
+tests/audit4180.py                                                                    5337 101  
+tests/bag.py                                                                          2485 55   
+tests/bag456.py                                                                       1595 34   
+tests/benches4167.py                                                                  3035 58   
+tests/bikkuri498.py                                                                   3262 62   
+tests/box499.py                                                                       2829 57   
+tests/browser_fixture.py                                                              1019 21   
+tests/calibration4181.py                                                              3689 66   
+tests/canvas4130.py                                                                   2867 74   
+tests/cardframes471.py                                                                2593 56   
+tests/catalogue487.py                                                                 3138 79   
+tests/characters4184.py                                                               3537 74   
+tests/charlib4186.py                                                                  5298 97   
+tests/chrome4125.py                                                                   2585 48   
+tests/chrome445.py                                                                    2012 39   
+tests/cleanup468.py                                                                   1065 27   
+tests/cleanup472.py                                                                   4604 87   
+tests/clearance.py                                                                    4745 66   
+tests/collection.py                                                                   2923 53   
+tests/collection4135.py                                                               2486 57   
+tests/collection4264.py                                                               5214 107  
+tests/collision450.py                                                                 1695 35   
+tests/colour_atlas4236.py                                                             7461 120  
+tests/colours4174.py                                                                  3897 75   
+tests/compare407.py                                                                   3356 68   
+tests/compare438.py                                                                   2172 48   
+tests/context4166.py                                                                  3229 72   
+tests/contextual4191.py                                                               3414 58   
+tests/controls4170.py                                                                 4206 73   
+tests/controls4229.py                                                                 3504 67   
+tests/corner_consolidation.py                                                         3043 51   
+tests/create.py                                                                       3585 57   
+tests/create_inspectors.py                                                           10555 171  
+tests/create_preview.py                                                               2024 41   
+tests/create4128.py                                                                   2571 50   
+tests/create4185.py                                                                   8703 145  
+tests/creator4156.py                                                                  2734 63   
+tests/creator495.py                                                                   3639 71   
+tests/crests.py                                                                       3327 61   
+tests/demo481.py                                                                      2432 53   
+tests/design409.py                                                                    3357 79   
+tests/design4164.py                                                                   2789 53   
+tests/design493.py                                                                    1841 37   
+tests/desk.py                                                                         3947 80   
+tests/direct449.py                                                                    1880 36   
+tests/dog.txt                                                                            2      
+tests/ecology4260.py                                                                  6254 122  
+tests/edition457.py                                                                   2111 41   
+tests/encyclopaedia4187.py                                                            3287 63   
+tests/eras454.py                                                                      1841 34   
+tests/export4155.py                                                                   2521 46   
+tests/export4168.py                                                                   2700 56   
+tests/field_guide4245.py                                                              4865 98   
+tests/field_guide4248.py                                                              4782 96   
+tests/field_guide4250.py                                                              6671 141  
+tests/final467.py                                                                     2115 48   
+tests/finder485.py                                                                    2856 64   
+tests/finish_workspace.py                                                             2874 52   
+tests/fit.py                                                                          2537 48   
+tests/foil4148.py                                                                     2313 38   
+tests/foils.py                                                                        3246 56   
+tests/galleries4165.py                                                                2878 59   
+tests/gui424.py                                                                       2562 51   
+tests/gui425.py                                                                       2489 46   
+tests/gui426.py                                                                       1778 37   
+tests/gui427.py                                                                       2306 43   
+tests/gui428.py                                                                       1833 38   
+tests/gui429.py                                                                       2456 44   
+tests/gui430.py                                                                       1843 30   
+tests/gui436.py                                                                       2039 37   
+tests/header_back4268.py                                                              6006 114  
+tests/header_backs4279.py                                                             4824 96   
+tests/header_framing4267.py                                                           5159 89   
+tests/header_parity4266.py                                                            5610 105  
+tests/header_prepress4270.py                                                          5915 108  
+tests/header_shapes4278.py                                                            5184 90   
+tests/header_stock_custom4280.py                                                      4288 77   
+tests/header_templates4277.py                                                         5424 98   
+tests/header_ux4269.py                                                                4756 84   
+tests/header4133.py                                                                   3365 69   
+tests/header442.py                                                                    3662 69   
+tests/header444.py                                                                    2197 52   
+tests/header455.py                                                                    1862 38   
+tests/header474.py                                                                    2076 40   
+tests/historical_packaging4242.py                                                     9587 167  
+tests/history489.py                                                                   2630 45   
+tests/identity4132.py                                                                 3104 56   
+tests/identity4169.py                                                                 3995 68   
+tests/imposition4183.py                                                               3178 60   
+tests/inks486.py                                                                      2507 75   
+tests/inspector412.py                                                                 2317 48   
+tests/inspector4129.py                                                                2785 63   
+tests/interface4126.py                                                                2852 48   
+tests/japanese.py                                                                     2282 43   
+tests/japanese4141.py                                                                 2262 45   
+tests/japanese453.py                                                                  1721 36   
+tests/lab_editor_drafts.py                                                            2538 51   
+tests/lab_preview_fit.py                                                              3717 67   
+tests/lab4176.py                                                                      6365 110  
+tests/labpage435.py                                                                   1956 39   
+tests/labrecent448.py                                                                 1937 38   
+tests/layers4182.py                                                                   4588 89   
+tests/layout.py                                                                       2540 47   
+tests/lettering_consolidation.py                                                      2310 40   
+tests/lettering_studio4238.py                                                         5319 84   
+tests/lettering451.py                                                                 1655 33   
+tests/library408.py                                                                   4754 84   
+tests/library4172.py                                                                  4493 78   
+tests/light.py                                                                        2756 54   
+tests/looks405.py                                                                     2705 49   
+tests/memory4192.py                                                                   2727 58   
+tests/mirrors4221.py                                                                  2699 51   
+tests/mobile.py                                                                       1749 32   
+tests/mobile_stage4271.py                                                             5774 97   
+tests/motion4177.py                                                                   3640 80   
+tests/names.py                                                                        2993 51   
+tests/navigation406.py                                                                2825 67   
+tests/navigation4127.py                                                               2222 50   
+tests/navigation4198.py                                                               2492 53   
+tests/navigation483.py                                                                1789 34   
+tests/ofuda4131.py                                                                    4051 83   
+tests/ofuda475.py                                                                     2730 58   
+tests/ofuda482.py                                                                     2153 43   
+tests/ornaments4233.py                                                                6480 105  
+tests/outlines4223.py                                                                 8304 144  
+tests/outputs443.py                                                                   2241 44   
+tests/packaging_scope4252.py                                                          5383 117  
+tests/packaging4150.py                                                                2722 54   
+tests/palettes452.py                                                                  1506 31   
+tests/panels413.py                                                                    2052 50   
+tests/pattern_encyclopaedia4240.py                                                    6048 102  
+tests/patterns.py                                                                     3620 61   
+tests/phone_canvas4274.py                                                             4739 85   
+tests/phone_create4276.py                                                             3170 59   
+tests/phone_dialogs4282.py                                                            5001 87   
+tests/phone_editor4275.py                                                             4714 96   
+tests/phone_header4273.py                                                             4455 81   
+tests/phone_studio4281.py                                                             4323 74   
+tests/photos.py                                                                       3596 59   
+tests/photostudio4157.py                                                              1996 43   
+tests/polish411.py                                                                    2761 54   
+tests/polish419.py                                                                    2314 47   
+tests/polish476.py                                                                    3151 63   
+tests/polish479.py                                                                    2575 57   
+tests/polish496.py                                                                    2761 58   
+tests/preferences4218.py                                                              4823 101  
+tests/preflight410.py                                                                 4409 77   
+tests/preflight459.py                                                                 1847 38   
+tests/prepress4136.py                                                                 1973 45   
+tests/prepress420.py                                                                  2597 48   
+tests/prepress460.py                                                                  2092 44   
+tests/prepress465.py                                                                  2660 53   
+tests/present4179.py                                                                  4030 74   
+tests/presets4173.py                                                                  5123 77   
+tests/print_education4241.py                                                          5503 111  
+tests/production_print.py                                                             2695 48   
+tests/production494.py                                                                2103 43   
+tests/productnav4190.py                                                               3524 68   
+tests/projects458.py                                                                  1473 31   
+tests/promo423.py                                                                     1310 31   
+tests/promo461.py                                                                     1755 36   
+tests/proof478.py                                                                     2226 48   
+tests/protect4134.py                                                                  3235 73   
+tests/psd4154.py                                                                      3104 64   
+tests/qa462.py                                                                        1764 36   
+tests/quick488.py                                                                     3250 80   
+tests/recovery.py                                                                     1842 39   
+tests/release404.py                                                                   3350 63   
+tests/release4100.py                                                                  2718 56   
+tests/release4215.py                                                                  4814 95   
+tests/release473.py                                                                   2132 46   
+tests/release477.py                                                                   2013 44   
+tests/retro_fonts4239.py                                                              5820 96   
+tests/review411.py                                                                    2486 57   
+tests/samplebook4235.py                                                               6702 114  
+tests/sashiko4237.py                                                                  5690 99   
+tests/seal_back_studio.py                                                             2729 55   
+tests/series.py                                                                       3959 72   
+tests/shelf490.py                                                                     2637 64   
+tests/shuffle.py                                                                      5200 88   
+tests/shuffle4145.py                                                                  3245 63   
+tests/sidebar484.py                                                                   2699 55   
+tests/smoke.py                                                                        4242 73   
+tests/start446.py                                                                     1635 35   
+tests/starter415.py                                                                   2924 67   
+tests/startup463.py                                                                   1353 30   
+tests/state464.py                                                                     3247 68   
+tests/storage421.py                                                                   1657 35   
+tests/studio_backlog.py                                                              10056 197  
+tests/studio4188.py                                                                   3258 59   
+tests/surfaces.py                                                                     3208 64   
+tests/svg_reports4221.py                                                              3916 76   
+tests/templates4158.py                                                                2334 50   
+tests/textiles.py                                                                     2607 47   
+tests/themes4178.py                                                                   5600 102  
+tests/toggles439.py                                                                   2075 44   
+tests/tour447.py                                                                      1786 40   
+tests/typography_ja4234.py                                                            6450 103  
+tests/typography4146.py                                                               2379 40   
+tests/typography4175.py                                                               4386 70   
+tests/update431.py                                                                    1131 26   
+tests/uraseal422.py                                                                   1368 30   
+tests/uraseal440.py                                                                   2633 46   
+tests/vintage4149.py                                                                  1925 36   
+tests/vinyl4147.py                                                                    2248 40   
+tests/visual_baseline.py                                                             28850 612  
+tests/visual414.py                                                                    2240 45   
+tests/visual4193.py                                                                   1909 38   
+tests/visual491.py                                                                    2010 41   
+tests/workbench4232.py                                                                4022 80   
+tests/workflows466.py                                                                 3310 67   
+tests/workspace.py                                                                    2552 65   
+tests/workspace4163.py                                                                2924 62   
+tests/workspace4171.py                                                                3848 66   
+tests/workspace492.py                                                                 1932 40   
+tests/writing4258.py                                                                  4527 93   
+tests/yokai469.py                                                                     2148 46   
+tests/yokai470.py                                                                     2335 50   
+UPDATE_LOG.md                                                                        43661 273  
+UX_SIMPLIFICATION_AUDIT.md                                                           37262 157  
+vendor/coloris.min.css                                                                8506 1    
+vendor/coloris.min.js                                                                14393 1    
+vendor/derp.txt                                                                          2      
+vendor/embla-carousel.umd.js                                                         17946 1    
+vendor/floating-ui.core.umd.min.js                                                   11578 1    
+vendor/floating-ui.dom.umd.min.js                                                    10251 1    
+vendor/fuse.basic.min.js                                                             17763 9    
+vendor/imagetracer_v1.2.6.min.js                                                     19976 8    
+vendor/JsBarcode.all.min.js                                                          60817 2    
+vendor/jsQR.min.js                                                                  130594 8    
+vendor/jszip.min.js                                                                  97630 9    
+vendor/layout.css                                                                    22554 1    
+vendor/NOTICES.txt                                                                   77889      
+vendor/opentype.min.js                                                              171001 2    
+vendor/paths.js                                                                      14169 1    
+vendor/pdf-lib.min.js                                                               525099 14   
+vendor/qrcode.min.js                                                                 20387 1    
+vendor/rough.js                                                                      27762 1    
+vendor/wanakana.min.js                                                               20733 2    
+VERSION                                                                                  6      
+workflows/gemini-dispatch.yml                                                         1355      
+
+
+
