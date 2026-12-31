@@ -75,7 +75,7 @@ def action(p,s):
     if s==ST:
         if not p.locator('#pressLab').is_visible():
             p.locator(LAB).click()
-        p.locator('.rooms63 .room-tools-list76 [data-tool="Artwork placement"]').click()
+        p.locator('.rooms63 .room-tools-list76 [data-tool="Seal marks & inks"]').click()
         return expect(p.locator('#sealEditorDone')).to_be_visible(timeout=3000)
     if s=='-':return
     if s.startswith('reveal '):return p.locator(s[7:]).first.evaluate("el => el.scrollIntoView({block:'center'})")

@@ -3,6 +3,7 @@
 // sticker controls, series strip actions, presets, and foil preview toggles
 // 48mm is sacred. ask anyone who grew up trading bikkuriman seals in the 80s.
 function initStickerEvents() {
+  labEl('borderCornersJump').onclick = () => window.openCornerOrnaments();
   const btnStudioTypo75 = document.getElementById('btnStudioOpenTypo75');
   if (btnStudioTypo75) {
     btnStudioTypo75.addEventListener('click', () => {

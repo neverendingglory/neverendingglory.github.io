@@ -264,8 +264,8 @@ function measureGuardClearance(s) {
   return res;
 }
 
-function applyLiveCollisionGuard(s) {
-  if (!s || !ui.autoAvoidOverlap || s.artLocked || !getStickerArtUrl(s)) return false;
+function applyLiveCollisionGuard(s, enabled = ui.autoAvoidOverlap) {
+  if (!s || !enabled || s.artLocked || !getStickerArtUrl(s)) return false;
   const { roomTop, plateY } = measureGuardClearance(s);
   const frameInset = Math.round(50 * (s.borderW || 1) + 40);
   const bottomLimit = Math.min(900, plateY - 12, 1000 - frameInset);
@@ -317,6 +317,7 @@ function applyLiveCollisionGuard(s) {
     s.artScale = nextScale;
     s.artX = nextX;
     s.artY = nextY;
+    if (s !== stickers[ui.activeIdx]) return true;
     const scEl = document.getElementById('sArtScale');
     const scV = document.getElementById('vArtScale');
     const xEl = document.getElementById('sArtX');

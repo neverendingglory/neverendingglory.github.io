@@ -10180,8 +10180,12 @@ body[data-theme] #pressLab .labArt.art-workspace {
 #pressLab .art-inspector {min-width:0;background:var(--sheet);border:1px solid var(--hp-brass-hair);padding:14px}
 #pressLab .art-inspector section {padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--hp-brass-rule)}
 #pressLab .art-inspector > .art-actions:first-child {margin-top:0;margin-bottom:10px}
-#pressLab .art-inspector :is(#artCleanup,#labBrush,#artImportFile)[hidden] {display:none}
-#pressLab .art-inspector #artCleanup {margin-bottom:14px}
+#pressLab .art-inspector [hidden] {display:none !important}
+#studioSidebar #artControls > :not(#btnSampleHeadColors), #studioSidebar #artSectionNav {display:none !important}
+#pressLab .art-inspector > details {margin-bottom:10px}
+#pressLab .art-inspector :is(#labGradeFields,#labCleanupFields,#labOutlineFields) label {margin-block:8px}
+#pressLab .art-inspector select {max-width:100%;min-width:0}
+#pressLab .art-inspector #labArtCleanup {margin-bottom:14px}
 #pressLab #artCleanup label {display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 #pressLab #artCleanup select {flex:1;min-width:0;max-width:100%}
 #pressLab .art-inspector h3 {font:600 17px/1.35 var(--hp-title);margin:0 0 8px}

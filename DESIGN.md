@@ -108,3 +108,11 @@ Use the Seal editor for precise changes to this sticker. Use the specialist Lab 
 ### Specialist editors after the v43.15 visual review
 
 Create owns basic seal appearance, identity and storytelling. Design Lab owns advanced creative tools and packaging. Use the existing specialist editor for each advanced task instead of building a second general-purpose inspector. Ofuda's focused proof, grouped controls and clear exit provide the reference; preserve specialist catalogue layouts where they work well. Use draft preview and explicit apply or the existing live-edit/undo contract consistently within each tool. Move unique functions before hiding their old entry points; keep shared state bindings while other editors still depend on them. The first consolidation is Lettering Studio: advanced title treatments and placement, inks, print effects, badge and nameplate share its proof and Apply action; Japanese lettering remains accessible without switching the current title script implicitly. Production remains hidden.
+
+Borders owns the catalogue, corner ornaments and trim adjustment. The corner workbench uses the same four-sample carousel as Create, with one target selector for all four or a single corner. Preview the orientation actually used by the seal; paging changes no artwork. Existing designs retain their linked corners, and explicit individual overrides survive border changes until the user links them again. Keep Hanko and Crests dedicated to marks, and retain the remaining seal-mark and ink inspector until those controls have a single specialist home.
+
+### Artwork and the planned three-workspace flow
+
+Create keeps basic size, position and rotation. Character Workshop’s Artwork editor owns advanced placement, cleanup, touch-up, layering and effects. Changes stay in its draft until Apply, including changes made with the touch-up brush. The artwork library and bulk import remain available during migration.
+
+The planned primary navigation is Create, Design Lab and Finish. Keep the path from making a seal to downloading it usable without a Design Lab visit. Introduce Colours after Creature when Finish moves out of Create. Reuse the existing palette and export systems.

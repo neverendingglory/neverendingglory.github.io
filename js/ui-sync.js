@@ -1234,6 +1234,7 @@ function bindSticker(id, prop, parseFn, valId, fmtFn, needsFontReload) {
     }
     const val = parseFn ? parseFn(raw) : raw;
     stickers[ui.activeIdx][prop] = val;
+    if (prop === 'cornerStyle') stickers[ui.activeIdx].cornerOverrides = null;
     if (prop === 'uraLore') {
       stickers[ui.activeIdx].uraLoreDraft = '';
       syncSealDescriptionPreview(stickers[ui.activeIdx]);

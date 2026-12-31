@@ -105,6 +105,7 @@ function initQuickEdit88() {
     };
     const [mark,title,tab,fields]=groups[part];
     const isCard=tab==='front'||tab==='back';
+    if(part==='frame') return window.openCornerOrnaments();
     const inspect=()=>jumpToSidebarControl(isCard?'card':'sticker',tab,part==='paper'?'sCenterFillMode':fields[0]);
     if(innerWidth>=1024 && !ui.sidebarCollapsed && labEl('studioSidebar')?.offsetWidth){
       const workspace=document.body.dataset.workspace;

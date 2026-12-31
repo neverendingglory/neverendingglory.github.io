@@ -1224,11 +1224,13 @@ function installWorkshop() {
   window.openBag42=()=>open('Bag Studio');
   const characterPanel = room => room === 'builder' ? 'Builder' : 'Character library';
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
+  window.openArtworkLab = () => open('Artwork');
   window.openNameLettering = () => open('Lettering', false, '', 'title');
+  window.openCornerOrnaments = () => open('Borders', false, '', 'corners');
   let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
     if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
-    if (tab === 'Name lettering' || SEAL_EDITORS.has(tab)) return openSealEditor(tab);
+    if (tab === 'Artwork placement' || tab === 'Name lettering' || tab === 'Corners & seals' || SEAL_EDITORS.has(tab)) return openSealEditor(tab);
     const launch = PACKAGING_EDITORS.get(tab);
     if (launch) {
       // Keep the current Lab page, history and scroll position behind the editor.
@@ -1370,6 +1372,7 @@ function installWorkshop() {
     if (tab === 'Search') return renderStudioFinder(area, open, query);
     if (['Collections', 'Favourites', 'Recent'].includes(tab)) return renderCollectionsPanel(area, s, tab);
     if (tab === 'Templates') return renderTemplatesPanel58(area, s);
+    if (tab === 'Borders' && room === 'corners') return renderCornerOrnaments(area, s, () => open('Borders', true));
     if (tab === 'Series names') return renderSeriesNamesPanel(area);
     if (tab === 'Crests')
       return ensureCutlerVectorsLoaded()
@@ -1810,6 +1813,14 @@ function installWorkshop() {
           if (labResetBtn) labResetBtn.disabled = true;
         },
       });
+      if (!isFoil) {
+        const cornerButton = makeLabButton(pickEnJa('Corner ornaments & trim','角飾りと縁取り'), () => {
+          const initial = selected ? {...s,...selected.style} : s;
+          enterLabDetail(area, back => renderCornerOrnaments(area, s, back, initial), () => open('Borders', true));
+        });
+        cornerButton.id = 'openBorderCorners';
+        area.querySelector('.materialExtras').before(cornerButton);
+      }
     } else {
       if (tab === 'Kit themes') grid.classList.add('kit-studies');
       items.forEach((item) => {
@@ -2483,19 +2494,39 @@ function pressArt(area, s) {
     <div class="art-inspector">
       <div class="art-actions">
         <button type="button" id="artImport">${t('Import artwork','原画を読み込む')}</button>
+        <button type="button" id="labTouchup">Touch-up brush</button>
         <input type="file" hidden id="artImportFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
       </div>
       <p id="artImportStatus" role="status"></p>
-      <details class="editorOptions" id="artCleanup">
+      <section id="labPlacement">
+        <h3>Placement</h3>
+        <label>Scale <input id="labScale" type="range" min="20" max="125"></label>
+        <div class="art-actions" id="labScaleSteps"></div>
+        <div id="labPositionFields"></div>
+        <div class="art-actions"><button id="labFlip">Flip horizontally</button><button id="labPositionReset">Reset position</button></div>
+        <details class="editorOptions"><summary>Title clearance</summary>
+          <label><input type="checkbox" id="labAvoid"> Auto-avoid overlap</label>
+          <label><input type="checkbox" id="labProtect"> Protect title</label>
+          <button id="labFixOverlap">Fix overlap</button>
+        </details>
+      </section>
+      <details class="editorOptions" id="labArtCleanup">
         <summary>${t('Clean up image','画像の調整')}</summary>
         <label>${t('Background','背景')} <select id="artBackground">
           <option value="none">${t('Keep','そのまま')}</option>
           <option value="auto">${t('Remove automatically','自動で削除')}</option>
           <option value="white">${t('Remove white','白を削除')}</option>
           <option value="black">${t('Remove black','黒を削除')}</option>
-          <option value="custom">${t('Use Studio colour','スタジオの指定色')}</option>
+          <option value="custom">${t('Choose a colour','スタジオの指定色')}</option>
         </select></label>
+        <div id="labCleanupFields"></div>
         <label><input type="checkbox" id="artTrim"> ${t('Trim transparent edges','透明な余白を切り取る')}</label>
+      </details>
+      <details class="editorOptions" id="labGrade"><summary>Finish &amp; colour</summary>
+        <div id="labGradeFields"></div><button id="labGradeReset">Reset colours &amp; finish</button>
+      </details>
+      <details class="editorOptions" id="labOutline"><summary>Outline &amp; shadow</summary>
+        <div id="labOutlineFields"></div><button id="labWhiteOutline">Smooth white outline</button>
       </details>
       <section><h3>${t('Artwork layering','原画の重なり')}</h3>
         <label>${t('Foreground breakout','枠飛び出し')} <select id="labDepth">
@@ -2508,7 +2539,7 @@ function pressArt(area, s) {
           <label><input type="checkbox" id="labErase"> Erase</label>
           <div class="art-actions"><button id="labUndo">Undo stroke</button><button id="labRedo">Redo</button><button id="labClear">Clear</button></div>
         </div>
-        <label>Head scale <input id="labScale" type="range" min="20" max="125"></label>
+
       </section>
       <details class="editorOptions" id="traceOptions"><summary>${t('Trace & export SVG','トレースとSVG書き出し')}</summary><p id="labInfo"></p>
         <label>Colours <select id="labColours"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
@@ -2536,6 +2567,14 @@ function pressArt(area, s) {
   const workspace = canvas.closest('.art-workspace');
   const current = () => canvas.isConnected && labEl('pressLab').open && stickers[ui.activeIdx] === s && getStickerArtUrl(s) === source;
   labEl('artImport').onclick = () => fileInput.click();
+  labEl('labTouchup').onclick = () => window.openArtworkTouchup({
+    model: {...draft},
+    apply: model => {
+      if (!current()) return;
+      Object.assign(draft, model);
+      draw();
+    }
+  });
   fileInput.onchange = async () => {
     const file = fileInput.files[0];
     fileInput.value = '';
@@ -2545,13 +2584,73 @@ function pressArt(area, s) {
   };
   background.onchange = trim.onchange = () => processDraft(null);
 
-  async function processDraft(file) {
+  for (const sourceButton of labEl('headSizeQuickBar').querySelectorAll('button')) {
+    const step = Number(sourceButton.dataset.step);
+    const button = makeLabButton(sourceButton.textContent, () => {
+      scale.value = step ? Number(scale.value) + step : DEFAULT_HEAD_SCALE;
+      scale.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    button.dataset.step = sourceButton.dataset.step;
+    labEl('labScaleSteps').append(button);
+  }
+  const controls = [];
+  const avoid = labEl('labAvoid');
+  avoid.checked = resume ? pending.avoid ?? ui.autoAvoidOverlap : ui.autoAvoidOverlap;
+  const protect = labEl('labProtect');
+  function position() {
+    applyLiveCollisionGuard(draft, avoid.checked);
+    draw();
+  }
+  function addField(host, id, key, title, raster = false) {
+    const sourceField = labEl(id);
+    const field = document.createElement(sourceField.localName);
+    field.id = 'lab' + id.slice(1);
+    for (const attr of ['type','min','max','step'])
+      if (sourceField.hasAttribute(attr)) field.setAttribute(attr,sourceField.getAttribute(attr));
+    if (sourceField.options) for (const opt of sourceField.options) field.add(new Option(opt.text,opt.value));
+    field.setAttribute('aria-label', title);
+    const label = document.createElement('label');
+    label.textContent = title;
+    label.append(field);
+    const output = document.createElement('output');
+    if (field.type === 'range') {
+      label.className = 'art-range';
+      label.append(output);
+      field.oninput = () => { output.value = field.value; };
+    }
+    labEl(host).append(label);
+    controls.push({field,key,output});
+    const read = () => field.type === 'checkbox' ? field.checked : field.type === 'range' ? Number(field.value) : field.value;
+    if (raster) field.onchange = () => processDraft(null, {[key]:read()});
+    else field.addEventListener('input', () => { draft[key] = read(); position(); });
+  }
+  for (const [id,key,title] of [['sArtX','artX','Horizontal'],['sArtY','artY','Vertical'],['sArtRot','artRot','Rotation']])
+    addField('labPositionFields',id,key,title);
+  for (const [host,fields] of [
+    ['labCleanupFields',[['sArtBgColor','artBgColor','Background colour'],['sArtBgTol','artBgTol','Tolerance'],['sArtDefringe','artDefringe','Remove edge fringe'],['sArtRemoveIslands','artRemoveIslands','Remove stray pixels']]],
+    ['labGradeFields',[['sArtVinylFilter','artVinylFilter','Finish'],['sArtHue','artHue','Hue'],['sArtTemp','artTemp','Temperature'],['sArtVib','artVibrance','Vibrance'],['sArtCon','artContrast','Contrast']]],
+    ['labOutlineFields',[['sArtOutW','artOutlineW','Outline width'],['sArtOutCol','artOutlineCol','Outline colour'],['sArtOutlineSmooth','artOutlineSmooth','Smooth outline']]]
+  ]) for (const [id,key,title] of fields) addField(host,id,key,title,true);
+  addField('labOutlineFields','sArtShadow','artShadow','Shadow');
+  labEl('labFlip').onclick = () => { draft.artFlipX = !draft.artFlipX; position(); };
+  labEl('labPositionReset').onclick = () => { fitDefaultHead(draft); draft.artFlipX = false; position(); };
+  avoid.onchange = position;
+  protect.onchange = () => { draft.protectTitle = protect.checked; position(); };
+  labEl('labFixOverlap').onclick = () => {
+    const plan = applyProtectTitleFix(draft);
+    message.textContent = plan.ok ? '' : plan.conflict;
+    draw();
+  };
+  labEl('labGradeReset').onclick = () => processDraft(null,{artHue:0,artTemp:0,artVibrance:100,artContrast:100,artVinylFilter:'none'});
+  labEl('labWhiteOutline').onclick = () => processDraft(null,{artOutlineCol:'#ffffff',artOutlineW:12,artOutlineSmooth:true});
+
+  async function processDraft(file, patch = {}) {
     if (processing || tracing || s.artLocked) return;
     processing = true;
     const focused = file ? labEl('artImport') : document.activeElement;
     workspace.inert = true;
     message.textContent = t('Preparing preview…','プレビューを準備中…');
-    const next = {...draft};
+    const next = {...draft,...patch};
     try {
       if (file) {
         const data = await readArtworkPreview(file);
@@ -2626,13 +2725,13 @@ function pressArt(area, s) {
     if (!compare) original = false;
     const changes = Object.fromEntries(Object.entries(draft).filter(([key, value]) =>
       key === 'pressMask' ? JSON.stringify(value) !== JSON.stringify(s.pressMask || []) : value !== s[key]));
-    const dirty = Object.keys(changes).length > 0;
+    const dirty = Object.keys(changes).length > 0 || avoid.checked !== !!ui.autoAvoidOverlap;
     if (dirty) {
       const assets = {};
       for (const key of ['artRawAssetId','artEditedAssetId','artCleanAssetId']) {
         if (changes[key]) assets[key] = getArtAsset(changes[key]);
       }
-      pendingArt.set(s, {source, changes, assets});
+      pendingArt.set(s, {source, changes, assets, avoid:avoid.checked});
     } else pendingArt.delete(s);
     labEl('artDraftStatus').textContent = dirty
       ? t('Draft held until you reload or replace the artwork. Apply to save it to this seal.', '再読み込みまたは原画の変更まで下書きを保持します。適用して保存してください。') : '';
@@ -2649,11 +2748,27 @@ function pressArt(area, s) {
     const locked = !!s.artLocked;
     if (locked) message.textContent = t('Unlock the artwork on the desk to edit it.', '作業台で原画のロックを解除してください。');
     labEl('artImport').disabled = locked || tracing;
-    labEl('artCleanup').hidden = !hasArt || isPressSvg(getStickerSourceArtUrl(draft));
-    labEl('artCleanup').inert = locked || tracing;
+    labEl('labTouchup').disabled = locked || tracing || !hasArt;
+    labEl('labArtCleanup').hidden = !hasArt || isPressSvg(getStickerSourceArtUrl(draft));
+    labEl('labArtCleanup').inert = locked || tracing;
     background.value = draft.artBgMode || 'none';
     trim.checked = !!draft.artAutoTrim;
-    depth.disabled = scale.disabled = locked || !hasArt;
+    for (const id of ['labPlacement','labGrade','labOutline']) {
+      labEl(id).hidden = !hasArt;
+      labEl(id).inert = locked || tracing;
+    }
+    for (const {field,key,output} of controls) {
+      if (field.type === 'checkbox') field.checked = !!draft[key];
+      else field.value = draft[key];
+      if (field.type === 'range') output.value = field.value;
+      if (key === 'artBgColor') field.parentElement.hidden = background.value !== 'custom';
+      if (key === 'artBgTol') field.parentElement.hidden = background.value === 'none';
+    }
+    protect.checked = !!draft.protectTitle;
+    labEl('labFlip').setAttribute('aria-pressed',String(!!draft.artFlipX));
+    scale.value = draft.artScale;
+    scale.parentElement.querySelector('output').value = scale.value + '%';
+    depth.disabled = scale.disabled = locked || !hasArt || tracing;
     scale.parentElement.querySelector('button').disabled = scale.disabled;
     labEl('discardArt').disabled = tracing;
     labEl('labColours').disabled = labEl('labOmit').disabled = locked || tracing || !hasArt;
@@ -2678,7 +2793,7 @@ function pressArt(area, s) {
   };
   scale.oninput = () => {
     draft.artScale = Number(scale.value);
-    draw();
+    position();
   };
   let stroke;
   function point(e) {
@@ -2786,7 +2901,13 @@ function pressArt(area, s) {
       message.textContent = t('Artwork changed on the desk. Reopen Artwork to refresh.', '原画が変更されました。再度開いてください。');
       return;
     }
-    Object.assign(s, pendingArt.get(s)?.changes);
+    const changes = pendingArt.get(s)?.changes;
+    Object.assign(s, changes);
+    if (changes?.artEditedAssetId && s.artLibraryId && !isPressSvg(getStickerArtUrl(s))) {
+      const slot = headLibrary.find(h => h.id === s.artLibraryId);
+      if (slot) Object.assign(slot, {editedAssetId:s.artEditedAssetId,cleanAssetId:s.artCleanAssetId,bgMode:s.artBgMode});
+    }
+    ui.autoAvoidOverlap = avoid.checked;
     pendingArt.delete(s);
     labSave('Artwork applied');
   };

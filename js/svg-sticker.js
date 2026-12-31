@@ -281,7 +281,7 @@ function buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, sticke
   return `<g id="${idPrefix}backdrop">${rects}<rect width="1000" height="1000" fill="url(#${idPrefix}holoSheen)"/></g>`;
 }
 
-// corner motifs get mirrored 4 ways with <use>, keeps the svg tiny and dead symmetrical
+// Preserve the shared motif for old projects; define extra motifs only for overridden corners.
 function buildStickerCornerSVG(c, outer, b, bw, kl) {
   const cStyle = c.cornerStyle && c.cornerStyle !== 'match' ? c.cornerStyle : c.borderStyle;
   const inlay = c.bare32
@@ -1649,6 +1649,7 @@ function renderStickerSVG(c, idPrefix, opts) {
       <path id="${idPrefix}archPath" d="${archPathD}" fill="none"/>
       <path id="${idPrefix}subArchPath" d="${subArchPathD}" fill="none"/>
       <g id="${idPrefix}cornerMotif">${buildStickerCornerSVG(c, outer, b, bw, kl)}</g>
+      ${Array.from({length:4}, (_,i) => c.cornerOverrides?.[i] ? `<g id="${idPrefix}cornerMotif${i}">${buildStickerCornerSVG({...c,cornerStyle:c.cornerOverrides[i]}, outer, b, bw, kl)}</g>` : '').join('')}
       ${vintage49.defs}
     </defs>
     <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}${vintage49.filterAttr}>
@@ -1675,10 +1676,7 @@ function renderStickerSVG(c, idPrefix, opts) {
     </g>
     ${roughBorderOverlay}
     <g id="${idPrefix}corner-ornaments">
-      <use href="#${idPrefix}cornerMotif"/>
-      <use href="#${idPrefix}cornerMotif" transform="translate(1000,0) scale(-1,1)"/>
-      <use href="#${idPrefix}cornerMotif" transform="translate(0,1000) scale(1,-1)"/>
-      <use href="#${idPrefix}cornerMotif" transform="translate(1000,1000) scale(-1,-1)"/>
+      ${['','translate(1000,0) scale(-1,1)','translate(0,1000) scale(1,-1)','translate(1000,1000) scale(-1,-1)'].map((transform,i) => `<use href="#${idPrefix}cornerMotif${c.cornerOverrides?.[i] ? i : ''}"${transform ? ` transform="${transform}"` : ''}/>`).join('')}
     </g>`
           : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
       <g stroke="${c.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>

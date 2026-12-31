@@ -20,7 +20,7 @@ function mountCreateSidebar(box, open) {
   <div id="borderSamples99" role="group"></div>
   <div class="createEdges">
    <details id="shapeOptions"><summary></summary></details>
-   <button type="button" data-seal-tool="Corners &amp; seals">Corners &amp; seals</button>
+   <button type="button" data-seal-tool="Corners &amp; seals">Corner ornaments</button>
   </div>
  </div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
@@ -1102,7 +1102,7 @@ function mountCreateChoices() {
   }};
 }
 
-function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice') {
+function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice', getModel = () => stickers[ui.activeIdx]) {
   const size = 4;
   let page = 0, previousSelection = '', previousPage = '';
   function arrow(delta) {
@@ -1110,7 +1110,7 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
       const count = Math.ceil(select.options.length / size);
       if (!count) return;
       page = (page + delta + count) % count;
-      refresh(stickers[ui.activeIdx]);
+      refresh(getModel());
     });
     button.type = 'button';
     row.append(button);

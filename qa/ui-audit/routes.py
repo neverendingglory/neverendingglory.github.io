@@ -83,9 +83,9 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'studio-tools',[ST,'#studioTools','#btnStudioAdv91','#btnStudioCollapseAll88','#btnStudioExpandAll88','#inpStudioFilter88=fill','#studioPins','#btnEditPins','esc']
     yield 'art-draft', [
         *tool('Artwork'),'fixture #artImportFile','visible #labUse:enabled',
-        '#artCleanup summary','#artBackground=>white','#labDepth=>paint','#labCanvas',
+        '#labArtCleanup summary','#artBackground=>white','#labDepth=>paint','#labCanvas',
         '#artBefore','#artBefore','#labClose',*tool('Artwork'),'value #labDepth paint',
-        '#artCleanup summary','value #artBackground white','#traceOptions summary',
+        '#labArtCleanup summary','value #artBackground white','#traceOptions summary',
         'visible #labSvg:disabled','#labTrace','visible #labSvg:enabled',
         '#discardArt','#studioDialogOk',
     ]
@@ -118,8 +118,8 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#createRefine','.rooms63 .room-tools-list76 [data-tool="Lettering"]','#btnOpenTypoStudio75',
         '#typoTreatmentsGrid75 [data-treatment=gold-relief]','#btnTypoApply75','value #sTitleFill gold',
         '#createStepNav button:nth-child(2)','visible #nameSamples',
-        ST,'[data-stab=border]','#cornerSamples button:nth-child(3)',
-        'visible #cornerSamples button:nth-child(3)[aria-pressed=true]'
+        ST,'[data-stab=border]','#borderCornersJump','#cornerDraftSamples button:nth-child(3)',
+        'visible #cornerDraftSamples button:nth-child(3)[aria-pressed=true]','#cornerDraftCancel'
     ]
     yield 'sticker-controls', [
         ST,'[data-stab=text]','#inpTypoSub75=fill','#btnTypoApply75','[data-stab=border]',
@@ -134,14 +134,14 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         'visible #shapeSamples [data-value=circle][aria-pressed=true]'
     ]
     yield 'artwork-placement', [
-        ST,'[data-stab=colors]','visible #sArtScale','#headSizeQuickBar [data-step="5"]',
-        '#sArtX=key','#sArtY=key','#sArtRot=key','#btnFlipHeadX','#btnResetHeadPos',
-        '#artCleanup summary','visible #sArtBgMode','#sArtBgMode=>white','visible #boxBgOpts',
-        '#artCleanup summary','#artGrade summary','visible #sArtHue','#sArtHue=key','#btnResetArtGrade',
-        '#artGrade summary','#artOutline summary','visible #sArtOutW','#btnAutoWhiteOutline',
-        '#artOutline summary','visible #btnOpenArtEditor','visible #btnSampleHeadColors',
+        *tool('Artwork'),'visible #labScale','#labScale=key','#labArtX=key','#labArtY=key',
+        '#labArtRot=key','#labFlip','#labPositionReset','#labArtCleanup summary',
+        '#artBackground=>white','visible #labArtBgTol','#labArtCleanup summary',
+        '#labGrade summary','#labArtHue=key','#labGradeReset','#labGrade summary',
+        '#labOutline summary','#labWhiteOutline','value #labArtOutW 12',
+        '#labOutline summary','visible #labTouchup','#labUse',
     ]
-    yield 'art-editor',[ST,'[data-stab=colors]','#btnOpenArtEditor','esc']
+    yield 'art-editor',[*tool('Artwork'),'#labTouchup','esc']
     yield 'art-adjust',['#createStepNav button:nth-child(2)','.seal-adjust summary','@.seal-adjust']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:
         yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else ['#colourOptions summary'] if name=='Colourways' else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
@@ -167,7 +167,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'calibration',[PROD,'#btnOpenCalibrate11','#rngCalDpi=key','#btnResetCalDpi','#btnCloseCalibrate']
     yield 'preflight-detail',[PROD,'#btnProdPreflight','.preflight-edu-chip41:visible','#btnClosePrintEdu41','#selPreflightFilter=select','#btnClosePreflight']
     yield 'guide-chapters',[*tool('Print check'),'#btnPrintCheckEdu41',*['.pe41-nav-btn >> nth='+str(i) for i in range(10)],'esc']
-    yield 'photo-tools',[ST,'[data-stab=colors]','#btnOpenArtEditor',*['.ed-tool >> nth='+str(i) for i in [1,2,3,4,5,0]],'#edSize=key','#btnEdSoftBrush','#btnEdZoomIn','#btnEdZoomOut','#btnEdZoom100','#btnEdZoomFit','#btnEdToggleChecker','#btnEdCompareOrig','#btnCloseArtEditor']
+    yield 'photo-tools',[*tool('Artwork'),'#labTouchup',*['.ed-tool >> nth='+str(i) for i in [1,2,3,4,5,0]],'#edSize=key','#btnEdSoftBrush','#btnEdZoomIn','#btnEdZoomOut','#btnEdZoom100','#btnEdZoomFit','#btnEdToggleChecker','#btnEdCompareOrig','#btnCloseArtEditor']
     yield 'tour',[MENU,'#btnOpenQuickTour','#btnTourNext','#btnTourPrev','#btnTourNext','#btnTourNext','#btnTourNext','#btnTourSkip']
     yield 'guide-profile',[*reverse,'#btnFieldGuide43','#analyseGuide43','summary:visible:has-text("Ecology")','#langGuide43=select','#voiceGuide50=select','#moreGuide43','#guideMode46=select','#powerGuide58=select','#guideReroll47','#cancelGuide43']
     yield 'historical-faces',[LAB,OFUDA,'#ofudaStudioModal .template-toggle42','#btnOfudaHistPackaging42',*['dialog[open] '+button(s) for s in ['Seal Front','Seal Back','Backing Card','Header Card','Ofuda']],'#chkHistPkgBefore42','#btnHistPkgCancel42']

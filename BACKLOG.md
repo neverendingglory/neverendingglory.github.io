@@ -48,8 +48,19 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 ### Specialist-editor consolidation (v43.16 onward)
 
 - [x] Route advanced name lettering to the existing Lettering Studio; preserve title treatments, fill/ink, position, print effects, badge and nameplate, and keep basic name and font in Create. Retain internal inspector bindings until the remaining Seal Editor migration is complete.
-- [ ] Integrate four-corner ornament adjustments into Borders; preserve Hanko and Crests as specialist asset creation/selection tools.
-- [ ] Consolidate artwork placement and effects into Artwork, Vectors & Layers.
+- [x] Integrate corner ornament and trim adjustments into Borders (v43.17). Added per-corner selection while retaining the original linked default; Hanko and Crests remain specialist tools.
+- [ ] Consolidate remaining seal-mark and ink controls into their specialist workflows before retiring the internal decoration inspector.
+- [x] v43.18 brings placement, cleanup, touch-up, colour effects and outlines into the Artwork draft alongside Vectors and Layers. Preserve basic Create adjustments and artwork library access.
 - [ ] Give advanced Seal Back settings a focused editor based on Ofuda's layout; keep storytelling in Create.
 - [ ] Consolidate unique printed-background and shape controls into Colour & Foil, Create and Cuts.
 - [ ] Retire the standalone Seal Editor after all unique controls, existing project state, undo and navigation have been verified. Keep Production hidden.
+
+### Workflow roadmap to v44.00
+
+- [ ] v43.19 Move Finish after Design Lab in primary navigation. Reuse dimensions, resolution and download actions. Review the header Export shortcut.
+- [ ] v43.20 Add Colours between Creature and Seal Back. Move auto-match and reuse the palette engine for artwork, lettering and trim choices.
+- [ ] v43.21 Finish migrating seal marks and inks into specialist tools.
+- [ ] v43.22 Move printed background and shape refinements into Colour & Foil and Cuts.
+- [ ] v43.23 Give advanced Seal Back controls a dedicated proof and inspector.
+- [ ] v43.24 Verify and retire remaining Seal Editor routes, including library and layer shortcuts.
+- [ ] v43.25–44.00 Review desktop and mobile layout, terminology, accessibility, project compatibility and exports. Keep Production hidden.

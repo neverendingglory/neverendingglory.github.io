@@ -494,3 +494,16 @@ body[data-workspace=Studio] #pressHeader #workspaceTabs [data-workspace=Create] 
 @media(max-width:800px) {
   #studioSidebar #compactToolsBar button[data-seal-tool] {min-height:44px}
 }
+
+/* Borders specialist: legacy input bindings are retained, not exposed twice. */
+#legacyCornerControls { display: none !important; }
+#pressLab #openBorderCorners { align-self: flex-start; margin-block: 4px; }
+#pressLab .cornerWorkbench .cornerChoice { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 6px; }
+#pressLab .cornerWorkbench .cornerChoice label { min-width: 0; }
+#pressLab .cornerWorkbench .studioSampleRow { display: grid; grid-template-columns: auto repeat(4,minmax(0,1fr)) auto; gap: 4px; }
+#pressLab .cornerWorkbench .studioSampleRow button { min-width: 0; padding: 3px; }
+#pressLab .cornerWorkbench .studioSampleRow svg { display: block; width: 100%; height: auto; max-height: 70px; }
+#pressLab .cornerTrimFields { display: grid; gap: 8px; margin-top: 8px; }
+#pressLab .cornerTrimFields output { color: var(--muted); }
+#pressLab .cornerWorkbench [hidden] { display: none !important; }
+#pressLab .cornerWorkbench .labActions { display: flex; flex-wrap: wrap; gap: 6px; }

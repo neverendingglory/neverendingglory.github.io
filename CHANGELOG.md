@@ -1,3 +1,14 @@
+## 43.18
+
+- Open the Artwork editor directly from Create and Character Workshop. Placement, cleanup, flip, title clearance, brush touch-ups, colour grading, vinyl finishes, outlines and shadows share its draft and proof.
+- Retain basic Create adjustments and artwork library access. Separate the two cleanup IDs and avoid changing the live inspector when checking draft clearance.
+
+## 43.17
+
+- Corner ornaments and trim now open inside Design Lab Borders from Create, the border catalogue, and the remaining seal marks inspector. The old linked-corner controls remain internal.
+- Added optional independently selected top-left, top-right, bottom-left and bottom-right ornaments with mirrored specimen previews and draft Apply/Cancel. Existing projects inherit the original linked motif; a band border change preserves individual overrides.
+- Seal marks and ink controls remain available until their specialist consolidation. Production stays hidden.
+
 ## 43.16
 
 - Advanced name lettering opens the Design Lab Lettering workbench directly from Create and the remaining Seal Editor tab. Removed the separate Seal Editor landing shortcut.

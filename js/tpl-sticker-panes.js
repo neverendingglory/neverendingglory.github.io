@@ -26,7 +26,8 @@ const TPL_STICKER_PANES = `
           </div>
           <!-- STAB 1: BORDER -->
           <div id="stab-border" class="stab-pane hidden space-y-2.5">
-            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
+            <button id="borderCornersJump" type="button" class="createJump">Corner ornaments &amp; trim</button>
+            <div id="legacyCornerControls" class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
               <select id="sBorderStyle" hidden></select>
 
               <div id="cornerPicker"><div class="cornerChoice">
@@ -248,6 +249,7 @@ const TPL_STICKER_PANES = `
               </div>
               </details>
 
+              <button type="button" id="openArtworkLab" class="createJump">Placement, cleanup &amp; effects</button>
               <div id="artControls" class="hidden">
                 <div id="headPlacementCard" class="space-y-1.5">
                   <div class="placement-actions">

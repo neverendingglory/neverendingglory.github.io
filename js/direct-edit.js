@@ -113,6 +113,8 @@ function revealCreateControl66(id, focus = false) {
 }
 
 function jumpToSidebarControl(side, tab, inputId) {
+  if (side === 'sticker' && labEl(inputId)?.closest('#artControls') && inputId !== 'btnSampleHeadColors') return window.openArtworkLab();
+  if (side === 'sticker' && labEl(inputId)?.closest('#legacyCornerControls')) return window.openCornerOrnaments();
   if (ui.sidebarCollapsed) labEl('btnToggleSidebar')?.click();
   if (document.body.dataset.workspace === 'Create') {
     const createMap = { sTitleText:'simpleTitle20', sBadgeNum:'inpCreateBadgeNum',
@@ -462,7 +464,7 @@ function initStageContextMenu() {
         }]);
       }
       items.push(['Open Artwork settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
-      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sCornerStyle')]);
+      items.push(['Open Border settings', () => window.openCornerOrnaments()]);
     } else if (ui.mode === 'ofuda') {
       items.push(['Open Ofuda Studio', () => {
         if (typeof openOfudaStudio === 'function') openOfudaStudio();

@@ -171,6 +171,113 @@ function cornerSample(s, cornerStyle) {
   return '<svg viewBox="0 0 '+edge+' '+edge+'">'+motif+'</svg>';
 }
 
+// The Borders specialist workbench uses an isolated draft and the existing four-sample carousel.
+function renderCornerOrnaments(area, sticker, back, initial = sticker) {
+  const t = pickEnJa;
+  const draft = structuredClone(initial);
+  const initialOverrides = () => Array.from({length:4}, (_,i) => draft.cornerOverrides?.[i] || null);
+  let target = -1;
+  const fields = [
+    ['borderFill', t('Trim finish','縁の仕上げ'), 'select', Array.from(labEl('sBorderFill').options, o=>[o.value,o.text])],
+    ['layoutMode', t('Border layout','枠の配置'), 'select', [['rails',t('Clean rails + corners','直線と角飾り')],['band',t('Full pattern band','連続模様')]]],
+    ['borderW', t('Border width','枠の幅'), 'range',[.7,1.45,.05]],
+    ['cornerScale', t('Corner size','角飾りのサイズ'), 'range',[.75,1.3,.05]],
+    ['patternDens', t('Pattern density','模様の密度'), 'range',[.6,1.6,.05]],
+    ['keyline', t('Keyline width','輪郭の幅'), 'range',[1,7,.5]],
+    ['cornerInlay', t('Lacquer corner inlays','漆の角飾り'), 'checkbox'],
+    ['cornerInlayCol', t('Inlay ink','漆の色'), 'color'],
+    ['roughBorder', t('Woodblock border','木版の枠'), 'checkbox'],
+  ];
+  function fieldMarkup([key,label,type,options]) {
+    const id = 'cornerDraft_' + key;
+    if (type === 'checkbox') return `<label><input id="${id}" type="checkbox"> ${escXml(label)}</label>`;
+    if (type === 'select') return `<label>${escXml(label)}<select id="${id}">${options.map(([v,l])=>`<option value="${escXml(v)}">${escXml(l)}</option>`).join('')}</select></label>`;
+    if (type === 'range') return `<label><span>${escXml(label)} <output id="${id}Value"></output></span><input id="${id}" type="range" min="${options[0]}" max="${options[1]}" step="${options[2]}"></label>`;
+    return `<label>${escXml(label)}<input id="${id}" type="color"></label>`;
+  }
+  const pic = makeLabBlock(area, t('Corner ornaments & trim','角飾りと縁取り'), `
+    <button type="button" id="cornerBack">← ${escXml(t('Borders','枠模様'))}</button>
+    <p id="cornerShapeNote" hidden>${escXml(t('Corner ornaments appear on square seals. Trim settings also work on shaped seals.','角飾りは四角いシールに表示されます。縁取りは他の形にも適用されます。'))}</p>
+    <label>${escXml(t('Edit corners','角飾りを編集'))}<select id="cornerTarget">
+      <option value="-1">${escXml(t('All four corners','四隅すべて'))}</option>
+      ${[t('Top left','左上'),t('Top right','右上'),t('Bottom left','左下'),t('Bottom right','右下')].map((l,i)=>`<option value="${i}">${escXml(l)}</option>`).join('')}
+    </select></label>
+    <div class="cornerChoice"><label>${escXml(t('Ornament','角飾り'))}<select id="cornerDraftStyle" aria-label="${escXml(t('Corner ornament','角飾り'))}"></select></label><button type="button" id="cornerDraftFav" aria-pressed="false" aria-label="${escXml(t('Favourite ornament','お気に入りの角飾り'))}">☆</button></div>
+    <div class="studioSampleRow" id="cornerDraftSamples" role="group"></div>
+    <button type="button" id="cornerLinkAll" hidden>${escXml(t('Link all corners','四隅を統一'))}</button>
+    <details class="editorOptions" id="cornerTrimOptions"><summary>${escXml(t('Trim adjustments','縁取りの調整'))}</summary><div class="cornerTrimFields">${fields.map(fieldMarkup).join('')}</div></details>
+    <div class="labActions" id="cornerDraftActions"><button type="button" id="cornerDraftReset">${escXml(t('Reset','リセット'))}</button><button type="button" id="cornerDraftCancel">${escXml(t('Cancel','キャンセル'))}</button><button type="button" id="cornerDraftApply" class="primary">${escXml(t('Apply to this design','このデザインに適用'))}</button></div>`, '角');
+  pic.closest('.labArt').classList.add('cornerWorkbench');
+  const selector = labEl('cornerDraftStyle');
+  const source = labEl('sCornerStyle');
+  const fav = labEl('cornerDraftFav');
+  const selectable = () => {
+    selector.replaceChildren();
+    if (target !== -1) selector.add(new Option(t('Use linked ornament','共通の角飾り'), 'inherit'));
+    for (const o of source.options) selector.add(new Option(o.text,o.value));
+    selector.value = target === -1 ? draft.cornerStyle || 'match' : initialOverrides()[target] || 'inherit';
+    if (selector.selectedIndex < 0) selector.selectedIndex = 0;
+  };
+  selectable();
+  const chosen = value => value === 'inherit' ? draft.cornerStyle || 'match' : value;
+  const draw = (model,value) => {
+    const size = 106 * (model.cornerScale || 1), edge = size + 16;
+    const transforms = ['', `translate(${edge},0) scale(-1,1)`, `translate(0,${edge}) scale(1,-1)`, `translate(${edge},${edge}) scale(-1,-1)`];
+    const motif = buildStickerCornerSVG({...model,cornerStyle:chosen(value)},8,size,model.borderW || 1,model.keyline || 3);
+    return `<svg viewBox="0 0 ${edge} ${edge}"><g transform="${transforms[Math.max(0,target)]}">${motif}</g></svg>`;
+  };
+  const refresh = sampleRow99(labEl('cornerDraftSamples'),selector,'cornerStyle','value',
+    [['Previous ornaments','前の角飾り'],['Next ornaments','次の角飾り']],
+    model=>[cornerSampleKey(model),model.cornerStyle,target],draw,'meet',()=>draft);
+  function redraw() {
+    pic.innerHTML = labPreview(draft);
+    refresh(draft);
+    const on = getPresetFavs73(source.id).has(chosen(selector.value));
+    fav.textContent = on ? '★' : '☆';
+    fav.setAttribute('aria-pressed',String(on));
+    labEl('cornerLinkAll').hidden = !initialOverrides().some(Boolean);
+    labEl('cornerShapeNote').hidden = !draft.dieCutShape || draft.dieCutShape === 'square';
+  }
+  function syncFields() {
+    for (const [key,,type] of fields) {
+      const el = labEl('cornerDraft_'+key);
+      if (type === 'checkbox') el.checked = Boolean(draft[key]);
+      else el.value = draft[key];
+      const output = labEl(el.id+'Value');
+      if (output) output.value = el.value;
+    }
+  }
+  labEl('cornerTarget').onchange = e=>{target=Number(e.target.value);selectable();redraw();};
+  selector.onchange = () => {
+    if (target === -1) { draft.cornerStyle = selector.value; draft.cornerOverrides = null; }
+    else {
+      const next = initialOverrides(); next[target] = selector.value === 'inherit' ? null : selector.value;
+      draft.cornerOverrides = next.some(Boolean) ? next : null;
+    }
+    redraw();
+  };
+  fav.onclick = () => { togglePresetFav73(source.id,chosen(selector.value)); redraw(); };
+  labEl('cornerLinkAll').onclick = () => { draft.cornerOverrides = null; target = -1; labEl('cornerTarget').value = '-1'; selectable(); redraw(); };
+  for (const [key,,type] of fields) {
+    const el = labEl('cornerDraft_'+key);
+    el.oninput = () => {
+      draft[key] = type === 'checkbox' ? el.checked : type === 'range' ? Number(el.value) : el.value;
+      const output = labEl(el.id+'Value'); if (output) output.value = el.value;
+      redraw();
+    };
+  }
+  labEl('cornerDraftReset').onclick = () => {Object.assign(draft,structuredClone(sticker));selectable();syncFields();redraw();};
+  labEl('cornerBack').onclick = back;
+  labEl('cornerDraftCancel').onclick = () => labEl('pressLab').close();
+  labEl('cornerDraftApply').onclick = () => {
+    const keys = ['borderStyle','cornerStyle','cornerOverrides',...fields.map(([key])=>key)];
+    for (const key of keys) sticker[key] = structuredClone(draft[key]);
+    recordPresetRecent73('sCornerStyle', draft.cornerStyle || 'match');
+    labSave(t('Corner ornaments and trim updated','角飾りと縁取りを更新しました'));
+  };
+  syncFields(); redraw();
+}
+
 function mountStudioSampleRows() {
   const icons = {
     rays: '<polygon points="32,32 0,0 18,0"/><polygon points="32,32 46,0 64,0"/><polygon points="32,32 64,24 64,44"/><polygon points="32,32 46,64 26,64"/><polygon points="32,32 0,44 0,24"/>',
@@ -2196,7 +2303,7 @@ function mountMaterialSampleBook4235(config) {
       catEl.textContent = sbLoc4235(shown.category);
       nameEl.textContent = shown.primaryName + (shown.secondaryName && shown.secondaryName !== shown.primaryName ? ' · ' + shown.secondaryName : '');
       noteEl.textContent = borders
-        ? pickEnJa('Apply sets a band border and matching corners.', '帯枠と同じ柄の四隅を適用します。')
+        ? pickEnJa('Apply sets a band border. Linked corners match; individual overrides stay.', '帯枠と同じ柄の四隅を適用します。')
         : shown.note;
       stageInspectBtn.disabled = false;
     } else {

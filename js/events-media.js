@@ -364,6 +364,7 @@ function initMediaEvents() {
     stickers[ui.activeIdx].artRemoveIslands = e.target.checked;
     reprocessActiveArt();
   });
+  labEl('openArtworkLab').onclick = () => window.openArtworkLab();
   const autoGuardEl = document.getElementById('chkAutoAvoidOverlap');
   if (autoGuardEl) {
     autoGuardEl.addEventListener('change', (e) => {

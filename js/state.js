@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '43.16';
+const STUDIO_VERSION = '43.18';
 // Keep the print workspace dormant while its navigation entry is absent.
 const PRODUCTION_ENABLED = !!document.querySelector('#workspaceTabs [data-workspace="Production"]');
 const DEFAULT_HEAD_SCALE = 80;
@@ -598,6 +598,8 @@ let headLibrary = createDefaultHeadLibrary();
 let pendingSlotUploadIdx = null;
 const STYLE_PRESET_KEYS = [
   'borderStyle',
+  'cornerStyle',
+  'cornerOverrides',
   'layoutMode',
   'borderW',
   'cornerScale',
@@ -1465,6 +1467,7 @@ function makeSticker(o) {
     name: 'No. 01 Shōwa Horror',
     borderStyle: 'web20',
     cornerStyle: 'match',
+    cornerOverrides: null, // Optional TL, TR, BL, BR overrides; null inherits the linked style.
     borderFill: 'solid',
     dieCutShape: 'square',
     layoutMode: 'band',
@@ -1601,6 +1604,7 @@ function makeSticker(o) {
   delete st.artEditedDataUrl;
   delete st.artDataUrl;
   delete st.crestCustomDataUrl;
+  st.cornerOverrides = Array.isArray(st.cornerOverrides) ? Array.from({length:4}, (_,i) => typeof st.cornerOverrides[i] === 'string' && st.cornerOverrides[i] ? st.cornerOverrides[i] : null) : null;
   return st;
 }
 

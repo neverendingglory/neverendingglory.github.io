@@ -896,8 +896,10 @@ function initArtEditorModal() {
     rawImg.src = rawSrc;
   };
 
-  const openArtEditor = () => {
-    const s = stickers[ui.activeIdx];
+  let session = null;
+  const openArtEditor = (draftSession = null) => {
+    session = draftSession;
+    const s = session?.model || stickers[ui.activeIdx];
     const src = getStickerArtUrl(s);
     if (!src) return toast('Upload a head image first');
     const img = new Image();
@@ -919,9 +921,11 @@ function initArtEditorModal() {
     img.src = src;
   };
 
-  document.getElementById('btnOpenArtEditor').addEventListener('click', openArtEditor);
+  window.openArtworkTouchup = openArtEditor;
+  document.getElementById('btnOpenArtEditor').addEventListener('click', () => openArtEditor());
   document.getElementById('btnCloseArtEditor').addEventListener('click', () => {
     cancelEdLasso();
+    session = null;
     edModal.classList.add('hidden');
     if (edCursor) edCursor.style.display = 'none';
   });
@@ -1206,7 +1210,7 @@ function initArtEditorModal() {
   let edCompareSaved = null;
   const cmpBtn = document.getElementById('btnEdCompareOrig');
   const startCompare = () => {
-    const s = stickers[ui.activeIdx];
+    const s = session?.model || stickers[ui.activeIdx];
     const rawSrc = getStickerRawArtUrl(s);
     if (!rawSrc || edCompareSaved) return;
     edCompareSaved = edCtx.getImageData(0, 0, edCanvas.width, edCanvas.height);
@@ -1266,7 +1270,8 @@ function initArtEditorModal() {
   });
   document.getElementById('btnEdApply').addEventListener('click', async () => {
     cancelEdLasso();
-    const s = stickers[ui.activeIdx];
+    const editing = session;
+    const s = editing?.model || stickers[ui.activeIdx];
     s.artEditedAssetId = registerArtAsset(edCanvas.toDataURL('image/png'));
     const hadEffects =
       (Number(s.artOutlineW) || 0) > 0 ||
@@ -1285,6 +1290,14 @@ function initArtEditorModal() {
       s.artOutlineW = 0;
     }
     await processHeadArt(s);
+    if (editing) {
+      if (editing !== session) return;
+      session = null;
+      edModal.classList.add('hidden');
+      if (edCursor) edCursor.style.display = 'none';
+      editing.apply(s);
+      return;
+    }
     if (s.artLibraryId) {
       const slot = headLibrary.find((h) => h.id === s.artLibraryId);
       if (slot) {
