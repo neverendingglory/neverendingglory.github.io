@@ -28,7 +28,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         yield ('production-' if name in PRINT_TOOLS else 'lab-') + name.replace(' ', '-'), tool(name)
     def nav(count):return [f'.studio-section-nav:visible button:nth-child({i})' for i in range(1,count+1)]
     yield 'header-tabs',[LAB,HEADER,*['#studio42 nav '+button(t) for t in ['Size','Front','Back','Print']],*['#face44=>'+v for v in ['folded-back','flat','fold-check','bag-mockup','spot-plate','folded-front']],'#btnNudgeHeader42','#btnNudgeHeader42','#btnCheckFolded42','#btnBagMockup42','#done42']
-    yield 'sections-seal',[ST,'#btnModeKit','#studioTools','[data-stab=border]',*nav(6),'[data-stab=text]',*nav(6),'[data-stab=colors]',*nav(6)]
+    yield 'sections-seal',[ST,'#btnModeKit','#studioTools','[data-stab=border]',*nav(6),'[data-stab=text]','visible #typoLiveSeal75 svg','#labClose','[data-stab=colors]',*nav(6)]
     yield 'sections-card',[LAB,CARD,*nav(4),FACE+'front]',FACE+'back]',*nav(6),'#backingStudio [data-done]',HEADER,*['#studio42 nav '+button(t) for t in ('Size','Front','Back','Print','Front')]]
     yield 'asset-library',[MENU,'#btnMenuAssetLib89',*['[data-atab89='+t+']' for t in 'logos borders crests patterns palettes materials artwork'.split()],'#btnAssetLibClose89']
     yield 'present',[VIEW,'#btnOpenPresent79','[data-pview=card]','#btnPresFlip79','[data-pview=suite]','[data-pview=packaging]','#chkPresBrand79','[data-pview=seal]','#btnPresClose79']
@@ -101,7 +101,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         ]
     yield 'seal-editor-return', [
         '#createStepNav button:nth-child(2)','[data-seal-tool="Name lettering"]',
-        'visible #sTitleText','#sealEditorDone','visible #nameSamples',
+        'visible #typoLiveSeal75 svg','#labClose','visible #nameSamples',
         '#createStepNav button:nth-child(3)','[data-seal-tool="Seal back"]',
         'visible #reverseInspector','#sealEditorDone','visible #simpleGuide',
         LAB,'.rooms63 [data-tool="Printed background"]','visible #stab-background',
@@ -115,14 +115,14 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#nameSamples button:nth-child(4)','visible #nameSamples button:nth-child(4)[aria-pressed=true]',
         '#browseTitleFonts','visible #letteringBrowser[open]','#letteringBrowser header button',
         '#createStepNav button:nth-child(4)','#createSealSize=>52','value #selStickerMm 52',
-        '#createRefine','.rooms63 [data-tool="Name lettering"]','[data-stab=text]','#presetPicker summary',
-        '#presetPicker .choiceGrid button:first-child','value #sTitleFill gold',
-        '[data-choice-for=sTitleFont]','visible #nameSamples',
+        '#createRefine','.rooms63 .room-tools-list76 [data-tool="Lettering"]','#btnOpenTypoStudio75',
+        '#typoTreatmentsGrid75 [data-treatment=gold-relief]','#btnTypoApply75','value #sTitleFill gold',
+        '#createStepNav button:nth-child(2)','visible #nameSamples',
         ST,'[data-stab=border]','#cornerSamples button:nth-child(3)',
         'visible #cornerSamples button:nth-child(3)[aria-pressed=true]'
     ]
     yield 'sticker-controls', [
-        ST,'[data-stab=text]','#sSubTitleText=fill','[data-stab=border]',
+        ST,'[data-stab=text]','#inpTypoSub75=fill','#btnTypoApply75','[data-stab=border]',
         '#studioSeal [aria-expanded=false].folio-collapse-btn','visible #sCrestMode',
         '#studioSeal [aria-expanded=true].folio-collapse-btn',
         '#studioInks .folio-collapse-btn','visible #sGold','visible #sAccent',
@@ -173,7 +173,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
     yield 'historical-faces',[LAB,OFUDA,'#ofudaStudioModal .template-toggle42','#btnOfudaHistPackaging42',*['dialog[open] '+button(s) for s in ['Seal Front','Seal Back','Backing Card','Header Card','Ofuda']],'#chkHistPkgBefore42','#btnHistPkgCancel42']
     yield 'sashiko-controls',[*tool('Surfaces'),'#btnOpenSashikoFromSurfaces37','@#pressLab','#btnSashBack37']
     yield 'proof-before',[*tool('Collections'),'#btnProofBefore','#btnProofAfter','#selCollectionCompare=select']
-    yield 'seal-conditional',[ST,'[data-stab=text]','#sKanjiText=fill','#sKanjiFont=select','#sKanjiThick=key','#boxKanji summary']
+    yield 'seal-conditional',[ST,'[data-stab=border]','#sKanjiText=fill','#sKanjiFont=select','#sKanjiThick=key','#boxKanji summary']
     yield 'card-conditional',[LAB,CARD,FACE+'front]','#cHeadEmblem=select',FACE+'back]','#cBackLore=fill','#backingStudio [data-done]',HEADER,'#studio42 nav '+button('Back'),'#studio42 [data-key=hcBackLayout]=>caution','#studio42 [data-key=hcAgeNote]=fill','#studio42 [data-key=hcCautionBody]=fill']
     yield 'print-options',[EXPORT,'#btnOpenExportWizard','[data-wiz-dest=gang]','#wizNext94','#wizBleedChk94','#wizDuplexChk94','#wizPrev94','#wizClose94']
     yield 'ofuda-guides',[LAB,OFUDA,'#ofudaShowGuides','#ofudaShowBleed','#btnShuffleOfudaStudio','#ofudaPreviewStage=right','#ofudaDoneBtn','visible '+OFUDA]

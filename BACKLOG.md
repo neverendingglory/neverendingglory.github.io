@@ -44,3 +44,12 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 - [x] Expose placement, name lettering, corners and seals, printed backgrounds, shape adjustments and reverse editing through the Seal editor. Retain the shared inspector for project compatibility.
 - [x] Keep layers and detailed controls available inside the editor. Return to the selected Create step with Done.
 - [ ] Review remaining overlap between the dedicated Lettering and Decoration catalogues and the live inspector before retiring any internal editor code.
+
+### Specialist-editor consolidation (v43.16 onward)
+
+- [x] Route advanced name lettering to the existing Lettering Studio; preserve title treatments, fill/ink, position, print effects, badge and nameplate, and keep basic name and font in Create. Retain internal inspector bindings until the remaining Seal Editor migration is complete.
+- [ ] Integrate four-corner ornament adjustments into Borders; preserve Hanko and Crests as specialist asset creation/selection tools.
+- [ ] Consolidate artwork placement and effects into Artwork, Vectors & Layers.
+- [ ] Give advanced Seal Back settings a focused editor based on Ofuda's layout; keep storytelling in Create.
+- [ ] Consolidate unique printed-background and shape controls into Colour & Foil, Create and Cuts.
+- [ ] Retire the standalone Seal Editor after all unique controls, existing project state, undo and navigation have been verified. Keep Production hidden.

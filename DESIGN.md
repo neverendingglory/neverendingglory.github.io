@@ -104,3 +104,7 @@ Keep desktop navigation visible and spacing consistent across steps. Use a commo
 Create and Design Lab are the two primary destinations. Preview and Export remain actions. Open the Seal editor on the active sticker, with the requested section and face in view. Done returns to the originating Create step. Preserve the shared controls and undo history. Internal Studio identifiers remain for compatibility.
 
 Use the Seal editor for precise changes to this sticker. Use the specialist Lab rooms for asset creation, catalogues, comparison and packaging. Avoid adding a second control for an existing setting.
+
+### Specialist editors after the v43.15 visual review
+
+Create owns basic seal appearance, identity and storytelling. Design Lab owns advanced creative tools and packaging. Use the existing specialist editor for each advanced task instead of building a second general-purpose inspector. Ofuda's focused proof, grouped controls and clear exit provide the reference; preserve specialist catalogue layouts where they work well. Use draft preview and explicit apply or the existing live-edit/undo contract consistently within each tool. Move unique functions before hiding their old entry points; keep shared state bindings while other editors still depend on them. The first consolidation is Lettering Studio: advanced title treatments and placement, inks, print effects, badge and nameplate share its proof and Apply action; Japanese lettering remains accessible without switching the current title script implicitly. Production remains hidden.

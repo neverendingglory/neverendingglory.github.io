@@ -1,3 +1,9 @@
+## 43.16
+
+- Advanced name lettering opens the Design Lab Lettering workbench directly from Create and the remaining Seal Editor tab. Removed the separate Seal Editor landing shortcut.
+- Lettering Studio preserves title fill and inks, position, vintage effects, badge and nameplate customisation in the same draft and proof as visual typography. Japanese lettering opens without silently changing the active title script.
+- Retained the internal inspector controls for shared state bindings and existing projects. Production stays hidden.
+
 ## 43.15
 
 - Create and Design Lab are the primary workspaces. Design Lab opens the live Seal editor at six specific sections.

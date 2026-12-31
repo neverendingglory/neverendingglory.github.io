@@ -42,6 +42,9 @@ function renderLetteringPanel(area, s) {
     area,
     tr('Japanese lettering', '和文レタリング'),
     `
+ <div class="typo75-launch-bar">
+  <button type="button" id="btnOpenTypoStudio75">${tr('Monster name styling', '書体の詳細設定')}</button>
+ </div>
  <label>${tr('Print title in', '印刷する表記')}<select id="mode29"><option value="ja">日本語</option><option value="latin">${tr('Latin alphabet', 'ローマ字')}</option></select></label>
  ${field('jp', tr('Japanese name', '日本語名'), 24)}
  ${field('reading', tr('Reading (optional)', 'ふりがな（任意）'), 12)}
@@ -81,9 +84,7 @@ function renderLetteringPanel(area, s) {
   <div class="lab-row"><label>${tr('Rot', '回転')}</label><input id="charRot29" type="range" min="-35" max="35" step="1" value="0"><output id="charRotVal29">0°</output></div>
   <button type="button" id="charReset29">${tr('Reset character offsets', '文字位置をリセット')}</button>
  </div></details>
- <div class="typo75-launch-bar">
-  <button type="button" id="btnOpenTypoStudio75">${tr('Advanced typography', '書体の詳細設定')}</button>
- </div>
+
  <p>${tr('Applies to this plate only. Check the reading and preview before printing.', 'このシールだけに反映します。印刷前に読み方と仕上がりをご確認ください。')}</p>
  <button id="use29" class="primary">${tr('Apply lettering', '文字を適用')}</button>`
   );
@@ -93,7 +94,7 @@ function renderLetteringPanel(area, s) {
     jp: isJa ? s.titleText : (s.jpName29 ?? demo?.[1] ?? ''),
     roman: isJa ? (s.roman29 ?? demo?.[0] ?? '') : s.titleText,
     reading: s.reading29 ?? demo?.[2] ?? '',
-    mode: s.letterMode29 === 'latin' && !isJa ? 'latin' : isJa || demo || s.jpName29 ? 'ja' : 'latin',
+    mode: isJa ? 'ja' : 'latin',
     font: currentJa ? s.titleFont : s.jpFont29 || 'Dela Gothic One',
     crest: s.kanjiText,
     side: s.tategakiSide,
@@ -488,6 +489,9 @@ const TYPO_FONT_CATALOG75 = [
 ];
 
 const TITLE_TREATMENT_PRESETS75 = [
+  {id:'gold-relief', en:'Gold relief', ja:'金の浮き彫り', cat:'edo-woodblock', patch:{titleFill:'gold',extrude:20,outline:12}},
+  {id:'manga-dots', en:'Manga dots', ja:'漫画の網点', cat:'manga', patch:{titleFill:'gradient',titleHalftone:true,extrude:8}},
+  {id:'vintage-print', en:'Vintage print', ja:'レトロ印刷', cat:'showa-horror', patch:{plateShift:4,titleJitter:true,inkBleed:true}},
   {
     id: 'showa-prism',
     en: 'Shōwa Prism Extrude',
@@ -787,6 +791,24 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   const draft = structuredClone(initialDraft);
   if (typeof draft.autoTitle31 === 'undefined') draft.autoTitle31 = true;
 
+  const extraFields = [
+    ['titleFill', t('Title fill','タイトルの塗り'), 'select', [['solid',t('Solid','単色')],['gradient',t('Two-colour gradient','グラデーション')],['chrome',t('Chrome horizon','クローム')],['gold',t('Metallic gold','金色')],['sunset',t('Neon sunset','夕焼け')],['rainbow',t('Prism rainbow','虹色')]]],
+    ['col1', t('Primary ink','主色'), 'color'], ['col2', t('Secondary ink','副色'), 'color'], ['shadow', t('Extrusion shadow','立体の影'), 'color'],
+    ['titleY', t('Vertical position','縦位置'), 'range', [130,260,1,188]],
+    ['plateShift', t('Vintage plate shift','版ずれ'), 'range', [0,8,.5,0]],
+    ['titleJitter', t('Hand-set jitter','文字の揺れ'), 'checkbox'], ['inkBleed', t('Ink-trap soften','インクのにじみ'), 'checkbox'],
+    ['badgePrefix', t('Number prefix','番号の接頭辞'), 'text', 6],
+    ['badgeFont', t('Number typeface','番号の書体'), 'select', [...new Set([...LOCAL_FONTS,...BADGE_FONTS].map(f=>f.family))].map(f=>[f,f])],
+    ['showPlate', t('Bottom nameplate','下部の銘板'), 'checkbox'], ['plateText', t('Nameplate text','銘板の文字'), 'text', 28],
+  ];
+  const extraFieldHtml = ([key,label,type,options]) => {
+    const id = 'typoExtra_' + key;
+    const attrs = `id="${id}" data-typo-extra="${key}"`;
+    if (type === 'checkbox') return `<label class="typo75-check"><input ${attrs} type="checkbox">${escXml(label)}</label>`;
+    if (type === 'select') return `<label>${escXml(label)}<select ${attrs}>${options.map(([v,l])=>`<option value="${escXml(v)}">${escXml(l)}</option>`).join('')}</select></label>`;
+    if (type === 'range') return `<label><span>${escXml(label)} <output id="${id}Value"></output></span><input ${attrs} type="range" min="${options[0]}" max="${options[1]}" step="${options[2]}"></label>`;
+    return `<label>${escXml(label)}<input ${attrs} type="${type}" ${type === 'text' ? `maxlength="${options}"` : ''}></label>`;
+  };
   let scriptFilter = 'all';
   let styleFilter = 'all';
   let catFilter = 'all';
@@ -839,13 +861,23 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
             <div class="typo75-fx-grid">
               <label><span>${escXml(t('Font Size', 'サイズ'))} <output id="vTypoSize75">${draft.titleSize || 136}</output></span><input id="rngTypoSize75" type="range" min="60" max="190" value="${draft.titleSize || 136}"></label>
               <label><span>${escXml(t('Arch Curve', 'アーチ'))} <output id="vTypoArch75">${draft.arch ?? 18}</output></span><input id="rngTypoArch75" type="range" min="-30" max="55" value="${draft.arch ?? 18}"></label>
-              <label><span>${escXml(t('Tracking', '字間'))} <output id="vTypoTrack38">${draft.titleTrack ?? 6}</output></span><input id="rngTypoTrack38" type="range" min="-4" max="24" value="${draft.titleTrack ?? 6}"></label>
+              <label><span>${escXml(t('Tracking', '字間'))} <output id="vTypoTrack38">${draft.titleTrack ?? 6}</output></span><input id="rngTypoTrack38" type="range" min="-8" max="36" value="${draft.titleTrack ?? 6}"></label>
               <label><span>${escXml(t('Gold Outline', '金縁'))} <output id="vTypoOutline75">${draft.outline ?? 16}</output></span><input id="rngTypoOutline75" type="range" min="4" max="30" value="${draft.outline ?? 16}"></label>
               <label><span>${escXml(t('Outer Stroke', '外枠線'))} <output id="vTypoOuter75">${draft.outerStroke ?? 7}</output></span><input id="rngTypoOuter75" type="range" min="0" max="24" value="${draft.outerStroke ?? 7}"></label>
               <label><span>${escXml(t('3D Extrude', '3D立体'))} <output id="vTypoExtrude75">${draft.extrude ?? 18}</output></span><input id="rngTypoExtrude75" type="range" min="0" max="36" value="${draft.extrude ?? 18}"></label>
               <label><span>${escXml(t('Drop Shadow', 'ドロップ影'))} <output id="vTypoShadow75">${draft.shadowOffset ?? 0}</output></span><input id="rngTypoShadow75" type="range" min="0" max="18" value="${draft.shadowOffset ?? 0}"></label>
             </div>
           </div>
+          <details class="typo75-extra">
+            <summary>${escXml(t('Ink, position & print effects','色と位置・印刷効果'))}</summary>
+            <div class="typo75-text-inputs">${extraFields.slice(0,8).map(extraFieldHtml).join('')}
+              <button type="button" id="btnTypoResetFx">${escXml(t('Reset lettering effects','文字効果をリセット'))}</button>
+            </div>
+          </details>
+          <details class="typo75-extra">
+            <summary>${escXml(t('Number badge & nameplate','番号と銘板'))}</summary>
+            <div class="typo75-text-inputs">${extraFields.slice(8).map(extraFieldHtml).join('')}</div>
+          </details>
         </aside>
 
         <section class="typo75-browser-col">
@@ -921,6 +953,17 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
     if (chk) chk.checked = draft.autoTitle31 !== false;
     const ht = labEl('chkTypoHalftone38');
     if (ht) ht.checked = Boolean(draft.titleHalftone);
+    for (const [key,,type,options] of extraFields) {
+      const input = labEl('typoExtra_' + key);
+      if (type === 'checkbox') input.checked = Boolean(draft[key]);
+      else {
+        if (type === 'select' && draft[key] && !Array.from(input.options).some(o=>o.value === draft[key])) input.add(new Option(draft[key],draft[key]));
+        input.value = draft[key] ?? (type === 'range' ? options[3] : '');
+      }
+      const output = labEl(input.id + 'Value');
+      if (output) output.textContent = input.value;
+    }
+    labEl('typoExtra_plateText').closest('label').hidden = !draft.showPlate;
   };
 
   const syncPreviewAndStatus = () => {
@@ -1081,10 +1124,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       btn.type = 'button';
       btn.className = 'typo75-treat-card';
       btn.dataset.treatment = pr.id;
-      const isActive =
-        draft.titleFill === pr.patch.titleFill &&
-        (draft.titleEffect46 || 'none') === pr.patch.titleEffect46 &&
-        Number(draft.extrude ?? 18) === pr.patch.extrude;
+      const isActive = Object.entries(pr.patch).every(([key, value]) => draft[key] === value);
       const inCmp = compareTreatments.includes(pr.id);
       btn.setAttribute('aria-pressed', String(isActive));
       btn.innerHTML =
@@ -1363,14 +1403,25 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   labEl('btnTypoApply75').onclick = () => {
     Object.assign(s, draft);
     if (s.titleFont) recordRecentFont38(s.titleFont);
-    if (typeof commitHistoryNow === 'function') commitHistoryNow();
-    if (typeof syncAllControls === 'function') syncAllControls();
-    if (typeof loadActiveFonts === 'function') loadActiveFonts().then(renderStage);
-    else if (typeof renderStage === 'function') renderStage();
-    if (typeof persistStudioState === 'function') persistStudioState();
     labSave(t('Typography updated', '書体・タイトルを更新しました'));
   };
 
+  for (const [key,,type] of extraFields) {
+    const input = labEl('typoExtra_' + key);
+    input.oninput = () => {
+      draft[key] = type === 'checkbox' ? input.checked : type === 'range' ? Number(input.value) : type === 'text' ? normalizeHalfwidthKana98(input.value) : input.value;
+      const output = labEl(input.id + 'Value');
+      if (output) output.textContent = input.value;
+      if (key === 'showPlate') labEl('typoExtra_plateText').closest('label').hidden = !input.checked;
+      syncPreviewAndStatus();
+      renderCompareDock();
+      renderTreatments();
+    };
+  }
+  labEl('btnTypoResetFx').onclick = () => {
+    Object.assign(draft,{arch:18,titleTrack:6,extrude:18,outline:16,outerStroke:7,shadowOffset:0,plateShift:0,titleHalftone:false,titleJitter:false,inkBleed:false});
+    syncSlidersFromDraft(); syncPreviewAndStatus(); renderCompareDock(); renderTreatments();
+  };
   labEl('inpTypoTitle75').oninput = (e) => {
     draft.titleText = normalizeHalfwidthKana98(e.target.value);
     renderFonts();
@@ -1443,6 +1494,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   };
   labEl('inpTypoSearch75').oninput = renderFonts;
 
+  syncSlidersFromDraft();
   renderStylePills();
   renderCategoryPills();
   renderTreatments();

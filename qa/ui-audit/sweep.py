@@ -39,8 +39,9 @@ def batches(w):
     ]
     yield 'header',[LAB,HEADER,'#btnBagMockup42','esc']
     yield 'ofuda',[LAB,OFUDA,*['#os'+s+'=select' for s in ['Size','Layout','Stock','Border','StampStyle','FoldPos']],'#ofudaDoneBtn']
-    yield 'Sticker',[ST,'#btnModeKit',*[f'[data-stab={t}]' for t in ('border','text','colors','shape','background')],
+    yield 'Sticker',[ST,'#btnModeKit',*[f'[data-stab={t}]' for t in ('border','colors','shape','background')],
                      '#studioTools','#btnStudioCollapseAll88','#btnStudioExpandAll88']
+    yield 'seal-lettering',[ST,'[data-stab=text]','visible #typoLiveSeal75 svg','#labClose']
     yield 'Card',[LAB,CARD,*[FACE+t+']' for t in ('style','front','back')], '#backingStudio [data-done]', HEADER, '#done42']
     yield 'lab-packaging',[LAB, *(['reveal '+CARD] if w<=768 else []), 'visible '+CARD, 'visible '+HEADER, 'visible '+OFUDA, 'visible '+BOX,
                             HEADER,'visible #studio42[open]','#done42',
@@ -64,7 +65,7 @@ def batches(w):
         '#backingStudio [data-face=style]', 'visible #backingStudio #ctab-style',
         '#backingStudio [data-done]', 'visible '+CARD,
     ]
-    yield 'studio-sticker-tabs', [ST, '#lblStickerModeBtn', '#btnModeStickerBack', 'visible #reverseInspector', '#btnModeKit', *[f'[data-stab={tab}]' for tab in ('colors','text','border','background','shape')]]
+    yield 'studio-sticker-tabs', [ST, '#lblStickerModeBtn', '#btnModeStickerBack', 'visible #reverseInspector', '#btnModeKit', *[f'[data-stab={tab}]' for tab in ('colors','border','background','shape')]]
     yield from extra(w)
 
 def extra(w):

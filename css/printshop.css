@@ -2749,6 +2749,20 @@ body[data-theme] #pressLab .jpcol74-combo-actions button {
   color: var(--muted);
 }
 
+.typo75-extra {
+  min-width: 0;
+  border-top: 1px solid var(--hp-brass-hair);
+  padding-top: 8px;
+}
+.typo75-extra summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 4px 0;
+}
+.typo75-extra[open] > .typo75-text-inputs { padding-top: 8px; }
+.typo75-extra label[hidden] { display: none !important; }
+.typo75-preview-col:has(.typo75-extra[open]) { position: static; }
 .typo75-text-inputs {
   display: flex;
   flex-direction: column;
