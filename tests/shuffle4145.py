@@ -1,4 +1,4 @@
-"""Verify v41.45: Context-sensitive shuffle per visible product, preserved dimensions/manufacturing settings, persistent locks, variation mixing, and before/after preview."""
+"""Verify v41.45: Context-sensitive shuffle per visible product, preserved dimensions/manufacturing settings, persistent locks, variation mixing, and desktop shuffle undo."""
 from browser_fixture import test_url
 from pathlib import Path
 import os
@@ -60,12 +60,11 @@ with sync_playwright() as w:
         }""")
         assert all(res.values()), res
 
-        # Click Shuffle Style and verify Before/After pill appears
+        before = p.evaluate('stickers[ui.activeIdx].holoStyle')
         p.click('#btnShuffleStyle')
-        p.wait_for_selector('#shuffleComparePill #btnShuffleToggleBA')
-        p.click('#btnShuffleToggleBA')
-        assert p.get_attribute('#btnShuffleToggleBA', 'aria-pressed') == 'true'
-        p.click('#btnShuffleRevert')
+        assert not p.locator('#shuffleComparePill').count()
+        p.click('#btnMainUndo')
+        assert p.evaluate('stickers[ui.activeIdx].holoStyle') == before
 
         assert not errors, errors
         print(entry, 'shuffle4145 passed', flush=True)

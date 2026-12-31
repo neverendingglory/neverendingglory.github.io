@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 exe = os.getenv('CHROMIUM') or next((Path.home() / 'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'), None)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=exe, args=['--disable-background-networking'])
-    for width, height in [(1920,1080),(1366,768)]:
+    for width, height in [(1200,570),(1280,610),(1366,768),(1920,1080)]:
         page = browser.new_page(viewport={'width':width,'height':height})
         page.context.set_offline(True)
         errors = []
@@ -66,6 +66,16 @@ with sync_playwright() as pw:
         page.click('#btnToggleSidebar')
         for i in (1,2,3,4):
             page.click('#createStepNav button:nth-child('+str(i)+')')
+            if i==1:
+                page.click('#createEffects [data-effect=speedlines]')
+            if i==3:
+                page.click('#btnCreateAutoMatch')
+                page.wait_for_selector('#createArtPalettes .art-pal-chip')
+            if i==4:
+                page.click('#simpleGuide [data-layout=stats]')
+            for panel in ('#compactToolsBar',left,right):
+                overflow = page.locator(panel).evaluate('el => el.scrollHeight - el.clientHeight')
+                assert overflow <= 1, (width,height,i,panel,overflow)
             r = page.locator('#createPager62 button').bounding_box()
             assert r['y']+r['height'] <= height
             if i==3:

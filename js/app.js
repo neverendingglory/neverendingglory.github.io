@@ -752,7 +752,9 @@ function init() {
       );
       return;
     }
-    const beforeSnap = {
+    const quietShuffle = desktopCreate.matches && document.body.dataset.workspace === 'Create';
+    if (quietShuffle && historyDebounceTimer !== null) commitHistoryNow();
+    const beforeSnap = !quietShuffle && {
       plate: hasPlate ? Object.fromEntries(Object.keys(res.plateStyle).map((k) => [k, s[k]])) : null,
       card: hasCard ? Object.fromEntries(Object.keys(res.cardStyle).map((k) => [k, card[k]])) : null,
       ui: hasUi ? { stickerBackStock: ui.stickerBackStock } : null,
@@ -760,7 +762,7 @@ function init() {
     if (hasPlate) Object.assign(s, res.plateStyle);
     if (hasCard) Object.assign(card, res.cardStyle);
     if (hasUi && res.uiStyle.stickerBackStock) ui.stickerBackStock = res.uiStyle.stickerBackStock;
-    const afterSnap = {
+    const afterSnap = !quietShuffle && {
       plate: hasPlate ? { ...res.plateStyle } : null,
       card: hasCard ? { ...res.cardStyle } : null,
       ui: hasUi ? { ...res.uiStyle } : null,
@@ -773,6 +775,11 @@ function init() {
       if (ui.autoFit && typeof centerDesk === 'function') requestAnimationFrame(centerDesk);
     });
     storeStyleEntry('recent', { name: 'Shuffle (' + res.label + ') · ' + s.titleText, ...extractStylePatch(s, card) });
+    if (quietShuffle) {
+      _shuffleCompareState = null;
+      document.getElementById('shuffleComparePill')?.remove();
+      return;
+    }
     showShuffleComparePill('Shuffled ' + res.label, beforeSnap, afterSnap);
     toast('Shuffled ' + res.label + ' (dimensions & print specs preserved)');
   });
@@ -1636,7 +1643,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.21`,
+      `Haku Press Studio v43.24`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,

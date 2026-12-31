@@ -1,3 +1,16 @@
+## 43.24
+
+- Fit all four desktop Create steps into shorter browser windows. Reduce inspector spacing and arrange artwork actions horizontally when height is limited. Retain scrolling for oversized content.
+
+## 43.23
+
+- Enlarge the desktop Foil dropdown and restore a standard-width scrollbar. Browsers with customisable select support get taller rows and a shorter, scrollable menu.
+
+## 43.22
+
+- Desktop Create shuffles silently. Use Undo to restore the previous style.
+- Foil's Appearance panel shows the current background effect with six visual choices, None, colour and opacity. Existing Showa rays and speedlines can also be adjusted or removed.
+
 ## 43.21
 
 - Split desktop Create into Foil, Border, Creature and Seal Back. Keep Finish separate and retain the narrower three-step flow.

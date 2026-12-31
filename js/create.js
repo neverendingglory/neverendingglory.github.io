@@ -2,6 +2,88 @@
 
 const desktopCreate = matchMedia('(min-width:1200px)');
 
+function mountBackgroundEffects(host) {
+  const panel = document.createElement('div');
+  panel.id = 'createEffects';
+  panel.innerHTML = '<header><strong id="effectsTitle"></strong><button type="button" data-effect="none"></button></header>' +
+    '<div class="effectGrid" role="group" aria-labelledby="effectsTitle"></div>' +
+    '<div class="effectSettings"><label><span></span><input type="color"></label>' +
+    '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
+  host.append(panel);
+  const grid = panel.querySelector('.effectGrid');
+  const settings = panel.querySelector('.effectSettings');
+  const [colour,opacity] = settings.querySelectorAll('input');
+  const value = settings.querySelector('output');
+  const icons = backgroundPatternIcons();
+  // Use the tapered tips of the printed speedlines, distinct from full rays.
+  for (const key of ['speedlines','rays']) {
+    const speed = key === 'speedlines';
+    const count = speed ? 28 : 16;
+    icons[key] = Array.from({length:count},(_,i) =>
+      '<path transform="rotate(' + (i*360/count) + ' 32 32)" d="' +
+      (speed ? 'M32 '+(i%2 ? 17 : 21)+' L29 -16 H35 Z' : 'M32 32 L27 -16 H37 Z')+'"/>').join('');
+  }
+  const names = {
+    speedlines:['Speedlines','集中線'],rays:['Sunburst','旭光'],halftone:['Halftone','網点'],
+    rings:['Rings','同心円'],stripes:['Stripes','縞'],seigaiha:['Waves','青海波']
+  };
+  for (const key of Object.keys(names)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.effect = key;
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor">'+icons[key]+'</svg><span></span>';
+    grid.append(b);
+  }
+  function localize() {
+    panel.querySelector('strong').textContent = pickEnJa('Background effect','背景効果');
+    panel.querySelector('[data-effect=none]').textContent = pickEnJa('None','なし');
+    colour.previousElementSibling.textContent = pickEnJa('Colour','色');
+    value.previousElementSibling.textContent = pickEnJa('Opacity','不透明度');
+    for (const b of grid.children) b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
+  }
+  // Shuffles use pattern fills. Some collections use the separate Showa overlay.
+  function current(s) {
+    return s.centerFillMode === 'pattern' ? s.centerFillPattern || 'rays' : s.starburstMode || 'none';
+  }
+  function sync(s) {
+    const key = current(s);
+    for (const b of panel.querySelectorAll('[data-effect]'))
+      b.setAttribute('aria-pressed',String(b.dataset.effect === key));
+    settings.hidden = key === 'none';
+    const pattern = s.centerFillMode === 'pattern';
+    colour.value = pattern ? s.centerFillCol || '#111114' : s.starburstCol || '#ffffff';
+    opacity.value = pattern ? s.centerFillOp ?? 85 : s.starburstOp ?? 22;
+    value.value = opacity.value + '%';
+  }
+  panel.onclick = e => {
+    const key = e.target.closest('[data-effect]')?.dataset.effect;
+    const s = stickers[ui.activeIdx];
+    if (!key || current(s) === key) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    if (key === 'none') {
+      if (s.centerFillMode === 'pattern') s.centerFillMode = 'none';
+    } else {
+      s.centerFillMode = 'pattern';
+      s.centerFillPattern = key;
+    }
+    s.starburstMode = 'none';
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+  for (const input of [colour,opacity]) {
+    input.oninput = () => {
+      const pattern = stickers[ui.activeIdx].centerFillMode === 'pattern';
+      const source = labEl((pattern ? 'sCenterFill' : 'sStarburst') + (input === colour ? 'Col' : 'Op'));
+      source.value = input.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+      value.value = opacity.value + '%';
+    };
+    input.onchange = () => commitHistoryNow();
+  }
+  return {localize,sync};
+}
+
 function createInspectors(box, stage, addAdjustments) {
   const right = document.createElement('button');
   right.type = 'button';
@@ -36,6 +118,7 @@ function createInspectors(box, stage, addAdjustments) {
   const lift = document.createElement('label');
   lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
   groups[0].append(lift);
+  let effects;
   const range = lift.querySelector('input');
   range.oninput = () => {
     stickers[ui.activeIdx].foilLift38 = +range.value;
@@ -91,6 +174,7 @@ function createInspectors(box, stage, addAdjustments) {
   groups[3].querySelector('details').open = true;
   function paint(s) {
     if (!enabled) return;
+    effects.sync(s);
     lift.hidden = s.backdrop !== 'holo';
     range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
     lift.querySelector('output').value = range.value + '%';
@@ -106,6 +190,7 @@ function createInspectors(box, stage, addAdjustments) {
   function localize() {
     if (!enabled) return;
     const t = pickEnJa;
+    effects.localize();
     right.textContent = t('Appearance','外観');
     corners.textContent = t('Corner ornaments','角飾り');
     border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
@@ -152,6 +237,7 @@ function createInspectors(box, stage, addAdjustments) {
     if (!desktopCreate.matches) return detach();
     enabled = true;
     stage.after(pane);
+    effects ||= mountBackgroundEffects(groups[0]);
     labEl('headerViewModes').append(right);
     for (const button of modes) {
       const {title,textContent} = button;

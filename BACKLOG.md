@@ -62,7 +62,10 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 - [x] v43.21 Split Foil and Border on desktop. Include foil brightness, corner thumbnails, trim palettes, shared ink editing and border adjustments.
 - [ ] Review creature variation thumbnails and separate artwork recolouring from matching design inks to artwork. Evaluate lettering, foil and backing paper palettes against renderer support.
 - [ ] Finish migrating seal marks and inks into specialist tools.
-- [ ] v43.22 Move printed background and shape refinements into Colour & Foil and Cuts.
-- [ ] v43.23 Give advanced Seal Back controls a dedicated proof and inspector.
-- [ ] v43.24 Verify and retire remaining Seal Editor routes, including library and layer shortcuts.
+- [x] v43.22 Quiet desktop shuffle and add a visual effect picker to Foil, including radial speedlines.
+- [ ] Move advanced printed background and shape refinements into Colour & Foil and Cuts.
+- [x] v43.23 Improve desktop Foil dropdown mouse targets.
+- [ ] Give advanced Seal Back controls a dedicated proof and inspector.
+- [x] v43.24 Fit both desktop Create inspectors into short windows across all four steps.
+- [ ] Verify and retire remaining Seal Editor routes, including library and layer shortcuts.
 - [ ] v43.25–44.00 Review desktop and mobile layout, terminology, accessibility, project compatibility and exports. Keep Production hidden.
