@@ -142,7 +142,7 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
         '#labOutline summary','visible #labTouchup','#labUse',
     ]
     yield 'art-editor',[*tool('Artwork'),'#labTouchup','esc']
-    yield 'art-adjust',['#createStepNav button[data-step="1"]',*([] if w>=1200 else ['.seal-adjust summary']),'@.seal-adjust:visible']
+    yield 'art-adjust',['#createStepNav button[data-step="1"]','.seal-adjust:visible summary','@.seal-adjust:visible']
     for name,ctrl in [('Foil','btnFoilEditor48'),('Colourways','btnJpColourStudio74'),('Colourways','btnVinylSim47'),('Lettering','btnOpenTypoStudio75'),('Borders','btnOpenPatternEncyclopaedia40'),('Releases','btnOpenCoordSuite50'),('Print check','btnPrintCheckEdu41'),('Foil','custom21')]:
         yield 'nested-'+ctrl,[*tool(name),*(['.materialExtras summary'] if name in ('Foil','Borders') else ['#colourOptions summary'] if name=='Colourways' else []),'#'+ctrl,'@#pressLab,dialog[open]','esc']
     yield 'preflight-return', [

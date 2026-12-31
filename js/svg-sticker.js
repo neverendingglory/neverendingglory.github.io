@@ -859,6 +859,30 @@ function applyVinylSimulator47(c, idPrefix, artSvg) {
   </g>`;
 }
 
+// Older seals and unedited titles inherit the design inks. Custom lettering
+// leaves the foil, frame and other printed elements on their original palette.
+function sealTitleInks(s) {
+  const ink = (custom, shared) => /^#[0-9a-f]{6}$/i.test(custom) ? custom : shared;
+  return {titleFill:s.titleFill, col1:ink(s.titleInk1,s.col1),
+    col2:ink(s.titleInk2,s.col2),gold:ink(s.titleTrimInk,s.gold)};
+}
+
+function sealTitleStops(c) {
+  let gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col1}"/>`;
+  if (c.titleFill === 'gradient') {
+    gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col2}"/>`;
+  } else if (c.titleFill === 'chrome') {
+    gradStops = `<stop offset="0%" stop-color="#0b3b5e"/><stop offset="28%" stop-color="${c.col1}"/><stop offset="48%" stop-color="#e8fbff"/><stop offset="52%" stop-color="#0d2a42"/><stop offset="76%" stop-color="${c.col2}"/><stop offset="100%" stop-color="#e3f7c8"/>`;
+  } else if (c.titleFill === 'gold') {
+    gradStops = `<stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#e5b83b"/><stop offset="65%" stop-color="#9e6d12"/><stop offset="100%" stop-color="#f7dc79"/>`;
+  } else if (c.titleFill === 'sunset') {
+    gradStops = `<stop offset="0%" stop-color="#ffea54"/><stop offset="45%" stop-color="#ff3b6b"/><stop offset="100%" stop-color="#5b127d"/>`;
+  } else if (c.titleFill === 'rainbow') {
+    gradStops = `<stop offset="0%" stop-color="#e50113"/><stop offset="17%" stop-color="#ff8c00"/><stop offset="34%" stop-color="#fff000"/><stop offset="52%" stop-color="#7ed321"/><stop offset="69%" stop-color="#00a6e9"/><stop offset="85%" stop-color="#2952cc"/><stop offset="100%" stop-color="#9013fe"/>`;
+  }
+  return gradStops;
+}
+
 function renderStickerSVG(c, idPrefix, opts) {
   const {
     includeBackdrop = true,
@@ -893,18 +917,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   const dcShape = c.dieCutShape || 'square';
   const getDieCutGeom = (inset) => getDieCutPathData(c, inset);
   // Title fill gradient stops
-  let gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col1}"/>`;
-  if (c.titleFill === 'gradient') {
-    gradStops = `<stop offset="0%" stop-color="${c.col1}"/><stop offset="100%" stop-color="${c.col2}"/>`;
-  } else if (c.titleFill === 'chrome') {
-    gradStops = `<stop offset="0%" stop-color="#0b3b5e"/><stop offset="28%" stop-color="${c.col1}"/><stop offset="48%" stop-color="#e8fbff"/><stop offset="52%" stop-color="#0d2a42"/><stop offset="76%" stop-color="${c.col2}"/><stop offset="100%" stop-color="#e3f7c8"/>`;
-  } else if (c.titleFill === 'gold') {
-    gradStops = `<stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#e5b83b"/><stop offset="65%" stop-color="#9e6d12"/><stop offset="100%" stop-color="#f7dc79"/>`;
-  } else if (c.titleFill === 'sunset') {
-    gradStops = `<stop offset="0%" stop-color="#ffea54"/><stop offset="45%" stop-color="#ff3b6b"/><stop offset="100%" stop-color="#5b127d"/>`;
-  } else if (c.titleFill === 'rainbow') {
-    gradStops = `<stop offset="0%" stop-color="#e50113"/><stop offset="17%" stop-color="#ff8c00"/><stop offset="34%" stop-color="#fff000"/><stop offset="52%" stop-color="#7ed321"/><stop offset="69%" stop-color="#00a6e9"/><stop offset="85%" stop-color="#2952cc"/><stop offset="100%" stop-color="#9013fe"/>`;
-  }
+  const titleInks = sealTitleInks(c);
+  const gradStops = sealTitleStops(titleInks);
 
   // Pattern overlay when Full Pattern Band is selected
   // Size tile to railW and render each rail in local (0,0) rotated space so all 4 sides align & wrap symmetrically
@@ -1357,9 +1371,9 @@ function renderStickerSVG(c, idPrefix, opts) {
     return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
   };
   const isDarkTitleInk =
-    (c.titleFill === 'solid' && hexLum98(c.col1) < 0.14) ||
-    (c.titleFill === 'gradient' && hexLum98(c.col1) < 0.14 && hexLum98(c.col2) < 0.14);
-  const titleTrimCol = isDarkTitleInk && hexLum98(c.gold) < 0.24 ? '#fffdf5' : c.gold;
+    (c.titleFill === 'solid' && hexLum98(titleInks.col1) < 0.14) ||
+    (c.titleFill === 'gradient' && hexLum98(titleInks.col1) < 0.14 && hexLum98(titleInks.col2) < 0.14);
+  const titleTrimCol = isDarkTitleInk && hexLum98(titleInks.gold) < 0.24 ? '#fffdf5' : titleInks.gold;
   const titleOuterCol = isDarkTitleInk && outW <= 0 && hexLum98(c.shadow) < 0.24 ? '#fffdf5' : c.shadow;
 
   // Independent outer dark stroke, angled drop shadow, and vintage offset plate shift (v40.51)

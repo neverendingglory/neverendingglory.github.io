@@ -39,6 +39,25 @@ function sampleCornerBackgroundColor(d, w, h) {
   return { r: median(rs), g: median(gs), b: median(bs) };
 }
 
+// Map shading to print colours without flattening highlights, ink lines or alpha.
+const creatureInks = {
+  aizome: ['Aizome blue','藍染',['#101529','#212663','#106c9f','#43c8df','#b4f3ed','#fffaf1']],
+  kusa: ['Kusa green','草色',['#121623','#174637','#629728','#bfdc42','#e4f4a7','#fffcef']],
+  shu: ['Vermilion','朱色',['#1a1023','#611638','#c62a32','#fa5334','#ffaf65','#fff6df']],
+  kohaku: ['Kohaku amber','琥珀',['#21142c','#542536','#a24a20','#f09d38','#ffe097','#fff9ed']]
+};
+function creatureInkRamp(colours) {
+  const stops = colours.map(parseHexRgb);
+  const ramp = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const pos = i * (stops.length - 1) / 255;
+    const low = Math.min(Math.floor(pos),stops.length - 2);
+    for (const [j,k] of ['r','g','b'].entries())
+      ramp[i*3+j] = stops[low][k] + (pos-low)*(stops[low+1][k]-stops[low][k]);
+  }
+  return ramp;
+}
+
 // capped at 2048px so 3000px sticker exports stay crisp without melting integrated graphics
 function processHeadArt(sticker, previewOnly = false) {
   return new Promise((resolve) => {
@@ -380,6 +399,7 @@ function processHeadArt(sticker, previewOnly = false) {
         if (temp !== 0 || vinyl !== 'none') {
           const gImg = gctx.getImageData(0, 0, cropW, cropH);
           const gd = gImg.data;
+          const ramp = Object.hasOwn(creatureInks,vinyl) ? creatureInkRamp(creatureInks[vinyl][2]) : null;
           const original20 = ['etching', 'manga', 'riso', 'catalogue', 'woodprint'].includes(vinyl)
             ? gd.slice()
             : null;
@@ -414,7 +434,14 @@ function processHeadArt(sticker, previewOnly = false) {
                 b = b < 0 ? 0 : b > 255 ? 255 : b;
               }
 
-              if (original20) {
+              if (ramp) {
+                // Keep bright yellow details such as eyes and teeth distinct from the body.
+                const detail = Math.max(0, Math.min(1, (Math.min(r,g)-b-55)/75, (g-95)/60));
+                const idx = 3 * Math.round(0.299*r + 0.587*g + 0.114*b);
+                r = ramp[idx] + detail * (r-ramp[idx]);
+                g = ramp[idx+1] + detail * (g-ramp[idx+1]);
+                b = ramp[idx+2] + detail * (b-ramp[idx+2]);
+              } else if (original20) {
                 const grey = (i) => 0.3 * original20[i] + 0.59 * original20[i + 1] + 0.11 * original20[i + 2];
                 const l = grey(p),
                   edge = Math.abs(l - grey(x ? p - 4 : p)) + Math.abs(l - grey(y ? p - cropW * 4 : p));

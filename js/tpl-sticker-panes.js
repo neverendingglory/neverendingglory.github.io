@@ -316,6 +316,7 @@ const TPL_STICKER_PANES = `
                 </details>
                   <select id="sArtVinylFilter" class="folio-field-sm" title="One-click sofubi vinyl material preview">
                     <option value="none">Standard (Original Paint)</option>
+                    ${Object.entries(creatureInks).map(([key,[label]]) => '<option value="'+key+'">'+label+'</option>').join('')}
                     <option value="etching">Engraving</option><option value="manga">Manga ink</option><option value="riso">Risograph</option><option value="catalogue">Aged catalogue</option><option value="woodprint">Woodblock</option><option value="stamp">Red ink stamp</option><option value="stencil">Black stencil</option><option value="screen">Three ink screen print</option><option value="negative">Negative</option>
                     <option value="gid">GID (Glow-in-the-Dark)</option>
                     <option value="clear">Clear Vinyl (Translucent)</option>

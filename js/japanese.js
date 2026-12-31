@@ -750,9 +750,10 @@ function autoFitStickerTitle75(draft) {
 function buildMiniTreatmentSvg75(sampleText, fontFamily, draft, patch) {
   const txt = escXml((sampleText || 'KUBI').slice(0, 12));
   const f = escXml(fontFamily || 'Dela Gothic One');
-  const col1 = escXml(draft.col1 || '#EB6101');
-  const col2 = escXml(draft.col2 || '#CB1B45');
-  const gold = escXml(draft.gold || '#E6B422');
+  const inks = sealTitleInks(draft);
+  const col1 = escXml(inks.col1 || '#EB6101');
+  const col2 = escXml(inks.col2 || '#CB1B45');
+  const gold = escXml(inks.gold || '#E6B422');
   const accent = escXml(draft.accent || '#1C1C1C');
   const outW = Math.max(2, Math.round((Number(patch.outline ?? draft.outline ?? 14) / 16) * 5));
   const outerW = Math.max(1, Math.round((Number(patch.outerStroke ?? draft.outerStroke ?? 7) / 10) * 3));
@@ -958,7 +959,8 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       if (type === 'checkbox') input.checked = Boolean(draft[key]);
       else {
         if (type === 'select' && draft[key] && !Array.from(input.options).some(o=>o.value === draft[key])) input.add(new Option(draft[key],draft[key]));
-        input.value = draft[key] ?? (type === 'range' ? options[3] : '');
+        const current = key === 'col1' || key === 'col2' ? sealTitleInks(draft)[key] : draft[key];
+        input.value = current ?? (type === 'range' ? options[3] : '');
       }
       const output = labEl(input.id + 'Value');
       if (output) output.textContent = input.value;
@@ -1409,7 +1411,8 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   for (const [key,,type] of extraFields) {
     const input = labEl('typoExtra_' + key);
     input.oninput = () => {
-      draft[key] = type === 'checkbox' ? input.checked : type === 'range' ? Number(input.value) : type === 'text' ? normalizeHalfwidthKana98(input.value) : input.value;
+      const target = key === 'col1' ? 'titleInk1' : key === 'col2' ? 'titleInk2' : key;
+      draft[target] = type === 'checkbox' ? input.checked : type === 'range' ? Number(input.value) : type === 'text' ? normalizeHalfwidthKana98(input.value) : input.value;
       const output = labEl(input.id + 'Value');
       if (output) output.textContent = input.value;
       if (key === 'showPlate') labEl('typoExtra_plateText').closest('label').hidden = !input.checked;

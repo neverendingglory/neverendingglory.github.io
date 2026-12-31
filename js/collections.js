@@ -255,6 +255,7 @@ function buildCollectionTheme(i, s) {
     accent: CARD_PALETTES[palettePreset].baseBg,
     titleFont,
     titleFill,
+    titleInk1:null, titleInk2:null, titleTrimInk:null,
     crestShape,
     roughBorder: [0, 1, 11].includes(i),
     titleHalftone: [0, 5, 6, 7].includes(i),
@@ -315,7 +316,7 @@ function writeStudioPref(key, val) {
 }
 const STYLE_FIELD_KEYS = {
   style:
-    'borderStyle cornerStyle cornerOverrides borderFill layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
+    'borderStyle cornerStyle cornerOverrides borderFill layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill titleInk1 titleInk2 titleTrimInk titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
   card: 'palettePreset baseBg accent gold patInk textCol frameStyle frameWidth pocketFrameStyle overlay pattern patOp groundStyle groundHalftone washiGrain headFont headEmblem backEmblem ofudaSize ofudaLayout ofudaStock ofudaBorder ofudaStampStyle ofudaWeathered ofudaFoldPos',
 };
 function extractStylePatch(s, c) {

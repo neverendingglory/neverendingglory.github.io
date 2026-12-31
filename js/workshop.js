@@ -732,7 +732,7 @@ function pressVariationGroups(s, foilOnly = false) {
       kanjiFont: pickRand(KANJI_FONTS).family,
       titleFill: pickRand(['gradient', 'solid', 'chrome', 'sunset', 'gold']),
     },
-    Palette: { col1: sw.col1, col2: sw.col2, accent: sw.accent, gold: sw.gold, colourway: sw.name },
+    Palette: { titleInk1:null, titleInk2:null, titleTrimInk:null, col1: sw.col1, col2: sw.col2, accent: sw.accent, gold: sw.gold, colourway: sw.name },
     Foil: {
       holoStyle: stocks.length ? pickRand(stocks).value : s.holoStyle,
       holoTexture: texOpts.length ? pickRand(texOpts).value : s.holoTexture,

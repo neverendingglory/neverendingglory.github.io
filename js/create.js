@@ -84,11 +84,220 @@ function mountBackgroundEffects(host) {
   return {localize,sync};
 }
 
+function mountCreatureColours(group) {
+  const list = document.createElement('div');
+  list.id = 'creatureColours';
+  list.setAttribute('role','group');
+  list.setAttribute('aria-labelledby','appearanceTitle');
+  group.prepend(list);
+  const variants = {none:['Original','元の色',[]], ...creatureInks};
+  const buttons = new Map();
+  const matched = labEl('createArtPalettes');
+  let cached, generation = 0, request = 0;
+  function artKey(s) {
+    // Grade and cleanup change thumbnails. Moving or scaling the seal does not.
+    return JSON.stringify([s.artEditedAssetId,s.artRawAssetId,s.artBgMode,s.artBgColor,s.artBgTol,
+      s.artDefringe,s.artRemoveIslands,s.artAutoTrim,s.artOutlineW,s.artOutlineSmooth,
+      s.artOutlineCol,s.artHue,s.artTemp,s.artVibrance,s.artContrast]);
+  }
+  function swatches(button,colours) {
+    button.querySelector('.creatureSwatches').replaceChildren(...colours.map(colour => {
+      const chip = document.createElement('i');
+      chip.style.backgroundColor = colour;
+      return chip;
+    }));
+  }
+  async function apply(key) {
+    const s = stickers[ui.activeIdx];
+    const id = ++request;
+    if ((s.artVinylFilter || 'none') === key) {
+      list.removeAttribute('aria-busy');
+      return;
+    }
+    const draft = {...s,artVinylFilter:key};
+    const previous = s.artCleanAssetId;
+    list.setAttribute('aria-busy','true');
+    try {
+      const result = await processHeadArt(draft);
+      if (id !== request || !list.isConnected || stickers[ui.activeIdx] !== s ||
+          previous !== s.artCleanAssetId || artKey(s) !== artKey(draft)) return;
+      if (!result || (key !== 'none' && result === getStickerSourceArtUrl(s))) {
+        toast(pickEnJa('Unable to recolour this artwork','この画像の色を変更できません'));
+        return;
+      }
+      if (historyDebounceTimer !== null) commitHistoryNow();
+      s.artVinylFilter = key;
+      s.artCleanAssetId = draft.artCleanAssetId;
+      s.headBoundsCache = draft.headBoundsCache;
+      matched.hidden = true;
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    } finally {
+      if (id === request) list.removeAttribute('aria-busy');
+    }
+  }
+  for (const [key,[,,colours]] of Object.entries(variants)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.variation = key;
+    b.innerHTML = '<img alt=""><strong></strong><span class="creatureSwatches" aria-hidden="true"></span>';
+    swatches(b,colours);
+    b.onclick = () => apply(key);
+    buttons.set(key,b);
+    list.append(b);
+  }
+  async function preview(s,seq) {
+    for (const [key,b] of buttons) {
+      const draft = {...s,artVinylFilter:key};
+      const url = await processHeadArt(draft,true);
+      if (seq !== generation || !list.isConnected) return;
+      if (!url) continue;
+      b.firstElementChild.src = url;
+      b.disabled = false;
+      if (key === 'none') {
+        const palette = await samplePaletteFromHead(url);
+        if (seq !== generation) return;
+        swatches(b,palette ? [palette.accent,palette.col2,palette.col1,palette.gold] : []);
+      }
+    }
+  }
+  return function sync(s) {
+    const src = getStickerSourceArtUrl(s);
+    const signature = src && artKey(s);
+    for (const [key,b] of buttons) {
+      b.querySelector('strong').textContent = pickEnJa(variants[key][0],variants[key][1]);
+      b.setAttribute('aria-pressed',String(key === (s.artVinylFilter || 'none')));
+    }
+    if (signature === cached) return;
+    cached = signature;
+    generation++;
+    matched.hidden = true;
+    list.hidden = !src;
+    if (!src) return;
+    for (const b of buttons.values()) {
+      b.disabled = true;
+      b.firstElementChild.removeAttribute('src');
+    }
+    preview({...s},generation);
+  };
+}
+
+function mountNameColours(group) {
+  const nav = document.createElement('div');
+  nav.id = 'colourSubjects';
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-labelledby','appearanceTitle');
+  nav.innerHTML = '<button type="button"></button><button type="button"></button>';
+  group.prepend(nav);
+  const [creature,lettering] = nav.children;
+  const panel = document.createElement('div');
+  panel.id = 'nameColours';
+  panel.innerHTML = '<div class="nameFinishes"></div><div class="nameInks"></div>' +
+    '<button id="matchCreatureInks" type="button"></button><button id="resetNameInks" type="button"></button>';
+  group.append(panel);
+  const finishes = {
+    solid:['Solid','単色'],gradient:['Gradient','グラデーション'],chrome:['Chrome','クローム'],
+    gold:['Gold','金'],sunset:['Sunset','夕焼け'],rainbow:['Rainbow','虹']
+  };
+  const fields = {titleInk1:['Fill','塗り'],titleInk2:['Bottom','下'],titleTrimInk:['Outline','縁取り']};
+  const match = panel.querySelector('#matchCreatureInks');
+  const reset = panel.querySelector('#resetNameInks');
+  const presets = panel.querySelector('.nameFinishes');
+  const inputs = panel.querySelector('.nameInks');
+  let cache = '';
+  function change(patch, live = false) {
+    if (!live && historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(stickers[ui.activeIdx],patch);
+    syncAllControls();
+    renderStage();
+    if (live) scheduleHistoryCommit();
+    else commitHistoryNow();
+  }
+  for (const key of Object.keys(finishes)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.finish = key;
+    b.onclick = () => change({titleFill:key});
+    presets.append(b);
+  }
+  for (const field of Object.keys(fields)) {
+    const label = document.createElement('label');
+    label.innerHTML = '<span></span><input type="color">';
+    const input = label.lastElementChild;
+    input.id = 'create-' + field;
+    input.oninput = () => change({[field]:input.value},true);
+    input.onchange = () => commitHistoryNow();
+    inputs.append(label);
+  }
+  match.onclick = async () => {
+    const s = stickers[ui.activeIdx], url = getStickerArtUrl(s);
+    if (!url) return;
+    match.disabled = true;
+    try {
+      const pal = await samplePaletteFromHead(url);
+      if (!group.isConnected || s !== stickers[ui.activeIdx] || url !== getStickerArtUrl(s)) return;
+      if (!pal) return toast(pickEnJa('Could not sample this artwork','色を取得できません'));
+      change({titleFill:'gradient',titleInk1:pal.col1,titleInk2:pal.col2,titleTrimInk:pal.gold});
+    } finally {
+      match.disabled = !getStickerArtUrl(stickers[ui.activeIdx]);
+    }
+  };
+  reset.onclick = () => change({titleInk1:null,titleInk2:null,titleTrimInk:null});
+  function choose(text) {
+    group.classList.toggle('editingName',text);
+    panel.hidden = !text;
+    creature.setAttribute('aria-pressed',String(!text));
+    lettering.setAttribute('aria-pressed',String(text));
+    if (text) sync(stickers[ui.activeIdx]);
+  }
+  creature.onclick = () => choose(false);
+  lettering.onclick = () => choose(true);
+  function sync(s) {
+    creature.textContent = pickEnJa('Creature','キャラクター');
+    lettering.textContent = pickEnJa('Lettering','文字');
+    if (panel.hidden) return;
+    const inks = sealTitleInks(s);
+    const mode = s.titleFill;
+    match.textContent = pickEnJa('Match creature colours','イラストに合わせる');
+    match.disabled = !getStickerArtUrl(s);
+    reset.textContent = pickEnJa('Use design inks','デザインの色に戻す');
+    reset.hidden = !(s.titleInk1 || s.titleInk2 || s.titleTrimInk);
+    Array.from(inputs.children).forEach((label,i) => {
+      label.hidden = i===0 ? !['solid','gradient','chrome'].includes(mode) :
+        i===1 && !['gradient','chrome'].includes(mode);
+      label.firstElementChild.textContent = i === 0 && mode !== 'solid' ? pickEnJa('Top','上') : pickEnJa(...Object.values(fields)[i]);
+      const input = label.lastElementChild;
+      const colour = [inks.col1,inks.col2,inks.gold][i];
+      if (input.value !== colour) input.value = colour;
+    });
+    const signature = JSON.stringify([s.titleText,s.titleFont,inks,s.shadow,studioLang]);
+    if (signature === cache) return;
+    cache = signature;
+    const font = findFont(s.titleFont,TITLE_FONTS);
+    const name = s.titleText || 'TOY';
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = font.weight + ' 38px ' + JSON.stringify(font.family);
+    const size = 38 * Math.min(1,168 / Math.max(1,measure.measureText(name).width));
+    for (const button of presets.children) {
+      const key = button.dataset.finish;
+      const id = 'createInk-' + key;
+      const axis = key === 'rainbow' ? 'x2="100%" y2="0%"' : 'x2="0%" y2="100%"';
+      const stops = sealTitleStops({...inks,titleFill:key});
+      button.setAttribute('aria-pressed',String(mode === key));
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 184 54"><defs><linearGradient id="'+id+'" '+axis+'>'+stops+'</linearGradient></defs>' +
+        '<g text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" font-size="'+size+'" font-weight="'+escXml(String(font.weight))+'">' +
+        '<text x="92" y="40" stroke="'+escXml(s.shadow)+'" stroke-width="7">'+escXml(name)+'</text>' +
+        '<text x="92" y="37" stroke="'+escXml(inks.gold)+'" stroke-width="4" fill="url(#'+id+')">'+escXml(name)+'</text></g></svg>' +
+        '<span>'+pickEnJa(...finishes[key])+'</span>';
+      button.querySelector('g').style.fontFamily = JSON.stringify(font.family);
+    }
+  }
+  choose(false);
+  return {sync,showCreature:()=>choose(false)};
+}
+
 function createInspectors(box, stage, addAdjustments) {
-  const right = document.createElement('button');
-  right.type = 'button';
-  right.id = 'toggleAppearance';
-  right.setAttribute('aria-controls','createAppearance');
   const pane = document.createElement('aside');
   pane.id = 'createAppearance';
   pane.setAttribute('aria-labelledby','appearanceTitle');
@@ -98,7 +307,6 @@ function createInspectors(box, stage, addAdjustments) {
     document.querySelector('#headerViewModes [data-mode="'+mode+'"]'));
   const adjustment = labEl('create-sArtScale').closest('details');
   const shape = labEl('shapeOptions');
-  const prefs = readStudioPref('createInspectors',{}) || {};
   const originalLeft = ui.sidebarCollapsed;
   const restore = [];
   let step = 0, paired, enabled = false;
@@ -118,7 +326,7 @@ function createInspectors(box, stage, addAdjustments) {
   const lift = document.createElement('label');
   lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
   groups[0].append(lift);
-  let effects;
+  let effects, syncColours, nameColours;
   const range = lift.querySelector('input');
   range.oninput = () => {
     stickers[ui.activeIdx].foilLift38 = +range.value;
@@ -185,19 +393,19 @@ function createInspectors(box, stage, addAdjustments) {
   }
   box.paintAppearance = paint;
   function title() {
-    pane.firstElementChild.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Artwork','イラスト'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+    pane.firstElementChild.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
   }
   function localize() {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
-    right.textContent = t('Appearance','外観');
     corners.textContent = t('Corner ornaments','角飾り');
     border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
     for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
     inks.children[0].lastElementChild.textContent = t('Shared trim','共通の縁色');
     inks.children[1].lastElementChild.textContent = t('Shared accent','共通の差し色');
+    adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
     title();
     const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
     modes.forEach((b,i) => { b.title = b.textContent = labels[i]; });
@@ -206,7 +414,6 @@ function createInspectors(box, stage, addAdjustments) {
     ui.sidebarCollapsed = !!hideLeft;
     applySidebarCollapsedUI();
     pane.hidden = !!hideRight;
-    right.setAttribute('aria-expanded',String(!pane.hidden));
     ui.autoFit = true;
     ui.actualZoom = false;
     scheduleAutoCenter90(true);
@@ -214,22 +421,11 @@ function createInspectors(box, stage, addAdjustments) {
   function sync() {
     if (!enabled || paired === (ui.mode === 'kit')) return;
     paired = ui.mode === 'kit';
-    layout(paired || prefs.left, paired || prefs.right);
+    layout(paired, paired);
   }
-  function toggle(side) {
-    const hideLeft = side === 'left' ? !ui.sidebarCollapsed : ui.sidebarCollapsed;
-    const hideRight = side === 'right' ? !pane.hidden : pane.hidden;
-    layout(hideLeft,hideRight);
-    if (!paired) {
-      prefs.left = hideLeft;
-      prefs.right = hideRight;
-      writeStudioPref('createInspectors',prefs);
-    }
-  }
-  right.onclick = () => toggle('right');
   box.toggleCreateLeft = () => {
     if (!enabled) return false;
-    toggle('left');
+    layout(!ui.sidebarCollapsed, pane.hidden);
     return true;
   };
   box.syncCreateView = sync;
@@ -238,7 +434,6 @@ function createInspectors(box, stage, addAdjustments) {
     enabled = true;
     stage.after(pane);
     effects ||= mountBackgroundEffects(groups[0]);
-    labEl('headerViewModes').append(right);
     for (const button of modes) {
       const {title,textContent} = button;
       restore.push(() => Object.assign(button,{title,textContent}));
@@ -264,6 +459,9 @@ function createInspectors(box, stage, addAdjustments) {
     move(shape,0);
     paint(stickers[ui.activeIdx]);
     move(adjustment,1);
+    adjustment.open = false;
+    syncColours ||= mountCreatureColours(groups[1]);
+    nameColours ||= mountNameColours(groups[1]);
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
       move(b,2);
@@ -281,7 +479,6 @@ function createInspectors(box, stage, addAdjustments) {
     restore.splice(0).forEach(fn => fn());
     border.remove();
     pane.remove();
-    right.remove();
     ui.sidebarCollapsed = originalLeft;
     applySidebarCollapsedUI();
   }
@@ -290,15 +487,25 @@ function createInspectors(box, stage, addAdjustments) {
   return {
     localize,
     select(i) {
-      if (step !== i) pane.scrollTop = 0;
+      if (step !== i) {
+        pane.scrollTop = 0;
+        if (enabled) adjustment.open = false;
+      }
       step = i;
       groups.forEach((group,n) => {group.hidden = n !== step;});
-      if (enabled) title();
+      if (enabled) {
+        title();
+        if (step === 1) {
+          syncColours(stickers[ui.activeIdx]);
+          nameColours.sync(stickers[ui.activeIdx]);
+        }
+      }
     },
     reveal(el) {
       if (!enabled) return;
-      if (pane.contains(el) && pane.hidden) toggle('right');
-      if (box.contains(el) && ui.sidebarCollapsed) toggle('left');
+      if (groups[1].contains(el)) nameColours.showCreature();
+      if (pane.contains(el) && pane.hidden) layout(ui.sidebarCollapsed,false);
+      if (box.contains(el) && ui.sidebarCollapsed) layout(false,pane.hidden);
     },
     destroy() {
       desktopCreate.removeEventListener('change',attach);
@@ -529,7 +736,7 @@ function mountCreateSidebar(box, open) {
   const applySampledPalette = (pal) => {
     const s = stickers[ui.activeIdx];
     if (!s || !pal) return;
-    const patch = { col1: pal.col1, col2: pal.col2 };
+    const patch = { col1: pal.col1, col2: pal.col2, titleInk1:null, titleInk2:null };
     if (!pinnedSwatches.accent) patch.accent = pal.accent;
     if (pal.gold && !pinnedSwatches.gold) patch.gold = pal.gold;
     Object.assign(s, patch);
@@ -907,11 +1114,12 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
-    if (move && selected !== i && (desktopCreate.matches || i === 2 || selected === 2)) {
+    if (move && (selected !== i || (desktopCreate.matches && ui.mode === 'kit')) && (desktopCreate.matches || i === 2 || selected === 2)) {
       // Details needs the reverse. Leave the user's preferred view intact.
       const target = i === 2 ? 'sticker-back' : desktopCreate.matches ? 'sticker' : createPreviewMode();
       if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
     }
+    if (move && desktopCreate.matches && ui.sidebarCollapsed) box.toggleCreateLeft();
     selected = order().includes(i) ? i : 0;
     box.dataset.lastStep = selected;
     for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
@@ -928,6 +1136,7 @@ function mountCreateSidebar(box, open) {
       jumps.scrollIntoView({block:'start'});
   }
   function buildTabs() {
+    (desktopCreate.matches ? labEl('headerModeStrip') : box).prepend(jumps);
     jumps.replaceChildren();
     for (const i of order()) {
       const jump = makeLabButton('',()=>selectStep(i,true));
@@ -944,7 +1153,6 @@ function mountCreateSidebar(box, open) {
   }
   buildTabs();
   desktopCreate.addEventListener('change',resizeSteps);
-  box.prepend(jumps);
   box.append(footer);
   box.revealControl66 = el => {
     inspectors.reveal(el);
@@ -965,6 +1173,7 @@ function mountCreateSidebar(box, open) {
   ro.observe(stage);
   box.teardownCreateSteps = () => {
     desktopCreate.removeEventListener('change',resizeSteps);
+    jumps.remove();
     inspectors.destroy();
     choices.restore();
     labEl('headerModeStrip').append(shuffle);

@@ -1,3 +1,19 @@
+## 43.27
+
+- Move Foil, Border, Creature and Seal Back into the desktop preview toolbar. Remove Panel and Appearance. Reopen both inspectors when returning from Both sides to a Create step.
+- Remove the duplicate desktop Design Lab landing header and keep specialist navigation.
+
+## 43.26
+
+- Give desktop Border and Corner Ornaments the same wider scrollbar and taller selection rows as Foil.
+- Add a Lettering view to the desktop Creature inspector. Preview six fills on the current name and font. Set individual colours, match the creature or return to the design inks.
+- Separate custom title colours from the foil and border. Keep shared colours as the default for existing projects.
+
+## 43.25
+
+- Show desktop Creature colour variations with thumbnails rendered from the active artwork. Choose Original, Aizome blue, Kusa green, Vermilion or Kohaku amber.
+- Keep placement settings under Size, rotation & position. Auto-match continues to sample the creature for surrounding design inks.
+
 ## 43.24
 
 - Fit all four desktop Create steps into shorter browser windows. Reduce inspector spacing and arrange artwork actions horizontally when height is limited. Retain scrolling for oversized content.

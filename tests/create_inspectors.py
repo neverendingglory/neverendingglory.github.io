@@ -21,9 +21,12 @@ with sync_playwright() as pw:
         front = '#headerViewModes [data-mode=sticker]'
         pair = '#headerViewModes [data-mode=kit]'
         def panels(a,b):
-            assert page.is_visible(left) == a and page.is_visible(right) == b
-            for button,expanded in [('#btnToggleSidebar',a),('#toggleAppearance',b)]:
-                assert page.get_attribute(button,'aria-expanded') == str(expanded).lower()
+            for selector, visible in [(left,a),(right,b)]:
+                page.locator(selector).wait_for(state='visible' if visible else 'hidden', timeout=5000)
+            assert not page.is_visible('#btnToggleSidebar') and not page.is_visible('#toggleAppearance')
+            tabs = page.locator('#headerModeStrip > #createStepNav').bounding_box()
+            proof = page.locator(front).bounding_box()
+            assert tabs and tabs['x']+tabs['width'] <= proof['x'] and abs(tabs['y']-proof['y']) < 6
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def fits():
             page.wait_for_function('''() => {
@@ -51,24 +54,64 @@ with sync_playwright() as pw:
         page.locator('#create-sBorderW').press('ArrowRight')
         assert page.input_value('#create-sBorderW') == page.input_value('#sBorderW')
         assert page.input_value('#selCreateBorder99') == page.evaluate('stickers[ui.activeIdx].borderStyle')
-        page.click('#toggleAppearance')
-        panels(True,False)
         page.click(pair)
         panels(False,False)
         fits()
-        page.click('#toggleAppearance')
-        panels(False,True)
         page.click(front)
-        panels(True,False)
-        page.click('#toggleAppearance')
-        page.click('#btnToggleSidebar')
-        panels(False,True)
-        page.click('#btnToggleSidebar')
+        panels(True,True)
+        page.click(pair)
+        page.click('#createStepNav [data-step="3"]')
+        panels(True,True)
         for i in (1,2,3,4):
             page.click('#createStepNav button:nth-child('+str(i)+')')
             if i==1:
                 page.click('#createEffects [data-effect=speedlines]')
             if i==3:
+                page.wait_for_selector('[data-variation=kohaku]:enabled')
+                assert page.evaluate('''new Set([...document.querySelectorAll('#creatureColours img')]
+                    .map(image => image.src)).size === 5''')
+                if width == 1200:
+                    capture = '''() => {
+                        const s=stickers[ui.activeIdx];
+                        return [s.artRawAssetId,s.artEditedAssetId,s.artScale,s.artX,s.artY,s.artRot,
+                                s.gold,s.accent,s.col1,s.col2,s.holoStyle,s.borderStyle,s.titleText];
+                    }'''
+                    original = page.evaluate(capture)
+                    for key in ['aizome','kusa','shu','kohaku','none']:
+                        selector = '[data-variation='+key+']'
+                        page.click(selector)
+                        page.wait_for_selector(selector+'[aria-pressed=true]')
+                        assert page.evaluate(capture) == original
+                        assert page.input_value('#sArtVinylFilter') == key
+                    page.click('#btnMainUndo')
+                    page.wait_for_selector('[data-variation=kohaku][aria-pressed=true]')
+                    page.click('#btnMainRedo')
+                    page.wait_for_selector('[data-variation=none][aria-pressed=true]')
+                page.click('#colourSubjects button:last-child')
+                page.fill('#simpleTitle20','ONI')
+                assert page.locator('#nameColours svg text:last-child').all_text_contents() == ['ONI']*6
+                before = page.evaluate('''() => {
+                    const s=stickers[ui.activeIdx];
+                    return [s.col1,s.col2,s.gold,s.accent,s.holoStyle,s.artCleanAssetId];
+                }''')
+                page.click('#nameColours [data-finish=gradient]')
+                for field,ink in [('titleInk1','#aa2233'),('titleInk2','#ffaa33'),('titleTrimInk','#11aacc')]:
+                    page.fill('#create-'+field,ink)
+                    assert page.evaluate('stickers[ui.activeIdx].'+field) == ink
+                assert page.locator('#previewMount linearGradient[id$=titleGrad] stop').first.get_attribute('stop-color')=='#aa2233'
+                page.locator('#previewMount [stroke="#11aacc"]').first.wait_for(state="attached", timeout=5000)
+                assert page.locator(right).evaluate('el=>el.scrollHeight <= el.clientHeight+1')
+                page.click('#matchCreatureInks')
+                page.wait_for_function("stickers[ui.activeIdx].titleInk1 !== '#aa2233'")
+                page.click('#btnMainUndo')
+                page.wait_for_function("stickers[ui.activeIdx].titleInk1 === '#aa2233'")
+                page.click('#resetNameInks')
+                assert page.evaluate('''() => {
+                    const s=stickers[ui.activeIdx];
+                    return [s.col1,s.col2,s.gold,s.accent,s.holoStyle,s.artCleanAssetId];
+                }''') == before
+                assert page.input_value('#create-titleInk1') == before[0]
+                page.click('#colourSubjects button:first-child')
                 page.click('#btnCreateAutoMatch')
                 page.wait_for_selector('#createArtPalettes .art-pal-chip')
             if i==4:
@@ -79,6 +122,7 @@ with sync_playwright() as pw:
             r = page.locator('#createPager62 button').bounding_box()
             assert r['y']+r['height'] <= height
             if i==3:
+                page.click('#createAppearance .seal-adjust summary')
                 page.locator('#create-sArtScale').press('ArrowRight')
                 assert page.input_value('#create-sArtScale') == page.input_value('#sArtScale')
         page.click('#createAppearance [data-ura-stock=sky]')
@@ -89,6 +133,11 @@ with sync_playwright() as pw:
         page.click('#workspaceTabs [data-workspace=Create]')
         panels(True,True)
         assert page.get_attribute('#createAppearance [data-ura-stock=sky]','aria-pressed')=='true'
+        page.click('#workspaceTabs [data-workspace=Lab]')
+        assert not page.is_visible('#pressLab > header')
+        assert page.is_visible('#pressLab .is-home63')
+        page.click('#workspaceTabs [data-workspace=Create]')
+        panels(True,True)
         assert not errors, errors
         print(width,'passed',flush=True)
         page.close()

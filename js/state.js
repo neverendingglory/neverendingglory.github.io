@@ -1,6 +1,6 @@
 'use strict';
 
-const STUDIO_VERSION = '43.24';
+const STUDIO_VERSION = '43.27';
 // Keep the print workspace dormant while its navigation entry is absent.
 const PRODUCTION_ENABLED = !!document.querySelector('#workspaceTabs [data-workspace="Production"]');
 const DEFAULT_HEAD_SCALE = 80;
@@ -632,7 +632,7 @@ const STYLE_PRESET_KEYS = [
   'showPlate',
   'tategakiSide',
   'tategakiText',
-  'titleFill',
+  'titleFill', 'titleInk1', 'titleInk2', 'titleTrimInk',
   'centerFillMode',
   'centerFillCol',
   'centerFillOp',
@@ -1525,6 +1525,7 @@ function makeSticker(o) {
     uraSpeed: null,
 
     titleFill: 'sunset',
+    titleInk1: null, titleInk2: null, titleTrimInk: null,
     col1: '#ff9c25',
     col2: '#c51428',
     gold: '#dfb064',

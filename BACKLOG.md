@@ -1,6 +1,15 @@
 # Haku Press Studio workflow backlog
 
-## High priority - simplify the path from Create to Studio
+## Current desktop Create and Design Lab work
+
+- [x] v43.25 Preview creature colour variations with the active artwork.
+- [x] v43.26 Preview six lettering finishes and edit the name colours independently. Widen the Border and Corner Ornaments dropdown scrollbars to match Foil.
+- [x] v43.27 Move the four Create steps to the desktop toolbar, remove Panel and Appearance, and remove the repeated Design Lab landing header.
+- [ ] First lettering follow-up. Check existing curved type and Rainbow behaviour, then preview individually coloured characters with a heavy outline using the actual creature name.
+- [ ] Explore optional manga sound effects in Design Lab using original lettering.
+- [ ] Evaluate interchangeable horns, eyes, props and accessories in Design Lab's Creature Maker. Check existing tools before adding controls.
+
+## Earlier workflow simplification
 
 Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect implementation through v43.06. Desktop fit and interaction still need visual verification. Keep verified defects in [BUG_BACKLOG.md](BUG_BACKLOG.md).
 
@@ -60,7 +69,9 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 - [x] v43.19 Finish follows Design Lab in primary navigation and opens directly from Seal Back. Reuse dimensions, resolution and downloads. Keep header Export for quick access to the wizard.
 - [x] v43.20 Desktop Create foundation with independent inspectors, contextual controls and temporary Both sides inspection.
 - [x] v43.21 Split Foil and Border on desktop. Include foil brightness, corner thumbnails, trim palettes, shared ink editing and border adjustments.
-- [ ] Review creature variation thumbnails and separate artwork recolouring from matching design inks to artwork. Evaluate lettering, foil and backing paper palettes against renderer support.
+- [x] v43.25 Show actual creature thumbnails, keep recolouring separate from matching design inks and collapse precision placement.
+- [x] v43.26 Desktop Lettering with six name previews, independent fill and outline colours and artwork matching.
+- [ ] Evaluate foil and backing paper palettes against renderer support.
 - [ ] Finish migrating seal marks and inks into specialist tools.
 - [x] v43.22 Quiet desktop shuffle and add a visual effect picker to Foil, including radial speedlines.
 - [ ] Move advanced printed background and shape refinements into Colour & Foil and Cuts.
