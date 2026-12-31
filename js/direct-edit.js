@@ -462,7 +462,7 @@ function initStageContextMenu() {
         }]);
       }
       items.push(['Open Artwork settings', () => jumpToSidebarControl('sticker', 'colors', 'sArtScale')]);
-      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'cornerJump')]);
+      items.push(['Open Border settings', () => jumpToSidebarControl('sticker', 'border', 'sCornerStyle')]);
     } else if (ui.mode === 'ofuda') {
       items.push(['Open Ofuda Studio', () => {
         if (typeof openOfudaStudio === 'function') openOfudaStudio();
@@ -488,11 +488,13 @@ function initStageContextMenu() {
       items.push(['Export Ofuda Layered PSD', () => labEl('btnExpOfudaPsd')?.click()]);
     } else if (ui.mode === 'sticker-back') {
       items.push(['Edit Seal Back', () => {
+        if (document.body.dataset.workspace === 'Create') return labEl('createStepNav').children[2].click();
         if (!labEl('reverseInspector').hidden) return labEl('sUraInfoMode').focus();
         const pop = labEl('uraBackPopover');
         if (pop && typeof pop.showPopover === 'function') pop.showPopover();
         else labEl('btnEditUraCopy')?.click();
       }]);
+      if (document.body.dataset.workspace !== 'Create') {
       items.push(['Cycle liner stock', () => {
         const stocks = ['washi', 'showa', 'sky', 'kraft'];
         ui.stickerBackStock = stocks[(stocks.indexOf(ui.stickerBackStock || 'washi') + 1) % stocks.length];
@@ -503,6 +505,7 @@ function initStageContextMenu() {
       items.push([ui.stickerBackSlit === false ? 'Show peel slit preview' : 'Hide peel slit preview', () => {
         labEl('btnTogglePeelSlit')?.click();
       }]);
+      }
       items.push(['Export Seal Back PNG', () => labEl('btnExpStickerBackPng')?.click()]);
       items.push(['Export Mirrored Backs PDF', () => labEl('btnExpGangStickerBacksPdf')?.click()]);
     } else if (ui.mode === 'header-card') {

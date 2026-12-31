@@ -99,16 +99,27 @@ def routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT):
             '#btnModeStickerBack','visible #reverseInspector','#mobileSheetHandle',
             'visible body[data-mobile-sheet=expanded] #reverseInspector'
         ]
+    yield 'seal-editor-return', [
+        '#createStepNav button:nth-child(2)','[data-seal-tool="Name lettering"]',
+        'visible #sTitleText','#sealEditorDone','visible #nameSamples',
+        '#createStepNav button:nth-child(3)','[data-seal-tool="Seal back"]',
+        'visible #reverseInspector','#sealEditorDone','visible #simpleGuide',
+        LAB,'.rooms63 [data-tool="Printed background"]','visible #stab-background',
+        '#sealEditorDone','visible #simpleGuide'
+    ]
     yield 'create-choices', [
-        '#cornerOptions summary','#cornerSamples button[data-value]:nth-child(3)',
-        'visible #cornerSamples button:nth-child(3)[aria-pressed=true]',
+        '#shapeOptions summary','#shapeSamples [data-value=circle]',
+        'visible #shapeSamples [data-value=circle][aria-pressed=true]',
         '#createStepNav button:nth-child(2)','#simpleTitle20=fill',
         '#nameSamples button:last-child','#nameSamples button:first-child',
         '#nameSamples button:nth-child(4)','visible #nameSamples button:nth-child(4)[aria-pressed=true]',
         '#browseTitleFonts','visible #letteringBrowser[open]','#letteringBrowser header button',
-        '#presetPicker summary','#presetPicker .choiceGrid button:first-child','value #sTitleFill gold',
-        ST,'[data-stab=text]','[data-choice-for=sTitleFont]','visible #nameSamples',
-        ST,'[data-stab=border]','#cornerJump','visible #cornerSamples button:nth-child(3)[aria-pressed=true]'
+        '#createStepNav button:nth-child(4)','#createSealSize=>52','value #selStickerMm 52',
+        '#createRefine','.rooms63 [data-tool="Name lettering"]','[data-stab=text]','#presetPicker summary',
+        '#presetPicker .choiceGrid button:first-child','value #sTitleFill gold',
+        '[data-choice-for=sTitleFont]','visible #nameSamples',
+        ST,'[data-stab=border]','#cornerSamples button:nth-child(3)',
+        'visible #cornerSamples button:nth-child(3)[aria-pressed=true]'
     ]
     yield 'sticker-controls', [
         ST,'[data-stab=text]','#sSubTitleText=fill','[data-stab=border]',

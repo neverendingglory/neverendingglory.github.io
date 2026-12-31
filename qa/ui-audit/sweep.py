@@ -13,7 +13,7 @@ AUDIT=OUT/'compact'
 MEASURE=(HERE/'measure.js').read_text('utf8')
 SIZES=[(390,844),(1440,900),(768,1024),(1366,768),(1280,720),(1920,1080)]
 LAB='[data-workspace=Lab]'
-ST='[data-workspace=Studio]'
+ST='open seal editor'
 PROD='[data-workspace=Production]'
 MENU='#btnHeaderMenu'
 VIEW='#btnStageViewMenu'
@@ -49,8 +49,8 @@ def batches(w):
     yield 'preview-kit',[VIEW,'#studioKitView','visible #studioKit[open] .kit-proofs',
                          '#studioKit .kit-proofs button:last-child','visible #backingStudio #ctab-back',
                          '#backingStudio [data-done]','visible #createStepNav']
-    yield 'create-card',['#createStepNav button:nth-child(4)','#createPackaging','visible #backingStudio[open]',
-                         '#backingStudio [data-done]', 'visible #createPackaging']
+    yield 'create-card',['#createStepNav button:nth-child(4)', 'visible #createRefine',LAB,CARD,
+                         'visible #backingStudio[open]','#backingStudio [data-done]']
     for title in 'Character library|Builder|Artwork|Vectors|Layers|Cuts|Borders|Crests|Hanko|Kit themes|Lettering|Series names|Layout check|Card fit|Colourways|Foil|Surfaces|Compare foils|Vintage print|Light table|Bag Studio|Releases|Collections|Templates|Variations|Sticker album|Rarity|Favourites|Mockups'.split('|'):
         yield 'lab-'+title.replace(' ','-'),[LAB,f'.rooms63 [data-tool="{title}"]']
     for btn in ['Projects','OpenStartScreen','MenuAssetLib89','OpenQuickTour','ShowShortcuts','OpenDiagnostics']:
@@ -71,6 +71,11 @@ def extra(w):
     yield from routes(w,LAB,ST,PROD,MENU,VIEW,HEADER,OFUDA,EXPORT)
 
 def action(p,s):
+    if s==ST:
+        if not p.locator('#pressLab').is_visible():
+            p.locator(LAB).click()
+        p.locator('.rooms63 .room-tools-list76 [data-tool="Artwork placement"]').click()
+        return expect(p.locator('#sealEditorDone')).to_be_visible(timeout=3000)
     if s=='-':return
     if s.startswith('reveal '):return p.locator(s[7:]).first.evaluate("el => el.scrollIntoView({block:'center'})")
     if s.startswith('visible '):

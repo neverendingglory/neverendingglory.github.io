@@ -448,3 +448,49 @@ body[data-theme] :is(#backingStudio,#studioKit) {
 #studioSidebar #compactToolsBar #presetPicker .choiceGrid button>svg {
   width:100%!important;height:auto!important;aspect-ratio:5/2;max-height:none;pointer-events:none
 }
+
+
+/* Final Create layout */
+#studioSidebar #compactToolsBar .create-style-actions {
+  display:grid;grid-template-columns:1.4fr 1fr;gap:6px;align-items:stretch
+}
+#studioSidebar #compactToolsBar .create-style-actions button {width:100%;min-height:36px;margin:0}
+#studioSidebar #compactToolsBar .create-style-actions #btnShuffleStyle {white-space:normal;color:var(--red)}
+#studioSidebar #compactToolsBar .createEdges {grid-template-columns:minmax(0,1fr)}
+#studioSidebar #compactToolsBar .scope-badge {display:none!important}
+#studioSidebar #compactToolsBar #createRefine {margin-top:6px;min-height:44px;color:var(--red)}
+#studioSidebar #compactToolsBar #createSealSize {min-height:36px}
+#studioSidebar #compactToolsBar #nameSamples button[data-family] {height:60px}
+#studioSidebar #compactToolsBar #nameSamples span {font-size:clamp(9px,var(--sample-size),30px)}
+@media(min-width:1024px) {
+  body[data-workspace=Create] #studioSidebar #compactToolsBar {
+    scrollbar-gutter:stable;row-gap:6px;padding-block:10px
+  }
+  body[data-workspace=Create] #studioSidebar #compactToolsBar .previewBar128 button {min-height:28px;padding-block:2px}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar #createPager62 {
+    position:sticky;bottom:0;z-index:3;background:var(--paper);margin-top:0;padding:6px 0 3px
+  }
+}
+@media(max-width:800px) {
+  #studioSidebar #compactToolsBar .create-style-actions button {min-height:44px}
+}
+#studioSidebar #stickerPanes #presetPicker .choiceGrid button>svg {width:100%;height:auto;aspect-ratio:5/2}
+
+/* Seal editing is a Design Lab destination. Keep the internal switch for
+   saved projects, keyboard commands and direct canvas editing. */
+#pressHeader #workspaceTabs [data-workspace=Studio],
+#pressHeader #workspaceTabs #sealEditorDone {display:none!important}
+body[data-workspace=Studio] #pressHeader #workspaceTabs #sealEditorDone {
+  display:inline-flex!important;background:var(--ink);color:var(--sheet);
+  align-items:center;justify-content:center;padding-inline:12px
+}
+body[data-workspace=Studio] #pressHeader #workspaceTabs [data-workspace=Create] {display:none!important}
+#studioSidebar #compactToolsBar button[data-seal-tool] {
+  color:var(--red);background:transparent;border:0;font:600 12px/1.4 var(--hp-ui);
+  min-height:32px;padding:4px 6px;box-shadow:none
+}
+#studioSidebar #compactToolsBar button[data-seal-tool]::after {content:' ↗'}
+#studioSidebar #compactToolsBar .createEdges {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:800px) {
+  #studioSidebar #compactToolsBar button[data-seal-tool] {min-height:44px}
+}

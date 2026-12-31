@@ -1227,6 +1227,7 @@ function installWorkshop() {
   let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
     if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
+    if (SEAL_EDITORS.has(tab)) return openSealEditor(tab);
     const launch = PACKAGING_EDITORS.get(tab);
     if (launch) {
       // Keep the current Lab page, history and scroll position behind the editor.

@@ -11,16 +11,16 @@ function mountCreateSidebar(box, open) {
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128"><span class="yabane prev" aria-hidden="true"></span></button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128"><span class="yabane" aria-hidden="true"></span></button></div>
- <button type="button" id="btnBrowseCollections">Browse collections</button>
+ <div class="create-style-actions"><button type="button" id="btnBrowseCollections">Browse collections</button><div id="createShuffleSlot"></div></div>
  <div class="create-quick-look">
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
-  <div class="quick-look-row"><span>Foil stock</span><select id="selCreateFoil" aria-label="Quick foil stock"></select></div>
+  <div class="quick-look-row"><span>Foil</span><select id="selCreateFoil" aria-label="Foil"></select></div>
   <div id="foilSamples97" role="group"></div>
   <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
   <div id="borderSamples99" role="group"></div>
   <div class="createEdges">
    <details id="shapeOptions"><summary></summary></details>
-   <details id="cornerOptions"><summary></summary></details>
+   <button type="button" data-seal-tool="Corners &amp; seals">Corners &amp; seals</button>
   </div>
  </div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
@@ -30,14 +30,15 @@ function mountCreateSidebar(box, open) {
  <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
  <div class="create-grid-2">
-  <div><label class="create-field-lbl" for="simpleTitle20">Monster name <em class="scope-badge">Plate</em></label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
-  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No. <em class="scope-badge">Plate</em></label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="simpleTitle20">Monster name</label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No.</label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
  </div>
  <div id="createNameFont">
   <div class="nameFontBar"><strong></strong><button type="button" id="browseTitleFonts" aria-haspopup="dialog"></button></div>
   <div class="studioSampleRow" role="group" id="nameSamples"></div>
+  <button type="button" data-seal-tool="Name lettering">Advanced lettering</button>
  </div>
- <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional) <em class="scope-badge">Plate</em></label>
+ <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional)</label>
  <div class="create-jp-row">
   <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
  </div>
@@ -47,13 +48,23 @@ function mountCreateSidebar(box, open) {
  </div>
  <label><span class="create-step-title85">Seal back</span></label>
  <div id="simpleGuide"></div>
+ <button type="button" data-seal-tool="Seal back">Liner &amp; peel line</button>
  <label><span class="create-step-title85">Finish</span></label>
  <button type="button" id="createPairZip"></button>
  <button id="btnDownloadSticker">Download seal PNG</button>
  <button type="button" id="createBackPng"></button>
  <button type="button" id="btnCreateTransparent"></button>
  <small id="createPngInfo"></small>
- <button type="button" id="createPackaging"></button>`;
+ <label class="create-field-lbl" for="createSealSize">Seal size</label><select id="createSealSize"></select>
+ <button type="button" id="createRefine"></button>`;
+  const shuffle = labEl('btnShuffleStyle');
+  labEl('createShuffleSlot').append(shuffle);
+  const size = labEl('createSealSize'), originalSize = labEl('selStickerMm');
+  size.replaceChildren(...Array.from(originalSize.options,o=>o.cloneNode(true)));
+  size.onchange = () => {
+    originalSize.value = size.value;
+    originalSize.dispatchEvent(new Event('change',{bubbles:true}));
+  };
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
   labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
   function getFeaturedLooks() {
@@ -489,6 +500,11 @@ function mountCreateSidebar(box, open) {
     ['sArtY',['Vertical position','上下位置','垂直位置','垂直位置','세로 위치','ตำแหน่งแนวตั้ง']],
     ['sArtRot',['Rotation','回転','旋轉','旋转','회전','หมุน'],'°'],
   ]);
+  const placement = document.createElement('button');
+  placement.textContent = pickEnJa('Artwork placement and cleanup','原画の配置と補正');
+  placement.type = 'button';
+  placement.dataset.sealTool = 'Artwork placement';
+  labEl('create-sArtScale').closest('details').append(placement);
   box.syncSealAdjustments = () => adjustments.forEach(sync => sync());
   window.syncCreatePane = () => {
     if (!business.isConnected) return;
@@ -496,6 +512,7 @@ function mountCreateSidebar(box, open) {
     if (!s) return;
     box.syncSealAdjustments();
     choices.sync(s);
+    size.value = String(getStickerMm());
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
     if (box.revealControl66) describeStep();
@@ -530,13 +547,16 @@ function mountCreateSidebar(box, open) {
   const steps = [
     ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
     ['btnCreateUpload',['Creature','キャラクター','角色','角色','캐릭터','ตัวละคร']],
-    ['simpleGuide',['Details','裏面','背面','背面','뒷면','ด้านหลัง']],
+    ['simpleGuide',['Seal Back','シール裏面','貼紙背面','贴纸背面','스티커 뒷면','ด้านหลังสติกเกอร์']],
     ['btnDownloadSticker',['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']],
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
   headings.forEach(h => h.classList.add('sr-only-create'));
-  labEl('createPackaging').onclick = () => openBackingCardStudio('style');
+  labEl('createRefine').onclick = () => open('Home');
+  for (const button of box.querySelectorAll('[data-seal-tool]')) {
+    button.onclick = () => openSealEditor(button.dataset.sealTool);
+  }
   const kanjiSteps = ['壱', '弐', '参', '肆'];
   headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
   // Keep existing inputs and listeners mounted. Direct-child selectors also
@@ -617,7 +637,7 @@ function mountCreateSidebar(box, open) {
   selectStep(selected,false);
   for (const [id,key] of Object.entries({
     btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
-    createPackaging:'Backing cards'
+    createRefine:'Layers'
   })) applyToolIcon(labEl(id),key);
   const ro = new ResizeObserver(() => {
     const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
@@ -626,6 +646,7 @@ function mountCreateSidebar(box, open) {
   ro.observe(stage);
   box.teardownCreateSteps = () => {
     choices.restore();
+    labEl('headerModeStrip').append(shuffle);
     delete box.syncSealAdjustments;
     phoneHeader73.removeEventListener('change', resizeCollections);
     ro.disconnect();
@@ -642,7 +663,7 @@ function mountCreateSidebar(box, open) {
     labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
     labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
-    labEl('createPackaging').textContent = pickLocaleLabel(['Edit backing card','パッケージを作成','製作包裝','制作包装','포장 만들기','สร้างบรรจุภัณฑ์']);
+    labEl('createRefine').textContent = pickLocaleLabel(['Refine in Design Lab','デザインラボで調整','在設計室精修','在设计室精修','디자인 랩에서 조정','ปรับแต่งในดีไซน์แล็บ']);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
@@ -717,7 +738,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
     }
   }
   for (const button of document.querySelectorAll('#workspaceTabs button[data-workspace]')) {
-    if (button.dataset.workspace !== 'Lab') rows.push([button.textContent.trim(),button.dataset.workspace,
+    if (!button.hidden && button.dataset.workspace !== 'Lab') rows.push([button.textContent.trim(),button.dataset.workspace,
       leave(() => button.click()),workspace]);
   }
   const aliases = {
@@ -917,7 +938,7 @@ function mountSealGuide(root) {
         <label class="guide-strip" hidden><span></span><select class="folio-field"></select></label>
         <div class="guide-choices"></div>
         <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
-        <details class="guide-paper"><summary></summary><div></div><label><input type="checkbox"></label></details>`;
+        `;
       for (const [key,icon,name] of [
         ['lore','Series names',pickLocaleLabel(['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
         ['rumour','Lettering',pickLocaleLabel(['Rumours','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
@@ -979,15 +1000,6 @@ function mountSealGuide(root) {
         commit({monsterProfile43:updated,uraInfoMode:mode,...patch});
         q('.guide-copy button').focus({preventScroll:true});
       }
-      q('.guide-paper summary').textContent = t('Liner stock & peel line','台紙と剥離線');
-      for (const original of document.querySelectorAll('.ura-stock-pill')) {
-        const btn = makeLabButton(original.textContent,()=>original.click());
-        btn.dataset.stock = original.dataset.uraStock;
-        btn.style.setProperty('--paper-sample',URA_SEAL_STOCKS[btn.dataset.stock].paper);
-        q('.guide-paper div').append(btn);
-      }
-      q('.guide-paper label').append(t(' Show peel line in preview only',' プレビューのみ剥離線を表示'));
-      q('.guide-paper input').onchange = () => labEl('btnTogglePeelSlit').click();
     }
     const content = sealBackContent(seal);
     if (stats) q('.guide-strip select').value = seal.uraCaption === 'note' ? 'note' : 'rumour';
@@ -996,8 +1008,6 @@ function mountSealGuide(root) {
         'PWR ' + (seal.uraPower ?? card.statPower ?? 85) + ' · DEF ' + (seal.uraDefense ?? card.statDefense ?? 70) +
         ' · SPD ' + (seal.uraSpeed ?? card.statSpeed ?? 60)
       : content.mainText;
-    for (const b of root.querySelectorAll('[data-stock]')) b.setAttribute('aria-pressed',String(b.dataset.stock === (ui.stickerBackStock || 'washi')));
-    q('.guide-paper input').checked = ui.stickerBackSlit !== false;
   }
   return sync;
 }
@@ -1022,13 +1032,12 @@ function mountCreateChoices() {
   const browse = labEl('browseTitleFonts');
   browse.onclick = () => font.browseFonts();
   const moved = [];
-  for (const key of ['shape','corner','preset']) {
+  for (const key of ['shape']) {
     const picker = labEl(key+'Picker');
     const marker = document.createComment(key);
     picker.before(marker);
     moved.push([marker,picker]);
-    if (key === 'preset') block.append(picker);
-    else labEl(key+'Options').append(picker);
+    labEl(key+'Options').append(picker);
     picker.hidden = false;
   }
   const compatible = document.createElement('select');
@@ -1058,7 +1067,7 @@ function mountCreateChoices() {
 
   function sync(s) {
     if (!s) return;
-    for (const [key,id,label] of [['corner','sCornerStyle','Corner ornaments'],['shape','sDieCutShape','Seal shape']]) {
+    for (const [key,id,label] of [['shape','sDieCutShape','Seal shape']]) {
       const summary = labEl(key+'Options').querySelector('summary');
       summary.textContent = tUi(label);
       summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
@@ -1068,12 +1077,13 @@ function mountCreateChoices() {
     const signature = [name,font.options.length,studioLang,LOCAL_FONTS.map(f => f.family)].join('/');
     compatible.value = font.value;
     if (version !== signature || compatible.selectedIndex < 0) {
-      if (sample !== name) labEl('presetPicker').querySelector('details')?.removeAttribute('open');
       version = signature;
       sample = name;
       catalogue = new Map(getAllLetteringFonts38().map(f => [f.family,f]));
       compatible.replaceChildren();
-      for (const opt of font.options) {
+      const distinct = ['Anton','Alfa Slab One','Bangers','Yuji Boku','Dela Gothic One','Noto Serif JP','Reggae One','Black Ops One'];
+      const rank = family => distinct.includes(family) ? distinct.indexOf(family) : distinct.length;
+      for (const opt of Array.from(font.options).sort((a,b)=>rank(a.value)-rank(b.value))) {
         if (opt.value && (opt.selected || checkFontGlyphCoverage38(catalogue.get(opt.value),sample).ok))
           compatible.add(new Option(opt.text,opt.value));
       }
@@ -1081,8 +1091,6 @@ function mountCreateChoices() {
     compatible.value = font.value;
     block.querySelector('strong').textContent = tUi('Font')+' · '+font.value;
     browse.textContent = tUi('Browse all fonts');
-    const caption = labEl('presetPicker').querySelector('summary');
-    if (caption) caption.textContent = tUi('Lettering presets');
     paint(s);
   }
   return {sync,restore() {

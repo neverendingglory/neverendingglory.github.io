@@ -498,7 +498,7 @@ function renderStageRulerLabels(pxPerMm) {
 function getStagePxPerMm(scale) {
   const stMm = getStickerMm();
   const production = document.body.dataset.workspace === 'Production';
-  if (ui.mode === 'kit') return production ? productionKitMetrics().unit * scale : (288 * scale) / stMm;
+  if (ui.mode === 'kit') return production ? productionKitMetrics().unit * scale : (440 * scale) / stMm;
   const displayedMm = stMm + (production && ui.stickerBleed ? 4 : 0);
   if (ui.mode === 'sticker') {
     if (ui.stickerCompare) return (330 * scale) / (ui.selCompareFace ? 69 : displayedMm);
@@ -886,7 +886,7 @@ function renderStageNowBody() {
     );
     const plateWidth = mm => 'width:' + (mm * measure.unit * scale).toFixed(2) + 'px;';
     const stickerBox = buildStickerStageCardHtml(s, 'kitst-', {
-      sizeStyle: measure ? plateWidth(measure.seal) : px(288),
+      sizeStyle: measure ? plateWidth(measure.seal) : px(440),
       draggable: true,
       includeGuides: showMarks && ui.stickerGuides,
       overlayHtml: emptyArtOverlay,
@@ -901,7 +901,7 @@ function renderStageNowBody() {
           <div class="specimen-mount${kind === 'sticker' ? ' holo-3d-scene' : ''}" data-product-kind="${kind}" data-enlarge-mode="${kind}">${html}</div>
         </div>`;
       mount.innerHTML = side('sticker','lblStickerModeBtn',stickerBox) +
-        side('sticker-back','btnModeStickerBack',`<div style="${px(288)}aspect-ratio:1">${back}</div>`);
+        side('sticker-back','btnModeStickerBack',`<div style="${px(440)}aspect-ratio:1">${back}</div>`);
       mount.querySelectorAll('.btn-drop-head-prompt').forEach(btn => btn.onclick = () => document.getElementById('inpArtFile').click());
       bindInteractiveStageFeatures(mount);
       bindProductSelect71(mount);

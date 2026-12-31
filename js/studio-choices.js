@@ -212,7 +212,7 @@ function syncStudioChoices() {
 function installStudioChoices() {
   installLetteringBrowser();
   mountStudioSampleRows();
-  for (const [key,id] of [['shape','sDieCutShape'],['corner','sCornerStyle']]) {
+  for (const [key,id] of [['shape','sDieCutShape']]) {
     const jump = labEl(key+'Jump');
     // While mounted in Create these selects no longer bubble to stickerPanes.
     labEl(key+'Picker').addEventListener('change',syncStudioChoices);

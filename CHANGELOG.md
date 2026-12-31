@@ -1,3 +1,14 @@
+## 43.15
+
+- Create and Design Lab are the primary workspaces. Design Lab opens the live Seal editor at six specific sections.
+- Create links to placement, lettering, ornaments and reverse settings. Done returns to the current Create step.
+
+## 43.14
+
+- Final Create refinement: clearer Design and Creature steps, Seal Back storytelling and Finish with seal size and Refine in Studio.
+- Corner ornaments and lettering presets return to Studio; liner and peel controls stay in the reverse editor. Packaging stays in Design Lab.
+- Common seal preview zoom scale and improved story text wrapping.
+
 ## 43.13
 
 - Create → Creature previews the monster name in four fonts at a time. Browse all fonts opens the shared catalogue. Lettering presets sit below the previews.

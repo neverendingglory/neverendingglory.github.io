@@ -36,7 +36,7 @@ def layout_key(row, opened):
     # The initial project, navigation destinations, dialogs and menus are reviewable.
     # Do not screenshot every click just because a dialog remains open.
     if action != '-' and not (
-        action.startswith(('reveal ', '#backingStudio [data-face=', '[data-workspace=', '[data-stab=', '[data-ctab=', '[data-face=',
+        action.startswith(('open seal editor', 'reveal ', '#backingStudio [data-face=', '[data-workspace=', '[data-stab=', '[data-ctab=', '[data-face=',
                            '#createStepNav ', '.rooms63 ', '#btnMode', '#lblStickerModeBtn',
                            '#studioKitView', '#studioBox', '#btnOpen', '#btnMenu'))
         or action.endswith('=right') or opened

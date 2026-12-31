@@ -1812,7 +1812,12 @@ const URA_SEAL_STOCKS = {
 function wrapSealBack43(text, maxUnits, maxLines) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];
-  const charW = (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
+  // The main story panel has about 800 SVG units of usable width.
+  // Normalise measured glyph widths to the existing 35-unit budget so
+  // story generation and preflight use the same line count as the artwork.
+  const ctx = maxUnits === 35 ? document.createElement('canvas').getContext('2d') : null;
+  if (ctx) ctx.font = "600 27px 'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif";
+  const charW = ctx ? ch => ctx.measureText(ch).width * 35 / 770 : (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
   const lines = [];
   let cur = '';
   let curW = 0;

@@ -28,8 +28,8 @@ const TPL_STICKER_PANES = `
           <div id="stab-border" class="stab-pane hidden space-y-2.5">
             <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
               <select id="sBorderStyle" hidden></select>
-              <button type="button" class="createJump" id="cornerJump"></button>
-              <div id="cornerPicker" hidden><div class="cornerChoice">
+
+              <div id="cornerPicker"><div class="cornerChoice">
                 <select id="sCornerStyle" aria-label="Corner ornaments" class="folio-field text-[11px]"></select>
                 <button type="button" id="favouriteCorner" class="ink-btn" aria-pressed="false" aria-label="Favourite corner ornament">☆</button>
               </div>
@@ -147,7 +147,7 @@ const TPL_STICKER_PANES = `
                 <label class="folio-swatch col-span-2"><span class="text-[10px] font-medium text-sumi-soft">Extrude Shadow</span><input id="sShadow" type="color" class="w-5 h-5" /></label>
               </div>
               <button id="btnStudioOpenTypo75" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold" title="Open visual Typography Studio with Japanese &amp; Latin aesthetic groups, title treatments, and collision detection">Typography Studio · 書体スタジオ</button>
-<div id="presetPicker" hidden><div id="letteringStudies"></div></div>
+<div id="presetPicker"><div id="letteringStudies"></div></div>
               <details class="pressFine"><summary>Fine adjustments</summary>
               <div class="grid grid-cols-2 gap-2 pt-0.5">
                 <div><div class="folio-range-row"><span>Arch Curve</span><span id="vArch" class="folio-val">18</span></div><input id="sArch" type="range" min="-30" max="55" value="18" class="w-full" /></div>

@@ -26,3 +26,21 @@ Use the workflow principles in [DESIGN.md](DESIGN.md). Checked items reflect imp
 - [x] Reduce the gap between the four upper and three lower entries. At 1280 x 720 and 1366 x 768 at normal zoom, all seven entries and labels should be visible without scrolling or clipping. Allow natural scrolling on smaller screens and at higher zoom.
 - [x] Check whether Kit Themes offers a distinct way to coordinate the sticker and backing card. If it does, group it under Collections and preview both card faces. Otherwise remove the duplicate entry.
 - [x] Preserve the separate Ofuda and Senjafuda Studio windows during navigation changes. Returning should retain the original workspace and design.
+
+
+### Final Create refinement (v43.14)
+
+- [x] Move Shuffle Style beside collections, shorten the collection arrows, name the foil selector Foil, and keep the next step available on desktop.
+- [x] Return corner ornaments and lettering presets to Studio. Keep the shape and name font choices in Create, with a more varied first font page.
+- [x] Hide scope badges, rename Details to Seal Back, and keep liner and peel settings in Studio.
+- [x] Reuse the physical size control in Finish, remove its packaging shortcut, and add Refine in Studio.
+- [x] Align paired and single seal preview scale and use measured story text width.
+- [ ] Later: consider multiple artwork imports, regional foil application and physical finish previews only after the workflow is stable.
+- [ ] Production remains hidden pending a separate repair and verification.
+
+### Design Lab consolidation (v43.15)
+
+- [x] Retire the primary Studio tab. Route Finish and search through Design Lab. Keep Production hidden.
+- [x] Expose placement, name lettering, corners and seals, printed backgrounds, shape adjustments and reverse editing through the Seal editor. Retain the shared inspector for project compatibility.
+- [x] Keep layers and detailed controls available inside the editor. Return to the selected Create step with Done.
+- [ ] Review remaining overlap between the dedicated Lettering and Decoration catalogues and the live inspector before retiring any internal editor code.

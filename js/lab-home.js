@@ -199,7 +199,40 @@ const PACKAGING_EDITORS = new Map([
   ['Ofuda & Senjafuda', () => openOfudaStudio()],
   ['Box dielines', () => openBoxStudio99()]
 ]);
+// Full-page Lab editors use the live seal and its existing undo history.
+const SEAL_EDITORS = new Map([
+  ['Artwork placement','colors'], ['Name lettering','text'], ['Corners & seals','border'],
+  ['Printed background','background'], ['Shape adjustments','shape'], ['Seal back','back']
+]);
+
+function openSealEditor(key) {
+  const section = SEAL_EDITORS.get(key);
+  if (!section) return;
+  const lab = labEl('pressLab');
+  if (lab.open) lab.close();
+  document.querySelector('#workspaceTabs [data-workspace=Studio]').click();
+  const filter = labEl('inpStudioFilter88');
+  if (filter?.value) {
+    filter.value = '';
+    filter.dispatchEvent(new Event('input'));
+  }
+  labEl(section === 'back' ? 'btnModeStickerBack' : 'lblStickerModeBtn').click();
+  const target = section === 'back' ? labEl('btnModeStickerBack') :
+    document.querySelector('#stickerTabsNav [data-stab="'+section+'"]');
+  if (section !== 'back') target.click();
+  requestAnimationFrame(() => {
+    if (document.body.dataset.workspace !== 'Studio') return;
+    if (phoneHeader73.matches) window.scrollTo({top:0,behavior:'instant'});
+    labEl('sealEditorDone').focus({preventScroll:true});
+    if (ui.autoFit) applyFitZoom();
+  });
+}
+
 const LAB_ROOMS = [
+    ['印','Seal editor','シール編集','貼紙編輯','贴纸编辑','스티커 편집','แก้ไขสติกเกอร์',
+      [...SEAL_EDITORS.keys()].join('|'),'#883929','#f6c984',
+      '<path d="M58 12h64v64H58zM64 18h52v52H64zM71 25h9v9h-9zM100 54h9v9h-9z"/><path d="M90 23l7 14 14 7-14 7-7 14-7-14-14-7 14-7z"/>',
+      'Fine-tune the front and back of your current sticker','シールの表と裏を調整'],
     ['原画','Character Workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
       'Character library|Builder|Artwork|Vectors|Layers','#943724','#f7c274',
       '<path d="M60 37 54 9 76 27M105 27 127 9 120 37"/><path d="M90 22 121 33 116 61 90 77 64 61 59 33Z"/><path d="m67 39 16 6-8 5ZM113 39l-16 6 8 5ZM78 62Q90 53 102 62M90 32v18M72 58l5 11 3-9m28-2-5 11-3-9"/>',

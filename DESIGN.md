@@ -90,3 +90,17 @@ Create assembles a quick design. Studio refines its artwork. Design Lab authors 
 - **Help belongs at the decision.** Use plain labels first. Keep a short, descriptive help link only where it answers a specific question about the result or a risk.
 - **Keep the Design Lab overview compact.** Fit all seven entries in two closely spaced rows on desktop. Allow the layout to reflow and scroll at increased zoom and on smaller screens.
 - **Preserve focused editing.** Keep Ofuda Studio and Senjafuda Studio in their own windows. Use them as references for specialist editors that need a dedicated workspace. Preserve the originating view and project on return.
+
+
+## Create and Design Lab workflow (v43.15)
+
+Freeze the four-stage Create workflow for ordinary sticker making. Design owns the style, shuffle, background, foil, border and silhouette. Creature owns artwork, basic placement, name, font, numbering, Japanese name and branding. Seal Back owns the story and statistics. Finish owns physical seal size, existing downloads and the transition to Design Lab.
+
+Design Lab’s Seal editor owns corner ornaments, lettering presets and detailed adjustments, including liner stock and peel-line proofing on the reverse. Design Lab owns packaging editors. Keep one binding for each design choice and retain existing settings on workspace changes.
+
+Keep desktop navigation visible and spacing consistent across steps. Use a common preview scale for single and paired seal faces. Keep explicit background choices separate from foil patterns so clear, white and black remain discoverable. Avoid technical scope badges in Create; communicate shared changes when the action requires it.
+
+
+Create and Design Lab are the two primary destinations. Preview and Export remain actions. Open the Seal editor on the active sticker, with the requested section and face in view. Done returns to the originating Create step. Preserve the shared controls and undo history. Internal Studio identifiers remain for compatibility.
+
+Use the Seal editor for precise changes to this sticker. Use the specialist Lab rooms for asset creation, catalogues, comparison and packaging. Avoid adding a second control for an existing setting.

@@ -43,7 +43,7 @@ function pairedSealView() {
 }
 
 function stageZoomLimit() {
-  return pairedSealView() ? 260 : 180;
+  return 180;
 }
 
 function updateZoom(val, keepAutoFit, anchorPt, keepActualZoom) {
@@ -125,7 +125,7 @@ function applyFitZoom() {
     fit = available / 440;
   } else if (ui.mode === 'kit') {
     if (pairedSealView()) {
-      fit = Math.min((availW - (isMobile ? 28 : 60)) / 576, (availH - 44) / 288);
+      fit = Math.min((availW - (isMobile ? 28 : 60)) / 880, (availH - 44) / 440);
     } else {
       fit = fitProductionKit(sc.clientWidth,availH);
     }
@@ -157,7 +157,7 @@ function applyFitZoom() {
   }
   ui.autoFit = true;
   const cap = pairedSealView() || (ui.mode === 'spread' && document.body.dataset.workspace === 'Studio') || document.body.dataset.workspace === 'Create' ? stageZoomLimit() :
-    ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare ? 180 :
+    (ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid && !ui.stickerCompare)) ? 180 :
     document.body.classList.contains('is-stage-focused') ? 180 :
     ui.mode === 'kit' || ui.mode === 'sticker-back' || (ui.mode === 'sticker' && !ui.stickerGrid) ? 135 : 100;
   updateZoom(Math.min(cap, Math.max(20, Math.floor(fit * 100))), true);
@@ -1631,7 +1631,7 @@ function init() {
     const mem = typeof getAssetMemorySummary === 'function' ? getAssetMemorySummary() : { count: 0, mb: 0 };
     const dpi = typeof readStudioPref === 'function' ? readStudioPref('calibratedDpi', 96) : 96;
     return [
-      `Haku Press Studio v43.13`,
+      `Haku Press Studio v43.15`,
       `Viewport: ${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
       `Mode: ${ui.mode} · Plates: ${stickers.length} · Calibrated 1:1 DPI: ${dpi}`,
       `Stage Renders: ${perf.renders} (last ${perf.lastRenderMs} ms, rolling avg ${avgMs} ms, skipped hidden ${perf.skippedHidden})`,
@@ -1703,7 +1703,7 @@ function init() {
     {
       sel: '#workspaceTabs',
       title: '1. Workspaces · 作業モード',
-      body: 'Switch between Create (guided), Studio (detailed editing), and Design Lab 工房 (character library, builder, collections, layers and hanko).',
+      body: 'Start in Create. Open Design Lab for the Seal editor, artwork, lettering and packaging. Done returns to Create.',
     },
     {
       sel: '#headerViewModes',
@@ -1861,7 +1861,7 @@ function init() {
     let pct = 68;
     if ((ui.mode === 'sticker' || ui.mode === 'sticker-back') && !ui.stickerGrid && !ui.stickerCompare)
       pct = Math.round((stPx / 440) * 100);
-    else if (ui.mode === 'kit') pct = Math.round((pxPerMm / (production ? productionKitMetrics().unit : 288/getStickerMm())) * 100);
+    else if (ui.mode === 'kit') pct = Math.round((pxPerMm / (production ? productionKitMetrics().unit : 440/getStickerMm())) * 100);
     else if (ui.mode === 'card-front' || ui.mode === 'card-back') pct = Math.round((cardPx / 350) * 100);
     else if (ui.mode === 'spread') pct = Math.round((cardPx / 305) * 100);
     else if (ui.mode === 'header-card') pct = Math.round((hcPx / 460) * 100);

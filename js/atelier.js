@@ -3350,7 +3350,7 @@ function installLabShell(open, dlg) {
   sidebar.append(box);
   const pref = readStudioPref('workspace', 'Create');
   const desks = PRODUCTION_ENABLED ? ['Create', 'Studio', 'Production'] : ['Create', 'Studio'];
-  mode.value = desks.includes(pref) ? pref : 'Create';
+  mode.value = desks.includes(pref) && pref !== 'Studio' ? pref : 'Create';
   labEl('btnLabSearch').onclick = () => open('Search');
   const layerDrawer = labEl('layerDrawer98');
   const layerToggle = labEl('toggleLayers98');
@@ -3371,7 +3371,7 @@ function installLabShell(open, dlg) {
   };
   for (const [id, tab, field] of [
     ['layerTitle98','text','sTitleText'], ['layerArt98','colors','sArtScale'],
-    ['layerBorder98','border','cornerJump']
+    ['layerBorder98','border','sCornerStyle']
   ]) labEl(id).onclick = () => jumpToSidebarControl('sticker', tab, field);
   labEl('seriesNames').onclick = () => open('Series names');
   // Reparent the original controls so shortcuts and listeners stay attached.
@@ -3400,6 +3400,7 @@ function installLabShell(open, dlg) {
         layerDrawer.append(layers);
       }
     }
+    if (create && labEl('createShuffleSlot')) labEl('createShuffleSlot').append(shuffle);
     if (mode.value !== 'Studio') expandLayers98(false);
   }
   phoneHeader73.addEventListener('change', () => {
@@ -3409,6 +3410,10 @@ function installLabShell(open, dlg) {
     if (ui.autoFit) requestAnimationFrame(applyFitZoom);
   });
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
+  const done = makeLabButton('Done', () => document.querySelector('#workspaceTabs [data-workspace=Create]').click());
+  done.id = 'sealEditorDone';
+  done.type = 'button';
+  labEl('workspaceTabs').append(done);
   let lastDeskWorkspace = mode.value;
   const deskScroll = new Map();
   const studioPane = labEl('cardPanes').parentElement;
@@ -3441,7 +3446,7 @@ function installLabShell(open, dlg) {
   window._syncWorkspaceAfterLabClose = () => {
     arrangeTools98(false);
     for (const button of tabs)
-      button.setAttribute('aria-pressed', String(button.dataset.workspace === mode.value));
+      button.setAttribute('aria-pressed', String(button.dataset.workspace === (mode.value === 'Studio' ? 'Lab' : mode.value)));
     const snap = labReturnPos76;
     requestAnimationFrame(() => {
       if (dlg.open) return;
@@ -3580,7 +3585,7 @@ function installLabShell(open, dlg) {
     for (const button of tabs)
       button.setAttribute(
         'aria-pressed',
-        String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('production-print') ? 'Production' : 'Lab') : mode.value))
+        String(button.dataset.workspace === (dlg.open ? (dlg.classList.contains('production-print') ? 'Production' : 'Lab') : mode.value === 'Studio' ? 'Lab' : mode.value))
       );
     box.teardownCreateSteps?.();
     window._refreshProdSpecSummary = null;
@@ -3603,7 +3608,7 @@ function installLabShell(open, dlg) {
     }
     syncModeUI();
     renderStage();
-    writeStudioPref('workspace', mode.value);
+    writeStudioPref('workspace', mode.value === 'Studio' ? 'Create' : mode.value);
     if (prevWorkspace42 && prevWorkspace42 !== mode.value && (prevWorkspace42 === 'Create' || mode.value === 'Create')) {
       if (ui.stickerBleed || ui.stickerGuides || card.showGuides || ui.cropMarks) renderStage();
       if (mode.value !== 'Create' && ui.showRulers && typeof syncStageRulerScale === 'function') {
