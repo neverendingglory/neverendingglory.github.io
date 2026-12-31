@@ -201,11 +201,13 @@ const PACKAGING_EDITORS = new Map([
 ]);
 // Full-page Lab editors use the live seal and its existing undo history.
 const SEAL_EDITORS = new Map([
-  ['Artwork placement','colors'], ['Name lettering','text'], ['Corners & seals','border'],
+  ['Artwork placement','colors'], ['Corners & seals','border'],
   ['Printed background','background'], ['Shape adjustments','shape'], ['Seal back','back']
 ]);
 
 function openSealEditor(key) {
+  // Legacy shortcuts and the Create link now open the same advanced lettering workbench.
+  if (key === 'Name lettering') return window.openNameLettering();
   const section = SEAL_EDITORS.get(key);
   if (!section) return;
   const lab = labEl('pressLab');

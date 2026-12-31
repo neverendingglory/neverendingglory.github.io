@@ -1427,8 +1427,13 @@ function init() {
   });
 
   document.querySelectorAll('.stab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (event) => {
       const target = btn.dataset.stab;
+      // Keep programmatic legacy inspector access for shared bindings/quick edits.
+      if (target === 'text' && document.body.dataset.workspace === 'Studio' && event.isTrusted && typeof window.openNameLettering === 'function') {
+        window.openNameLettering();
+        return;
+      }
       document.querySelectorAll('.stab-btn').forEach((b) => {
         const on = b.dataset.stab === target;
         b.setAttribute("aria-pressed", String(on));

@@ -6,11 +6,7 @@ function initStickerEvents() {
   const btnStudioTypo75 = document.getElementById('btnStudioOpenTypo75');
   if (btnStudioTypo75) {
     btnStudioTypo75.addEventListener('click', () => {
-      document.querySelector('[data-workspace="Lab"]')?.click();
-      setTimeout(() => {
-        document.querySelector('#pressLab nav button[data-panel="Lettering"]')?.click();
-        setTimeout(() => labEl('btnOpenTypoStudio75')?.click(), 40);
-      }, 30);
+      window.openNameLettering();
     });
   }
 

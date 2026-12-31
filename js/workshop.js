@@ -1224,10 +1224,11 @@ function installWorkshop() {
   window.openBag42=()=>open('Bag Studio');
   const characterPanel = room => room === 'builder' ? 'Builder' : 'Character library';
   window.openCharacters84 = (room='gallery') => open(characterPanel(room), false, '', room);
+  window.openNameLettering = () => open('Lettering', false, '', 'title');
   let comparisonStock;
   function open(tab, returning = false, query = '', room = null) {
     if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
-    if (SEAL_EDITORS.has(tab)) return openSealEditor(tab);
+    if (tab === 'Name lettering' || SEAL_EDITORS.has(tab)) return openSealEditor(tab);
     const launch = PACKAGING_EDITORS.get(tab);
     if (launch) {
       // Keep the current Lab page, history and scroll position behind the editor.
@@ -1376,7 +1377,10 @@ function installWorkshop() {
           if (menu.value === tab && dlg.open) renderCrestBrowserPanel(area, s);
         })
         .catch(showLabError);
-    if (tab === 'Lettering') return renderLetteringPanel(area, s);
+    if (tab === 'Lettering') {
+      if (room === 'title') return renderTypographyStudio75(area, s, () => renderLetteringPanel(area, s));
+      return renderLetteringPanel(area, s);
+    }
     if (tab === 'Compare foils') return renderFoilComparePanel(area, s, comparisonStock).catch(showLabError);
     if (tab === 'Light table') return renderLightTablePanel(area, s).catch(showLabError);
     if (tab === 'Surfaces') return renderSurfacesPanel(area, s);
