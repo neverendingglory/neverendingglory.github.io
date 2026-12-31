@@ -589,7 +589,7 @@ function mountCreateSidebar(box, open) {
  </div>
  <label><span class="create-step-title85">Seal back</span></label>
  <div id="simpleGuide"></div>
- <button type="button" data-seal-tool="Seal back">Liner &amp; peel line</button>
+ <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
 `;
   const shuffle = labEl('btnShuffleStyle');
   labEl('createShuffleSlot').append(shuffle);

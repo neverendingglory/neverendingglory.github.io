@@ -1,6 +1,8 @@
 # Haku Press Studio · UX simplification audit
 
-## Current status for v42.93
+> Historical review. Preserve the original findings and evidence IDs. Use [Backlog](BACKLOG.md) for active follow-ups and [Design](DESIGN.md) for current ownership.
+
+## Historical status for v42.93
 
 30 December 2026 · Source and changelog review. The original findings and captures below describe earlier builds. Use this section for planning. No new browser run, print test or accessibility pass was performed.
 

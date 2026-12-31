@@ -2,6 +2,12 @@
 
 Haku Press Studio includes a reusable Playwright visual regression and layout audit suite (`tests/visual_baseline.py`) plus an artwork invariance check (`tests/artwork_invariance4224.py`) designed to catch UI regressions before and during CSS refactors.
 
+## Choose a check
+
+For a focused desktop Create interaction check, run `python tests/create_inspectors.py`. For visual review, use the relevant dimensions below. Capture and compare require the same baseline inputs. For changes to chrome that could affect the proof, include the artwork invariance check.
+
+The historical test matrix includes internal Studio and hidden Production routes. Check route availability before interpreting failures. Keep those coverage targets separate from current public navigation. Preserve phone and touch checks for responsive changes.
+
 ## Prerequisites
 
 - Python 3.10+ with `playwright` installed (`pip install playwright && playwright install chromium`, or set `CHROMIUM=/path/to/chromium`)

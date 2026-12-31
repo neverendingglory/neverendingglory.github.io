@@ -193,7 +193,8 @@ const LAB_MODE_GROUPS = [
   ['Collections', 'Kit themes']
 ];
 // Home, search, favourites and the mobile tool menu share these destinations.
-const PACKAGING_EDITORS = new Map([
+const LAB_DIALOG_EDITORS = new Map([
+  ['Seal back', () => openSealBackStudio()],
   ['Backing cards', () => openBackingCardStudio('style')],
   ['Header cards', () => openHeader42()],
   ['Ofuda & Senjafuda', () => openOfudaStudio()],
@@ -202,7 +203,7 @@ const PACKAGING_EDITORS = new Map([
 // Full-page Lab editors use the live seal and its existing undo history.
 const SEAL_EDITORS = new Map([
   ['Seal marks & inks','border'],
-  ['Printed background','background'], ['Shape adjustments','shape'], ['Seal back','back']
+  ['Printed background','background'], ['Shape adjustments','shape']
 ]);
 
 function openSealEditor(key) {
@@ -210,6 +211,7 @@ function openSealEditor(key) {
   if (key === 'Name lettering') return window.openNameLettering();
   if (key === 'Corners & seals') return window.openCornerOrnaments();
   if (key === 'Artwork placement') return window.openArtworkLab();
+  if (key === 'Seal back') return openSealBackStudio();
   const section = SEAL_EDITORS.get(key);
   if (!section) return;
   const lab = labEl('pressLab');
@@ -220,10 +222,8 @@ function openSealEditor(key) {
     filter.value = '';
     filter.dispatchEvent(new Event('input'));
   }
-  labEl(section === 'back' ? 'btnModeStickerBack' : 'lblStickerModeBtn').click();
-  const target = section === 'back' ? labEl('btnModeStickerBack') :
-    document.querySelector('#stickerTabsNav [data-stab="'+section+'"]');
-  if (section !== 'back') target.click();
+  labEl('lblStickerModeBtn').click();
+  document.querySelector('#stickerTabsNav [data-stab="'+section+'"]').click();
   requestAnimationFrame(() => {
     if (document.body.dataset.workspace !== 'Studio') return;
     if (phoneHeader73.matches) window.scrollTo({top:0,behavior:'instant'});
@@ -234,7 +234,7 @@ function openSealEditor(key) {
 
 const LAB_ROOMS = [
     ['印','Seal editor','シール編集','貼紙編輯','贴纸编辑','스티커 편집','แก้ไขสติกเกอร์',
-      [...SEAL_EDITORS.keys()].join('|'),'#883929','#f6c984',
+      [...SEAL_EDITORS.keys(),'Seal back'].join('|'),'#883929','#f6c984',
       '<path d="M58 12h64v64H58zM64 18h52v52H64zM71 25h9v9h-9zM100 54h9v9h-9z"/><path d="M90 23l7 14 14 7-14 7-7 14-7-14-14-7 14-7z"/>',
       'Fine-tune the front and back of your current sticker','シールの表と裏を調整'],
     ['原画','Character Workshop','キャラクター工房','角色工房','角色工房','캐릭터 공방','ออกแบบตัวละคร',
@@ -293,7 +293,7 @@ function renderLabHome63(area, nav, open, assetLibrary) {
     const button = makeLabButton('', () => open(key));
     button.type = 'button';
     button.dataset.tool = key;
-    if (PACKAGING_EDITORS.has(key)) button.setAttribute('aria-haspopup','dialog');
+    if (LAB_DIALOG_EDITORS.has(key)) button.setAttribute('aria-haspopup','dialog');
     if (desc) button.title = label + ' — ' + desc;
     if (rich) {
       button.className = 'lab-tool-card-btn76';

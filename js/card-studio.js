@@ -101,16 +101,7 @@ function openBackingCardStudio(face = 'front') {
     scope.querySelector('.folio-collapse-btn[aria-expanded=false]')?.click();
     labEl('btnCardScopeShared').focus();
   };
-  q('[data-undo]').onclick = () => performUndo();
-  q('[data-redo]').onclick = () => performRedo();
-  dialog.onkeydown = e => {
-    e.stopPropagation();
-    if (e.target.matches('input,textarea,select')) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-      e.preventDefault();
-      if (e.shiftKey) performRedo(); else performUndo();
-    }
-  };
+  bindProofHistory(dialog);
   // Restore synchronously, including when a control hands off to Design Lab.
   function finish() {
     if (!marker.parentNode) return;
@@ -164,4 +155,107 @@ function openStudioKit() {
   dlg.onkeydown = e => e.stopPropagation();
   document.body.append(dlg);
   dlg.showModal();
+}
+
+function bindProofHistory(dialog) {
+  const q = selector => dialog.querySelector(selector);
+  q('[data-undo]').onclick = () => performUndo();
+  q('[data-redo]').onclick = () => performRedo();
+  dialog.onkeydown = e => {
+    e.stopPropagation();
+    if (e.target.matches('input,textarea,select')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) performRedo(); else performUndo();
+    }
+  };
+}
+
+// Borrow the bound controls without changing the caller's workspace or face.
+function openSealBackStudio() {
+  if (labEl('sealBackStudio')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'sealBackStudio';
+  dialog.setAttribute('aria-labelledby','sealBackTitle');
+  const q = selector => dialog.querySelector(selector);
+  const paper = pickLocaleLabel(['Backing paper','剥離紙','離型紙','离型纸','박리지','กระดาษรอง']);
+  const peel = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
+  dialog.innerHTML = `
+    <header>
+      <strong id="sealBackTitle">${tUi('Seal Back Editor')}</strong>
+      <button type="button" data-done>${tUi('Close')}</button>
+    </header>
+    <div class="reverse-layout">
+      <section class="reverse-desk">
+        <div class="reverse-proof"><div role="img"></div></div>
+        <div class="reverse-tools">
+          <button type="button" data-undo></button>
+          <button type="button" data-redo></button>
+          <button type="button" data-peel>${peel}</button>
+        </div>
+      </section>
+      <section class="reverse-controls">
+        <h2>${paper}</h2>
+        <div class="reverse-paper" role="group" aria-label="${paper}"></div>
+      </section>
+    </div>`;
+  const fields = labEl('reverseFields');
+  const marker = document.createComment('Seal back fields');
+  fields.before(marker);
+  q('.reverse-controls').append(fields);
+  document.body.append(dialog);
+  const proof = q('[role=img]');
+  const undo = q('[data-undo]'), redo = q('[data-redo]');
+  undo.textContent = labEl('btnMainUndo').textContent;
+  redo.textContent = labEl('btnMainRedo').textContent;
+  bindProofHistory(dialog);
+  // Create relocates the original buttons at its desktop breakpoint.
+  // Forward choices so resizing never interferes with their restoration.
+  function activate(button) {
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    button.click();
+  }
+  for (const [key,stock] of Object.entries(URA_SEAL_STOCKS)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.paper = key;
+    button.style.setProperty('--stock',stock.paper);
+    button.style.setProperty('--print',stock.ink);
+    button.style.setProperty('--stamp',stock.stamp);
+    button.textContent = stock.label;
+    button.onclick = () => {
+      if (key !== ui.stickerBackStock) activate(document.querySelector('[data-ura-stock="'+key+'"]'));
+    };
+    q('.reverse-paper').append(button);
+  }
+  q('[data-peel]').onclick = () => activate(labEl('btnTogglePeelSlit'));
+  dialog.refreshProof = () => {
+    const seal = stickers[ui.activeIdx];
+    proof.setAttribute('aria-label',tUi('Seal back') + ' · ' + seal.titleText);
+    proof.innerHTML = renderStickerBackSVG(seal,'reverse-proof-',{showPeelSlit:ui.stickerBackSlit !== false});
+    for (const b of dialog.querySelectorAll('[data-paper]'))
+      b.setAttribute('aria-pressed',String(b.dataset.paper === ui.stickerBackStock));
+    q('[data-peel]').setAttribute('aria-pressed',String(ui.stickerBackSlit !== false));
+    undo.disabled = labEl('btnMainUndo').disabled;
+    redo.disabled = labEl('btnMainRedo').disabled;
+  };
+  function finish() {
+    if (!marker.parentNode) return;
+    marker.replaceWith(fields);
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    window.syncCreatePane?.();
+    renderStage();
+  }
+  dialog.onclose = finish;
+  dialog.oncancel = e => { e.preventDefault(); finish(); };
+  q('[data-done]').onclick = finish;
+  try {
+    dialog.refreshProof();
+    dialog.showModal();
+    labEl('sUraInfoMode').focus({preventScroll:true});
+  } catch (error) {
+    finish();
+    throw error;
+  }
 }

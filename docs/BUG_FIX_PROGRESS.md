@@ -1,5 +1,7 @@
 # Haku Press Studio bug fixes
 
+> Historical verification record for the separate three-digit UI issue series. See [Bug backlog](../BUG_BACKLOG.md) for the current issue index.
+
 First pass against BUG_BACKLOG(2).md, 29 December 2026. Measurements are CSS pixels in offline Playwright Chromium.
 
 ## UI-001 — Fixed

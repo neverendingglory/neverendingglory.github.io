@@ -1,12 +1,28 @@
 # Haku Press Studio · UI audit backlog
 
+## Status and evidence
+
+Record confirmed bugs here with build, viewport, reproduction, expected and actual behaviour, evidence and retest status. Keep product suggestions and pending workflow reviews in [BACKLOG.md](BACKLOG.md).
+
+The entries below describe earlier builds. An implementation record alone does not establish that a fix passed retesting. Preserve the original IDs within each report.
+
+| Source | Finding | Verification status |
+|---|---|---|
+| [UI audit A01](qa/ui-audit/UI_AUDIT.md) | Design Lab opens a tool at the previous home scroll position | Reproduced in v42.83. Compare with UI-04 below and retest separately. |
+| [UI audit A02](qa/ui-audit/UI_AUDIT.md) | Inspect 4× foil detail has the wrong magnification | Reproduced in v42.83. Check grid scale separately from the earlier clipping fix. |
+| UI-01 through UI-10 below | Original offline interaction findings | Implementation notes and per-issue checks follow. |
+| [Artwork brief](qa/ui-audit/BUGFIX_Artwork_Workspace.md) BUG-01 through BUG-16 | Mixed findings and suggestions | Check original evidence before classifying an item as a defect. |
+| [Older fixes](docs/BUG_FIX_PROGRESS.md) UI-001 through UI-023 | Separate report originally named `BUG_BACKLOG(2).md` | Preserve the three-digit IDs. UI-001 and UI-01 concern different defects. |
+
+For the local Studio review, recheck the editor/face mismatch, duplicate back actions, clipped description selector and obscured reverse proof if those paths still exist. See the local [audit](qa/ui-audit/results/studio-review/STUDIO_AUDIT.md) and [second opinion](qa/ui-audit/results/studio-review/STUDIO_SECOND_OPINION.md). The generated evidence is excluded from Git.
+
+## Historical audit scope
+
 29 December 2026 · v42.83 · offline Playwright Chromium · default English sample project
 
 P1 means an edit fails or the interface obscures essential work. P2 covers navigation and readability problems with workarounds. P3 covers consistency and discoverability. The linked [local gallery](qa/ui-audit/results/index.html) and [coverage report](qa/ui-audit/results/COVERAGE.md) are excluded from Git. Each route name below can be entered in the gallery search.
 
-## High priority - workflow simplification and feature elimination (open)
-
-**Priority:** Complete before the next comprehensive Playwright/UI audit. This is a workflow-level review, not a cosmetic redesign.
+## Historical workflow changes through v43.03
 
 **43.03 progress** - Removed repeated stock and pattern choices in Studio. Check the desktop Design Lab home at 1280 x 720 and 1440 x 900, including favourites. Verify the corner gallery, saved styles under Organise designs, and the three seal back layouts with custom text on desktop and mobile. These changes supersede the Studio picker decisions in 42.99 and 43.00.
 
@@ -18,16 +34,9 @@ P1 means an edit fails or the interface obscures essential work. P2 covers navig
 
 **42.99 progress** - Removed Studio kit themes and moved colour editing first. Kept user-saved styles and series inks for reuse across seals. Studio now shares the Create border sample picker and keeps independent border finishes under Fine adjustments. Static checks and isolated sample navigation passed. Desktop and mobile visual verification remains open.
 
-- [ ] Review the entire Create -> Studio -> Production journey against the workflow simplicity principles in [DESIGN.md](DESIGN.md), including desktop and mobile.
 - [x] Remove Studio's redundant Style Kit themes and consolidate overlapping style/palette presets into their appropriate existing home.
 - [x] Review Studio's Border Pattern and Border Fill controls against the superior existing visual border browser used in Create. Reuse that browser for replacement choices; retain only distinct, useful fine adjustments.
 - [x] Apply the same ownership review to foil, character and full-kit restyling controls. Studio should refine existing choices, not repeat Create.
-- [ ] Review remaining duplication in Production (preflight, proofing and export) and across Design Lab. Keep Design Lab an independent creative workshop, not a mandatory duplicate creation stage.
-- [ ] For each overlapping control, decide whether to remove, consolidate, reuse an existing interface, or retain it for a clearly distinct task. Preserve underlying capabilities, existing project data and necessary editing access.
-- [ ] Verify the simplified journey with focused checks first; defer comprehensive Playwright and screenshot capture until the interface is stable.
-
-**Acceptance criterion:** Users can move from Create to Studio to Production without having to complete the same design decisions twice. Each retained control has a clear purpose and primary home; later workspaces use the choices already made rather than presenting inferior duplicate selection interfaces.
-
 
 ## Implementation review · 29 December 2026
 

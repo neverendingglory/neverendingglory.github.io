@@ -1,3 +1,7 @@
+# Haku Press Studio release history
+
+> Release history. Entries describe their own versions. See [Design](DESIGN.md) for the current workflow and [Backlog](BACKLOG.md) for open work.
+
 ## 43.29
 
 - Desktop Create shows six foil, border, corner and font samples at a time. Keep names available on hover and to assistive technology. Use the toolbar for step navigation and Finish for downloads.

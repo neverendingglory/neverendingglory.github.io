@@ -1,11 +1,21 @@
 # Offline Playwright UI audit
 
-Run these commands from the repository root with Python 3.11+, Playwright, Chromium and Pillow installed. The runner uses a local Playwright Chromium headless shell on Windows when present. Set CHROMIUM to a browser executable to override it.
+Run the comprehensive sweep and report from the repository root with Python 3.11+, Playwright, Chromium and Pillow installed. The runner uses a local Playwright Chromium headless shell on Windows when present. Set CHROMIUM to a browser executable to override it.
 
 ```powershell
 python qa/ui-audit/sweep.py
 python qa/ui-audit/report.py
 ```
+
+## Desktop Create checks
+
+Run `python tests/create_inspectors.py` for the four desktop Create steps, inspector fit, editing and navigation at 1200×570, 1280×610, 1366×768 and 1920×1080. For a focused Create layout check at two desktop widths, use the [visual baseline tool](../../docs/VISUAL_REGRESSION.md) from the repository root.
+
+```powershell
+python tests/visual_baseline.py --mode audit --views create --widths 1366,1920 --themes washi --langs en --long-label-langs=
+```
+
+The empty `--long-label-langs=` skips the additional 390 and 1440 px language checks for this focused run. Keep them in full regression coverage. It does not capture every step. The sweep's `--primary-only` includes a phone. Check the pending route count before interpreting any coverage report. Zero failures in a partial run apply only to the executed routes.
 
 ## Focused layout review
 
@@ -77,4 +87,3 @@ The runner records assertion failures in each route trace. Inspect the failure c
 - `report.py` generates a local HTML gallery from `gallery.html`, CSV inventories and a coverage summary. Run it independently to inspect a partial audit. Reviewed findings are maintained separately in the root BUG_BACKLOG.md.
 - Contexts are offline, with service workers blocked, downloads disabled and fresh browser storage. Upload routes use the repository icon as a disposable fixture. The suite does not use a personal browser profile. Native OS menus, final file delivery and external operations are outside its scope.
 - Use the `fields-` routes for settled Lab previews. Early `lab-` captures may show render progress. A sent action is not a visual assertion. Read the route errors and inspect before and after states before classifying a defect.
-

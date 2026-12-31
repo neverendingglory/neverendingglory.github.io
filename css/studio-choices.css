@@ -219,32 +219,32 @@ body[data-workspace=Studio] #studioSidebar #stickerTabsNav .tab-ico {display:blo
 body[data-workspace=Studio] #studioSidebar #stickerTabsNav [aria-pressed=true] {
   color:var(--red);background:var(--sheet);box-shadow:inset 0 -3px var(--red)
 }
-body[data-theme] :is(#backingStudio,#studioKit) {
+body[data-theme] :is(#backingStudio,#studioKit,#sealBackStudio) {
   box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1230px,96vw);
   height:min(900px,94dvh);max-width:100vw;max-height:100dvh;padding:0;
   color:var(--ink);background:var(--paper,var(--sheet));border:1px solid var(--hp-brass-rule);
   border-radius:5px;box-shadow:0 15px 65px #140e0a44;overflow:hidden;
   font:400 14px/1.45 var(--hp-ui)
 }
-:is(#backingStudio,#studioKit)[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
-:is(#backingStudio,#studioKit)::backdrop {background:rgb(24 20 16 / .52)}
-:is(#backingStudio,#studioKit) > header {
+:is(#backingStudio,#studioKit,#sealBackStudio)[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+:is(#backingStudio,#studioKit,#sealBackStudio)::backdrop {background:rgb(24 20 16 / .52)}
+:is(#backingStudio,#studioKit,#sealBackStudio) > header {
   display:flex;align-items:center;gap:16px;padding:11px 20px;background:var(--sheet);
   border-bottom:1px solid var(--hp-brass-rule)
 }
-:is(#backingStudio,#studioKit) > header strong {
+:is(#backingStudio,#studioKit,#sealBackStudio) > header strong {
   border-left:4px solid var(--red);padding-inline-start:12px;font:700 20px/1.25 var(--hp-serif,serif)
 }
 #backingStudio header span {font:12px var(--hp-mono);color:var(--muted)}
-:is(#backingStudio,#studioKit) [data-done],#backingStudio :is(.backing-views,.backing-history) button {
+:is(#backingStudio,#studioKit,#sealBackStudio) [data-done],#backingStudio :is(.backing-views,.backing-history) button {
   padding:7px 15px;border:1px solid var(--hp-brass-rule);font:600 13px/1.4 var(--hp-ui);
   min-height:36px;border-radius:3px;color:var(--ink);background:var(--sheet)
 }
-:is(#backingStudio,#studioKit) [data-done],#backingStudio .backing-views button[aria-pressed=true] {
+:is(#backingStudio,#studioKit,#sealBackStudio) [data-done],#backingStudio .backing-views button[aria-pressed=true] {
   color:var(--sheet);background:var(--ink);border-color:var(--ink)
 }
-:is(#backingStudio,#studioKit) [data-done] {margin-left:auto}
-:is(#backingStudio,#studioKit) button:focus-visible {outline:2px solid var(--red);outline-offset:2px}
+:is(#backingStudio,#studioKit,#sealBackStudio) [data-done] {margin-left:auto}
+:is(#backingStudio,#studioKit,#sealBackStudio) button:focus-visible {outline:2px solid var(--red);outline-offset:2px}
 #backingStudio .backing-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,34%,445px);min-height:0}
 #backingStudio .backing-desk {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:18px;gap:16px}
 #backingStudio .backing-views,#backingStudio .backing-history {display:flex;gap:6px;justify-content:center}
@@ -255,13 +255,13 @@ body[data-theme] :is(#backingStudio,#studioKit) {
   min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:12px;color:var(--ink);font:600 13px/1.25 var(--hp-ui);container-type:size
 }
-:is(#backingStudio,#studioKit) .backing-sheet {
+:is(#backingStudio,#studioKit,#sealBackStudio) .backing-sheet {
   display:block;width:min(100cqw,71.59cqh);aspect-ratio:63/88;flex:none;background:#fff;
   box-shadow:0 2px 6px #25160726,0 10px 24px #25160714;pointer-events:none
 }
 #backingStudio button .backing-sheet,#studioKit .backing-sheet {width:min(100cqw,calc(71.59cqh - 25px))}
-:is(#backingStudio,#studioKit) .backing-sheet > svg {width:100%;height:100%;display:block}
-:is(#backingStudio,#studioKit) button:hover .backing-sheet {outline:2px solid var(--red);outline-offset:3px}
+:is(#backingStudio,#studioKit,#sealBackStudio) .backing-sheet > svg {width:100%;height:100%;display:block}
+:is(#backingStudio,#studioKit,#sealBackStudio) button:hover .backing-sheet {outline:2px solid var(--red);outline-offset:3px}
 #backingStudio .backing-settings {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;
   background:var(--sheet);border-left:1px solid var(--hp-brass-rule)}
 #backingStudio h2 {font:700 17px/1.35 var(--hp-serif,serif);padding:15px 18px 9px}
@@ -288,9 +288,9 @@ body[data-theme] :is(#backingStudio,#studioKit) {
 #studioKit .kit-proofs {padding:26px;display:grid;grid-template-columns:repeat(2,minmax(0,.8fr)) repeat(2,minmax(0,1fr));grid-template-rows:1fr}
 #studioKit .kit-proofs button:nth-child(-n+2) .backing-sheet {aspect-ratio:1;width:min(100cqw,calc(100cqh - 34px))}
 @media(max-width:760px) {
-  body[data-theme] :is(#backingStudio,#studioKit) {width:100vw;height:100dvh;border:0;border-radius:0}
-  :is(#backingStudio,#studioKit) > header {padding:6px 12px;gap:6px}
-  :is(#backingStudio,#studioKit) > header strong {font-size:17px}
+  body[data-theme] :is(#backingStudio,#studioKit,#sealBackStudio) {width:100vw;height:100dvh;border:0;border-radius:0}
+  :is(#backingStudio,#studioKit,#sealBackStudio) > header {padding:6px 12px;gap:6px}
+  :is(#backingStudio,#studioKit,#sealBackStudio) > header strong {font-size:17px}
   #backingStudio header span {display:none}
   #backingStudio .backing-layout {grid-template-columns:100%;grid-template-rows:42% minmax(0,1fr)}
   #backingStudio .backing-desk {gap:7px;padding:6px 12px}
@@ -737,4 +737,40 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
   .nameFinishes svg {height:38px;margin:0}
   .nameInks {padding-top:6px}
   .nameInks input {height:30px}
+}
+
+/* Seal back proof and the original per-design fields. */
+#sealBackStudio .reverse-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,36%,450px);min-height:0}
+#sealBackStudio .reverse-desk {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:18px;padding:22px;min-height:0}
+.reverse-proof {container-type:size;display:grid;place-items:center}
+.reverse-proof [role=img] {width:min(100cqw,100cqh);aspect-ratio:1;box-shadow:0 3px 15px var(--hp-brass-rule)}
+.reverse-proof svg {width:100%;height:100%;display:block}
+.reverse-tools {display:flex;justify-content:center;gap:8px}
+#sealBackStudio .reverse-controls {overflow:auto;overscroll-behavior:contain;padding:20px;background:var(--sheet);border-left:1px solid var(--hp-brass-rule)}
+.reverse-controls h2 {font:700 18px/1.3 var(--hp-title)}
+.reverse-paper {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+#sealBackStudio .reverse-layout button {
+  font:600 13px/1.35 var(--hp-ui);border:1px solid var(--hp-brass-rule);border-radius:var(--hp-radius);
+  background:var(--sheet);color:var(--ink);padding:7px 10px;min-height:36px
+}
+#sealBackStudio .reverse-layout button:enabled:hover {border-color:var(--red)}
+#sealBackStudio .reverse-layout button:disabled {opacity:.5}
+#sealBackStudio .reverse-paper button {background:var(--stock);color:var(--print);padding:5px 2px}
+.reverse-paper button::before {content:'裏';display:block;color:var(--stamp);font:700 21px/1.4 var(--hp-title)}
+#sealBackStudio button[aria-pressed=true] {outline:2px solid var(--red);outline-offset:1px}
+#sealBackStudio button[aria-pressed=true]::after {content:' ✓'}
+#sealBackStudio #reverseFields {border-top:1px solid var(--hp-brass-rule);padding-top:14px;gap:12px}
+#sealBackStudio #reverseFields [hidden] {display:none!important}
+#sealBackStudio #reverseFields :is(label,textarea,input,select,small) {font-size:14px;color:var(--ink)}
+#sealBackStudio #reverseFields :is(textarea,input:not([type=range]),select) {padding:7px;background:var(--hp-well);min-height:37px}
+#sealBackStudio #reverseFields textarea {height:90px}
+#sealBackStudio #boxUraStats > div {gap:10px}
+#sealBackStudio #boxUraStats label {padding-top:7px}
+#sealBackStudio #btnResetUraBack {order:2;border-color:transparent;text-decoration:underline;font-weight:400}
+#sealBackStudio .ura-actions {order:1;border-top:1px solid var(--hp-brass-rule);padding-top:14px}
+@media (max-width:800px) {
+  #sealBackStudio .reverse-layout {grid-template-columns:1fr;grid-template-rows:38% minmax(0,1fr)}
+  #sealBackStudio .reverse-desk {gap:7px;padding:8px}
+  #sealBackStudio .reverse-controls {padding:12px;border-top:1px solid var(--hp-brass-rule)}
+  #sealBackStudio .reverse-tools button {padding:4px}
 }

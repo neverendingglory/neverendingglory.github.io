@@ -1,5 +1,7 @@
 # Haku Press Studio — Update Log
 
+> Historical implementation briefs and completion records. Earlier task order, testing restrictions and delivery boundaries applied to their respective batches. See [Backlog](BACKLOG.md) for outstanding work.
+
 ## 2026-12-30 — Design Lab: Borders workspace redesign
 
 **Status:** Implemented — awaiting visual and regression testing

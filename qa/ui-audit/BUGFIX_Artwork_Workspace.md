@@ -1,5 +1,7 @@
 # Haku Press Studio — Artwork, Create and shared workspace UI fixes
 
+> Historical brief. The numbered priorities reflect the original assessment. Keep the acceptance checks and evidence tied to this review. See [Bug backlog](../../BUG_BACKLOG.md) and [current workflow](../../DESIGN.md).
+
 ## Scope and evidence
 
 Based on the supplied desktop screenshots of Design Lab > Character workshop > Artwork and Create > 48×48 Seal, plus user feedback about preview controls and design shortcuts. This is a visual review, not a verified source-code or interaction audit. Investigate each finding before implementation. Read AGENTS.md, DESIGN.md and PROJECT_MAP.md first, and preserve existing design tokens, functionality and project data.

@@ -1,5 +1,7 @@
 # Haku Press Studio v42.83 UI audit
 
+> Historical v42.83 evidence. A01 and A02 are indexed in the [bug backlog](../../BUG_BACKLOG.md). Recheck on the current build before claiming either issue persists or is fixed.
+
 29 December 2026 · Windows · headless Chrome 159.0.8154.107 · Playwright for Node
 
 ## Executive summary
@@ -93,4 +95,3 @@ The runner opens index.html directly by default. AUDIT_URL overrides it. CAPTURE
 ## Limits and follow-up
 
 The local serve.py handler at 127.0.0.1:8127 timed out from Chrome, so this audit used the project's supported file launch. HTTP caching, service worker, deployment, real device keyboards, hardware rotation, Safari, Firefox, normal-motion performance, broad localisation and themes remain untested. Rotation used viewport swaps. SVG previews dominated the tested paths. The scan did not comprehensively check hidden or zero-size canvases. No exhaustive template, foil, custom texture, persistence, PDF, PSD, ZIP, print or physical colour checks. Prioritise real-phone HTTP retesting and exported artwork comparison in a subsequent session.
-

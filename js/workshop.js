@@ -1231,7 +1231,7 @@ function installWorkshop() {
   function open(tab, returning = false, query = '', room = null) {
     if (!PRODUCTION_ENABLED && PRODUCTION_PRINT_TOOLS.has(tab)) return;
     if (tab === 'Artwork placement' || tab === 'Name lettering' || tab === 'Corners & seals' || SEAL_EDITORS.has(tab)) return openSealEditor(tab);
-    const launch = PACKAGING_EDITORS.get(tab);
+    const launch = LAB_DIALOG_EDITORS.get(tab);
     if (launch) {
       // Keep the current Lab page, history and scroll position behind the editor.
       menu.value = menu.dataset.current || 'Home';
