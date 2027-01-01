@@ -37,12 +37,23 @@ function mountComicSound(host) {
   left.onclick = () => place(149);
   right.onclick = () => place(851);
   function localize() {
-    panel.firstElementChild.textContent = pickLocaleLabel(['Sound effect','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    panel.firstElementChild.textContent = pickLocaleLabel(['Manga sound effects','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
     choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
     left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
     right.textContent = pickLocaleLabel(['Right','右','右','右','오른쪽','ขวา'])+' →';
   }
+  let sampleFont;
   function sync(s) {
+    if (sampleFont !== s.kanjiFont || !choices.querySelector('svg')) {
+      sampleFont = s.kanjiFont;
+      const font = findFont(sampleFont,KANJI_FONTS);
+      for (const b of choices.querySelectorAll('[lang=ja]')) {
+        const text = b.dataset.sound;
+        const inscription = {tategakiSide:'left',tategakiText:text,tategakiStyle46:'manga-callout'};
+        b.setAttribute('aria-label',text);
+        b.innerHTML = `<svg aria-hidden="true" viewBox="90 350 118 410">${renderTategakiLayer(inscription,font,'sound-'+(++pressSequence)+'-')}</svg>`;
+      }
+    }
     // The advanced vertical inscription owns this layer when enabled.
     panel.hidden = !!s.tategakiSide && s.tategakiSide !== 'none';
     for (const b of choices.children) b.setAttribute('aria-pressed',String(b.dataset.sound === (s.comicSound || '')));
@@ -67,6 +78,14 @@ function mountBackgroundEffects(host) {
   const settings = panel.querySelector('.effectSettings');
   const [colour,opacity] = settings.querySelectorAll('input');
   const value = settings.querySelector('output');
+  // Define the selected stock once and reuse it beneath each pattern.
+  const stock = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  stock.setAttribute('width','0');
+  stock.setAttribute('height','0');
+  stock.style.position = 'absolute';
+  stock.setAttribute('aria-hidden','true');
+  panel.prepend(stock);
+  let stockKey;
   const icons = backgroundPatternIcons();
   // Use the tapered tips of the printed speedlines, distinct from full rays.
   for (const key of ['speedlines','rays']) {
@@ -84,7 +103,7 @@ function mountBackgroundEffects(host) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.effect = key;
-    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor">'+icons[key]+'</svg><span></span>';
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor"><use href="#effectStock" width="64" height="64"/><g opacity=".78">'+icons[key]+'</g></svg><span></span>';
     grid.append(b);
   }
   function localize() {
@@ -101,6 +120,14 @@ function mountBackgroundEffects(host) {
   }
   function sync(s) {
     sound.sync(s);
+    const nextStock = [s.backdrop,s.holoStyle,s.foilTint30,s.foilLift38,s.foilAsset21,s.col1].join('|');
+    if (nextStock !== stockKey) {
+      stockKey = nextStock;
+      const sample = s.backdrop === 'holo' ? buildFoilSampleSvg97(s,'effect-preview-') :
+        `<rect width="1000" height="1000" fill="${s.backdrop === 'black' ? '#191717' : '#fff'}"/>`;
+      stock.innerHTML = `<defs><symbol id="effectStock" viewBox="0 0 1000 1000">${sample}</symbol></defs>`;
+      grid.classList.toggle('darkStock',s.backdrop === 'black');
+    }
     const key = current(s);
     for (const b of panel.querySelectorAll('[data-effect]'))
       b.setAttribute('aria-pressed',String(b.dataset.effect === key));
@@ -159,6 +186,20 @@ function mountCreatureColours(group) {
     const input = label.lastElementChild;
     input.onchange = () => apply('custom', inputs.map(i => i.value));
     return input;
+  });
+  const wheel = mountInkWheel(fields,true);
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.className = 'inkDone';
+  wheel.host.querySelector('.inkTools').append(done);
+  done.onclick = () => {
+    const active = fields.querySelector('[aria-pressed=true]');
+    wheel.host.hidden = true;
+    wheel.sync();
+    active?.focus({preventScroll:true});
+  };
+  wheel.host.addEventListener('keydown',e => {
+    if (e.key === 'Escape' && e.target.tagName !== 'INPUT') done.click();
   });
   random.onclick = () => {
     const hue = Math.random() * 360;
@@ -225,7 +266,7 @@ function mountCreatureColours(group) {
     b.dataset.variation = key;
     b.innerHTML = '<img alt=""><strong></strong><span class="creatureSwatches" aria-hidden="true"></span>';
     swatches(b,colours);
-    b.onclick = () => apply(key);
+    b.onclick = () => { wheel.host.hidden = true; wheel.sync(); apply(key); };
     buttons.set(key,b);
     list.append(b);
   }
@@ -255,11 +296,13 @@ function mountCreatureColours(group) {
     custom.querySelector('strong').textContent = active ? pickEnJa('Custom colours · Active','カスタム色・適用中') : pickEnJa('Custom colours','カスタム色');
     random.textContent = pickEnJa('Randomise','ランダム');
     inputs.forEach((input,i) => {
-      input.previousElementSibling.textContent = pickEnJa(...labels[i]);
+      fields.children[i].querySelector('span').textContent = pickEnJa(...labels[i]);
       if (input.value !== palette[i]) input.value = palette[i];
     });
+    done.textContent = pickLocaleLabel(['Done','完了','完成','完成','완료','เสร็จ']);
+    wheel.localize();
     for (const [key,b] of buttons) {
-      b.querySelector('strong').textContent = pickEnJa(variants[key][0],variants[key][1]);
+      b.title = b.querySelector('strong').textContent = pickEnJa(variants[key][0],variants[key][1]);
       b.setAttribute('aria-pressed',String(key === (s.artVinylFilter || 'none')));
     }
     if (signature === cached) return;
@@ -432,7 +475,7 @@ function mountNameColours(group) {
 
 // PCCS-inspired tone families for the screen. These are curated RGB inks,
 // not calibrated print values. Each column follows the same 24 hue positions.
-function mountBorderWheel(inks) {
+function mountInkWheel(inks,creature = false) {
   const tones = [
     ['Vivid','鮮やか','鮮明','鲜明','선명','สด'],
     ['Soft','柔らか','柔和','柔和','부드러운','นุ่ม'],
@@ -478,6 +521,7 @@ function mountBorderWheel(inks) {
   });
   const host = document.createElement('div');
   host.className = 'borderWheel';
+  host.hidden = creature;
   host.innerHTML = `<svg class="inkDisc" viewBox="-101 -101 202 202" role="group">
     <circle r="99" fill="none" stroke="currentColor"/>
     <circle r="67" fill="none" stroke="currentColor" stroke-width=".7"/>
@@ -488,7 +532,7 @@ function mountBorderWheel(inks) {
     </g>
     <circle class="inkMarker" r="6" fill="none" stroke="white" stroke-width="2.2"/>
   </svg>
-  <div class="inkTones"></div><div class="inkGreys" role="group"></div>
+  <div class="inkTones"></div><div class="greyTitle"></div><div class="inkGreys" role="group"></div>
   <output class="inkName"></output>
   <div class="inkTools"><label>HEX <input type="text" spellcheck="false" maxlength="7"></label>
   <button type="button" hidden></button></div>`;
@@ -506,9 +550,13 @@ function mountBorderWheel(inks) {
     const control = document.createElement('div');
     label.before(control);
     control.append(button,label);
-    button.append(label.lastChild);
+    button.append(label.querySelector('span'));
     label.hidden = true;
-    button.onclick = () => { active = input; sync(); };
+    button.onclick = () => {
+      if (creature) host.hidden = active === input && !host.hidden;
+      active = input;
+      sync();
+    };
     return {button,input};
   });
   const corner = controls[1].input;
@@ -569,9 +617,10 @@ function mountBorderWheel(inks) {
     for (const {button,input} of controls) {
       button.style.setProperty('--ink',input.value);
       button.disabled = input.disabled;
-      button.setAttribute('aria-pressed',String(input===active));
+      button.setAttribute('aria-pressed',String(input===active && !host.hidden));
     }
-    strip.hidden = corner.disabled;
+    strip.hidden = creature || corner.disabled;
+    strip.previousElementSibling.hidden = strip.hidden;
     [...strip.children].forEach((b,i) => b.setAttribute('aria-pressed',String(greys[i]===corner.value)));
     if (current === active.value && owner === active) return;
     current = active.value;
@@ -656,6 +705,7 @@ function mountBorderWheel(inks) {
     tones.forEach((labels,i) => chips.children[i].textContent = pickLocaleLabel(labels));
     disc.setAttribute('aria-label',pickLocaleLabel(['Ink wheel','色相環','色相環','色相环','색상환','วงล้อสี']));
     const label = controls[1].button.textContent;
+    strip.previousElementSibling.textContent = label+' · 墨 → 和紙';
     strip.setAttribute('aria-label',label+' · 墨 — 和紙');
     [...strip.children].forEach((b,i) => {
       b.title = label+' · '+['墨 Sumi','濃鼠 Koinezu','鼠 Nezumi','薄鼠 Usunezu','和紙 Washi'][i];
@@ -664,7 +714,7 @@ function mountBorderWheel(inks) {
     drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
     sync();
   }
-  return {sync,localize};
+  return {sync,localize,host};
 }
 
 function createInspectors(box, stage, addAdjustments) {
@@ -761,8 +811,12 @@ function createInspectors(box, stage, addAdjustments) {
     ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
   ]);
   borderDetails.open = true;
+  const borderSliders = document.createElement('div');
+  borderSliders.className = 'borderSliders';
+  borderSliders.append(...borderDetails.querySelectorAll('label,input'));
+  borderDetails.append(borderSliders);
   const size = borderDetails.querySelector('#create-sCornerScale');
-  const wheel = mountBorderWheel(inks);
+  const wheel = mountInkWheel(inks);
   function syncCorners(s) {
     const shaped = !!s.dieCutShape && s.dieCutShape !== 'square';
     for (const node of [cornerHeader,labEl('cornerPicker'),size,size.previousElementSibling])
@@ -790,20 +844,29 @@ function createInspectors(box, stage, addAdjustments) {
   const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
   function title() {
     advancedBack.hidden = step !== 2;
-    heading.hidden = step === 1;
+    heading.hidden = step === 0 || step === 1;
+    pane.setAttribute('aria-labelledby',step === 0 ? 'effectsTitle' : 'appearanceTitle');
+    heading.dataset.jp = ['','','台紙','枠の色'][step];
     nameColours.nav.hidden = step !== 1;
-    heading.textContent = [pickLocaleLabel(['Surface & effects','表面と効果','表面與效果','表面与效果','표면 및 효과','พื้นผิวและเอฟเฟกต์']),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+    heading.textContent = ['',pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
   }
   function localize() {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
+    for (const [node,jp] of [
+      [labEl('artHeading'),'原画'],[labEl('letterHeading'),'表文字'],[labEl('styleHeading'),'箔見本'],
+      [labEl('effectsTitle'),'背景効果'],[labEl('soundTitle'),'擬音'],[labEl('backHeading'),'裏書き'],
+      [pane.querySelector('.paletteHeading strong'),'配色'],[corners,'角飾り'],
+      [labEl('selCreateBorder99').previousElementSibling,'枠模様'],[borderDetails.firstElementChild,'枠の調整']
+    ]) node.dataset.jp = jp;
+    document.body.classList.toggle('createBilingual',studioLang === 'en');
       pane.querySelector('.paletteHeading strong').textContent = pickLocaleLabel(['Colour palette','配色','配色','配色','색상 팔레트','ชุดสี']);
-    advancedBack.textContent = pickLocaleLabel(['Design Lab','デザイン工房','設計工房','设计工房','디자인 랩','ห้องออกแบบ']) + ' →';
+    advancedBack.textContent = pickLocaleLabel(['Advanced backing paper','裏紙の詳細設定','底紙進階設定','底纸高级设置','뒷지 상세 설정','ตั้งค่ากระดาษรองขั้นสูง']) + ' →';
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
-    border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit individual corners','各隅を編集','逐角編輯','逐角编辑','모서리별 편집','แก้ไขแต่ละมุม'])+' →';
+    border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit each corner','各隅を編集','逐角編輯','逐角编辑','모서리별 편집','แก้ไขแต่ละมุม'])+' →';
     cornerNote.textContent = pickLocaleLabel(['Corner ornaments are available on square seals.','角飾りは正方形のみです。','方形貼紙才有角飾。','方形贴纸才有角饰。','정사각형 씰에만 모서리 장식이 있습니다.','ใช้ลายมุมได้กับสติกเกอร์สี่เหลี่ยมจัตุรัส']);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
     inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
@@ -880,7 +943,7 @@ function createInspectors(box, stage, addAdjustments) {
     nameColours ||= mountNameColours(groups[1]);
     tools.append(nameColours.nav);
     pane.prepend(tools);
-      labEl('createBgPills').parentNode.after(lift);
+      labEl('foilSamples97').pageDots.after(lift);
       restore.push(() => lift.remove());
       let bar = groups[1].querySelector('.paletteHeading');
       if (!bar) {
@@ -889,7 +952,14 @@ function createInspectors(box, stage, addAdjustments) {
         bar.innerHTML = '<strong></strong>';
         groups[1].prepend(bar);
       }
-      move(labEl('btnCreateAutoMatch'),bar);
+      const artwork = document.createElement('div');
+    artwork.className = 'artworkHeader';
+    artwork.dataset.createPanel = '1';
+    labEl('artHeading').before(artwork);
+    move(labEl('artHeading'),artwork);
+    move(labEl('btnCreateAutoFit'),artwork);
+    restore.push(() => artwork.remove());
+    move(labEl('btnCreateAutoMatch'),bar);
     move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel.querySelector('.letteringHeader'));
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
@@ -914,6 +984,7 @@ function createInspectors(box, stage, addAdjustments) {
     if (!enabled) return;
     enabled = false;
     delete document.body.dataset.createStep;
+    document.body.classList.remove('createBilingual');
     paired = undefined;
     restore.splice(0).forEach(fn => fn());
     border.remove();
@@ -2050,7 +2121,7 @@ function restoreSidebarTabs() {
         fields.push({key,show,inputs});
         root.append(section);
       }
-      const guide = makeLabButton(pickLocaleLabel(['Advanced description & stats','説明文と能力値の詳細','進階描述與數值','高级描述与属性','상세 설명 및 능력치','คำอธิบายและสถิติขั้นสูง']), () => openFieldGuide43(guide));
+      const guide = makeLabButton(pickLocaleLabel(['Advanced field guide','図鑑の詳細設定','進階描述與數值','高级描述与属性','상세 설명 및 능력치','คำอธิบายและสถิติขั้นสูง']), () => openFieldGuide43(guide));
       guide.id = 'monsterGuideLink';
       guide.classList.add('guide-full');
       guide.setAttribute('aria-haspopup','dialog');
@@ -2063,7 +2134,7 @@ function restoreSidebarTabs() {
         uraPower:card.statPower??85,uraDefense:card.statDefense??70,uraSpeed:card.statSpeed??60};
       for (const {key,show,inputs} of fields) {
         show.checked = shown[key];
-        if (key === 'rumour') inputs[0].input.parentNode.hidden = !show.checked;
+        for (const {input} of inputs) input.parentNode.hidden = !show.checked;
         for (const {prop,input,count,max} of inputs) {
           const strip = !s.uraSections && shown[key] && (key==='lore'?c.noteBelow:key==='rumour'&&!c.noteBelow);
           input.dataset.field = strip ? (key==='lore'?'uraFieldNote':'uraRumor') : prop;
@@ -2139,7 +2210,12 @@ function mountCreateChoices() {
       summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
       if (desktopCreate.matches) {
         const name = (labEl(id).selectedOptions[0]?.text || '').replace(/^\d+\.\s*/, '').replace(/ Seal$/, '');
-        summary.textContent = tUi(label) + (name ? ' · ' + name : '');
+        const heading = document.createElement('strong');
+      heading.textContent = tUi(label);
+      heading.dataset.jp = '型抜き';
+      const selectedName = document.createElement('span');
+      selectedName.textContent = name;
+      summary.replaceChildren(heading,selectedName);
       }
     }
     if (block.classList.contains('step-away62') || !font.options.length) return;
@@ -2258,11 +2334,22 @@ function mountBorderSamples(row, borderQuick) {
   return sampleRow99(row, borderQuick, 'borderStyle', 'border', [
     ['Previous borders','前の飾り枠','上一組邊框','上一组边框','이전 테두리','กรอบก่อนหน้า'],
     ['Next borders','次の飾り枠','下一組邊框','下一组边框','다음 테두리','กรอบถัดไป']
-  ], s => [s.gold, s.accent], (s, value, i) => {
+  ], s => [s.gold,s.accent,s.patternDens,s.borderW], (s, value, i) => {
     const id = row.id + '-' + i;
     const ink = escXml(s.accent || '#29211f');
     const paper = escXml(s.gold || '#eac568');
-    const height = desktopCreate.matches ? 70 : 40;
+    if (desktopCreate.matches) {
+      const band = Math.max(16,Math.min(30,Math.round(23*(s.borderW || 1))));
+      const tile = Math.max(8,Math.min(32,band/(s.patternDens || 1)));
+      const edge = 3+band;
+      return `<svg viewBox="0 0 72 76" aria-hidden="true">
+        <defs>${buildCutlerPatternDef(id,value,ink,ink,tile,1.45)}</defs>
+        <path d="M72 3H3V76H${edge}V${edge}H72" fill="${paper}" stroke="${ink}" stroke-width="3"/>
+        <path d="M72 4H4V76H${edge-1}V${edge-1}H72" fill="url(#${id})"/>
+        <path d="M72 ${edge+4}H${edge+4}V76" fill="none" stroke="${ink}"/>
+      </svg>`;
+    }
+    const height = 40;
     return `<svg viewBox="0 0 60 ${height}"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
       <rect width="60" height="${height}" fill="${paper}"/><rect width="60" height="${height}" fill="url(#${id})"/></svg>`;
   });

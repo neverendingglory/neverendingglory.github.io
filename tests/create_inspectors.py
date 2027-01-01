@@ -87,15 +87,15 @@ with sync_playwright() as pw:
         assert page.is_visible('#createBorder .cornerHeader [data-seal-tool]')
         assert not page.locator('.trimPalettes').count()
         def set_ink(index, value):
-            page.locator('.wheelSwatch').nth(index).click()
-            page.fill('.inkTools input',value)
-            page.press('.inkTools input','Enter')
+            page.locator('.createInks .wheelSwatch').nth(index).click()
+            page.fill('.createInks + .borderWheel .inkTools input',value)
+            page.press('.createInks + .borderWheel .inkTools input','Enter')
         assert not page.is_checked('#syncLettering')
         original_title = page.evaluate('sealTitleInks(stickers[ui.activeIdx])')
-        ring = page.locator('.inkRings path[data-layer="0"]')
+        ring = page.locator('.createInks + .borderWheel .inkRings path[data-layer="0"]')
         assert ring.count() == 24
         if width == 1920:
-            before_drag = page.input_value('.inkTools input')
+            before_drag = page.input_value('.createInks + .borderWheel .inkTools input')
             def move_to_ink(index):
                 rect = ring.nth(index).bounding_box()
                 page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
@@ -105,20 +105,20 @@ with sync_playwright() as pw:
             page.wait_for_timeout(550)  # Hold past the normal input history debounce.
             move_to_ink(6)
             page.mouse.up()
-            assert page.input_value('.inkTools input') != before_drag
+            assert page.input_value('.createInks + .borderWheel .inkTools input') != before_drag
             page.click('#btnMainUndo')
-            assert page.input_value('.inkTools input') == before_drag
+            assert page.input_value('.createInks + .borderWheel .inkTools input') == before_drag
         ring.nth(4).click()
-        assert page.input_value('.inkTools input') == '#EAC568'
-        assert 'Kariyasu' in page.inner_text('.inkName')
+        assert page.input_value('.createInks + .borderWheel .inkTools input') == '#EAC568'
+        assert 'Kariyasu' in page.inner_text('.createInks + .borderWheel .inkName')
         read_ring = "paths => paths.map(p => p.getAttribute('fill'))"
         soft = ring.evaluate_all(read_ring)
-        page.locator('.inkTones button').nth(3).click()
+        page.locator('.createInks + .borderWheel .inkTones button').nth(3).click()
         assert all(a != b for a,b in zip(soft,ring.evaluate_all(read_ring)))
-        assert page.input_value('.inkTools input') == '#AA831C'
-        page.locator('.inkGreys button').nth(1).click()
+        assert page.input_value('.createInks + .borderWheel .inkTools input') == '#AA831C'
+        page.locator('.createInks + .borderWheel .inkGreys button').nth(1).click()
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#505459' && stickers[ui.activeIdx].gold === '#aa831c'")
-        page.locator('.inkRings path[data-layer="1"]').nth(4).click()
+        page.locator('.createInks + .borderWheel .inkRings path[data-layer="1"]').nth(4).click()
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol !== '#505459'")
         set_ink(2,'#193d61')
         set_ink(1,'#10263e')
@@ -147,11 +147,17 @@ with sync_playwright() as pw:
             page.click('#createStepNav button:nth-child('+str([2,3,1,4][i-1])+')')
             tools = page.locator('#createAppearance > #createInspectorTools').bounding_box()
             sidebar = page.locator(right).bounding_box()
-            assert tools and sidebar and tools['x'] >= sidebar['x']
-            assert tools['x'] + tools['width'] <= sidebar['x'] + sidebar['width'] + 1
+            if i == 1:
+                assert tools is None and page.is_visible('#effectsTitle')
+            else:
+                assert tools and sidebar and tools['x'] >= sidebar['x']
+                assert tools['x'] + tools['width'] <= sidebar['x'] + sidebar['width'] + 1
             assert page.is_visible('#colourSubjects') == (i==3)
-            assert page.is_visible('#appearanceTitle') == (i!=3)
+            assert page.is_visible('#appearanceTitle') == (i in (2,4))
             if i==1:
+                assert page.locator('#createBrightness').bounding_box()['y'] > page.locator('#foilSamples97').bounding_box()['y']
+                assert page.locator('#createSound .soundChoices svg').count() == 5
+                assert page.locator('#createEffects .effectGrid use').count() == 6
                 page.click('#createEffects [data-effect=speedlines]')
                 page.click('#createSound .soundChoices button:nth-child(3)')
                 callout = page.locator('#previewMount [data-comic-sound]').first
@@ -181,6 +187,8 @@ with sync_playwright() as pw:
                 assert not callout.count()
             if i==3:
                 page.wait_for_selector('[data-variation=kohaku]:enabled')
+                assert page.locator('#creatureColours button:visible').evaluate_all(
+                    'cards => cards.length === 5 && new Set(cards.map(c=>c.offsetTop)).size === 3')
                 assert page.evaluate('''new Set([...document.querySelectorAll('#creatureColours img')]
                     .map(image => image.src)).size === 5''')
                 if width == 1920:
@@ -228,8 +236,21 @@ with sync_playwright() as pw:
                 page.click('#colourSubjects button:first-child')
                 page.click('#btnCreateAutoMatch')
                 page.wait_for_selector('#createArtPalettes .art-pal-chip')
+                page.click('.customCreatureSwatches .wheelSwatch')
+                assert not page.is_visible('#createCustomCreatureInks .inkGreys')
+                assert page.locator(right).evaluate('el=>el.scrollHeight <= el.clientHeight+1')
+                page.locator('#createCustomCreatureInks .inkRings path').nth(6).click()
+                page.wait_for_function("stickers[ui.activeIdx].artCustomInks?.[0] === '#efb14b'")
+                page.click('.inkDone')
+                assert not page.is_visible('#createCustomCreatureInks .borderWheel')
             if i==4:
                 stats = page.locator('#simpleGuide section:last-of-type input[role=switch]')
+                for section in page.locator('#simpleGuide section').all():
+                    toggle = section.locator('input[role=switch]')
+                    toggle.uncheck()
+                    assert not section.locator('textarea:visible,input:not([role=switch]):visible').count()
+                    toggle.check()
+                    assert section.locator('textarea:visible,input:not([role=switch]):visible').count()
                 stats.check()
                 page.locator('#simpleGuide input[aria-label="Show Rumours"]').uncheck()
                 assert not page.locator('#simpleGuide textarea').nth(1).is_visible()

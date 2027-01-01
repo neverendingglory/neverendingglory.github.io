@@ -1561,56 +1561,7 @@ function renderStickerSVG(c, idPrefix, opts) {
     effTitleSize
   );
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
-  let tategakiLayer = '';
-  const isSound = comicSounds.includes(c.comicSound) && (!c.tategakiSide || c.tategakiSide === 'none');
-  if (isSound) {
-    c = {...c,tategakiSide:'left',tategakiText:c.comicSound,tategakiStyle46:'manga-callout'};
-  }
-  const tatSide = c.tategakiSide || 'none';
-  const tatRaw = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.tategakiText || '') : (c.tategakiText || '');
-  const tatChars = Array.from(tatRaw.trim().normalize('NFC')).slice(0, 12);
-  if (tatSide !== 'none' && tatChars.length) {
-    const boxW = 74;
-    const charStep = Math.min(58, Math.floor(430 / tatChars.length));
-    const fSize = Math.min(48, Math.max(30, charStep - 6));
-    const boxH = Math.max(140, tatChars.length * charStep + 34);
-    const boxX = tatSide === 'right' ? 814 : 112;
-    const boxY = Math.max(264, Math.min(860 - boxH, Math.round(555 - boxH / 2)));
-    const cx = boxX + boxW / 2;
-    let charsSvg = '';
-    tatChars.forEach((ch, idx) => {
-      const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
-      const turn = tategakiGlyphTransform(ch, cx, cy, fSize);
-      const tfAttr = turn ? ` transform="${turn}"` : '';
-      charsSvg += `<text${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
-    });
-    const tatStyle46 = c.tategakiStyle46 || 'daisen';
-    let tatFrameSvg = '';
-    if (tatStyle46 === 'nobori') {
-      const notchY = boxY + boxH - 18;
-      tatFrameSvg = `
-        <path d="M ${boxX},${boxY} H ${boxX + boxW} V ${boxY + boxH} L ${cx},${notchY} L ${boxX},${boxY + boxH} Z" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5" stroke-linejoin="round"/>
-        <rect x="${boxX + 4}" y="${boxY + 4}" width="${boxW - 8}" height="22" fill="#B52820"/>
-        <line x1="${boxX + 8}" y1="${boxY + 30}" x2="${boxX + boxW - 8}" y2="${boxY + 30}" stroke="${c.gold}" stroke-width="2.5"/>`;
-    } else if (tatStyle46 === 'kanban') {
-      tatFrameSvg = `
-        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="5" fill="#E6CFA3" stroke="#2B1E14" stroke-width="6"/>
-        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" rx="2" fill="none" stroke="#6B4C2A" stroke-width="2"/>
-        <circle cx="${cx}" cy="${boxY + 14}" r="4.5" fill="#2B1E14"/>`;
-    } else if (tatStyle46 === 'manga-callout') {
-      tatFrameSvg = `
-        <polygon points="${boxX - 4},${boxY + 6} ${boxX + boxW + 4},${boxY - 4} ${boxX + boxW + 2},${boxY + boxH + 4} ${boxX - 2},${boxY + boxH - 4}" fill="#FFFFFF" stroke="#111114" stroke-width="6" stroke-linejoin="miter"/>
-        <rect x="${boxX + 6}" y="${boxY + 6}" width="${boxW - 12}" height="${boxH - 12}" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="8 4"/>`;
-    } else {
-      tatFrameSvg = `
-        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
-        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" fill="none" stroke="${c.gold}" stroke-width="2.6"/>`;
-    }
-    tategakiLayer = `<g id="${idPrefix}tategaki-daisen" data-tategaki-style="${tatStyle46}"${isSound ? ` data-comic-sound="1" transform="${comicSoundTransform(comicSoundPosition(c))}"` : ''}>
-      ${tatFrameSvg}
-      ${charsSvg}
-    </g>`;
-  }
+  const tategakiLayer = renderTategakiLayer(c,kFont,idPrefix);
 
   // Optional Hand-Cut Woodblock Border via rough.js (with pure-SVG fallback if offline)
   let roughBorderOverlay = '';
@@ -1811,6 +1762,61 @@ function renderStickerSVG(c, idPrefix, opts) {
 
 
 // Authentic vertical Japanese (tategaki) punctuation rotation & small-kana optical nudge (v40.53)
+function renderTategakiLayer(c,kFont,idPrefix) {
+  let tategakiLayer = '';
+  const isSound = comicSounds.includes(c.comicSound) && (!c.tategakiSide || c.tategakiSide === 'none');
+  if (isSound) {
+    c = {...c,tategakiSide:'left',tategakiText:c.comicSound,tategakiStyle46:'manga-callout'};
+  }
+  const tatSide = c.tategakiSide || 'none';
+  const tatRaw = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.tategakiText || '') : (c.tategakiText || '');
+  const tatChars = Array.from(tatRaw.trim().normalize('NFC')).slice(0, 12);
+  if (tatSide !== 'none' && tatChars.length) {
+    const boxW = 74;
+    const charStep = Math.min(58, Math.floor(430 / tatChars.length));
+    const fSize = Math.min(48, Math.max(30, charStep - 6));
+    const boxH = Math.max(140, tatChars.length * charStep + 34);
+    const boxX = tatSide === 'right' ? 814 : 112;
+    const boxY = Math.max(264, Math.min(860 - boxH, Math.round(555 - boxH / 2)));
+    const cx = boxX + boxW / 2;
+    let charsSvg = '';
+    tatChars.forEach((ch, idx) => {
+      const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
+      const turn = tategakiGlyphTransform(ch, cx, cy, fSize);
+      const tfAttr = turn ? ` transform="${turn}"` : '';
+      charsSvg += `<text${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+    });
+    const tatStyle46 = c.tategakiStyle46 || 'daisen';
+    let tatFrameSvg = '';
+    if (tatStyle46 === 'nobori') {
+      const notchY = boxY + boxH - 18;
+      tatFrameSvg = `
+        <path d="M ${boxX},${boxY} H ${boxX + boxW} V ${boxY + boxH} L ${cx},${notchY} L ${boxX},${boxY + boxH} Z" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="${boxX + 4}" y="${boxY + 4}" width="${boxW - 8}" height="22" fill="#B52820"/>
+        <line x1="${boxX + 8}" y1="${boxY + 30}" x2="${boxX + boxW - 8}" y2="${boxY + 30}" stroke="${c.gold}" stroke-width="2.5"/>`;
+    } else if (tatStyle46 === 'kanban') {
+      tatFrameSvg = `
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="5" fill="#E6CFA3" stroke="#2B1E14" stroke-width="6"/>
+        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" rx="2" fill="none" stroke="#6B4C2A" stroke-width="2"/>
+        <circle cx="${cx}" cy="${boxY + 14}" r="4.5" fill="#2B1E14"/>`;
+    } else if (tatStyle46 === 'manga-callout') {
+      tatFrameSvg = `
+        <polygon points="${boxX - 4},${boxY + 6} ${boxX + boxW + 4},${boxY - 4} ${boxX + boxW + 2},${boxY + boxH + 4} ${boxX - 2},${boxY + boxH - 4}" fill="#FFFFFF" stroke="#111114" stroke-width="6" stroke-linejoin="miter"/>
+        <rect x="${boxX + 6}" y="${boxY + 6}" width="${boxW - 12}" height="${boxH - 12}" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="8 4"/>`;
+    } else {
+      tatFrameSvg = `
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
+        <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" fill="none" stroke="${c.gold}" stroke-width="2.6"/>`;
+    }
+    tategakiLayer = `<g id="${idPrefix}tategaki-daisen" data-tategaki-style="${tatStyle46}"${isSound ? ` data-comic-sound="1" transform="${comicSoundTransform(comicSoundPosition(c))}"` : ''}>
+      ${tatFrameSvg}
+      ${charsSvg}
+    </g>`;
+  }
+
+  return tategakiLayer;
+}
+
 function tategakiGlyphTransform(ch, cx, cy, fSize) {
   if ('ー－—―〜～「」『』（）【】〈〉《》〔〕［］：；＝…→←'.includes(ch)) {
     return `rotate(90 ${Number(cx).toFixed(1)} ${Number(cy).toFixed(1)})`;
