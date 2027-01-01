@@ -24,7 +24,7 @@ css/foils-studio.css                                                            
 css/layout-chrome.css                                                                11231 458  
 css/modals-themes.css                                                               129681 4333 
 css/printshop.css                                                                   330705 10467
-css/studio-choices.css                                                               50111 751  
+css/studio-choices.css                                                               51620 772  
 css/tokens-base.css                                                                  92104 3998 
 css/workspace.css                                                                    12850 308  
 deploy.py                                                                             2823 52   
@@ -337,11 +337,115 @@ fonts/yuji-boku-400-120.woff                                                    
 fonts/yuji-boku-400-121.woff                                                          5240      
 fonts/yuji-boku-400-122.woff                                                         49264      
 GEMINI.md                                                                              522 3    
+Haku_Source/AGENTS.md                                                                 2769 17   
+Haku_Source/BACKLOG.md                                                                9359 71   
+Haku_Source/BUG_BACKLOG.md                                                           21491 124  
+Haku_Source/build/colour-engine-entry.js                                               222 3    
+Haku_Source/build/utilities.css                                                         56 1    
+Haku_Source/CHANGELOG.md                                                            206786 1269 
+Haku_Source/css/foils-studio.css                                                     88523 2358 
+Haku_Source/css/layout-chrome.css                                                    11231 458  
+Haku_Source/css/modals-themes.css                                                   129681 4333 
+Haku_Source/css/printshop.css                                                       330705 10467
+Haku_Source/css/studio-choices.css                                                   50111 751  
+Haku_Source/css/tokens-base.css                                                      92104 3998 
+Haku_Source/css/workspace.css                                                        12850 308  
+Haku_Source/DESIGN.md                                                                14604 88   
+Haku_Source/docs/BUG_FIX_PROGRESS.md                                                  7942 40   
+Haku_Source/docs/HISTORICAL_PACKAGING_SOURCES.md                                      4501 33   
+Haku_Source/docs/PATTERN_ENCYCLOPAEDIA_SOURCES.md                                     5185 34   
+Haku_Source/docs/VISUAL_REGRESSION.md                                                 3828 46   
+Haku_Source/GEMINI.md                                                                  522 3    
+Haku_Source/index.html                                                               46897 500  
+Haku_Source/js/app.js                                                               105025 2199 
+Haku_Source/js/art-engine.js                                                         52922 1338 
+Haku_Source/js/atelier.js                                                           243561 5264 
+Haku_Source/js/bag.js                                                                35699 982  
+Haku_Source/js/card-studio.js                                                        11145 257  
+Haku_Source/js/catalog.js                                                           181116 955  
+Haku_Source/js/catalogue.js                                                           8581 178  
+Haku_Source/js/collection.js                                                         36066 707  
+Haku_Source/js/collections.js                                                        74738 1899 
+Haku_Source/js/colour-engine.js                                                     460234 20   
+Haku_Source/js/composer.js                                                           56064 1319 
+Haku_Source/js/create.js                                                             84356 1757 
+Haku_Source/js/creatures.js                                                         868010 3    
+Haku_Source/js/crest-paths.js                                                      1440455 2    
+Haku_Source/js/crests.js                                                              9608 207  
+Haku_Source/js/desk.js                                                               90119 1861 
+Haku_Source/js/direct-edit.js                                                        23802 548  
+Haku_Source/js/events-card.js                                                        16942 430  
+Haku_Source/js/events-export.js                                                      40453 936  
+Haku_Source/js/events-media.js                                                       23226 562  
+Haku_Source/js/events-sticker.js                                                     28073 641  
+Haku_Source/js/export-kit.js                                                        145736 2613 
+Haku_Source/js/export-outlines.js                                                    28725 758  
+Haku_Source/js/export-print.js                                                       55849 1328 
+Haku_Source/js/export-promo.js                                                       55214 1261 
+Haku_Source/js/export-psd.js                                                         27633 770  
+Haku_Source/js/field-guide.js                                                        68646 1117 
+Haku_Source/js/foils.js                                                              19897 422  
+Haku_Source/js/galleries.js                                                         133863 2537 
+Haku_Source/js/guide-ecology.js                                                      17775 250  
+Haku_Source/js/header.js                                                            219262 4154 
+Haku_Source/js/i18n.js                                                              199313 3428 
+Haku_Source/js/inks.js                                                               76728 1740 
+Haku_Source/js/japanese.js                                                           81386 1448 
+Haku_Source/js/lab-home.js                                                           23770 363  
+Haku_Source/js/layout.js                                                             17498 414  
+Haku_Source/js/light.js                                                              27214 761  
+Haku_Source/js/output.js                                                              5428 104  
+Haku_Source/js/pattern-names.js                                                      66955 846  
+Haku_Source/js/photos.js                                                              6586 178  
+Haku_Source/js/production.js                                                          7467 134  
+Haku_Source/js/project-hub.js                                                        42124 923  
+Haku_Source/js/quick-edit.js                                                         15100 307  
+Haku_Source/js/shelf.js                                                              15983 368  
+Haku_Source/js/stage.js                                                              60451 1239 
+Haku_Source/js/starter-gallery.js                                                     7847 116  
+Haku_Source/js/state.js                                                              62909 1761 
+Haku_Source/js/studio-choices.js                                                     11581 255  
+Haku_Source/js/svg-card.js                                                          219955 3594 
+Haku_Source/js/svg-patterns.js                                                       30904 432  
+Haku_Source/js/svg-sticker.js                                                       124813 2077 
+Haku_Source/js/textiles.js                                                            6168 97   
+Haku_Source/js/tpl-card-panes.js                                                     57925 798  
+Haku_Source/js/tpl-modals.js                                                         33781 422  
+Haku_Source/js/tpl-output.js                                                         23654 244  
+Haku_Source/js/tpl-sticker-panes.js                                                  36698 422  
+Haku_Source/js/typefaces.js                                                         199825 4    
+Haku_Source/js/ui-sync.js                                                            64373 1238 
+Haku_Source/js/versions.js                                                            9768 187  
+Haku_Source/js/workshop.js                                                          244177 4871 
+Haku_Source/prism_seal_studio_bundled.html                                        20396720 87736
+Haku_Source/PROJECT_MAP.md                                                           32666 132  
+Haku_Source/README.md                                                                19444 79   
+Haku_Source/styles.css                                                                 349 8    
+Haku_Source/sw.js                                                                     2312 44   
+Haku_Source/UPDATE_LOG.md                                                            43661 273  
+Haku_Source/UX_SIMPLIFICATION_AUDIT.md                                               37262 157  
+Haku_Source/vendor/coloris.min.css                                                    8506 1    
+Haku_Source/vendor/coloris.min.js                                                    14393 1    
+Haku_Source/vendor/embla-carousel.umd.js                                             17946 1    
+Haku_Source/vendor/floating-ui.core.umd.min.js                                       11578 1    
+Haku_Source/vendor/floating-ui.dom.umd.min.js                                        10251 1    
+Haku_Source/vendor/fuse.basic.min.js                                                 17763 9    
+Haku_Source/vendor/imagetracer_v1.2.6.min.js                                         19976 8    
+Haku_Source/vendor/JsBarcode.all.min.js                                              60817 2    
+Haku_Source/vendor/jsQR.min.js                                                      130594 8    
+Haku_Source/vendor/jszip.min.js                                                      97630 9    
+Haku_Source/vendor/layout.css                                                        22554 1    
+Haku_Source/vendor/opentype.min.js                                                  171001 2    
+Haku_Source/vendor/paths.js                                                          14169 1    
+Haku_Source/vendor/pdf-lib.min.js                                                   525099 14   
+Haku_Source/vendor/qrcode.min.js                                                     20387 1    
+Haku_Source/vendor/rough.js                                                          27762 1    
+Haku_Source/vendor/wanakana.min.js                                                   20733 2    
 icon-192.png                                                                         15860      
 icon-512.png                                                                         77089      
 index.html                                                                           46897 500  
 js/app.js                                                                           105025 2199 
-js/art-engine.js                                                                     52922 1338 
+js/art-engine.js                                                                     53150 1340 
 js/atelier.js                                                                       243561 5264 
 js/bag.js                                                                            35699 982  
 js/card-studio.js                                                                    11145 257  
@@ -351,7 +455,7 @@ js/collection.js                                                                
 js/collections.js                                                                    74738 1899 
 js/colour-engine.js                                                                 460234 20   
 js/composer.js                                                                       56064 1319 
-js/create.js                                                                         84356 1757 
+js/create.js                                                                         86480 1794 
 js/creatures.js                                                                     868010 3    
 js/crest-paths.js                                                                  1440455 2    
 js/crests.js                                                                          9608 207  
@@ -386,7 +490,7 @@ js/quick-edit.js                                                                
 js/shelf.js                                                                          15983 368  
 js/stage.js                                                                          60451 1239 
 js/starter-gallery.js                                                                 7847 116  
-js/state.js                                                                          62909 1761 
+js/state.js                                                                          62934 1762 
 js/studio-choices.js                                                                 11581 255  
 js/svg-card.js                                                                      219955 3594 
 js/svg-patterns.js                                                                   30904 432  
@@ -395,15 +499,17 @@ js/textiles.js                                                                  
 js/tpl-card-panes.js                                                                 57925 798  
 js/tpl-modals.js                                                                     33781 422  
 js/tpl-output.js                                                                     23654 244  
-js/tpl-sticker-panes.js                                                              36698 422  
+js/tpl-sticker-panes.js                                                              36772 423  
 js/turkey.txt                                                                            2      
 js/typefaces.js                                                                     199825 4    
 js/ui-sync.js                                                                        64373 1238 
 js/versions.js                                                                        9768 187  
 js/workshop.js                                                                      244177 4871 
 LICENSE                                                                               1090      
+Main_File_Collector.ps1                                                                796      
 manifest.webmanifest                                                                   647      
 map/soulkiller.ps1                                                                     950      
+New Text Document.txt                                                                    0      
 og-preview.png                                                                      108050      
 pack_dev.py                                                                           1342 33   
 prism_seal_studio_bundled.html                                                    20396720 87736
@@ -1647,8 +1753,12 @@ qa/ui-audit/test_capture.py                                                     
 qa/ui-audit/UI_AUDIT.md                                                              11003 62   
 qa/ui-audit/verify.py                                                                 2527 47   
 README.md                                                                            19444 79   
-repo_map.txt                                                                        186407      
+repo_map.txt                                                                        197285      
 serve.py                                                                              1810 49   
+Snips/Page_01_Foil.png                                                             2715016      
+Snips/Page_02_Border.png                                                           2303092      
+Snips/Page_03_Creature.png                                                         2328034      
+Snips/Page_04_Seal_Back.png                                                        1534781      
 start-studio.bat                                                                       253      
 start-studio.sh                                                                         58      
 styles.css                                                                             349 8    
