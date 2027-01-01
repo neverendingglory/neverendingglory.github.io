@@ -16,19 +16,15 @@ with sync_playwright() as w:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto((root / entry).as_uri())
 
-        # Click Auto-match colours -> populates 4 curated colourway chips
+        # Apply the matched colours directly without mounting a palette tray.
+        p.click('#workspaceTabs [data-workspace="Create"]')
         p.click('#btnCreateAutoMatch')
-        p.wait_for_selector('#createArtPalettes:not([hidden])')
-        assert p.locator('#createArtPalettes .art-pal-chip').count() == 4
-
-        # Click Showa chip -> applies Showa vermilion colourway
-        p.click('#createArtPalettes .art-pal-chip[data-pal-id="showa"]')
-        assert p.evaluate("stickers[0].col1 === '#d93829'")
-
-        # Click 4 Looks -> opens Design Lab Variations
-        p.click('#btnCreateFourLooks')
-        assert p.is_visible('#pressLab')
-        assert p.get_attribute('#pressLab nav button[data-panel="Variations"]', 'aria-pressed') == 'true'
+        p.wait_for_selector('#btnCreateAutoMatch:enabled')
+        assert not p.locator('#createArtPalettes').count()
+        assert p.evaluate('''async () => {
+            const s = stickers[ui.activeIdx], pal = await samplePaletteFromHead(getStickerArtUrl(s));
+            return pal && ['col1','col2','accent'].every(key => s[key] === pal[key]);
+        }''')
 
         assert not errors, errors
         print(entry, 'palettes452 passed', flush=True)

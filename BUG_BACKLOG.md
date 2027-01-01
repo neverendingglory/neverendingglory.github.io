@@ -1,5 +1,9 @@
 # Haku Press Studio · UI audit backlog
 
+## Active seal PNG routing · current working tree
+
+In Create, select Back or Both sides and use Copy PNG or Share PNG. Both previously selected the backing card front in isolated handler checks, independent of viewport. Updated routing targets the seal back or a side-by-side seal PNG. Live clipboard and sharing retests remain open.
+
 ## Status and evidence
 
 Record confirmed bugs here with build, viewport, reproduction, expected and actual behaviour, evidence and retest status. Keep product suggestions and pending workflow reviews in [BACKLOG.md](BACKLOG.md).

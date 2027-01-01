@@ -281,6 +281,10 @@ function renderCornerOrnaments(area, sticker, back, initial = sticker) {
 function backgroundPatternIcons() {
   const motifs = {};
   for (const [key,motif] of Object.entries(surfaceMotifs)) {
+    if (motif.burst) {
+      motifs[key] = '<g transform="scale(.064)">'+drawSealBurst(key,'currentColor')+'</g>';
+      continue;
+    }
     const id = 'fx-sample-'+(++pressSequence);
     motifs[key] = `<defs>${surfaceMotifPattern(key,id,'currentColor',32/motif.size)}</defs><rect width="64" height="64" fill="url(#${id})"/>`;
   }

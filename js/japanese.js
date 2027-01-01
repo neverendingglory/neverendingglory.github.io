@@ -30,214 +30,6 @@ const DEMO_YOKAI_NAMES = [
   ['ONIBI', '鬼火', 'おにび'],
   ['KAIJIN', '怪人', 'かいじん'],
 ];
-function renderLetteringPanel(area, s) {
-  const ja = studioLang === 'ja',
-    tr = (en, jp) => (ja ? jp : en);
-  const demo = DEMO_YOKAI_NAMES.find((row) => row.slice(0, 2).includes(s.titleText));
-  const isJa = /[\u3040-\u30ff\u3400-\u9fff]/.test(s.titleText);
-  const currentJa = s.letterMode29 === 'ja' && s.jpName29 === s.titleText;
-  const field = (key, label, n) =>
-    `<label>${label}<input class="folio-field" id="${key}29" type="text" maxlength="${n}"></label>`;
-  const pic = makeLabBlock(
-    area,
-    tr('Japanese lettering', '和文レタリング'),
-    `
- <div class="typo75-launch-bar">
-  <button type="button" id="btnOpenTypoStudio75">${tr('Monster name styling', '書体の詳細設定')}</button>
- </div>
- <label>${tr('Print title in', '印刷する表記')}<select id="mode29"><option value="ja">日本語</option><option value="latin">${tr('Latin alphabet', 'ローマ字')}</option></select></label>
- ${field('jp', tr('Japanese name', '日本語名'), 24)}
- ${field('reading', tr('Reading (optional)', 'ふりがな（任意）'), 12)}
- ${field('roman', tr('Latin name', 'ローマ字名'), 32)}
- <label>${tr('Lettering style','文字スタイル')}<select id="pair29">
- <option value="">${tr('Keep current styling','現在の設定')}</option>
- <option value="poster">${tr('Poster · heavy gothic','ポスター・極太ゴシック')}</option>
- <option value="brush">${tr('Brush · gold ink','筆文字・金色')}</option>
- <option value="arc">${tr('Retro · chrome arch','レトロ・クロムのアーチ')}</option>
- <option value="inflated">${tr('Inflated retro sticker','ぷっくり昭和シール文字')}</option>
- <option value="metal-rings">${tr('Multiple metallic outlines','多重メタリック縁取り')}</option>
- <option value="manga-impact">${tr('Manga impact lettering','漫画インパクト擬音文字')}</option>
- <option value="shop-sign">${tr('Toy shop brush signage','玩具店・看板筆文字')}</option></select></label>
- <label>${tr('Title treatment', '文字エフェクト')}<select id="effect29">
- <option value="none">${tr('Standard', '標準')}</option>
- <option value="inflated">${tr('Inflated retro gloss', 'ぷっくり光沢')}</option>
- <option value="metal-rings">${tr('Multiple metallic outlines', '多重メタリック縁')}</option>
- <option value="manga-impact">${tr('Manga impact burst', '漫画インパクト')}</option>
- <option value="shop-sign">${tr('Toy shop brush plaque', '玩具店看板プレート')}</option></select></label>
- <label>${tr('Metallic outline rings', 'メタリック縁の数')}<select id="rings29">
- <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
- <label><input id="furiArch29" type="checkbox"> ${tr('Curve furigana along title arch', 'ふりがなをアーチに沿わせる')}</label>
- <label>${tr('Japanese typeface', '和文書体')}${makeLabSelect('font29', ['Dela Gothic One', 'Yuji Boku', 'Noto Sans JP', 'Noto Serif JP'])}</label>
- ${field('crest', tr('Stamp', '印字'), 4)}
- <label>${tr('Vertical banner', '縦書きバナー位置')}<select id="side29"><option value="none">${tr('Hidden', '非表示')}</option><option value="left">${tr('Left', '左')}</option><option value="right">${tr('Right', '右')}</option></select></label>
- <label>${tr('Banner style', '縦書きスタイル')}<select id="tatStyle29">
- <option value="daisen">${tr('Daisen cartouche', '題箋（標準）')}</option>
- <option value="nobori">${tr('Festival nobori banner', '幟（のぼり）')}</option>
- <option value="kanban">${tr('Wood shop kanban', '木製看板')}</option>
- <option value="manga-callout">${tr('Manga vertical callout', '漫画縦吹き出し')}</option></select></label>
- ${field('strip', tr('Vertical text', '縦書きの文字'), 12)}
- <details class="editorOptions" id="letterPosition29"><summary>${tr('Position individual letters','文字ごとの位置調整')}</summary>
- <div id="charPosBox29" class="char-pos-box">
-  <div id="charPills29" class="char-pills-row"></div>
-  <div class="lab-row"><label>X</label><input id="charDx29" type="range" min="-24" max="24" step="1" value="0"><output id="charDxVal29">0</output></div>
-  <div class="lab-row"><label>Y</label><input id="charDy29" type="range" min="-24" max="24" step="1" value="0"><output id="charDyVal29">0</output></div>
-  <div class="lab-row"><label>${tr('Rot', '回転')}</label><input id="charRot29" type="range" min="-35" max="35" step="1" value="0"><output id="charRotVal29">0°</output></div>
-  <button type="button" id="charReset29">${tr('Reset character offsets', '文字位置をリセット')}</button>
- </div></details>
-
- <p>${tr('Applies to this plate only. Check the reading and preview before printing.', 'このシールだけに反映します。印刷前に読み方と仕上がりをご確認ください。')}</p>
- <button id="use29" class="primary">${tr('Apply lettering', '文字を適用')}</button>`
-  );
-  const el = (k) => labEl(k + '29'),
-    value = (k) => normalizeHalfwidthKana98(el(k).value).trim();
-  const initial = {
-    jp: isJa ? s.titleText : (s.jpName29 ?? demo?.[1] ?? ''),
-    roman: isJa ? (s.roman29 ?? demo?.[0] ?? '') : s.titleText,
-    reading: s.reading29 ?? demo?.[2] ?? '',
-    mode: isJa ? 'ja' : 'latin',
-    font: currentJa ? s.titleFont : s.jpFont29 || 'Dela Gothic One',
-    crest: s.kanjiText,
-    side: s.tategakiSide,
-    strip: s.tategakiText,
-    effect: s.titleEffect46 || 'none',
-    rings: String(s.titleMetalRings46 || 0),
-    tatStyle: s.tategakiStyle46 || 'daisen',
-  };
-  for (const [key, val] of Object.entries(initial)) el(key).value = val || '';
-  el('furiArch').checked = Boolean(s.furiganaArch46);
-  if (!value('font')) el('font').selectedIndex = 0;
-
-  let charTransforms = Array.isArray(s.charTransforms46)
-    ? s.charTransforms46.map((t) => ({ dx: Number(t?.dx) || 0, dy: Number(t?.dy) || 0, rot: Number(t?.rot) || 0 }))
-    : [];
-  let activeCharIdx = 0;
-
-  const pairs = {
-    poster:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:6,titleTrack:3,titleFill:'solid',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
-    brush:{font:'Yuji Boku',kanjiFont:'Yuji Boku',kanjiThick:1,arch:0,titleTrack:8,titleFill:'gold',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
-    arc:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:26,titleTrack:4,titleFill:'chrome',titleHalftone:true,titleEffect46:'none',titleMetalRings46:1},
-    inflated:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:18,titleTrack:4,titleFill:'sunset',titleHalftone:false,titleEffect46:'inflated',titleMetalRings46:1},
-    'metal-rings':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:14,titleTrack:5,titleFill:'chrome',titleHalftone:false,titleEffect46:'metal-rings',titleMetalRings46:3},
-    'manga-impact':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:8,titleTrack:2,titleFill:'solid',titleHalftone:true,titleEffect46:'manga-impact',titleMetalRings46:0},
-    'shop-sign':{font:'Yuji Boku',kanjiFont:'Yuji Boku',arch:0,titleTrack:6,titleFill:'solid',titleHalftone:false,titleEffect46:'shop-sign',titleMetalRings46:0},
-  };
-  const build = () => {
-    const jp = value('mode') === 'ja',
-      latinFont = isJa ? s.romanFont29 || 'Alfa Slab One' : s.titleFont;
-    const {font,...treatment}=pairs[value('pair')] || {};
-    return {
-      ...s,
-      ...treatment,
-      letterMode29: value('mode'),
-      jpName29: value('jp'),
-      roman29: value('roman'),
-      reading29: value('reading'),
-      jpFont29: value('font'),
-      romanFont29: latinFont,
-      titleFont: jp ? value('font') : latinFont,
-      titleText: value(jp ? 'jp' : 'roman'),
-      kanjiText: value('crest'),
-      tategakiText: value('strip'),
-      tategakiSide: value('side'),
-      tategakiStyle46: value('tatStyle') || 'daisen',
-      titleEffect46: value('effect') || 'none',
-      titleMetalRings46: Number(value('rings')) || 0,
-      furiganaArch46: Boolean(el('furiArch').checked),
-      charTransforms46: charTransforms.map((t) => ({ dx: t.dx || 0, dy: t.dy || 0, rot: t.rot || 0 })),
-    };
-  };
-  function syncCharEditor(titleStr) {
-    const chars = Array.from(titleStr || '');
-    const pillsHost = el('charPills');
-    if (!pillsHost) return;
-    while (charTransforms.length < chars.length) charTransforms.push({ dx: 0, dy: 0, rot: 0 });
-    if (activeCharIdx >= chars.length) activeCharIdx = Math.max(0, chars.length - 1);
-    pillsHost.innerHTML = chars
-      .map((ch, idx) => `<button type="button" data-cidx="${idx}" aria-pressed="${idx === activeCharIdx}">${escXml(ch === ' ' ? '␣' : ch)}</button>`)
-      .join('');
-    pillsHost.querySelectorAll('button').forEach((b) => {
-      b.onclick = () => {
-        activeCharIdx = Number(b.dataset.cidx) || 0;
-        syncCharEditor(titleStr);
-      };
-    });
-    const cur = charTransforms[activeCharIdx] || { dx: 0, dy: 0, rot: 0 };
-    el('charDx').value = cur.dx;
-    el('charDy').value = cur.dy;
-    el('charRot').value = cur.rot;
-    el('charDxVal').textContent = String(cur.dx);
-    el('charDyVal').textContent = String(cur.dy);
-    el('charRotVal').textContent = cur.rot + '°';
-  }
-  const syncTypeface = mountLabSamples(el('font'), opt => {
-    const sample = document.createElement('span');
-    sample.className = 'typeface-study';
-    sample.textContent = value('jp') || build().titleText || s.titleText;
-    sample.style.fontFamily = opt.value;
-    const font = findFont(opt.value, [...TITLE_FONTS,...KANJI_FONTS]);
-    if (font) ensureFontLoaded(font, sample.textContent).catch(() => {
-      sample.title = 'Font unavailable. Showing a fallback.';
-    });
-    return sample;
-  });
-  function redraw() {
-    syncTypeface();
-    const draft = build();
-    const banner = ['left','right'].includes(value('side'));
-    for (const key of ['tatStyle','strip']) el(key).closest('label').hidden = !banner;
-    el('furiArch').closest('label').hidden = !value('reading');
-    syncCharEditor(draft.titleText);
-    el('use').disabled = !draft.titleText;
-    pic.innerHTML = draft.titleText ? labPreview(draft) : '';
-    labEl('message20').textContent = draft.titleText
-      ? ''
-      : tr('Enter the selected name.', '選択した表記の名前を入力してください。');
-  }
-  area.querySelector('.lab-tools-col').oninput = (e) => {
-    if (e.target === el('pair')) {
-      const p = pairs[value('pair')];
-      el('font').value = p?.font || initial.font;
-      if (p) {
-        el('effect').value = p.titleEffect46 || 'none';
-        el('rings').value = String(p.titleMetalRings46 || 0);
-        if (value('jp')) el('mode').value = 'ja';
-      }
-    }
-    if (e.target === el('jp'))
-      el('reading').value = DEMO_YOKAI_NAMES.find((r) => r[1] === value('jp'))?.[2] || '';
-    if (e.target === el('charDx') || e.target === el('charDy') || e.target === el('charRot')) {
-      charTransforms[activeCharIdx] = {
-        dx: Number(el('charDx').value) || 0,
-        dy: Number(el('charDy').value) || 0,
-        rot: Number(el('charRot').value) || 0,
-      };
-    }
-    redraw();
-  };
-  el('charReset').onclick = () => {
-    charTransforms = [];
-    activeCharIdx = 0;
-    redraw();
-  };
-  el('use').onclick = () => {
-    Object.assign(s, build());
-    labSave(tr('Lettering saved', '文字を保存しました'));
-  };
-  const openTypoBtn = labEl('btnOpenTypoStudio75');
-  if (openTypoBtn) {
-    openTypoBtn.onclick = () => {
-      const fields = Array.from(area.childNodes);
-      renderTypographyStudio75(area, s, () => {
-        area.replaceChildren(...fields);
-        openTypoBtn.focus();
-      }, build());
-    };
-  }
-  redraw();
-  document.fonts.ready.then(() => {
-    if (pic.isConnected) redraw();
-  });
-}
 
 // Keep uncommitted edits separate while paging through the series.
 function getPlateNameRecord(s) {
@@ -422,7 +214,6 @@ async function renderSeriesNameProof(plates, page, pages) {
   }
   return canvas;
 }
-
 
 // === v41.75 / v42.38 — Lettering Studio (文字工房) ===
 const TYPO_AESTHETIC_CATEGORIES75 = [
@@ -705,7 +496,7 @@ function analyzeTitleCollision75(draft) {
     return {
       status: 'collision',
       label: pickEnJa('Collision risk', '重なり警告'),
-      detail: plan.conflict || pickEnJa('Title crowds corner seals or border — use Auto-Fit Title.', '文字が角印または枠に干渉しています。「自動調整」をお試しください。'),
+      detail: plan.conflict || pickEnJa('Title crowds corner seals or border — adjust size or spacing.', '文字が角印または枠に干渉しています。「自動調整」をお試しください。'),
       fitPx,
       plan,
     };
@@ -715,7 +506,7 @@ function analyzeTitleCollision75(draft) {
       status: 'tight',
       label: hasArt && plan.needsFix ? pickEnJa('Overlaps artwork', '原画と接触') : pickEnJa('Auto-fitted', '自動収縮中'),
       detail: hasArt && plan.needsFix
-        ? pickEnJa('Title touches the top of the head artwork — click Auto-Fit Title to clear room.', 'タイトルが原画上部に触れています。「自動調整」で余白を確保できます。')
+        ? pickEnJa('Title touches the top of the head artwork — fit the name and artwork together.', 'タイトルが原画上部に触れています。「自動調整」で余白を確保できます。')
         : pickEnJa(`Auto-scaled title to ${fitPx}u for clean margin clearance.`, `余白確保のため ${fitPx}u に自動調整されています。`),
       fitPx,
       plan,
@@ -787,9 +578,25 @@ function buildMiniTreatmentSvg75(sampleText, fontFamily, draft, patch) {
   </svg>`;
 }
 
-function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
+function renderTypographyStudio75(area, s) {
   const t = pickEnJa;
-  const draft = structuredClone(initialDraft);
+  const draft = structuredClone(s);
+  const el = key => labEl(key + '29');
+  const field = (key,label,n) =>
+    `<label>${label}<input class="folio-field" id="${key}29" type="text" maxlength="${n}"></label>`;
+  const tabs = (group,labels) => `<div class="letterTabs" role="group" aria-label="${group}">
+    ${labels.map(([id,en,jp],i)=>`<button type="button" aria-controls="${id}" aria-pressed="${!i}">${t(en,jp)}${studioLang==='en' ? ` <small lang="ja">${jp}</small>` : ''}</button>`).join('')}
+  </div>`;
+  const pairs = {
+    poster:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:6,titleTrack:3,titleFill:'solid',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
+    brush:{font:'Yuji Boku',kanjiFont:'Yuji Boku',kanjiThick:1,arch:0,titleTrack:8,titleFill:'gold',titleHalftone:false,titleEffect46:'none',titleMetalRings46:0},
+    arc:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:26,titleTrack:4,titleFill:'chrome',titleHalftone:true,titleEffect46:'none',titleMetalRings46:1},
+    inflated:{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:18,titleTrack:4,titleFill:'sunset',titleHalftone:false,titleEffect46:'inflated',titleMetalRings46:1},
+    'metal-rings':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:14,titleTrack:5,titleFill:'chrome',titleHalftone:false,titleEffect46:'metal-rings',titleMetalRings46:3},
+    'manga-impact':{font:'Dela Gothic One',kanjiFont:'Yuji Boku',arch:8,titleTrack:2,titleFill:'solid',titleHalftone:true,titleEffect46:'manga-impact',titleMetalRings46:0},
+    'shop-sign':{font:'Yuji Boku',kanjiFont:'Yuji Boku',arch:0,titleTrack:6,titleFill:'solid',titleHalftone:false,titleEffect46:'shop-sign',titleMetalRings46:0},
+  };
+
   if (typeof draft.autoTitle31 === 'undefined') draft.autoTitle31 = true;
 
   const extraFields = [
@@ -826,95 +633,96 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       <div class="typo75-head">
         <h3 class="pressHeading64" data-seal="字">${escXml(t('Lettering Studio · 文字工房', '文字工房（書体スタジオ）'))}</h3>
         <div class="typo75-head-actions">
-          ${onBack ? `<button type="button" id="btnTypoBack75">← ${escXml(t('Japanese Lettering', '和文レタリング'))}</button>` : ''}
-          <button type="button" id="btnTypoLoadCustom38">${escXml(t('+ Load Font', '+ 書体を追加'))}</button>
-          <button type="button" id="btnTypoAutoFit75">${escXml(t('Auto-Fit Title', 'タイトル自動調整'))}</button>
-          <button type="button" id="btnTypoReset75">${escXml(t('Reset', 'リセット'))}</button>
-          <button type="button" id="btnTypoApply75" class="primary">${escXml(t('Apply Typography', '書体を適用'))}</button>
+          <button type="button" id="letterCompare" aria-pressed="false" aria-controls="typoCompareDock38">${t('Compare','比較')}</button>
+          <button type="button" id="btnTypoReset75">${escXml(t('Revert changes', '変更を元に戻す'))}</button>
+          <button type="button" id="btnTypoApply75" class="primary">${escXml(t('Apply lettering', '文字を適用'))}</button>
         </div>
       </div>
 
       <div class="typo75-layout">
         <aside class="typo75-preview-col">
-          <div id="typoLiveSeal75" class="typo75-live-seal"></div>
-          <div id="typoCollisionBadge75" class="typo75-collision-box" role="status" aria-live="polite"></div>
-          <div id="typoGlyphWarn38" class="typo38-glyph-banner" hidden role="status" aria-live="polite"></div>
-
-          <div class="typo75-text-inputs">
-            <label>${escXml(t('Character Name', 'キャラクター名'))}
-              <input id="inpTypoTitle75" type="text" maxlength="20" value="${escXml(draft.titleText || '')}">
+        ${tabs(t('Lettering controls','文字設定'),[['letterNames','Lettering','文字'],['letterLayout','Layout','配置'],['letterDetails','Details','詳細']])}
+        <div id="letterNames" class="typo75-text-inputs">
+            <label>${escXml(t('Monster name', '怪獣名'))}
+              <input id="inpTypoTitle75" type="text" maxlength="32" value="${escXml(draft.titleText || '')}">
             </label>
+ ${field('jp', t('Japanese name', '日本語名'), 24)}
+ <label>${t('Printed name', '印刷する表記')}<select id="mode29"><option value="ja">日本語</option><option value="latin">${t('Latin alphabet', 'ローマ字')}</option></select></label>
+ ${field('reading', t('Furigana', 'ふりがな（任意）'), 12)}
+ <label><input id="furiArch29" type="checkbox"> ${t('Curve furigana along title arch', 'ふりがなをアーチに沿わせる')}</label>
             <label>${escXml(t('Subtitle (optional)', 'サブタイトル（任意）'))}
               <input id="inpTypoSub75" type="text" maxlength="26" value="${escXml(draft.subTitleText || '')}">
             </label>
+        </div>
+        <div id="letterLayout" hidden>
+          <div class="typo75-fx-grid">
+              <label><span>${escXml(t('Size', 'サイズ'))} <output id="vTypoSize75">${draft.titleSize || 136}</output></span><input id="rngTypoSize75" type="range" min="60" max="190" value="${draft.titleSize || 136}"></label>
+              <label><span>${escXml(t('Arch', 'アーチ'))} <output id="vTypoArch75">${draft.arch ?? 18}</output></span><input id="rngTypoArch75" type="range" min="-30" max="55" value="${draft.arch ?? 18}"></label>
+              <label><span>${escXml(t('Spacing', '字間'))} <output id="vTypoTrack38">${draft.titleTrack ?? 6}</output></span><input id="rngTypoTrack38" type="range" min="-8" max="36" value="${draft.titleTrack ?? 6}"></label>
+            ${extraFieldHtml(extraFields[4])}
+          </div>
             <label class="typo75-check">
               <input id="chkTypoAutoFit75" type="checkbox" ${draft.autoTitle31 !== false ? 'checked' : ''}>
-              ${escXml(t('Automatic text fitting & collision guard', '自動テキスト調整・重なり防止'))}
+              ${escXml(t('Auto-fit name', '自動テキスト調整・重なり防止'))}
             </label>
-            <label class="typo75-check">
-              <input id="chkTypoHalftone38" type="checkbox" ${draft.titleHalftone ? 'checked' : ''}>
-              ${escXml(t('Halftone dot screen (網点)', '網点ハーフトーン効果'))}
-            </label>
-          </div>
-
-          <div class="typo75-fx-box">
-            <strong class="typo75-subhead">${escXml(t('Outlines, Extrusion & Shadow', '縁取り・立体・影'))}</strong>
-            <div class="typo75-fx-grid">
-              <label><span>${escXml(t('Font Size', 'サイズ'))} <output id="vTypoSize75">${draft.titleSize || 136}</output></span><input id="rngTypoSize75" type="range" min="60" max="190" value="${draft.titleSize || 136}"></label>
-              <label><span>${escXml(t('Arch Curve', 'アーチ'))} <output id="vTypoArch75">${draft.arch ?? 18}</output></span><input id="rngTypoArch75" type="range" min="-30" max="55" value="${draft.arch ?? 18}"></label>
-              <label><span>${escXml(t('Tracking', '字間'))} <output id="vTypoTrack38">${draft.titleTrack ?? 6}</output></span><input id="rngTypoTrack38" type="range" min="-8" max="36" value="${draft.titleTrack ?? 6}"></label>
-              <label><span>${escXml(t('Gold Outline', '金縁'))} <output id="vTypoOutline75">${draft.outline ?? 16}</output></span><input id="rngTypoOutline75" type="range" min="4" max="30" value="${draft.outline ?? 16}"></label>
-              <label><span>${escXml(t('Outer Stroke', '外枠線'))} <output id="vTypoOuter75">${draft.outerStroke ?? 7}</output></span><input id="rngTypoOuter75" type="range" min="0" max="24" value="${draft.outerStroke ?? 7}"></label>
-              <label><span>${escXml(t('3D Extrude', '3D立体'))} <output id="vTypoExtrude75">${draft.extrude ?? 18}</output></span><input id="rngTypoExtrude75" type="range" min="0" max="36" value="${draft.extrude ?? 18}"></label>
-              <label><span>${escXml(t('Drop Shadow', 'ドロップ影'))} <output id="vTypoShadow75">${draft.shadowOffset ?? 0}</output></span><input id="rngTypoShadow75" type="range" min="0" max="18" value="${draft.shadowOffset ?? 0}"></label>
-            </div>
-          </div>
-          <details class="typo75-extra">
-            <summary>${escXml(t('Ink, position & print effects','色と位置・印刷効果'))}</summary>
-            <div class="typo75-text-inputs">${extraFields.slice(0,8).map(extraFieldHtml).join('')}
-              <button type="button" id="btnTypoResetFx">${escXml(t('Reset lettering effects','文字効果をリセット'))}</button>
-            </div>
-          </details>
+ <details class="editorOptions" id="letterPosition29"><summary>${t('Position individual letters','文字ごとの位置調整')}</summary>
+ <div id="charPosBox29" class="char-pos-box">
+  <div id="charPills29" class="char-pills-row"></div>
+  <div class="lab-row"><label>X</label><input id="charDx29" type="range" min="-24" max="24" step="1" value="0"><output id="charDxVal29">0</output></div>
+  <div class="lab-row"><label>Y</label><input id="charDy29" type="range" min="-24" max="24" step="1" value="0"><output id="charDyVal29">0</output></div>
+  <div class="lab-row"><label>${t('Rot', '回転')}</label><input id="charRot29" type="range" min="-35" max="35" step="1" value="0"><output id="charRotVal29">0°</output></div>
+  <button type="button" id="charReset29">${t('Reset character offsets', '文字位置をリセット')}</button>
+ </div></details>
+        </div>
+        <div id="letterDetails" class="typo75-text-inputs" hidden>
+ ${field('crest', t('Stamp', '印字'), 4)}
+ <label>${t('Vertical banner', '縦書きバナー位置')}<select id="side29"><option value="none">${t('Hidden', '非表示')}</option><option value="left">${t('Left', '左')}</option><option value="right">${t('Right', '右')}</option></select></label>
+ <label>${t('Banner style', '縦書きスタイル')}<select id="tatStyle29">
+ <option value="daisen">${t('Daisen cartouche', '題箋（標準）')}</option>
+ <option value="nobori">${t('Festival nobori banner', '幟（のぼり）')}</option>
+ <option value="kanban">${t('Wood shop kanban', '木製看板')}</option>
+ <option value="manga-callout">${t('Manga vertical callout', '漫画縦吹き出し')}</option></select></label>
+ ${field('strip', t('Vertical text', '縦書きの文字'), 12)}
           <details class="typo75-extra">
             <summary>${escXml(t('Number badge & nameplate','番号と銘板'))}</summary>
             <div class="typo75-text-inputs">${extraFields.slice(8).map(extraFieldHtml).join('')}</div>
           </details>
-        </aside>
-
-        <section class="typo75-browser-col">
-          <div class="typo75-card" id="typoCompareDock38">
+        </div>
+      </aside>
+      <div class="letterProof">
+        <div id="letterSingle">
+          <div id="typoLiveSeal75" class="typo75-live-seal"></div>
+          <div id="typoCollisionBadge75" class="typo75-collision-box" role="status" aria-live="polite"></div>
+          <div id="typoGlyphWarn38" class="typo38-glyph-banner" hidden role="status" aria-live="polite"></div>
+        </div>
+          <div class="typo75-card" id="typoCompareDock38" hidden>
             <div class="typo75-card-head">
-              <strong class="typo75-subhead">${escXml(t('Side-by-Side Comparison', '並べて比較（書体・装飾）'))}</strong>
-              <div class="typo75-script-tabs" id="typoCompareTabs38" role="tablist">
-                <button type="button" data-cmpmode="fonts" aria-pressed="true">${escXml(t('Compare Fonts', '書体を比較'))}</button>
-                <button type="button" data-cmpmode="treatments" aria-pressed="false">${escXml(t('Compare Treatments', '装飾を比較'))}</button>
+              <strong class="typo75-subhead">${escXml(t('Compare', '並べて比較（書体・装飾）'))}</strong>
+              <div class="typo75-script-tabs" id="typoCompareTabs38" role="group">
+                <button type="button" data-cmpmode="fonts" aria-pressed="true">${escXml(t('Fonts', '書体を比較'))}</button>
+                <button type="button" data-cmpmode="treatments" aria-pressed="false">${escXml(t('Treatments', '装飾を比較'))}</button>
               </div>
             </div>
             <div id="typoCompareGrid38" class="typo38-compare-grid"></div>
           </div>
-
-          <div class="typo75-card">
-            <div class="typo75-card-head">
-              <strong class="typo75-subhead">${escXml(t('Title Treatment Presets', 'タイトル装飾プリセット'))}</strong>
-              <small>${escXml(t('Click to preview · Pin ⇄ to compare treatments side-by-side', 'クリックで適用・⇄で装飾を並べて比較'))}</small>
-            </div>
-            <div id="typoTreatmentsGrid75" class="typo75-treatments-grid"></div>
-          </div>
-
-          <div class="typo75-card">
-            <div class="typo75-card-head">
-              <strong class="typo75-subhead">${escXml(t('Typeface Specimen Browser', '書体見本ブラウザ'))}</strong>
-              <div class="typo75-script-tabs" id="typoScriptTabs75" role="tablist">
-                <button type="button" data-tscript="all" aria-pressed="true">${escXml(t('All Fonts', '全書体'))}</button>
-                <button type="button" data-tscript="ja" aria-pressed="false">${escXml(t('Japanese (和文)', '和文書体'))}</button>
-                <button type="button" data-tscript="latin" aria-pressed="false">${escXml(t('Latin (欧文)', '欧文書体'))}</button>
-                <button type="button" data-tscript="mixed" aria-pressed="false">${escXml(t('Mixed (和欧)', '和欧混植'))}</button>
+      </div>
+      <aside class="typo75-browser-col typo75-card">
+        ${tabs(t('Appearance','外観'),[['letterFonts','Typeface','書体'],['letterStyles','Treatments','装飾'],['letterInks','Inks','配色']])}
+        <div id="letterFonts" class="letterStack">
+              <div class="typo75-script-tabs" id="typoScriptTabs75" role="group">
+                <button type="button" data-tscript="all" aria-pressed="true">${escXml(t('All', '全書体'))}</button>
+                <button type="button" data-tscript="ja" aria-pressed="false">${escXml(t('Japanese', '和文書体'))}</button>
+                <button type="button" data-tscript="latin" aria-pressed="false">${escXml(t('Latin', '欧文書体'))}</button>
+                <button type="button" data-tscript="mixed" aria-pressed="false">${escXml(t('Mixed', '和欧混植'))}</button>
                 <button type="button" data-tscript="favs" aria-pressed="false">${escXml(t('★ Favourites', '★ お気に入り'))}</button>
                 <button type="button" data-tscript="recent" aria-pressed="false">${escXml(t('Recent', '最近使用'))}</button>
               </div>
-            </div>
+          <div class="letterSearch"><input type="file" hidden accept=".ttf,.otf,.woff,.woff2">
+              <input id="inpTypoSearch75" type="search" placeholder="${escXml(t('Search fonts…', '書体名・分類（ゴシック/明朝/筆文字）・雰囲気で検索…'))}">
+          <button type="button" id="btnTypoLoadCustom38">${escXml(t('Import font', '+ 書体を追加'))}</button>
+          </div>
+          <details class="typo75-extra"><summary>${t('Filters & preview','絞り込みと見本')}</summary>
             <div class="typo75-search-row typo38-explorer-bar">
-              <input id="inpTypoSearch75" type="search" placeholder="${escXml(t('Search font, style (Gothic/Mincho/Brush) or aesthetic…', '書体名・分類（ゴシック/明朝/筆文字）・雰囲気で検索…'))}">
               <div class="typo38-orient-group" id="typoOrientToggle38" role="group" aria-label="${escXml(t('Preview writing direction', '見本の文字組方向'))}">
                 <button type="button" data-orient="horizontal" aria-pressed="true">${escXml(t('Horizontal', '横書き'))}</button>
                 <button type="button" data-orient="vertical" aria-pressed="false">${escXml(t('Vertical', '縦書き'))}</button>
@@ -923,17 +731,191 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
                 <span>Aa</span>
                 <input id="rngTypoSpecSize38" type="range" min="18" max="42" value="${specFontSize}">
               </label>
-              <output id="outTypoCount75" aria-live="polite"></output>
             </div>
             <div id="typoStylePills38" class="typo38-style-pills" role="group" aria-label="${escXml(t('Typeface style categories', '書体分類'))}"></div>
             <div id="typoCatPills75" class="typo75-cat-pills" role="group" aria-label="${escXml(t('Aesthetic categories', 'テイスト分類'))}"></div>
+          </details>
             <div id="typoFontGrid75" class="typo75-font-grid"></div>
+          <div class="letterPages">
+            <button type="button" aria-label="${t('Previous fonts','前の書体')}">‹</button>
+            <div class="sampleDots" aria-hidden="true"></div>
+              <output id="outTypoCount75" aria-live="polite"></output>
+            <button type="button" aria-label="${t('Next fonts','次の書体')}">›</button>
           </div>
-        </section>
-      </div>
-    </div>`;
+        </div>
+        <div id="letterStyles" class="letterStack" hidden>
+ <label>${t('Japanese presets','文字スタイル')}<select id="pair29">
+ <option value="">${t('Choose a preset…','現在の設定')}</option>
+ <option value="poster">${t('Poster · heavy gothic','ポスター・極太ゴシック')}</option>
+ <option value="brush">${t('Brush · gold ink','筆文字・金色')}</option>
+ <option value="arc">${t('Retro · chrome arch','レトロ・クロムのアーチ')}</option>
+ <option value="inflated">${t('Inflated retro sticker','ぷっくり昭和シール文字')}</option>
+ <option value="metal-rings">${t('Multiple metallic outlines','多重メタリック縁取り')}</option>
+ <option value="manga-impact">${t('Manga impact lettering','漫画インパクト擬音文字')}</option>
+ <option value="shop-sign">${t('Toy shop brush signage','玩具店・看板筆文字')}</option></select></label>
+ <label>${t('Surface effect', '文字エフェクト')}<select id="effect29">
+ <option value="none">${t('Standard', '標準')}</option>
+ <option value="inflated">${t('Inflated retro gloss', 'ぷっくり光沢')}</option>
+ <option value="metal-rings">${t('Multiple metallic outlines', '多重メタリック縁')}</option>
+ <option value="manga-impact">${t('Manga impact burst', '漫画インパクト')}</option>
+ <option value="shop-sign">${t('Toy shop brush plaque', '玩具店看板プレート')}</option></select></label>
+ <label>${t('Metallic outline rings', 'メタリック縁の数')}<select id="rings29">
+ <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+            <div id="typoTreatmentsGrid75" class="typo75-treatments-grid"></div>
+        </div>
+        <div id="letterInks" class="letterStack" hidden>
+          ${extraFieldHtml(extraFields[0])}
+          <div class="letterColours">${extraFields.slice(1,4).map(extraFieldHtml).join('')}</div>
+          <div class="typo75-fx-grid">
+              <label><span>${escXml(t('Outline', '金縁'))} <output id="vTypoOutline75">${draft.outline ?? 16}</output></span><input id="rngTypoOutline75" type="range" min="4" max="30" value="${draft.outline ?? 16}"></label>
+              <label><span>${escXml(t('Outer line', '外枠線'))} <output id="vTypoOuter75">${draft.outerStroke ?? 7}</output></span><input id="rngTypoOuter75" type="range" min="0" max="24" value="${draft.outerStroke ?? 7}"></label>
+              <label><span>${escXml(t('Depth', '3D立体'))} <output id="vTypoExtrude75">${draft.extrude ?? 18}</output></span><input id="rngTypoExtrude75" type="range" min="0" max="36" value="${draft.extrude ?? 18}"></label>
+              <label><span>${escXml(t('Shadow', 'ドロップ影'))} <output id="vTypoShadow75">${draft.shadowOffset ?? 0}</output></span><input id="rngTypoShadow75" type="range" min="0" max="18" value="${draft.shadowOffset ?? 0}"></label>
+          </div>
+          <div class="typo75-text-inputs">
+            <label class="typo75-check">
+              <input id="chkTypoHalftone38" type="checkbox" ${draft.titleHalftone ? 'checked' : ''}>
+              ${escXml(t('Halftone', '網点ハーフトーン効果'))}
+            </label>
+            ${extraFields.slice(5,8).map(extraFieldHtml).join('')}
+          </div>
+              <button type="button" id="btnTypoResetFx">${escXml(t('Reset shape & print effects','文字効果をリセット'))}</button>
+        </div>
+      </aside>
+    </div>
+  </div>`;
+
+  const studio = area.querySelector('.typo75-wrap');
+  const roman = labEl('inpTypoTitle75');
+  const apply = labEl('btnTypoApply75');
+  const compare = labEl('letterCompare');
+  const dock = labEl('typoCompareDock38');
+  let charTransforms, activeCharIdx;
+  function restoreText() {
+    const mode = s.letterMode29 === 'ja' && s.jpName29 === s.titleText ? 'ja' : getPlateNameRecord(s).mode;
+    draft.letterMode29 = mode;
+    el('pair').value = '';
+    roman.value = (mode === 'latin' ? s.titleText : s.roman29) || '';
+    el('jp').value = (mode === 'ja' ? s.titleText : s.jpName29) || '';
+    el('reading').value = s.reading29 || '';
+    el('mode').value = mode;
+    el('crest').value = s.kanjiText || '';
+    el('strip').value = s.tategakiText || '';
+    el('side').value = s.tategakiSide || 'none';
+    el('tatStyle').value = s.tategakiStyle46 || 'daisen';
+    el('furiArch').checked = !!s.furiganaArch46;
+    labEl('inpTypoSub75').value = s.subTitleText || '';
+    charTransforms = (Array.isArray(s.charTransforms46) ? s.charTransforms46 : []).map(v=>({dx:v?.dx||0,dy:v?.dy||0,rot:v?.rot||0}));
+    activeCharIdx = 0;
+    syncCharEditor(draft.titleText);
+  }
+  function syncCharEditor(titleStr) {
+    const chars = Array.from(titleStr || '');
+    const pillsHost = el('charPills');
+    if (!pillsHost) return;
+    for (const key of ['charDx','charDy','charRot']) el(key).disabled = !chars.length;
+    while (charTransforms.length < chars.length) charTransforms.push({ dx: 0, dy: 0, rot: 0 });
+    if (activeCharIdx >= chars.length) activeCharIdx = Math.max(0, chars.length - 1);
+    pillsHost.innerHTML = chars
+      .map((ch, idx) => `<button type="button" data-cidx="${idx}" aria-pressed="${idx === activeCharIdx}">${escXml(ch === ' ' ? '␣' : ch)}</button>`)
+      .join('');
+    pillsHost.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        activeCharIdx = Number(b.dataset.cidx) || 0;
+        syncCharEditor(titleStr);
+      };
+    });
+    const cur = charTransforms[activeCharIdx] || { dx: 0, dy: 0, rot: 0 };
+    el('charDx').value = cur.dx;
+    el('charDy').value = cur.dy;
+    el('charRot').value = cur.rot;
+    el('charDxVal').textContent = String(cur.dx);
+    el('charDyVal').textContent = String(cur.dy);
+    el('charRotVal').textContent = cur.rot + '°';
+  }
+  function updateName() {
+    const jp = el('mode').value === 'ja';
+    const prevFont = draft.letterMode29 === 'ja' ? 'jpFont29' : 'romanFont29';
+    draft[prevFont] = draft.titleFont;
+    draft.letterMode29 = el('mode').value;
+    draft.titleFont = jp ? draft.jpFont29 || 'Dela Gothic One' : draft.romanFont29 || 'Alfa Slab One';
+    draft.jpName29 = normalizeHalfwidthKana98(el('jp').value).trim();
+    draft.roman29 = normalizeHalfwidthKana98(roman.value).trim();
+    draft.titleText = jp ? draft.jpName29 : draft.roman29;
+    syncCharEditor(draft.titleText);
+    renderFonts();
+    renderTreatments();
+    refreshProof();
+  }
+  function refreshProof() {
+    syncPreviewAndStatus();
+    renderCompareDock();
+  }
+  function showCompare(visible,mode=compareMode) {
+    compareMode = mode;
+    compare.setAttribute('aria-pressed',String(visible));
+    dock.hidden = !visible;
+    labEl('letterSingle').hidden = visible;
+    for (const button of studio.querySelectorAll('[data-cmpmode]'))
+      button.setAttribute('aria-pressed',String(button.dataset.cmpmode === mode));
+    renderCompareDock();
+  }
+  compare.onclick = () => showCompare(dock.hidden,labEl('letterStyles').hidden ? 'fonts' : 'treatments');
+  for (const bar of studio.querySelectorAll('.letterTabs')) {
+    for (const button of bar.children) button.onclick = () => {
+      for (const item of bar.children) {
+        item.setAttribute('aria-pressed',String(item === button));
+        labEl(item.getAttribute('aria-controls')).hidden = item !== button;
+      }
+      if (!dock.hidden && ['letterFonts','letterStyles'].includes(button.getAttribute('aria-controls')))
+        showCompare(true,labEl('letterStyles').hidden ? 'fonts' : 'treatments');
+    };
+  }
+  roman.oninput = el('mode').onchange = updateName;
+  el('jp').oninput = () => {
+    const demo = DEMO_YOKAI_NAMES.find(row=>row[1] === el('jp').value);
+    el('reading').value = draft.reading29 = demo?.[2] || '';
+    updateName();
+  };
+  for (const [id,key] of Object.entries({reading:'reading29',crest:'kanjiText',side:'tategakiSide',
+    strip:'tategakiText',tatStyle:'tategakiStyle46',effect:'titleEffect46',rings:'titleMetalRings46',furiArch:'furiganaArch46'})) {
+    const input = el(id);
+    input.oninput = () => {
+      draft[key] = id === 'rings' ? +input.value : id === 'furiArch' ? input.checked : normalizeHalfwidthKana98(input.value);
+      refreshProof();
+    };
+  }
+  el('pair').onchange = () => {
+    const preset = pairs[el('pair').value];
+    if (!preset) return;
+    const {font,...patch} = preset;
+    if (el('jp').value.trim()) el('mode').value = 'ja';
+    Object.assign(draft,patch,{jpFont29:font});
+    if (draft.letterMode29 === 'ja') draft.titleFont = font;
+    el('pair').value = '';
+    syncSlidersFromDraft();
+    updateName();
+  };
+  for (const id of ['charDx','charDy','charRot']) el(id).oninput = () => {
+    charTransforms[activeCharIdx] = {dx:+el('charDx').value,dy:+el('charDy').value,rot:+el('charRot').value};
+    draft.charTransforms46 = charTransforms;
+    syncCharEditor(draft.titleText);
+    refreshProof();
+  };
+  el('charReset').onclick = () => {
+    charTransforms = draft.charTransforms46 = [];
+    activeCharIdx = 0;
+    syncCharEditor(draft.titleText);
+    refreshProof();
+  };
+  let fontPage = 0, previousList;
+  const pager = studio.querySelector('.letterPages');
+  pager.firstElementChild.onclick = () => {fontPage--;renderFonts();};
+  pager.lastElementChild.onclick = () => {fontPage++;renderFonts();};
 
   const syncSlidersFromDraft = () => {
+    el('effect').value = draft.titleEffect46 || 'none';
+    el('rings').value = String(draft.titleMetalRings46 || 0);
     const map = [
       ['Size', 'titleSize', 136, '75'],
       ['Arch', 'arch', 18, '75'],
@@ -969,7 +951,19 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   };
 
   const syncPreviewAndStatus = () => {
+    if (!studio.isConnected) return;
+    const valid = !!draft.titleText?.trim();
+    apply.disabled = compare.disabled = !valid;
+    for (const key of ['strip','tatStyle']) el(key).closest('label').hidden = el('side').value === 'none';
+    el('furiArch').closest('label').hidden = !el('reading').value;
     const prevHost = labEl('typoLiveSeal75');
+    if (!valid) {
+      if (!dock.hidden) showCompare(false);
+      prevHost.textContent = t('Enter the selected name to preview it.', '選択した表記の名前を入力してください。');
+      labEl('typoCollisionBadge75').replaceChildren();
+      labEl('typoGlyphWarn38').hidden = true;
+      return;
+    }
     if (prevHost) {
       prevHost.innerHTML = renderStickerSVG(draft, 'typo75prev-', {
         includeBackdrop: true,
@@ -985,7 +979,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
         `<div class="typo75-col-row">` +
           `<span class="typo75-col-pill">${escXml(info.label)}</span>` +
           `<span class="typo75-col-detail">${escXml(info.detail)}</span>` +
-          (info.status !== 'clear' ? `<button type="button" id="btnTypoFixCol75">${escXml(t('Fix Fit', '自動修正'))}</button>` : '') +
+          (info.status === 'collision' || info.plan?.needsFix ? `<button type="button" id="btnTypoFixCol75">${escXml(info.plan?.needsFix ? t('Fit name & artwork','文字と原画を調整') : t('Fit name','文字を調整'))}</button>` : '') +
         `</div>`;
       const fixBtn = labEl('btnTypoFixCol75');
       if (fixBtn) {
@@ -994,7 +988,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
           syncSlidersFromDraft();
           syncPreviewAndStatus();
           renderCompareDock();
-          toast(t('Adjusted title size and artwork clearance', 'タイトルサイズと原画余白を自動調整しました'));
+
         };
       }
     }
@@ -1017,7 +1011,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
 
   const renderCompareDock = () => {
     const host = labEl('typoCompareGrid38');
-    if (!host) return;
+    if (!studio.isConnected || !host || dock.hidden) return;
     host.replaceChildren();
     const allFonts = getAllLetteringFonts38();
     const sampleName = (draft.titleText || 'KUBI').trim() || 'KUBI';
@@ -1075,7 +1069,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
 
     // Side-by-side Fonts comparison
     if (!compareFonts.length) {
-      host.innerHTML = `<p class="typo75-empty">${escXml(t('Click ⇄ on any font card below to compare up to 3 typefaces side-by-side.', '下の書体カードの ⇄ を押すと最大3書体を並べて比較できます。'))}</p>`;
+      host.innerHTML = `<p class="typo75-empty">${escXml(t('Click ⇄ on any font card to compare up to 3 typefaces side-by-side.', '下の書体カードの ⇄ を押すと最大3書体を並べて比較できます。'))}</p>`;
       return;
     }
     for (const fam of compareFonts) {
@@ -1092,7 +1086,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
           `<button type="button" class="typo38-cmp-rm" data-rm-font="${escXml(f.family)}" aria-label="${escXml(t('Remove from comparison', '比較から外す'))}">×</button>` +
         `</div>` +
         `<div class="typo38-compare-seal">${renderStickerSVG(model, 'cmp38f-' + ++pressSequence + '-', { includeBackdrop: true, includeGuides: false, includeArt: true })}</div>` +
-        `<div class="typo38-compare-spec${isVertical ? ' is-vertical' : ''}" style="font-family:${JSON.stringify(f.family)},sans-serif;font-weight:${f.weight};">${escXml(sampleName)}</div>` +
+        `<div class="typo38-compare-spec${isVertical ? ' is-vertical' : ''}" style="font-family:${escXml(JSON.stringify(f.family))},sans-serif;font-weight:${f.weight};">${escXml(sampleName)}</div>` +
         (!cov.ok ? `<small class="typo38-glyph-warn">${escXml(cov.status === 'missing' ? t('Missing: ', '未収録: ') + cov.missing.slice(0, 4).join(' ') : t('Online font', 'オンライン書体'))}</small>` : '') +
         `<div class="typo38-compare-foot">` +
           `<small>${f.script === 'ja' ? '和文 JP' : f.script === 'mixed' ? '和欧' : 'Latin'}</small>` +
@@ -1106,7 +1100,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       };
       cardEl.querySelector('[data-pick-font]').onclick = () => {
         draft.titleFont = f.family;
-        if (f.script === 'ja') draft.jpFont29 = f.family;
+        draft[draft.letterMode29 === 'ja' ? 'jpFont29' : 'romanFont29'] = f.family;
         renderFonts();
         renderTreatments();
         syncPreviewAndStatus();
@@ -1143,10 +1137,10 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
           if (compareTreatments.length >= 2) compareTreatments.shift();
           compareTreatments.push(pr.id);
         }
-        compareMode = 'treatments';
-        area.querySelectorAll('#typoCompareTabs38 button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cmpmode === 'treatments')));
+        showCompare(true,'treatments');
+
         renderTreatments();
-        renderCompareDock();
+
       };
       pinEl.addEventListener('click', doPin);
       pinEl.addEventListener('keydown', (ev) => {
@@ -1259,7 +1253,22 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       visible = [...visible].sort((a, b) => recents.indexOf(a.family) - recents.indexOf(b.family));
     }
 
-    if (out) out.textContent = `${visible.length} / ${allFonts.length}`;
+    const pageSize = orientation === 'vertical' || studio.clientHeight < 740 ? 4 : 6;
+    const signature = [scriptFilter,styleFilter,catFilter,q,orientation,pageSize,draft.titleFont].join('/');
+    if (signature !== previousList) {
+      fontPage = Math.floor(Math.max(0,visible.findIndex(f=>f.family===draft.titleFont))/pageSize);
+      previousList = signature;
+    }
+    const pages = Math.max(1,Math.ceil(visible.length/pageSize));
+    fontPage = (fontPage+pages)%pages;
+    pager.hidden = pages === 1;
+    pager.querySelector('.sampleDots').replaceChildren(...Array.from({length:pages},(_,i)=>{
+      const dot = document.createElement('i');
+      dot.classList.toggle('current',i === fontPage);
+      return dot;
+    }));
+    out.textContent = (fontPage+1)+' / '+pages;
+    visible = visible.slice(fontPage*pageSize,(fontPage+1)*pageSize);
     grid.classList.toggle('is-vertical-preview38', orientation === 'vertical');
     grid.replaceChildren();
     if (!visible.length) {
@@ -1291,7 +1300,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
       cardBtn.dataset.styles = (f.styles || []).join(',');
       cardBtn.dataset.glyphStatus = cov.status;
       cardBtn.setAttribute('aria-pressed', String(isSelected));
-      const previewStyle = `font-family:${JSON.stringify(f.family)},sans-serif;font-weight:${f.weight};font-size:${specFontSize}px;`;
+      const previewStyle = `font-family:${escXml(JSON.stringify(f.family))},sans-serif;font-weight:${f.weight};font-size:${specFontSize}px;`;
       const fxShadow = `text-shadow: 0 2px 0 ${escXml(draft.accent || '#1C1C1C')}, 0 0 1px ${escXml(draft.gold || '#E6B422')};`;
       cardBtn.innerHTML =
         `<div class="typo75-font-top">` +
@@ -1322,10 +1331,10 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
           if (compareFonts.length >= 3) compareFonts.shift();
           compareFonts.push(f.family);
         }
-        compareMode = 'fonts';
-        area.querySelectorAll('#typoCompareTabs38 button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cmpmode === 'fonts')));
+        showCompare(true,'fonts');
+
         renderFonts();
-        renderCompareDock();
+
       };
       cmpBtn.addEventListener('click', doCompare);
       cmpBtn.addEventListener('keydown', (ev) => {
@@ -1346,7 +1355,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
 
       cardBtn.onclick = () => {
         draft.titleFont = f.family;
-        if (f.script === 'ja') draft.jpFont29 = f.family;
+        draft[draft.letterMode29 === 'ja' ? 'jpFont29' : 'romanFont29'] = f.family;
         if (!compareFonts.includes(f.family) && compareFonts.length > 0) {
           compareFonts[0] = f.family;
         }
@@ -1364,38 +1373,28 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
     grid.append(frag);
   };
 
-  if (onBack && labEl('btnTypoBack75')) labEl('btnTypoBack75').onclick = onBack;
-  if (labEl('btnTypoLoadCustom38')) {
-    labEl('btnTypoLoadCustom38').onclick = () => {
-      const inp = document.getElementById('inpCustomFont');
-      if (!inp) return toast(t('Custom font picker unavailable', 'カスタム書体読込が見つかりません'));
-      const onLoaded = () => {
-        setTimeout(() => {
-          if (LOCAL_FONTS.length && LOCAL_FONTS[0]) {
-            draft.titleFont = LOCAL_FONTS[0].family;
-            if (!compareFonts.includes(draft.titleFont)) compareFonts.unshift(draft.titleFont);
-            if (compareFonts.length > 3) compareFonts.length = 3;
-          }
-          renderFonts();
-          syncPreviewAndStatus();
-          renderCompareDock();
-        }, 180);
-      };
-      inp.addEventListener('change', onLoaded, { once: true });
-      inp.click();
-    };
-  }
-  labEl('btnTypoAutoFit75').onclick = () => {
-    autoFitStickerTitle75(draft);
-    syncSlidersFromDraft();
-    syncPreviewAndStatus();
-    renderCompareDock();
-    toast(t('Auto-fitted title and cleared collisions', 'タイトルを自動調整しました'));
+  const upload = studio.querySelector('input[type=file]');
+  labEl('btnTypoLoadCustom38').onclick = () => upload.click();
+  upload.onchange = async () => {
+    const file = upload.files[0];
+    if (!file) return;
+    upload.value = '';
+    try {
+      const family = await importStudioFont(file);
+      if (!studio.isConnected) return;
+      draft.titleFont = family;
+      scriptFilter = styleFilter = catFilter = 'all';
+      labEl('inpTypoSearch75').value = '';
+      labEl('typoScriptTabs75').firstElementChild.click();
+      renderStylePills(); renderCategoryPills(); renderTreatments(); refreshProof();
+    } catch (error) { showLabError(error); }
   };
+
   labEl('btnTypoReset75').onclick = () => {
-    Object.assign(draft, structuredClone(s));
-    labEl('inpTypoTitle75').value = draft.titleText || '';
-    labEl('inpTypoSub75').value = draft.subTitleText || '';
+    for (const key of Object.keys(draft)) delete draft[key];
+    Object.assign(draft,structuredClone(s));
+    restoreText();
+
     syncSlidersFromDraft();
     renderFonts();
     renderTreatments();
@@ -1403,7 +1402,9 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
     renderCompareDock();
   };
   labEl('btnTypoApply75').onclick = () => {
-    Object.assign(s, draft);
+    if (!draft.titleText?.trim()) return;
+    draft[draft.letterMode29 === 'ja' ? 'jpFont29' : 'romanFont29'] = draft.titleFont;
+    Object.assign(s,draft);
     if (s.titleFont) recordRecentFont38(s.titleFont);
     labSave(t('Typography updated', '書体・タイトルを更新しました'));
   };
@@ -1425,13 +1426,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
     Object.assign(draft,{arch:18,titleTrack:6,extrude:18,outline:16,outerStroke:7,shadowOffset:0,plateShift:0,titleHalftone:false,titleJitter:false,inkBleed:false});
     syncSlidersFromDraft(); syncPreviewAndStatus(); renderCompareDock(); renderTreatments();
   };
-  labEl('inpTypoTitle75').oninput = (e) => {
-    draft.titleText = normalizeHalfwidthKana98(e.target.value);
-    renderFonts();
-    renderTreatments();
-    syncPreviewAndStatus();
-    renderCompareDock();
-  };
+
   labEl('inpTypoSub75').oninput = (e) => {
     draft.subTitleText = normalizeHalfwidthKana98(e.target.value);
     syncPreviewAndStatus();
@@ -1478,9 +1473,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   });
   area.querySelectorAll('#typoCompareTabs38 button').forEach((b) => {
     b.onclick = () => {
-      compareMode = b.dataset.cmpmode;
-      area.querySelectorAll('#typoCompareTabs38 button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      renderCompareDock();
+      showCompare(true,b.dataset.cmpmode);
     };
   });
   area.querySelectorAll('#typoOrientToggle38 button').forEach((b) => {
@@ -1497,6 +1490,7 @@ function renderTypographyStudio75(area, s, onBack, initialDraft = s) {
   };
   labEl('inpTypoSearch75').oninput = renderFonts;
 
+  restoreText();
   syncSlidersFromDraft();
   renderStylePills();
   renderCategoryPills();

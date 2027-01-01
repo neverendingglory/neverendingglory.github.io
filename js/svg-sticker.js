@@ -870,7 +870,12 @@ const comicFinishes = {
 };
 // Store the centre in seal coordinates, independent of zoom and artwork transforms.
 function comicSoundPosition(s, x = s.comicSoundX, y = s.comicSoundY) {
-  const halfHeight = Array.from(s.comicSound || '').length*29 + 17;
+  const angle = Number.isFinite(s.comicSoundAngle) ? s.comicSoundAngle : 0;
+  const radians = angle * Math.PI/180;
+  const cos = Math.abs(Math.cos(radians)), sin = Math.abs(Math.sin(radians));
+  const length = Math.max(70,Array.from(s.comicSound || '').length*29 + 17);
+  const halfHeight = Math.ceil(length*cos + 47*sin);
+  const extra = Math.max(0,Math.ceil(length*sin + 47*cos)-47);
   const limit = (v,min,max) => Math.max(min,Math.min(max,Math.round(v)));
   const shape = s.dieCutShape;
   let inset = 96;
@@ -887,16 +892,72 @@ function comicSoundPosition(s, x = s.comicSoundX, y = s.comicSoundY) {
   if (shape === 'octagon') inset = Math.max(inset,far-90);
   if (shape === 'shield') inset = Math.max(inset,y+halfHeight-535);
   if (shape === 'ema') inset = Math.max(inset,2*(285+halfHeight-y));
-  return {x:limit(Number.isFinite(x) ? x : 149,inset,1000-inset),y};
+  inset = Math.min(500,inset + extra);
+  return {x:limit(Number.isFinite(x) ? x : 149,inset,1000-inset),y,angle};
 }
 
-function comicSoundTransform({x,y}) {
-  return 'translate('+(x-149)+' '+(y-555)+')';
+function comicSoundTransform({x,y,angle}) {
+  return 'translate('+(x-149)+' '+(y-555)+')' + (angle ? ' rotate('+angle+' 149 555)' : '');
+}
+
+// One composition per seal. Use the same 1000-unit drawing for the mask and the picker.
+function drawSealBurst(key,fill,scale=1) {
+  const repeat = (count,draw) => Array.from({length:count},(_,i)=>draw(i)).join('');
+  const radial = (count,draw) => repeat(count,i =>
+    `<path transform="rotate(${+(360*i/count).toFixed(2)})" d="${draw(i)}"/>`);
+  const stars = (count,r) => repeat(count,i =>
+    `<path transform="rotate(${i*360/count}) translate(0 -${r})" d="M0-29Q3-4 17 0Q3 4 0 29Q-3 4-17 0Q-3-4 0-29Z"/>`);
+  const ring = (r,w) => `<circle r="${r}" fill="none" stroke="${fill}" stroke-width="${w}"/>`;
+  let art;
+  switch (key) {
+    case 'boltBurst':
+      art = radial(16,i => `M-6 -${i%2 ? 240 : 174}L-49-388 4-365-79-607 18-560-45-880H105L48-475-2-505 51-302-9-328Z`);
+      break;
+    case 'impactBurst':
+      art = radial(24,i => `M-76-790L-26-${[212,341,265,300][i%4]} 26-415 44-295 80-790Z`) +
+        radial(24,i => `M-47-477L-32-${i%2 ? 370 : 320} -23-469Z`);
+      break;
+    case 'inkRush':
+      art = radial(96,i => {
+        const inner = 166 + (i*73)%225, w = [16,3,6,2,9,4,3][i%7];
+        return `M0-${inner}L-${w}-805H${w}Z`;
+      });
+      break;
+    case 'divineLight':
+      art = radial(32,i => `M-2-234L-${i%2 ? 9 : 42}-820H${i%2 ? 9 : 42}L2-234Z`) +
+        ring(222,11) + ring(206,4);
+      break;
+    case 'risingFire':
+      art = repeat(9,i => `<path transform="translate(${(i-4)*132} 520) scale(1 ${.55+Math.abs(4-i)*.21})" fill-rule="evenodd"
+        d="M-85 20C-131-121 23-183-79-386Q-5-356-6-269C73-394-10-422 50-592C32-408 133-370 50-190Q97-206 101-283C153-107 31-126 86 20Z
+        M-40-30Q-62-91 21-216Q4-122 32-100L11-139Q-27-88-40-30Z"/>`);
+      break;
+    case 'electricArc':
+      art = radial(8,i => `M-92-548L-50-386-107-399-38-295-61-311-7-${i%2?221:260} 3-350 86-309 40-464 164-394 93-620 72-470-12-557 43-371-21-401-19-308-70-374-25-362Z`) + stars(8,449);
+      break;
+    case 'starHalo':
+      art = ring(311,5)+ring(329,12)+ring(384,5)+ring(396,3)+stars(24,356)+stars(12,439);
+      break;
+    case 'shockwave':
+      art = repeat(6,i => `<ellipse rx="${260+i*85}" ry="${133+i*51}" transform="rotate(-16)" fill="none"
+        stroke="${fill}" stroke-width="${23-i*3}" stroke-dasharray="${480-i*37} 12 43 18" stroke-dashoffset="${97*i}"/>`);
+      break;
+  }
+  const zoom = key === 'risingFire' ? 1 : Math.max(.82,Math.min(1.2,1+(scale-1)*.3));
+  return `<g transform="translate(500 525) scale(${zoom})" fill="${fill}">${art}</g>`;
 }
 
 // Tile artwork is shared by the seal mask and the Create thumbnails.
 // Geometry uses a 64-unit square. Keep colour and opacity in the existing mask.
 const surfaceMotifs = {
+  boltBurst: {burst:true,labels:['Lightning burst','稲妻','閃電爆發','闪电爆发','번개 폭발','สายฟ้าระเบิด']},
+  impactBurst: {burst:true,labels:['Impact','爆発','爆發','爆发','폭발','ระเบิด']},
+  inkRush: {burst:true,labels:['Ink rush','集中線・極','密集線','密集线','집중선','เส้นพุ่ง']},
+  divineLight: {burst:true,labels:['Divine rays','後光','神光','神光','후광','รัศมีเทพ']},
+  risingFire: {burst:true,labels:['Rising flames','炎上','烈焰','烈焰','불길','เปลวไฟพุ่ง']},
+  electricArc: {burst:true,labels:['Electric arcs','電撃','電弧','电弧','전격','ประกายไฟ']},
+  starHalo: {burst:true,labels:['Star halo','光輪','星環','星环','별빛 고리','วงแสงดาว']},
+  shockwave: {burst:true,labels:['Shockwave','衝撃波','衝擊波','冲击波','충격파','คลื่นกระแทก']},
   sakura: {
     labels:['Sakura','桜','櫻花','樱花','벚꽃','ซากุระ'], size:185,
     art:[0,72,144,216,288].map(angle =>
@@ -932,7 +993,8 @@ function surfaceMotifPattern(key,id,fill,scale) {
   return `<pattern id="${id}" width="${size}" height="${size}" viewBox="0 0 64 64" patternUnits="userSpaceOnUse"><g fill="${fill}">${motif.art}</g></pattern>`;
 }
 
-const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！','ドドドド','ズドン','バキッ','ガシャーン','ニヤリ','ゾクッ','ピカッ','メラメラ'];
+const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！','ドドドド','ズドン','バキッ','ガシャーン','ニヤリ','ゾクッ','ピカッ','メラメラ',
+  'カカカカカッ','ガキッ！','メメタァ','ズキュウウウン','レロレロ','グッパオン','ドォーン','ドン！！','バリン！','シェハーッ'];
 const popInks = ['#ff3046','#ffdd20','#20c3ff','#ff59ae','#54e477','#ff8529'];
 function letterInk(s,i) {
   const custom = s.letterInks?.[i];
@@ -1055,7 +1117,9 @@ function renderStickerSVG(c, idPrefix, opts) {
       const fgFill = inv ? '#000000' : '#ffffff';
       let maskShapes = '';
 
-      if (Object.hasOwn(surfaceMotifs,patType)) {
+      if (surfaceMotifs[patType]?.burst) {
+        maskShapes = drawSealBurst(patType,fgFill,patScale);
+      } else if (Object.hasOwn(surfaceMotifs,patType)) {
         centerFillDefs += surfaceMotifPattern(patType,tileId,fgFill,patScale);
         maskShapes = `<rect width="1000" height="1000" fill="url(#${tileId})"/>`;
       } else if (patType === 'rays') {
@@ -1826,11 +1890,15 @@ function renderTategakiLayer(c,kFont,idPrefix) {
       const cy = boxY + 24 + idx * charStep + charStep / 2 - 4;
       const turn = tategakiGlyphTransform(ch, cx, cy, fSize);
       const tfAttr = turn ? ` transform="${turn}"` : '';
-      charsSvg += `<text${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
+      const outline = isSound ? ' stroke="#fff6df" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"' : '';
+      charsSvg += `<text${outline}${tfAttr} x="${cx}" y="${cy.toFixed(1)}" font-family="'${kFont.family}', serif" font-weight="${kFont.weight}" font-size="${fSize}" fill="#1D1B18" text-anchor="middle" dominant-baseline="central">${escXml(ch)}</text>`;
     });
     const tatStyle46 = c.tategakiStyle46 || 'daisen';
     let tatFrameSvg = '';
-    if (tatStyle46 === 'nobori') {
+    if (isSound) {
+      // Keep a continuous drag target through the gaps between the glyphs.
+      tatFrameSvg = `<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" fill="none" pointer-events="all"/>`;
+    } else if (tatStyle46 === 'nobori') {
       const notchY = boxY + boxH - 18;
       tatFrameSvg = `
         <path d="M ${boxX},${boxY} H ${boxX + boxW} V ${boxY + boxH} L ${cx},${notchY} L ${boxX},${boxY + boxH} Z" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5" stroke-linejoin="round"/>

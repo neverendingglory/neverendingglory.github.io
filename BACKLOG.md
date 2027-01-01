@@ -22,7 +22,7 @@ Use this list for improvements and pending verification. [Design](DESIGN.md) def
 
 ### Verification and maintenance
 
-- [ ] Review the current Create → Finish journey, optional Design Lab round trips and Export. Check terminology, shared state, accessibility, desktop fit and existing mobile behaviour before v44.00. Check duplicate controls against their handlers.
+- [ ] Review the current Create → Finish journey, optional Design Lab round trips and Export. Verify clipboard and native sharing on each seal face and Both sides, plus the two-file ZIP. Check terminology, shared state, accessibility, desktop fit and existing mobile behaviour before v44.00. Check duplicate controls against their handlers.
 - [ ] Reconcile stale QA selectors with current routes, including the [batch 2 selector list](UPDATE_LOG.md). Review earlier [UX findings](UX_SIMPLIFICATION_AUDIT.md) QA01, CR05 and DL03–06 against saved designs and actual downloads.
 - [ ] Recheck packaging editor focus, mobile labels, zoom and theme changes (PK01–02 and MB01–04). Check Header and Ofuda exports, 200% text, menu dismissal and keyboard focus (GL01–02).
 - [ ] Compare file contents with the selected faces and export review, including series, reverse and specialist outputs (EX01). Retain physical calibration and proof checks.

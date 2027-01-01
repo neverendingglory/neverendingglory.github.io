@@ -72,10 +72,19 @@ function mountComicSound(host) {
   panel.innerHTML = `<strong id="soundTitle"></strong>
     <div class="soundChoices" role="group" aria-labelledby="soundTitle"></div>
     <div class="soundPosition"><button type="button"></button><button type="button"></button>
-      </div>`;
+      </div>
+    <label class="soundAngle"><span></span><input type="range" min="-180" max="180" step="1"><output></output></label>`;
   host.append(panel);
   const choices = panel.querySelector('.soundChoices');
-  const position = panel.lastElementChild;
+  const position = panel.querySelector('.soundPosition');
+  const angle = panel.querySelector('.soundAngle');
+  const slider = angle.querySelector('input');
+  slider.oninput = () => {
+    stickers[ui.activeIdx].comicSoundAngle = +slider.value;
+    angle.lastElementChild.value = slider.value+'°';
+    renderStage();
+  };
+  slider.onchange = () => commitHistoryNow();
   const [left,right] = position.querySelectorAll('button');
   function apply(patch) {
     if (historyDebounceTimer !== null) commitHistoryNow();
@@ -104,6 +113,7 @@ function mountComicSound(host) {
   function localize() {
     pages.localize();
     panel.firstElementChild.textContent = pickLocaleLabel(['Manga SFX','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    angle.firstElementChild.textContent = pickLocaleLabel(['Rotation','回転','旋轉','旋转','회전','หมุน']);
     choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
     left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
     right.textContent = pickLocaleLabel(['Right','右','右','右','오른쪽','ขวา'])+' →';
@@ -115,7 +125,7 @@ function mountComicSound(host) {
       const font = findFont(sampleFont,KANJI_FONTS);
       for (const b of choices.querySelectorAll('[lang=ja]')) {
         const text = b.dataset.sound;
-        const inscription = {tategakiSide:'left',tategakiText:text,tategakiStyle46:'manga-callout'};
+        const inscription = {comicSound:text};
         b.setAttribute('aria-label',text);
         b.innerHTML = `<svg aria-hidden="true" viewBox="90 350 118 410">${renderTategakiLayer(inscription,font,'sound-'+(++pressSequence)+'-')}</svg>`;
       }
@@ -123,7 +133,9 @@ function mountComicSound(host) {
     // A vertical inscription takes precedence over a manga callout.
     for (const b of choices.children) b.setAttribute('aria-pressed',String(b.dataset.sound === (s.comicSound || '')));
     pages.sync();
-    position.hidden = !s.comicSound;
+    position.hidden = angle.hidden = !s.comicSound;
+    slider.value = s.comicSoundAngle || 0;
+    angle.lastElementChild.value = slider.value+'°';
   }
   return {panel,sync,localize,reveal:()=>pages.sync(true)};
 }
@@ -301,7 +313,6 @@ function mountCreatureColours(group) {
 
   const variants = {none:['Original','元の色',[]], ...creatureInks};
   const buttons = new Map();
-  const matched = labEl('createArtPalettes');
   let originalInks, cached, generation = 0, request = 0;
   function artKey(s) {
     // Grade and cleanup change thumbnails. Moving or scaling the seal does not.
@@ -339,7 +350,6 @@ function mountCreatureColours(group) {
       s.artCustomInks = draft.artCustomInks;
       s.artCleanAssetId = draft.artCleanAssetId;
       s.headBoundsCache = draft.headBoundsCache;
-      matched.hidden = true;
       syncAllControls();
       renderStage();
       commitHistoryNow();
@@ -397,7 +407,6 @@ function mountCreatureColours(group) {
     cached = signature;
     originalInks = null;
     generation++;
-    matched.hidden = true;
     list.hidden = !src;
     if (!src) return;
     for (const b of buttons.values()) {
@@ -1085,7 +1094,6 @@ function createInspectors(box, stage, addAdjustments) {
     restore.push(() => artwork.remove());
     move(labEl('btnCreateAutoMatch'),bar);
     move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel.querySelector('.letteringHeader'));
-    move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
       move(b,paper);
       b.style.setProperty('--stock',URA_SEAL_STOCKS[b.dataset.uraStock].paper);
@@ -1202,8 +1210,7 @@ function mountCreateSidebar(box, open) {
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnChooseStarter" aria-haspopup="dialog"><span></span><span aria-hidden="true"></span></button>
  </div>
- <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Match artwork colours</button></div>
- <div id="createArtPalettes" class="create-art-palettes" hidden></div>
+ <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Match artwork colours">Match artwork colours</button></div>
     <strong class="createHeading" id="letterHeading"></strong>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Monster name</label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
@@ -1397,78 +1404,22 @@ function mountCreateSidebar(box, open) {
     toast(`Fitted artwork (${s.artScale}%)`);
   };
 
-  // Automatic colour matching from active head artwork with pinned swatch lock (v40.66)
-  const artPalBox = labEl('createArtPalettes');
-  const pinnedSwatches = { gold: false, accent: false };
-  const applySampledPalette = (pal) => {
-    const s = stickers[ui.activeIdx];
-    if (!s || !pal) return;
-    const patch = { col1: pal.col1, col2: pal.col2, titleInk1:null, titleInk2:null };
-    if (!pinnedSwatches.accent) patch.accent = pal.accent;
-    if (pal.gold && !pinnedSwatches.gold) patch.gold = pal.gold;
-    Object.assign(s, patch);
-    syncAllControls();
-    renderStage();
-    commitHistoryNow();
-  };
-  labEl('btnCreateAutoMatch').onclick = async (e) => {
-    const s = stickers[ui.activeIdx];
-    const artUrl = getStickerArtUrl(s);
+  // Match once, without opening another palette editor.
+  labEl('btnCreateAutoMatch').onclick = async e => {
+    const s = stickers[ui.activeIdx], artUrl = getStickerArtUrl(s);
     if (!artUrl) return toast('Upload or pick a monster head first');
-    // Make room for the sampled palette choices on short panels.
-    document.querySelector('#createCustomCreatureInks .borderWheel:not([hidden]) .inkDone')?.click();
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const suggestions = await samplePaletteSuggestionsFromHead(artUrl);
-      if (!suggestions.length) return toast('Could not sample colours from this image');
-      applySampledPalette(suggestions[0]);
-      if (artPalBox) {
-        artPalBox.replaceChildren();
-        artPalBox.hidden = false;
-        inspectors.reveal(artPalBox);
-        suggestions.forEach((pal, idx) => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'art-pal-chip';
-          chip.dataset.palId = pal.id;
-          chip.setAttribute('aria-pressed', String(idx === 0));
-          chip.innerHTML = `<span class="art-pal-dots"><i style="background:${pal.col1}"></i><i style="background:${pal.col2}"></i><i style="background:${pal.gold}"></i></span><span>${escXml(pal.label)}</span>`;
-          chip.onclick = () => {
-            artPalBox.querySelectorAll('.art-pal-chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-            chip.setAttribute('aria-pressed', 'true');
-            applySampledPalette(pal);
-          };
-          artPalBox.append(chip);
-        });
-        const pinRow = document.createElement('div');
-        pinRow.className = 'art-pal-pins';
-        for (const [key, lbl] of [
-          ['gold', 'Keep Gold'],
-          ['accent', 'Keep Ink'],
-        ]) {
-          const pinBtn = document.createElement('button');
-          pinBtn.type = 'button';
-          pinBtn.className = 'art-pal-pin';
-          pinBtn.dataset.pinKey = key;
-          pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
-          pinBtn.textContent = `📌 ${lbl}`;
-          pinBtn.onclick = () => {
-            pinnedSwatches[key] = !pinnedSwatches[key];
-            pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
-          };
-          pinRow.append(pinBtn);
-        }
-        const looksBtn = document.createElement('button');
-        looksBtn.type = 'button';
-        looksBtn.id = 'btnCreateFourLooks';
-        looksBtn.className = 'art-pal-looks';
-        looksBtn.textContent = '4 Looks →';
-        looksBtn.onclick = () => open('Variations');
-        pinRow.append(looksBtn);
-        artPalBox.append(pinRow);
-      }
-      toast('Sampled 4 colourways from artwork');
+      const pal = await samplePaletteFromHead(artUrl);
+      if (s !== stickers[ui.activeIdx] || artUrl !== getStickerArtUrl(s)) return;
+      if (!pal) return toast('Could not sample colours from this image');
+      if (historyDebounceTimer !== null) commitHistoryNow();
+      Object.assign(s,{col1:pal.col1,col2:pal.col2,accent:pal.accent,gold:pal.gold || s.gold,
+        titleInk1:null,titleInk2:null});
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
     } catch (err) {
       showLabError(err);
     } finally {
@@ -1669,7 +1620,7 @@ function mountCreateSidebar(box, open) {
     anchor.after(group);
     return group;
   }
-  addAdjustments(labEl('createArtPalettes'), ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
+  addAdjustments(labEl('btnCreateAutoFit').parentElement, ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
     ['sArtScale',['Size','サイズ','大小','大小','크기','ขนาด'],'%'],
     ['sArtX',['Horizontal position','左右位置','水平位置','水平位置','가로 위치','ตำแหน่งแนวนอน']],
     ['sArtY',['Vertical position','上下位置','垂直位置','垂直位置','세로 위치','ตำแหน่งแนวตั้ง']],
@@ -1786,6 +1737,7 @@ function mountCreateSidebar(box, open) {
       b.setAttribute('aria-current', i===selected ? 'step' : 'false');
       b.setAttribute('aria-label', labels[i]);
       b.textContent = labels[i];
+      b.dataset.jp = ['箔','怪獣','裏面','飾り枠'][i];
     });
   }
   // Keep phone positions on the workspace node across sidebar rebuilds.
@@ -1951,14 +1903,7 @@ function mountFinishSidebar(box, open) {
         downloadBlob(await makeStickerBackPng(i,2048,false), name + '_back.png');
         return;
       }
-      if (btn.id === 'createPairZip') {
-        await ensureLib('JSZip','vendor/jszip.min.js');
-        const zip = new JSZip();
-        zip.file(name + '_front.png', await makeStickerPng(i,2048,false,false,true));
-        zip.file(name + '_back.png', await makeStickerBackPng(i,2048,false));
-        downloadBlob(await zip.generateAsync({type:'blob'}),name + '_both.zip');
-        return;
-      }
+      if (btn.id === 'createPairZip') return await downloadSealPair(i,2048,false);
       const transparent = btn.id === 'btnCreateTransparent';
       const blob = await makeStickerPng(i, 2048, false, transparent, true);
       downloadBlob(blob, name + (transparent ? '_transparent.png' : '_sticker.png'));

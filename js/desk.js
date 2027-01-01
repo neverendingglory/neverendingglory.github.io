@@ -201,9 +201,11 @@ function installDeskChrome() {
         menu.style.right = dock ? 'auto' : '10px';
         return;
       }
-      const maxW = Math.min(260, Math.max(180, innerWidth - 16));
+      const width = menu.id === 'menuExportPopover' ? 510 : menu.id === 'menuFilesPopover' ? 280 : 260;
+      const maxW = Math.min(width, Math.max(180, innerWidth - 16));
       menu.style.maxWidth = maxW + 'px';
       menu.style.top = Math.min(innerHeight - 120, Math.max(8, rect.bottom + 6)) + 'px';
+      if (width !== 260) menu.style.maxHeight = (innerHeight - parseFloat(menu.style.top) - 10) + 'px';
       menu.style.right = Math.max(8, Math.min(innerWidth - maxW - 8, innerWidth - rect.right)) + 'px';
     }
     menu.addEventListener('beforetoggle', (e) => {
@@ -1103,25 +1105,30 @@ function attachGalleryFilter(grid, source, opts = {}) {
 function localizeOutputMenu() {
   const label = (id,values) => {labEl(id).textContent = pickLocaleLabel(values);};
   syncOutputLabels();
-  const px = labEl('selStickerRes').value || 2048;
+  const px = stickerPngPixels68(Number(labEl('selStickerRes').value) || 2048);
   const dpi = labEl('selCardDpi').value || 600;
   label('lblExportSticker',['Seal','シール','貼紙','贴纸','씰','ซีล']);
   labEl('lblExportSticker').textContent += ' · '+px+' px';
   label('lblExportCard',['Backing card','台紙','背卡','背卡','카드','การ์ด']);
   labEl('lblExportCard').textContent += ' · '+dpi+' dpi';
-  label('lblExportSeries',['Series','シリーズ','系列','系列','시리즈','ซีรีส์']);
-  labEl('lblExportSeries').textContent += ' × '+stickers.length;
-  label('btnQuickStickerSvg',['Seal SVG','シール SVG','貼紙 SVG','贴纸 SVG','씰 SVG','ซีล SVG']);
   label('btnQuickCardPdf',['Front + back PDF','表裏 PDF','正反面 PDF','正反面 PDF','앞뒷면 PDF','หน้าและหลัง PDF']);
-  const ids = {sticker:'btnQuickStickerPng','card-back':'btnQuickBackPng'};
-  const outputMode = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace
-    ? (ui.selCompareFace===2 ? 'card-back' : 'card-front') : ui.mode;
-  const name = ui.mode==='sticker-back' ? pickEnJa('Seal Back PNG','シール裏面 PNG')
-    : ui.mode==='header-card' ? pickEnJa('Bag header PNG','ヘッダー PNG')
-    : ui.mode==='ofuda' ? pickEnJa('Ofuda PNG','お札 PNG')
-    : labEl(ids[outputMode] || 'btnQuickFrontPng').textContent;
+  const target = activePngTarget();
+  const pack = ['header-card','ofuda'].includes(target);
+  labEl('quickCardFiles').hidden = !['card-front','card-back','spread'].includes(target);
+  labEl('quickPackFiles').hidden = !pack;
+  const faces = {
+    sticker: ['Seal front','シール表','貼紙正面','贴纸正面','씰 앞면','ด้านหน้าซีล'],
+    'sticker-back': ['Seal back','シール裏','貼紙背面','贴纸背面','씰 뒷면','ด้านหลังซีล'],
+    pair: ['Both sides · side by side','表裏を横並び','正反面並排','正反面并排','앞뒷면 나란히','สองด้านเคียงกัน'],
+    'header-card': ['Bag header','ヘッダー','吊卡','吊卡','헤더','ป้ายหัวถุง'],
+    ofuda: ['Ofuda','お札','御札','御札','오후다','โอฟุดะ']
+  };
+  const name = faces[target] ? pickLocaleLabel(faces[target]) + ' PNG'
+    : labEl(target === 'card-back' ? 'btnQuickBackPng' : 'btnQuickFrontPng').textContent;
   labEl('lblExportActive').textContent = name;
-  labEl('btnQuickExport').hidden = !['header-card','ofuda'].includes(ui.mode);
+  if (pack) labEl('btnQuickExport').textContent = name;
+  label('btnQuickReleaseZip',['Complete release kit…','一式を書き出す…','完整發行包…','完整发行包…','전체 출시 키트…','ชุดเผยแพร่ทั้งหมด…']);
+  labEl('btnQuickReleaseZip').textContent += ' × ' + stickers.length;
 }
 
 function installArtSectionNav() {

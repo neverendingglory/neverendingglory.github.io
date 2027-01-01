@@ -474,6 +474,7 @@ body[data-theme] :is(#backingStudio,#studioKit,#sealBackStudio) {
 
 /* Seal editing is a Design Lab destination. Keep the internal switch for
    saved projects, keyboard commands and direct canvas editing. */
+#pressHeader #workspaceTabs [data-workspace=Lab],
 #pressHeader #workspaceTabs [data-workspace=Studio],
 #pressHeader #workspaceTabs #sealEditorDone {display:none!important}
 body[data-workspace=Studio] #pressHeader #workspaceTabs #sealEditorDone {
@@ -530,6 +531,14 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
     color:var(--ink);background:transparent;border:1px solid transparent;border-radius:3px
   }
   #pressHeader #createStepNav button::before {display:none}
+  body.createBilingual #pressHeader #createStepNav button[data-jp] {
+    white-space:nowrap;padding-inline:clamp(5px,calc(2vw - 20px),18px)
+  }
+  body.createBilingual #pressHeader #createStepNav button[data-jp]::after {
+    content:attr(data-jp);margin-inline-start:.5em;font:500 .84em/1 var(--hp-ui);
+    letter-spacing:.05em;color:color-mix(in srgb,var(--red) 80%,var(--muted))
+  }
+  body.createBilingual #pressHeader #createStepNav button[aria-current=step]::after {color:var(--sheet)}
   #pressHeader :is(#createStepNav,#colourSubjects) button:hover {border-color:var(--red)}
   #pressHeader #createStepNav button[aria-current=step],#pressHeader #colourSubjects button[aria-pressed=true] {background:var(--red);color:var(--on-red)}
   #pressLab.lab-home:not(.production-print) > header {display:none!important}
@@ -701,11 +710,6 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
 .creatureSwatches {grid-column:2;align-self:start;display:flex;gap:4px}
 .creatureSwatches i {flex:1;max-width:26px;height:clamp(12px,2vh,22px);border:1px solid #80705045;border-radius:2px}
 #creatureColours[aria-busy] {cursor:progress}
-@media (max-height:810px) {
-  #createAppearance section:has(#createArtPalettes:not([hidden])) #creatureColours button {
-    --head-size:clamp(38px,calc(9vh - 14px),58px);padding-block:3px
-  }
-}
 @media (max-height:680px) {
   #createAppearance #creatureColours {gap:5px}
   #creatureColours button {--head-size:clamp(46px,9vh,60px);padding-block:4px}
@@ -1089,7 +1093,7 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
   body[data-create-step=foil] #createAppearance {container:foilPanel / size}
   #createEffects > header,#createSound > #soundTitle {display:none}
   #createAppearance #createEffects .effectGrid {grid-template-rows:repeat(3,clamp(64px,calc(33cqh - 84px),166px))}
-  #createAppearance #createSound .soundChoices {grid-template-rows:repeat(2,clamp(88px,calc(50cqh - 113px),270px));margin:0}
+  #createAppearance #createSound .soundChoices {grid-template-rows:repeat(2,clamp(88px,calc(50cqh - 134px),270px));margin:0}
   #createAppearance :is(#createEffects .effectGrid,#createSound .soundChoices) button {
     grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0
   }
@@ -1117,6 +1121,12 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
   #studioSidebar #compactToolsBar #foilSamples97 + .sampleDots[hidden] {display:none}
   #createAppearance #createSound .soundChoices button {position:relative;display:grid;place-items:center;min-width:0;padding:5px 1px;font-size:12px}
   #createAppearance #createSound .soundChoices svg {display:block;width:100%;height:100%}
+  #createSound .soundAngle:not([hidden]) {
+    display:grid;grid-template-columns:auto minmax(0,1fr) 4em;align-items:center;
+    gap:8px;margin-top:10px;font:600 14px var(--hp-ui)
+  }
+  #createSound .soundAngle input {width:100%;min-width:0;accent-color:var(--red)}
+  #createSound .soundAngle output {text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
   #createSound .soundChoices [aria-pressed=true]::after {
     content:'✓';position:absolute;right:-2px;bottom:-3px;border-radius:50%;color:white;
     background:var(--red);width:17px;height:17px;line-height:17px
@@ -1188,7 +1198,6 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
     #createAppearance #createCustomCreatureInks .borderWheel {gap:5px;padding:0}
     #createAppearance #createCustomCreatureInks .wheelSwatch::before {height:23px}
     #createAppearance #createCustomCreatureInks .inkTools :is(input,button) {height:30px}
-    #createAppearance #createArtPalettes {display:none}
   }
   #createAppearance #createCustomCreatureInks .inkTools {gap:6px}
   #createAppearance #createCustomCreatureInks .inkTools button {padding:3px 6px}
@@ -1264,4 +1273,109 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
 
     #studioSidebar #compactToolsBar #createBorder .cornerHeader button[data-seal-tool] {flex:none;white-space:nowrap}
   }
+}
+
+/* Lettering Studio • 文字工房 */
+#pressLab .typo75-wrap [hidden] {display:none!important}
+#pressLab .typo75-wrap {max-width:1920px;margin-inline:auto}
+#pressLab .typo75-layout {grid-template-columns:minmax(0,1fr);gap:clamp(10px,1vw,20px)}
+#pressLab .typo75-wrap :is(.typo75-preview-col,.typo75-browser-col) {
+  position:static;gap:12px;min-height:0;min-width:0;background-image:var(--hp-fibre)
+}
+#pressLab .typo75-wrap :is(.letterStack,#letterLayout,#letterSingle) {
+  display:flex;flex-direction:column;gap:10px;min-width:0
+}
+#pressLab .typo75-wrap .letterTabs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px
+}
+body[data-theme] #pressLab .letterTabs button {
+  padding:5px 2px;min-width:0;min-height:40px;white-space:normal;
+  font:600 clamp(12px,.78vw,15px)/1.22 var(--hp-ui);border:1px solid var(--hp-brass-rule)
+}
+#pressLab .letterTabs small {display:block;letter-spacing:.1em;color:var(--red);font-size:12px}
+body[data-theme] #pressLab :is(.letterTabs button,#letterCompare)[aria-pressed=true] {
+  background:var(--red);color:var(--on-red);border-color:var(--red)
+}
+#pressLab .letterTabs [aria-pressed=true] small {color:inherit}
+#pressLab .typo75-wrap :is(.letterStack,.typo75-text-inputs) label:not(.typo75-check) {
+  display:grid;gap:4px;font:600 13px/1.35 var(--hp-ui);color:var(--ink);min-width:0
+}
+#pressLab .typo75-wrap :is(.typo75-check,.typo75-fx-grid label,.typo75-extra summary) {font-size:13px}
+#pressLab .typo75-wrap :is(input:not([type=checkbox]),select) {width:100%;min-width:0;box-sizing:border-box}
+#pressLab .typo75-wrap :is(input[type=text],input[type=search],select) {min-height:33px;font-size:14px}
+#pressLab .typo75-wrap .letterColours {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#pressLab .letterColours input {height:40px;cursor:pointer}
+#pressLab .letterColours label {align-content:space-between}
+#pressLab .typo75-wrap input[type=range] {accent-color:var(--red)}
+#pressLab .typo75-wrap :is(.letterProof,#letterSingle,.typo75-live-seal) {min-height:0;min-width:0}
+#pressLab .typo75-wrap .typo75-live-seal {
+  background:var(--wash) var(--hp-fibre);flex:1;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)
+}
+#pressLab .typo75-wrap .typo75-live-seal svg {max-width:none;height:100%;max-height:100%;width:100%}
+#pressLab .typo75-wrap .typo38-compare-grid {grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#pressLab .typo75-wrap .typo38-compare-seal {max-height:none}
+#pressLab .typo75-wrap .typo75-script-tabs {flex-wrap:wrap;gap:4px}
+#pressLab .typo75-wrap .typo75-script-tabs button {padding:4px 7px;font-size:12px}
+#pressLab .letterSearch {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#pressLab .typo75-wrap :is(.typo75-font-grid,.typo75-treatments-grid) {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:7px
+}
+body[data-theme] #pressLab .typo75-wrap :is(.typo75-font-card,.typo75-treat-card) {
+  min-width:0;min-height:0;padding:6px;gap:4px
+}
+#pressLab .typo75-wrap .typo75-font-top {flex-wrap:wrap}
+#pressLab .typo75-wrap .typo75-font-meta small {display:none}
+#pressLab .typo75-wrap .typo75-font-meta strong {overflow-wrap:anywhere}
+#pressLab .typo75-wrap .typo75-treat-svg svg {max-height:57px}
+#pressLab .typo75-wrap .typo75-treat-svg {width:100%}
+#pressLab .typo75-wrap .letterPages,#pressLab .letterPages .sampleDots {
+  display:flex;justify-content:center;align-items:center;gap:6px
+}
+#pressLab .letterPages .sampleDots {flex-wrap:wrap}
+#pressLab .typo75-wrap .letterPages button {padding:0 10px;font-size:22px;background:transparent;border:0}
+#pressLab .letterPages output {font:500 12px var(--hp-ui);white-space:nowrap}
+@media (min-width:1200px) {
+  #pressLab > section:has(> .typo75-wrap) {padding:6px 18px 14px;box-sizing:border-box}
+  #pressLab .typo75-wrap {height:100%;gap:10px}
+  #pressLab .typo75-layout {
+    flex:1;min-height:0;align-items:stretch;
+    grid-template-columns:minmax(290px,22%) minmax(0,1fr) minmax(355px,28%)
+  }
+  #pressLab .typo75-layout > :is(aside,.letterProof) {overflow:auto;scrollbar-width:thin}
+  #pressLab .typo75-wrap #letterSingle {height:100%}
+  #pressLab .typo75-wrap .typo75-live-seal {min-height:240px}
+  #pressLab .typo75-wrap .letterTabs {position:sticky;top:0;background:var(--sheet);z-index:2}
+  #pressLab .typo75-wrap .typo75-browser-col {container:letterBrowser / size}
+  @container letterBrowser (min-height:760px) {
+    #pressLab .typo75-wrap .typo75-font-meta small {display:block}
+  }
+  @container letterBrowser (max-height:650px) {
+    #pressLab .typo75-wrap .letterStack {gap:6px}
+    #pressLab .typo75-wrap .typo75-font-top .typo38-style-badge {display:none}
+    #pressLab .typo75-wrap .typo75-treat-svg svg {max-height:36px}
+  }
+}
+
+/* Project and output menus share the print desk's ruled section headings. */
+#pressHeader #menuFilesPopover { width:280px; overflow-y:auto; }
+#pressHeader #menuExportPopover:popover-open {
+  display:grid; width:510px; grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start; gap:10px;
+}
+#pressHeader #menuExportPopover .outputColumn + .outputColumn { padding-left:10px; border-left:1px solid var(--line); }
+#pressHeader #menuExportPopover :is([hidden],button.hidden) { display:none!important; }
+#pressHeader #menuExportPopover #lblExportActive { display:block; padding:2px 8px; font-size:12px; color:var(--red); }
+#pressHeader #menuFilesPopover strong, #pressHeader #menuExportPopover strong {
+  display:block; padding:7px 8px 4px; font-size:13px; font-weight:700; color:var(--red);
+}
+html:lang(en) #pressHeader [data-menu-jp]::after {
+  content:attr(data-menu-jp); margin-left:8px; color:var(--red); font-size:11px; letter-spacing:.1em;
+}
+#pressHeader #menuMaintenance { margin-top:5px; border-top:1px solid var(--line); }
+#pressHeader #menuMaintenance summary { cursor:pointer; padding:7px 8px; font-weight:600; }
+#pressHeader #menuMaintenance summary:hover { background:var(--wash); }
+#pressHeader #menuFilesPopover :focus-visible { outline:2px solid var(--red); outline-offset:-2px; }
+@media (max-width:540px) {
+  #pressHeader #menuExportPopover:popover-open { grid-template-columns:1fr; }
+  #pressHeader #menuExportPopover .outputColumn + .outputColumn { padding-left:0; border-left:0; }
 }

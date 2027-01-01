@@ -56,12 +56,15 @@ with sync_playwright() as w:
         p.click('#btnResetLetteringFx')
         assert p.evaluate("stickers[0].plateShift === 0 && stickers[0].shadowOffset === 0")
 
-        # 3. Verify Create mode Auto-match shows Keep Gold / Keep Ink pin chips
+        # Apply the matched colours directly without mounting a palette tray.
         p.click('#workspaceTabs [data-workspace="Create"]')
         p.click('#btnCreateAutoMatch')
-        p.wait_for_selector('.art-pal-pin[data-pin-key="gold"]')
-        p.click('.art-pal-pin[data-pin-key="gold"]')
-        assert p.get_attribute('.art-pal-pin[data-pin-key="gold"]', 'aria-pressed') == 'true'
+        p.wait_for_selector('#btnCreateAutoMatch:enabled')
+        assert not p.locator('#createArtPalettes').count()
+        assert p.evaluate('''async () => {
+            const s = stickers[ui.activeIdx], pal = await samplePaletteFromHead(getStickerArtUrl(s));
+            return pal && ['col1','col2','accent'].every(key => s[key] === pal[key]);
+        }''')
 
         # 4. Verify Collection Wall Front/Back toggle
         p.click('#btnHeaderMenu')

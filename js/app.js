@@ -686,9 +686,6 @@ function init() {
   }
 
   // Roll random sofubi store + toy names, Shuffle Style & Undo/Redo controls
-  document.getElementById('btnRollNames').addEventListener('click', () => {
-    applySofubiIdentity(generateSofubiIdentity(), false);
-  });
   let _shuffleCompareState = null;
   function showShuffleComparePill(label, beforeSnap, afterSnap) {
     _shuffleCompareState = { showingBefore: false, beforeSnap, afterSnap };
@@ -1697,7 +1694,6 @@ function init() {
       await studioPrompt('Copy diagnostics report:', txt, 'Studio Diagnostics', { readOnly: true, multiline: true });
     }
   });
-  document.getElementById('btnOpenStartScreen')?.addEventListener('click', openStartScreen);
   document.getElementById('btnCloseStartScreen')?.addEventListener('click', closeStartScreen);
   document.addEventListener('click', (e) => {
     if (e.target.closest?.('#btnCreateStartScreen')) {
@@ -1727,22 +1723,22 @@ function init() {
     {
       sel: '#workspaceTabs',
       title: '1. Workspaces · 作業モード',
-      body: 'Start in Create. Open Design Lab for the Seal editor, artwork, lettering and packaging. Done returns to Create.',
+      body: 'Create your seal, then use Finish to download it. Menu → Advanced tools opens Design Lab for specialist editing.',
     },
     {
       sel: '#headerViewModes',
       title: '2. Live Proof Views · 試刷ビュー',
-      body: 'Inspect Full Kit, 48×48 Seal, Japanese Ura-Seal Back, Card Front/Back, Bag Header, or Ofuda Strip with real millimeter rulers. Press F for Fit or 0 for 1:1 physical size.',
+      body: 'Switch between Front, Back and Both sides to check the active seal.',
     },
     {
       sel: '#studioSidebar',
-      title: '3. Creature Builder & Inspector · 編集パネル',
-      body: 'Upload or paste (Ctrl+V) artwork, open Browse creatures and choose Builder for bodies & props, switch plates, and dial in borders, foils, and Japanese typography.',
+      title: '3. Create steps · 編集パネル',
+      body: 'Start with Creature, choose Foil and Border, then edit Seal Back. Each step updates the preview.',
     },
     {
       sel: '#btnHeaderExport',
-      title: '4. Packaging & Export Wizard · 入稿書き出し',
-      body: 'Launch the Guided Export Wizard for DPI/bleed checks, 1:1 scissor proofs, Tuck-Box dielines, Pack Reveal GIFs, or a Complete Release Kit (.ZIP).',
+      title: '4. Export · 入稿書き出し',
+      body: 'Use Export for seal files, artwork, print proofs and sharing. Guided export helps you review settings.',
     },
   ];
   let tourIdx = 0;

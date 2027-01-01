@@ -7,7 +7,6 @@ function syncOutputLabels() {
     ? pickEnJa('Transparent seal PNG', '透過シール PNG')
     : pickEnJa('Seal PNG with background', '背景付きシール PNG');
   png.textContent = name;
-  labEl('btnQuickStickerPng').textContent = name;
 }
 
 function showPromoFormats() {

@@ -184,8 +184,8 @@ with sync_playwright() as pw:
             assert page.is_visible('#appearanceTitle') == (i in (2,4))
             if i==1:
                 assert page.locator('#createBrightness').bounding_box()['y'] > page.locator('#foilSamples97').bounding_box()['y']
-                assert page.locator('#createSound .soundChoices svg').count() == 13
-                assert page.locator('#createEffects .effectGrid use').count() == 12
+                assert page.locator('#createSound .soundChoices svg').count() == 23
+                assert page.locator('#createEffects .effectGrid use').count() == 20
                 page.click('#createEffects [data-effect=speedlines]')
                 assert page.locator('#createEffects .effectGrid button:visible').count() == 9
                 page.click('#createEffects .effectPager button:last-child')
@@ -199,10 +199,15 @@ with sync_playwright() as pw:
                         return [s.artX,s.artY,s.comicSoundX,s.comicSoundY];
                     }''')
                 page.click('#foilSubjects button:first-child')
-                assert page.locator('#createEffects .effectGrid button:visible').count() == 4
+                assert page.locator('#createEffects .effectGrid button:visible').count() == 9
+                page.click('#createEffects .effectPager button:last-child')
+                assert page.locator('#createEffects .effectGrid button:visible').count() == 3
                 assert page.locator('#createEffects [data-effect=speedlines]').get_attribute('aria-pressed') == 'true'
                 callout.click()
                 assert page.is_visible('#createSound')
+                assert not callout.locator('polygon').count()
+                page.locator('#createSound .soundAngle input').press('ArrowRight')
+                assert 'rotate(1 ' in callout.get_attribute('transform')
                 original_position = placement()
                 rect = callout.bounding_box()
                 x, y = rect['x']+rect['width']/2, rect['y']+rect['height']/2
@@ -272,7 +277,8 @@ with sync_playwright() as pw:
                 assert page.input_value('#create-titleInk1') == before[0]
                 page.click('#colourSubjects button:first-child')
                 page.click('#btnCreateAutoMatch')
-                page.wait_for_selector('#createArtPalettes .art-pal-chip')
+                page.wait_for_selector('#btnCreateAutoMatch:enabled')
+                assert not page.locator('#createArtPalettes').count()
                 page.click('.customCreatureSwatches .wheelSwatch')
                 assert not page.is_visible('#createCustomCreatureInks .inkGreys')
                 assert page.locator(right).evaluate('el=>el.scrollHeight <= el.clientHeight+1')
@@ -343,7 +349,9 @@ with sync_playwright() as pw:
         page.click('#workspaceTabs [data-workspace=Create]')
         panels(True,True)
         assert page.get_attribute('#createAppearance [data-ura-stock=sky]','aria-pressed')=='true'
-        page.click('#workspaceTabs [data-workspace=Lab]')
+        assert not page.is_visible('#workspaceTabs [data-workspace=Lab]')
+        page.click('#btnHeaderMenu')
+        page.click('#btnMenuDesignLab')
         assert not page.is_visible('#pressLab > header')
         assert page.is_visible('#pressLab .is-home63')
         page.click('#workspaceTabs [data-workspace=Create]')

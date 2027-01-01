@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 exe = os.getenv('CHROMIUM') or next((Path.home() / 'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'), None)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=exe, args=['--disable-background-networking'])
-    for width, height in [(1920, 1080), (390, 844)]:
+    for width, height in [(2560, 1600), (1920, 1080)]:
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.context.set_offline(True)
         errors = []
@@ -15,18 +15,29 @@ with sync_playwright() as pw:
         page.set_default_timeout(12000)
         page.goto((ROOT / 'index.html').as_uri())
         page.wait_for_selector('#previewMount svg')
-        page.click('#createStepNav button:nth-child(2)')
+        page.click('#createStepNav [data-step="1"]')
+        page.click('#colourSubjects button:last-child')
         original = page.evaluate('stickers[ui.activeIdx].titleText')
         old = page.evaluate('stickers[ui.activeIdx].titleY')
         page.click('[data-seal-tool="Name lettering"]')
         page.wait_for_selector('#typoLiveSeal75 svg')
         assert page.input_value('#inpTypoTitle75') == original
         assert float(page.input_value('#typoExtra_titleY')) == old
-        page.locator('.typo75-extra summary').first.click()
+        assert not page.is_visible('#typoCompareDock38')
+        page.fill('#jp29', '虎')
+        page.select_option('#mode29', 'ja')
+        page.fill('#reading29', 'とら')
+        page.click('#letterCompare')
+        assert page.is_visible('#typoCompareDock38')
+        page.click('#letterCompare')
+        page.select_option('#mode29', 'latin')
+        page.click('[aria-controls="letterInks"]')
         page.select_option('#typoExtra_titleFill', 'gold')
-        page.fill('#typoExtra_titleY', '200')
         page.check('#typoExtra_titleJitter')
-        page.locator('.typo75-extra summary').nth(1).click()
+        page.click('[aria-controls="letterLayout"]')
+        page.fill('#typoExtra_titleY', '200')
+        page.click('[aria-controls="letterDetails"]')
+        page.click('#letterDetails summary')
         page.check('#typoExtra_showPlate')
         page.fill('#typoExtra_plateText', 'TEST SEAL')
         assert page.evaluate('stickers[ui.activeIdx].titleY') == old
@@ -35,6 +46,7 @@ with sync_playwright() as pw:
         page.wait_for_function('!pressLab.open')
         assert page.evaluate("(()=>{const s=stickers[ui.activeIdx];return s.titleFill==='gold'&&s.titleY===200&&s.titleJitter&&s.showPlate&&s.plateText==='TEST SEAL'})()")
         assert page.evaluate('stickers[ui.activeIdx].titleText') == original
+        assert page.evaluate("stickers[ui.activeIdx].jpName29 === '虎' && stickers[ui.activeIdx].reading29 === 'とら'")
         assert not errors, errors
         print(f'{width}x{height} passed', flush=True)
         page.close()

@@ -3410,6 +3410,11 @@ function installLabShell(open, dlg) {
     if (ui.autoFit) requestAnimationFrame(applyFitZoom);
   });
   const tabs = labEl('workspaceTabs').querySelectorAll('button');
+  labEl('btnMenuDesignLab').onclick = () => {
+    labEl('menuFilesPopover').hidePopover();
+    labEl('btnHeaderMenu').focus();
+    open('Home');
+  };
   const done = makeLabButton('Done', () => document.querySelector('#workspaceTabs [data-workspace=Create]').click());
   done.id = 'sealEditorDone';
   done.type = 'button';

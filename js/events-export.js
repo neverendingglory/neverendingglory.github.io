@@ -128,6 +128,92 @@ function notifyStandaloneSvgExport(svgStr, okMsg) {
   toast(okMsg);
 }
 
+function activePngTarget() {
+  if (pairedSealView()) return 'pair';
+  if (ui.mode === 'sticker' && ui.stickerCompare && ui.selCompareFace)
+    return ui.selCompareFace === 2 ? 'card-back' : 'card-front';
+  return ui.mode;
+}
+
+async function sealPairPng(index,res,bleed,transparent,art) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const front = await createImageBitmap(await makeStickerPng(index,res,bleed,transparent,art));
+  try {
+    canvas.width = front.width * 2;
+    canvas.height = front.height;
+    ctx.drawImage(front,0,0);
+  } finally { front.close(); }
+  const back = await createImageBitmap(await makeStickerBackPng(index,res,bleed));
+  try {
+    ctx.drawImage(back,canvas.width/2,0);
+  } finally { back.close(); }
+  return canvasToPngBlobSafe(canvas);
+}
+
+async function downloadSealPair(index,res,bleed) {
+  const name = pressName(stickers[index],index);
+  await ensureLib('JSZip','vendor/jszip.min.js');
+  const zip = new JSZip();
+  zip.file(name + '_front.png',await makeStickerPng(index,res,bleed,false,true));
+  zip.file(name + '_back.png',await makeStickerBackPng(index,res,bleed));
+  downloadBlob(await zip.generateAsync({type:'blob'}),name + '_both.zip');
+}
+
+async function renderActivePlatePng(clipboard = false) {
+  const target = activePngTarget();
+  const index = ui.activeIdx;
+  if (['sticker','sticker-back','pair'].includes(target)) {
+    const res = clipboard ? 1024 : Number(labEl('selStickerRes').value) || 2048;
+    const bleed = !!ui.stickerBleed;
+    const name = pressName(stickers[index],index);
+    const pixels = stickerPngPixels68(res,bleed);
+    if (target === 'pair') return {
+      blob: await sealPairPng(index,res,bleed,ui.exportTransparent,ui.exportArt),
+      filename: name+'_both_'+(2*pixels)+'x'+pixels+'.png', label:'Both sides PNG'
+    };
+    const back = target === 'sticker-back';
+    return {
+      blob: back ? await makeStickerBackPng(index,res,bleed) : await makeStickerPng(index,res,bleed),
+      filename: name+(back ? '_back_' : '_front_')+pixels+'px.png',
+      label: back ? 'Seal back PNG' : 'Seal front PNG'
+    };
+  }
+  if (target === 'header-card') {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !clipboard && !!ui.packBleed;
+    const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
+    toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
+    return {
+      blob: await makeHeaderCardPng(300, bleed),
+      filename: `${slug}_HeaderCard_${tag}_300dpi.png`,
+      label: 'Header Card PNG',
+    };
+  } else if (target === 'ofuda') {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !clipboard && !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
+    return {
+      blob: await makeOfudaStripPng(300, bleed),
+      filename: `${slug}_OfudaStrip_${tag}_300dpi.png`,
+      label: 'Ofuda Strip PNG',
+    };
+  } else {
+    const dpi = clipboard ? 300 : parseInt(document.getElementById('selCardDpi').value, 10) || 600;
+    const bleed = !clipboard && document.getElementById('chkCardBleed').checked;
+    const side = target === 'card-back' ? 'back' : 'front';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast('Embedding fonts & rendering Card PNG…');
+    return {
+      blob: await makeCardPng(side, dpi, bleed),
+      filename: `${slug}_Card_${side}_${dpi}dpi.png`,
+      label: `Card ${side} PNG`,
+    };
+  }
+}
+
 function initExportEvents() {
   const bPs1 = document.getElementById('btnApplyPrintShop1');
   if (bPs1)
@@ -293,73 +379,16 @@ function initExportEvents() {
     }
     try {
       toast('Rendering PNG to clipboard…');
-      const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
-      let blob = null;
-      if (ui.mode === 'sticker' && !comparison) {
-        blob = await makeStickerPng(ui.activeIdx, 1024);
-      } else if (ui.mode === 'header-card') {
-        blob = await makeHeaderCardPng(300, false);
-      } else if (ui.mode === 'ofuda') {
-        blob = await makeOfudaStripPng(300, false);
-      } else {
-        const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
-        blob = await makeCardPng(side, 300, false);
-      }
+      const {blob} = await renderActivePlatePng(true);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       toast('Copied PNG to clipboard!');
     } catch (err) {
       console.warn('Clipboard copy failed:', err);
-      toast('Clipboard blocked — use Quick Export PNG');
+      toast('Could not copy the image. Use Export to download it.');
     }
   });
 
-  async function renderActivePlatePng() {
-    const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
-    if (ui.mode === 'sticker' && !comparison) {
-      const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
-      const s = stickers[ui.activeIdx];
-      toast('Embedding fonts & rendering PNG…');
-      return {
-        blob: await makeStickerPng(ui.activeIdx, res),
-        filename: `${s.titleText}_${s.badgeNum}_${res}px.png`,
-        label: 'Seal PNG',
-      };
-    } else if (ui.mode === 'header-card') {
-      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
-      const bleed = !!ui.packBleed;
-      const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
-      toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
-      return {
-        blob: await makeHeaderCardPng(300, bleed),
-        filename: `${slug}_HeaderCard_${tag}_300dpi.png`,
-        label: 'Header Card PNG',
-      };
-    } else if (ui.mode === 'ofuda') {
-      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
-      const bleed = !!ui.packBleed;
-      const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
-      const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
-      toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
-      return {
-        blob: await makeOfudaStripPng(300, bleed),
-        filename: `${slug}_OfudaStrip_${tag}_300dpi.png`,
-        label: 'Ofuda Strip PNG',
-      };
-    } else {
-      const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
-      const bleed = document.getElementById('chkCardBleed').checked;
-      const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
-      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
-      toast('Embedding fonts & rendering Card PNG…');
-      return {
-        blob: await makeCardPng(side, dpi, bleed),
-        filename: `${slug}_Card_${side}_${dpi}dpi.png`,
-        label: `Card ${side} PNG`,
-      };
-    }
-  }
-
-  // Quick Export PNG
+    // Quick Export PNG
   bindExportClick('btnQuickExport', 'Exporting…', async () => {
     const out = await renderActivePlatePng();
     downloadBlob(out.blob, out.filename);
@@ -378,6 +407,19 @@ function initExportEvents() {
   }
 
   // Sticker exports
+  for (const id of ['btnQuickStickerPng','btnQuickTransparent','btnQuickSealBack','btnQuickPairZip']) {
+    bindExportClick(id,'Rendering…',async () => {
+      const i = ui.activeIdx;
+      const res = Number(labEl('selStickerRes').value) || 2048;
+      const bleed = !!ui.stickerBleed;
+      if (id === 'btnQuickPairZip') return downloadSealPair(i,res,bleed);
+      const back = id === 'btnQuickSealBack', transparent = id === 'btnQuickTransparent';
+      const name = pressName(stickers[i],i) + (back ? '_back' : transparent ? '_transparent' : '_front');
+      const blob = back ? await makeStickerBackPng(i,res,bleed) : await makeStickerPng(i,res,bleed,transparent,true);
+      downloadBlob(blob,name+'_'+stickerPngPixels68(res,bleed)+'px.png');
+    });
+  }
+
   bindExportClick('btnExpStickerPng', 'Rendering PNG…', async () => {
     const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
     const s = stickers[ui.activeIdx];

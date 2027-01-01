@@ -23,6 +23,33 @@ function loadProjectJsonFile(file) {
   reader.readAsText(file);
 }
 
+async function importStudioFont(file) {
+  const buf = await file.arrayBuffer();
+  const family =
+    file.name
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-zA-Z0-9 _-]/g, '')
+      .trim() || 'CustomFont';
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const format =
+    ext === 'woff2' ? 'woff2' : ext === 'woff' ? 'woff' : ext === 'otf' ? 'opentype' : 'truetype';
+  const mime =
+    ext === 'woff2'
+      ? 'font/woff2'
+      : ext === 'woff'
+        ? 'font/woff'
+        : ext === 'otf'
+          ? 'font/otf'
+          : 'font/ttf';
+  const dataUrl = `data:${mime};base64,${arrayBufferToBase64(buf)}`;
+  const face = new FontFace(family, buf);
+  await face.load();
+  document.fonts.add(face);
+  LOCAL_FONTS.unshift({ family, weight: 400, url: null, dataUrl, format });
+  populateFontDropdowns();
+  return family;
+}
+
 function initMediaEvents() {
   const openMonstersTab = () => {
     ui.sidebarPanel = 'sticker';
@@ -32,12 +59,8 @@ function initMediaEvents() {
   };
 
   document
-    .getElementById('btnStageAddHead')
-    .addEventListener('click', () => document.getElementById('inpArtFile').click());
-  document
     .getElementById('btnStageBulkHeads')
     .addEventListener('click', () => document.getElementById('inpBulkArt').click());
-  document.getElementById('btnStageJumpFilters').addEventListener('click', openMonstersTab);
 
   const reprocessActiveArt = async () => {
     const s = stickers[ui.activeIdx];
@@ -536,29 +559,7 @@ function initMediaEvents() {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const buf = await file.arrayBuffer();
-      const family =
-        file.name
-          .replace(/\.[^.]+$/, '')
-          .replace(/[^a-zA-Z0-9 _-]/g, '')
-          .trim() || 'CustomFont';
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const format =
-        ext === 'woff2' ? 'woff2' : ext === 'woff' ? 'woff' : ext === 'otf' ? 'opentype' : 'truetype';
-      const mime =
-        ext === 'woff2'
-          ? 'font/woff2'
-          : ext === 'woff'
-            ? 'font/woff'
-            : ext === 'otf'
-              ? 'font/otf'
-              : 'font/ttf';
-      const dataUrl = `data:${mime};base64,${arrayBufferToBase64(buf)}`;
-      const face = new FontFace(family, buf);
-      await face.load();
-      document.fonts.add(face);
-      LOCAL_FONTS.unshift({ family, weight: 400, url: null, dataUrl, format });
-      populateFontDropdowns();
+      const family = await importStudioFont(file);
       const target = e.target.dataset.fontTarget || 'sTitleFont';
       const property = {sKanjiFont:'kanjiFont', sBadgeFont:'badgeFont'}[target] || 'titleFont';
       stickers[ui.activeIdx][property] = family;

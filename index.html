@@ -62,7 +62,7 @@
     <div id="workspaceTabs" role="group" aria-label="Workspace">
           <button type="button" data-workspace="Create">Create</button>
           <button type="button" data-workspace="Studio" hidden>Seal editor</button>
-          <button type="button" data-workspace="Lab">Design Lab</button>
+          <button type="button" data-workspace="Lab" hidden>Design Lab</button>
           <button type="button" data-workspace="Finish">Finish</button>
         </div>
     <select hidden style="display:none" aria-label="Workspace" id="selWorkspace"><option value="Create">Create</option><option value="Studio">Studio</option><option value="Lab">Design Lab</option><option value="Finish">Finish</option></select>
@@ -117,56 +117,71 @@
   </div>
   <div popover id="menuFilesPopover" class="header-popover">
     <div id="phoneTools73" role="group" aria-label="Editing tools" hidden></div>
-    <strong class="menu-sec-lbl">Project</strong>
-    <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Choose format…</button>
-    <button id="btnSaveJsonMobile" title="Download complete project as a portable .JSON file">Save project</button>
-    <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
+    <strong id="menuProject" data-menu-jp="作品">Project</strong>
+    <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New project</button>
     <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
           <span id="lblLoadJsonText">Open project</span>
           <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
-    <button id="btnDownloadSelfContainedHtml" type="button" title="Save an offline copy with this project's artwork">Save portable HTML</button>
-    <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
+    <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">My projects</button>
+    <button id="btnSaveJsonMobile" title="Download complete project as a portable .JSON file">Save project</button>
     <hr>
-    <strong id="lblStageHeads" class="menu-sec-lbl">Artwork</strong>
+    <strong id="lblAdvancedTools" data-menu-jp="工房">Advanced tools</strong>
+    <button id="btnMenuDesignLab" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" aria-haspopup="dialog" aria-controls="pressLab">Design Lab 工房</button>
     <button id="btnMenuAssetLib89" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Browse artwork, logos, borders, crests, patterns, palettes &amp; materials in one visual library">Asset Library…</button>
-    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold" title="Upload artwork onto the active seal plate">+ Add Artwork</button>
-    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold" title="Import multiple artwork files across series plates">+ Bulk Artwork</button>
-    <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium" title="Jump to artwork cleanup, outline &amp; colour filters">Picker &amp; Filters</button>
-    <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
-    <span id="stageHeadStatus" class="font-mono text-[9.5px] text-sumi-muted hidden xl:inline">1 / 1 art</span>
+    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold" title="Import multiple artwork files across series plates">Bulk artwork import</button>
+    <button id="btnDownloadSelfContainedHtml" type="button" title="Save an offline copy with this project's artwork">Save portable HTML</button>
     <hr>
-    <strong class="menu-sec-lbl">Workbench</strong>
+    <strong id="menuPrefs" data-menu-jp="設定">Preferences</strong>
     <details id="workbenchAppearance">
       <summary id="appearanceSummary">Appearance</summary>
     </details>
-    <button id="btnOpenQuickTour" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Take a 4-step guided walkthrough of the studio">Quick Tour…</button>
     <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi flex items-center justify-between gap-2" title="Keyboard &amp; Mouse Shortcuts (?)"><span>Keyboard Shortcuts</span><kbd class="kbd-hint">?</kbd></button>
+    <button id="btnOpenQuickTour" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Take a 4-step guided walkthrough of the studio">Help · Quick tour</button>
+    <details id="menuMaintenance">
+      <summary id="menuMaintenanceLabel" data-menu-jp="保守">Maintenance</summary>
     <button id="btnOpenDiagnostics" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Inspect render performance, asset memory, and runtime errors">Diagnostics…</button>
     <button id="btnClearCacheUpdate" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Clear cached app files and reload the latest version (keeps saved projects)">Clear Cache &amp; Update</button>
+    </details>
   </div>
   <div popover id="menuExportPopover" class="header-popover">
-    <button data-files="art">Artwork files…</button>
-    <button data-files="ready">Print-ready files…</button>
-    <button data-files="promo">Social and promotional…</button>
-    <strong id="lblExportSticker"></strong>
-    <button data-output="btnExpStickerPng" id="btnQuickStickerPng" title="Download active seal as a high-resolution PNG">Seal PNG</button>
-    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg" title="Download active seal as a layered vector SVG">Seal SVG</button>
-    <strong id="lblExportCard"></strong>
+    <div class="outputColumn">
+      <strong id="lblExportSticker" data-menu-jp="シール">Seal</strong>
+      <button id="btnQuickStickerPng">Front PNG</button>
+      <button id="btnQuickSealBack">Back PNG</button>
+      <button id="btnQuickPairZip">Both sides (ZIP)</button>
+      <strong id="lblOutputArt" data-menu-jp="原画">Artwork</strong>
+      <button id="btnQuickTransparent">Transparent front PNG</button>
+      <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg">Front SVG</button>
+      <button data-output="btnExpStickerBackSvg" id="btnQuickSealBackSvg">Back SVG</button>
+      <button data-output="btnExpStickerPsd" id="btnQuickSealPsd">Layered front PSD</button>
+      <button data-files="art" id="btnAllArtworkFiles">All artwork files…</button>
+      <div id="quickCardFiles" hidden>
+        <strong id="lblExportCard" data-menu-jp="台紙">Backing card</strong>
     <button data-output="btnExpFrontPng" id="btnQuickFrontPng" title="Download 63×88 mm backing card front PNG">Card front PNG</button>
     <button data-output="btnExpBackPng" id="btnQuickBackPng" title="Download 63×88 mm backing card back PNG">Card back PNG</button>
     <button data-output="btnExpCardPdf" id="btnQuickCardPdf" title="Download 2-page front &amp; back backing card PDF">Front + back PDF</button>
-    <strong id="lblExportSeries"></strong>
-    <button data-files="kit" id="btnQuickReleaseZip" title="Download complete print release package (.ZIP)">Release ZIP</button>
-    <button id="btnOpenExportWizard" type="button" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold" title="Open step-by-step guided print &amp; social export wizard">Guided export</button>
-    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Download coordinated Instagram &amp; shop promo images (.ZIP)">Social Launch Kit (.ZIP)</button>
-    <button id="btnCopyStyleLink" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy a compact URL sharing colours, border, font, and foil (no images)">Copy Style Link</button>
-    <strong id="lblExportActive"></strong>
-    <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide" title="Export the currently displayed product as PNG">
-          Quick Export PNG
-        </button>
+      </div>
+      <div id="quickPackFiles" hidden>
+        <strong id="lblExportPack" data-menu-jp="包装">Packaging</strong>
+        <button id="btnQuickExport">Quick Export PNG</button>
+      </div>
+    </div>
+    <div class="outputColumn">
+      <strong id="lblOutputPrint" data-menu-jp="印刷">Print</strong>
+      <button id="btnReadyFiles" data-files="ready">Print-ready files…</button>
+      <button id="btnProofSheets" data-files="proof">Proof sheets…</button>
+      <strong id="lblOutputShare" data-menu-jp="共有">Share</strong>
+      <span id="lblExportActive"></span>
 <button id="btnCopyPng" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy active plate PNG directly to clipboard">Copy PNG</button>
 <button id="btnSharePng" type="button" class="hidden ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Share active plate PNG to Photos or apps">Share PNG</button>
+    <button id="btnCopyStyleLink" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy a compact URL sharing colours, border, font, and foil (no images)">Copy Style Link</button>
+      <button id="btnPromoFiles" data-files="promo">Social images &amp; motion…</button>
+      <strong id="lblExportSeries" data-menu-jp="詳細">Advanced</strong>
+    <button id="btnOpenExportWizard" type="button" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold" title="Open step-by-step guided print &amp; social export wizard">Guided export</button>
+    <button data-files="kit" id="btnQuickReleaseZip" title="Download complete print release package (.ZIP)">Complete release kit…</button>
+    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Download coordinated Instagram &amp; shop promo images (.ZIP)">Social Launch Kit (.ZIP)</button>
+    </div>
   </div>
   <div popover id="menuSeriesPopover" class="header-popover" aria-labelledby="lblSeriesPlates">
     <strong id="lblSeriesPlates" class="menu-sec-lbl">Series</strong>

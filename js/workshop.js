@@ -1380,11 +1380,8 @@ function installWorkshop() {
           if (menu.value === tab && dlg.open) renderCrestBrowserPanel(area, s);
         })
         .catch(showLabError);
-    if (tab === 'Lettering') {
-      if (room === 'title') return renderTypographyStudio75(area, s, () => renderLetteringPanel(area, s));
-      return renderLetteringPanel(area, s);
-    }
-    if (tab === 'Compare foils') return renderFoilComparePanel(area, s, comparisonStock).catch(showLabError);
+    if (tab === 'Lettering') return renderTypographyStudio75(area, s);
+  if (tab === 'Compare foils') return renderFoilComparePanel(area, s, comparisonStock).catch(showLabError);
     if (tab === 'Light table') return renderLightTablePanel(area, s).catch(showLabError);
     if (tab === 'Surfaces') return renderSurfacesPanel(area, s);
     if (tab === 'Vintage print') return renderVintagePrintPanel(area, s);
