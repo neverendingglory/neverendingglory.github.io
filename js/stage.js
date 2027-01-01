@@ -894,7 +894,7 @@ function renderStageNowBody() {
     });
     if (!productionSet) {
       info.textContent = stMm + ' × ' + stMm + ' mm · ' + document.getElementById('btnModeKit').textContent.trim();
-      const back = renderStickerBackSVG(s, 'pairback-', {showPeelSlit:ui.stickerBackSlit !== false});
+      const back = renderStickerBackSVG(s, 'pairback-', {showPeelSlit:showPeelPreview()});
       const side = (kind, label, html) => `
         <div class="specimen-col71 pair-side">
           <span class="pair-label">${escXml(document.getElementById(label).textContent.trim())}</span>
@@ -923,7 +923,7 @@ function renderStageNowBody() {
       includeBleed: !!ui.stickerBleed,
       includeGuides: showMarks && ui.stickerGuides,
       includeCropMarks: showMarks && ui.cropMarks,
-      showPeelSlit: ui.stickerBackSlit !== false,
+      showPeelSlit: showPeelPreview(),
       stockKey: ui.stickerBackStock || 'washi',
     });
     const sealWidth = plateWidth(measure.seal);
@@ -1086,7 +1086,7 @@ function renderStageNowBody() {
       includeBleed: !!ui.stickerBleed,
       includeGuides: showMarks && ui.stickerGuides,
       includeCropMarks: showMarks && ui.cropMarks,
-      showPeelSlit: ui.stickerBackSlit !== false,
+      showPeelSlit: showPeelPreview(),
       stockKey: ui.stickerBackStock || 'washi',
     });
     mount.innerHTML = `<div class="specimen-mount${cmykCls}" data-product-kind="sticker-back" style="${px(440)}">${svg}</div>`;

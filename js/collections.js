@@ -226,6 +226,10 @@ const STUDIO_COLLECTIONS = [
     'gold',
     'octagon',
   ],
+  // Append to preserve the numerical IDs of saved collections.
+  ['黄金勇者','Classic Hero','hanabishi','satinGold','makie','plateB','none','ffdf32','db2525','f7ce54','Dela Gothic One','pop','octagon'],
+  ['銀の魔王','Classic Demon','fire20','satinSilver','cover1880','raimon','none','ffdf18','bc152a','e5e8ef','Dela Gothic One','manga','octagon'],
+  ['昭和漫画','Retro Comic','kumo','pearl38','washi','plate46','none','ff5631','206ab3','ffe169','Dela Gothic One','showa','hanko-gourd'],
 ];
 function buildCollectionTheme(i, s) {
   const [
@@ -255,7 +259,7 @@ function buildCollectionTheme(i, s) {
     accent: CARD_PALETTES[palettePreset].baseBg,
     titleFont,
     titleFill,
-    titleInk1:null, titleInk2:null, titleTrimInk:null,
+    titleInk1:null, titleInk2:null, titleTrimInk:null, letterInks:null, comicSound:titleFill === 'showa',
     crestShape,
     roughBorder: [0, 1, 11].includes(i),
     titleHalftone: [0, 5, 6, 7].includes(i),
@@ -270,6 +274,13 @@ function buildCollectionTheme(i, s) {
     starburstCol: '#' + a,
     starburstOp: 23,
   });
+  if (['pop','manga','showa'].includes(titleFill)) {
+    Object.assign(style, {
+      layoutMode:'rails', borderW:0.7, cornerScale:0.75, accent:'#201923',
+      foilLift38:12, titleInk1:style.col1,
+      titleHalftone:false, cornerInlay:false
+    });
+  }
   return {
     name: ja + ' · ' + en,
     theme: true,
@@ -316,7 +327,7 @@ function writeStudioPref(key, val) {
 }
 const STYLE_FIELD_KEYS = {
   style:
-    'borderStyle cornerStyle cornerOverrides borderFill layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill titleInk1 titleInk2 titleTrimInk titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
+    'borderStyle cornerStyle cornerOverrides borderFill layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill letterInks comicSound titleInk1 titleInk2 titleTrimInk titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
   card: 'palettePreset baseBg accent gold patInk textCol frameStyle frameWidth pocketFrameStyle overlay pattern patOp groundStyle groundHalftone washiGrain headFont headEmblem backEmblem ofudaSize ofudaLayout ofudaStock ofudaBorder ofudaStampStyle ofudaWeathered ofudaFoldPos',
 };
 function extractStylePatch(s, c) {
@@ -418,6 +429,7 @@ const COLLECTION_ERAS = [
   'heisei',// 12: Cyberpunk
   'heisei',// 13: Toxic horror
   'meiji', // 14: Secret edition
+  'showa', 'showa', 'showa', // Classic Hero, Classic Demon, Retro Comic
 ];
 
 const ERA_FILTER_TABS = [

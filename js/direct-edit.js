@@ -504,7 +504,7 @@ function initStageContextMenu() {
         renderStage();
         commitHistoryNow();
       }]);
-      items.push([ui.stickerBackSlit === false ? 'Show peel slit preview' : 'Hide peel slit preview', () => {
+      items.push([!showPeelPreview() ? 'Show peel slit preview' : 'Hide peel slit preview', () => {
         labEl('btnTogglePeelSlit')?.click();
       }]);
       }

@@ -16,6 +16,8 @@ const FOIL_STOCK_NAMES = {
   angel38: 'Angel aluminum',
   emboss38: 'Embossed metal',
   omamori38: 'Tinted clear film',
+  satinGold: 'Satin gold',
+  satinSilver: 'Satin silver',
 };
 const FOIL_REFLECTION_PROFILES = {
   leaf38: ['#000000', '#4b2603', '#df9029', '#fff5ba', '#cf741a', '#000000'],
@@ -63,7 +65,13 @@ function renderFoilStockSvg(prefix, key, value) {
     baseOp = 1,
     sheenOp = 0.26,
     extra = '';
-  if (key === 'diamond38') {
+  if (key === 'satinGold' || key === 'satinSilver') {
+      // Broad, soft reflection without the brushed lines or prism pattern.
+      base = key === 'satinGold'
+        ? ['#b88029','#e9bd57','#ffea9d','#e9bd56','#bc8733']
+        : ['#868996','#c9cdd3','#f4f4f1','#c2c6ce','#9498a5'];
+      sheenOp = 0.06;
+    } else if (key === 'diamond38') {
     for (let i = 0; i < 4; i++)
       texture += `<g transform="rotate(${90 * i} 80 80)"><path d="M0 0H80L80 80Z" fill="${['#6253c9', '#61fbea', '#fb8388', '#87c4ff'][i]}" opacity=".47"/><path d="M80 0H160L80 80Z" fill="${i % 2 ? '#fff' : '#312477'}" opacity=".28"/><path d="M0 0L80 80V0" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/></g>`;
   } else if (key === 'grid38') {

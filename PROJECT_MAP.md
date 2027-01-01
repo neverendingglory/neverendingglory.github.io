@@ -43,7 +43,7 @@ Use [VERSION](VERSION) for the working version and [DESIGN.md](DESIGN.md) for cu
 ## UI and startup
 
 - `styles.css` imports `css/tokens-base.css`, `css/layout-chrome.css`, `css/foils-studio.css`, `css/modals-themes.css`, `css/workspace.css`, `css/printshop.css`, then `css/studio-choices.css`. Check later overrides before adding a rule. Keep desk decoration and simulation overlays separate from printable SVG.
-- Check `i18n.js` and local language helpers near the control. Test English and Japanese with a narrow sidebar.
+- Check `i18n.js` and local language helpers near the control. Check English and Japanese in the affected sidebar at the target desktop sizes.
 - `index.html` orders deferred classic scripts; `app.js` runs last. `bundle.py` reads that order. Keep double-click offline use working and avoid duplicate global declarations.
 - Skip `crest-paths.js`, `creatures.js`, `colour-engine.js`, `fonts/`, and `vendor/` during routine searches. Inspect the loader or caller first.
 
@@ -51,7 +51,7 @@ Use [VERSION](VERSION) for the working version and [DESIGN.md](DESIGN.md) for cu
 
 Use focused checks from the source root. For Markdown-only changes check references and `git diff --check`. For code changes use `python3 check_studio.py` for static checks. Open `index.html` directly for an offline check, or run `python3 serve.py` for local HTTP testing. Use [visual regression](docs/VISUAL_REGRESSION.md) for rendered changes and [the audit guide](qa/ui-audit/README.md) for interaction sweeps. Keep test limits specific to the request.
 
-Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported). Run only the relevant test script(s):
+Browser tests use Python Playwright and Chromium (`CHROMIUM` environment variable supported). Follow the [desktop test policy](AGENTS.md#verification-and-records). Use `tests/create_inspectors.py` for Create interactions and [visual checks](docs/VISUAL_REGRESSION.md) for selected views. The scripts below are a reference catalogue. If a script uses other sizes, check the relevant behaviour at the two desktop sizes instead. Run additional sizes only on explicit request.
 
 | Change | Candidate tests under `tests/` |
 |---|---|
@@ -64,7 +64,7 @@ Browser tests use Python Playwright and Chromium (`CHROMIUM` env var supported).
 
 ## Offline interaction audit
 
-Run `python qa/ui-audit/sweep.py` for the six-size Playwright audit. See `qa/ui-audit/README.md` for scope, checkpoints, selective retries and gallery generation. Reviewed findings live in `BUG_BACKLOG.md`. Generated captures and traces stay under the Git-ignored `qa/ui-audit/results/`.
+The historical six-size Playwright audit (`python qa/ui-audit/sweep.py`) is opt-in only when the user requests those sizes. See `qa/ui-audit/README.md` for scope, checkpoints, selective retries and gallery generation. Reviewed findings live in `BUG_BACKLOG.md`. Generated captures and traces stay under the Git-ignored `qa/ui-audit/results/`.
 
 ## Release only
 
@@ -163,18 +163,18 @@ Portrait controls and Header Studio layouts are in `css/printshop.css`. Sticky t
 
 ## Phone Create layout
 
-For portrait phones up to 640px wide, `css/printshop.css` defines the touch and input sizes. `css/layout-chrome.css` reserves room for the preview controls in balanced Create mode. Keep the other sheet states independent. Test `tests/mobile_stage4271.py` for the 44px controls, first-screen upload, preview size and step navigation. Run `tests/typography_ja4234.py` after changes to the language observer in `js/atelier.js` or phrase cleanup in `js/i18n.js`.
+For portrait phones up to 640px wide, `css/printshop.css` defines the touch and input sizes. `css/layout-chrome.css` reserves room for the preview controls in balanced Create mode. Keep the other sheet states independent. For explicitly requested phone checks, use `tests/mobile_stage4271.py` for the 44px controls, first-screen upload, preview size and step navigation. Run `tests/typography_ja4234.py` after changes to the language observer in `js/atelier.js` or phrase cleanup in `js/i18n.js`.
 
 ## Portrait dialog layout
 
-`css/printshop.css` contains the phone rules for workbench dialogs, Asset Library, Lab editors, ink picker, catalogue and export wizard. `initPhoneEditing75` in `js/desk.js` sizes focused workbench, asset and ink dialogs to the visual viewport. Asset category keyboard navigation lives in `js/galleries.js`. Run `tests/phone_dialogs4282.py` for nested focus, simulated keyboard sizes, dialog bounds and favourite taps.
+`css/printshop.css` contains the phone rules for workbench dialogs, Asset Library, Lab editors, ink picker, catalogue and export wizard. `initPhoneEditing75` in `js/desk.js` sizes focused workbench, asset and ink dialogs to the visual viewport. Asset category keyboard navigation lives in `js/galleries.js`. For explicitly requested phone checks, use `tests/phone_dialogs4282.py` for nested focus, simulated keyboard sizes, dialog bounds and favourite taps.
 
 ## Dialogs and touch controls
 
 - `js/tpl-modals.js` defines the eight workbench dialogs. Existing commands toggle `.hidden`. The observer in `js/app.js` calls `showModal()` or `close()` and routes cancellation through the existing button. Design Lab remains a workspace.
 - `css/layout-chrome.css` owns the mobile desk height and grip. `initMobileSheetHandle` in `js/desk.js` selects the size. Keep the flex basis and height together so the tablet preview retains its space.
 - `js/app.js` tracks touches on the stable desk. A second finger cancels the initial edit before pinch zoom. The rollback handlers live in `js/stage.js`, `js/direct-edit.js` and `js/composer.js`. Only discrete plate switches flush the pending render synchronously.
-- Run `python3 tests/workbench4232.py` and `python3 tests/mobile_stage4271.py` in Chromium for the mobile stage, proportions, and dialog checks. Use `tests/productnav4190.py` for centring and `tests/library4172.py` for project favourites.
+- For explicitly requested responsive checks, use `python3 tests/workbench4232.py` and `python3 tests/mobile_stage4271.py` in Chromium for the mobile stage, proportions, and dialog checks. Use `tests/productnav4190.py` for centring and `tests/library4172.py` for project favourites.
 
 ## Design Lab borders
 

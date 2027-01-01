@@ -632,7 +632,7 @@ const STYLE_PRESET_KEYS = [
   'showPlate',
   'tategakiSide',
   'tategakiText',
-  'titleFill', 'titleInk1', 'titleInk2', 'titleTrimInk',
+  'titleFill', 'letterInks', 'comicSound', 'titleInk1', 'titleInk2', 'titleTrimInk',
   'centerFillMode',
   'centerFillCol',
   'centerFillOp',

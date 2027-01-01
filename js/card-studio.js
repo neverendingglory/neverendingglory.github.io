@@ -139,7 +139,7 @@ function openStudioKit() {
   for (const [label,svg,edit] of [
     [t('Sticker front','シール表'),renderStickerSVG(s,'kitview-sf-',options),() => labEl('lblStickerModeBtn').click()],
     [t('Sticker back','シール裏'),renderStickerBackSVG(s,'kitview-sb-',{...options,stockKey:ui.stickerBackStock || 'washi',
-      showPeelSlit:ui.stickerBackSlit !== false}),() => labEl('btnModeStickerBack').click()],
+      showPeelSlit:showPeelPreview()}),() => labEl('btnModeStickerBack').click()],
     [t('Card front','台紙表'),renderCardFrontSVG('kitview-cf-',{...options,showSleeve:card.previewSleeve,deskPreview:true}),() => openBackingCardStudio('front')],
     [t('Card back','台紙裏'),renderCardBackSVG('kitview-cb-',options),() => openBackingCardStudio('back')]
   ]) {
@@ -232,10 +232,10 @@ function openSealBackStudio() {
   dialog.refreshProof = () => {
     const seal = stickers[ui.activeIdx];
     proof.setAttribute('aria-label',tUi('Seal back') + ' · ' + seal.titleText);
-    proof.innerHTML = renderStickerBackSVG(seal,'reverse-proof-',{showPeelSlit:ui.stickerBackSlit !== false});
+    proof.innerHTML = renderStickerBackSVG(seal,'reverse-proof-',{showPeelSlit:showPeelPreview()});
     for (const b of dialog.querySelectorAll('[data-paper]'))
       b.setAttribute('aria-pressed',String(b.dataset.paper === ui.stickerBackStock));
-    q('[data-peel]').setAttribute('aria-pressed',String(ui.stickerBackSlit !== false));
+    q('[data-peel]').setAttribute('aria-pressed',String(showPeelPreview()));
     undo.disabled = labEl('btnMainUndo').disabled;
     redo.disabled = labEl('btnMainRedo').disabled;
   };

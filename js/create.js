@@ -11,7 +11,9 @@ function mountBackgroundEffects(host) {
     '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
   host.append(panel);
   const grid = panel.querySelector('.effectGrid');
-    grid.append(panel.querySelector('[data-effect=none]'));
+  const none = panel.querySelector('[data-effect=none]');
+  none.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="24"/><path d="M15 49L49 15"/></svg><span></span>';
+  grid.append(none);
   const settings = panel.querySelector('.effectSettings');
   const [colour,opacity] = settings.querySelectorAll('input');
   const value = settings.querySelector('output');
@@ -37,10 +39,10 @@ function mountBackgroundEffects(host) {
   }
   function localize() {
     panel.querySelector('strong').textContent = pickEnJa('Background effect','背景効果');
-    panel.querySelector('[data-effect=none]').textContent = pickEnJa('None','なし');
+    none.lastElementChild.textContent = pickEnJa('None','なし');
     colour.previousElementSibling.textContent = pickEnJa('Colour','色');
     value.previousElementSibling.textContent = pickEnJa('Opacity','不透明度');
-    for (const b of grid.children) if (b.dataset.effect !== "none") b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
+    for (const b of grid.children) if (b !== none) b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
   }
   // Shuffles use pattern fills. Some collections use the separate Showa overlay.
   function current(s) {
@@ -234,18 +236,21 @@ function mountNameColours(group) {
   const [creature,lettering] = nav.children;
   const panel = document.createElement('div');
   panel.id = 'nameColours';
-  panel.innerHTML = '<div class="nameFinishes"></div><div class="nameInks"></div>' +
+  panel.innerHTML = '<div class="letteringHeader"><strong></strong></div><div class="nameFinishes"></div><div class="nameInks"></div>' +
     '<button id="matchCreatureInks" type="button"></button><button id="resetNameInks" type="button"></button>';
   group.append(panel);
   const finishes = {
     solid:['Solid','単色'],gradient:['Gradient','グラデーション'],chrome:['Chrome','クローム'],
-    gold:['Gold','金'],sunset:['Sunset','夕焼け'],rainbow:['Rainbow','虹']
+    gold:['Gold','金'],sunset:['Sunset','夕焼け'],rainbow:['Rainbow','虹'], ...comicFinishes
   };
   const fields = {titleInk1:['Fill','塗り'],titleInk2:['Bottom','下'],titleTrimInk:['Outline','縁取り']};
   const match = panel.querySelector('#matchCreatureInks');
   const reset = panel.querySelector('#resetNameInks');
   const presets = panel.querySelector('.nameFinishes');
   const inputs = panel.querySelector('.nameInks');
+  const letters = document.createElement('div');
+  letters.className = 'popLetters';
+  inputs.after(letters);
   let cache = '';
   function change(patch, live = false) {
     if (!live && historyDebounceTimer !== null) commitHistoryNow();
@@ -259,7 +264,8 @@ function mountNameColours(group) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.finish = key;
-    b.onclick = () => change({titleFill:key});
+    b.onclick = () => change({titleFill:key,
+      ...(Object.hasOwn(comicFinishes,key) ? {titleTrimInk:null} : {})});
     presets.append(b);
   }
   for (const field of Object.keys(fields)) {
@@ -284,7 +290,7 @@ function mountNameColours(group) {
       match.disabled = !getStickerArtUrl(stickers[ui.activeIdx]);
     }
   };
-  reset.onclick = () => change({titleInk1:null,titleInk2:null,titleTrimInk:null});
+  reset.onclick = () => change({titleInk1:null,titleInk2:null,titleTrimInk:null,letterInks:null});
   function choose(text) {
     group.classList.toggle('editingName',text);
     panel.hidden = !text;
@@ -298,25 +304,54 @@ function mountNameColours(group) {
     creature.textContent = pickEnJa('Creature','キャラクター');
     lettering.textContent = pickEnJa('Lettering','文字');
     if (panel.hidden) return;
+    panel.querySelector('.letteringHeader strong').textContent = pickLocaleLabel(['Lettering style','文字スタイル','字體樣式','字体样式','글자 스타일','รูปแบบตัวอักษร']);
     const inks = sealTitleInks(s);
     const mode = s.titleFill;
     match.textContent = pickEnJa('Match creature colours','イラストに合わせる');
     match.disabled = !getStickerArtUrl(s);
     reset.textContent = pickEnJa('Use design inks','デザインの色に戻す');
-    reset.hidden = !(s.titleInk1 || s.titleInk2 || s.titleTrimInk);
+    reset.hidden = !(s.titleInk1 || s.titleInk2 || s.titleTrimInk || (mode==='pop' && s.letterInks));
     Array.from(inputs.children).forEach((label,i) => {
-      label.hidden = i===0 ? !['solid','gradient','chrome'].includes(mode) :
+      label.hidden = i===0 ? !['solid','gradient','chrome','comic','showa','manga'].includes(mode) :
         i===1 && !['gradient','chrome'].includes(mode);
-      label.firstElementChild.textContent = i === 0 && mode !== 'solid' ? pickEnJa('Top','上') : pickEnJa(...Object.values(fields)[i]);
+      label.firstElementChild.textContent = i === 0 && ['gradient','chrome'].includes(mode) ? pickEnJa('Top','上') : pickEnJa(...Object.values(fields)[i]);
       const input = label.lastElementChild;
       const colour = [inks.col1,inks.col2,inks.gold][i];
       if (input.value !== colour) input.value = colour;
     });
-    const signature = JSON.stringify([s.titleText,s.titleFont,inks,s.shadow,studioLang]);
+    const name = normalizeHalfwidthKana98(s.titleText || 'TOY');
+    letters.hidden = mode !== 'pop';
+    if (!letters.hidden) {
+      if (letters.dataset.name !== name) {
+        letters.dataset.name = name;
+        letters.replaceChildren();
+        Array.from(name).forEach((ch,i) => {
+          if (!ch.trim()) return;
+          const label = document.createElement('label');
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.dataset.index = i;
+          picker.setAttribute('aria-label', (i+1)+' · '+ch);
+          picker.oninput = () => {
+            const current = stickers[ui.activeIdx].letterInks;
+            const letterInks = Array.isArray(current) ? current.slice() : [];
+            letterInks[i] = picker.value;
+            change({letterInks},true);
+          };
+          picker.onchange = () => commitHistoryNow();
+          label.append(ch,picker);
+          letters.append(label);
+        });
+      }
+      for (const picker of letters.querySelectorAll('input')) {
+        const colour = letterInk(s,+picker.dataset.index);
+        if (picker.value !== colour) picker.value = colour;
+      }
+    }
+    const signature = JSON.stringify([name,s.titleFont,inks,s.shadow,s.letterInks,studioLang]);
     if (signature === cache) return;
     cache = signature;
     const font = findFont(s.titleFont,TITLE_FONTS);
-    const name = s.titleText || 'TOY';
     const measure = document.createElement('canvas').getContext('2d');
     measure.font = font.weight + ' 38px ' + JSON.stringify(font.family);
     const size = 38 * Math.min(1,168 / Math.max(1,measure.measureText(name).width));
@@ -324,13 +359,18 @@ function mountNameColours(group) {
       const key = button.dataset.finish;
       const id = 'createInk-' + key;
       const axis = key === 'rainbow' ? 'x2="100%" y2="0%"' : 'x2="0%" y2="100%"';
+      const comic = Object.hasOwn(comicFinishes,key);
+      const trim = comic && mode !== key ? '#100e15' : inks.gold;
       const stops = sealTitleStops({...inks,titleFill:key});
+      const face = key === 'pop' ? popLettering(name,s) : escXml(name);
+      const transform = key === 'manga' ? 'translate(4 0) skewX(-9)' : '';
+      const offsets = key === 'showa' ? ' dy="2 -3 2 -2" rotate="-3 2 -2 3"' : '';
       button.setAttribute('aria-pressed',String(mode === key));
       button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 184 54"><defs><linearGradient id="'+id+'" '+axis+'>'+stops+'</linearGradient></defs>' +
-        '<g text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" font-size="'+size+'" font-weight="'+escXml(String(font.weight))+'">' +
-        '<text x="92" y="40" stroke="'+escXml(s.shadow)+'" stroke-width="7">'+escXml(name)+'</text>' +
-        '<text x="92" y="37" stroke="'+escXml(inks.gold)+'" stroke-width="4" fill="url(#'+id+')">'+escXml(name)+'</text></g></svg>' +
-        '<span>'+pickEnJa(...finishes[key])+'</span>';
+        '<g transform="'+transform+'" text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" font-size="'+size+'" font-weight="'+escXml(String(font.weight))+'">' +
+        '<text '+offsets+' x="92" y="40" stroke="'+escXml(comic ? '#100e15' : s.shadow)+'" stroke-width="7">'+escXml(name)+'</text>' +
+        '<text '+offsets+' x="92" y="37" stroke="'+escXml(trim)+'" stroke-width="'+(comic ? 6 : 4)+'" fill="url(#'+id+')">'+face+'</text></g></svg>' +
+        '<span>'+(comic ? pickLocaleLabel(finishes[key]) : pickEnJa(...finishes[key]))+'</span>';
       button.querySelector('g').style.fontFamily = JSON.stringify(font.family);
     }
   }
@@ -383,7 +423,7 @@ function createInspectors(box, stage, addAdjustments) {
   const inks = document.createElement('div');
   inks.className = 'createInks';
   const inkHelp = document.createElement('small');
-  groups[3].append(inks,inkHelp);
+  groups[3].append(inks);
   for (const id of ['sGold','sCornerInlayCol','sAccent']) {
     const label = document.createElement('label');
     label.innerHTML = '<input type="color"><span></span>';
@@ -423,7 +463,8 @@ function createInspectors(box, stage, addAdjustments) {
     };
     presets.append(b);
   }
-  addAdjustments(inks,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
+  inks.after(inkHelp);
+  addAdjustments(inkHelp,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
     ['sBorderW',['Width','幅','宽度','寬度','너비','ความกว้าง'],'×'],
     ['sPatternDens',['Pattern density','模様の密度','图案密度','圖案密度','패턴 밀도','ความหนาแน่น'],'×'],
     ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
@@ -445,7 +486,9 @@ function createInspectors(box, stage, addAdjustments) {
       b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent && b.dataset.fill === fill));
   }
   box.paintAppearance = paint;
+  const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
   function title() {
+    advancedBack.hidden = step !== 2;
     heading.hidden = step === 1;
     nameColours.nav.hidden = step !== 1;
     heading.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
@@ -455,7 +498,7 @@ function createInspectors(box, stage, addAdjustments) {
     const t = pickEnJa;
     effects.localize();
       pane.querySelector('.paletteHeading strong').textContent = pickLocaleLabel(['Colour palette','配色','配色','配色','색상 팔레트','ชุดสี']);
-    groups[2].querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
+    advancedBack.textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
@@ -537,7 +580,7 @@ function createInspectors(box, stage, addAdjustments) {
         groups[1].prepend(bar);
       }
       move(labEl('btnCreateAutoMatch'),bar);
-    move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel);
+    move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel.querySelector('.letteringHeader'));
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
       move(b,2);
@@ -548,10 +591,9 @@ function createInspectors(box, stage, addAdjustments) {
     const oldLabel = slit.textContent;
     restore.push(() => {slit.textContent = oldLabel;});
     move(slit,2);
-    const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
     const backLabel = advancedBack.textContent;
-    restore.push(() => {advancedBack.textContent = backLabel;});
-    move(advancedBack,2);
+    restore.push(() => {advancedBack.textContent = backLabel; advancedBack.hidden = false;});
+    move(advancedBack,tools);
     localize();
     sync();
   }
@@ -643,18 +685,17 @@ function mountCreateSidebar(box, open) {
   <div class="studioSampleRow" role="group" id="nameSamples"></div>
   <button type="button" data-seal-tool="Name lettering">Advanced lettering</button>
  </div>
- <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional)</label>
+ <label class="create-field-lbl" for="inpCreateJpName">Japanese name</label>
  <div class="create-jp-row">
   <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
  </div>
- <label><span class="create-step-title85">Seal back</span></label>
-    <strong class="createHeading" id="backHeading"></strong>
-    <div id="simpleGuide"></div>
     <strong class="createHeading" id="metaHeading"></strong>
      <div class="create-grid-2">
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
+ <label><span class="create-step-title85">Seal back</span></label>
+    <div id="simpleGuide"><div class="backGuideHeader"><strong class="createHeading" id="backHeading"></strong></div></div>
  <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
 `;
   const shuffle = labEl('btnShuffleStyle');
@@ -1029,7 +1070,7 @@ function mountCreateSidebar(box, open) {
   const syncBorderSamples = mountBorderSamples(labEl('borderSamples99'), borderQuick);
   function syncBorder99(s) {
     if (borderQuick.dataset.lang !== studioLang || !borderQuick.options.length) {
-      borderQuick.previousElementSibling.textContent = pickLocaleLabel(['Border','飾り枠','邊框','边框','테두리','กรอบ']);
+      borderQuick.previousElementSibling.textContent = pickLocaleLabel(['Border pattern','飾り枠','邊框','边框','테두리','กรอบ']);
       localizePatternSelect(borderQuick);
       borderQuick.dataset.lang = studioLang;
     }
@@ -1291,7 +1332,8 @@ function mountCreateSidebar(box, open) {
     choices.sync(stickers[ui.activeIdx]);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
-      labEl('styleHeading').textContent = pickLocaleLabel(['Style presets','スタイル見本','樣式預設','样式预设','스타일 프리셋','รูปแบบสำเร็จ']);
+    box.querySelector('label[for="inpCreateJpName"]').textContent = pickLocaleLabel(['Japanese name','日本語名','日文名稱','日文名称','일본어 이름','ชื่อภาษาญี่ปุ่น']);
+    labEl('styleHeading').textContent = pickLocaleLabel(['Style presets','スタイル見本','樣式預設','样式预设','스타일 프리셋','รูปแบบสำเร็จ']);
       labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
       labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
       labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
@@ -1582,7 +1624,7 @@ function restoreSidebarTabs() {
 
 // The guide reads the same effective fields as the printed reverse.
     function mountSealGuide(root) {
-    let language, fields = [], target = 'lore';
+    let language, fields = [];
     function update(patch, live=false) {
       if (!live && historyDebounceTimer !== null) commitHistoryNow();
       Object.assign(stickers[ui.activeIdx],patch);
@@ -1594,7 +1636,8 @@ function restoreSidebarTabs() {
     function build() {
       language = studioLang;
       fields = [];
-      root.replaceChildren();
+      const header = root.querySelector(".backGuideHeader");
+      root.replaceChildren(header);
       for (const [key,labels] of [
         ['lore',['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก']],
         ['rumour',['Rumours','噂','傳聞','传闻','소문','ข่าวลือ']],
@@ -1618,7 +1661,6 @@ function restoreSidebarTabs() {
               if (f.show.checked || f.key===key) initial[prop] = input.value;
             }
           }
-          target = show.checked ? key : Object.keys(shown).find(k=>shown[k]) || key;
           update({...initial,uraSections:shown});
         };
         const inputs = [];
@@ -1633,7 +1675,6 @@ function restoreSidebarTabs() {
           input.setAttribute('aria-label',label);
           if (max) input.maxLength = max;
           else {input.type='number'; input.min=0; input.max=100;}
-          input.onfocus = () => {target=key;};
           input.oninput = () => {
             if (!max && !input.validity.valid) return;
             update({[input.dataset.field]:max ? input.value : Math.min(100,Math.max(0,+input.value))},true);
@@ -1646,22 +1687,32 @@ function restoreSidebarTabs() {
           section.append(wrap);
           inputs.push({prop,input,count,max});
         }
+        const regenerate = pickLocaleLabel(['Regenerate','再生成','重新生成','重新生成','다시 생성','สร้างใหม่']);
+        const again = makeLabButton(regenerate, () => {
+          const seal = stickers[ui.activeIdx];
+          const {input} = inputs[0];
+          const field = input.dataset.field;
+          const mode = field === 'uraRumor' ? 'shortRumour' : key;
+          let turn = Math.floor(Math.random()*1000000), patch;
+          for (let i=0; i<12; i++) {
+            patch = sealSuggestion(seal,mode,turn++);
+            if (field === 'uraFieldNote') patch = {uraFieldNote:shortFieldNote(patch.uraLore)};
+            if (String(patch[field]) !== input.value) break;
+          }
+          update(patch);
+        });
+        again.className = 'regenerateSection';
+        again.setAttribute('aria-label',regenerate+' · '+name);
+        again.dataset.section = key;
+        show.parentNode.before(again);
         fields.push({key,show,inputs});
         root.append(section);
       }
-      const again = makeLabButton(pickEnJa('Generate another','再生成'),()=>{
-        const s = stickers[ui.activeIdx];
-        const field = fields.find(f=>f.key===target).inputs[0].input.dataset.field;
-        const mode = field==='uraRumor'?'shortRumour':target;
-        let turn = Math.floor(Math.random()*1000000), patch;
-        const input = fields.find(f=>f.key===target).inputs[0].input;
-        for (let i=0;i<12;i++) {
-          patch = sealSuggestion(s,mode,turn++);
-          if (patch[field] !== input.value) break;
-        }
-        update(field==='uraFieldNote'?{uraFieldNote:shortFieldNote(patch.uraLore)}:patch);
-      });
-      root.append(again);
+      const guide = makeLabButton(pickLocaleLabel(['Advanced description & stats','説明文と能力値の詳細','進階描述與數值','高级描述与属性','상세 설명 및 능력치','คำอธิบายและสถิติขั้นสูง']), () => openFieldGuide43(guide));
+      guide.id = 'monsterGuideLink';
+      guide.classList.add('guide-full');
+      guide.setAttribute('aria-haspopup','dialog');
+      header.replaceChildren(header.firstElementChild,guide);
     }
     function sync() {
       if (language !== studioLang || !fields.length) build();
@@ -1743,7 +1794,10 @@ function mountCreateChoices() {
       const summary = labEl(key+'Options').querySelector('summary');
       summary.textContent = tUi(label);
       summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
-      if (desktopCreate.matches) summary.textContent = summary.getAttribute('aria-label');
+      if (desktopCreate.matches) {
+        const name = (labEl(id).selectedOptions[0]?.text || '').replace(/^\d+\.\s*/, '').replace(/ Seal$/, '');
+        summary.textContent = tUi(label) + (name ? ' · ' + name : '');
+      }
     }
     if (block.classList.contains('step-away62') || !font.options.length) return;
     const name = s.titleText?.trim() || 'HAKU';

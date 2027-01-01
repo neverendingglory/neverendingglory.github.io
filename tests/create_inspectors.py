@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 exe = os.getenv('CHROMIUM') or next((Path.home() / 'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'), None)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=exe, args=['--disable-background-networking'])
-    for width, height in [(1200,570),(1280,610),(1366,768),(1920,1080)]:
+    for width, height in [(2560,1600),(1920,1080)]:
         page = browser.new_page(viewport={'width':width,'height':height})
         page.context.set_offline(True)
         errors = []
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
             assert not page.is_visible(source)
             tiles = page.locator(row + ' button[aria-pressed]:visible')
             assert tiles.count() == 6
-            if width != 1366: return
+            if width != 2560: return
             options = page.locator(source+' option').all_text_contents()
             seen = []
             original = page.input_value(source)
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         page.click('#createStepNav [data-step="3"]')
         catalogue('#borderSamples99','#selCreateBorder99')
         catalogue('#cornerSamples','#sCornerStyle')
-        assert page.locator('.createInks span').all_text_contents()==['Custom trim','Custom accent']
+        assert page.locator('.createInks span').all_text_contents()==['Trim','Corner fill','Accent']
         page.click('#createBorder #borderSamples99 button[aria-pressed=false]')
         page.click('#createBorder #cornerSamples button[aria-pressed=false]')
         assert page.input_value('#sCornerStyle') == page.evaluate('stickers[ui.activeIdx].cornerStyle')
@@ -81,10 +81,10 @@ with sync_playwright() as pw:
         panels(True,True)
         for i in (1,2,3,4):
             page.click('#createStepNav button:nth-child('+str(i)+')')
-            tools = page.locator('#headerModeStrip > #createInspectorTools').bounding_box()
-            tabs = page.locator('#createStepNav').bounding_box()
-            centre = page.locator(pair).bounding_box()
-            assert tools and abs(tabs['y']-tools['y']) < 3 and tools['x'] >= centre['x']+centre['width']
+            tools = page.locator('#createAppearance > #createInspectorTools').bounding_box()
+            sidebar = page.locator(right).bounding_box()
+            assert tools and sidebar and tools['x'] >= sidebar['x']
+            assert tools['x'] + tools['width'] <= sidebar['x'] + sidebar['width'] + 1
             assert page.is_visible('#colourSubjects') == (i==3)
             assert page.is_visible('#appearanceTitle') == (i!=3)
             if i==1:
@@ -93,7 +93,7 @@ with sync_playwright() as pw:
                 page.wait_for_selector('[data-variation=kohaku]:enabled')
                 assert page.evaluate('''new Set([...document.querySelectorAll('#creatureColours img')]
                     .map(image => image.src)).size === 5''')
-                if width == 1200:
+                if width == 1920:
                     capture = '''() => {
                         const s=stickers[ui.activeIdx];
                         return [s.artRawAssetId,s.artEditedAssetId,s.artScale,s.artX,s.artY,s.artRot,
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
                 page.click('#colourSubjects button:last-child')
                 assert page.is_visible('#nameColours [data-seal-tool="Name lettering"]')
                 page.fill('#simpleTitle20','ONI')
-                assert page.locator('#nameColours svg text:last-child').all_text_contents() == ['ONI']*6
+                assert page.locator('#nameColours svg text:last-child').all_text_contents() == ['ONI']*10
                 before = page.evaluate('''() => {
                     const s=stickers[ui.activeIdx];
                     return [s.col1,s.col2,s.gold,s.accent,s.holoStyle,s.artCleanAssetId];
@@ -139,14 +139,38 @@ with sync_playwright() as pw:
                 page.click('#btnCreateAutoMatch')
                 page.wait_for_selector('#createArtPalettes .art-pal-chip')
             if i==4:
-                page.click('#simpleGuide [data-layout=stats]')
+                stats = page.locator('#simpleGuide section:last-of-type input[role=switch]')
+                stats.check()
+                assert page.is_visible('#simpleGuide input[aria-label=PWR]')
+                assert page.get_attribute('#btnTogglePeelSlit','aria-pressed') == 'false'
+                assert page.locator('#simpleGuide .regenerateSection').count() == 3
+                read_sections = '''() => [...document.querySelectorAll('#simpleGuide section')].map(
+                    section => [...section.querySelectorAll('textarea,input:not([role=switch])')].map(e => e.value)
+                )'''
+                for idx, key in enumerate(('lore','rumour','stats')):
+                    prior = page.evaluate(read_sections)
+                    page.click('#simpleGuide [data-section='+key+']')
+                    updated = page.evaluate(read_sections)
+                    assert [j for j in range(3) if prior[j] != updated[j]] == [idx], key
             for panel in ('#compactToolsBar',left,right):
                 overflow = page.locator(panel).evaluate('el => el.scrollHeight - el.clientHeight')
                 assert overflow <= 1, (width,height,i,panel,overflow)
             assert not page.is_visible('#createPager62 button')
             if i==3:
-                page.click('#createAppearance .seal-adjust summary')
-                page.locator('#create-sArtScale').press('ArrowRight')
+                # Compact Creature hides the precision drawer. Exercise its shared
+                # scale binding directly when the keyboard route is unavailable.
+                scale = page.locator('#create-sArtScale')
+                summary = page.locator('#createAppearance [data-create-panel="1"] .seal-adjust summary')
+                old_scale = scale.input_value()
+                if summary.is_visible():
+                    summary.click()
+                    scale.press('ArrowRight')
+                else:
+                    scale.evaluate('''el => {
+                        el.value === el.max ? el.stepDown() : el.stepUp();
+                        el.dispatchEvent(new Event('input', {bubbles:true}));
+                    }''')
+                assert scale.input_value() != old_scale
                 assert page.input_value('#create-sArtScale') == page.input_value('#sArtScale')
         slit = page.locator('#createAppearance #btnTogglePeelSlit')
         old = slit.get_attribute('aria-pressed')

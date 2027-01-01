@@ -579,9 +579,9 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
   #studioSidebar #compactToolsBar .createEdges:empty,
   #studioSidebar #compactToolsBar #createBorder.step-away62 {display:none!important}
   #studioSidebar #compactToolsBar #createBorder:not(.step-away62) {
-    display:flex;flex-direction:column;gap:12px;padding:12px
+    display:flex;flex-direction:column;gap:7px;padding:8px
   }
-  #createBorder strong {border-top:1px solid var(--hp-brass-rule);padding-top:14px}
+  #createBorder strong {border-top:1px solid var(--hp-brass-rule);padding-top:8px}
   #createBorder #cornerPicker {display:grid;gap:8px}
   #createBorder .cornerChoice {display:flex;gap:6px}
   #createBorder select {min-width:0;width:100%}
@@ -632,7 +632,6 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
   }
   #createAppearance [data-seal-tool="Seal back"]::after {content:' ↗'}
   #createAppearance #btnTogglePeelSlit {font:600 14px var(--hp-ui);padding:9px;border:1px solid var(--hp-brass-rule)}
-  #createAppearance #btnTogglePeelSlit[aria-pressed=true]::before {content:'✓  '}
   #createAppearance .createInks + small {font:13px/1.35 var(--hp-ui);color:var(--muted)}
 }
 
@@ -799,7 +798,7 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
 
 /* Create pickers and inline reverse editor */
 html:not([lang^=ja]):not([lang^=zh]) #workspaceTabs button[data-workspace=Finish]::after {content:"仕上"}
-body[data-workspace=Create] :is(.desk-tonbo,#previewMount .specimen-mount::before,#previewMount .specimen-mount::after) {display:none!important}
+body[data-workspace=Create] .desk-tonbo {display:none!important}
 #compactToolsBar .createHeading:not(.step-away62),#createAppearance #appearanceTitle {
   display:flex;align-items:center;gap:8px;margin:0;font:650 16px/1.4 var(--hp-ui);color:var(--ink)
 }
@@ -817,7 +816,7 @@ body[data-workspace=Create] :is(.desk-tonbo,#previewMount .specimen-mount::befor
 #compactToolsBar #featuredLooksGrid button[aria-pressed=true],
 #createAppearance :is(.effectGrid,.trimPalettes) button[aria-pressed=true] {border-color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red);outline:none}
 #compactToolsBar #featuredLooksGrid button[aria-pressed=true]::after,
-#createAppearance :is(.effectGrid button,.trimPalettes button,.ura-stock-pill)[aria-pressed=true]::after {
+#createAppearance :is(.effectGrid button,.trimPalettes button,.ura-stock-pill,.nameFinishes button)[aria-pressed=true]::after {
   content:"✓";position:absolute;inset:3px 3px auto auto;display:grid;place-items:center;
   width:17px;height:17px;border-radius:50%;font:700 12px/1 sans-serif;background:var(--red);color:var(--on-red,#fff);z-index:2
 }
@@ -852,7 +851,11 @@ body[data-workspace=Create] :is(.desk-tonbo,#previewMount .specimen-mount::befor
   #createEffects .effectGrid button {align-content:center;font-size:12px}
   #createAppearance #btnTogglePeelSlit {display:flex;justify-content:space-between;align-items:center;background:transparent;color:var(--ink);border:0;outline:none}
   #createAppearance #btnTogglePeelSlit::after {content:""}
-  #createAppearance button[data-seal-tool="Seal back"] {background:none;color:var(--red);border:none;text-align:left;padding-inline:0}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar:has(#simpleGuide:not(.step-away62)),
+  #createAppearance:has([data-seal-tool="Seal back"]:not([hidden])) {padding-top:16px}
+  #createAppearance #createInspectorTools:has([data-seal-tool="Seal back"]:not([hidden])) {
+    display:flex;align-items:center;justify-content:space-between;gap:6px
+  }
   #studioSidebar #compactToolsBar .art-entry128:not(.step-away62) {display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px}
   #studioSidebar #compactToolsBar .art-entry128 button {grid-column:auto!important;width:100%;font-size:13px;padding-inline:3px}
   #studioSidebar #compactToolsBar .create-jp-row:not(.step-away62) {display:flex;align-items:center;gap:6px}
@@ -870,3 +873,105 @@ body[data-workspace=Create] :is(.desk-tonbo,#previewMount .specimen-mount::befor
 #studioSidebar #compactToolsBar #simpleGuide section input:not([type=checkbox]) {height:31px}
 #studioSidebar #compactToolsBar #createBrightness {height:18px}
 #studioSidebar #compactToolsBar #createBorder>strong {font-size:14px;line-height:1.4}
+
+#simpleGuide .backGuideHeader {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#createAppearance #createInspectorTools button[data-seal-tool="Seal back"],
+#studioSidebar #compactToolsBar #simpleGuide #monsterGuideLink {
+  width:auto;min-height:28px;padding:2px 0;
+  background:none;border:0;color:var(--red);text-decoration:underline;text-underline-offset:3px
+}
+@media (min-width:1200px) {
+  #studioSidebar #compactToolsBar:has(> #metaHeading:not(.step-away62)) {row-gap:6px}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar .art-entry128 button {min-height:60px}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar #createBorder :is(#borderSamples99,#cornerSamples):not([hidden]) {
+    grid-template-rows:repeat(2,clamp(44px,calc(12vh - 20px),78px))!important;
+    gap:5px;min-height:0
+  }
+  body[data-workspace=Create] #studioSidebar #compactToolsBar #createBorder :is(#borderSamples99,#cornerSamples) button:not([hidden]) {
+    min-height:0!important;height:100%!important;aspect-ratio:auto
+  }
+}
+@media (min-width:1200px) and (max-height:720px) {
+  #createAppearance [data-create-panel="3"] .trimPalettes button::before {height:24px}
+  #createAppearance [data-create-panel="3"] .seal-adjust label {margin-top:4px}
+  #createAppearance [data-create-panel="3"] .createInks input {height:30px}
+  #studioSidebar #compactToolsBar #createBorder:not(.step-away62) {
+    padding-block:4px;gap:5px
+  }
+}
+
+@media (min-width:1200px) and (max-height:800px) {
+  #studioSidebar #compactToolsBar #simpleGuide {gap:clamp(4px,1vh,8px)}
+  #simpleGuide section {row-gap:3px}
+  #studioSidebar #compactToolsBar #simpleGuide textarea {height:clamp(48px,calc(25vh - 97px),78px)}
+  #studioSidebar #compactToolsBar #simpleGuide > button {min-height:32px;padding-block:3px}
+  #simpleGuide section>label:not(:has(textarea)) small {position:absolute;top:3px;right:0}
+}
+
+#monsterGuideLink::after {content:"\00a0↗"}
+
+/* Keep Create's paper proof clear of the decorative registration marks. */
+body[data-workspace=Create] #previewMount .specimen-mount::before,
+body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
+#studioSidebar #compactToolsBar #simpleGuide .regenerateSection {
+  width:auto;min-height:28px;margin-left:auto;padding:3px 5px;background:none;border:0;
+  color:var(--red);font:600 12px/1.3 var(--hp-ui)
+}
+.regenerateSection::after {content:" ↻"}
+#simpleGuide section>div {gap:6px;flex-wrap:wrap}
+#simpleGuide section:has(input[role=switch]:not(:checked))>label:not(:focus-within) {opacity:.78}
+@media(min-width:1200px) {
+  #createEffects .effectGrid {grid-template-columns:repeat(8,minmax(0,1fr))}
+  #createEffects .effectGrid button {grid-column:span 2}
+  #createEffects .effectGrid button:nth-child(5) {grid-column:2/span 2}
+  #createEffects .effectGrid span {font-size:clamp(11px,.7vw,14px);overflow-wrap:anywhere}
+  #createEffects [data-effect=none] svg {fill:none}
+  #createAppearance .letteringHeader {display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #createAppearance #nameColours .letteringHeader button,#createAppearance #matchCreatureInks {
+    width:auto;min-height:28px;background:none;border:0;color:var(--red);padding:2px 0;font-size:13px
+  }
+  #createAppearance #nameColours .letteringHeader button {text-decoration:underline;text-underline-offset:3px}
+  #createAppearance #nameColours .nameInks label {display:flex;flex-direction:column-reverse;gap:5px}
+  #createAppearance #nameColours .nameInks input {height:38px}
+  #nameColours .nameFinishes button {position:relative}
+  #studioSidebar #compactToolsBar #createBorder {background:none;border:none;box-shadow:none;padding-inline:0}
+  #studioSidebar #compactToolsBar #createBorder :is(.quick-look-row label,strong) {font-size:16px!important}
+  #studioSidebar #compactToolsBar #createBorder :is(#cornerSamples,#borderSamples99) button:is(:first-child,:last-child) {
+    height:40px!important;align-self:center;border:0;background:transparent
+  }
+  #studioSidebar #compactToolsBar #createBorder #cornerSamples button[data-value=match]>svg {
+    height:calc(100% - 16px)!important;top:15px
+  }
+  #studioSidebar #compactToolsBar .art-helpers85:not(.step-away62) {display:flex;grid-template-columns:1fr}
+  #studioSidebar #compactToolsBar #btnCreateAutoFit {width:100%;flex:1}
+  #studioSidebar #compactToolsBar .create-jp-row #kanaSuggestion:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  #studioSidebar #compactToolsBar #kanaSuggestion span {max-width:6em;overflow:hidden;text-overflow:ellipsis}
+  #createAppearance .ura-stock-pill::before {background-color:var(--stock);background-image:var(--hp-fibre)}
+}
+@media(min-width:1600px) and (min-height:900px) {
+  body[data-workspace=Create] {--create-width:clamp(390px,21vw,466px);--create-gap:clamp(10px,1.25vh,18px)}
+  body[data-workspace=Create] #studioSidebar:not([hidden]) {
+    width:var(--create-width);flex-basis:var(--create-width);max-width:none
+  }
+  #createAppearance {flex-basis:var(--create-width)}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar {row-gap:var(--create-gap);padding-inline:20px}
+  #studioSidebar #compactToolsBar .createHeading:not(.step-away62),#createAppearance #appearanceTitle {font-size:18px}
+  #studioSidebar #compactToolsBar :is(#letterHeading,#metaHeading) {border-top:1px solid var(--hp-brass-rule);padding-top:10px}
+  #studioSidebar #compactToolsBar .create-field-lbl {font-size:13px}
+  #studioSidebar #compactToolsBar #createBorder:not(.step-away62) {gap:var(--create-gap);padding:0}
+  body[data-workspace=Create] #studioSidebar #compactToolsBar :is(#foilSamples97,#nameSamples,#createBorder #cornerSamples,#createBorder #borderSamples99):not([hidden]) {
+    grid-template-rows:repeat(2,clamp(90px,10vh,122px))!important
+  }
+  #studioSidebar #compactToolsBar .create-style-actions {grid-template-columns:1fr 1fr}
+  #studioSidebar #compactToolsBar .create-style-actions button {flex:1;min-height:44px}
+  #studioSidebar #compactToolsBar #btnCreateAutoFit {min-height:38px}
+  #createAppearance #creatureColours button {--head-size:clamp(72px,7.6vh,96px);padding-block:5px}
+  #createAppearance #creatureColours {gap:9px}
+  #createAppearance section:has(#creatureColours) {gap:12px}
+  #createAppearance .nameFinishes svg {height:clamp(78px,8.5vh,108px)}
+  #createAppearance #shapeSamples button {height:78px}
+  #createAppearance #createEffects svg {width:52px;height:52px}
+  #createAppearance .ura-stock-pill::before {width:82px;height:56px}
+  #studioSidebar #compactToolsBar #simpleGuide {gap:var(--create-gap)}
+  #studioSidebar #compactToolsBar #simpleGuide textarea {height:clamp(90px,9vh,114px)}
+}

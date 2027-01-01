@@ -1206,7 +1206,7 @@ function syncAllControls() {
   });
   const slitBtn = document.getElementById('btnTogglePeelSlit');
   if (slitBtn) {
-    const on = ui.stickerBackSlit !== false;
+    const on = showPeelPreview();
     slitBtn.setAttribute('aria-pressed', String(on));
     slitBtn.className = on
       ? 'px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi'

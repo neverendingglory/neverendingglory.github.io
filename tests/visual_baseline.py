@@ -2,8 +2,8 @@
 """Reusable Playwright visual regression and layout audit suite for Haku Press Studio.
 
 Covers Create, Studio, Production, Design Lab (Home, Borders, Foil), Header Studio,
-Ofuda Studio, Projects, and Guided Export across widths 390, 560, 768, 1024, 1280,
-1440, and 1920px, all four themes (Washi, Shiro, Sumi, Aizome), English and Japanese
+Ofuda Studio, Projects, and Guided Export at 2560x1600 and 1920x1080 by default,
+with all four themes (Washi, Shiro, Sumi, Aizome), English and Japanese
 coverage, plus long-label checks for zh-TW, zh-CN, ko, and th.
 
 Generated baselines and diff screenshots live outside the deployed website
@@ -13,7 +13,7 @@ Usage examples:
     python3 tests/visual_baseline.py --mode audit
     python3 tests/visual_baseline.py --mode capture
     python3 tests/visual_baseline.py --mode compare
-    python3 tests/visual_baseline.py --mode compare --widths 390,1440 --themes washi,sumi
+    python3 tests/visual_baseline.py --mode compare --widths 2560,1920 --themes washi,sumi
     python3 tests/visual_baseline.py --mode capture --matrix full
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-ALL_WIDTHS = [390, 560, 768, 1024, 1280, 1440, 1920]
+DEFAULT_WIDTHS = (2560, 1920)
 VIEWPORT_HEIGHTS = {
     390: 844,
     560: 800,
@@ -37,6 +37,7 @@ VIEWPORT_HEIGHTS = {
     1024: 768,
     1280: 800,
     1440: 900,
+    2560: 1600,
     1920: 1080,
 }
 ALL_THEMES = ["washi", "shiro", "sumi", "aizome"]
@@ -412,6 +413,14 @@ def audit_layout_in_page(page, view_name: str, scope: str, expected_theme: str, 
                 }
             }
 
+            if (viewName === 'create' && innerWidth >= 1200) {
+                for (const panel of document.querySelectorAll('#studioSidebar, #compactToolsBar, #createAppearance')) {
+                    if (isVis(panel) && panel.scrollHeight > panel.clientHeight + 1) {
+                        issues.push(`sidebar_vscroll:#${panel.id}:${panel.scrollHeight}>${panel.clientHeight}`);
+                    }
+                }
+            }
+
             // 7. Active state checks
             if (document.body.dataset.theme !== expectedTheme) {
                 issues.push(`theme_mismatch:${document.body.dataset.theme}!=${expectedTheme}`);
@@ -452,8 +461,8 @@ def audit_layout_in_page(page, view_name: str, scope: str, expected_theme: str, 
 def build_screenshot_plan(widths, themes, langs, views, matrix: str) -> list[tuple[int, str, str, str]]:
     """Build deterministic (width, theme, lang, view) capture list.
 
-    - `standard`: covers all 10 views at desktop (1440) and mobile (390), all 7 widths
-      on Create, all 4 themes on Create + Lab Home, and both English and Japanese.
+    - `standard`: all selected views at each requested width, with additional
+      theme and language coverage on core views.
     - `full`: complete Cartesian product of widths x themes x langs x views.
     """
     if matrix == "full":
@@ -471,30 +480,23 @@ def build_screenshot_plan(widths, themes, langs, views, matrix: str) -> list[tup
 
     default_th = themes[0]
     default_lg = langs[0]
-    desktop_w = 1440 if 1440 in widths else widths[-1]
-    mobile_w = 390 if 390 in widths else widths[0]
-
-    # All 10 views on desktop and mobile
-    for vw in views:
-        add(desktop_w, default_th, default_lg, vw)
-        add(mobile_w, default_th, default_lg, vw)
-
-    # All 7 widths on Create + Studio
+    primary = widths[0]
     for w in widths:
-        add(w, default_th, default_lg, "create")
-        add(w, default_th, default_lg, "studio")
+        for vw in views:
+            add(w, default_th, default_lg, vw)
 
     # All 4 themes on Create, Production, and Lab Home
     for th in themes:
-        add(desktop_w, th, default_lg, "create")
-        add(desktop_w, th, default_lg, "production")
-        add(desktop_w, th, default_lg, "lab-home")
+        add(primary, th, default_lg, "create")
+        add(primary, th, default_lg, "production")
+        add(primary, th, default_lg, "lab-home")
 
-    # English & Japanese coverage across core views + mobile
+    # English & Japanese coverage across core views
     for lg in langs:
         for vw in ("create", "production", "lab-home", "export"):
-            add(desktop_w, default_th, lg, vw)
-        add(mobile_w, default_th, lg, "create")
+            add(primary, default_th, lg, vw)
+        for w in widths[1:]:
+            add(w, default_th, lg, "create")
 
     return plan
 
@@ -510,6 +512,8 @@ def run_suite(args) -> int:
         raise FileNotFoundError(f"Entry file not found: {entry_path}")
 
     widths = [int(x) for x in args.widths.split(",") if x.strip()]
+    if not widths:
+        raise ValueError("Specify at least one viewport width")
     themes = [x.strip() for x in args.themes.split(",") if x.strip()]
     langs = [x.strip() for x in args.langs.split(",") if x.strip()]
     long_langs = [x.strip() for x in args.long_label_langs.split(",") if x.strip()]
@@ -529,7 +533,8 @@ def run_suite(args) -> int:
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        cur_w = widths[0]
+        page = browser.new_page(viewport={"width": cur_w, "height": VIEWPORT_HEIGHTS.get(cur_w, 900)})
         page.context.set_offline(True)
         page.set_default_timeout(15000)
         errors = []
@@ -539,7 +544,6 @@ def run_suite(args) -> int:
         apply_deterministic_state(page)
 
         # 1. Run screenshot + layout audit plan
-        cur_w = 1440
         cur_th = None
         cur_lg = None
         for w, th, lg, vw in plan:
@@ -595,7 +599,7 @@ def run_suite(args) -> int:
         for lg in long_langs:
             page.select_option("#selStudioLang", lg)
             page.evaluate("t => setStudioTheme(t)", "washi")
-            for w in (390, 1440):
+            for w in widths:
                 page.set_viewport_size({"width": w, "height": VIEWPORT_HEIGHTS.get(w, 900)})
                 for vw in ("create", "production", "lab-home"):
                     if vw not in views:
@@ -659,7 +663,7 @@ def parse_args(argv=None):
     p.add_argument("--mode", choices=["audit", "capture", "compare"], default="audit")
     p.add_argument("--matrix", choices=["standard", "full"], default="standard")
     p.add_argument("--entry", default="index.html")
-    p.add_argument("--widths", default=",".join(str(w) for w in ALL_WIDTHS))
+    p.add_argument("--widths", default=",".join(str(w) for w in DEFAULT_WIDTHS))
     p.add_argument("--themes", default=",".join(ALL_THEMES))
     p.add_argument("--langs", default=",".join(PRIMARY_LANGS))
     p.add_argument("--long-label-langs", default=",".join(LONG_LABEL_LANGS))

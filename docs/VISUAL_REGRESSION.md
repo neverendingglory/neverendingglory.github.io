@@ -4,9 +4,11 @@ Haku Press Studio includes a reusable Playwright visual regression and layout au
 
 ## Choose a check
 
-For a focused desktop Create interaction check, run `python tests/create_inspectors.py`. For visual review, use the relevant dimensions below. Capture and compare require the same baseline inputs. For changes to chrome that could affect the proof, include the artwork invariance check.
+Use the [desktop test policy](../AGENTS.md#verification-and-records). Both active scripts default to 2560 × 1600 and 1920 × 1080. Check affected views for unintended scrolling, clipping and overlap at both sizes. Use other sizes only when explicitly requested.
 
-The historical test matrix includes internal Studio and hidden Production routes. Check route availability before interpreting failures. Keep those coverage targets separate from current public navigation. Preserve phone and touch checks for responsive changes.
+For Create interactions, run `python tests/create_inspectors.py`. For a focused visual audit, select the affected views with `--views`. Capture and compare require matching inputs. If chrome changes could affect artwork, verify proof and export geometry at the target sizes.
+
+The historical test matrix includes internal Studio and hidden Production routes. Check route availability before interpreting failures. Keep those coverage targets separate from current public navigation.
 
 ## Prerequisites
 
@@ -19,7 +21,7 @@ The historical test matrix includes internal Studio and hidden Production routes
 python3 tests/visual_baseline.py --mode audit
 ```
 
-This checks all 10 target views (`create`, `studio`, `production`, `lab-home`, `lab-borders`, `lab-foil`, `header-studio`, `ofuda-studio`, `projects`, `export`), widths (`390, 560, 768, 1024, 1280, 1440, 1920`), all four themes (`washi`, `shiro`, `sumi`, `aizome`), English and Japanese, plus long-label checks for `zh-TW`, `zh-CN`, `ko`, and `th`.
+This checks all 10 target views (`create`, `studio`, `production`, `lab-home`, `lab-borders`, `lab-foil`, `header-studio`, `ofuda-studio`, `projects`, `export`), both desktop sizes, all four themes (`washi`, `shiro`, `sumi`, `aizome`), English and Japanese, plus long-label checks for `zh-TW`, `zh-CN`, `ko`, and `th`.
 
 Checked invariants:
 - No horizontal document or modal overflow
@@ -27,10 +29,10 @@ Checked invariants:
 - No overlapping sibling controls
 - No `[hidden]` / `.hidden` elements leaking a visible box
 - No unnamed or zero-sized interactive buttons
-- No unintended vertical scrollbars on compact header bars
+- No unintended vertical scrollbars on compact header bars or default desktop Create sidebars
 - Accurate `aria-pressed`, `data-workspace`, `data-theme`, and `lang` active states
 
-## 2. Capture deterministic baselines before CSS changes
+## 2. Capture baselines for visual comparisons
 
 ```sh
 python3 tests/visual_baseline.py --mode capture
@@ -47,7 +49,7 @@ python3 tests/visual_baseline.py --mode capture --baseline-dir ../haku_baselines
 Use `--matrix full` for the exhaustive Cartesian product across every width, theme, language, and view, or narrow any dimension with `--widths`, `--themes`, `--langs`, and `--views`:
 
 ```sh
-python3 tests/visual_baseline.py --mode capture --widths 390,1024,1440 --themes washi,sumi
+python3 tests/visual_baseline.py --mode capture --widths 2560,1920 --themes washi,sumi
 ```
 
 ## 3. Compare after making CSS changes
@@ -60,7 +62,9 @@ python3 tests/visual_baseline.py --mode compare
 - Any image exceeding `--max-diff-pct` (default `0.25%` of pixels differing by more than `--channel-tol 4`) writes a vermilion highlight diff image to `.visual-baselines-diff/diffs/` and exits non-zero.
 - Summary results are written to `.visual-baselines-diff/report.json`.
 
-## 4. Verify chrome-only edits do not alter artwork or export geometry
+## 4. Historical artwork checks
+
+Use this standalone script only when its viewport sizes are in scope.
 
 ```sh
 python3 tests/artwork_invariance4224.py

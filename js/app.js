@@ -42,7 +42,13 @@ function pairedSealView() {
   return ui.mode === 'kit' && ['Studio','Create','Finish'].includes(document.body.dataset.workspace);
 }
 
+function showPeelPreview() {
+  return document.body.dataset.workspace === 'Create' ? !!ui.createPeelPreview : ui.stickerBackSlit !== false;
+}
+
 function stageZoomLimit() {
+  if (document.body.dataset.workspace === 'Create' && innerWidth >= 1200 &&
+      (ui.mode === 'sticker' || ui.mode === 'sticker-back')) return 260;
   return 180;
 }
 
@@ -641,7 +647,8 @@ function init() {
   const slitBtn = document.getElementById('btnTogglePeelSlit');
   if (slitBtn) {
     slitBtn.addEventListener('click', () => {
-      ui.stickerBackSlit = ui.stickerBackSlit === false;
+      if (document.body.dataset.workspace === 'Create') ui.createPeelPreview = !showPeelPreview();
+      else ui.stickerBackSlit = !showPeelPreview();
       syncAllControls();
       renderStage();
       commitHistoryNow();

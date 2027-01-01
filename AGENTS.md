@@ -13,13 +13,15 @@ Build and maintain an offline Japanese sticker and packaging workbench. Work in 
 
 ## Product and engineering
 
-[DESIGN.md](DESIGN.md) defines current workflow ownership and visual requirements. Prioritise desktop while preserving mobile behaviour. Keep Production hidden pending separate authorisation, repair and verification.
+[DESIGN.md](DESIGN.md) defines current workflow ownership and visual requirements. Preserve responsive behaviour. Keep Production hidden pending separate authorisation, repair and verification.
 
 Choose the simplest solution that meets the goal. Check existing controls and state bindings before moving or removing them. Reuse shared renderers and editors. Preserve the user's artwork, undo history, project compatibility and access to unique functionality.
 
 Keep offline startup, local assets, six-language support, accessibility, print geometry and export formats intact. Avoid external runtime dependencies. Follow [PROJECT_MAP.md](PROJECT_MAP.md) for architecture, scoped tests and release steps.
 
 ## Verification and records
+
+For browser checks, use only **2560 × 1600** (primary) and **1920 × 1080** (secondary) unless the user explicitly requests another size. Check affected desktop layouts at both sizes for unnecessary scrolling, clipping and overlap. Skip mobile, tablet and other viewport tests by default.
 
 Use the smallest checks that demonstrate the result. Inspect rendered changes when practical. For export changes check actual outputs. Respect explicit test limits. Reserve comprehensive audits and release packages for tasks that require them.
 

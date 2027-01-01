@@ -861,10 +861,24 @@ function applyVinylSimulator47(c, idPrefix, artSvg) {
 
 // Older seals and unedited titles inherit the design inks. Custom lettering
 // leaves the foil, frame and other printed elements on their original palette.
+const comicFinishes = {
+  comic:['Comic','コミック','漫畫','漫画','만화','การ์ตูน'],
+  pop:['Rainbow Pop','虹ポップ','彩虹波普','彩虹波普','레인보우 팝','สีรุ้งป๊อป'],
+  showa:['Shōwa','昭和','昭和','昭和','쇼와','โชวะ'],
+  manga:['Manga','マンガ','日漫','日漫','망가','มังงะ']
+};
+const popInks = ['#ff3046','#ffdd20','#20c3ff','#ff59ae','#54e477','#ff8529'];
+function letterInk(s,i) {
+  const custom = s.letterInks?.[i];
+  return typeof custom === 'string' && /^#[0-9a-f]{6}$/i.test(custom) ? custom : popInks[i % popInks.length];
+}
+function popLettering(text,s) {
+  return Array.from(text,(letter,i)=>`<tspan fill="${letterInk(s,i)}">${escXml(letter)}</tspan>`).join('');
+}
 function sealTitleInks(s) {
   const ink = (custom, shared) => /^#[0-9a-f]{6}$/i.test(custom) ? custom : shared;
   return {titleFill:s.titleFill, col1:ink(s.titleInk1,s.col1),
-    col2:ink(s.titleInk2,s.col2),gold:ink(s.titleTrimInk,s.gold)};
+    col2:ink(s.titleInk2,s.col2),gold:ink(s.titleTrimInk,Object.hasOwn(comicFinishes,s.titleFill) ? '#100e15' : s.gold)};
 }
 
 function sealTitleStops(c) {
@@ -884,6 +898,13 @@ function sealTitleStops(c) {
 }
 
 function renderStickerSVG(c, idPrefix, opts) {
+  // Derive the treatment on a copy so switching fills restores the original lettering geometry.
+  if (Object.hasOwn(comicFinishes,c.titleFill)) {
+    const showa = c.titleFill === 'showa';
+    c = {...c, outline:Math.max(c.outline || 0,22),outerStroke:4,extrude:4,shadow:'#100e15',
+      titleJitter:showa, arch:showa ? 32 : c.arch, titleHalftone:false,
+      titleEffect46:c.titleFill === 'manga' ? 'manga-impact' : 'none'};
+  }
   const {
     includeBackdrop = true,
     includeGuides = false,
@@ -1430,7 +1451,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   // Gold trim + foreground gradient fill (+ optional halftone ami-ten screen)
   const mangaSkew = titleEffect46 === 'manga-impact' ? ' transform="skewX(-9)"' : '';
   titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="none" stroke="${titleTrimCol}" stroke-width="${outW}" stroke-linejoin="round"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
-  titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
+  titleLayers += `<text${mangaSkew}${jitterAttrs} letter-spacing="${track}" fill="url(#${idPrefix}titleGrad)"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${c.titleFill === 'pop' ? popLettering(rawTitle,c) : titleEsc}</textPath></text>`;
   if (titleEffect46 === 'inflated') {
     titleLayers += `<text class="title-inflated-gloss" transform="translate(0,-3.2)"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="#ffffff" stroke-width="${Math.max(2.5, outW * 0.34).toFixed(1)}" stroke-linejoin="round" opacity="0.62"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
     titleLayers += `<text class="title-inflated-rim" transform="translate(0,2.5)"${jitterAttrs} letter-spacing="${track}" fill="none" stroke="#000000" stroke-width="${Math.max(2, outW * 0.24).toFixed(1)}" stroke-linejoin="round" opacity="0.24"><textPath href="#${idPrefix}archPath" startOffset="50%" text-anchor="middle">${titleEsc}</textPath></text>`;
@@ -1514,6 +1535,9 @@ function renderStickerSVG(c, idPrefix, opts) {
   );
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
+  if (c.comicSound && !c.tategakiText?.trim() && (!c.tategakiSide || c.tategakiSide === 'none')) {
+    c = {...c,tategakiSide:'left',tategakiText:'ドカーン！',tategakiStyle46:'manga-callout'};
+  }
   const tatSide = c.tategakiSide || 'none';
   const tatRaw = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.tategakiText || '') : (c.tategakiText || '');
   const tatChars = Array.from(tatRaw.trim().normalize('NFC')).slice(0, 12);
