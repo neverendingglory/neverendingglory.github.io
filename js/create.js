@@ -11,6 +11,7 @@ function mountBackgroundEffects(host) {
     '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
   host.append(panel);
   const grid = panel.querySelector('.effectGrid');
+    grid.append(panel.querySelector('[data-effect=none]'));
   const settings = panel.querySelector('.effectSettings');
   const [colour,opacity] = settings.querySelectorAll('input');
   const value = settings.querySelector('output');
@@ -39,7 +40,7 @@ function mountBackgroundEffects(host) {
     panel.querySelector('[data-effect=none]').textContent = pickEnJa('None','なし');
     colour.previousElementSibling.textContent = pickEnJa('Colour','色');
     value.previousElementSibling.textContent = pickEnJa('Opacity','不透明度');
-    for (const b of grid.children) b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
+    for (const b of grid.children) if (b.dataset.effect !== "none") b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
   }
   // Shuffles use pattern fills. Some collections use the separate Showa overlay.
   function current(s) {
@@ -118,7 +119,7 @@ function mountCreatureColours(group) {
   const variants = {none:['Original','元の色',[]], ...creatureInks};
   const buttons = new Map();
   const matched = labEl('createArtPalettes');
-  let cached, generation = 0, request = 0;
+  let originalInks, cached, generation = 0, request = 0;
   function artKey(s) {
     // Grade and cleanup change thumbnails. Moving or scaling the seal does not.
     return JSON.stringify([s.artEditedAssetId,s.artRawAssetId,s.artBgMode,s.artBgColor,s.artBgTol,
@@ -183,9 +184,11 @@ function mountCreatureColours(group) {
       b.firstElementChild.src = url;
       b.disabled = false;
       if (key === 'none') {
-        const palette = await samplePaletteFromHead(url);
-        if (seq !== generation) return;
-        swatches(b,palette ? [palette.accent,palette.col2,palette.col1,palette.gold] : []);
+        const palette = await samplePaletteFromHead(url,true);
+          if (seq !== generation) return;
+          originalInks = palette?.inks;
+          swatches(b,originalInks || []);
+          sync(stickers[ui.activeIdx]);
       }
     }
   }
@@ -193,7 +196,7 @@ function mountCreatureColours(group) {
     const src = getStickerSourceArtUrl(s);
     const signature = src && artKey(s);
     const active = s.artVinylFilter === 'custom';
-    const palette = active && Array.isArray(s.artCustomInks) && s.artCustomInks.length === 6 ? s.artCustomInks : (creatureInks[s.artVinylFilter]?.[2] || creatureInks.aizome[2]);
+    const palette = active && Array.isArray(s.artCustomInks) && s.artCustomInks.length === 6 ? s.artCustomInks : (creatureInks[s.artVinylFilter]?.[2] || originalInks || creatureInks.aizome[2]);
     custom.hidden = !src;
     custom.querySelector('strong').textContent = active ? pickEnJa('Custom colours · Active','カスタム色・適用中') : pickEnJa('Custom colours','カスタム色');
     random.textContent = pickEnJa('Randomise','ランダム');
@@ -207,6 +210,7 @@ function mountCreatureColours(group) {
     }
     if (signature === cached) return;
     cached = signature;
+    originalInks = null;
     generation++;
     matched.hidden = true;
     list.hidden = !src;
@@ -366,7 +370,7 @@ function createInspectors(box, stage, addAdjustments) {
   const corners = document.createElement('strong');
   const lift = document.createElement('label');
   lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
-  groups[0].append(lift);
+    lift.className = 'foilLift';
   let effects, syncColours, nameColours;
   const range = lift.querySelector('input');
   range.oninput = () => {
@@ -380,12 +384,14 @@ function createInspectors(box, stage, addAdjustments) {
   inks.className = 'createInks';
   const inkHelp = document.createElement('small');
   groups[3].append(inks,inkHelp);
-  for (const id of ['sGold','sAccent']) {
+  for (const id of ['sGold','sCornerInlayCol','sAccent']) {
     const label = document.createElement('label');
     label.innerHTML = '<input type="color"><span></span>';
     const input = label.firstElementChild;
     input.id = 'create-' + id;
     input.oninput = () => {
+
+        if (id === 'sCornerInlayCol') stickers[ui.activeIdx].cornerInlay = true;
       const source = labEl(id);
       source.value = input.value;
       source.dispatchEvent(new Event('input',{bubbles:true}));
@@ -403,13 +409,14 @@ function createInspectors(box, stage, addAdjustments) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.gold = gold;
+      b.dataset.fill = ({Classic:'#0c0d10',Aizome:'#10263e',Vermilion:'#550e14',Jade:'#10392e'})[name];
     b.dataset.accent = accent;
     b.style.setProperty('--trim',gold);
     b.style.setProperty('--ink-sample',accent);
     b.dataset.name = name;
     b.dataset.ja = ja;
     b.onclick = () => {
-      Object.assign(stickers[ui.activeIdx],{gold,accent});
+      Object.assign(stickers[ui.activeIdx],{gold,accent,cornerInlay:true,cornerInlayCol:b.dataset.fill});
       syncAllControls();
       renderStage();
       commitHistoryNow();
@@ -430,9 +437,12 @@ function createInspectors(box, stage, addAdjustments) {
     range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
     lift.querySelector('output').value = range.value + '%';
     inks.querySelector('#create-sGold').value = s.gold;
+      const fill = s.cornerInlay ? s.cornerInlayCol : '#0c0d10';
+      inks.querySelector('#create-sCornerInlayCol').value = fill;
+      if (step === 3) studioSamples.get('sCornerStyle')?.();
     inks.querySelector('#create-sAccent').value = s.accent;
     for (const b of presets.children)
-      b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent));
+      b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent && b.dataset.fill === fill));
   }
   box.paintAppearance = paint;
   function title() {
@@ -444,6 +454,7 @@ function createInspectors(box, stage, addAdjustments) {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
+      pane.querySelector('.paletteHeading strong').textContent = pickLocaleLabel(['Colour palette','配色','配色','配色','색상 팔레트','ชุดสี']);
     groups[2].querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
@@ -451,8 +462,9 @@ function createInspectors(box, stage, addAdjustments) {
     border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
     for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
-    inks.children[0].lastElementChild.textContent = pickLocaleLabel(['Custom trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
-    inks.children[1].lastElementChild.textContent = pickLocaleLabel(['Custom accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
+    inks.children[0].lastElementChild.textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
+      inks.children[1].lastElementChild.textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
+    inks.children[2].lastElementChild.textContent = pickLocaleLabel(['Accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
     inkHelp.textContent = pickLocaleLabel(['These colours can also affect ornaments and lettering.','装飾や文字の色も変わる場合があります。','這些顏色也可能影響裝飾和文字。','这些颜色也可能影响装饰和文字。','장식과 글자 색상도 바뀔 수 있습니다.','สีเหล่านี้อาจมีผลต่อเครื่องประดับและตัวอักษรด้วย']);
     adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
     title();
@@ -495,6 +507,7 @@ function createInspectors(box, stage, addAdjustments) {
     box.querySelector('.create-quick-look').after(border);
     move(labEl('selCreateBorder99').parentElement,border);
     move(labEl('borderSamples99'),border);
+      move(labEl('borderSamples99').pageDots,border);
     border.append(corners);
     const picker = labEl('cornerPicker');
     const wasHidden = picker.hidden;
@@ -513,7 +526,17 @@ function createInspectors(box, stage, addAdjustments) {
     syncColours ||= mountCreatureColours(groups[1]);
     nameColours ||= mountNameColours(groups[1]);
     tools.append(nameColours.nav);
-    labEl('headerModeStrip').append(tools);
+    pane.prepend(tools);
+      labEl('createBgPills').parentNode.after(lift);
+      restore.push(() => lift.remove());
+      let bar = groups[1].querySelector('.paletteHeading');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'paletteHeading';
+        bar.innerHTML = '<strong></strong>';
+        groups[1].prepend(bar);
+      }
+      move(labEl('btnCreateAutoMatch'),bar);
     move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel);
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
@@ -587,6 +610,7 @@ function createPreviewMode() {
 
 function mountCreateSidebar(box, open) {
   box.innerHTML = `<label><span class="create-step-title85">Design</span></label>
+    <strong class="createHeading" id="styleHeading"></strong>
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128"><span class="yabane prev" aria-hidden="true"></span></button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128"><span class="yabane" aria-hidden="true"></span></button></div>
@@ -603,11 +627,13 @@ function mountCreateSidebar(box, open) {
   </div>
  </div>
  <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
+    <strong class="createHeading" id="artHeading"></strong>
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnChooseStarter" aria-haspopup="dialog"><span></span><span aria-hidden="true"></span></button>
  </div>
  <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
+    <strong class="createHeading" id="letterHeading"></strong>
  <div class="create-grid-2">
   <div><label class="create-field-lbl" for="simpleTitle20">Monster name</label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
   <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No.</label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
@@ -621,12 +647,14 @@ function mountCreateSidebar(box, open) {
  <div class="create-jp-row">
   <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
  </div>
- <div class="create-grid-2">
+ <label><span class="create-step-title85">Seal back</span></label>
+    <strong class="createHeading" id="backHeading"></strong>
+    <div id="simpleGuide"></div>
+    <strong class="createHeading" id="metaHeading"></strong>
+     <div class="create-grid-2">
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
- <label><span class="create-step-title85">Seal back</span></label>
- <div id="simpleGuide"></div>
  <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
 `;
   const shuffle = labEl('btnShuffleStyle');
@@ -660,6 +688,10 @@ function mountCreateSidebar(box, open) {
   }
   previous128.onclick = () => browse128(-1);
   next128.onclick = () => browse128(1);
+    function matchesLook(s,patch) {
+      return Object.entries(effectiveLook(s,patch)).every(([key,value]) =>
+        JSON.stringify(s[key]) === JSON.stringify(value));
+    }
   function renderFeaturedLooks() {
     const host = labEl('featuredLooksGrid');
     if (!host) return;
@@ -683,10 +715,7 @@ function mountCreateSidebar(box, open) {
       const [ja, en] = STUDIO_COLLECTIONS[i];
       const patch = buildCollectionTheme(i, active);
       const previewModel = { ...active, ...effectiveLook(active, patch) };
-      const isActiveLook =
-        active &&
-        active.borderStyle === patch.style.borderStyle &&
-        String(active.col1 || '').toLowerCase() === String(patch.style.col1 || '').toLowerCase();
+        const isActiveLook = matchesLook(active,patch);
       const applyLook = () => {
         // Preserve any typing still waiting for its own undo entry.
         if (historyDebounceTimer !== null) commitHistoryNow();
@@ -1078,6 +1107,11 @@ function mountCreateSidebar(box, open) {
     if (!s) return;
     box.syncSealAdjustments();
     box.paintAppearance?.(s);
+      for (const button of labEl('featuredLooksGrid').children) {
+        const patch = buildCollectionTheme(+button.dataset.look,s);
+        button.setAttribute('aria-pressed',String(matchesLook(s,patch)));
+      }
+
     choices.sync(s);
     if (title.value !== s.titleText) title.value = s.titleText;
     if (business.value !== card.brandLeft) business.value = card.brandLeft;
@@ -1118,6 +1152,7 @@ function mountCreateSidebar(box, open) {
   ];
   const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
   const syncGuide = mountSealGuide(labEl('simpleGuide'));
+
   headings.forEach(h => h.classList.add('sr-only-create'));
   for (const button of box.querySelectorAll('[data-seal-tool]')) {
     button.onclick = () => openSealEditor(button.dataset.sealTool);
@@ -1256,6 +1291,11 @@ function mountCreateSidebar(box, open) {
     choices.sync(stickers[ui.activeIdx]);
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
+      labEl('styleHeading').textContent = pickLocaleLabel(['Style presets','スタイル見本','樣式預設','样式预设','스타일 프리셋','รูปแบบสำเร็จ']);
+      labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
+      labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
+      labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
+      labEl('metaHeading').textContent = pickLocaleLabel(['Seal metadata','シール情報','貼紙資料','贴纸信息','씰 정보','ข้อมูลสติกเกอร์']);
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     starter.firstChild.textContent = pickLocaleLabel(['Browse creatures','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
@@ -1541,107 +1581,108 @@ function restoreSidebarTabs() {
 // Heads use the same editable parts as Design Lab → Builder.
 
 // The guide reads the same effective fields as the printed reverse.
-function mountSealGuide(root) {
-  const current = () => stickers[ui.activeIdx];
-  let lastSeal, lastMode, lastLang, lastProfile;
-  function commit(patch) {
-    if (historyDebounceTimer !== null) commitHistoryNow();
-    Object.assign(current(), patch);
-    syncAllControls();
-    renderStage();
-    commitHistoryNow();
-    sync();
-  }
-  function sync() {
-    const seal = current();
-    const mode = seal.uraInfoMode || card.backInfoMode || 'lore';
-    const t = pickEnJa;
-    const stats = mode === 'stats', rumour = mode === 'rumour';
-    const field = rumour ? 'uraRumours' : 'uraLore';
-    const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang || lastProfile !== seal.monsterProfile43;
-    const q = sel => root.querySelector(sel);
-    if (rebuild) {
-      lastSeal = seal;
-      lastMode = mode;
-      lastLang = studioLang;
-      root.innerHTML = `<div class="guide-modes"></div>
-        <div class="guide-copy"><p aria-live="polite"></p><button type="button"></button></div>
-        <label class="guide-strip" hidden><span></span><select class="folio-field"></select></label>
-        <div class="guide-choices"></div>
-        <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
-        `;
-      for (const [key,icon,name] of [
-        ['lore','Series names',pickLocaleLabel(['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
-        ['rumour','Lettering',pickLocaleLabel(['Rumours','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
-        ['stats','Layout check',pickLocaleLabel(['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ'])]
+    function mountSealGuide(root) {
+    let language, fields = [], target = 'lore';
+    function update(patch, live=false) {
+      if (!live && historyDebounceTimer !== null) commitHistoryNow();
+      Object.assign(stickers[ui.activeIdx],patch);
+      renderStage();
+      if (live) scheduleHistoryCommit();
+      else { syncAllControls(); commitHistoryNow(); }
+      sync();
+    }
+    function build() {
+      language = studioLang;
+      fields = [];
+      root.replaceChildren();
+      for (const [key,labels] of [
+        ['lore',['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก']],
+        ['rumour',['Rumours','噂','傳聞','传闻','소문','ข่าวลือ']],
+        ['stats',['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ']]
       ]) {
-        const btn = makeLabButton(name, () => {
-          if ((current().uraInfoMode || card.backInfoMode || 'lore') !== key) {
-            const blank = ['uraHeight','uraWeight','uraPower','uraSpeed','uraDefense'].every(k => seal[k] == null || seal[k] === '');
-            const initial = key === 'stats' && blank ? sealSuggestion(seal,key,seal.guideSeed >>> 0) : {};
-            commit({uraInfoMode:key,...initial});
-            q('[aria-pressed=true]').focus({preventScroll:true});
+        const section = document.createElement('section');
+        section.innerHTML = '<div><strong></strong><label><input type="checkbox" role="switch"> </label></div>';
+        const name = pickLocaleLabel(labels);
+        section.querySelector('strong').textContent = name;
+        const show = section.querySelector('input');
+        const caption = pickLocaleLabel(['Show','表示','顯示','显示','표시','แสดง']);
+        show.parentNode.append(caption);
+        show.setAttribute('aria-label',caption+' '+name);
+        show.onchange = () => {
+          const seal = stickers[ui.activeIdx];
+          const shown = {...backSections(seal),[key]:show.checked};
+          const initial = {};
+          if (!seal.uraSections) {
+            for (const f of fields.slice(0,2)) {
+              const {prop,input} = f.inputs[0];
+              if (f.show.checked || f.key===key) initial[prop] = input.value;
+            }
           }
-        });
-        btn.dataset.layout = key;
-        btn.setAttribute('aria-pressed',String(key === mode));
-        applyToolIcon(btn,icon);
-        q('.guide-modes').append(btn);
-      }
-      if (stats) {
-        const strip = q('.guide-strip');
-        strip.hidden = false;
-        strip.querySelector('span').textContent = t('Lower box','下段');
-        const select = strip.querySelector('select');
-        select.add(new Option(t('Rumour','噂'),'rumour'));
-        select.add(new Option(t('Field Note','記録'),'note'));
-        select.onchange = () => commit({uraCaption:select.value});
-      }
-      lastProfile = seal.monsterProfile43;
-      const {profile,traits,ja} = sealGuideModel(seal);
-      const choices = q('.guide-choices');
-      const full = q('.guide-full');
-      full.textContent = t('Customise description & stats','説明文と能力値を調整');
-      full.onclick = () => openFieldGuide43(full);
-      const keys = guidePowerKeys58(traits);
-      const power = document.createElement('select');
-      for (const key of keys) power.add(new Option(t(...guidePowers47[key][0].split('|')),key));
-      if (keys.includes(profile.power)) power.value = profile.power;
-      choices.hidden = keys.length < 2 || stats;
-      if (!choices.hidden) {
-        const row = document.createElement('label');
-        row.append(t('Power','能力'),power);
-        choices.append(row);
-        power.onchange = suggest;
-      }
-      const again = q('.guide-copy button');
-      again.textContent = t('Generate another','再生成');
-      again.onclick = () => suggest();
-      function suggest() {
-        const updated = {...seal.monsterProfile43,
-          power:power.value,language:ja?'ja':'en'};
-        const model = sealGuideModel({...seal,monsterProfile43:updated});
-        let turn = Math.floor(Math.random()*1000000);
-        const previous = q('.guide-copy p').textContent;
-        let patch;
-        for (let attempt=0;attempt<12;attempt++) {
-          patch = sealSuggestion(seal,mode,turn++,model);
-          if (stats ? patch.uraHeight !== seal.uraHeight : patch[field] !== previous) break;
+          target = show.checked ? key : Object.keys(shown).find(k=>shown[k]) || key;
+          update({...initial,uraSections:shown});
+        };
+        const inputs = [];
+        for (const [prop,label,max] of key === 'stats' ? [
+          ['uraHeight',pickEnJa('Height','身長'),12],['uraWeight',pickEnJa('Weight','体重'),12],
+          ['uraOrigin',pickEnJa('Origin','出身'),14],['uraPower','PWR'],['uraDefense','DEF'],['uraSpeed','SPD']
+        ] : [[key === 'lore'?'uraLore':'uraRumours',name,140]]) {
+          const wrap = document.createElement('label');
+          const input = document.createElement(key === 'stats'?'input':'textarea');
+          const count = document.createElement('small');
+          if (key === 'stats') wrap.append(label);
+          input.setAttribute('aria-label',label);
+          if (max) input.maxLength = max;
+          else {input.type='number'; input.min=0; input.max=100;}
+          input.onfocus = () => {target=key;};
+          input.oninput = () => {
+            if (!max && !input.validity.valid) return;
+            update({[input.dataset.field]:max ? input.value : Math.min(100,Math.max(0,+input.value))},true);
+          };
+          input.onchange = () => {
+            if (!max) input.value = String(Math.max(0,Math.min(100,Number(input.value))));
+            update({[input.dataset.field]:max ? input.value : Number(input.value)});
+          };
+          wrap.append(input,count);
+          section.append(wrap);
+          inputs.push({prop,input,count,max});
         }
-        commit({monsterProfile43:updated,uraInfoMode:mode,...patch});
-        q('.guide-copy button').focus({preventScroll:true});
+        fields.push({key,show,inputs});
+        root.append(section);
+      }
+      const again = makeLabButton(pickEnJa('Generate another','再生成'),()=>{
+        const s = stickers[ui.activeIdx];
+        const field = fields.find(f=>f.key===target).inputs[0].input.dataset.field;
+        const mode = field==='uraRumor'?'shortRumour':target;
+        let turn = Math.floor(Math.random()*1000000), patch;
+        const input = fields.find(f=>f.key===target).inputs[0].input;
+        for (let i=0;i<12;i++) {
+          patch = sealSuggestion(s,mode,turn++);
+          if (patch[field] !== input.value) break;
+        }
+        update(field==='uraFieldNote'?{uraFieldNote:shortFieldNote(patch.uraLore)}:patch);
+      });
+      root.append(again);
+    }
+    function sync() {
+      if (language !== studioLang || !fields.length) build();
+      const s = stickers[ui.activeIdx], shown = backSections(s), c = sealBackContent(s);
+      const defaults = {uraLore:c.loreRaw,uraRumours:!s.uraSections && c.noteBelow && !shown.stats ? c.mainText : c.rumorText,uraHeight:c.effHeight,uraWeight:c.effWeight,uraOrigin:c.effOrigin,
+        uraPower:card.statPower??85,uraDefense:card.statDefense??70,uraSpeed:card.statSpeed??60};
+      for (const {key,show,inputs} of fields) {
+        show.checked = shown[key];
+        for (const {prop,input,count,max} of inputs) {
+          const strip = !s.uraSections && shown[key] && (key==='lore'?c.noteBelow:key==='rumour'&&!c.noteBelow);
+          input.dataset.field = strip ? (key==='lore'?'uraFieldNote':'uraRumor') : prop;
+          if (max) input.maxLength = strip?72:max;
+          if (document.activeElement!==input || key==='stats' && !max && !input.validity.valid)
+            input.value = s[input.dataset.field] === 0 ? 0 :
+              s[input.dataset.field] || (strip ? c.stripText : defaults[prop] ?? c.mainText);
+          if (max) count.textContent = input.value.length+'/'+input.maxLength;
+        }
       }
     }
-    const content = sealBackContent(seal);
-    if (stats) q('.guide-strip select').value = seal.uraCaption === 'note' ? 'note' : 'rumour';
-    q('.guide-copy p').textContent = stats
-      ? [content.effHeight,content.effWeight,content.effOrigin].join(' · ') + '\n' +
-        'PWR ' + (seal.uraPower ?? card.statPower ?? 85) + ' · DEF ' + (seal.uraDefense ?? card.statDefense ?? 70) +
-        ' · SPD ' + (seal.uraSpeed ?? card.statSpeed ?? 60)
-      : content.mainText;
+    return sync;
   }
-  return sync;
-}
 
 // Browsing either catalogue leaves the active seal and undo history untouched.
 
@@ -1702,6 +1743,7 @@ function mountCreateChoices() {
       const summary = labEl(key+'Options').querySelector('summary');
       summary.textContent = tUi(label);
       summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
+      if (desktopCreate.matches) summary.textContent = summary.getAttribute('aria-label');
     }
     if (block.classList.contains('step-away62') || !font.options.length) return;
     const name = s.titleText?.trim() || 'HAKU';
@@ -1760,6 +1802,11 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
   }
   const next = arrow(1);
   const chips = [];
+    const dots = document.createElement('div');
+    dots.className = 'sampleDots';
+    dots.setAttribute('aria-hidden','true');
+    row.pageDots = dots;
+    row.after(dots);
   function refresh(s) {
     const options = select.options;
     if (!options.length) return;
@@ -1776,6 +1823,11 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
     }
     const key = JSON.stringify([size,page, studioLang, options.length, ...signature(s)]);
     if (previousPage !== key) {
+      const pages = Math.ceil(options.length / size);
+      if (page >= pages) page = 0;
+      if (dots.childElementCount !== pages)
+        dots.replaceChildren(...Array.from({length:pages},()=>document.createElement('i')));
+      [...dots.children].forEach((dot,i)=>dot.classList.toggle('current',i===page));
       [prev, next].forEach((button, i) => {
         button.title = pickLocaleLabel(arrows[i]);
         button.setAttribute('aria-label', button.title);

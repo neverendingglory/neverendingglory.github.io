@@ -482,7 +482,7 @@ function syncPrintSettings() {
 const CREATE_MIRRORS = new Set([
   'sTitleText', 'sKanjiText', 'sBadgeNum', 'cBrandLeft', 'cQrUrl', 'cQrStyle', 'cShowQr',
   'sHoloStyle', 'sHoloTexture', 'sBorderStyle', 'sBorderFill', 'sBorderW', 'sTitleFont', 'sDieCutShape', 'sCornerStyle',
-  'sCol1', 'sCol2', 'sGold', 'sAccent', 'sShadow', 'sCrestMode', 'sCrestShape', 'sKamonType',
+  'sCol1', 'sCol2', 'sGold', 'sAccent', 'sCornerInlay', 'sCornerInlayCol', 'sShadow', 'sCrestMode', 'sCrestShape', 'sKamonType',
 ]);
 function syncDesignControls(id) {
   if (!id || CREATE_MIRRORS.has(id)) {
@@ -495,7 +495,7 @@ function syncDesignControls(id) {
 }
 
 const sealBackDefaults = Object.freeze({
-  uraInfoMode: '', uraLore: '', uraLoreDraft: '', uraRumor: '', uraRumours: '', uraFieldNote: '', uraCaption: '', uraHeight: '', uraWeight: '', uraOrigin: '',
+  uraSections:null, uraInfoMode: '', uraLore: '', uraLoreDraft: '', uraRumor: '', uraRumours: '', uraFieldNote: '', uraCaption: '', uraHeight: '', uraWeight: '', uraOrigin: '',
   uraPower: null, uraDefense: null, uraSpeed: null,
 });
 
@@ -508,7 +508,8 @@ function selectSealBackSource(seal, mode) {
     if (!seal.uraLore?.trim()) seal.uraLore = typeof seal.uraLoreDraft === 'string' ? seal.uraLoreDraft : '';
     seal.uraLoreDraft = '';
   }
-  seal.uraInfoMode = mode;
+  delete seal.uraSections;
+    seal.uraInfoMode = mode;
 }
 
 function syncSealDescriptionPreview(seal) {

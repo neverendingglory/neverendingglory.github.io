@@ -1879,11 +1879,18 @@ function shortFieldNote(text) {
   return lines[0] + ' ' + lines[1].slice(0,-1).trimEnd() + '…';
 }
 
-function sealBackContent(c) {
+function backSections(s) {
+    const mode = s?.uraInfoMode || card?.backInfoMode || 'lore';
+    return s?.uraSections || {lore:mode!=='stats'||s?.uraCaption==='note',
+      rumour:mode!=='stats'||s?.uraCaption!=='note',stats:mode==='stats'};
+  }
+
+  function sealBackContent(c) {
   const titleStr = ((c && c.titleText) || 'MONSTER').trim();
   const jpSub = c && c.jpName29 && c.jpName29 !== titleStr ? c.jpName29.trim() : '';
   const brandStr = ((card && card.brandLeft) || (c && c.plateText) || 'HAKU PRESS').trim();
-  const colourwayStr = ((c && c.colourway) || (card && card.hcColorway) || '1ST EDITION').trim();
+  const filter = c?.artVinylFilter;
+    const colourwayStr = filter === 'custom' ? 'Custom' : filter === 'none' ? 'Original' : creatureInks[filter]?.[0] || ((c && c.colourway) || (card && card.hcColorway) || '1ST EDITION').trim();
   const effHeight = (c && c.uraHeight && c.uraHeight.trim()) || card?.statHeight || '45m';
   const effWeight = (c && c.uraWeight && c.uraWeight.trim()) || card?.statWeight || '22,000t';
   const effOrigin = (c && c.uraOrigin && c.uraOrigin.trim()) || card?.statOrigin || 'TOKYO BAY';
@@ -1895,7 +1902,16 @@ function sealBackContent(c) {
     (caption && caption.toLowerCase() !== brandStr.toLowerCase() && caption.toUpperCase() !== 'BAD PULL TOYS' ? caption : '') ||
     sealSuggestion(c || {},'shortRumour',turn).uraRumor;
   const mode = c?.uraInfoMode || card?.backInfoMode || 'lore';
-  const noteBelow = mode === 'rumour' || (mode === 'stats' && c?.uraCaption === 'note');
+  if (c?.uraSections) {
+      const {lore,rumour,stats} = backSections(c);
+      const notes = c.uraLore?.trim() || c.uraFieldNote?.trim() || loreRaw;
+      const rumours = c.uraRumours?.trim() || rumorText;
+      const mainText = lore ? notes : rumours;
+      const noteBelow = stats && lore && !rumour;
+      const stripText = noteBelow ? notes : rumour && (stats || lore) ? rumours : '';
+      return {mainText,noteBelow,stripText,titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,loreRaw,rumorText};
+    }
+    const noteBelow = mode === 'rumour' || (mode === 'stats' && c?.uraCaption === 'note');
   const mainText = mode === 'rumour'
     ? c?.uraRumours?.trim() || c?.uraRumor?.trim() || sealSuggestion(c || {},'rumour',turn).uraRumours
     : loreRaw;
@@ -1996,7 +2012,8 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     .join('');
 
   // Bilingual-safe word/character wrapper for 48mm lore box
-  const effBackMode = (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
+  const shown = backSections(c);
+    const effBackMode = c?.uraSections ? (shown.stats?'stats':shown.lore?'lore':'rumour') : (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
   const isStatsMode = effBackMode === 'stats';
   const pwr = Math.max(0, Math.min(100, Number(c?.uraPower ?? card?.statPower ?? 85)));
   const def = Math.max(0, Math.min(100, Number(c?.uraDefense ?? card?.statDefense ?? 70)));
@@ -2071,7 +2088,26 @@ function renderStickerBackSVG(c, idPrefix, opts) {
         .join('')}`;
   }
 
-  const rumorLines = wrapSealBack43(stripText, 38, 2);
+  if (!shown.stats && !shown.lore && !shown.rumour) bodySection = '';
+    const both = shown.stats && shown.lore && shown.rumour;
+    if (both) {
+      // Fit the ledger and notes in the same print area, keeping the rumour strip.
+      const lines = wrapSealBack43(mainText,35,4);
+      bodySection = `
+        <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
+        <rect x="86" y="392" width="424" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+        <g font-family="'IBM Plex Sans','Noto Sans JP',sans-serif" font-weight="600" fill="${ink}">
+          <text x="100" y="415" font-size="19">記録 · FIELD NOTES / 標本 · SPECIMEN</text>
+          ${lines.map((line,i)=>`<text x="96" y="${452+i*26}" font-size="23">${escXml(line)}</text>`).join('')}
+          <path d="M68 550H932 M356 550V656 M644 550V656" stroke="${rule}" stroke-width="2"/>
+          ${[['HT',effHeight,'PWR',pwr],['WT',effWeight,'DEF',def],['ORIGIN',effOrigin,'SPD',spd]].map(([label,value,stat,score],i)=>
+            `<g text-anchor="middle" font-size="21" transform="translate(${212+288*i} 0)">
+              <text y="583">${label} · ${escXml(String(value))}</text>
+              <text y="627">${stat} · ${score}</text>
+            </g>`).join('')}
+        </g>`;
+    }
+    const rumorLines = wrapSealBack43(stripText, 38, 2);
 
   // Square rakkan hanko seal & optional circular 検 (inspected) press mark
   const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
@@ -2172,6 +2208,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     <!-- Zone 3: Specimen Profile Box OR Shōwa Kaiju Ledger -->
     ${bodySection}
 
+    <g visibility="${stripText?'visible':'hidden'}">
     <!-- Zone 4: Classic Japanese Rumor (ウワサ) Collector Strip -->
     <rect x="68" y="684" width="864" height="94" fill="none" stroke="${ink}" stroke-width="2.5"/>
     <rect x="74" y="690" width="852" height="82" fill="none" stroke="${rule}" stroke-width="1.2"/>
@@ -2184,6 +2221,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
       )
       .join('')}
 
+    </g>
     <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
     <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
     <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>

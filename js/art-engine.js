@@ -565,7 +565,7 @@ function processHeadArt(sticker, previewOnly = false) {
 }
 
 // pulls dominant pigments off the toy photo so you don't have to eyeball hex codes
-function samplePaletteFromHead(dataUrl) {
+function samplePaletteFromHead(dataUrl, includeRamp = false) {
   return new Promise((resolve) => {
     if (!dataUrl) return resolve(null);
     const img = new Image();
@@ -673,7 +673,12 @@ function samplePaletteFromHead(dataUrl) {
           g: Math.max(18, deep.g * 0.46),
           b: Math.max(24, deep.b * 0.52),
         };
+        const ramp = includeRamp ? sorted.slice(0,24).sort((a,b)=>a.lum-b.lum) : [];
         resolve({
+          ...(includeRamp && {inks:Array.from({length:6},(_,i)=>{
+            const c = ramp[Math.round(i*(ramp.length-1)/5)];
+            return toHex(c.r,c.g,c.b);
+          })}),
           col1: toHex(c1.r, c1.g, c1.b),
           col2: toHex(c2.r, c2.g, c2.b),
           accent: toHex(accent.r, accent.g, accent.b),
