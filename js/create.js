@@ -250,7 +250,14 @@ function mountNameColours(group) {
   const inputs = panel.querySelector('.nameInks');
   const letters = document.createElement('div');
   letters.className = 'popLetters';
-  inputs.after(letters);
+  const sound = document.createElement('label');
+  sound.className = 'comicSound';
+  sound.innerHTML = '<span></span><select></select>';
+  const picker = sound.lastElementChild;
+  picker.add(new Option('', ''));
+  for (const text of comicSounds) picker.add(new Option(text,text));
+  picker.onchange = () => change({comicSound:picker.value});
+  inputs.after(letters,sound);
   let cache = '';
   function change(patch, live = false) {
     if (!live && historyDebounceTimer !== null) commitHistoryNow();
@@ -320,6 +327,11 @@ function mountNameColours(group) {
       if (input.value !== colour) input.value = colour;
     });
     const name = normalizeHalfwidthKana98(s.titleText || 'TOY');
+    // Leave an existing vertical inscription in charge of its own space.
+    sound.hidden = !!s.tategakiSide && s.tategakiSide !== 'none';
+    sound.firstElementChild.textContent = pickLocaleLabel(['Sound effect','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    picker.options[0].textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
+    picker.value = s.comicSound || '';
     letters.hidden = mode !== 'pop';
     if (!letters.hidden) {
       if (letters.dataset.name !== name) {
@@ -378,6 +390,91 @@ function mountNameColours(group) {
   return {sync,nav,panel,choose};
 }
 
+// One reusable HSL wheel keeps the three colour controls compact.
+function mountBorderWheel(inks) {
+  const host = document.createElement('div');
+  host.className = 'borderWheel';
+  host.hidden = true;
+  host.innerHTML = '<div class="inkDisc"><i></i></div><div class="wheelRanges"></div>';
+  inks.after(host);
+  const disc = host.firstChild;
+  const ranges = ['Hue','Saturation','Lightness'].map((name,i) => {
+    const label = document.createElement('label');
+    label.innerHTML = '<span></span><input type="range" min="0">';
+    const range = label.lastChild;
+    range.max = i ? 100 : 359;
+    range.oninput = apply;
+    range.onchange = finish;
+    host.lastChild.append(label);
+    return range;
+  });
+  let active, dragging = false, applying = false;
+  const buttons = [...inks.querySelectorAll('input')].map(input => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'wheelSwatch';
+    button.onclick = () => {
+      host.hidden = active === input && !host.hidden;
+      active = input;
+      sync();
+    };
+    // Keep the native colour input for text entry and the OS eyedropper.
+    const wrapper = document.createElement('div');
+    wrapper.className = 'wheelControl';
+    input.parentNode.before(wrapper);
+    wrapper.append(button,input.parentNode);
+    return {button,input};
+  });
+  function position() {
+    const [h,s,l] = ranges.map(r=>+r.value);
+    disc.firstChild.style.transform = 'rotate('+h+'deg) translateY(-'+(s*.48)+'px)';
+    disc.firstChild.style.background = active.value;
+    disc.style.setProperty('--shade',Math.abs(l-50)/50);
+    disc.style.setProperty('--tone',l>50?'white':'black');
+  }
+  function sync() {
+    for (const {button,input} of buttons) {
+      button.style.backgroundColor = input.value;
+      button.disabled = input.disabled;
+      button.setAttribute('aria-label',input.nextSibling.textContent);
+      if (input === active && input.disabled) host.hidden = true;
+      button.setAttribute('aria-expanded',String(input === active && !host.hidden));
+    }
+    if (!active || host.hidden || applying) return;
+    const {h,s,l} = hexToHsl4236(active.value);
+    [h,s,l].forEach((v,i)=>ranges[i].value=v);
+    position();
+  }
+  function apply() {
+    applying = true;
+    active.value = hslToHex4236(...ranges.map(r=>+r.value));
+    active.dispatchEvent(new Event('input',{bubbles:true}));
+    applying = false;
+    position();
+  }
+  function finish() {active.dispatchEvent(new Event('change',{bubbles:true}));}
+  function point(e) {
+    const r = disc.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+    ranges[0].value = (Math.atan2(x,-y)*180/Math.PI+360)%360;
+    ranges[1].value = Math.min(100,Math.hypot(x,y)*200/r.width);
+    apply();
+  }
+  disc.onpointerdown = e => {dragging=true;disc.setPointerCapture(e.pointerId);point(e);};
+  disc.onpointermove = e => {if(dragging) point(e);};
+  disc.onlostpointercapture = () => {if(dragging) finish();dragging=false;};
+  function localize() {
+    const labels = [
+      ['Hue','色相','色相','色相','색조','สี'],
+      ['Saturation','彩度','飽和度','饱和度','채도','ความอิ่มสี'],
+      ['Lightness','明度','明度','明度','명도','ความสว่าง']
+    ];
+    ranges.forEach((r,i)=>r.previousSibling.textContent=pickLocaleLabel(labels[i]));
+    sync();
+  }
+  return {sync,localize};
+}
+
 function createInspectors(box, stage, addAdjustments) {
   const pane = document.createElement('aside');
   pane.id = 'createAppearance';
@@ -394,7 +491,7 @@ function createInspectors(box, stage, addAdjustments) {
   const shape = labEl('shapeOptions');
   const originalLeft = ui.sidebarCollapsed;
   const restore = [];
-  let step = 0, paired, enabled = false;
+  let step = 1, paired, enabled = false;
 
   // Preserve the original nodes, including their input handlers and undo bindings.
   function move(node, group) {
@@ -408,6 +505,30 @@ function createInspectors(box, stage, addAdjustments) {
   border.dataset.createPanel = '3';
   border.className = 'create-quick-look step-away62';
   const corners = document.createElement('strong');
+  const cornerNote = document.createElement('small');
+  const paper = document.createElement('div');
+  paper.className = 'createPaperGrid';
+  groups[2].append(paper);
+  const meta = document.createElement('div');
+  meta.className = 'sealMeta';
+  const faces = labEl('headerViewModes');
+  const syncInk = document.createElement('label');
+  syncInk.className = 'createSwitch';
+  syncInk.innerHTML = '<input id="syncLettering" type="checkbox" role="switch"><span></span>';
+  const linked = syncInk.firstChild;
+  linked.onchange = () => {
+    const s = stickers[ui.activeIdx];
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    s.syncBorderLettering = linked.checked;
+    if (linked.checked) s.titleTrimInk = s.gold;
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+  function protectLettering(gold) {
+    const s = stickers[ui.activeIdx];
+    s.titleTrimInk = linked.checked ? gold : sealTitleInks(s).gold;
+  }
   const lift = document.createElement('label');
   lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
     lift.className = 'foilLift';
@@ -422,7 +543,7 @@ function createInspectors(box, stage, addAdjustments) {
   range.onchange = () => { commitHistoryNow(); window.syncCreatePane(); };
   const inks = document.createElement('div');
   inks.className = 'createInks';
-  const inkHelp = document.createElement('small');
+  const inkHelp = syncInk;
   groups[3].append(inks);
   for (const id of ['sGold','sCornerInlayCol','sAccent']) {
     const label = document.createElement('label');
@@ -430,7 +551,7 @@ function createInspectors(box, stage, addAdjustments) {
     const input = label.firstElementChild;
     input.id = 'create-' + id;
     input.oninput = () => {
-
+      if (id === 'sGold') protectLettering(input.value);
         if (id === 'sCornerInlayCol') stickers[ui.activeIdx].cornerInlay = true;
       const source = labEl(id);
       source.value = input.value;
@@ -441,7 +562,10 @@ function createInspectors(box, stage, addAdjustments) {
   }
   const presets = document.createElement('div');
   presets.className = 'trimPalettes';
-  inks.before(presets);
+  const schemes = document.createElement('details');
+  schemes.innerHTML = '<summary></summary>';
+  schemes.append(presets);
+  groups[3].append(schemes);
   for (const [name,ja,gold,accent] of [
     ['Classic','金と墨','#eac568','#29211f'],['Aizome','藍染','#f6ebcc','#193d61'],
     ['Vermilion','朱色','#ffd071','#9d261c'],['Jade','翡翠','#e3d6a3','#155649']
@@ -456,6 +580,7 @@ function createInspectors(box, stage, addAdjustments) {
     b.dataset.name = name;
     b.dataset.ja = ja;
     b.onclick = () => {
+      protectLettering(gold);
       Object.assign(stickers[ui.activeIdx],{gold,accent,cornerInlay:true,cornerInlayCol:b.dataset.fill});
       syncAllControls();
       renderStage();
@@ -470,6 +595,16 @@ function createInspectors(box, stage, addAdjustments) {
     ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
   ]);
   groups[3].querySelector('details').open = true;
+  const size = groups[3].querySelector('#create-sCornerScale');
+  const wheel = mountBorderWheel(inks);
+  function syncCorners(s) {
+    const shaped = !!s.dieCutShape && s.dieCutShape !== 'square';
+    for (const node of [corners,labEl('cornerPicker'),size,size.previousElementSibling,border.querySelector('[data-seal-tool]')])
+      node.hidden = shaped;
+    cornerNote.hidden = !shaped;
+    inks.querySelector('#create-sCornerInlayCol').disabled = shaped;
+    wheel.sync();
+  }
   function paint(s) {
     if (!enabled) return;
     effects.sync(s);
@@ -482,6 +617,8 @@ function createInspectors(box, stage, addAdjustments) {
       inks.querySelector('#create-sCornerInlayCol').value = fill;
       if (step === 3) studioSamples.get('sCornerStyle')?.();
     inks.querySelector('#create-sAccent').value = s.accent;
+    linked.checked = !!s.syncBorderLettering;
+    syncCorners(s);
     for (const b of presets.children)
       b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent && b.dataset.fill === fill));
   }
@@ -491,24 +628,27 @@ function createInspectors(box, stage, addAdjustments) {
     advancedBack.hidden = step !== 2;
     heading.hidden = step === 1;
     nameColours.nav.hidden = step !== 1;
-    heading.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+    heading.textContent = [pickLocaleLabel(['Surface & effects','表面と効果','表面與效果','表面与效果','표면 및 효과','พื้นผิวและเอฟเฟกต์']),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
   }
   function localize() {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
       pane.querySelector('.paletteHeading strong').textContent = pickLocaleLabel(['Colour palette','配色','配色','配色','색상 팔레트','ชุดสี']);
-    advancedBack.textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
+    advancedBack.textContent = pickLocaleLabel(['Design Lab','デザイン工房','設計工房','设计工房','디자인 랩','ห้องออกแบบ']) + ' →';
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
-    border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
+    border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit corners in Design Lab','デザイン工房で角を編集','在設計工房編輯角飾','在设计工房编辑角饰','디자인 랩에서 모서리 편집','แก้ไขมุมในห้องออกแบบ']) + ' →';
+    schemes.firstChild.textContent = pickLocaleLabel(['Colour presets','配色見本','配色預設','配色预设','색상 프리셋','ชุดสี']);
+    cornerNote.textContent = pickLocaleLabel(['Corner ornaments are available on square seals.','角飾りは正方形のみです。','方形貼紙才有角飾。','方形贴纸才有角饰。','정사각형 씰에만 모서리 장식이 있습니다.','ใช้ลายมุมได้กับสติกเกอร์สี่เหลี่ยมจัตุรัส']);
     for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
-    inks.children[0].lastElementChild.textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
-      inks.children[1].lastElementChild.textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
-    inks.children[2].lastElementChild.textContent = pickLocaleLabel(['Accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
-    inkHelp.textContent = pickLocaleLabel(['These colours can also affect ornaments and lettering.','装飾や文字の色も変わる場合があります。','這些顏色也可能影響裝飾和文字。','这些颜色也可能影响装饰和文字。','장식과 글자 색상도 바뀔 수 있습니다.','สีเหล่านี้อาจมีผลต่อเครื่องประดับและตัวอักษรด้วย']);
+    inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
+      inks.children[1].querySelector("span").textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
+    inks.children[2].querySelector("span").textContent = pickLocaleLabel(['Accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
+    syncInk.lastChild.textContent = pickLocaleLabel(['Sync with lettering','文字色と連動','同步文字顏色','同步文字颜色','글자색 동기화','ซิงค์กับตัวอักษร']);
+    wheel.localize();
     adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
     title();
     const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
@@ -525,7 +665,7 @@ function createInspectors(box, stage, addAdjustments) {
   function sync() {
     if (!enabled || paired === (ui.mode === 'kit')) return;
     paired = ui.mode === 'kit';
-    layout(paired, paired);
+    scheduleAutoCenter90(true);
   }
   box.toggleCreateLeft = () => {
     if (!enabled) return false;
@@ -537,6 +677,8 @@ function createInspectors(box, stage, addAdjustments) {
     if (!desktopCreate.matches) return detach();
     enabled = true;
     stage.after(pane);
+    move(faces,labEl('stageZoomGroup').parentNode);
+    labEl('stageZoomGroup').before(faces);
     effects ||= mountBackgroundEffects(groups[0]);
     for (const button of modes) {
       const {title,textContent} = button;
@@ -552,6 +694,7 @@ function createInspectors(box, stage, addAdjustments) {
     move(labEl('borderSamples99'),border);
       move(labEl('borderSamples99').pageDots,border);
     border.append(corners);
+    border.append(cornerNote);
     const picker = labEl('cornerPicker');
     const wasHidden = picker.hidden;
     move(picker,border);
@@ -561,8 +704,11 @@ function createInspectors(box, stage, addAdjustments) {
     const advanced = box.querySelector('[data-seal-tool="Corners & seals"]');
     const previousLabel = advanced.textContent;
     move(advanced,border);
-    restore.push(() => {advanced.textContent = previousLabel;});
-    move(shape,0);
+    restore.push(() => {advanced.textContent = previousLabel; advanced.hidden = false;});
+    move(shape,box);
+    labEl('letterHeading').before(shape);
+    shape.dataset.createPanel = '1';
+    restore.push(() => {delete shape.dataset.createPanel; shape.classList.remove('step-away62');});
     paint(stickers[ui.activeIdx]);
     move(adjustment,1);
     adjustment.open = false;
@@ -583,7 +729,7 @@ function createInspectors(box, stage, addAdjustments) {
     move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel.querySelector('.letteringHeader'));
     move(labEl('createArtPalettes'),1);
     for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
-      move(b,2);
+      move(b,paper);
       b.style.setProperty('--stock',URA_SEAL_STOCKS[b.dataset.uraStock].paper);
       restore.push(() => b.style.removeProperty('--stock'));
     }
@@ -591,6 +737,9 @@ function createInspectors(box, stage, addAdjustments) {
     const oldLabel = slit.textContent;
     restore.push(() => {slit.textContent = oldLabel;});
     move(slit,2);
+    groups[2].append(meta);
+    move(labEl('metaHeading'),meta);
+    move(labEl('inpStudioBrand').closest('.create-grid-2'),meta);
     const backLabel = advancedBack.textContent;
     restore.push(() => {advancedBack.textContent = backLabel; advancedBack.hidden = false;});
     move(advancedBack,tools);
@@ -600,6 +749,7 @@ function createInspectors(box, stage, addAdjustments) {
   function detach() {
     if (!enabled) return;
     enabled = false;
+    delete document.body.dataset.createStep;
     paired = undefined;
     restore.splice(0).forEach(fn => fn());
     border.remove();
@@ -611,6 +761,12 @@ function createInspectors(box, stage, addAdjustments) {
   }
   desktopCreate.addEventListener('change',attach);
   attach();
+  const focusLettering = e => {
+    if (enabled && step === 1 && e.target.closest('#simpleTitle20,#inpCreateBadgeNum,#inpCreateJpName,#createNameFont,#kanaSuggestion'))
+      nameColours.choose(true);
+  };
+  box.addEventListener('focusin',focusLettering);
+  box.addEventListener('click',focusLettering);
   return {
     localize,
     select(i) {
@@ -622,6 +778,8 @@ function createInspectors(box, stage, addAdjustments) {
       groups.forEach((group,n) => {group.hidden = n !== step;});
       if (enabled) {
         title();
+      document.body.dataset.createStep = ['foil','creature','back','border'][step];
+      if (step===3) syncCorners(stickers[ui.activeIdx]);
         if (step === 1) {
           syncColours(stickers[ui.activeIdx]);
           nameColours.sync(stickers[ui.activeIdx]);
@@ -636,6 +794,8 @@ function createInspectors(box, stage, addAdjustments) {
     },
     destroy() {
       desktopCreate.removeEventListener('change',attach);
+      box.removeEventListener('focusin',focusLettering);
+      box.removeEventListener('click',focusLettering);
       detach();
       delete box.toggleCreateLeft;
       delete box.paintAppearance;
@@ -645,6 +805,7 @@ function createInspectors(box, stage, addAdjustments) {
 }
 
 function createPreviewMode() {
+  if (desktopCreate.matches) return 'sticker';
   const saved = window._workspaceMemory92?.createView;
   if (['sticker', 'sticker-back', 'kit'].includes(saved)) return saved;
   return window.innerWidth < 1024 || desktopCreate.matches ? 'sticker' : 'kit';
@@ -656,6 +817,7 @@ function mountCreateSidebar(box, open) {
  <div id="featuredLooksGrid"></div>
  <div class="previewBar128"><button type="button" id="prev128"><span class="yabane prev" aria-hidden="true"></span></button>
  <output id="range128" aria-live="polite"></output><button type="button" id="next128"><span class="yabane" aria-hidden="true"></span></button></div>
+ <div class="createSwitch" id="foilLockRow"><label><input type="checkbox" role="switch" id="lockCreature" checked><span></span></label></div>
  <div class="create-style-actions"><button type="button" id="btnBrowseCollections">Browse collections</button><div id="createShuffleSlot"></div></div>
  <div class="create-quick-look">
   <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
@@ -680,26 +842,28 @@ function mountCreateSidebar(box, open) {
   <div><label class="create-field-lbl" for="simpleTitle20">Monster name</label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
   <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No.</label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
  </div>
+ <label class="create-field-lbl" for="inpCreateJpName">Japanese name</label>
+ <div class="create-jp-row">
+  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ </div>
  <div id="createNameFont">
   <div class="nameFontBar"><strong></strong><button type="button" id="browseTitleFonts" aria-haspopup="dialog"></button></div>
   <div class="studioSampleRow" role="group" id="nameSamples"></div>
   <button type="button" data-seal-tool="Name lettering">Advanced lettering</button>
  </div>
- <label class="create-field-lbl" for="inpCreateJpName">Japanese name</label>
- <div class="create-jp-row">
-  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
- </div>
+ <label><span class="create-step-title85">Seal back</span></label>
+    <div id="simpleGuide"><div class="backGuideHeader"><strong class="createHeading" id="backHeading"></strong></div></div>
     <strong class="createHeading" id="metaHeading"></strong>
      <div class="create-grid-2">
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
   <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
- <label><span class="create-step-title85">Seal back</span></label>
-    <div id="simpleGuide"><div class="backGuideHeader"><strong class="createHeading" id="backHeading"></strong></div></div>
  <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
 `;
   const shuffle = labEl('btnShuffleStyle');
   labEl('createShuffleSlot').append(shuffle);
+  const lock = labEl('lockCreature');
+  lock.onchange = () => {renderFeaturedLooks(); window.syncCreatePane();};
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
   function getFeaturedLooks() {
     const saved = readStudioPref('featuredLooks', [11, 0, 5]);
@@ -810,6 +974,7 @@ function mountCreateSidebar(box, open) {
   const business = labEl('inpStudioBrand');
   business.value = card.brandLeft;
   business.oninput = () => {
+    writeStudioPref('lastSealBrand',business.value);
     const old = card.brandLeft;
     const name = business.value;
     // Keep matching branding in sync, preserving independent Studio edits.
@@ -999,6 +1164,7 @@ function mountCreateSidebar(box, open) {
   };
   const seriesInp = labEl('inpCreateSeriesName');
   seriesInp.oninput = () => {
+    writeStudioPref('lastSealSeries',seriesInp.value);
     if (!Array.isArray(card.credits)) card.credits = [];
     let row = card.credits.find((r) => /series/i.test(r.label || ''));
     if (!row) {
@@ -1210,7 +1376,7 @@ function mountCreateSidebar(box, open) {
   }
 
   // Keep panel IDs stable for saved workspaces and direct editing.
-  const order = () => desktopCreate.matches ? [0,3,1,2] : [0,1,2];
+  const order = () => desktopCreate.matches ? [1,0,3,2] : [0,1,2];
   const footer = document.createElement('div');
   footer.id = 'createPager62';
   const next = makeLabButton('', () => {
@@ -1219,7 +1385,7 @@ function mountCreateSidebar(box, open) {
   });
   next.type = 'button';
   footer.append(next);
-  let selected = Number(box.dataset.lastStep || 0);
+  let selected = desktopCreate.matches ? 1 : Number(box.dataset.lastStep || 0);
 
   const inspectors = createInspectors(box,stage,addAdjustments);
   function describeStep() {
@@ -1252,10 +1418,12 @@ function mountCreateSidebar(box, open) {
       if (i===selected) positions75.delete(selected);
       else positions75.set(selected, window.scrollY);
     }
-    if (move && (selected !== i || (desktopCreate.matches && ui.mode === 'kit')) && (desktopCreate.matches || i === 2 || selected === 2)) {
-      // Details needs the reverse. Leave the user's preferred view intact.
-      const target = i === 2 ? 'sticker-back' : desktopCreate.matches ? 'sticker' : createPreviewMode();
-      if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
+    if (move && desktopCreate.matches && ui.mode !== 'kit') {
+      const target = i === 2 ? 'sticker-back' : 'sticker';
+      if (ui.mode !== target) labEl('headerViewModes').querySelector('[data-mode="'+target+'"]').click();
+    } else if (move && !desktopCreate.matches && selected !== i && (i === 2 || selected === 2)) {
+      const target = i === 2 ? 'sticker-back' : createPreviewMode();
+      if (ui.mode !== target) labEl('headerViewModes').querySelector('[data-mode="'+target+'"]').click();
     }
     if (move && desktopCreate.matches && ui.sidebarCollapsed) box.toggleCreateLeft();
     selected = order().includes(i) ? i : 0;
@@ -1333,7 +1501,9 @@ function mountCreateSidebar(box, open) {
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     box.querySelector('label[for="inpCreateJpName"]').textContent = pickLocaleLabel(['Japanese name','日本語名','日文名稱','日文名称','일본어 이름','ชื่อภาษาญี่ปุ่น']);
-    labEl('styleHeading').textContent = pickLocaleLabel(['Style presets','スタイル見本','樣式預設','样式预设','스타일 프리셋','รูปแบบสำเร็จ']);
+    labEl('styleHeading').textContent = pickLocaleLabel(['Foil presets','箔の見本','箔紙預設','箔纸预设','포일 프리셋','ชุดฟอยล์']);
+    lock.nextElementSibling.textContent = pickLocaleLabel(['Lock creature & lettering','キャラと文字を固定','鎖定角色與文字','锁定角色与文字','캐릭터 및 글자 잠금','ล็อกตัวละครและตัวอักษร']);
+    shuffle.textContent = shuffle.title = pickLocaleLabel(['Shuffle Foil','箔をシャッフル','隨機箔紙','随机箔纸','포일 섞기','สุ่มฟอยล์']);
       labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
       labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
       labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
@@ -1721,10 +1891,11 @@ function restoreSidebarTabs() {
         uraPower:card.statPower??85,uraDefense:card.statDefense??70,uraSpeed:card.statSpeed??60};
       for (const {key,show,inputs} of fields) {
         show.checked = shown[key];
+        if (key === 'rumour') inputs[0].input.parentNode.hidden = !show.checked;
         for (const {prop,input,count,max} of inputs) {
           const strip = !s.uraSections && shown[key] && (key==='lore'?c.noteBelow:key==='rumour'&&!c.noteBelow);
           input.dataset.field = strip ? (key==='lore'?'uraFieldNote':'uraRumor') : prop;
-          if (max) input.maxLength = strip?72:max;
+          if (max) input.maxLength = key === 'lore' ? 110 : strip ? 72 : max;
           if (document.activeElement!==input || key==='stats' && !max && !input.validity.valid)
             input.value = s[input.dataset.field] === 0 ? 0 :
               s[input.dataset.field] || (strip ? c.stripText : defaults[prop] ?? c.mainText);

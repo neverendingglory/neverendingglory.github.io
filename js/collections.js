@@ -259,7 +259,7 @@ function buildCollectionTheme(i, s) {
     accent: CARD_PALETTES[palettePreset].baseBg,
     titleFont,
     titleFill,
-    titleInk1:null, titleInk2:null, titleTrimInk:null, letterInks:null, comicSound:titleFill === 'showa',
+    titleInk1:null, titleInk2:null, titleTrimInk:null, letterInks:null, comicSound:titleFill === 'showa' ? 'ドカーン！' : '',
     crestShape,
     roughBorder: [0, 1, 11].includes(i),
     titleHalftone: [0, 5, 6, 7].includes(i),
@@ -380,6 +380,12 @@ function renderStylePairPreview(s, patch, face = 0) {
   }
 }
 // Use the same effective treatment for tiles, proofs and the finished sticker.
+function createFoilLocked() {
+  return document.body.dataset.createStep === 'foil' && document.getElementById('lockCreature')?.checked;
+}
+function foilSurfaceOnly(style) {
+  return Object.fromEntries(Object.entries(style).filter(([key]) => /^(holo|foil|backdrop|centerFill|starburst)/.test(key)));
+}
 function effectiveLook(st, patch) {
   const style = { ...patch.style };
   if (patch.theme && /[ぁ-ヿ一-龯]/.test(st.titleText) &&
@@ -388,9 +394,10 @@ function effectiveLook(st, patch) {
   if (st.lockStock23)
     for (const key of Object.keys(style))
       if (/^(holo|foil|backdrop|centerFill|starburst)/.test(key)) delete style[key];
-  return style;
+  return patch.theme && createFoilLocked() ? foilSurfaceOnly(style) : style;
 }
 function applyStylePatch(patch, all = false, separate = false) {
+  if (patch.theme && createFoilLocked()) patch = {...patch,card:{}};
   if (historyDebounceTimer !== null) commitHistoryNow();
   const active = stickers[ui.activeIdx];
   if (separate && !all && !active.cardOverride && Object.keys(patch.card).length) {

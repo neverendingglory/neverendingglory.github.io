@@ -867,6 +867,7 @@ const comicFinishes = {
   showa:['Shōwa','昭和','昭和','昭和','쇼와','โชวะ'],
   manga:['Manga','マンガ','日漫','日漫','망가','มังงะ']
 };
+const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！'];
 const popInks = ['#ff3046','#ffdd20','#20c3ff','#ff59ae','#54e477','#ff8529'];
 function letterInk(s,i) {
   const custom = s.letterInks?.[i];
@@ -1535,8 +1536,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   );
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
-  if (c.comicSound && !c.tategakiText?.trim() && (!c.tategakiSide || c.tategakiSide === 'none')) {
-    c = {...c,tategakiSide:'left',tategakiText:'ドカーン！',tategakiStyle46:'manga-callout'};
+  if (comicSounds.includes(c.comicSound) && (!c.tategakiSide || c.tategakiSide === 'none')) {
+    c = {...c,tategakiSide:'left',tategakiText:c.comicSound,tategakiStyle46:'manga-callout'};
   }
   const tatSide = c.tategakiSide || 'none';
   const tatRaw = typeof normalizeHalfwidthKana98 === 'function' ? normalizeHalfwidthKana98(c.tategakiText || '') : (c.tategakiText || '');

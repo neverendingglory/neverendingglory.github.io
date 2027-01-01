@@ -542,7 +542,8 @@ function buildCurvedGlyphsPathData(
   anchor,
   dyList,
   rotList,
-  baseline
+  baseline,
+  glyphPaths
 ) {
   const items = resolveGlyphRuns(fontOrList, rawText);
   if (!items || !items.length) return '';
@@ -583,6 +584,7 @@ function buildCurvedGlyphsPathData(
     if (i < dyList.length) cumDy += dyList[i];
     const extraRotDeg = i < rotList.length ? rotList[i] : 0;
 
+    const start = out.length;
     const midS = curS + widths[i] / 2;
     const sample = curve.sampleAt(midS);
     const ang = sample.angle + (extraRotDeg * Math.PI) / 180;
@@ -606,6 +608,7 @@ function buildCurvedGlyphsPathData(
         out += 'Z';
       }
     }
+    if (glyphPaths) glyphPaths.push(out.slice(start));
     curS += steps[i];
   }
   return out;
@@ -733,6 +736,8 @@ async function convertSvgTextToOutlines(svgStr, options = {}) {
       const baseline = getInheritedSvgAttr(tEl, 'dominant-baseline') || 'alphabetic';
       const tpEl = tEl.querySelector('textPath');
       let dStr = '';
+      const spans = tpEl ? Array.from(tpEl.querySelectorAll('tspan[fill]')) : [];
+      const glyphPaths = spans.length ? [] : null;
       let extraTransform = '';
 
       if (tpEl) {
@@ -769,7 +774,8 @@ async function convertSvgTextToOutlines(svgStr, options = {}) {
           tpAnchor,
           dyList,
           rotList,
-          baseline
+          baseline,
+          glyphPaths
         );
       } else {
         const items = resolveGlyphRuns(stackFonts, rawText);
@@ -800,8 +806,17 @@ async function convertSvgTextToOutlines(svgStr, options = {}) {
       }
 
       if (!dStr) continue;
-      const pEl = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-      pEl.setAttribute('d', dStr);
+      const coloured = glyphPaths && glyphPaths.length === spans.length;
+      const pEl = doc.createElementNS(svgEl.namespaceURI, coloured ? 'g' : 'path');
+      if (coloured) {
+        glyphPaths.forEach((d,i) => {
+          if (!d) return;
+          const glyph = doc.createElementNS(svgEl.namespaceURI,'path');
+          glyph.setAttribute('d',d);
+          glyph.setAttribute('fill',spans[i].getAttribute('fill'));
+          pEl.appendChild(glyph);
+        });
+      } else pEl.setAttribute('d', dStr);
       copyAttrs.forEach((attr) => {
         const v = tEl.getAttribute(attr);
         if (v !== null) pEl.setAttribute(attr, v);
