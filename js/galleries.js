@@ -161,7 +161,7 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
 }
 
 function cornerSampleKey(s) {
-  return [s.gold,s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle].join('/');
+  return [s.cornerInk ?? s.gold,s.cornerAccent ?? s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle].join('/');
 }
 
 function cornerSample(s, cornerStyle) {
@@ -279,7 +279,13 @@ function renderCornerOrnaments(area, sticker, back, initial = sticker) {
 }
 
 function backgroundPatternIcons() {
+  const motifs = {};
+  for (const [key,motif] of Object.entries(surfaceMotifs)) {
+    const id = 'fx-sample-'+(++pressSequence);
+    motifs[key] = `<defs>${surfaceMotifPattern(key,id,'currentColor',32/motif.size)}</defs><rect width="64" height="64" fill="url(#${id})"/>`;
+  }
   return {
+    ...motifs,
     rays: '<polygon points="32,32 0,0 18,0"/><polygon points="32,32 46,0 64,0"/><polygon points="32,32 64,24 64,44"/><polygon points="32,32 46,64 26,64"/><polygon points="32,32 0,44 0,24"/>',
     speedlines: '<polygon points="32,20 8,0 16,0"/><polygon points="38,24 54,0 62,0"/><polygon points="44,32 64,26 64,38"/><polygon points="38,42 60,64 50,64"/><polygon points="24,42 12,64 4,64"/><polygon points="20,32 0,38 0,26"/>',
     halftone: '<circle cx="12" cy="12" r="6"/><circle cx="32" cy="12" r="6"/><circle cx="52" cy="12" r="6"/><circle cx="22" cy="32" r="6"/><circle cx="42" cy="32" r="6"/><circle cx="12" cy="52" r="6"/><circle cx="32" cy="52" r="6"/><circle cx="52" cy="52" r="6"/>',
@@ -291,6 +297,10 @@ function backgroundPatternIcons() {
 
 function mountStudioSampleRows() {
   const icons = backgroundPatternIcons();
+  const patterns = labEl('sCenterFillPattern');
+  for (const [key,motif] of Object.entries(surfaceMotifs)) {
+    if (!patterns.querySelector('[value="'+key+'"]')) patterns.add(new Option(pickLocaleLabel(motif.labels),key));
+  }
   function mount(id, row, field, labels, signature, draw) {
     const source = labEl(id);
     const refresh = sampleRow99(labEl(row),source,field,'value',labels,signature,draw,'meet');

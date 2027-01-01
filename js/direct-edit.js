@@ -161,10 +161,12 @@ function bindComicSoundDrag(box, s) {
     const inverse = node.parentNode.getScreenCTM().inverse();
     const local = ev => new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse);
     const start = local(e), origin = comicSoundPosition(s);
-    let next = origin;
+    let next = origin, moved = false;
     node.setPointerCapture(e.pointerId);
     const move = ev => {
       if (ev.pointerId !== e.pointerId) return;
+      if (!moved && Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<4) return;
+      moved = true;
       const point = local(ev);
       next = comicSoundPosition(s,origin.x+point.x-start.x,origin.y+point.y-start.y);
       node.setAttribute('transform',comicSoundTransform(next));
@@ -179,6 +181,10 @@ function bindComicSoundDrag(box, s) {
         return;
       }
       move(ev);
+      if (!moved) {
+        labEl('compactToolsBar')?.openCreateSound?.();
+        return;
+      }
       if (next.x === origin.x && next.y === origin.y) return;
       if (historyDebounceTimer !== null) commitHistoryNow();
       s.comicSoundX = next.x;

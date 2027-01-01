@@ -283,6 +283,7 @@ function buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, sticke
 
 // Preserve the shared motif for old projects; define extra motifs only for overridden corners.
 function buildStickerCornerSVG(c, outer, b, bw, kl) {
+  c = {...c, gold:c.cornerInk ?? c.gold, accent:c.cornerAccent ?? c.accent};
   const cStyle = c.cornerStyle && c.cornerStyle !== 'match' ? c.cornerStyle : c.borderStyle;
   const inlay = c.bare32
     ? ''
@@ -893,7 +894,45 @@ function comicSoundTransform({x,y}) {
   return 'translate('+(x-149)+' '+(y-555)+')';
 }
 
-const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！'];
+// Tile artwork is shared by the seal mask and the Create thumbnails.
+// Geometry uses a 64-unit square. Keep colour and opacity in the existing mask.
+const surfaceMotifs = {
+  sakura: {
+    labels:['Sakura','桜','櫻花','樱花','벚꽃','ซากุระ'], size:185,
+    art:[0,72,144,216,288].map(angle =>
+      `<path transform="rotate(${angle} 32 32)" d="M32 30C21 22 20 9 28 5L32 10 36 5C44 9 43 22 32 30Z"/>`).join('') +
+      '<path d="M5 3Q16 5 12 14Q3 13 5 3M50 54Q61 54 60 63Q51 63 50 54"/>'
+  },
+  lightning: {
+    labels:['Lightning','稲妻','閃電','闪电','번개','สายฟ้า'], size:196,
+    art:'<path d="M25 2L5 37H19L10 62 39 26H23L41 2ZM53 18L37 44H46L42 58 61 34H51L60 18Z"/>'
+  },
+  mist: {
+    labels:['Smoke','煙','煙霧','烟雾','연기','ควัน'], size:265,
+    art:'<path d="M0 18H10C7 5 26 1 29 13C27 5 48 1 49 18H64V23H0ZM0 48H29C26 34 44 32 45 43C48 34 60 37 59 48H64V53H0ZM7 29H37V32H7ZM39 57H58V60H39Z"/>'
+  },
+  flames: {
+    labels:['Flames','炎','火焰','火焰','불꽃','เปลวไฟ'], size:204,
+    art:'<path d="M23 62C-4 50 20 29 14 18Q24 21 23 34C37 21 22 13 41 1C34 19 58 21 44 42Q56 36 55 24C68 45 53 59 41 62C48 51 32 43 36 30C23 39 32 48 19 47Q17 55 23 62Z"/>'
+  },
+  ripple: {
+    labels:['Wave fans','扇青海波','扇形青海波','扇形青海波','부채 파도','คลื่นพัด'], size:173,
+    art:[0,32,64].map((x,i)=>`<g transform="translate(${x} ${i===1?32:64})">`+
+      Array.from({length:11},(_,n)=>`<path transform="rotate(${(n-5)*16})" d="M-2 -30L0 -4 2 -30Z"/>`).join('')+
+      '<circle r="3"/></g>').join('')
+  },
+  benday: {
+    labels:['Retro dots','点描','復古網點','复古网点','복고 망점','จุดเรโทร'], size:178,
+    art:Array.from({length:16},(_,i)=>`<circle cx="${8+i%4*16}" cy="${8+Math.floor(i/4)*16}" r="${[2,4.5,7,4.5][(i%4+Math.floor(i/4))%4]}"/>`).join('')
+  }
+};
+
+function surfaceMotifPattern(key,id,fill,scale) {
+  const motif = surfaceMotifs[key], size = motif.size * scale;
+  return `<pattern id="${id}" width="${size}" height="${size}" viewBox="0 0 64 64" patternUnits="userSpaceOnUse"><g fill="${fill}">${motif.art}</g></pattern>`;
+}
+
+const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！','ドドドド','ズドン','バキッ','ガシャーン','ニヤリ','ゾクッ','ピカッ','メラメラ'];
 const popInks = ['#ff3046','#ffdd20','#20c3ff','#ff59ae','#54e477','#ff8529'];
 function letterInk(s,i) {
   const custom = s.letterInks?.[i];
@@ -1016,7 +1055,10 @@ function renderStickerSVG(c, idPrefix, opts) {
       const fgFill = inv ? '#000000' : '#ffffff';
       let maskShapes = '';
 
-      if (patType === 'rays') {
+      if (Object.hasOwn(surfaceMotifs,patType)) {
+        centerFillDefs += surfaceMotifPattern(patType,tileId,fgFill,patScale);
+        maskShapes = `<rect width="1000" height="1000" fill="url(#${tileId})"/>`;
+      } else if (patType === 'rays') {
         const rays = Math.max(8, Math.round(16 / Math.sqrt(patScale)));
         const step = (Math.PI * 2) / rays;
         const cx = 500,

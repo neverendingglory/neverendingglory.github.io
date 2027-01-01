@@ -607,6 +607,8 @@ const STYLE_PRESET_KEYS = [
   'keyline',
   'cornerInlay',
   'cornerInlayCol',
+  'cornerInk',
+  'cornerAccent',
   'roughBorder',
   'titleFont',
   'arch',
@@ -1601,6 +1603,10 @@ function makeSticker(o) {
     sashiko37: src.sashiko37 && typeof normalizeSashikoConfig37 === 'function' ? normalizeSashikoConfig37(src.sashiko37) : null,
     cardOverride: src.cardOverride ? normalizeCardState(src.cardOverride) : null,
   };
+
+  // Older seals used the frame inks. Copy them once so subsequent edits are independent.
+  st.cornerInk ??= st.gold;
+  st.cornerAccent ??= st.accent;
 
   st.objects21 = structuredClone(objects21(st)).filter(
     (o) => o && ['image', 'label', 'motif'].includes(o.kind) && ['base', 'middle', 'top'].includes(o.zone)

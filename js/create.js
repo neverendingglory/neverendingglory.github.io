@@ -2,6 +2,70 @@
 
 const desktopCreate = matchMedia('(min-width:1200px)');
 
+function createCatalogueSwitch(host,id,choose) {
+  const bar = document.createElement('div');
+  bar.className = 'createCatalogueSwitch';
+  bar.id = id;
+  bar.setAttribute('role','group');
+  host.prepend(bar);
+  const buttons = [0,1].map(index => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => select(index);
+    bar.append(b);
+    return b;
+  });
+  let selected = 0;
+  function select(index) {
+    selected = buttons[index].disabled ? 0 : index;
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === selected)));
+    choose(selected);
+  }
+  function label(first,second,jp) {
+    buttons.forEach((b,i) => {
+      b.textContent = i ? second : first;
+      b.dataset.jp = jp[i];
+    });
+  }
+  function enableSecond(available) {
+    buttons[1].disabled = !available;
+    select(selected);
+  }
+  return {select,label,enableSecond};
+}
+
+// Page the existing buttons without mutating the selected effect or seal.
+function createEffectPager(grid,size) {
+  const pager = document.createElement('div');
+  pager.className = 'effectPager';
+  pager.innerHTML = '<button type="button">‹</button><div class="sampleDots"></div><button type="button">›</button>';
+  grid.after(pager);
+  const [prev,dots,next] = pager.children;
+  const items = [...grid.children], count = Math.ceil(items.length/size);
+  const marks = Array.from({length:count},()=>dots.appendChild(document.createElement('i')));
+  let page = 0, previous;
+  function show(n) {
+    page = (n+count)%count;
+    items.forEach((b,i)=>b.hidden = Math.floor(i/size)!==page);
+    marks.forEach((dot,i)=>dot.classList.toggle('current',i===page));
+    dots.setAttribute('aria-label',(page+1)+' / '+count);
+  }
+  prev.onclick = () => show(page-1);
+  next.onclick = () => show(page+1);
+  function localize() {
+    prev.setAttribute('aria-label',pickLocaleLabel(['Previous page','前のページ','上一頁','上一页','이전 페이지','หน้าก่อนหน้า']));
+    next.setAttribute('aria-label',pickLocaleLabel(['Next page','次のページ','下一頁','下一页','다음 페이지','หน้าถัดไป']));
+  }
+  function sync(force = false) {
+    const selected = items.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    const key = ui.activeIdx+'/'+selected;
+    if (force || previous !== key) show(Math.floor(Math.max(0,selected)/size));
+    previous = key;
+  }
+  show(0);
+  return {localize,sync};
+}
+
 function mountComicSound(host) {
   const panel = document.createElement('div');
   panel.id = 'createSound';
@@ -29,6 +93,7 @@ function mountComicSound(host) {
     button.onclick = () => apply({comicSound:text});
     choices.append(button);
   }
+  const pages = createEffectPager(choices,6);
   function place(side) {
     const s = stickers[ui.activeIdx];
     const {x,y} = comicSoundPosition(s,side,555);
@@ -37,7 +102,8 @@ function mountComicSound(host) {
   left.onclick = () => place(149);
   right.onclick = () => place(851);
   function localize() {
-    panel.firstElementChild.textContent = pickLocaleLabel(['Manga sound effects','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    pages.localize();
+    panel.firstElementChild.textContent = pickLocaleLabel(['Manga SFX','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
     choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
     left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
     right.textContent = pickLocaleLabel(['Right','右','右','右','오른쪽','ขวา'])+' →';
@@ -54,12 +120,12 @@ function mountComicSound(host) {
         b.innerHTML = `<svg aria-hidden="true" viewBox="90 350 118 410">${renderTategakiLayer(inscription,font,'sound-'+(++pressSequence)+'-')}</svg>`;
       }
     }
-    // The advanced vertical inscription owns this layer when enabled.
-    panel.hidden = !!s.tategakiSide && s.tategakiSide !== 'none';
+    // A vertical inscription takes precedence over a manga callout.
     for (const b of choices.children) b.setAttribute('aria-pressed',String(b.dataset.sound === (s.comicSound || '')));
+    pages.sync();
     position.hidden = !s.comicSound;
   }
-  return {sync,localize};
+  return {panel,sync,localize,reveal:()=>pages.sync(true)};
 }
 
 function mountBackgroundEffects(host) {
@@ -71,6 +137,11 @@ function mountBackgroundEffects(host) {
     '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
   host.append(panel);
   const sound = mountComicSound(host);
+  const tabs = createCatalogueSwitch(host,'foilSubjects',index => {
+    panel.hidden = index === 1;
+    sound.panel.hidden = index === 0;
+  });
+  tabs.select(0);
   const grid = panel.querySelector('.effectGrid');
   const none = panel.querySelector('[data-effect=none]');
   none.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="24"/><path d="M15 49L49 15"/></svg><span></span>';
@@ -99,6 +170,7 @@ function mountBackgroundEffects(host) {
     speedlines:['Speedlines','集中線'],rays:['Sunburst','旭光'],halftone:['Halftone','網点'],
     rings:['Rings','同心円'],stripes:['Stripes','縞'],seigaiha:['Waves','青海波']
   };
+  for (const [key,motif] of Object.entries(surfaceMotifs)) names[key] = motif.labels;
   for (const key of Object.keys(names)) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -106,19 +178,34 @@ function mountBackgroundEffects(host) {
     b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor"><use href="#effectStock" width="64" height="64"/><g opacity=".78">'+icons[key]+'</g></svg><span></span>';
     grid.append(b);
   }
+  const pages = createEffectPager(grid,9);
   function localize() {
+    pages.localize();
     sound.localize();
-    panel.querySelector('strong').textContent = pickEnJa('Background effect','背景効果');
+    const fxTitle = pickLocaleLabel(['Background FX','背景効果','背景效果','背景效果','배경 효과','เอฟเฟกต์พื้นหลัง']);
+    panel.querySelector('strong').textContent = fxTitle;
+    tabs.label(fxTitle,sound.panel.firstElementChild.textContent,['背景効果','擬音']);
     none.lastElementChild.textContent = pickEnJa('None','なし');
     colour.previousElementSibling.textContent = pickEnJa('Colour','色');
     value.previousElementSibling.textContent = pickEnJa('Opacity','不透明度');
-    for (const b of grid.children) if (b !== none) b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
+    const options = labEl('sCenterFillPattern').options;
+    for (const b of grid.children) {
+      if (b === none) continue;
+      const key = b.dataset.effect;
+      const label = surfaceMotifs[key] ? pickLocaleLabel(names[key]) : pickEnJa(...names[key]);
+      b.lastElementChild.textContent = label;
+      if (surfaceMotifs[key]) {
+        const option = [...options].find(opt => opt.value === key);
+        if (option) option.textContent = label;
+      }
+    }
   }
   // Shuffles use pattern fills. Some collections use the separate Showa overlay.
   function current(s) {
     return s.centerFillMode === 'pattern' ? s.centerFillPattern || 'rays' : s.starburstMode || 'none';
   }
   function sync(s) {
+    tabs.enableSecond(!s.tategakiSide || s.tategakiSide === 'none');
     sound.sync(s);
     const nextStock = [s.backdrop,s.holoStyle,s.foilTint30,s.foilLift38,s.foilAsset21,s.col1].join('|');
     if (nextStock !== stockKey) {
@@ -131,6 +218,7 @@ function mountBackgroundEffects(host) {
     const key = current(s);
     for (const b of panel.querySelectorAll('[data-effect]'))
       b.setAttribute('aria-pressed',String(b.dataset.effect === key));
+    pages.sync();
     settings.hidden = key === 'none';
     const pattern = s.centerFillMode === 'pattern';
     colour.value = pattern ? s.centerFillCol || '#111114' : s.starburstCol || '#ffffff';
@@ -163,7 +251,7 @@ function mountBackgroundEffects(host) {
     };
     input.onchange = () => commitHistoryNow();
   }
-  return {localize,sync};
+  return {localize,sync,reveal(el) {tabs.select(sound.panel.contains(el) ? 1 : 0);},openSound() {tabs.select(1);sound.reveal();}};
 }
 
 function mountCreatureColours(group) {
@@ -613,7 +701,7 @@ function mountInkWheel(inks,creature = false) {
     }
   }
   function sync() {
-    if (active.disabled) active = controls[0].input;
+    if (active.disabled) active = controls.find(item => !item.input.disabled).input;
     for (const {button,input} of controls) {
       button.style.setProperty('--ink',input.value);
       button.disabled = input.disabled;
@@ -711,7 +799,7 @@ function mountInkWheel(inks,creature = false) {
       b.title = label+' · '+['墨 Sumi','濃鼠 Koinezu','鼠 Nezumi','薄鼠 Usunezu','和紙 Washi'][i];
       b.setAttribute('aria-label',b.title);
     });
-    drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
+    drop.title = drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
     sync();
   }
   return {sync,localize,host};
@@ -789,14 +877,25 @@ function createInspectors(box, stage, addAdjustments) {
   inks.className = 'createInks';
   const inkHelp = syncInk;
   groups[3].append(inks);
-  for (const id of ['sGold','sCornerInlayCol','sAccent']) {
+  const borderInputs = {};
+  let editingCorners = false;
+  for (const id of ['cornerInk','sCornerInlayCol','cornerAccent','sGold','sAccent']) {
     const label = document.createElement('label');
     label.innerHTML = '<input type="color"><span></span>';
     const input = label.firstElementChild;
     input.id = 'create-' + id;
+    borderInputs[id] = input;
     input.oninput = () => {
+      const s = stickers[ui.activeIdx];
+      if (id === 'cornerInk' || id === 'cornerAccent') {
+        s[id] = input.value;
+        studioSamples.get('sCornerStyle')?.();
+        renderStage();
+        scheduleHistoryCommit();
+        return;
+      }
       if (id === 'sGold') protectLettering(input.value);
-        if (id === 'sCornerInlayCol') stickers[ui.activeIdx].cornerInlay = true;
+      if (id === 'sCornerInlayCol') s.cornerInlay = true;
       const source = labEl(id);
       source.value = input.value;
       source.dispatchEvent(new Event('input',{bubbles:true}));
@@ -817,13 +916,37 @@ function createInspectors(box, stage, addAdjustments) {
   borderDetails.append(borderSliders);
   const size = borderDetails.querySelector('#create-sCornerScale');
   const wheel = mountInkWheel(inks);
+  const borderTabs = createCatalogueSwitch(border,'borderSubjects',index => {
+    const ornaments = index === 1;
+    editingCorners = ornaments;
+    syncBorderInks(stickers[ui.activeIdx]);
+    const samples = labEl('borderSamples99');
+    samples.hidden = samples.pageDots.hidden = ornaments;
+    cornerHeader.hidden = labEl('cornerPicker').hidden = !ornaments;
+    for (const input of borderSliders.querySelectorAll('input'))
+      input.hidden = input.previousElementSibling.hidden = (input === size) !== ornaments;
+  });
+  function syncBorderInks(s) {
+    const pattern = key => key && key !== 'match' ? key : s.borderStyle;
+    const accent = editingCorners && Array.from({length:4},(_,i) =>
+      pattern(s.cornerOverrides?.[i] || s.cornerStyle)).includes('hanabishi');
+    function slot(input,value,visible) {
+      input.value = value;
+      input.disabled = input.parentNode.parentNode.hidden = !visible;
+    }
+    slot(borderInputs.sGold,s.gold,!editingCorners);
+    slot(borderInputs.sAccent,s.accent,!editingCorners);
+    slot(borderInputs.cornerInk,s.cornerInk ?? s.gold,editingCorners);
+    slot(borderInputs.sCornerInlayCol,s.cornerInlay ? s.cornerInlayCol : '#0c0d10',editingCorners);
+    slot(borderInputs.cornerAccent,s.cornerAccent ?? s.accent,accent);
+    syncInk.hidden = editingCorners;
+    wheel.sync();
+    if (step === 3) title();
+  }
   function syncCorners(s) {
     const shaped = !!s.dieCutShape && s.dieCutShape !== 'square';
-    for (const node of [cornerHeader,labEl('cornerPicker'),size,size.previousElementSibling])
-      node.hidden = shaped;
+    borderTabs.enableSecond(!shaped);
     cornerNote.hidden = !shaped;
-    inks.querySelector('#create-sCornerInlayCol').disabled = shaped;
-    wheel.sync();
   }
   function paint(s) {
     if (!enabled) return;
@@ -832,11 +955,7 @@ function createInspectors(box, stage, addAdjustments) {
     lift.hidden = s.backdrop !== 'holo';
     range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
     lift.querySelector('output').value = range.value + '%';
-    inks.querySelector('#create-sGold').value = s.gold;
-      const fill = s.cornerInlay ? s.cornerInlayCol : '#0c0d10';
-      inks.querySelector('#create-sCornerInlayCol').value = fill;
       if (step === 3) studioSamples.get('sCornerStyle')?.();
-    inks.querySelector('#create-sAccent').value = s.accent;
     linked.checked = !!s.syncBorderLettering;
     syncCorners(s);
   }
@@ -845,10 +964,10 @@ function createInspectors(box, stage, addAdjustments) {
   function title() {
     advancedBack.hidden = step !== 2;
     heading.hidden = step === 0 || step === 1;
-    pane.setAttribute('aria-labelledby',step === 0 ? 'effectsTitle' : 'appearanceTitle');
-    heading.dataset.jp = ['','','台紙','枠の色'][step];
+    pane.setAttribute('aria-labelledby',step === 0 ? 'foilSubjects' : 'appearanceTitle');
+    heading.dataset.jp = ['','','台紙',editingCorners ? '角飾りの色' : '枠の色'][step];
     nameColours.nav.hidden = step !== 1;
-    heading.textContent = ['',pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+    heading.textContent = ['',pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),editingCorners ? pickLocaleLabel(['Corner colours','角飾りの色','角飾顏色','角饰颜色','모서리 색상','สีลายมุม']) : pickEnJa('Border colours','枠の色')][step];
   }
   function localize() {
     if (!enabled) return;
@@ -865,13 +984,16 @@ function createInspectors(box, stage, addAdjustments) {
     advancedBack.textContent = pickLocaleLabel(['Advanced backing paper','裏紙の詳細設定','底紙進階設定','底纸高级设置','뒷지 상세 설정','ตั้งค่ากระดาษรองขั้นสูง']) + ' →';
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
-    corners.textContent = t('Corner ornaments','角飾り');
+    corners.textContent = pickLocaleLabel(['Corner ornaments','角飾り','角飾','角饰','모서리 장식','ลายมุม']);
+    borderTabs.label(pickLocaleLabel(['Border pattern','枠模様','邊框圖案','边框图案','테두리 무늬','ลายกรอบ']),
+      corners.textContent,['枠模様','角飾り']);
     border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit each corner','各隅を編集','逐角編輯','逐角编辑','모서리별 편집','แก้ไขแต่ละมุม'])+' →';
     cornerNote.textContent = pickLocaleLabel(['Corner ornaments are available on square seals.','角飾りは正方形のみです。','方形貼紙才有角飾。','方形贴纸才有角饰。','정사각형 씰에만 모서리 장식이 있습니다.','ใช้ลายมุมได้กับสติกเกอร์สี่เหลี่ยมจัตุรัส']);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
-    inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
-      inks.children[1].querySelector("span").textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
-    inks.children[2].querySelector("span").textContent = pickLocaleLabel(['Accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
+    inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Ornament','角飾り','角飾','角饰','장식','ลายมุม']);
+    inks.children[3].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
+    inks.children[1].querySelector("span").textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
+    inks.children[4].querySelector("span").textContent = inks.children[2].querySelector("span").textContent = pickLocaleLabel(['Accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
     syncInk.lastChild.textContent = pickLocaleLabel(['Sync with lettering','文字色と連動','同步文字顏色','同步文字颜色','글자색 동기화','ซิงค์กับตัวอักษร']);
     wheel.localize();
     adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
@@ -917,7 +1039,9 @@ function createInspectors(box, stage, addAdjustments) {
     }
     box.querySelector('.create-quick-look').after(border);
     move(labEl('selCreateBorder99').parentElement,border);
-    move(labEl('borderSamples99'),border);
+    const patterns = labEl('borderSamples99');
+    restore.push(() => {patterns.hidden = patterns.pageDots.hidden = false;});
+    move(patterns,border);
       move(labEl('borderSamples99').pageDots,border);
     border.append(cornerHeader);
     border.append(cornerNote);
@@ -1021,8 +1145,15 @@ function createInspectors(box, stage, addAdjustments) {
         }
       }
     },
+    openSound() {
+      if (pane.hidden) layout(ui.sidebarCollapsed,false);
+      effects.openSound();
+    },
     reveal(el) {
       if (!enabled) return;
+      if (border.contains(el))
+        borderTabs.select(labEl('cornerPicker').contains(el) || el === size || cornerHeader.contains(el) ? 1 : 0);
+      if (groups[0].contains(el)) effects.reveal(el);
       if (groups[1].contains(el)) nameColours.choose(nameColours.panel.contains(el));
       if (pane.contains(el) && pane.hidden) layout(ui.sidebarCollapsed,false);
       if (box.contains(el) && ui.sidebarCollapsed) layout(false,pane.hidden);
@@ -1035,6 +1166,7 @@ function createInspectors(box, stage, addAdjustments) {
       delete box.toggleCreateLeft;
       delete box.paintAppearance;
       delete box.syncCreateView;
+    delete box.openCreateSound;
     }
   };
 }
@@ -1070,7 +1202,7 @@ function mountCreateSidebar(box, open) {
  <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
  <button type="button" id="btnChooseStarter" aria-haspopup="dialog"><span></span><span aria-hidden="true"></span></button>
  </div>
- <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
+ <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Match artwork colours</button></div>
  <div id="createArtPalettes" class="create-art-palettes" hidden></div>
     <strong class="createHeading" id="letterHeading"></strong>
  <div class="create-grid-2">
@@ -1091,7 +1223,7 @@ function mountCreateSidebar(box, open) {
     <strong class="createHeading" id="metaHeading"></strong>
      <div class="create-grid-2">
   <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
-  <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpCreateSeriesName"><span id="seriesNameLabel">Series name (optional)</span> <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
  </div>
  <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
 `;
@@ -1283,6 +1415,8 @@ function mountCreateSidebar(box, open) {
     const s = stickers[ui.activeIdx];
     const artUrl = getStickerArtUrl(s);
     if (!artUrl) return toast('Upload or pick a monster head first');
+    // Make room for the sampled palette choices on short panels.
+    document.querySelector('#createCustomCreatureInks .borderWheel:not([hidden]) .inkDone')?.click();
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -1576,7 +1710,8 @@ function mountCreateSidebar(box, open) {
       if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
       const showFoil = s.backdrop === 'holo';
       foilQuick.parentElement.hidden = !showFoil;
-      labEl('foilSamples97').hidden = !showFoil;
+      const samples = labEl('foilSamples97');
+      samples.hidden = samples.pageDots.hidden = !showFoil;
       foilQuick.value = s.holoStyle || 'prism';
       syncSamples(s);
       syncBorder99(s);
@@ -1704,6 +1839,11 @@ function mountCreateSidebar(box, open) {
     syncBorder99(stickers[ui.activeIdx]);
     studioSamples.get('sCornerStyle')?.();
   }
+  box.openCreateSound = () => {
+    if (!desktopCreate.matches) return;
+    if (selected !== 0) selectStep(0,true);
+    inspectors.openSound();
+  };
   buildTabs();
   desktopCreate.addEventListener('change',resizeSteps);
   box.append(footer);
@@ -1750,7 +1890,8 @@ function mountCreateSidebar(box, open) {
       labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
       labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
       labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
-      labEl('metaHeading').textContent = pickLocaleLabel(['Seal metadata','シール情報','貼紙資料','贴纸信息','씰 정보','ข้อมูลสติกเกอร์']);
+      labEl('metaHeading').textContent = pickLocaleLabel(['Brand & series','ブランドとシリーズ','品牌與系列','品牌与系列','브랜드 및 시리즈','แบรนด์และซีรีส์']);
+      labEl('seriesNameLabel').textContent = pickLocaleLabel(['Series name (optional)','シリーズ名（任意）','系列名稱（選填）','系列名称（选填）','시리즈 이름(선택 사항)','ชื่อซีรีส์ (ไม่บังคับ)']);
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
     next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
     starter.firstChild.textContent = pickLocaleLabel(['Browse creatures','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
@@ -2053,7 +2194,7 @@ function restoreSidebarTabs() {
       root.replaceChildren(header);
       for (const [key,labels] of [
         ['lore',['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก']],
-        ['rumour',['Rumours','噂','傳聞','传闻','소문','ข่าวลือ']],
+        ['rumour',['Rumour','噂','傳聞','传闻','소문','ข่าวลือ']],
         ['stats',['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ']]
       ]) {
         const section = document.createElement('section');
@@ -2118,7 +2259,7 @@ function restoreSidebarTabs() {
         again.setAttribute('aria-label',regenerate+' · '+name);
         again.dataset.section = key;
         show.parentNode.before(again);
-        fields.push({key,show,inputs});
+        fields.push({key,show,inputs,again});
         root.append(section);
       }
       const guide = makeLabButton(pickLocaleLabel(['Advanced field guide','図鑑の詳細設定','進階描述與數值','高级描述与属性','상세 설명 및 능력치','คำอธิบายและสถิติขั้นสูง']), () => openFieldGuide43(guide));
@@ -2132,8 +2273,9 @@ function restoreSidebarTabs() {
       const s = stickers[ui.activeIdx], shown = backSections(s), c = sealBackContent(s);
       const defaults = {uraLore:c.loreRaw,uraRumours:!s.uraSections && c.noteBelow && !shown.stats ? c.mainText : c.rumorText,uraHeight:c.effHeight,uraWeight:c.effWeight,uraOrigin:c.effOrigin,
         uraPower:card.statPower??85,uraDefense:card.statDefense??70,uraSpeed:card.statSpeed??60};
-      for (const {key,show,inputs} of fields) {
+      for (const {key,show,inputs,again} of fields) {
         show.checked = shown[key];
+        again.disabled = !show.checked;
         for (const {input} of inputs) input.parentNode.hidden = !show.checked;
         for (const {prop,input,count,max} of inputs) {
           const strip = !s.uraSections && shown[key] && (key==='lore'?c.noteBelow:key==='rumour'&&!c.noteBelow);
@@ -2284,7 +2426,7 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
     const options = select.options;
     if (!options.length) return;
     // The same corner controls also appear outside desktop Create.
-    size = grid && desktopCreate.matches && row.closest('#compactToolsBar') ? 6 : 4;
+    size = grid && desktopCreate.matches && row.closest('#compactToolsBar') ? (row.closest('#createBorder') ? 9 : 6) : 4;
     while (chips.length < size) chips.push(addChip());
     while (chips.length > size) chips.pop().remove();
     const active = field !== 'holoStyle' || s.backdrop === 'holo';
@@ -2342,7 +2484,7 @@ function mountBorderSamples(row, borderQuick) {
       const band = Math.max(16,Math.min(30,Math.round(23*(s.borderW || 1))));
       const tile = Math.max(8,Math.min(32,band/(s.patternDens || 1)));
       const edge = 3+band;
-      return `<svg viewBox="0 0 72 76" aria-hidden="true">
+      return `<svg viewBox="-1 -1 74 78" aria-hidden="true">
         <defs>${buildCutlerPatternDef(id,value,ink,ink,tile,1.45)}</defs>
         <path d="M72 3H3V76H${edge}V${edge}H72" fill="${paper}" stroke="${ink}" stroke-width="3"/>
         <path d="M72 4H4V76H${edge-1}V${edge-1}H72" fill="url(#${id})"/>
@@ -2352,7 +2494,7 @@ function mountBorderSamples(row, borderQuick) {
     const height = 40;
     return `<svg viewBox="0 0 60 ${height}"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
       <rect width="60" height="${height}" fill="${paper}"/><rect width="60" height="${height}" fill="url(#${id})"/></svg>`;
-  });
+  }, 'meet');
 }
 
 function mountFoilSamples(row, foilQuick) {

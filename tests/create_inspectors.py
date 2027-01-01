@@ -61,15 +61,18 @@ with sync_playwright() as pw:
         page.click('#featuredLooksGrid button:nth-child(2)')
         page.click('#btnShuffleStyle')
         assert page.evaluate(protected) == initial
-        def catalogue(row, source):
+        def catalogue(row, source, size=6):
             assert not page.is_visible(source)
             tiles = page.locator(row + ' button[aria-pressed]:visible')
-            assert tiles.count() == 6
+            # Shuffle may select the shorter final page.
+            expected = page.locator(source).evaluate(
+                '(el,n) => Math.min(n, el.options.length - n*Math.floor(Math.max(0,el.selectedIndex)/n))', size)
+            assert tiles.count() == expected, (row,tiles.count(),expected)
             if width != 2560: return
             options = page.locator(source+' option').all_text_contents()
             seen = []
             original = page.input_value(source)
-            for _ in range((len(options)+5)//6):
+            for _ in range((len(options)+size-1)//size):
                 seen.extend(tiles.evaluate_all('els=>els.map(e=>e.title)'))
                 page.locator(row+' button:last-child').press('Enter')
             assert sorted(seen) == sorted(options) and page.input_value(source)==original
@@ -77,21 +80,39 @@ with sync_playwright() as pw:
         page.locator('#createBrightness').press('ArrowRight')
         assert page.evaluate("stickers[ui.activeIdx].foilLift38 === +document.querySelector('#createBrightness').value")
         page.click('#createStepNav [data-step="3"]')
-        catalogue('#borderSamples99','#selCreateBorder99')
-        catalogue('#cornerSamples','#sCornerStyle')
-        assert page.locator('.createInks span').all_text_contents()==['Trim','Corner fill','Accent']
+        catalogue('#borderSamples99','#selCreateBorder99',9)
+        assert page.locator('.createInks span:visible').all_text_contents()==['Trim','Accent']
         page.click('#createBorder #borderSamples99 button[aria-pressed=false]')
+        assert page.is_visible('#createBorder .seal-adjust #create-sBorderW')
+        page.click('#borderSubjects button:last-child')
+        catalogue('#cornerSamples','#sCornerStyle',9)
         page.click('#createBorder #cornerSamples button[aria-pressed=false]')
         assert page.input_value('#sCornerStyle') == page.evaluate('stickers[ui.activeIdx].cornerStyle')
-        assert page.is_visible('#createBorder .seal-adjust #create-sBorderW')
         assert page.is_visible('#createBorder .cornerHeader [data-seal-tool]')
+        # Reproduce the space available in the scaled desktop screenshot without
+        # changing the desktop viewport. Check the scroll owner and the last slider.
+        compact = page.add_style_tag(content='''
+            #studioSidebar {width:376px!important;flex-basis:376px!important;
+                            max-width:376px!important;height:560px!important;max-height:560px!important}
+        ''')
+        for selector in (left, '#compactToolsBar'):
+            assert page.locator(selector).evaluate('e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1')
+        assert page.locator('#create-sCornerScale').evaluate('''e=>{
+            const r=e.getBoundingClientRect(), panel=e.closest('#studioSidebar').getBoundingClientRect();
+            return r.height>0 && r.bottom<=panel.bottom && r.right<=panel.right;
+        }''')
+        assert page.locator('#createBorder .cornerHeader').bounding_box()['height'] < 45
+        compact.evaluate('style=>style.remove()')
+        page.click('#borderSubjects button:first-child')
         assert not page.locator('.trimPalettes').count()
         def set_ink(index, value):
-            page.locator('.createInks .wheelSwatch').nth(index).click()
+            page.locator('.createInks .wheelSwatch:visible').nth(index).click()
             page.fill('.createInks + .borderWheel .inkTools input',value)
             page.press('.createInks + .borderWheel .inkTools input','Enter')
         assert not page.is_checked('#syncLettering')
         original_title = page.evaluate('sealTitleInks(stickers[ui.activeIdx])')
+        corner_svg = 'buildStickerCornerSVG(stickers[ui.activeIdx],8,106,1,3)'
+        original_corner = page.evaluate(corner_svg)
         ring = page.locator('.createInks + .borderWheel .inkRings path[data-layer="0"]')
         assert ring.count() == 24
         if width == 1920:
@@ -116,14 +137,21 @@ with sync_playwright() as pw:
         page.locator('.createInks + .borderWheel .inkTones button').nth(3).click()
         assert all(a != b for a,b in zip(soft,ring.evaluate_all(read_ring)))
         assert page.input_value('.createInks + .borderWheel .inkTools input') == '#AA831C'
+        set_ink(1,'#193d61')
+        assert page.evaluate(corner_svg) == original_corner
+        page.click('#borderSubjects button:last-child')
+        assert not page.is_visible('#syncLettering')
+        set_ink(0,'#841933')
+        assert page.evaluate("stickers[ui.activeIdx].cornerInk === '#841933'")
         page.locator('.createInks + .borderWheel .inkGreys button').nth(1).click()
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#505459' && stickers[ui.activeIdx].gold === '#aa831c'")
         page.locator('.createInks + .borderWheel .inkRings path[data-layer="1"]').nth(4).click()
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol !== '#505459'")
-        set_ink(2,'#193d61')
         set_ink(1,'#10263e')
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#10263e'")
+        page.click('#borderSubjects button:first-child')
         set_ink(0,'#f6ebcc')
+        assert page.evaluate("stickers[ui.activeIdx].cornerInk === '#841933'")
         assert page.evaluate('sealTitleInks(stickers[ui.activeIdx])') == original_title
         assert page.evaluate("stickers[ui.activeIdx].accent === '#193d61'")
         set_ink(0,'884422')
@@ -148,7 +176,7 @@ with sync_playwright() as pw:
             tools = page.locator('#createAppearance > #createInspectorTools').bounding_box()
             sidebar = page.locator(right).bounding_box()
             if i == 1:
-                assert tools is None and page.is_visible('#effectsTitle')
+                assert tools is None and page.is_visible('#foilSubjects')
             else:
                 assert tools and sidebar and tools['x'] >= sidebar['x']
                 assert tools['x'] + tools['width'] <= sidebar['x'] + sidebar['width'] + 1
@@ -156,9 +184,13 @@ with sync_playwright() as pw:
             assert page.is_visible('#appearanceTitle') == (i in (2,4))
             if i==1:
                 assert page.locator('#createBrightness').bounding_box()['y'] > page.locator('#foilSamples97').bounding_box()['y']
-                assert page.locator('#createSound .soundChoices svg').count() == 5
-                assert page.locator('#createEffects .effectGrid use').count() == 6
+                assert page.locator('#createSound .soundChoices svg').count() == 13
+                assert page.locator('#createEffects .effectGrid use').count() == 12
                 page.click('#createEffects [data-effect=speedlines]')
+                assert page.locator('#createEffects .effectGrid button:visible').count() == 9
+                page.click('#createEffects .effectPager button:last-child')
+                page.click('#foilSubjects button:last-child')
+                assert page.locator('#createSound .soundChoices button:visible').count() == 6
                 page.click('#createSound .soundChoices button:nth-child(3)')
                 callout = page.locator('#previewMount [data-comic-sound]').first
                 def placement():
@@ -166,6 +198,11 @@ with sync_playwright() as pw:
                         const s = stickers[ui.activeIdx];
                         return [s.artX,s.artY,s.comicSoundX,s.comicSoundY];
                     }''')
+                page.click('#foilSubjects button:first-child')
+                assert page.locator('#createEffects .effectGrid button:visible').count() == 4
+                assert page.locator('#createEffects [data-effect=speedlines]').get_attribute('aria-pressed') == 'true'
+                callout.click()
+                assert page.is_visible('#createSound')
                 original_position = placement()
                 rect = callout.bounding_box()
                 x, y = rect['x']+rect['width']/2, rect['y']+rect['height']/2
@@ -248,11 +285,13 @@ with sync_playwright() as pw:
                 for section in page.locator('#simpleGuide section').all():
                     toggle = section.locator('input[role=switch]')
                     toggle.uncheck()
+                    assert section.locator('.regenerateSection').is_disabled()
                     assert not section.locator('textarea:visible,input:not([role=switch]):visible').count()
                     toggle.check()
+                    assert section.locator('.regenerateSection').is_enabled()
                     assert section.locator('textarea:visible,input:not([role=switch]):visible').count()
                 stats.check()
-                page.locator('#simpleGuide input[aria-label="Show Rumours"]').uncheck()
+                page.locator('#simpleGuide input[aria-label="Show Rumour"]').uncheck()
                 assert not page.locator('#simpleGuide textarea').nth(1).is_visible()
                 note = 'First recorded near a glasshouse. Known ability: self-repair. Weakness: power cuts. It avoids crowds.'
                 page.locator('#simpleGuide textarea').first.fill(note)
@@ -261,6 +300,7 @@ with sync_playwright() as pw:
                 assert page.is_visible('#simpleGuide input[aria-label=PWR]')
                 assert page.get_attribute('#btnTogglePeelSlit','aria-pressed') == 'false'
                 assert page.locator('#simpleGuide .regenerateSection').count() == 3
+                page.locator('#simpleGuide input[aria-label="Show Rumour"]').check()
                 read_sections = '''() => [...document.querySelectorAll('#simpleGuide section')].map(
                     section => [...section.querySelectorAll('textarea,input:not([role=switch])')].map(e => e.value)
                 )'''

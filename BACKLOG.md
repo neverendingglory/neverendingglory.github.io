@@ -4,6 +4,14 @@ Use this list for improvements and pending verification. [Design](DESIGN.md) def
 
 ## Open work
 
+### Create · Foil
+
+- [ ] Verify Background FX and Manga SFX at 2560 × 1600 and 1920 × 1080 with display scaling. Check grid fit, independent page retention, all six new patterns and eight new callouts, click-to-edit and dragging.
+
+### Create · Border
+
+- [ ] Verify both Border catalogues at 2560 × 1600 and 1920 × 1080 with display scaling. Check full L-shaped previews, Match, pagination and visible sliders without scrolling. Confirm the square-only fallback.
+
 ### Specialist editing
 
 - [ ] Give advanced Seal Back settings a dedicated proof and inspector using Ofuda as a reference. Keep storytelling in Create.
