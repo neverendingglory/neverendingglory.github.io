@@ -7,6 +7,7 @@ function initQuickEdit88() {
   desk.dataset.quick88='1';
   let tap, close = () => {};
   function hit(el, x, y) {
+    if (document.body.dataset.createStep && el.closest('[data-comic-sound]')) return;
     const box=el.closest('[data-drag-sticker="1"]');
     if (!box) {
       const qr='g[id$="qr-code"]';

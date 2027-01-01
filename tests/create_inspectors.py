@@ -89,6 +89,34 @@ with sync_playwright() as pw:
             page.press('.inkTools input','Enter')
         assert not page.is_checked('#syncLettering')
         original_title = page.evaluate('sealTitleInks(stickers[ui.activeIdx])')
+        ring = page.locator('.inkRings path[data-layer="0"]')
+        assert ring.count() == 24
+        if width == 1920:
+            before_drag = page.input_value('.inkTools input')
+            def move_to_ink(index):
+                rect = ring.nth(index).bounding_box()
+                page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+            move_to_ink(0)
+            page.mouse.down()
+            move_to_ink(2)
+            page.wait_for_timeout(550)  # Hold past the normal input history debounce.
+            move_to_ink(6)
+            page.mouse.up()
+            assert page.input_value('.inkTools input') != before_drag
+            page.click('#btnMainUndo')
+            assert page.input_value('.inkTools input') == before_drag
+        ring.nth(4).click()
+        assert page.input_value('.inkTools input') == '#EAC568'
+        assert 'Kariyasu' in page.inner_text('.inkName')
+        read_ring = "paths => paths.map(p => p.getAttribute('fill'))"
+        soft = ring.evaluate_all(read_ring)
+        page.locator('.inkTones button').nth(3).click()
+        assert all(a != b for a,b in zip(soft,ring.evaluate_all(read_ring)))
+        assert page.input_value('.inkTools input') == '#AA831C'
+        page.locator('.inkGreys button').nth(1).click()
+        assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#505459' && stickers[ui.activeIdx].gold === '#aa831c'")
+        page.locator('.inkRings path[data-layer="1"]').nth(4).click()
+        assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol !== '#505459'")
         set_ink(2,'#193d61')
         set_ink(1,'#10263e')
         assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#10263e'")
@@ -122,6 +150,32 @@ with sync_playwright() as pw:
             assert page.is_visible('#appearanceTitle') == (i!=3)
             if i==1:
                 page.click('#createEffects [data-effect=speedlines]')
+                page.click('#createSound .soundChoices button:nth-child(3)')
+                callout = page.locator('#previewMount [data-comic-sound]').first
+                def placement():
+                    return page.evaluate('''() => {
+                        const s = stickers[ui.activeIdx];
+                        return [s.artX,s.artY,s.comicSoundX,s.comicSoundY];
+                    }''')
+                original_position = placement()
+                rect = callout.bounding_box()
+                x, y = rect['x']+rect['width']/2, rect['y']+rect['height']/2
+                page.mouse.move(x,y)
+                page.mouse.down()
+                page.mouse.move(x+175,y-60,steps=5)
+                page.mouse.up()
+                moved = placement()
+                assert moved[:2] == original_position[:2] and moved[2] > 149 and moved[3] < 555
+                page.click('#btnMainUndo')
+                assert placement() == original_position
+                page.click('#btnMainRedo')
+                assert placement() == moved
+                page.click('#createSound .soundChoices button:nth-child(4)')
+                assert placement() == moved
+                page.click('#createSound .soundPosition button:last-of-type')
+                assert placement()[2:] == [851,555]
+                page.click('#createSound .soundChoices button:first-child')
+                assert not callout.count()
             if i==3:
                 page.wait_for_selector('[data-variation=kohaku]:enabled')
                 assert page.evaluate('''new Set([...document.querySelectorAll('#creatureColours img')]

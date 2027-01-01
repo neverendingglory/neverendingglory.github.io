@@ -971,8 +971,15 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
 
 /* Ten lettering samples and the individual Rainbow Pop inks. */
 #createAppearance #nameColours {gap:clamp(6px,1vh,15px)}
-#nameColours .comicSound:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;align-items:center;font-weight:600}
-#nameColours .comicSound select {min-width:0}
+#createSound {border-top:1px solid var(--hp-brass-rule);padding-top:16px}
+#createSound .soundChoices,#createSound .soundPosition:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#createSound .soundPosition:not([hidden]) {grid-template-columns:1fr 1fr}
+#createSound button {min-height:42px;border:1px solid var(--hp-brass-rule);border-radius:3px;font:600 clamp(13px,.78vw,16px) var(--hp-ui)}
+#createSound button:hover,#createSound button[aria-pressed=true] {color:var(--red);border-color:var(--red);background:var(--wash)}
+#createSound small {grid-column:1/-1;color:var(--muted);font:14px/1.45 var(--hp-ui)}
+body[data-create-step] #previewMount [data-drag-sticker] [data-comic-sound] {cursor:grab;pointer-events:visiblePainted}
+body[data-create-step] #previewMount [data-comic-sound]:active {cursor:grabbing}
+body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shadow(0 0 5px white)}
 #createAppearance #nameColours .nameFinishes {gap:clamp(5px,.8vh,12px)}
 #createAppearance #nameColours .nameFinishes button {padding-block:5px}
 #createAppearance #nameColours .nameFinishes svg {height:clamp(32px,5.5vh,88px)}
@@ -1015,17 +1022,30 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
   #createAppearance .sealMeta label {display:block;font-size:14px;margin-bottom:5px}
   #createAppearance .sealMeta input {background:var(--sheet);border:1px solid var(--hp-brass-rule);padding:8px;width:100%;border-radius:3px}
   #createAppearance .createInks label[hidden] {display:none}
-  #createAppearance .wheelSwatch {display:grid;gap:7px;text-align:center;font:600 14px var(--hp-ui);cursor:pointer}
+  #createAppearance .wheelSwatch {width:100%;display:grid;gap:7px;text-align:center;font:600 14px var(--hp-ui);cursor:pointer}
   #createAppearance .wheelSwatch::before {content:"";height:42px;background:var(--ink);border:1px solid var(--hp-brass-rule);border-radius:3px}
+  #createAppearance .wheelSwatch[aria-pressed=true]:not(:focus-visible) {outline:none}
   #createAppearance .wheelSwatch[aria-pressed=true]::before {outline:2px solid var(--red);outline-offset:2px}
   #createAppearance .wheelSwatch:disabled {opacity:.45;cursor:default}
-  .borderWheel {display:grid;justify-items:center;gap:14px;padding:6px 0}
-  .borderWheel .inkDisc {width:min(100%,32vh,340px);aspect-ratio:1;position:relative;touch-action:none;cursor:crosshair;border-radius:50%;
-    background:radial-gradient(circle closest-side,var(--sheet) 79%,transparent 80%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
-  .borderWheel canvas {position:absolute;inset:0;width:100%;height:100%}
-  .borderWheel i {position:absolute;margin:-8px;width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px black,inset 0 0 0 1px #0008;pointer-events:none}
+  .borderWheel {display:grid;justify-items:center;gap:clamp(8px,1vh,14px);padding:4px 0}
+  .borderWheel .inkDisc {width:min(90%,27vh,332px);aspect-ratio:1;color:#ad905c;touch-action:none}
+  .borderWheel .inkRings path {stroke:var(--sheet);stroke-width:1;cursor:pointer}
+  .borderWheel .inkRings path:is(:hover,:focus-visible) {stroke:var(--red);stroke-width:2;outline:none}
+  .borderWheel .inkMarker {filter:drop-shadow(0 1px 1px #26180599);pointer-events:none}
+  .borderWheel .inkCrest {opacity:.8;pointer-events:none}
+  .borderWheel .inkTones,.borderWheel .inkGreys:not([hidden]) {display:flex;width:100%;gap:5px}
+  #createAppearance .inkTones button {flex:1;border:1px solid var(--hp-brass-rule);border-radius:4px;min-height:30px;font:600 13px var(--hp-ui);padding:2px;cursor:pointer}
+  #createAppearance .inkTones button[aria-pressed=true] {color:white;background:var(--red);border-color:var(--red);outline:none}
+  .borderWheel .inkGreys:not([hidden]) {gap:0;border:1px solid var(--hp-brass-rule);border-radius:4px;overflow:hidden}
+  #createAppearance .inkGreys button {flex:1;height:24px;cursor:pointer}
+  #createAppearance .inkGreys button:is(:hover,[aria-pressed=true],:focus-visible) {outline:2px solid var(--red);outline-offset:-2px;box-shadow:inset 0 0 0 4px white}
+  #createAppearance .inkName {font:14px/1.3 var(--hp-ui);color:var(--muted)}
   .inkTools,.inkTools label {display:flex;align-items:center;gap:10px;font:600 13px var(--hp-ui)}
   #createAppearance .inkTools :is(input,button) {height:36px;padding:5px 10px;border:1px solid var(--hp-brass-rule);border-radius:3px;background:var(--sheet)}
   #createAppearance .inkTools input {width:104px;font:600 16px monospace}
-  #createAppearance .inkTools button {color:var(--red)}
+  #createAppearance .inkTools button {color:var(--red);border-color:var(--red)}
+  #createAppearance .inkTools button::before {
+    content:'';display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:5px;background:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M3 21l1-5 9-9 4 4-9 9zM10 5l9 9'/%3E%3Cpath d='M12 8l6-6q5-2 4 4l-6 6z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
 }

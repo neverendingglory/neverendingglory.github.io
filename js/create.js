@@ -2,6 +2,56 @@
 
 const desktopCreate = matchMedia('(min-width:1200px)');
 
+function mountComicSound(host) {
+  const panel = document.createElement('div');
+  panel.id = 'createSound';
+  panel.innerHTML = `<strong id="soundTitle"></strong>
+    <div class="soundChoices" role="group" aria-labelledby="soundTitle"></div>
+    <div class="soundPosition"><button type="button"></button><button type="button"></button>
+      <small></small></div>`;
+  host.append(panel);
+  const choices = panel.querySelector('.soundChoices');
+  const position = panel.lastElementChild;
+  const [left,right] = position.querySelectorAll('button');
+  function apply(patch) {
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(stickers[ui.activeIdx],patch);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  }
+  for (const text of ['',...comicSounds]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.sound = text;
+    button.textContent = text;
+    if (text) button.lang = 'ja';
+    button.onclick = () => apply({comicSound:text});
+    choices.append(button);
+  }
+  function place(side) {
+    const s = stickers[ui.activeIdx];
+    const {x,y} = comicSoundPosition(s,side,555);
+    apply({comicSoundX:x,comicSoundY:y});
+  }
+  left.onclick = () => place(149);
+  right.onclick = () => place(851);
+  function localize() {
+    panel.firstElementChild.textContent = pickLocaleLabel(['Sound effect','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
+    left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
+    right.textContent = pickLocaleLabel(['Right','右','右','右','오른쪽','ขวา'])+' →';
+    position.lastElementChild.textContent = pickLocaleLabel(['Drag the sound effect on the seal to move it.','シール上の擬音をドラッグして移動します。','拖曳貼紙上的擬聲詞來移動。','拖动贴纸上的拟声词来移动。','씰 위의 효과음을 드래그해 이동하세요.','ลากเสียงประกอบบนสติกเกอร์เพื่อย้ายตำแหน่ง']);
+  }
+  function sync(s) {
+    // The advanced vertical inscription owns this layer when enabled.
+    panel.hidden = !!s.tategakiSide && s.tategakiSide !== 'none';
+    for (const b of choices.children) b.setAttribute('aria-pressed',String(b.dataset.sound === (s.comicSound || '')));
+    position.hidden = !s.comicSound;
+  }
+  return {sync,localize};
+}
+
 function mountBackgroundEffects(host) {
   const panel = document.createElement('div');
   panel.id = 'createEffects';
@@ -10,6 +60,7 @@ function mountBackgroundEffects(host) {
     '<div class="effectSettings"><label><span></span><input type="color"></label>' +
     '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
   host.append(panel);
+  const sound = mountComicSound(host);
   const grid = panel.querySelector('.effectGrid');
   const none = panel.querySelector('[data-effect=none]');
   none.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="24"/><path d="M15 49L49 15"/></svg><span></span>';
@@ -38,6 +89,7 @@ function mountBackgroundEffects(host) {
     grid.append(b);
   }
   function localize() {
+    sound.localize();
     panel.querySelector('strong').textContent = pickEnJa('Background effect','背景効果');
     none.lastElementChild.textContent = pickEnJa('None','なし');
     colour.previousElementSibling.textContent = pickEnJa('Colour','色');
@@ -49,6 +101,7 @@ function mountBackgroundEffects(host) {
     return s.centerFillMode === 'pattern' ? s.centerFillPattern || 'rays' : s.starburstMode || 'none';
   }
   function sync(s) {
+    sound.sync(s);
     const key = current(s);
     for (const b of panel.querySelectorAll('[data-effect]'))
       b.setAttribute('aria-pressed',String(b.dataset.effect === key));
@@ -250,14 +303,7 @@ function mountNameColours(group) {
   const inputs = panel.querySelector('.nameInks');
   const letters = document.createElement('div');
   letters.className = 'popLetters';
-  const sound = document.createElement('label');
-  sound.className = 'comicSound';
-  sound.innerHTML = '<span></span><select></select>';
-  const picker = sound.lastElementChild;
-  picker.add(new Option('', ''));
-  for (const text of comicSounds) picker.add(new Option(text,text));
-  picker.onchange = () => change({comicSound:picker.value});
-  inputs.after(letters,sound);
+  inputs.after(letters);
   let cache = '';
   function change(patch, live = false) {
     if (!live && historyDebounceTimer !== null) commitHistoryNow();
@@ -327,11 +373,6 @@ function mountNameColours(group) {
       if (input.value !== colour) input.value = colour;
     });
     const name = normalizeHalfwidthKana98(s.titleText || 'TOY');
-    // Leave an existing vertical inscription in charge of its own space.
-    sound.hidden = !!s.tategakiSide && s.tategakiSide !== 'none';
-    sound.firstElementChild.textContent = pickLocaleLabel(['Sound effect','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
-    picker.options[0].textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
-    picker.value = s.comicSound || '';
     letters.hidden = mode !== 'pop';
     if (!letters.hidden) {
       if (letters.dataset.name !== name) {
@@ -390,56 +431,139 @@ function mountNameColours(group) {
   return {sync,nav,panel,choose};
 }
 
-// The ring sets hue. Triangle coordinates mix that hue with white and black.
+// PCCS-inspired tone families for the screen. These are curated RGB inks,
+// not calibrated print values. Each column follows the same 24 hue positions.
 function mountBorderWheel(inks) {
+  const tones = [
+    ['Vivid','鮮やか','鮮明','鲜明','선명','สด'],
+    ['Soft','柔らか','柔和','柔和','부드러운','นุ่ม'],
+    ['Dull','鈍い','灰調','灰调','탁한','หม่น'],
+    ['Deep','深い','濃郁','浓郁','깊은','เข้ม'],
+    ['Dark','暗い','暗色','暗色','어두운','มืด'],
+    ['Pale','淡い','淡色','淡色','옅은','อ่อน']
+  ];
+  const rows = [
+    'Ginsyu e73822 df5541 a95d50 a22d21 5b2926 f4b5a8',
+    'Benihi f4571e e77744 b27050 b2461d 69341f fac3a5',
+    'Kincha f88112 ed9541 b58152 b35d16 6a411f facd9f',
+    'Yamabuki ffae00 efb14b b78b4f b57612 715020 f9d99d',
+    'Kariyasu f9cf15 eac568 b49b5e aa831c 695925 f5e4ac',
+    'Nanohana f4e322 e1d44e aaa35d 99951b 5f5b25 f2eab1',
+    'Hiwa bccd19 b4c253 929752 7a8a18 4d5626 e4e9ae',
+    'Moegi 84b929 91af56 788a51 557b1a 364a23 d3e5ad',
+    'Tokiwa 39a341 64a363 5b7f57 2d6e32 244528 bddfba',
+    'Midori 009456 43996c 497b60 11683b 1a402e a7ddbf',
+    'Aotake 009c79 429d87 48796c 0d6755 153f36 a7dfd2',
+    'Asagi 009ba1 45969d 497479 0e656c 163e42 aadbdd',
+    'Onando 0087ad 42889c 456c78 105572 173548 a7d4df',
+    'Hanada 0071bc 487da8 49687f 144b7b 19324c b1cee6',
+    'Ruri 2454b6 536fa8 535f7c 203e80 1c2a4a bac9e8',
+    'Kikyo 4d41ab 6c68a3 605b7b 3c3578 292344 c9c5e5',
+    'Sumire 7735ac 8863a2 715878 582b75 382046 d9bfe6',
+    'Murasaki 98369e 985d97 7a5573 6b276c 41203f e1badd',
+    'Botan bd2487 ae5488 86516c 852163 501e3b eab4d4',
+    'Tsutsuji d72274 c85580 965569 971853 561d35 f0b3ca',
+    'Kohbai e32761 d85b78 a05866 a21d44 5e1f32 f6b9c6',
+    'Kurenai d71644 c8435c 984e59 921432 571d2b f4aebb',
+    'Akabeni d52332 c5454c 994d50 941f27 571f24 f4b3b6',
+    'Shinsyu e8322a d74a42 a8524c 9e261e 5e2522 f6b1aa'
+  ];
+  const names = new Map(JAPAN_INKS.map(([jp,en]) => [en,jp+' · '+en]));
+  const greys = ['#262525','#505459','#99988f','#d1cabd','#f2ebdc'];
+  const palette = rows.map(row => {
+    const [name,...hexes] = row.split(' ');
+    return {name:names.get(name), inks:hexes.map(h => {
+      const tint = hexToRgb74(h).map((v,i) => Math.round(v*.45+[250,244,229][i]*.55).toString(16).padStart(2,'0')).join('');
+      return ['#'+h,'#'+tint];
+    })};
+  });
   const host = document.createElement('div');
   host.className = 'borderWheel';
-  host.innerHTML = `<div class="inkDisc" aria-hidden="true">
-    <canvas width="400" height="400"></canvas><i></i><i></i>
-  </div><div class="inkTools"><label>HEX <input type="text" spellcheck="false" maxlength="7"></label>
+  host.innerHTML = `<svg class="inkDisc" viewBox="-101 -101 202 202" role="group">
+    <circle r="99" fill="none" stroke="currentColor"/>
+    <circle r="67" fill="none" stroke="currentColor" stroke-width=".7"/>
+    <g class="inkRings"></g>
+    <circle class="inkSeal" r="37" stroke="currentColor"/>
+    <g class="inkCrest" fill="none" stroke="currentColor" stroke-width=".7">
+      <circle r="33"/><circle r="27"/><circle r="5"/>
+    </g>
+    <circle class="inkMarker" r="6" fill="none" stroke="white" stroke-width="2.2"/>
+  </svg>
+  <div class="inkTones"></div><div class="inkGreys" role="group"></div>
+  <output class="inkName"></output>
+  <div class="inkTools"><label>HEX <input type="text" spellcheck="false" maxlength="7"></label>
   <button type="button" hidden></button></div>`;
   inks.after(host);
-  const disc = host.firstChild, canvas = disc.querySelector('canvas');
-  const [ring, dot] = disc.querySelectorAll('i');
-  const hex = host.querySelector('input'), drop = host.querySelector('button');
-  const ctx = canvas.getContext('2d');
-  const rgb = value => value.slice(1).match(/../g).map(c => parseInt(c,16));
+  const disc = host.firstChild, rings = disc.querySelector('.inkRings');
+  const marker = disc.querySelector('.inkMarker'), centre = disc.querySelector('.inkSeal');
+  const chips = host.querySelector('.inkTones'), strip = host.querySelector('.inkGreys');
+  const name = host.querySelector('output');
+  const hex = host.querySelector('input'), drop = host.querySelector('.inkTools button');
   const controls = [...inks.querySelectorAll('input')].map(input => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'wheelSwatch';
     const label = input.parentNode;
-    label.before(button);
+    const control = document.createElement('div');
+    label.before(control);
+    control.append(button,label);
     button.append(label.lastChild);
     label.hidden = true;
     button.onclick = () => { active = input; sync(); };
     return {button,input};
   });
-  let active = controls[0].input, hue = 0, colour = 0, white = 0;
-  let paintedHue, pure, drag, current;
-  const radius = 37, half = radius * Math.sqrt(3)/2;
-  const top = 50-radius, base = 50+radius/2;
+  const corner = controls[1].input;
+  let active = controls[0].input, tone = 1, hue = 4, layer = 0;
+  let renderedTone, current, owner, dragging = false;
+  const matched = new Map();
+  const point = (angle,r) => [Math.sin(angle*Math.PI/180)*r,-Math.cos(angle*Math.PI/180)*r];
+  const sector = (r,R) => `M${point(-7.5,R)} A${R} ${R} 0 0 1 ${point(7.5,R)} L${point(7.5,r)} A${r} ${r} 0 0 0 ${point(-7.5,r)} Z`;
+  rings.innerHTML = palette.map((item,i) => {
+    item.inks.forEach((pair,t) => pair.forEach((ink,l) => matched.set(ink,[i,t,l])));
+    return [[70,96],[43,61]].map(([r,R],l) =>
+      `<path d="${sector(r,R)}" transform="rotate(${15*i})" data-hue="${i}" data-layer="${l}" role="button" tabindex="-1"/>`).join('');
+  }).join('');
+  disc.querySelector('.inkCrest').insertAdjacentHTML('beforeend',Array.from({length:12},(_,i) =>
+    `<path transform="rotate(${30*i})" d="M-7 -32V-29H4V-31H0M7 -32V-26"/>`).join(''));
+  function button(parent,handler) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = handler;
+    parent.append(b);
+    return b;
+  }
+  tones.forEach((labels,t) => button(chips,() => {
+    if (tone === t) return;
+    tone = t;
+    if (hexToHsl4236(active.value).s > 8 && !greys.includes(active.value)) apply(palette[hue].inks[tone][layer],true);
+    else paint();
+  }));
+  greys.forEach(value => {
+    const b = button(strip,() => { active = corner; apply(value,true); });
+    b.style.backgroundColor = value;
+  });
   function paint() {
-    if (paintedHue !== hue) {
-      paintedHue = hue;
-      pure = rgb(hslToHex4236(hue,100,50));
-      const image = ctx.createImageData(400,400);
-      for (let y = top*4; y < base*4; y++) {
-        const c = (base-y/4)/(base-top);
-        for (let x = Math.ceil(4*(50-half*(1-c))); x <= 4*(50+half*(1-c)); x++) {
-          const w = (1-c-(x/4-50)/half)/2;
-          const i = 4*(400*y+x);
-          for (let k=0;k<3;k++) image.data[i+k] = pure[k]*c+255*w;
-          image.data[i+3] = 255;
-        }
+    if (renderedTone !== tone) {
+      renderedTone = tone;
+      [...chips.children].forEach((b,i) => b.setAttribute('aria-pressed',String(i===tone)));
+      for (const path of rings.children) {
+        const item = palette[path.dataset.hue], value = item.inks[tone][path.dataset.layer];
+        path.setAttribute('fill',value);
+        path.setAttribute('aria-label',item.name+' '+value);
       }
-      ctx.putImageData(image,0,0);
     }
-    const angle = hue*Math.PI/180;
-    ring.style.left = 50+45*Math.sin(angle)+'%';
-    ring.style.top = 50-45*Math.cos(angle)+'%';
-    dot.style.left = 50+half*(1-colour-2*white)+'%';
-    dot.style.top = base-colour*(base-top)+'%';
+    const selected = matched.get(active.value);
+    const nearest = selected ? null : findClosestJapaneseInk74(active.value);
+    name.textContent = selected ? palette[hue].name : (nearest.hex.toLowerCase() === active.value ? '' : '≈ ')+nearest.jp+' · '+nearest.en;
+    centre.setAttribute('fill',active.value);
+    const [x,y] = point(hue*15,layer ? 52 : 83);
+    marker.setAttribute('cx',x);
+    marker.setAttribute('cy',y);
+    marker.style.display = selected ? '' : 'none';
+    if (!rings.contains(document.activeElement)) {
+      rings.querySelector('[tabindex="0"]')?.setAttribute('tabindex','-1');
+      rings.children[hue*2+layer].setAttribute('tabindex','0');
+    }
   }
   function sync() {
     if (active.disabled) active = controls[0].input;
@@ -448,46 +572,68 @@ function mountBorderWheel(inks) {
       button.disabled = input.disabled;
       button.setAttribute('aria-pressed',String(input===active));
     }
-    if (current === active.value) return;
+    strip.hidden = corner.disabled;
+    [...strip.children].forEach((b,i) => b.setAttribute('aria-pressed',String(greys[i]===corner.value)));
+    if (current === active.value && owner === active) return;
     current = active.value;
+    owner = active;
     hex.value = current.toUpperCase();
-    if (!drag) {
-      const channels = rgb(current);
-      white = Math.min(...channels)/255;
-      colour = Math.max(...channels)/255-white;
-      if (colour) hue = hexToHsl4236(current).h;
+    if (matched.has(current)) [hue,tone,layer] = matched.get(current);
+    else {
+      layer = 0;
+      const angle = hexToHsl4236(current).h;
+      const distance = item => Math.abs((hexToHsl4236(item.inks[0][0]).h-angle+540)%360-180);
+      hue = palette.indexOf(palette.reduce((a,b) => distance(a)<distance(b) ? a : b));
     }
     paint();
   }
   function apply(value,commit) {
+    if (commit && historyDebounceTimer !== null) commitHistoryNow();
     active.value = value;
     active.dispatchEvent(new Event('input',{bubbles:true}));
     sync();
     if (commit) finish();
-  }
-  function finish() { active.dispatchEvent(new Event('change',{bubbles:true})); }
-  function point(e) {
-    const r = disc.getBoundingClientRect();
-    const x = (e.clientX-r.left)*100/r.width, y = (e.clientY-r.top)*100/r.height;
-    if (drag === 'ring') {
-      hue = (Math.atan2(x-50,50-y)*180/Math.PI+360)%360;
-    } else {
-      colour = Math.max(0,Math.min(1,(base-y)/(base-top)));
-      white = Math.max(0,Math.min(1-colour,(1-colour-(x-50)/half)/2));
+    else {
+      // A paused drag is still a single edit. The normal input binding
+      // schedules a commit on every sample; finish it on release instead.
+      clearTimeout(historyDebounceTimer);
+      historyDebounceTimer = null;
+      sampled = true;
     }
-    paint();
-    apply('#'+pure.map(v=>Math.round(v*colour+255*white).toString(16).padStart(2,'0')).join(''));
   }
-  disc.onpointerdown = e => {
-    if (drag || e.button !== 0) return;
-    const r = disc.getBoundingClientRect();
-    const distance = Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
-    drag = distance >= r.width*.39 ? 'ring' : 'triangle';
-    disc.setPointerCapture(e.pointerId);
-    point(e);
+  let sampled = false;
+  function finish() { active.dispatchEvent(new Event('change',{bubbles:true})); }
+  function choose(path,commit) {
+    const ink = palette[path.dataset.hue].inks[tone][path.dataset.layer];
+    if (ink !== active.value) apply(ink,commit);
+  }
+  rings.onpointerdown = e => {
+    if (e.button !== 0 || dragging || !e.target.matches('path')) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    sampled = false;
+    dragging = true;
+    rings.setPointerCapture(e.pointerId);
+    choose(e.target,false);
   };
-  disc.onpointermove = e => {if (drag && disc.hasPointerCapture(e.pointerId)) point(e);};
-  disc.onlostpointercapture = () => {drag = null;finish();};
+  rings.onpointermove = e => {
+    if (!dragging || !rings.hasPointerCapture(e.pointerId)) return;
+    const path = document.elementFromPoint(e.clientX,e.clientY);
+    if (path?.parentNode === rings) choose(path,false);
+  };
+  rings.onlostpointercapture = () => {dragging = false;if (sampled) finish();};
+  rings.onkeydown = e => {
+    const path = e.target;
+    const i = +path.dataset.hue, l = +path.dataset.layer;
+    const keys = {ArrowLeft:[(i+23)%24,l],ArrowRight:[(i+1)%24,l],ArrowUp:[i,0],ArrowDown:[i,1],Enter:[i,l],' ':[i,l]};
+    if (!Object.hasOwn(keys,e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const [next,row] = keys[e.key], target = rings.children[next*2+row];
+    path.setAttribute('tabindex','-1');
+    target.setAttribute('tabindex','0');
+    target.focus({preventScroll:true});
+    choose(target,true);
+  };
   hex.onchange = () => {
     const value = hex.value.trim().replace(/^#/,'');
     if (/^[a-f0-9]{6}$/i.test(value)) apply('#'+value,true);
@@ -508,6 +654,14 @@ function mountBorderWheel(inks) {
     }
   };
   function localize() {
+    tones.forEach((labels,i) => chips.children[i].textContent = pickLocaleLabel(labels));
+    disc.setAttribute('aria-label',pickLocaleLabel(['Ink wheel','色相環','色相環','色相环','색상환','วงล้อสี']));
+    const label = controls[1].button.textContent;
+    strip.setAttribute('aria-label',label+' · 墨 — 和紙');
+    [...strip.children].forEach((b,i) => {
+      b.title = label+' · '+['墨 Sumi','濃鼠 Koinezu','鼠 Nezumi','薄鼠 Usunezu','和紙 Washi'][i];
+      b.setAttribute('aria-label',b.title);
+    });
     drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
     sync();
   }

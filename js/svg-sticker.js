@@ -867,6 +867,32 @@ const comicFinishes = {
   showa:['Shōwa','昭和','昭和','昭和','쇼와','โชวะ'],
   manga:['Manga','マンガ','日漫','日漫','망가','มังงะ']
 };
+// Store the centre in seal coordinates, independent of zoom and artwork transforms.
+function comicSoundPosition(s, x = s.comicSoundX, y = s.comicSoundY) {
+  const halfHeight = Array.from(s.comicSound || '').length*29 + 17;
+  const limit = (v,min,max) => Math.max(min,Math.min(max,Math.round(v)));
+  const shape = s.dieCutShape;
+  let inset = 96;
+  let vertical = halfHeight+55;
+  if (shape === 'circle' || shape === 'scallop') {
+    vertical = halfHeight+100;
+  } else if (shape === 'diamond') {
+    vertical = halfHeight+160;
+  }
+  y = limit(Number.isFinite(y) ? y : 555,vertical,1000-vertical);
+  const far = Math.abs(y-500)+halfHeight;
+  if (shape === 'circle' || shape === 'scallop') inset = Math.ceil(547-Math.sqrt(445**2-far**2));
+  if (shape === 'diamond') inset = far+110;
+  if (shape === 'octagon') inset = Math.max(inset,far-90);
+  if (shape === 'shield') inset = Math.max(inset,y+halfHeight-535);
+  if (shape === 'ema') inset = Math.max(inset,2*(285+halfHeight-y));
+  return {x:limit(Number.isFinite(x) ? x : 149,inset,1000-inset),y};
+}
+
+function comicSoundTransform({x,y}) {
+  return 'translate('+(x-149)+' '+(y-555)+')';
+}
+
 const comicSounds = ['ガオーッ！','ドカーン！','ギャオス！','ゴゴゴゴ','シャキーン！'];
 const popInks = ['#ff3046','#ffdd20','#20c3ff','#ff59ae','#54e477','#ff8529'];
 function letterInk(s,i) {
@@ -1536,7 +1562,8 @@ function renderStickerSVG(c, idPrefix, opts) {
   );
   // Optional Vertical Japanese Tategaki Cartouche (Daisen / 題箋)
   let tategakiLayer = '';
-  if (comicSounds.includes(c.comicSound) && (!c.tategakiSide || c.tategakiSide === 'none')) {
+  const isSound = comicSounds.includes(c.comicSound) && (!c.tategakiSide || c.tategakiSide === 'none');
+  if (isSound) {
     c = {...c,tategakiSide:'left',tategakiText:c.comicSound,tategakiStyle46:'manga-callout'};
   }
   const tatSide = c.tategakiSide || 'none';
@@ -1579,7 +1606,7 @@ function renderStickerSVG(c, idPrefix, opts) {
         <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="2" fill="#FAF5E8" stroke="#1D1B18" stroke-width="5"/>
         <rect x="${boxX + 7}" y="${boxY + 7}" width="${boxW - 14}" height="${boxH - 14}" fill="none" stroke="${c.gold}" stroke-width="2.6"/>`;
     }
-    tategakiLayer = `<g id="${idPrefix}tategaki-daisen" data-tategaki-style="${tatStyle46}">
+    tategakiLayer = `<g id="${idPrefix}tategaki-daisen" data-tategaki-style="${tatStyle46}"${isSound ? ` data-comic-sound="1" transform="${comicSoundTransform(comicSoundPosition(c))}"` : ''}>
       ${tatFrameSvg}
       ${charsSvg}
     </g>`;

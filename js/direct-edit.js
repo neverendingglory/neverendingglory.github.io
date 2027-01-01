@@ -150,12 +150,55 @@ function jumpToSidebarControl(side, tab, inputId) {
   });
 }
 
+function bindComicSoundDrag(box, s) {
+  const node = box.querySelector('[data-comic-sound]');
+  if (!node) return;
+  node.addEventListener('pointerdown',e => {
+    if (!document.body.dataset.createStep || !e.isPrimary || e.button !== 0 || ui.stageSpaceDown ||
+        box.closest('.hand-tool')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const inverse = node.parentNode.getScreenCTM().inverse();
+    const local = ev => new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse);
+    const start = local(e), origin = comicSoundPosition(s);
+    let next = origin;
+    node.setPointerCapture(e.pointerId);
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      const point = local(ev);
+      next = comicSoundPosition(s,origin.x+point.x-start.x,origin.y+point.y-start.y);
+      node.setAttribute('transform',comicSoundTransform(next));
+    };
+    const end = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      node.removeEventListener('pointermove',move);
+      node.removeEventListener('pointerup',end);
+      node.removeEventListener('lostpointercapture',end);
+      if (ev.type !== 'pointerup' || s !== stickers[ui.activeIdx]) {
+        node.setAttribute('transform',comicSoundTransform(origin));
+        return;
+      }
+      move(ev);
+      if (next.x === origin.x && next.y === origin.y) return;
+      if (historyDebounceTimer !== null) commitHistoryNow();
+      s.comicSoundX = next.x;
+      s.comicSoundY = next.y;
+      renderStage();
+      commitHistoryNow();
+    };
+    node.addEventListener('pointermove',move);
+    node.addEventListener('pointerup',end);
+    node.addEventListener('lostpointercapture',end);
+  });
+}
+
 function enhanceStageDirectEdit(mount) {
   if (window._syncArtLockButton) window._syncArtLockButton();
   const s = stickers[ui.activeIdx];
   if (!s) return;
 
   mount.querySelectorAll('[data-drag-sticker="1"]').forEach((box) => {
+    bindComicSoundDrag(box, s);
     // Vertical drag on the arched title to adjust titleY directly (a click opens quick edit)
     const titleGroup = box.querySelector('g[id$="-main-title"]');
     if (titleGroup && !titleGroup.dataset.titleDragBound) {
