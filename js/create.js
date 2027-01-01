@@ -8,7 +8,7 @@ function mountComicSound(host) {
   panel.innerHTML = `<strong id="soundTitle"></strong>
     <div class="soundChoices" role="group" aria-labelledby="soundTitle"></div>
     <div class="soundPosition"><button type="button"></button><button type="button"></button>
-      <small></small></div>`;
+      </div>`;
   host.append(panel);
   const choices = panel.querySelector('.soundChoices');
   const position = panel.lastElementChild;
@@ -41,7 +41,6 @@ function mountComicSound(host) {
     choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
     left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
     right.textContent = pickLocaleLabel(['Right','右','右','右','오른쪽','ขวา'])+' →';
-    position.lastElementChild.textContent = pickLocaleLabel(['Drag the sound effect on the seal to move it.','シール上の擬音をドラッグして移動します。','拖曳貼紙上的擬聲詞來移動。','拖动贴纸上的拟声词来移动。','씰 위의 효과음을 드래그해 이동하세요.','ลากเสียงประกอบบนสติกเกอร์เพื่อย้ายตำแหน่ง']);
   }
   function sync(s) {
     // The advanced vertical inscription owns this layer when enabled.
@@ -697,14 +696,16 @@ function createInspectors(box, stage, addAdjustments) {
   border.id = 'createBorder';
   border.dataset.createPanel = '3';
   border.className = 'create-quick-look step-away62';
+  const cornerHeader = document.createElement('div');
+  cornerHeader.className = 'cornerHeader';
   const corners = document.createElement('strong');
+  cornerHeader.append(corners);
   const cornerNote = document.createElement('small');
   const paper = document.createElement('div');
   paper.className = 'createPaperGrid';
   groups[2].append(paper);
   const meta = document.createElement('div');
   meta.className = 'sealMeta';
-  const faces = labEl('headerViewModes');
   const syncInk = document.createElement('label');
   syncInk.className = 'createSwitch';
   syncInk.innerHTML = '<input id="syncLettering" type="checkbox" role="switch"><span></span>';
@@ -754,17 +755,17 @@ function createInspectors(box, stage, addAdjustments) {
     inks.append(label);
   }
   inks.after(inkHelp);
-  addAdjustments(inkHelp,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
+  const borderDetails = addAdjustments(inkHelp,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
     ['sBorderW',['Width','幅','宽度','寬度','너비','ความกว้าง'],'×'],
     ['sPatternDens',['Pattern density','模様の密度','图案密度','圖案密度','패턴 밀도','ความหนาแน่น'],'×'],
     ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
   ]);
-  groups[3].querySelector('details').open = true;
-  const size = groups[3].querySelector('#create-sCornerScale');
+  borderDetails.open = true;
+  const size = borderDetails.querySelector('#create-sCornerScale');
   const wheel = mountBorderWheel(inks);
   function syncCorners(s) {
     const shaped = !!s.dieCutShape && s.dieCutShape !== 'square';
-    for (const node of [corners,labEl('cornerPicker'),size,size.previousElementSibling,border.querySelector('[data-seal-tool]')])
+    for (const node of [cornerHeader,labEl('cornerPicker'),size,size.previousElementSibling])
       node.hidden = shaped;
     cornerNote.hidden = !shaped;
     inks.querySelector('#create-sCornerInlayCol').disabled = shaped;
@@ -802,7 +803,7 @@ function createInspectors(box, stage, addAdjustments) {
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
-    border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit corners in Design Lab','デザイン工房で角を編集','在設計工房編輯角飾','在设计工房编辑角饰','디자인 랩에서 모서리 편집','แก้ไขมุมในห้องออกแบบ']) + ' →';
+    border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit individual corners','各隅を編集','逐角編輯','逐角编辑','모서리별 편집','แก้ไขแต่ละมุม'])+' →';
     cornerNote.textContent = pickLocaleLabel(['Corner ornaments are available on square seals.','角飾りは正方形のみです。','方形貼紙才有角飾。','方形贴纸才有角饰。','정사각형 씰에만 모서리 장식이 있습니다.','ใช้ลายมุมได้กับสติกเกอร์สี่เหลี่ยมจัตุรัส']);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
     inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
@@ -813,7 +814,10 @@ function createInspectors(box, stage, addAdjustments) {
     adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
     title();
     const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
-    modes.forEach((b,i) => { b.title = b.textContent = labels[i]; });
+    modes.forEach((b,i) => {
+      b.title = b.textContent = labels[i];
+      b.dataset.faceKanji = studioLang === 'en' ? ['表','裏','両面'][i] : '';
+    });
   }
   function layout(hideLeft, hideRight) {
     ui.sidebarCollapsed = !!hideLeft;
@@ -838,12 +842,10 @@ function createInspectors(box, stage, addAdjustments) {
     if (!desktopCreate.matches) return detach();
     enabled = true;
     stage.after(pane);
-    move(faces,labEl('stageZoomGroup').parentNode);
-    labEl('stageZoomGroup').before(faces);
     effects ||= mountBackgroundEffects(groups[0]);
     for (const button of modes) {
       const {title,textContent} = button;
-      restore.push(() => Object.assign(button,{title,textContent}));
+      restore.push(() => {delete button.dataset.faceKanji; Object.assign(button,{title,textContent});});
     }
     for (const det of [shape,adjustment]) {
       const open = det.open;
@@ -854,7 +856,7 @@ function createInspectors(box, stage, addAdjustments) {
     move(labEl('selCreateBorder99').parentElement,border);
     move(labEl('borderSamples99'),border);
       move(labEl('borderSamples99').pageDots,border);
-    border.append(corners);
+    border.append(cornerHeader);
     border.append(cornerNote);
     const picker = labEl('cornerPicker');
     const wasHidden = picker.hidden;
@@ -864,7 +866,8 @@ function createInspectors(box, stage, addAdjustments) {
     restore.push(() => {picker.hidden = wasHidden;});
     const advanced = box.querySelector('[data-seal-tool="Corners & seals"]');
     const previousLabel = advanced.textContent;
-    move(advanced,border);
+    move(advanced,cornerHeader);
+    border.append(borderDetails);
     restore.push(() => {advanced.textContent = previousLabel; advanced.hidden = false;});
     move(shape,box);
     labEl('letterHeading').before(shape);
@@ -1459,6 +1462,7 @@ function mountCreateSidebar(box, open) {
       });
     }
     anchor.after(group);
+    return group;
   }
   addAdjustments(labEl('createArtPalettes'), ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
     ['sArtScale',['Size','サイズ','大小','大小','크기','ขนาด'],'%'],

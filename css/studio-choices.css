@@ -976,7 +976,6 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
 #createSound .soundPosition:not([hidden]) {grid-template-columns:1fr 1fr}
 #createSound button {min-height:42px;border:1px solid var(--hp-brass-rule);border-radius:3px;font:600 clamp(13px,.78vw,16px) var(--hp-ui)}
 #createSound button:hover,#createSound button[aria-pressed=true] {color:var(--red);border-color:var(--red);background:var(--wash)}
-#createSound small {grid-column:1/-1;color:var(--muted);font:14px/1.45 var(--hp-ui)}
 body[data-create-step] #previewMount [data-drag-sticker] [data-comic-sound] {cursor:grab;pointer-events:visiblePainted}
 body[data-create-step] #previewMount [data-comic-sound]:active {cursor:grabbing}
 body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shadow(0 0 5px white)}
@@ -987,18 +986,35 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
 .popLetters label {text-align:center;font:600 13px var(--hp-ui);min-width:0}
 .popLetters input {display:block;width:100%;height:30px;cursor:pointer}
 
-/* Desktop Create uses one proof switch beside the stage zoom controls. */
+/* Desktop Create keeps the seal faces centred in the navigation strip. */
 @media (min-width:1200px) {
-  body[data-workspace=Create] #stageStatusRail #headerViewModes {
-    display:flex;align-items:center;gap:3px;flex-shrink:0
-  }
-  #stageStatusRail #headerViewModes > :not([data-mode=sticker],[data-mode=sticker-back],[data-mode=kit]),
+  body[data-workspace=Create] #pressHeader #headerViewModes > :not([data-mode=sticker],[data-mode=sticker-back],[data-mode=kit]),
   #studioSidebar #compactToolsBar #shapeOptions select,
   #studioSidebar #compactToolsBar #createBorder [hidden],
   #studioSidebar #compactToolsBar #simpleGuide label[hidden],
   #createAppearance .borderWheel[hidden] {display:none!important}
-  #stageStatusRail #headerViewModes button {font:600 var(--hp-type-control) var(--hp-ui);padding:5px 9px}
-  #stageStatusRail #headerViewModes button[aria-pressed=true] {background:var(--red);color:white}
+  body[data-workspace=Create] #headerViewModes [data-face-kanji]:not([data-face-kanji=""])::after {
+    content:attr(data-face-kanji);font-size:.86em;margin-inline-start:7px;color:var(--muted)
+  }
+  body[data-workspace=Create] #headerViewModes [aria-pressed=true][data-face-kanji]::after {color:var(--red)}
+  #studioSidebar #compactToolsBar #createBorder .cornerHeader {
+    display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--hp-brass-rule);padding-top:8px
+  }
+  #createBorder .cornerHeader strong {border:none;padding:0}
+  #studioSidebar #compactToolsBar #createBorder .cornerHeader button[data-seal-tool] {
+    width:auto;min-height:28px;padding:0;border:0;background:none;color:var(--red);font:600 13px var(--hp-ui);text-align:right
+  }
+  #studioSidebar #compactToolsBar #createBorder .seal-adjust {
+    padding:0;border:0;border-top:1px solid var(--hp-brass-rule);background:none;box-shadow:none
+  }
+  #studioSidebar #compactToolsBar #createBorder .seal-adjust summary {padding:10px 0;font:700 16px var(--hp-ui)}
+  #studioSidebar #compactToolsBar #createBorder .seal-adjust label {
+    display:flex;justify-content:space-between;margin:4px 0 0;font:500 14px var(--hp-ui)
+  }
+  #studioSidebar #compactToolsBar #createBorder .seal-adjust input[type=range] {
+    display:block;width:100%;height:28px;margin:0;padding:0;border:0;box-shadow:none;
+    background:linear-gradient(to right,var(--hp-slider-fill) var(--range-pct),var(--hp-slider-track) var(--range-pct)) center / 100% 4px no-repeat!important
+  }
   body[data-workspace=Create] #previewMount .holo-3d-card {transform:none!important}
   body[data-create-step=creature] #previewMount .art-selection-box {opacity:1;visibility:visible}
   body:is([data-create-step=foil],[data-create-step=border]) #previewMount .art-selection-box {display:none!important}

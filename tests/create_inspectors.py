@@ -26,7 +26,8 @@ with sync_playwright() as pw:
             assert not page.is_visible('#btnToggleSidebar') and not page.is_visible('#toggleAppearance')
             tabs = page.locator('#headerModeStrip > #createStepNav').bounding_box()
             proof = page.locator(front).bounding_box()
-            assert tabs and proof and tabs['y'] < proof['y'] and page.is_visible('#stageStatusRail #headerViewModes')
+            assert tabs and proof and abs(tabs['y']-proof['y']) < 6 and page.is_visible('#headerModeStrip #headerViewModes')
+            assert tabs['x']+tabs['width'] <= proof['x']
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def fits():
             page.wait_for_function('''() => {
@@ -82,6 +83,8 @@ with sync_playwright() as pw:
         page.click('#createBorder #borderSamples99 button[aria-pressed=false]')
         page.click('#createBorder #cornerSamples button[aria-pressed=false]')
         assert page.input_value('#sCornerStyle') == page.evaluate('stickers[ui.activeIdx].cornerStyle')
+        assert page.is_visible('#createBorder .seal-adjust #create-sBorderW')
+        assert page.is_visible('#createBorder .cornerHeader [data-seal-tool]')
         assert not page.locator('.trimPalettes').count()
         def set_ink(index, value):
             page.locator('.wheelSwatch').nth(index).click()
