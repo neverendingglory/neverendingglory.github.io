@@ -1,0 +1,1790 @@
+'use strict';
+
+const desktopCreate = matchMedia('(min-width:1200px)');
+
+function mountBackgroundEffects(host) {
+  const panel = document.createElement('div');
+  panel.id = 'createEffects';
+  panel.innerHTML = '<header><strong id="effectsTitle"></strong><button type="button" data-effect="none"></button></header>' +
+    '<div class="effectGrid" role="group" aria-labelledby="effectsTitle"></div>' +
+    '<div class="effectSettings"><label><span></span><input type="color"></label>' +
+    '<label><span></span><output></output><input type="range" min="5" max="100"></label></div>';
+  host.append(panel);
+  const grid = panel.querySelector('.effectGrid');
+  const settings = panel.querySelector('.effectSettings');
+  const [colour,opacity] = settings.querySelectorAll('input');
+  const value = settings.querySelector('output');
+  const icons = backgroundPatternIcons();
+  // Use the tapered tips of the printed speedlines, distinct from full rays.
+  for (const key of ['speedlines','rays']) {
+    const speed = key === 'speedlines';
+    const count = speed ? 28 : 16;
+    icons[key] = Array.from({length:count},(_,i) =>
+      '<path transform="rotate(' + (i*360/count) + ' 32 32)" d="' +
+      (speed ? 'M32 '+(i%2 ? 17 : 21)+' L29 -16 H35 Z' : 'M32 32 L27 -16 H37 Z')+'"/>').join('');
+  }
+  const names = {
+    speedlines:['Speedlines','集中線'],rays:['Sunburst','旭光'],halftone:['Halftone','網点'],
+    rings:['Rings','同心円'],stripes:['Stripes','縞'],seigaiha:['Waves','青海波']
+  };
+  for (const key of Object.keys(names)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.effect = key;
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor">'+icons[key]+'</svg><span></span>';
+    grid.append(b);
+  }
+  function localize() {
+    panel.querySelector('strong').textContent = pickEnJa('Background effect','背景効果');
+    panel.querySelector('[data-effect=none]').textContent = pickEnJa('None','なし');
+    colour.previousElementSibling.textContent = pickEnJa('Colour','色');
+    value.previousElementSibling.textContent = pickEnJa('Opacity','不透明度');
+    for (const b of grid.children) b.lastElementChild.textContent = pickEnJa(...names[b.dataset.effect]);
+  }
+  // Shuffles use pattern fills. Some collections use the separate Showa overlay.
+  function current(s) {
+    return s.centerFillMode === 'pattern' ? s.centerFillPattern || 'rays' : s.starburstMode || 'none';
+  }
+  function sync(s) {
+    const key = current(s);
+    for (const b of panel.querySelectorAll('[data-effect]'))
+      b.setAttribute('aria-pressed',String(b.dataset.effect === key));
+    settings.hidden = key === 'none';
+    const pattern = s.centerFillMode === 'pattern';
+    colour.value = pattern ? s.centerFillCol || '#111114' : s.starburstCol || '#ffffff';
+    opacity.value = pattern ? s.centerFillOp ?? 85 : s.starburstOp ?? 22;
+    value.value = opacity.value + '%';
+  }
+  panel.onclick = e => {
+    const key = e.target.closest('[data-effect]')?.dataset.effect;
+    const s = stickers[ui.activeIdx];
+    if (!key || current(s) === key) return;
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    if (key === 'none') {
+      if (s.centerFillMode === 'pattern') s.centerFillMode = 'none';
+    } else {
+      s.centerFillMode = 'pattern';
+      s.centerFillPattern = key;
+    }
+    s.starburstMode = 'none';
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+  for (const input of [colour,opacity]) {
+    input.oninput = () => {
+      const pattern = stickers[ui.activeIdx].centerFillMode === 'pattern';
+      const source = labEl((pattern ? 'sCenterFill' : 'sStarburst') + (input === colour ? 'Col' : 'Op'));
+      source.value = input.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+      value.value = opacity.value + '%';
+    };
+    input.onchange = () => commitHistoryNow();
+  }
+  return {localize,sync};
+}
+
+function mountCreatureColours(group) {
+  const list = document.createElement('div');
+  list.id = 'creatureColours';
+  list.setAttribute('role','group');
+  list.setAttribute('aria-labelledby','appearanceTitle');
+  group.prepend(list);
+  const variants = {none:['Original','元の色',[]], ...creatureInks};
+  const buttons = new Map();
+  const matched = labEl('createArtPalettes');
+  let cached, generation = 0, request = 0;
+  function artKey(s) {
+    // Grade and cleanup change thumbnails. Moving or scaling the seal does not.
+    return JSON.stringify([s.artEditedAssetId,s.artRawAssetId,s.artBgMode,s.artBgColor,s.artBgTol,
+      s.artDefringe,s.artRemoveIslands,s.artAutoTrim,s.artOutlineW,s.artOutlineSmooth,
+      s.artOutlineCol,s.artHue,s.artTemp,s.artVibrance,s.artContrast]);
+  }
+  function swatches(button,colours) {
+    button.querySelector('.creatureSwatches').replaceChildren(...colours.map(colour => {
+      const chip = document.createElement('i');
+      chip.style.backgroundColor = colour;
+      return chip;
+    }));
+  }
+  async function apply(key) {
+    const s = stickers[ui.activeIdx];
+    const id = ++request;
+    if ((s.artVinylFilter || 'none') === key) {
+      list.removeAttribute('aria-busy');
+      return;
+    }
+    const draft = {...s,artVinylFilter:key};
+    const previous = s.artCleanAssetId;
+    list.setAttribute('aria-busy','true');
+    try {
+      const result = await processHeadArt(draft);
+      if (id !== request || !list.isConnected || stickers[ui.activeIdx] !== s ||
+          previous !== s.artCleanAssetId || artKey(s) !== artKey(draft)) return;
+      if (!result || (key !== 'none' && result === getStickerSourceArtUrl(s))) {
+        toast(pickEnJa('Unable to recolour this artwork','この画像の色を変更できません'));
+        return;
+      }
+      if (historyDebounceTimer !== null) commitHistoryNow();
+      s.artVinylFilter = key;
+      s.artCleanAssetId = draft.artCleanAssetId;
+      s.headBoundsCache = draft.headBoundsCache;
+      matched.hidden = true;
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    } finally {
+      if (id === request) list.removeAttribute('aria-busy');
+    }
+  }
+  for (const [key,[,,colours]] of Object.entries(variants)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.variation = key;
+    b.innerHTML = '<img alt=""><strong></strong><span class="creatureSwatches" aria-hidden="true"></span>';
+    swatches(b,colours);
+    b.onclick = () => apply(key);
+    buttons.set(key,b);
+    list.append(b);
+  }
+  async function preview(s,seq) {
+    for (const [key,b] of buttons) {
+      const draft = {...s,artVinylFilter:key};
+      const url = await processHeadArt(draft,true);
+      if (seq !== generation || !list.isConnected) return;
+      if (!url) continue;
+      b.firstElementChild.src = url;
+      b.disabled = false;
+      if (key === 'none') {
+        const palette = await samplePaletteFromHead(url);
+        if (seq !== generation) return;
+        swatches(b,palette ? [palette.accent,palette.col2,palette.col1,palette.gold] : []);
+      }
+    }
+  }
+  return function sync(s) {
+    const src = getStickerSourceArtUrl(s);
+    const signature = src && artKey(s);
+    for (const [key,b] of buttons) {
+      b.querySelector('strong').textContent = pickEnJa(variants[key][0],variants[key][1]);
+      b.setAttribute('aria-pressed',String(key === (s.artVinylFilter || 'none')));
+    }
+    if (signature === cached) return;
+    cached = signature;
+    generation++;
+    matched.hidden = true;
+    list.hidden = !src;
+    if (!src) return;
+    for (const b of buttons.values()) {
+      b.disabled = true;
+      b.firstElementChild.removeAttribute('src');
+    }
+    preview({...s},generation);
+  };
+}
+
+function mountNameColours(group) {
+  const nav = document.createElement('div');
+  nav.id = 'colourSubjects';
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-labelledby','appearanceTitle');
+  nav.innerHTML = '<button type="button"></button><button type="button"></button>';
+
+  const [creature,lettering] = nav.children;
+  const panel = document.createElement('div');
+  panel.id = 'nameColours';
+  panel.innerHTML = '<div class="nameFinishes"></div><div class="nameInks"></div>' +
+    '<button id="matchCreatureInks" type="button"></button><button id="resetNameInks" type="button"></button>';
+  group.append(panel);
+  const finishes = {
+    solid:['Solid','単色'],gradient:['Gradient','グラデーション'],chrome:['Chrome','クローム'],
+    gold:['Gold','金'],sunset:['Sunset','夕焼け'],rainbow:['Rainbow','虹']
+  };
+  const fields = {titleInk1:['Fill','塗り'],titleInk2:['Bottom','下'],titleTrimInk:['Outline','縁取り']};
+  const match = panel.querySelector('#matchCreatureInks');
+  const reset = panel.querySelector('#resetNameInks');
+  const presets = panel.querySelector('.nameFinishes');
+  const inputs = panel.querySelector('.nameInks');
+  let cache = '';
+  function change(patch, live = false) {
+    if (!live && historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(stickers[ui.activeIdx],patch);
+    syncAllControls();
+    renderStage();
+    if (live) scheduleHistoryCommit();
+    else commitHistoryNow();
+  }
+  for (const key of Object.keys(finishes)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.finish = key;
+    b.onclick = () => change({titleFill:key});
+    presets.append(b);
+  }
+  for (const field of Object.keys(fields)) {
+    const label = document.createElement('label');
+    label.innerHTML = '<span></span><input type="color">';
+    const input = label.lastElementChild;
+    input.id = 'create-' + field;
+    input.oninput = () => change({[field]:input.value},true);
+    input.onchange = () => commitHistoryNow();
+    inputs.append(label);
+  }
+  match.onclick = async () => {
+    const s = stickers[ui.activeIdx], url = getStickerArtUrl(s);
+    if (!url) return;
+    match.disabled = true;
+    try {
+      const pal = await samplePaletteFromHead(url);
+      if (!group.isConnected || s !== stickers[ui.activeIdx] || url !== getStickerArtUrl(s)) return;
+      if (!pal) return toast(pickEnJa('Could not sample this artwork','色を取得できません'));
+      change({titleFill:'gradient',titleInk1:pal.col1,titleInk2:pal.col2,titleTrimInk:pal.gold});
+    } finally {
+      match.disabled = !getStickerArtUrl(stickers[ui.activeIdx]);
+    }
+  };
+  reset.onclick = () => change({titleInk1:null,titleInk2:null,titleTrimInk:null});
+  function choose(text) {
+    group.classList.toggle('editingName',text);
+    panel.hidden = !text;
+    creature.setAttribute('aria-pressed',String(!text));
+    lettering.setAttribute('aria-pressed',String(text));
+    if (text) sync(stickers[ui.activeIdx]);
+  }
+  creature.onclick = () => choose(false);
+  lettering.onclick = () => choose(true);
+  function sync(s) {
+    creature.textContent = pickEnJa('Creature','キャラクター');
+    lettering.textContent = pickEnJa('Lettering','文字');
+    if (panel.hidden) return;
+    const inks = sealTitleInks(s);
+    const mode = s.titleFill;
+    match.textContent = pickEnJa('Match creature colours','イラストに合わせる');
+    match.disabled = !getStickerArtUrl(s);
+    reset.textContent = pickEnJa('Use design inks','デザインの色に戻す');
+    reset.hidden = !(s.titleInk1 || s.titleInk2 || s.titleTrimInk);
+    Array.from(inputs.children).forEach((label,i) => {
+      label.hidden = i===0 ? !['solid','gradient','chrome'].includes(mode) :
+        i===1 && !['gradient','chrome'].includes(mode);
+      label.firstElementChild.textContent = i === 0 && mode !== 'solid' ? pickEnJa('Top','上') : pickEnJa(...Object.values(fields)[i]);
+      const input = label.lastElementChild;
+      const colour = [inks.col1,inks.col2,inks.gold][i];
+      if (input.value !== colour) input.value = colour;
+    });
+    const signature = JSON.stringify([s.titleText,s.titleFont,inks,s.shadow,studioLang]);
+    if (signature === cache) return;
+    cache = signature;
+    const font = findFont(s.titleFont,TITLE_FONTS);
+    const name = s.titleText || 'TOY';
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = font.weight + ' 38px ' + JSON.stringify(font.family);
+    const size = 38 * Math.min(1,168 / Math.max(1,measure.measureText(name).width));
+    for (const button of presets.children) {
+      const key = button.dataset.finish;
+      const id = 'createInk-' + key;
+      const axis = key === 'rainbow' ? 'x2="100%" y2="0%"' : 'x2="0%" y2="100%"';
+      const stops = sealTitleStops({...inks,titleFill:key});
+      button.setAttribute('aria-pressed',String(mode === key));
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 184 54"><defs><linearGradient id="'+id+'" '+axis+'>'+stops+'</linearGradient></defs>' +
+        '<g text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" font-size="'+size+'" font-weight="'+escXml(String(font.weight))+'">' +
+        '<text x="92" y="40" stroke="'+escXml(s.shadow)+'" stroke-width="7">'+escXml(name)+'</text>' +
+        '<text x="92" y="37" stroke="'+escXml(inks.gold)+'" stroke-width="4" fill="url(#'+id+')">'+escXml(name)+'</text></g></svg>' +
+        '<span>'+pickEnJa(...finishes[key])+'</span>';
+      button.querySelector('g').style.fontFamily = JSON.stringify(font.family);
+    }
+  }
+  choose(false);
+  return {sync,nav,panel,choose};
+}
+
+function createInspectors(box, stage, addAdjustments) {
+  const pane = document.createElement('aside');
+  pane.id = 'createAppearance';
+  pane.setAttribute('aria-labelledby','appearanceTitle');
+  pane.innerHTML = '<h2 id="appearanceTitle"></h2><section data-create-panel="0"></section><section data-create-panel="1"></section><section data-create-panel="2"></section><section data-create-panel="3"></section>';
+  const tools = document.createElement('div');
+  tools.id = 'createInspectorTools';
+  const heading = pane.firstElementChild;
+  tools.append(heading);
+  const groups = [...pane.querySelectorAll('section')];
+  const modes = ['sticker','sticker-back','kit'].map(mode =>
+    document.querySelector('#headerViewModes [data-mode="'+mode+'"]'));
+  const adjustment = labEl('create-sArtScale').closest('details');
+  const shape = labEl('shapeOptions');
+  const originalLeft = ui.sidebarCollapsed;
+  const restore = [];
+  let step = 0, paired, enabled = false;
+
+  // Preserve the original nodes, including their input handlers and undo bindings.
+  function move(node, group) {
+    const mark = document.createComment('Create');
+    node.before(mark);
+    (typeof group === "number" ? groups[group] : group).append(node);
+    restore.push(() => mark.replaceWith(node));
+  }
+  const border = document.createElement('div');
+  border.id = 'createBorder';
+  border.dataset.createPanel = '3';
+  border.className = 'create-quick-look step-away62';
+  const corners = document.createElement('strong');
+  const lift = document.createElement('label');
+  lift.innerHTML = '<span></span><output></output><input type="range" min="0" max="100" id="createBrightness">';
+  groups[0].append(lift);
+  let effects, syncColours, nameColours;
+  const range = lift.querySelector('input');
+  range.oninput = () => {
+    stickers[ui.activeIdx].foilLift38 = +range.value;
+    lift.querySelector('output').value = range.value + '%';
+    renderStage();
+    scheduleAutosave();
+  };
+  range.onchange = () => { commitHistoryNow(); window.syncCreatePane(); };
+  const inks = document.createElement('div');
+  inks.className = 'createInks';
+  const inkHelp = document.createElement('small');
+  groups[3].append(inks,inkHelp);
+  for (const id of ['sGold','sAccent']) {
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="color"><span></span>';
+    const input = label.firstElementChild;
+    input.id = 'create-' + id;
+    input.oninput = () => {
+      const source = labEl(id);
+      source.value = input.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    input.onchange = () => commitHistoryNow();
+    inks.append(label);
+  }
+  const presets = document.createElement('div');
+  presets.className = 'trimPalettes';
+  inks.before(presets);
+  for (const [name,ja,gold,accent] of [
+    ['Classic','金と墨','#eac568','#29211f'],['Aizome','藍染','#f6ebcc','#193d61'],
+    ['Vermilion','朱色','#ffd071','#9d261c'],['Jade','翡翠','#e3d6a3','#155649']
+  ]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.gold = gold;
+    b.dataset.accent = accent;
+    b.style.setProperty('--trim',gold);
+    b.style.setProperty('--ink-sample',accent);
+    b.dataset.name = name;
+    b.dataset.ja = ja;
+    b.onclick = () => {
+      Object.assign(stickers[ui.activeIdx],{gold,accent});
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    };
+    presets.append(b);
+  }
+  addAdjustments(inks,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
+    ['sBorderW',['Width','幅','宽度','寬度','너비','ความกว้าง'],'×'],
+    ['sPatternDens',['Pattern density','模様の密度','图案密度','圖案密度','패턴 밀도','ความหนาแน่น'],'×'],
+    ['sCornerScale',['Corner size','角の大きさ','角饰大小','角飾大小','모서리 크기','ขนาดมุม'],'×']
+  ]);
+  groups[3].querySelector('details').open = true;
+  function paint(s) {
+    if (!enabled) return;
+    effects.sync(s);
+    lift.hidden = s.backdrop !== 'holo';
+    range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
+    lift.querySelector('output').value = range.value + '%';
+    inks.querySelector('#create-sGold').value = s.gold;
+    inks.querySelector('#create-sAccent').value = s.accent;
+    for (const b of presets.children)
+      b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent));
+  }
+  box.paintAppearance = paint;
+  function title() {
+    heading.hidden = step === 1;
+    nameColours.nav.hidden = step !== 1;
+    heading.textContent = [pickEnJa('Surface & shape','表面と形'),pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),pickEnJa('Border colours','枠の色')][step];
+  }
+  function localize() {
+    if (!enabled) return;
+    const t = pickEnJa;
+    effects.localize();
+    groups[2].querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Advanced seal back','裏面の詳細設定','進階背面設定','高级背面设置','뒷면 고급 설정','ตั้งค่าด้านหลังขั้นสูง']);
+    const peel = labEl('btnTogglePeelSlit');
+    peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
+    corners.textContent = t('Corner ornaments','角飾り');
+    border.querySelector('[data-seal-tool]').textContent = t('Edit individual corners','角別に編集');
+    for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
+    lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
+    inks.children[0].lastElementChild.textContent = pickLocaleLabel(['Custom trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
+    inks.children[1].lastElementChild.textContent = pickLocaleLabel(['Custom accent','差し色','自訂強調色','自定义强调色','강조 색상','สีเน้น']);
+    inkHelp.textContent = pickLocaleLabel(['These colours can also affect ornaments and lettering.','装飾や文字の色も変わる場合があります。','這些顏色也可能影響裝飾和文字。','这些颜色也可能影响装饰和文字。','장식과 글자 색상도 바뀔 수 있습니다.','สีเหล่านี้อาจมีผลต่อเครื่องประดับและตัวอักษรด้วย']);
+    adjustment.querySelector('summary').textContent = t('Size, rotation & position','大きさ・回転・位置');
+    title();
+    const labels = [t('Front','表'),t('Back','裏'),t('Both sides','両面')];
+    modes.forEach((b,i) => { b.title = b.textContent = labels[i]; });
+  }
+  function layout(hideLeft, hideRight) {
+    ui.sidebarCollapsed = !!hideLeft;
+    applySidebarCollapsedUI();
+    tools.hidden = pane.hidden = !!hideRight;
+    ui.autoFit = true;
+    ui.actualZoom = false;
+    scheduleAutoCenter90(true);
+  }
+  function sync() {
+    if (!enabled || paired === (ui.mode === 'kit')) return;
+    paired = ui.mode === 'kit';
+    layout(paired, paired);
+  }
+  box.toggleCreateLeft = () => {
+    if (!enabled) return false;
+    layout(!ui.sidebarCollapsed, pane.hidden);
+    return true;
+  };
+  box.syncCreateView = sync;
+  function attach() {
+    if (!desktopCreate.matches) return detach();
+    enabled = true;
+    stage.after(pane);
+    effects ||= mountBackgroundEffects(groups[0]);
+    for (const button of modes) {
+      const {title,textContent} = button;
+      restore.push(() => Object.assign(button,{title,textContent}));
+    }
+    for (const det of [shape,adjustment]) {
+      const open = det.open;
+      restore.push(() => {det.open = open;});
+      det.open = true;
+    }
+    box.querySelector('.create-quick-look').after(border);
+    move(labEl('selCreateBorder99').parentElement,border);
+    move(labEl('borderSamples99'),border);
+    border.append(corners);
+    const picker = labEl('cornerPicker');
+    const wasHidden = picker.hidden;
+    move(picker,border);
+    studioSamples.get("sCornerStyle")?.();
+    picker.hidden = false;
+    restore.push(() => {picker.hidden = wasHidden;});
+    const advanced = box.querySelector('[data-seal-tool="Corners & seals"]');
+    const previousLabel = advanced.textContent;
+    move(advanced,border);
+    restore.push(() => {advanced.textContent = previousLabel;});
+    move(shape,0);
+    paint(stickers[ui.activeIdx]);
+    move(adjustment,1);
+    adjustment.open = false;
+    syncColours ||= mountCreatureColours(groups[1]);
+    nameColours ||= mountNameColours(groups[1]);
+    tools.append(nameColours.nav);
+    labEl('headerModeStrip').append(tools);
+    move(box.querySelector('[data-seal-tool="Name lettering"]'),nameColours.panel);
+    move(labEl('createArtPalettes'),1);
+    for (const b of document.querySelectorAll('#stickerBackBar .ura-stock-pill')) {
+      move(b,2);
+      b.style.setProperty('--stock',URA_SEAL_STOCKS[b.dataset.uraStock].paper);
+      restore.push(() => b.style.removeProperty('--stock'));
+    }
+    const slit = labEl('btnTogglePeelSlit');
+    const oldLabel = slit.textContent;
+    restore.push(() => {slit.textContent = oldLabel;});
+    move(slit,2);
+    const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
+    const backLabel = advancedBack.textContent;
+    restore.push(() => {advancedBack.textContent = backLabel;});
+    move(advancedBack,2);
+    localize();
+    sync();
+  }
+  function detach() {
+    if (!enabled) return;
+    enabled = false;
+    paired = undefined;
+    restore.splice(0).forEach(fn => fn());
+    border.remove();
+    studioSamples.get("sCornerStyle")?.();
+    tools.remove();
+    pane.remove();
+    ui.sidebarCollapsed = originalLeft;
+    applySidebarCollapsedUI();
+  }
+  desktopCreate.addEventListener('change',attach);
+  attach();
+  return {
+    localize,
+    select(i) {
+      if (step !== i) {
+        pane.scrollTop = 0;
+        if (enabled) adjustment.open = false;
+      }
+      step = i;
+      groups.forEach((group,n) => {group.hidden = n !== step;});
+      if (enabled) {
+        title();
+        if (step === 1) {
+          syncColours(stickers[ui.activeIdx]);
+          nameColours.sync(stickers[ui.activeIdx]);
+        }
+      }
+    },
+    reveal(el) {
+      if (!enabled) return;
+      if (groups[1].contains(el)) nameColours.choose(nameColours.panel.contains(el));
+      if (pane.contains(el) && pane.hidden) layout(ui.sidebarCollapsed,false);
+      if (box.contains(el) && ui.sidebarCollapsed) layout(false,pane.hidden);
+    },
+    destroy() {
+      desktopCreate.removeEventListener('change',attach);
+      detach();
+      delete box.toggleCreateLeft;
+      delete box.paintAppearance;
+      delete box.syncCreateView;
+    }
+  };
+}
+
+function createPreviewMode() {
+  const saved = window._workspaceMemory92?.createView;
+  if (['sticker', 'sticker-back', 'kit'].includes(saved)) return saved;
+  return window.innerWidth < 1024 || desktopCreate.matches ? 'sticker' : 'kit';
+}
+
+function mountCreateSidebar(box, open) {
+  box.innerHTML = `<label><span class="create-step-title85">Design</span></label>
+ <div id="featuredLooksGrid"></div>
+ <div class="previewBar128"><button type="button" id="prev128"><span class="yabane prev" aria-hidden="true"></span></button>
+ <output id="range128" aria-live="polite"></output><button type="button" id="next128"><span class="yabane" aria-hidden="true"></span></button></div>
+ <div class="create-style-actions"><button type="button" id="btnBrowseCollections">Browse collections</button><div id="createShuffleSlot"></div></div>
+ <div class="create-quick-look">
+  <div class="quick-look-row"><span>Background</span><div id="createBgPills" class="quick-look-pills"></div></div>
+  <div class="quick-look-row"><span>Foil</span><select id="selCreateFoil" aria-label="Foil"></select></div>
+  <div id="foilSamples97" role="group"></div>
+  <div class="quick-look-row"><label for="selCreateBorder99">Border</label><select id="selCreateBorder99"></select></div>
+  <div id="borderSamples99" role="group"></div>
+  <div class="createEdges">
+   <details id="shapeOptions"><summary></summary></details>
+   <button type="button" data-seal-tool="Corners &amp; seals">Corner ornaments</button>
+  </div>
+ </div>
+ <label for="simpleTitle20"><span class="create-step-title85">Character</span></label>
+ <div class="create-btn-row art-entry128"><button type="button" id="btnCreateUpload">Upload artwork</button>
+ <button type="button" id="btnChooseStarter" aria-haspopup="dialog"><span></span><span aria-hidden="true"></span></button>
+ </div>
+ <div class="create-btn-row art-helpers85"><button id="btnCreateAutoFit" title="Auto-trim, centre, and fit character artwork inside the seal">Auto-fit art</button><button id="btnCreateAutoMatch" title="Sample 4 curated colourways from your artwork">Auto-match colours</button></div>
+ <div id="createArtPalettes" class="create-art-palettes" hidden></div>
+ <div class="create-grid-2">
+  <div><label class="create-field-lbl" for="simpleTitle20">Monster name</label><input aria-label="Monster name" id="simpleTitle20" maxlength="20" autocomplete="off"></div>
+  <div><label class="create-field-lbl" for="inpCreateBadgeNum">Seal No.</label><input aria-label="Seal number" id="inpCreateBadgeNum" maxlength="6" autocomplete="off"></div>
+ </div>
+ <div id="createNameFont">
+  <div class="nameFontBar"><strong></strong><button type="button" id="browseTitleFonts" aria-haspopup="dialog"></button></div>
+  <div class="studioSampleRow" role="group" id="nameSamples"></div>
+  <button type="button" data-seal-tool="Name lettering">Advanced lettering</button>
+ </div>
+ <label class="create-field-lbl" for="inpCreateJpName">Japanese name / Kanji (optional)</label>
+ <div class="create-jp-row">
+  <input aria-label="Japanese character name" id="inpCreateJpName" maxlength="16" placeholder="e.g. 輪入道 / 怪獣" autocomplete="off">
+ </div>
+ <div class="create-grid-2">
+  <div><label class="create-field-lbl" for="inpStudioBrand">Store / brand <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpStudioBrand" autocomplete="organization"></div>
+  <div><label class="create-field-lbl" for="inpCreateSeriesName">Series name <em data-card-scope class="scope-badge scope-series">Series</em></label><input id="inpCreateSeriesName" maxlength="28" autocomplete="off"></div>
+ </div>
+ <label><span class="create-step-title85">Seal back</span></label>
+ <div id="simpleGuide"></div>
+ <button type="button" aria-haspopup="dialog" data-seal-tool="Seal back">Liner &amp; peel line</button>
+`;
+  const shuffle = labEl('btnShuffleStyle');
+  labEl('createShuffleSlot').append(shuffle);
+  labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
+  function getFeaturedLooks() {
+    const saved = readStudioPref('featuredLooks', [11, 0, 5]);
+    const clean = Array.isArray(saved)
+      ? saved.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < STUDIO_COLLECTIONS.length)
+      : [];
+    return [...new Set([...clean,11,0,5])].slice(0,3);
+  }
+  let page128 = 0;
+  let pageSize128 = phoneHeader73.matches ? 2 : 3;
+  function resizeCollections() {
+    const first = page128 * pageSize128;
+    pageSize128 = phoneHeader73.matches ? 2 : 3;
+    page128 = Math.floor(first / pageSize128);
+    renderFeaturedLooks();
+  }
+  phoneHeader73.addEventListener('change', resizeCollections);
+  const collectionOrder = () => {
+    return [...new Set([...getFeaturedLooks(), ...STUDIO_COLLECTIONS.keys()])];
+  };
+  const previous128 = labEl('prev128'), next128 = labEl('next128');
+  function browse128(change) {
+    const list = collectionOrder();
+    const pages = Math.max(1, Math.ceil(list.length / pageSize128));
+    page128 = (page128 + change + pages) % pages;
+    renderFeaturedLooks();
+  }
+  previous128.onclick = () => browse128(-1);
+  next128.onclick = () => browse128(1);
+  function renderFeaturedLooks() {
+    const host = labEl('featuredLooksGrid');
+    if (!host) return;
+    const previous = [...host.children];
+    const active = stickers[ui.activeIdx];
+    const ordered = collectionOrder();
+    const pages = Math.max(1, Math.ceil(ordered.length / pageSize128));
+    if (page128 >= pages) page128 = 0;
+    const first = page128 * pageSize128;
+    const end = Math.min(first + pageSize128, ordered.length);
+    const rangeEl = labEl('range128');
+    rangeEl.setAttribute('aria-label', (page128 + 1) + ' / ' + pages);
+    if (rangeEl.childElementCount !== pages) {
+      rangeEl.replaceChildren(...Array.from({length: pages}, () => document.createElement('i')));
+    }
+    [...rangeEl.children].forEach((dot, index) => dot.classList.toggle('current', index === page128));
+    previous128.disabled = page128 === 0;
+    next128.disabled = end >= ordered.length;
+    while (host.children.length > end - first) host.lastElementChild.remove();
+    for (const i of ordered.slice(first, end)) {
+      const [ja, en] = STUDIO_COLLECTIONS[i];
+      const patch = buildCollectionTheme(i, active);
+      const previewModel = { ...active, ...effectiveLook(active, patch) };
+      const isActiveLook =
+        active &&
+        active.borderStyle === patch.style.borderStyle &&
+        String(active.col1 || '').toLowerCase() === String(patch.style.col1 || '').toLowerCase();
+      const applyLook = () => {
+        // Preserve any typing still waiting for its own undo entry.
+        if (historyDebounceTimer !== null) commitHistoryNow();
+        writeStudioPref('lastTheme', i);
+        applyStylePatch(buildCollectionTheme(i, stickers[ui.activeIdx]));
+      };
+      const button = makeLabButton('', applyLook);
+      button.dataset.look = i;
+      button.setAttribute('aria-pressed', String(!!isActiveLook));
+      button.title = pickEnJa('Apply ' + en + ' (' + ja + ')', ja + '（' + en + '）を適用');
+      const miniSvg = renderStickerSVG(previewModel, 'featthumb-' + i + '-' + (++pressSequence) + '-', {
+        includeBackdrop: true,
+        includeArt: true,
+      });
+      const primaryName = pickEnJa(en, ja);
+      const secondaryName = pickEnJa(ja, en);
+      const secondaryLang = studioLang === 'ja' ? 'en' : 'ja';
+      button.innerHTML =
+        '<div class="featured-mini-svg">' + miniSvg +
+        '</div>' +
+        '<span class="look-label42"><b class="look-primary42">' + escXml(primaryName) + '</b><em class="look-sub42" lang="' + secondaryLang + '">' + escXml(secondaryName) + '</em></span>';
+      const old = previous.shift();
+      // Keep keyboard focus and pointer targets stable while refreshing artwork.
+      if (old && old.dataset.look === button.dataset.look) {
+        old.innerHTML = button.innerHTML;
+        old.onclick = applyLook;
+        old.setAttribute('aria-pressed', String(!!isActiveLook));
+      } else if (old) old.replaceWith(button);
+      else host.append(button);
+    }
+  }
+  let refreshTimer;
+  let lastSignature;
+  const grid = labEl('featuredLooksGrid');
+  window.scheduleFeaturedLooksRefresh = () => {
+    if (!grid.isConnected || document.body.classList.contains('is-lab-page')) return;
+    const active = stickers[ui.activeIdx];
+    if (!active) return;
+    const signature = JSON.stringify([studioLang, ui.activeIdx, active], (_k, v) =>
+      typeof v === 'string' && v.length > 256 ? v.length + ':' + v.slice(0, 32) + v.slice(-16) : v
+    );
+    clearTimeout(refreshTimer);
+    if (lastSignature === signature) return;
+    refreshTimer = setTimeout(() => {
+      if (!grid.isConnected) return;
+      lastSignature = signature;
+      renderFeaturedLooks();
+    },180);
+  };
+  renderFeaturedLooks();
+  const business = labEl('inpStudioBrand');
+  business.value = card.brandLeft;
+  business.oninput = () => {
+    const old = card.brandLeft;
+    const name = business.value;
+    // Keep matching branding in sync, preserving independent Studio edits.
+    if (card.backTitle === old) {
+      card.backTitle = labEl('cBackTitle').value = name;
+      userEditedFields.add('backTitle');
+    }
+    const maker = card.credits?.[0];
+    if (maker && !maker.linkedTitle20 && maker.value === old) {
+      maker.value = name;
+      renderCreditsEditor();
+    }
+    for (const st of activeBrandPlates()) if (st.plateText === old) st.plateText = name;
+    labEl('sPlateText').value = stickers[ui.activeIdx].plateText;
+    labEl('cBrandLeft').value = name;
+    labEl('cBrandLeft').dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const choices = mountCreateChoices();
+  const title = labEl('simpleTitle20');
+  title.value = stickers[ui.activeIdx].titleText;
+  title.oninput = () => {
+    if (typeof normalizeHalfwidthKana98 === 'function' && /[｡-ﾟ]/.test(title.value)) {
+      title.value = normalizeHalfwidthKana98(title.value);
+    }
+    labEl('sTitleText').value = title.value;
+    labEl('sTitleText').dispatchEvent(new Event('input', { bubbles: true }));
+    if (typeof window.scheduleFeaturedLooksRefresh === 'function') window.scheduleFeaturedLooksRefresh();
+  };
+  const starter = labEl('btnChooseStarter');
+  starter.lastElementChild.innerHTML = getLabToolIconSvg76('Character library', 22);
+  starter.onclick = () => window.openCharacters84('gallery');
+  labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
+  // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
+  labEl('btnCreateAutoFit').onclick = async () => {
+    const s = stickers[ui.activeIdx];
+    if (!hasStickerArt(s)) return toast('Upload artwork or build a character first');
+    const needsTrim = !s.artAutoTrim;
+    s.artAutoTrim = true;
+    const trimEl = labEl('sArtAutoTrim');
+    if (trimEl) trimEl.checked = true;
+    if (needsTrim && typeof processHeadArt === 'function') {
+      await processHeadArt(s);
+    }
+    await Promise.all([loadActiveFonts(),refreshHeadBounds(s)]);
+    if (stickers[ui.activeIdx]!==s) return;
+    fitDefaultHead(s);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+    toast(`Fitted artwork (${s.artScale}%)`);
+  };
+
+  // Automatic colour matching from active head artwork with pinned swatch lock (v40.66)
+  const artPalBox = labEl('createArtPalettes');
+  const pinnedSwatches = { gold: false, accent: false };
+  const applySampledPalette = (pal) => {
+    const s = stickers[ui.activeIdx];
+    if (!s || !pal) return;
+    const patch = { col1: pal.col1, col2: pal.col2, titleInk1:null, titleInk2:null };
+    if (!pinnedSwatches.accent) patch.accent = pal.accent;
+    if (pal.gold && !pinnedSwatches.gold) patch.gold = pal.gold;
+    Object.assign(s, patch);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+  labEl('btnCreateAutoMatch').onclick = async (e) => {
+    const s = stickers[ui.activeIdx];
+    const artUrl = getStickerArtUrl(s);
+    if (!artUrl) return toast('Upload or pick a monster head first');
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const suggestions = await samplePaletteSuggestionsFromHead(artUrl);
+      if (!suggestions.length) return toast('Could not sample colours from this image');
+      applySampledPalette(suggestions[0]);
+      if (artPalBox) {
+        artPalBox.replaceChildren();
+        artPalBox.hidden = false;
+        inspectors.reveal(artPalBox);
+        suggestions.forEach((pal, idx) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'art-pal-chip';
+          chip.dataset.palId = pal.id;
+          chip.setAttribute('aria-pressed', String(idx === 0));
+          chip.innerHTML = `<span class="art-pal-dots"><i style="background:${pal.col1}"></i><i style="background:${pal.col2}"></i><i style="background:${pal.gold}"></i></span><span>${escXml(pal.label)}</span>`;
+          chip.onclick = () => {
+            artPalBox.querySelectorAll('.art-pal-chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            chip.setAttribute('aria-pressed', 'true');
+            applySampledPalette(pal);
+          };
+          artPalBox.append(chip);
+        });
+        const pinRow = document.createElement('div');
+        pinRow.className = 'art-pal-pins';
+        for (const [key, lbl] of [
+          ['gold', 'Keep Gold'],
+          ['accent', 'Keep Ink'],
+        ]) {
+          const pinBtn = document.createElement('button');
+          pinBtn.type = 'button';
+          pinBtn.className = 'art-pal-pin';
+          pinBtn.dataset.pinKey = key;
+          pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
+          pinBtn.textContent = `📌 ${lbl}`;
+          pinBtn.onclick = () => {
+            pinnedSwatches[key] = !pinnedSwatches[key];
+            pinBtn.setAttribute('aria-pressed', String(pinnedSwatches[key]));
+          };
+          pinRow.append(pinBtn);
+        }
+        const looksBtn = document.createElement('button');
+        looksBtn.type = 'button';
+        looksBtn.id = 'btnCreateFourLooks';
+        looksBtn.className = 'art-pal-looks';
+        looksBtn.textContent = '4 Looks →';
+        looksBtn.onclick = () => open('Variations');
+        pinRow.append(looksBtn);
+        artPalBox.append(pinRow);
+      }
+      toast('Sampled 4 colourways from artwork');
+    } catch (err) {
+      showLabError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Editable sticker number, optional Japanese name, and series name
+  const badgeInp = labEl('inpCreateBadgeNum');
+  badgeInp.oninput = () => {
+    stickers[ui.activeIdx].badgeNum = badgeInp.value;
+    const sb = labEl('sBadgeNum');
+    if (sb) sb.value = badgeInp.value;
+    renderSeriesStrip();
+    renderStage();
+    scheduleHistoryCommit();
+  };
+
+  const jpInp = labEl('inpCreateJpName');
+  jpInp.oninput = () => {
+    const s = stickers[ui.activeIdx];
+    if (typeof normalizeHalfwidthKana98 === 'function' && /[｡-ﾟ]/.test(jpInp.value)) {
+      jpInp.value = normalizeHalfwidthKana98(jpInp.value);
+    }
+    s.kanjiText = jpInp.value;
+    s.jpName29 = jpInp.value;
+    const sk = labEl('sKanjiText');
+    if (sk) sk.value = jpInp.value;
+    loadActiveFonts().then(renderStage);
+    scheduleHistoryCommit();
+  };
+
+  const suggestion = document.createElement('button');
+  suggestion.type = 'button';
+  suggestion.id = 'kanaSuggestion';
+  suggestion.hidden = true;
+  jpInp.after(suggestion);
+  function suggestKana() {
+    const romaji = title.value.normalize('NFKC').trim().toLowerCase();
+    let kana = '';
+    if (window.wanakana && /^[a-z]+(?:[ '-][a-z]+)*$/.test(romaji)) {
+      kana = wanakana.toKatakana(romaji);
+    }
+    // Don't offer partial conversions, truncated names or existing lettering.
+    suggestion.hidden = !kana || /[a-z]/i.test(kana) || kana.length > jpInp.maxLength || kana === jpInp.value.trim();
+    suggestion.dataset.kana = kana;
+    const prior = jpInp.value.trim();
+    const action = pickLocaleLabel(['Use katakana','カタカナを使う','使用片假名','使用片假名','가타카나 사용','ใช้คาตากานะ']);
+    suggestion.textContent = action;
+    const result = document.createElement('span');
+    result.lang = 'ja';
+    result.textContent = kana;
+    suggestion.append(result);
+    suggestion.title = action + ' ' + (prior ? prior + ' → ' : '') + kana;
+    suggestion.setAttribute('aria-label', suggestion.title);
+  }
+  title.addEventListener('input', suggestKana);
+  jpInp.addEventListener('input', suggestKana);
+  suggestion.onclick = () => {
+    suggestKana();
+    if (suggestion.hidden) return;
+    jpInp.value = suggestion.dataset.kana;
+    jpInp.dispatchEvent(new Event('input', {bubbles:true}));
+    jpInp.focus({preventScroll:true});
+  };
+  const seriesInp = labEl('inpCreateSeriesName');
+  seriesInp.oninput = () => {
+    if (!Array.isArray(card.credits)) card.credits = [];
+    let row = card.credits.find((r) => /series/i.test(r.label || ''));
+    if (!row) {
+      row = { label: 'SERIES:', value: '' };
+      card.credits.push(row);
+    }
+    row.value = seriesInp.value;
+    renderCreditsEditor();
+    renderStage();
+    scheduleHistoryCommit();
+  };
+
+  // Simple background pills
+  const bgBox = labEl('createBgPills');
+  for (const [val, lbl] of [
+    ['holo', 'Foil'],
+    ['transparent', 'Clear'],
+    ['white', 'White'],
+    ['black', 'Black'],
+  ]) {
+    const b = makeLabButton(lbl, () => {
+      stickers[ui.activeIdx].backdrop = val;
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+    });
+    b.type = 'button';
+    b.dataset.bg = val;
+    bgBox.append(b);
+  }
+
+  // Simple foil dropdown synced with #sHoloStyle
+  const foilQuick = labEl('selCreateFoil');
+  function populateCreateFoils() {
+    const src = labEl('sHoloStyle');
+    if (!src || !foilQuick) return;
+    foilQuick.replaceChildren();
+    for (const opt of src.options) {
+      if (!opt.value || opt.value === 'custom21') continue;
+      foilQuick.add(new Option(opt.textContent, opt.value));
+    }
+    foilQuick.value = stickers[ui.activeIdx]?.holoStyle || 'prism';
+  }
+  populateCreateFoils();
+  foilQuick.onchange = () => {
+    const s = stickers[ui.activeIdx];
+    s.backdrop = 'holo';
+    s.holoStyle = foilQuick.value;
+    const src = labEl('sHoloStyle');
+    if (src) src.value = foilQuick.value;
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+
+  const syncSamples = mountFoilSamples(labEl('foilSamples97'), foilQuick);
+
+  const borderQuick = labEl('selCreateBorder99');
+  borderQuick.onchange = () => {
+    const s = stickers[ui.activeIdx];
+    if (!borderQuick.value) return;
+    // Plain rails hide the chosen pattern. Keep any individually selected corners.
+    s.borderStyle = borderQuick.value;
+    s.layoutMode = 'band';
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+  };
+  const syncBorderSamples = mountBorderSamples(labEl('borderSamples99'), borderQuick);
+  function syncBorder99(s) {
+    if (borderQuick.dataset.lang !== studioLang || !borderQuick.options.length) {
+      borderQuick.previousElementSibling.textContent = pickLocaleLabel(['Border','飾り枠','邊框','边框','테두리','กรอบ']);
+      localizePatternSelect(borderQuick);
+      borderQuick.dataset.lang = studioLang;
+    }
+    borderQuick.value = s.borderStyle;
+    syncBorderSamples(s);
+  }
+
+  // Share Studio's ranges, font lists, render handlers and undo history.
+  const adjustments = [];
+  const adjustmentLabels = [];
+  function addAdjustments(anchor, heading, fields) {
+    const group = document.createElement('details');
+    group.className = 'create-more-box85 seal-adjust';
+    const caption = document.createElement('summary');
+    group.append(caption);
+    adjustmentLabels.push([caption, heading]);
+    for (const [id, labels, unit = ''] of fields) {
+      const source = labEl(id);
+      const select = source.tagName === 'SELECT';
+      const field = document.createElement(select ? 'select' : 'input');
+      field.id = 'create-' + id;
+      const label = document.createElement('label');
+      label.htmlFor = field.id;
+      const text = document.createElement('span');
+      label.append(text);
+      adjustmentLabels.push([text, labels]);
+      const value = document.createElement('span');
+      if (!select) {
+        field.type = 'range';
+        for (const key of ['min','max','step']) field[key] = source[key];
+        // Create is remounted on workspace changes. Studio owns the reset value.
+        field.addEventListener('dblclick', e => {
+          e.stopImmediatePropagation();
+          source.dispatchEvent(new MouseEvent('dblclick'));
+        });
+        label.append(value);
+      }
+      const event = select ? 'change' : 'input';
+      field.addEventListener(event, () => {
+        source.value = field.value;
+        source.dispatchEvent(new Event(event, { bubbles: true }));
+        value.textContent = source.value + unit;
+      });
+      group.append(label, field);
+      adjustments.push(() => {
+        if (id === 'sHoloTexture') {
+          field.hidden = label.hidden = stickers[ui.activeIdx].backdrop !== 'holo';
+        }
+        if (select && (field.options.length !== source.options.length ||
+            field.dataset.lang !== studioLang || field.options[field.selectedIndex]?.value !== source.value)) {
+          field.replaceChildren(...Array.from(source.children, el => el.cloneNode(true)));
+          field.dataset.lang = studioLang;
+        }
+        if (field.value !== source.value) field.value = source.value;
+        if (!select && value.textContent !== field.value + unit) value.textContent = field.value + unit;
+      });
+    }
+    anchor.after(group);
+  }
+  addAdjustments(labEl('createArtPalettes'), ['Adjust artwork','絵柄の調整','調整圖像','调整图像','이미지 조정','ปรับภาพ'], [
+    ['sArtScale',['Size','サイズ','大小','大小','크기','ขนาด'],'%'],
+    ['sArtX',['Horizontal position','左右位置','水平位置','水平位置','가로 위치','ตำแหน่งแนวนอน']],
+    ['sArtY',['Vertical position','上下位置','垂直位置','垂直位置','세로 위치','ตำแหน่งแนวตั้ง']],
+    ['sArtRot',['Rotation','回転','旋轉','旋转','회전','หมุน'],'°'],
+  ]);
+  const placement = document.createElement('button');
+  placement.textContent = pickEnJa('Artwork placement and cleanup','原画の配置と補正');
+  placement.type = 'button';
+  placement.dataset.sealTool = 'Artwork placement';
+  labEl('create-sArtScale').closest('details').append(placement);
+  box.syncSealAdjustments = () => adjustments.forEach(sync => sync());
+  window.syncCreatePane = () => {
+    if (!business.isConnected) return;
+    const s = stickers[ui.activeIdx];
+    if (!s) return;
+    box.syncSealAdjustments();
+    box.paintAppearance?.(s);
+    choices.sync(s);
+    if (title.value !== s.titleText) title.value = s.titleText;
+    if (business.value !== card.brandLeft) business.value = card.brandLeft;
+    if (box.revealControl66) describeStep();
+    for(const badge of box.querySelectorAll('[data-card-scope]')) {
+      const own = isActiveCardIndependent();
+      badge.classList.toggle('scope-series',!own);
+      badge.textContent = own ? 'Plate' : 'Series';
+    }
+    if (badgeInp && document.activeElement !== badgeInp) badgeInp.value = s.badgeNum || '';
+    if (jpInp && document.activeElement !== jpInp) jpInp.value = s.kanjiText || s.jpName29 || '';
+    suggestKana();
+    const serRow = Array.isArray(card.credits) ? card.credits.find((r) => /series/i.test(r.label || '')) : null;
+    if (seriesInp && document.activeElement !== seriesInp) seriesInp.value = serRow ? serRow.value : '';
+    if (foilQuick) {
+      if (!foilQuick.options.length || foilQuick.dataset.lang!==studioLang) {populateCreateFoils();foilQuick.dataset.lang=studioLang;}
+      const showFoil = s.backdrop === 'holo';
+      foilQuick.parentElement.hidden = !showFoil;
+      labEl('foilSamples97').hidden = !showFoil;
+      foilQuick.value = s.holoStyle || 'prism';
+      syncSamples(s);
+      syncBorder99(s);
+    }
+    for (const b of bgBox.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.bg === (s.backdrop || 'transparent')));
+    }
+  };
+  window.syncCreatePane();
+  labEl('btnBrowseCollections').onclick = () => open('Collections');
+  const jumps = document.createElement('nav');
+  jumps.id = 'createStepNav';
+  jumps.setAttribute('aria-label',pickEnJa('Create steps','作成手順'));
+  const steps = [
+    ['featuredLooksGrid',['Design','デザイン','風格','风格','스타일','สไตล์']],
+    ['btnCreateUpload',['Creature','キャラクター','角色','角色','캐릭터','ตัวละคร']],
+    ['simpleGuide',['Seal Back','シール裏面','貼紙背面','贴纸背面','스티커 뒷면','ด้านหลังสติกเกอร์']],
+
+  ];
+  const headings = [...box.querySelectorAll(':scope > label:not(.create-field-lbl)')];
+  const syncGuide = mountSealGuide(labEl('simpleGuide'));
+  headings.forEach(h => h.classList.add('sr-only-create'));
+  for (const button of box.querySelectorAll('[data-seal-tool]')) {
+    button.onclick = () => openSealEditor(button.dataset.sealTool);
+  }
+  const kanjiSteps = ['壱', '弐', '参', '肆'];
+  headings.forEach((h, i) => { if (kanjiSteps[i]) h.dataset.stepKanji = kanjiSteps[i]; });
+  // Keep existing inputs and listeners mounted. Direct-child selectors also
+  // drive translations, theme styling and the collection picker.
+  const stage = document.querySelector('main.workbench-desk');
+  let index = -1;
+  for (const child of box.children) {
+    if (headings.includes(child)) index++;
+    if (index >= 0) child.dataset.createPanel = index;
+  }
+
+  // Keep panel IDs stable for saved workspaces and direct editing.
+  const order = () => desktopCreate.matches ? [0,3,1,2] : [0,1,2];
+  const footer = document.createElement('div');
+  footer.id = 'createPager62';
+  const next = makeLabButton('', () => {
+    if (selected === 2) document.querySelector('#workspaceTabs [data-workspace=Finish]').click();
+    else selectStep(order()[order().indexOf(selected)+1], true);
+  });
+  next.type = 'button';
+  footer.append(next);
+  let selected = Number(box.dataset.lastStep || 0);
+
+  const inspectors = createInspectors(box,stage,addAdjustments);
+  function describeStep() {
+    inspectors.select(selected);
+    if (selected === 2) syncGuide();
+    const labels = steps.map(([,names]) => pickLocaleLabel(names));
+    if (desktopCreate.matches) {
+      labels[0] = pickLocaleLabel(['Foil','箔','箔','箔','포일','ฟอยล์']);
+      labels[3] = pickLocaleLabel(['Border','枠','边框','邊框','테두리','กรอบ']);
+    }
+    const finish = pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']);
+    next.replaceChildren();
+    next.append((labels[order()[order().indexOf(selected)+1]] || finish) + ' ', next128.firstElementChild.cloneNode());
+    headings.forEach((h, i) => {
+      const span = h.querySelector('.create-step-title85');
+      if (span && labels[i]) span.textContent = labels[i];
+    });
+    Array.from(jumps.children).forEach(b=>{
+      const i = Number(b.dataset.step);
+      b.setAttribute('aria-current', i===selected ? 'step' : 'false');
+      b.setAttribute('aria-label', labels[i]);
+      b.textContent = labels[i];
+    });
+  }
+  // Keep phone positions on the workspace node across sidebar rebuilds.
+  const positions75 = box.phonePositions75 ||= new Map();
+  function selectStep(i, move) {
+    const phone = phoneHeader73.matches;
+    if (phone && move) {
+      if (i===selected) positions75.delete(selected);
+      else positions75.set(selected, window.scrollY);
+    }
+    if (move && (selected !== i || (desktopCreate.matches && ui.mode === 'kit')) && (desktopCreate.matches || i === 2 || selected === 2)) {
+      // Details needs the reverse. Leave the user's preferred view intact.
+      const target = i === 2 ? 'sticker-back' : desktopCreate.matches ? 'sticker' : createPreviewMode();
+      if (ui.mode !== target) document.querySelector(`#headerViewModes [data-mode="${target}"]`).click();
+    }
+    if (move && desktopCreate.matches && ui.sidebarCollapsed) box.toggleCreateLeft();
+    selected = order().includes(i) ? i : 0;
+    box.dataset.lastStep = selected;
+    for (const child of box.querySelectorAll(':scope > [data-create-panel]'))
+      child.classList.toggle('step-away62',Number(child.dataset.createPanel)!==selected);
+    describeStep();
+    choices.sync(stickers[ui.activeIdx]);
+    if (!move) return;
+    if (phone) {
+      const target=positions75.get(selected) ?? Math.min(window.scrollY,labEl('pressHeader').offsetHeight);
+      window.scrollTo({top:target,behavior:'instant'});
+    } else box.scrollTop = 0;
+    jumps.children[order().indexOf(selected)].focus({preventScroll:true});
+    if (!phone && box.scrollHeight <= box.clientHeight && jumps.getBoundingClientRect().top < 0)
+      jumps.scrollIntoView({block:'start'});
+  }
+  function buildTabs() {
+    (desktopCreate.matches ? labEl('headerModeStrip') : box).prepend(jumps);
+    footer.hidden = desktopCreate.matches;
+    jumps.replaceChildren();
+    for (const i of order()) {
+      const jump = makeLabButton('',()=>selectStep(i,true));
+      jump.dataset.step = i;
+      applyToolIcon(jump,['Colourways','Builder','Series names','Borders'][i]);
+      jump.type = 'button';
+      jumps.append(jump);
+    }
+  }
+  function resizeSteps() {
+    buildTabs();
+    selectStep(selected,false);
+    box.syncSealAdjustments();
+    syncSamples(stickers[ui.activeIdx]);
+    syncBorder99(stickers[ui.activeIdx]);
+    studioSamples.get('sCornerStyle')?.();
+  }
+  buildTabs();
+  desktopCreate.addEventListener('change',resizeSteps);
+  box.append(footer);
+  box.revealControl66 = el => {
+    inspectors.reveal(el);
+    const det = el.closest('details');
+    if (det) det.open = true;
+    const panel = el.closest('[data-create-panel]');
+    if (panel && Number(panel.dataset.createPanel) !== selected)
+      selectStep(Number(panel.dataset.createPanel), false);
+  };
+  selectStep(selected,false);
+  for (const [id,key] of Object.entries({
+    btnCreateAutoFit:'Fit', btnCreateAutoMatch:'Colourways', btnBrowseCollections:'Collections',
+  })) applyToolIcon(labEl(id),key);
+  const ro = new ResizeObserver(() => {
+    const pinned = getComputedStyle(stage).position==='sticky' ? stage.offsetHeight + (parseFloat(getComputedStyle(stage).top)||0) : 0;
+    jumps.style.setProperty('--stage-offset',pinned+'px');
+  });
+  ro.observe(stage);
+  box.teardownCreateSteps = () => {
+    desktopCreate.removeEventListener('change',resizeSteps);
+    jumps.remove();
+    inspectors.destroy();
+    choices.restore();
+    labEl('headerModeStrip').append(shuffle);
+    delete box.syncSealAdjustments;
+    phoneHeader73.removeEventListener('change', resizeCollections);
+    ro.disconnect();
+    delete box.revealControl66;
+    delete box.teardownCreateSteps;
+  };
+  window.localizeCreateExtras = () => {
+    if (!jumps.isConnected) return;
+    for (const [node, labels] of adjustmentLabels) node.textContent = pickLocaleLabel(labels);
+    box.syncSealAdjustments();
+    choices.sync(stickers[ui.activeIdx]);
+    labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
+    renderFeaturedLooks();
+    previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
+    next128.setAttribute('aria-label',pickLocaleLabel(['Next looks','次のスタイル','下一組','下一组','다음 스타일','แบบถัดไป']));
+    starter.firstChild.textContent = pickLocaleLabel(['Browse creatures','キャラクターを選ぶ','瀏覽角色','浏览角色','캐릭터 찾기','เลือกตัวละคร']);
+    inspectors.localize();
+    describeStep();
+    syncBorder99(stickers[ui.activeIdx]);
+  };
+  window.localizeCreateExtras();
+
+}
+
+function mountFinishSidebar(box, open) {
+  box.innerHTML = `<h2 id="finishTitle" class="pressHeading64" data-seal="仕"></h2>
+    <label class="create-field-lbl" for="createSealSize">Seal size</label>
+    <select id="createSealSize"></select>
+ <button type="button" id="createPairZip"></button>
+ <button id="btnDownloadSticker">Download seal PNG</button>
+ <button type="button" id="createBackPng"></button>
+ <button type="button" id="btnCreateTransparent"></button>
+ <small id="createPngInfo"></small>
+    <button type="button" id="finishAdvanced"></button>
+    <button type="button" id="createRefine"></button>`;
+  const size = labEl('createSealSize'), originalSize = labEl('selStickerMm');
+  size.replaceChildren(...Array.from(originalSize.options,o=>o.cloneNode(true)));
+  size.onchange = () => {
+    originalSize.value = size.value;
+    originalSize.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
+  labEl('createRefine').onclick = () => open('Home');
+  labEl('finishAdvanced').onclick = () => openExportWizard94();
+  window.syncCreatePane = () => {
+    if (size.isConnected) size.value = String(getStickerMm());
+  };
+  window.localizeCreateExtras = () => {
+    if (!size.isConnected) return;
+    labEl('finishTitle').textContent = pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']);
+    labEl('finishAdvanced').textContent = pickEnJa('More export options','その他の書き出し');
+    labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
+    labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
+    labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
+    labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
+    labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
+    labEl('createRefine').textContent = pickLocaleLabel(['Refine in Design Lab','デザインラボで調整','在設計室精修','在设计室精修','디자인 랩에서 조정','ปรับแต่งในดีไซน์แล็บ']);
+  };
+  window.syncCreatePane();
+  window.localizeCreateExtras();
+  labEl('createBackPng').onclick = labEl('createPairZip').onclick =
+  labEl('btnCreateTransparent').onclick = labEl('btnDownloadSticker').onclick = async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const i = ui.activeIdx,
+        s = stickers[i],
+        name = pressName(s, i);
+      if (btn.id === 'createBackPng') {
+        downloadBlob(await makeStickerBackPng(i,2048,false), name + '_back.png');
+        return;
+      }
+      if (btn.id === 'createPairZip') {
+        await ensureLib('JSZip','vendor/jszip.min.js');
+        const zip = new JSZip();
+        zip.file(name + '_front.png', await makeStickerPng(i,2048,false,false,true));
+        zip.file(name + '_back.png', await makeStickerBackPng(i,2048,false));
+        downloadBlob(await zip.generateAsync({type:'blob'}),name + '_both.zip');
+        return;
+      }
+      const transparent = btn.id === 'btnCreateTransparent';
+      const blob = await makeStickerPng(i, 2048, false, transparent, true);
+      downloadBlob(blob, name + (transparent ? '_transparent.png' : '_sticker.png'));
+    } catch (err) {
+      showLabError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+
+function renderStudioFinder(area, open, previousQuery = '') {
+  area.innerHTML =
+    '<input type="search" id="inpFinderQuery" placeholder="Search tools, settings or styles" aria-label="Search"><div id="finderResults"></div>';
+  const input = labEl('inpFinderQuery'),
+    rows = [];
+  input.placeholder = pickLocaleLabel([
+    'Search tools, settings or styles',
+    'ツール・設定・スタイルを検索',
+    '搜尋工具、設定或風格',
+    '搜索工具、设置或风格',
+    '도구, 설정 또는 스타일 검색',
+    'ค้นหาเครื่องมือ การตั้งค่า หรือสไตล์',
+  ]);
+  const leave = action => () => {
+    labEl('pressLab').close();
+    action();
+  };
+  const view = pickLocaleLabel(['View','表示','檢視','视图','보기','มุมมอง']);
+  const workspace = pickLocaleLabel(['Workspace','作業画面','工作區','工作区','작업 공간','พื้นที่ทำงาน']);
+  rows.push([
+    pickEnJa('Creature Builder', 'キャラクター作成 · Character Creator'),
+    'character creator builder yokai chibi body props parts キャラクター作成 妖怪',
+    () => open('Builder'),
+    'Design Lab',
+  ]);
+  rows.push([labEl('studioKitView').textContent, 'preview sticker card full kit', leave(openStudioKit), view]);
+  rows.push([pickEnJa('Asset Library', '素材ライブラリ · Asset Library'), "assets library artwork logos borders crests patterns palettes materials foil 素材 原画 ロゴ 枠 家紋 地紋 配色", leave(() => openAssetLibrary89('artwork')), view]);
+  rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
+  rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
+  for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
+    if (['kit','sticker','sticker-back'].includes(button.dataset.mode)) {
+      rows.push([button.textContent.trim(), button.dataset.mode, leave(() => button.click()), view]);
+    }
+  }
+  for (const button of document.querySelectorAll('#workspaceTabs button[data-workspace]')) {
+    if (!button.hidden && button.dataset.workspace !== 'Lab') rows.push([button.textContent.trim(),button.dataset.workspace,
+      leave(() => button.click()),workspace]);
+  }
+  const aliases = {
+    'Backing cards': 'card front back packaging studio QR credits',
+    'Header cards': 'Header Studio folded bag packaging sofubi',
+    'Ofuda & Senjafuda': 'paper seal talisman strip studio',
+    'Box dielines': 'Tuck-Box Studio blind box packaging',
+    'Print check': 'TAC total ink coverage bleed dpi preflight',
+    'ICC proof': 'CMYK channels split separation colour profile gamut',
+    'Compare foils': 'holographic tilt reflection',
+    Crests: 'kamon emblem 紋章',
+    History: 'restore autosave recovery backup',
+    Layers: 'ornament brocade wave textile',
+    Collections: 'theme preset style surprise',
+    Surfaces: 'stock foil tint',
+    Lettering: 'Japanese reading furigana kanji',
+  };
+
+  for (const b of document.querySelectorAll('#pressLab nav button')) {
+    const tab = b.dataset.panel;
+    if (!tab || tab === 'Search') continue;
+    const owner = PRODUCTION_PRINT_TOOLS.has(tab) ? 'Production' : 'Lab';
+    const label = document.querySelector(`#workspaceTabs [data-workspace="${owner}"]`).textContent.trim();
+    rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab), label]);
+  }
+  STUDIO_COLLECTIONS.forEach(([jp, en], i) =>
+    rows.push([
+      jp + ' · ' + en,
+      'Collections',
+      () => {
+        open('Collections');
+        area.querySelectorAll('.collection-list button')[i].click();
+      }, pickEnJa('Collection','コレクション'),
+    ])
+  );
+  for (const el of document.querySelectorAll(
+    '#stickerPanes :is(input,select,textarea,button)[id],#cardPanes :is(input,select,textarea,button)[id]'
+  )) {
+    const pane = el.closest('.stab-pane,.ctab-pane');
+    if (!pane || el.type === 'hidden' || el.type === 'file') continue;
+    const [side, tab] = pane.id.split('-'),
+      isCard = side === 'ctab';
+    if (tab === 'header') continue; // Packaging editors have dedicated Lab results.
+    const label = el.closest('label')?.cloneNode(true);
+    label?.querySelectorAll('input,select,textarea,button').forEach((n) => n.remove());
+    const prev = el.previousElementSibling;
+    const name = (
+      el.tagName === 'BUTTON'
+        ? el.textContent
+        : label?.textContent ||
+          el.getAttribute('aria-label') ||
+          el.title ||
+          (prev?.matches('span,div.folio-range-row') ? prev.textContent : '') ||
+          el.placeholder ||
+          ''
+    )
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 82);
+    const words = el.id.replace(/^(btn|chk|sel|inp|[sc])(?=[A-Z])/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+    rows.push([
+      (name || words) + ' · ' + (isCard ? 'Card' : 'Sticker'),
+      words + ' ' + tab + ' ' + el.id,
+      () => {
+        if (isCard) openBackingCardStudio(tab);
+        else {
+          labEl('pressLab').close();
+          const mode = labEl('selWorkspace');
+          mode.value = 'Studio';
+          mode.onchange();
+          if (labEl('studioSidebar').classList.contains('is-sidebar-collapsed'))
+            labEl('btnToggleSidebar').click();
+          labEl('btnSideSticker').click();
+          document.querySelector('[data-stab="' + tab + '"]').click();
+        }
+        for (let a = el.parentElement; a; a = a.parentElement) {
+          if (a.tagName === 'DETAILS') a.open = true;
+          if (a.classList && a.classList.contains('is-collapsed')) {
+            a.classList.remove('is-collapsed');
+            const tog = a.querySelector('.folio-collapse-btn');
+            if (tog) tog.setAttribute('aria-expanded', 'true');
+          }
+        }
+        requestAnimationFrame(() => {
+          const target = el.getClientRects().length ? el : pane;
+          target.scrollIntoView({ block: 'center' });
+          el.focus({ preventScroll: true });
+          target.classList.add('control-highlight');
+          setTimeout(() => target.classList.remove('control-highlight'), 2000);
+        });
+      },
+    ]);
+  }
+  const out = labEl('finderResults');
+  const helper = document.createElement('div');
+  helper.className = 'finder-guide';
+  helper.textContent = pickLocaleLabel(['↑ ↓ Choose　↵ Open　Esc Close','↑ ↓ 選択　↵ 開く　Esc 閉じる','↑ ↓ 選擇　↵ 開啟　Esc 關閉','↑ ↓ 选择　↵ 打开　Esc 关闭','↑ ↓ 선택　↵ 열기　Esc 닫기','↑ ↓ เลือก　↵ เปิด　Esc ปิด']);
+  out.before(helper);
+  input.setAttribute('role','combobox');
+  input.setAttribute('aria-controls',out.id);
+  input.setAttribute('aria-expanded','true');
+  out.setAttribute('role','listbox');
+  const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const entries = rows.map(([label,extra,go,group]) => ({
+    label, name:normalize(label), command:group === view ? normalize(extra + ' ' + label).split(/\s+/) : [], tags:normalize(extra), go, group:group || pickEnJa('Studio','スタジオ')
+  }));
+  let index, selected = -1;
+  function select(i, scroll) {
+    const buttons = out.children;
+    if (!buttons.length) return;
+    buttons[selected]?.setAttribute('aria-selected','false');
+    selected = (i + buttons.length) % buttons.length;
+    const button = buttons[selected];
+    button.setAttribute('aria-selected','true');
+    input.setAttribute('aria-activedescendant',button.id);
+    if (scroll) button.scrollIntoView({block:'nearest'});
+  }
+  function filter() {
+    const query = normalize(input.value);
+    const terms = query.split(/\s+/);
+    const score = item => item.name === query ? 0 : item.name.startsWith(query) ? 1 : item.name.includes(query) ? 2 : 3;
+    const results = entries.filter(item => terms.every(t => (item.name+' '+item.tags).includes(t)));
+    if (query) results.sort((a,b) => score(a)-score(b));
+    if (query.length >= 3 && results.length < 6 && window.Fuse) {
+      index ||= new Fuse(entries, {keys:[{name:'command',weight:1},{name:'name',weight:0.8},{name:'tags',weight:0.2}],threshold:0.32,ignoreLocation:true});
+      for (const {item} of index.search(query,{limit:10})) if (!results.includes(item)) results.push(item);
+    }
+    out.replaceChildren();
+    selected = -1;
+    input.removeAttribute('aria-activedescendant');
+    results.forEach(({label,group,go},i) => {
+      const b = makeLabButton(label, go);
+      b.id = 'finderOption'+i;
+      b.setAttribute('role','option');
+      b.setAttribute('aria-selected','false');
+      const tag = document.createElement('small');
+      tag.textContent = group;
+      b.prepend(tag);
+      out.append(b);
+    });
+    if (!results.length) out.textContent = pickEnJa('No matching controls', '該当なし');
+    else select(0,false);
+  }
+  input.oninput = filter;
+  input.onkeydown = e => {
+    if (e.isComposing) return;
+    if (['ArrowDown','ArrowUp','Enter'].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Enter') out.children[selected]?.click();
+      else select(selected + (e.key === 'ArrowDown' ? 1 : -1),true);
+    }
+  };
+  input.value = previousQuery;
+  filter();
+  input.focus();
+}
+function restoreSidebarTabs() {
+  for (const a of ['stab', 'ctab']) {
+    const tabs = [...document.querySelectorAll('[data-' + a + ']')];
+    tabs.find((b) => b.dataset[a] === readStudioPref(a, ''))?.click();
+    for (const b of tabs) b.addEventListener('click', () => writeStudioPref(a, b.dataset[a]));
+  }
+  if (document.body.dataset.workspace === 'Studio') ui.sidebarPanel = 'sticker';
+  for (const side of ['Sticker', 'Card'])
+    labEl('btnSide' + side).addEventListener('click', () => writeStudioPref('side', side.toLowerCase()));
+}
+
+// Heads use the same editable parts as Design Lab → Builder.
+
+// The guide reads the same effective fields as the printed reverse.
+function mountSealGuide(root) {
+  const current = () => stickers[ui.activeIdx];
+  let lastSeal, lastMode, lastLang, lastProfile;
+  function commit(patch) {
+    if (historyDebounceTimer !== null) commitHistoryNow();
+    Object.assign(current(), patch);
+    syncAllControls();
+    renderStage();
+    commitHistoryNow();
+    sync();
+  }
+  function sync() {
+    const seal = current();
+    const mode = seal.uraInfoMode || card.backInfoMode || 'lore';
+    const t = pickEnJa;
+    const stats = mode === 'stats', rumour = mode === 'rumour';
+    const field = rumour ? 'uraRumours' : 'uraLore';
+    const rebuild = lastSeal !== seal || lastMode !== mode || lastLang !== studioLang || lastProfile !== seal.monsterProfile43;
+    const q = sel => root.querySelector(sel);
+    if (rebuild) {
+      lastSeal = seal;
+      lastMode = mode;
+      lastLang = studioLang;
+      root.innerHTML = `<div class="guide-modes"></div>
+        <div class="guide-copy"><p aria-live="polite"></p><button type="button"></button></div>
+        <label class="guide-strip" hidden><span></span><select class="folio-field"></select></label>
+        <div class="guide-choices"></div>
+        <button type="button" class="guide-full ink-btn" aria-haspopup="dialog"></button>
+        `;
+      for (const [key,icon,name] of [
+        ['lore','Series names',pickLocaleLabel(['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก'])],
+        ['rumour','Lettering',pickLocaleLabel(['Rumours','噂のみ','僅傳聞','仅传闻','소문만','ข่าวลือ'])],
+        ['stats','Layout check',pickLocaleLabel(['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ'])]
+      ]) {
+        const btn = makeLabButton(name, () => {
+          if ((current().uraInfoMode || card.backInfoMode || 'lore') !== key) {
+            const blank = ['uraHeight','uraWeight','uraPower','uraSpeed','uraDefense'].every(k => seal[k] == null || seal[k] === '');
+            const initial = key === 'stats' && blank ? sealSuggestion(seal,key,seal.guideSeed >>> 0) : {};
+            commit({uraInfoMode:key,...initial});
+            q('[aria-pressed=true]').focus({preventScroll:true});
+          }
+        });
+        btn.dataset.layout = key;
+        btn.setAttribute('aria-pressed',String(key === mode));
+        applyToolIcon(btn,icon);
+        q('.guide-modes').append(btn);
+      }
+      if (stats) {
+        const strip = q('.guide-strip');
+        strip.hidden = false;
+        strip.querySelector('span').textContent = t('Lower box','下段');
+        const select = strip.querySelector('select');
+        select.add(new Option(t('Rumour','噂'),'rumour'));
+        select.add(new Option(t('Field Note','記録'),'note'));
+        select.onchange = () => commit({uraCaption:select.value});
+      }
+      lastProfile = seal.monsterProfile43;
+      const {profile,traits,ja} = sealGuideModel(seal);
+      const choices = q('.guide-choices');
+      const full = q('.guide-full');
+      full.textContent = t('Customise description & stats','説明文と能力値を調整');
+      full.onclick = () => openFieldGuide43(full);
+      const keys = guidePowerKeys58(traits);
+      const power = document.createElement('select');
+      for (const key of keys) power.add(new Option(t(...guidePowers47[key][0].split('|')),key));
+      if (keys.includes(profile.power)) power.value = profile.power;
+      choices.hidden = keys.length < 2 || stats;
+      if (!choices.hidden) {
+        const row = document.createElement('label');
+        row.append(t('Power','能力'),power);
+        choices.append(row);
+        power.onchange = suggest;
+      }
+      const again = q('.guide-copy button');
+      again.textContent = t('Generate another','再生成');
+      again.onclick = () => suggest();
+      function suggest() {
+        const updated = {...seal.monsterProfile43,
+          power:power.value,language:ja?'ja':'en'};
+        const model = sealGuideModel({...seal,monsterProfile43:updated});
+        let turn = Math.floor(Math.random()*1000000);
+        const previous = q('.guide-copy p').textContent;
+        let patch;
+        for (let attempt=0;attempt<12;attempt++) {
+          patch = sealSuggestion(seal,mode,turn++,model);
+          if (stats ? patch.uraHeight !== seal.uraHeight : patch[field] !== previous) break;
+        }
+        commit({monsterProfile43:updated,uraInfoMode:mode,...patch});
+        q('.guide-copy button').focus({preventScroll:true});
+      }
+    }
+    const content = sealBackContent(seal);
+    if (stats) q('.guide-strip select').value = seal.uraCaption === 'note' ? 'note' : 'rumour';
+    q('.guide-copy p').textContent = stats
+      ? [content.effHeight,content.effWeight,content.effOrigin].join(' · ') + '\n' +
+        'PWR ' + (seal.uraPower ?? card.statPower ?? 85) + ' · DEF ' + (seal.uraDefense ?? card.statDefense ?? 70) +
+        ' · SPD ' + (seal.uraSpeed ?? card.statSpeed ?? 60)
+      : content.mainText;
+  }
+  return sync;
+}
+
+// Browsing either catalogue leaves the active seal and undo history untouched.
+
+// Reuse the original pickers and their event handlers across workspace changes.
+function openCreateChoice(id) {
+  document.querySelector('#workspaceTabs [data-workspace=Create]').click();
+  const target = labEl(id);
+  const panel = target.closest('[data-create-panel]');
+  labEl('createStepNav').querySelector('[data-step="'+panel.dataset.createPanel+'"]').click();
+  requestAnimationFrame(() => {
+    if (!target.isConnected || document.body.dataset.workspace !== 'Create') return;
+    revealCreateControl66(id);
+    target.querySelector('select,button')?.focus({preventScroll:true});
+  });
+}
+
+function mountCreateChoices() {
+  const font = labEl('sTitleFont'), block = labEl('createNameFont');
+  const browse = labEl('browseTitleFonts');
+  browse.onclick = () => font.browseFonts();
+  const moved = [];
+  for (const key of ['shape']) {
+    const picker = labEl(key+'Picker');
+    const marker = document.createComment(key);
+    picker.before(marker);
+    moved.push([marker,picker]);
+    labEl(key+'Options').append(picker);
+    picker.hidden = false;
+  }
+  const compatible = document.createElement('select');
+  compatible.setAttribute('aria-label',tUi('Monster name font'));
+  compatible.onchange = () => {
+    setStudioChoice(font,compatible.value);
+    recordRecentFont38(compatible.value);
+  };
+  let sample, catalogue, version;
+  const paint = sampleRow99(labEl('nameSamples'),compatible,'titleFont','family',[
+    ['Previous fonts','前の書体','上一組字型','上一组字体','이전 글꼴','แบบอักษรก่อนหน้า'],
+    ['Next fonts','次の書体','下一組字型','下一组字体','다음 글꼴','แบบอักษรถัดไป']
+  ], () => [sample,version], (_,family) => {
+    const entry = catalogue.get(family);
+    const line = document.createElement('span');
+    line.style.fontFamily = JSON.stringify(family);
+    line.style.fontWeight = entry?.weight || 400;
+    const chars = Array.from(sample);
+    const split = chars.length > 9 ? Math.ceil(chars.length/2) : chars.length;
+    line.textContent = chars.slice(0,split).join('')+(split < chars.length ? '\n'+chars.slice(split).join('') : '');
+    line.style.setProperty('--sample-size',Math.min(28,105/split)+'cqw');
+    if (entry) ensureFontLoaded(entry,sample).catch(() => {
+      line.title = tUi('Font unavailable. Showing a fallback.');
+    });
+    return line;
+  });
+
+  function sync(s) {
+    if (!s) return;
+    for (const [key,id,label] of [['shape','sDieCutShape','Seal shape']]) {
+      const summary = labEl(key+'Options').querySelector('summary');
+      summary.textContent = tUi(label);
+      summary.setAttribute('aria-label',summary.textContent+' · '+(labEl(id).selectedOptions[0]?.text || ''));
+    }
+    if (block.classList.contains('step-away62') || !font.options.length) return;
+    const name = s.titleText?.trim() || 'HAKU';
+    const signature = [name,font.options.length,studioLang,LOCAL_FONTS.map(f => f.family)].join('/');
+    compatible.value = font.value;
+    if (version !== signature || compatible.selectedIndex < 0) {
+      version = signature;
+      sample = name;
+      catalogue = new Map(getAllLetteringFonts38().map(f => [f.family,f]));
+      compatible.replaceChildren();
+      const distinct = ['Anton','Alfa Slab One','Bangers','Yuji Boku','Dela Gothic One','Noto Serif JP','Reggae One','Black Ops One'];
+      const rank = family => distinct.includes(family) ? distinct.indexOf(family) : distinct.length;
+      for (const opt of Array.from(font.options).sort((a,b)=>rank(a.value)-rank(b.value))) {
+        if (opt.value && (opt.selected || checkFontGlyphCoverage38(catalogue.get(opt.value),sample).ok))
+          compatible.add(new Option(opt.text,opt.value));
+      }
+    }
+    compatible.value = font.value;
+    block.querySelector('strong').textContent = tUi('Font')+' · '+font.value;
+    browse.textContent = tUi('Browse all fonts');
+    paint(s);
+  }
+  return {sync,restore() {
+    for (const [marker,picker] of moved) {
+      picker.hidden = true;
+      picker.querySelectorAll('details').forEach(d => d.open = false);
+      marker.replaceWith(picker);
+    }
+  }};
+}
+
+function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit = 'slice', getModel = () => stickers[ui.activeIdx]) {
+  const grid = ['foilSamples97','borderSamples99','cornerSamples','nameSamples'].includes(row.id);
+  let size = 4;
+  let page = 0, previousSelection = '', previousPage = '';
+  function arrow(delta) {
+    const button = makeLabButton(delta < 0 ? '‹' : '›', () => {
+      const count = Math.ceil(select.options.length / size);
+      if (!count) return;
+      page = (page + delta + count) % count;
+      refresh(getModel());
+    });
+    button.type = 'button';
+    row.append(button);
+    return button;
+  }
+  const prev = arrow(-1);
+  function addChip() {
+    const chip = makeLabButton('', () => {
+      select.value = chip.dataset[dataKey];
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    chip.type = 'button';
+    row.insertBefore(chip,next);
+    return chip;
+  }
+  const next = arrow(1);
+  const chips = [];
+  function refresh(s) {
+    const options = select.options;
+    if (!options.length) return;
+    // The same corner controls also appear outside desktop Create.
+    size = grid && desktopCreate.matches && row.closest('#compactToolsBar') ? 6 : 4;
+    while (chips.length < size) chips.push(addChip());
+    while (chips.length > size) chips.pop().remove();
+    const active = field !== 'holoStyle' || s.backdrop === 'holo';
+    const selected = select.value;
+    const selection = [size,ui.activeIdx, active, selected].join('/');
+    if (selection !== previousSelection) {
+      page = Math.floor(Math.max(0, select.selectedIndex) / size);
+      previousSelection = selection;
+    }
+    const key = JSON.stringify([size,page, studioLang, options.length, ...signature(s)]);
+    if (previousPage !== key) {
+      [prev, next].forEach((button, i) => {
+        button.title = pickLocaleLabel(arrows[i]);
+        button.setAttribute('aria-label', button.title);
+      });
+      row.setAttribute('aria-label', (select.getAttribute('aria-label') || select.previousElementSibling.textContent) + ' · ' + (page + 1) + '/' + Math.ceil(options.length / size));
+      chips.forEach((chip, i) => {
+        const opt = options[page * size + i];
+        chip.hidden = !opt;
+        if (!opt) return;
+        chip.dataset[dataKey] = opt.value;
+        chip.title = opt.textContent;
+        if (row.id === 'cornerSamples' && opt.value === 'match') {
+          chip.dataset.match = pickLocaleLabel(['Match','連動','匹配','匹配','일치','จับคู่']);
+        }
+        chip.setAttribute('aria-label', chip.title);
+        const preview = draw(s, opt.value, i);
+        if (typeof preview === 'string') {
+          chip.innerHTML = preview;
+          chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
+        } else chip.replaceChildren(preview);
+        chip.firstElementChild.setAttribute('aria-hidden', 'true');
+      });
+      previousPage = key;
+    }
+    for (const chip of chips)
+      chip.setAttribute('aria-pressed', String(active && !chip.hidden && chip.dataset[dataKey] === selected));
+  }
+  return refresh;
+}
+function mountBorderSamples(row, borderQuick) {
+  return sampleRow99(row, borderQuick, 'borderStyle', 'border', [
+    ['Previous borders','前の飾り枠','上一組邊框','上一组边框','이전 테두리','กรอบก่อนหน้า'],
+    ['Next borders','次の飾り枠','下一組邊框','下一组边框','다음 테두리','กรอบถัดไป']
+  ], s => [s.gold, s.accent], (s, value, i) => {
+    const id = row.id + '-' + i;
+    const ink = escXml(s.accent || '#29211f');
+    const paper = escXml(s.gold || '#eac568');
+    const height = desktopCreate.matches ? 70 : 40;
+    return `<svg viewBox="0 0 60 ${height}"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
+      <rect width="60" height="${height}" fill="${paper}"/><rect width="60" height="${height}" fill="url(#${id})"/></svg>`;
+  });
+}
+
+function mountFoilSamples(row, foilQuick) {
+  return sampleRow99(row, foilQuick, 'holoStyle', 'stock', [
+    ['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า'],
+    ['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']
+  ], s => [s.col1, s.foilTint30, s.foilLift38, s.foilAsset21], (s, holoStyle, i) =>
+    buildFoilSampleSvg97({ holoStyle, foilAsset21: s.foilAsset21, col1: s.col1, foilTint30: s.foilTint30, foilLift38: s.foilLift38 }, row.id + '-' + i + '-'));
+}

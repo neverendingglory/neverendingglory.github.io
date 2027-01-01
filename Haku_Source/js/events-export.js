@@ -1,0 +1,989 @@
+'use strict';
+
+// export buttons + safe task lock so double clicking doesn't spawn two 3000px zips
+// nothing hurts like waiting on a zip export only to realize you forgot to turn bleed on
+let _exportBusy = false;
+
+async function runExportTask(btn, busyLabel, fn) {
+  if (_exportBusy) {
+    toast('An export is already running — please wait…');
+    return;
+  }
+  _exportBusy = true;
+  const prior = btn && {
+    disabled: btn.disabled,
+    busy: btn.getAttribute('aria-busy'),
+    nodes: busyLabel ? Array.from(btn.childNodes) : null
+  };
+  if (btn) {
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    if (busyLabel) btn.textContent = busyLabel;
+  }
+  try {
+    await fn();
+  } catch (err) {
+    console.error('Export task failed:', err);
+    toast(`Export failed: ${(err && err.message) || 'unexpected error'}`);
+  } finally {
+    _exportBusy = false;
+    if (btn) {
+      if (prior.nodes) btn.replaceChildren(...prior.nodes);
+      btn.disabled = prior.disabled;
+      if (prior.busy === null) btn.removeAttribute('aria-busy');
+      else btn.setAttribute('aria-busy', prior.busy);
+    }
+  }
+}
+
+function bindExportClick(id, busyLabel, fn) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.addEventListener('click', () => runExportTask(btn, busyLabel, fn));
+}
+
+const PRINT_SHOP_PRESETS = {
+  stickerapp: {
+    name: 'StickerApp',
+    stickerRes: '2048',
+    stickerBleed: true,
+    cardDpi: '300',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: false,
+    cropMarks: false,
+    transparent: true,
+  },
+  stickermule: {
+    name: 'Sticker Mule',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '300',
+    cardBleed: true,
+    cutContour: true,
+    outlineText: true,
+    cropMarks: false,
+    transparent: true,
+  },
+  printpac: {
+    name: 'Printpac JP',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: true,
+    cropMarks: true,
+    transparent: true,
+  },
+  graphicjp: {
+    name: 'Graphic.jp',
+    stickerRes: '3000',
+    stickerBleed: true,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: true,
+    outlineText: true,
+    cropMarks: true,
+    transparent: true,
+  },
+  mpc: {
+    name: 'MakePlayingCards',
+    stickerRes: '2048',
+    stickerBleed: false,
+    cardDpi: '600',
+    cardBleed: true,
+    cutContour: false,
+    outlineText: false,
+    cropMarks: false,
+    transparent: true,
+  },
+};
+
+function applyPrintShopPreset(key) {
+  const p = PRINT_SHOP_PRESETS[key];
+  if (!p) return;
+  if (historyDebounceTimer !== null) commitHistoryNow();
+  ui.stickerRes = p.stickerRes;
+  ui.cardDpi = p.cardDpi;
+  ui.cardBleed = p.cardBleed;
+  ui.stickerBleed = p.stickerBleed;
+  ui.packBleed = p.cardBleed;
+  ui.cutContour = p.cutContour;
+  ui.outlineText = p.outlineText;
+  ui.cropMarks = p.cropMarks;
+  ui.exportTransparent = p.transparent;
+  ui.printShopPreset = key;
+  commitHistoryNow();
+  syncAllControls();
+  renderStage();
+  toast(`Applied ${p.name} print specs`);
+}
+
+function notifyStandaloneSvgExport(svgStr, okMsg) {
+  if (ui.outlineText && /<text[\s>]/i.test(svgStr || '')) {
+    toast(okMsg + ' (warning: some text remained live — check fonts/glyphs)');
+    return;
+  }
+  toast(okMsg);
+}
+
+function initExportEvents() {
+  const bPs1 = document.getElementById('btnApplyPrintShop1');
+  if (bPs1)
+    bPs1.addEventListener('click', () =>
+      applyPrintShopPreset(document.getElementById('selPrintShopPreset1')?.value)
+    );
+  for (const [id, key] of Object.entries(PRINT_FIELDS)) {
+    document.getElementById(id)?.addEventListener('change', ({ target }) => {
+      ui[key] = target.type === 'checkbox' ? target.checked : target.value;
+      syncPrintSettings();
+      commitHistoryNow();
+    });
+  }
+  const closeDeskMenus = () => {
+    document.querySelectorAll('details.desk-menu[open]').forEach((d) => {
+      d.open = false;
+    });
+  };
+
+  // Export option toggles
+  const selMmEl = document.getElementById('selStickerMm');
+  if (selMmEl) {
+    selMmEl.addEventListener('change', (e) => {
+      ui.stickerMm = parseInt(e.target.value, 10) || 48;
+      syncAllControls();
+      renderStage();
+      commitHistoryNow();
+      toast(`Sticker seal size set to ${ui.stickerMm}×${ui.stickerMm}mm`);
+    });
+  }
+  const packBleedEl = document.getElementById('chkPackBleed');
+  if (packBleedEl) {
+    packBleedEl.addEventListener('change', (e) => {
+      ui.packBleed = e.target.checked;
+      renderStage();
+      commitHistoryNow();
+    });
+  }
+  const stBleedEl = document.getElementById('chkStickerBleed');
+  if (stBleedEl) {
+    stBleedEl.addEventListener('change', (e) => {
+      ui.stickerBleed = e.target.checked;
+      window._refreshProdSpecSummary?.();
+      renderStage();
+      commitHistoryNow();
+    });
+  }
+  const gswEl = document.getElementById('chkGangStickerWhite');
+  if (gswEl) {
+    gswEl.addEventListener('change', (e) => {
+      ui.gangStickerWhitePage = e.target.checked;
+      commitHistoryNow();
+    });
+  }
+  const gsbEl = document.getElementById('chkGangStickerBack');
+  if (gsbEl) {
+    gsbEl.addEventListener('change', (e) => {
+      ui.gangStickerBackPage = e.target.checked;
+      commitHistoryNow();
+    });
+  }
+
+  document.getElementById('chkExportTransparent').addEventListener('change', (e) => {
+    ui.exportTransparent = e.target.checked;
+    commitHistoryNow();
+  });
+  document.getElementById('chkExportArt').addEventListener('change', (e) => {
+    ui.exportArt = e.target.checked;
+    commitHistoryNow();
+  });
+
+  document.getElementById('chkEmbedFontsSticker').addEventListener('change', ({target}) => {
+    ui.embedFonts = target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
+  });
+
+  document.getElementById('chkOutlineTextSticker').addEventListener('change', ({target}) => {
+    ui.outlineText = target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
+  });
+
+  document.getElementById('chkCutContourSticker').addEventListener('change', ({target}) => {
+    ui.cutContour = target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
+  });
+
+  document.getElementById('chkCardCropMarks').addEventListener('change', (e) => {
+    ui.cropMarks = e.target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
+    renderStage();
+  });
+  document.getElementById('chkPreviewWhiteMask').addEventListener('change', (e) => {
+    ui.previewWhiteMask = e.target.checked;
+    syncPrintSettings();
+    renderStage();
+  });
+  document.getElementById('sChokeMm').addEventListener('input', (e) => {
+    ui.chokeMm = parseFloat(e.target.value);
+    window._refreshProdSpecSummary?.();
+    document.getElementById('vChokeMm').textContent = ui.chokeMm.toFixed(2) + 'mm';
+    scheduleHistoryCommit();
+    if (ui.previewWhiteMask) renderStage();
+  });
+
+  const bindWhiteMaskLayer = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', (e) => {
+      ui.whiteMaskLayers[key] = whiteMaskLevel(e.target.value);
+      commitHistoryNow();
+      renderStage();
+    });
+  };
+  bindWhiteMaskLayer('chkWmArt', 'art');
+  bindWhiteMaskLayer('chkWmTitle', 'title');
+  bindWhiteMaskLayer('chkWmCrestBadge', 'crestBadge');
+  bindWhiteMaskLayer('chkWmBorder', 'border');
+
+  const applyWhiteMaskPreset = (layers, label) => {
+    ui.whiteMaskLayers = normalizeWhiteMaskLayers(layers);
+    syncAllControls();
+    commitHistoryNow();
+    renderStage();
+    toast(`Spot White preset: ${label}`);
+  };
+  document.getElementById('btnWmAll').addEventListener('click', () => {
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 100, border: 100 }, 'All Solid (100%)');
+  });
+  document.getElementById('btnWmSoft')?.addEventListener('click', () => {
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 30, border: 30 }, 'Frosted Frame (30%)');
+  });
+  document.getElementById('btnWmFoilFrame').addEventListener('click', () => {
+    applyWhiteMaskPreset({ art: 100, title: 100, crestBadge: 100, border: 0 }, 'Metallic Foil Frame');
+  });
+  document.getElementById('btnWmArtOnly').addEventListener('click', () => {
+    applyWhiteMaskPreset(
+      { art: 100, title: 0, crestBadge: 0, border: 0 },
+      'Opaque Art + Foil Graphics'
+    );
+  });
+
+  document.getElementById('chkKitPerCard1').addEventListener('change', ({target}) => {
+    ui.kitPerCardBacking = target.checked;
+    syncPrintSettings();
+    commitHistoryNow();
+  });
+
+  // Head asset & standalone HTML exports
+  bindExportClick('btnExportHeadsZip', 'Zipping…', exportCleanedHeadsZip);
+  document.getElementById('btnDownloadSelfContainedHtml').addEventListener('click', () => {
+    closeDeskMenus();
+    downloadStandaloneHtmlWithHeads();
+  });
+
+  // Copy active plate PNG directly to clipboard
+  bindExportClick('btnCopyPng', 'Copying…', async () => {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      return toast('Clipboard image copy requires HTTPS or localhost');
+    }
+    try {
+      toast('Rendering PNG to clipboard…');
+      const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
+      let blob = null;
+      if (ui.mode === 'sticker' && !comparison) {
+        blob = await makeStickerPng(ui.activeIdx, 1024);
+      } else if (ui.mode === 'header-card') {
+        blob = await makeHeaderCardPng(300, false);
+      } else if (ui.mode === 'ofuda') {
+        blob = await makeOfudaStripPng(300, false);
+      } else {
+        const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
+        blob = await makeCardPng(side, 300, false);
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast('Copied PNG to clipboard!');
+    } catch (err) {
+      console.warn('Clipboard copy failed:', err);
+      toast('Clipboard blocked — use Quick Export PNG');
+    }
+  });
+
+  async function renderActivePlatePng() {
+    const comparison = ui.mode==='sticker' && ui.stickerCompare && ui.selCompareFace;
+    if (ui.mode === 'sticker' && !comparison) {
+      const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+      const s = stickers[ui.activeIdx];
+      toast('Embedding fonts & rendering PNG…');
+      return {
+        blob: await makeStickerPng(ui.activeIdx, res),
+        filename: `${s.titleText}_${s.badgeNum}_${res}px.png`,
+        label: 'Seal PNG',
+      };
+    } else if (ui.mode === 'header-card') {
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+      const bleed = !!ui.packBleed;
+      const tag = bleed ? 'bleed_106x86mm' : '100x80mm';
+      toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
+      return {
+        blob: await makeHeaderCardPng(300, bleed),
+        filename: `${slug}_HeaderCard_${tag}_300dpi.png`,
+        label: 'Header Card PNG',
+      };
+    } else if (ui.mode === 'ofuda') {
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+      const bleed = !!ui.packBleed;
+      const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+      const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+      toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
+      return {
+        blob: await makeOfudaStripPng(300, bleed),
+        filename: `${slug}_OfudaStrip_${tag}_300dpi.png`,
+        label: 'Ofuda Strip PNG',
+      };
+    } else {
+      const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
+      const bleed = document.getElementById('chkCardBleed').checked;
+      const side = ui.mode === 'card-back' || comparison === 2 ? 'back' : 'front';
+      const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+      toast('Embedding fonts & rendering Card PNG…');
+      return {
+        blob: await makeCardPng(side, dpi, bleed),
+        filename: `${slug}_Card_${side}_${dpi}dpi.png`,
+        label: `Card ${side} PNG`,
+      };
+    }
+  }
+
+  // Quick Export PNG
+  bindExportClick('btnQuickExport', 'Exporting…', async () => {
+    const out = await renderActivePlatePng();
+    downloadBlob(out.blob, out.filename);
+    toast(`Exported ${out.label}`);
+  });
+
+  // Mobile native Share Sheet button (only revealed when browser supports file sharing)
+  const shareBtn = document.getElementById('btnSharePng');
+  if (shareBtn && canNativeShareFile('plate.png', 'image/png')) {
+    shareBtn.classList.remove('hidden');
+    bindExportClick('btnSharePng', 'Preparing…', async () => {
+      const out = await renderActivePlatePng();
+      const shared = await shareOrDownloadBlob(out.blob, out.filename);
+      if (shared) toast(`Shared ${out.label}`);
+    });
+  }
+
+  // Sticker exports
+  bindExportClick('btnExpStickerPng', 'Rendering PNG…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const s = stickers[ui.activeIdx];
+    const pixels = stickerPngPixels68(res);
+    toast('Embedding fonts & rendering PNG…');
+    downloadBlob(await makeStickerPng(ui.activeIdx, res), `${s.titleText}_${s.badgeNum}_${pixels}px.png`);
+    toast(`Downloaded ${pixels}px PNG`);
+  });
+
+  bindExportClick('btnExpPromoMockup', 'Rendering…', async () => {
+    const s = stickers[ui.activeIdx];
+    toast('Rendering 1200×1200 Promo Mockup PNG…');
+    const blob = await exportPromoMockupPng(ui.activeIdx);
+    downloadBlob(blob, `${s.titleText}_${s.badgeNum}_PromoMockup_${s.holoStyle || 'prism'}.png`);
+    toast('Downloaded Promo Mockup PNG');
+  });
+
+  bindExportClick('btnExpStickerSvg', 'Building SVG…', async () => {
+    const s = stickers[ui.activeIdx];
+    const mm = getStickerMm();
+    const bleed = !!ui.stickerBleed;
+    const outMm = bleed ? mm + 4 : mm;
+    const tag = bleed ? `bleed_${outMm}mm` : `${mm}mm`;
+    toast('Building layered SVG…');
+    const svg = await makeStickerSvg(ui.activeIdx, 'expssvg-', {
+      includeBackdrop: !ui.exportTransparent,
+      includeGuides: false,
+      includeArt: ui.exportArt,
+      includeBleed: bleed,
+      includeCropMarks: bleed && ui.cropMarks,
+      widthAttr: `${outMm}mm`,
+      heightAttr: `${outMm}mm`,
+      forVectorExport: true,
+    });
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `${s.titleText}_${s.badgeNum}_${tag}.svg`
+    );
+    notifyStandaloneSvgExport(svg, `Downloaded ${tag} SVG`);
+  });
+
+  const psdCmykEl = document.getElementById('chkPsdCmyk');
+  if (psdCmykEl) {
+    psdCmykEl.addEventListener('change', (e) => {
+      ui.psdCmyk = e.target.checked;
+      commitHistoryNow();
+    });
+  }
+
+  bindExportClick('btnExpStickerPsd', 'Building PSD…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const s = stickers[ui.activeIdx];
+    const mm = getStickerMm();
+    const bleed = !!ui.stickerBleed;
+    const tag = bleed ? `bleed_${mm + 4}mm` : `${mm}mm`;
+    const modeTag = ui.psdCmyk !== false ? 'CMYK_SpotWhite' : 'RGB';
+    toast(
+      ui.psdCmyk !== false
+        ? 'Building 4-channel CMYK Photoshop (.PSD) with Spot White channel & CutContour…'
+        : 'Building layered RGB Photoshop (.PSD) with Spot White & CutContour…'
+    );
+    const blob = await makeStickerPsdBlob(ui.activeIdx, res);
+    downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${tag}_${modeTag}_Layered.psd`);
+    toast(ui.psdCmyk !== false ? 'Downloaded CMYK + Spot White PSD' : 'Downloaded Layered RGB Sticker PSD');
+  });
+
+  bindExportClick('btnExpWhiteMaskPng', 'Generating…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const s = stickers[ui.activeIdx];
+    toast(`Generating Spot White mask (${ui.chokeMm.toFixed(2)}mm choke)…`);
+    const blob = await makeWhiteUnderbasePng(ui.activeIdx, res, ui.chokeMm);
+    downloadBlob(blob, `${s.titleText}_${s.badgeNum}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`);
+    toast('Downloaded White Underbase Mask PNG');
+  });
+
+  bindExportClick('btnExpStickerBackPng', 'Building…', async () => {
+    const s = stickers[ui.activeIdx];
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const blob = await makeStickerBackPng(ui.activeIdx, res, !!ui.stickerBleed);
+    await shareOrDownloadBlob(blob, `${pressName(s, ui.activeIdx)}_SealBack_${getStickerMm()}mm.png`);
+    toast('Downloaded Seal Back PNG');
+  });
+  bindExportClick('btnExpStickerBackSvg', 'Building…', async () => {
+    const s = stickers[ui.activeIdx];
+    const stMm = getStickerMm();
+    const outMm = ui.stickerBleed ? stMm + 4 : stMm;
+    const svg = await makeStickerBackSvg(ui.activeIdx, 'expstbsvg-', {
+      includeBleed: !!ui.stickerBleed,
+      includeGuides: false,
+      includeCropMarks: !!ui.stickerBleed && ui.cropMarks,
+      widthAttr: `${outMm}mm`,
+      heightAttr: `${outMm}mm`,
+      forVectorExport: true,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${pressName(s, ui.activeIdx)}_SealBack_${stMm}mm.svg`);
+    notifyStandaloneSvgExport(svg, 'Downloaded Seal Back SVG');
+  });
+  bindExportClick('btnExpWhiteMaskSvg', 'Generating…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    const s = stickers[ui.activeIdx];
+    const mm = getStickerMm();
+    toast(`Generating Spot White SVG (${ui.chokeMm.toFixed(2)}mm choke)…`);
+    const svg = await makeWhiteUnderbaseSvg(ui.activeIdx, res, ui.chokeMm);
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `${s.titleText}_${s.badgeNum}_SpotWhite_${mm}mm.svg`
+    );
+    toast('Downloaded White Underbase Mask SVG');
+  });
+
+  bindExportClick('btnExpAllStickersZip', 'Building ZIP…', async () => {
+    await ensureLib('JSZip', 'vendor/jszip.min.js');
+    if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 2048;
+    toast('Building Seals ZIP…');
+    const zip = new JSZip();
+    for (let i = 0; i < stickers.length; i++) {
+      const s = stickers[i];
+      const base = pressName(s, i);
+      const mm = getStickerMm();
+      const bleed = !!ui.stickerBleed;
+      const outMm = bleed ? mm + 4 : mm;
+      const tag = bleed ? `bleed_${outMm}mm` : `${mm}mm`;
+      zip.file(`${base}_${tag}_${res}px.png`, await makeStickerPng(i, res, bleed));
+      zip.file(
+        `${base}_${tag}.svg`,
+        await makeStickerSvg(i, `zs${i}-`, {
+          includeBackdrop: !ui.exportTransparent,
+          includeGuides: false,
+          includeArt: ui.exportArt,
+          includeBleed: bleed,
+          includeCropMarks: bleed && ui.cropMarks,
+          widthAttr: `${outMm}mm`,
+          heightAttr: `${outMm}mm`,
+          forVectorExport: true,
+        })
+      );
+      zip.file(
+        `white_underbase/${base}_SpotWhite_${ui.chokeMm.toFixed(2)}mm.png`,
+        await makeWhiteUnderbasePng(i, res, ui.chokeMm, bleed)
+      );
+      if (typeof makeStickerBackPng === 'function') {
+        zip.file(`seal_backs/${base}_SealBack_${tag}_${res}px.png`, await makeStickerBackPng(i, res, bleed));
+      }
+      if (typeof makeStickerBackSvg === 'function') {
+        zip.file(
+          `seal_backs/${base}_SealBack_${tag}.svg`,
+          await makeStickerBackSvg(i, `zsb${i}-`, {
+            includeBleed: bleed,
+            includeGuides: false,
+            includeCropMarks: bleed && ui.cropMarks,
+            widthAttr: `${outMm}mm`,
+            heightAttr: `${outMm}mm`,
+            forVectorExport: true,
+          })
+        );
+      }
+    }
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_Seals_${res}px.zip`);
+    toast('Downloaded Seals ZIP');
+  });
+
+  // Backing Card exports
+  bindExportClick('btnExpFrontPng', 'Rendering…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast('Embedding fonts & rendering Front PNG…');
+    downloadBlob(await makeCardPng('front', dpi, bleed), `${slug}_Card_Front_${dpi}dpi.png`);
+    toast('Downloaded Card Front PNG');
+  });
+
+  bindExportClick('btnExpBackPng', 'Rendering…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast('Embedding fonts & rendering Back PNG…');
+    downloadBlob(await makeCardPng('back', dpi, bleed), `${slug}_Card_Back_${dpi}dpi.png`);
+    toast('Downloaded Card Back PNG');
+  });
+
+  bindExportClick('btnExpFrontSvg', 'Building…', async () => {
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const mmW = bleed ? '69mm' : '63mm';
+    const mmH = bleed ? '94mm' : '88mm';
+    const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const svg = await makeCardSvg('front', 'expcfsvg-', {
+      includeBleed: bleed,
+      includeGuides: false,
+      includeCropMarks: ui.cropMarks,
+      showSleeve: false,
+      widthAttr: mmW,
+      heightAttr: mmH,
+      forVectorExport: true,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_Card_Front_${tag}.svg`);
+    notifyStandaloneSvgExport(svg, 'Downloaded Card Front SVG');
+  });
+
+  bindExportClick('btnExpBackSvg', 'Building…', async () => {
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const mmW = bleed ? '69mm' : '63mm';
+    const mmH = bleed ? '94mm' : '88mm';
+    const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const svg = await makeCardSvg('back', 'expcbsvg-', {
+      includeBleed: bleed,
+      includeGuides: false,
+      includeCropMarks: ui.cropMarks,
+      widthAttr: mmW,
+      heightAttr: mmH,
+      forVectorExport: true,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_Card_Back_${tag}.svg`);
+    notifyStandaloneSvgExport(svg, 'Downloaded Card Back SVG');
+  });
+
+  bindExportClick('btnExpFrontPsd', 'Building…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building Card Front PSD (${dpi} DPI)…`);
+    const blob = await makeCardPsdBlob('front', dpi, bleed);
+    downloadBlob(blob, `${slug}_Card_Front_${dpi}dpi_${tag}.psd`);
+    toast('Downloaded Card Front PSD');
+  });
+
+  bindExportClick('btnExpBackPsd', 'Building…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building Card Back PSD (${dpi} DPI)…`);
+    const blob = await makeCardPsdBlob('back', dpi, bleed);
+    downloadBlob(blob, `${slug}_Card_Back_${dpi}dpi_${tag}.psd`);
+    toast('Downloaded Card Back PSD');
+  });
+
+  // 1:1 Home Proof Sheets & PDFs
+  const handleProofSheetExport = async () => {
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building 1:1 ${paperKey.toUpperCase()} Proof Sheet…`);
+    const pages = await buildHomeProofSheetPages(paperKey);
+    if (pages.length === 1) {
+      downloadBlob(
+        new Blob([pages[0]], { type: 'image/svg+xml;charset=utf-8' }),
+        `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}.svg`
+      );
+      toast('Downloaded 1:1 Proof Sheet (Print at 100% scale)');
+    } else {
+      pages.forEach((svg, idx) => {
+        downloadBlob(
+          new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+          `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}_p${idx + 1}.svg`
+        );
+      });
+      toast(`Downloaded ${pages.length} Proof Sheet SVGs (Print at 100% scale)`);
+    }
+  };
+  const handleProofSheetPrint = async () => {
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    await printHomeProofSheet(paperKey);
+  };
+  bindExportClick('btnExpProofSheetCard', 'Building…', handleProofSheetExport);
+  bindExportClick('btnExpProofSheetSticker', 'Building…', handleProofSheetExport);
+  bindExportClick('btnPrintProofSheetCard', 'Preparing…', handleProofSheetPrint);
+  bindExportClick('btnPrintProofSheetSticker', 'Preparing…', handleProofSheetPrint);
+
+  bindExportClick('btnExpCardPdf', 'Building PDF…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 600;
+    const bleed = document.getElementById('chkCardBleed').checked;
+    const tag = bleed ? 'bleed_69x94mm' : 'trim_63x88mm';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building 2-Page ${dpi} DPI Print PDF…`);
+    const blob = await makeCardPrintPdfBlob(dpi, bleed);
+    if (blob) {
+      downloadBlob(blob, `${slug}_Card_FrontBack_${dpi}dpi_${tag}.pdf`);
+      toast('Downloaded 2-Page Backing Card PDF');
+    }
+  });
+
+  const handleProofPdfExport = async () => {
+    const paperKey =
+      (document.getElementById('selProofPaper') && document.getElementById('selProofPaper').value) || 'a4';
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building exact 1:1 ${paperKey.toUpperCase()} Proof PDF…`);
+    const blob = await makeHomeProofPdfBlob(paperKey);
+    if (blob) {
+      downloadBlob(blob, `${slug}_ProofSheet_1to1_${paperKey.toUpperCase()}.pdf`);
+      toast('Downloaded 1:1 Proof Sheet PDF');
+    }
+  };
+  bindExportClick('btnExpProofPdfCard', 'Building…', handleProofPdfExport);
+  bindExportClick('btnExpProofPdfSticker', 'Building…', handleProofPdfExport);
+
+  bindExportClick('btnExpGangCardsPdf', 'Building PDF…', async () => {
+    const dpi = parseInt(document.getElementById('selCardDpi').value, 10) || 300;
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const paper = getGangPaperSpec();
+    const cols = Math.max(1, Math.floor((paper.w - 12) / 63));
+    const rows = Math.max(1, Math.floor((paper.h - 12) / 88));
+    const perSheet = cols * rows;
+    toast(`Building ${paper.label} Gang-Run PDF (${perSheet} Backing Cards)…`);
+    const blob = await makeGangRunCardsPdfBlob(Math.min(300, dpi));
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_${paper.label.replace(/\s+/g, '')}_${perSheet}Cards.pdf`);
+      toast(`Downloaded ${paper.label} Gang-Run Cards PDF`);
+    }
+  });
+
+  bindExportClick('btnExpGangStickersPdf', 'Building PDF…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 1024;
+    const mm = getStickerMm();
+    const withWhite = ui.gangStickerWhitePage !== false;
+    const withBack = !!ui.gangStickerBackPage;
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Building ${getGangPaperSpec().label} Gang-Run PDF (${mm}mm Seals)…`);
+    const blob = await makeGangRunStickersPdfBlob(res, withWhite, undefined, withBack);
+    if (blob) {
+      const parts = [];
+      if (withWhite) parts.push('SpotWhite');
+      if (withBack) parts.push('DuplexBack');
+      const suffix = parts.length ? '_Color+' + parts.join('+') : '';
+      downloadBlob(blob, `${slug}_GangRun_${getGangPaperSpec().label}_${mm}mm${suffix}.pdf`);
+      toast(`Downloaded ${getGangPaperSpec().label} Gang-Run (${mm}mm) PDF`);
+    }
+  });
+
+  bindExportClick('btnExpGangStickerBacksPdf', 'Building PDF…', async () => {
+    const res = parseInt(document.getElementById('selStickerRes').value, 10) || 1024;
+    const mm = getStickerMm();
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const paper = getGangPaperSpec();
+    toast(`Building mirrored ${paper.label} Ura-Seal Backs PDF (${mm}mm)…`);
+    const blob = await makeGangRunStickerBacksPdfBlob(res);
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_MirroredBacks_${paper.label}_${mm}mm.pdf`);
+      toast(`Downloaded Mirrored Seal Backs (${paper.label}) PDF`);
+    }
+  });
+
+  // Promo Video & Series Lineup
+  const getPromoViewTag = (v) => (v === 1 ? 'CardKit' : v === 2 ? 'FullKit' : v === 3 ? 'FrontBackFlip' : v === 4 ? 'PackReveal' : 'Seal');
+  bindExportClick('btnExpPromoVideo', 'Rendering 3s…', async () => {
+    const s = stickers[ui.activeIdx];
+    const withTilt = document.getElementById('chkVideoTilt').checked;
+    const view = parseInt(document.getElementById('selPromoView')?.value || '0', 10) || 0;
+    toast('Rendering 3s foil shimmer clip…');
+    const blob = await exportPromoVideoWebm(ui.activeIdx, withTilt, view);
+    if (blob) {
+      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${getPromoViewTag(view)}_Shimmer_${s.holoStyle || 'prism'}.webm`);
+      toast('Downloaded 3s Shimmer Clip (.WebM)');
+    }
+  });
+
+  bindExportClick('btnExpPromoGif', 'Encoding GIF…', async () => {
+    const s = stickers[ui.activeIdx];
+    const withTilt = document.getElementById('chkVideoTilt').checked;
+    const view = parseInt(document.getElementById('selPromoView')?.value || '0', 10) || 0;
+    toast('Encoding looping shimmer GIF (24 frames)…');
+    const blob = await exportPromoGif(ui.activeIdx, withTilt, view);
+    if (blob) {
+      downloadBlob(blob, `${s.titleText}_${s.badgeNum}_${getPromoViewTag(view)}_Shimmer_${s.holoStyle || 'prism'}.gif`);
+      toast('Downloaded Looping Shimmer GIF');
+    }
+  });
+
+  bindExportClick('btnExpSeriesLineup', 'Rendering…', async () => {
+    const aspect = document.getElementById('selLineupAspect').value || '4:5';
+    const incCard = document.getElementById('chkLineupCard').checked;
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    toast(`Rendering ${aspect} Full Series Lineup PNG…`);
+    const blob = await exportSeriesLineupPng(aspect, incCard);
+    downloadBlob(blob, `${slug}_Series_Lineup_${aspect.replace(':', 'x')}.png`);
+    toast('Downloaded Full Series Lineup PNG');
+  });
+
+  // Pre-flight & Release Kit
+  bindExportClick('btnPreflightCheck1', 'Checking…', runPreflightPrintCheck);
+  document.getElementById('btnClosePreflight').addEventListener('click', () => {
+    document.getElementById('preflightModal').classList.add('hidden');
+  });
+  bindExportClick('btnPreflightProceed', 'Building Kit…', async () => {
+    document.getElementById('preflightModal').classList.add('hidden');
+    await exportCompleteReleaseKit();
+  });
+
+  // Header Card & Ofuda Strip exports (dynamic preset sizing + Gang-Run A4 + Layered PSD)
+  const doExportHeaderPng = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    toast(`Rendering ${tag} Header Card PNG (300 DPI)…`);
+    downloadBlob(await makeHeaderCardPng(300, bleed), `${slug}_HeaderCard_${tag}_300dpi.png`);
+    toast('Downloaded Header Card PNG');
+  };
+  const doExportHeaderSvg = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    toast('Building Header Card SVG…');
+    const svg = await makeHeaderCardSvg('exphcs-', {
+      includeGuides: false,
+      includeBleed: bleed,
+      includeCropMarks: ui.cropMarks,
+      widthAttr: `${w}mm`,
+      heightAttr: `${h}mm`,
+      forVectorExport: true,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_HeaderCard_${tag}.svg`);
+    notifyStandaloneSvgExport(svg, 'Downloaded Header Card SVG');
+  };
+  const doExportHeaderPdf = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    toast(`Building ${tag} Header Card PDF…`);
+    const pxW = Math.round((w / 25.4) * 300),
+      pxH = Math.round((h / 25.4) * 300);
+    const svg = await makeHeaderCardSvg('exphcpdf-', {
+      includeGuides: false,
+      includeBleed: bleed,
+      includeCropMarks: ui.cropMarks,
+      widthAttr: `${pxW}px`,
+      heightAttr: `${pxH}px`,
+    });
+    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Header Card`, bleed ? 3 : 0);
+    if (blob) {
+      downloadBlob(blob, `${slug}_HeaderCard_${tag}_300dpi.pdf`);
+      toast('Downloaded Header Card PDF');
+    }
+  };
+  const doExportHeaderPsd = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    toast(`Building Layered Header Card PSD (${tag} · 300 DPI)…`);
+    const blob = await makeHeaderCardPsdBlob(300, bleed);
+    downloadBlob(blob, `${slug}_HeaderCard_${tag}_Layered.psd`);
+    toast('Downloaded Layered Header Card PSD');
+  };
+  const doExportGangHeaderPdf = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    toast(`Building A4 Gang-Run PDF (${d.w}×${d.h}mm Header Cards)…`);
+    const paperKey = ui.gangPaper || 'a4';
+    const blob = await makeGangRunHeaderCardsPdfBlob(300, bleed, paperKey);
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_${paperKey.toUpperCase()}_HeaderCards_${d.w}x${d.h}mm.pdf`);
+      toast('Downloaded Header Cards A4 Gang-Run PDF');
+    }
+  };
+
+  bindExportClick('btnExpHeaderPng', 'Rendering…', doExportHeaderPng);
+  bindExportClick('btnExpHeaderSvg', 'Building…', doExportHeaderSvg);
+  bindExportClick('btnExpHeaderPdf', 'Building…', doExportHeaderPdf);
+  bindExportClick('btnExpHeaderPsd', 'Building…', doExportHeaderPsd);
+  bindExportClick('btnExpGangHeaderPdf', 'Building…', doExportGangHeaderPdf);
+
+  bindExportClick('btnExpBatchColorwaysZip', 'Building ZIP…', async () => {
+    const raw = (document.getElementById('hcBatchColorways')?.value || '').trim();
+    const tags = raw
+      .split(/[,\n]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (!tags.length) return toast('Enter at least one colorway tag');
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const d = getHeaderCardDims();
+    const bleed = !!ui.packBleed;
+    const w = bleed ? d.w + 6 : d.w,
+      h = bleed ? d.h + 6 : d.h;
+    const sizeTag = bleed ? `bleed_${w}x${h}mm` : `${d.w}x${d.h}mm`;
+    await ensureLib('JSZip', 'vendor/jszip.min.js');
+    if (typeof JSZip === 'undefined') return toast('JSZip unavailable');
+    const zip = new JSZip();
+    const origColorway = card.hcColorway;
+    try {
+      toast(`Building ${tags.length} colorway header cards (${sizeTag})…`);
+      for (let i = 0; i < tags.length; i++) {
+        card.hcColorway = tags[i];
+        const safeTag = sanitizeFilenameSlug(tags[i], `run_${i + 1}`);
+        const svg = await makeHeaderCardSvg(`bhc${i}-`, {
+          includeGuides: false,
+          includeBleed: bleed,
+          includeCropMarks: ui.cropMarks,
+          widthAttr: `${w}mm`,
+          heightAttr: `${h}mm`,
+          forVectorExport: true,
+        });
+        zip.file(`svg/${slug}_Header_${safeTag}_${sizeTag}.svg`, svg);
+        zip.file(
+          `png_300dpi/${slug}_Header_${safeTag}_${sizeTag}_300dpi.png`,
+          await makeHeaderCardPng(300, bleed)
+        );
+      }
+    } finally {
+      card.hcColorway = origColorway;
+    }
+    downloadBlob(await zip.generateAsync({ type: 'blob' }), `${slug}_HeaderCards_Colorways_${sizeTag}.zip`);
+    toast(`Downloaded ${tags.length} colorway headers (.ZIP)`);
+  });
+
+  bindExportClick('btnExpOfudaPng', 'Rendering…', async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Rendering ${tag} Ofuda Strip PNG (300 DPI)…`);
+    downloadBlob(await makeOfudaStripPng(300, bleed), `${slug}_OfudaStrip_${tag}_300dpi.png`);
+    toast('Downloaded Ofuda Strip PNG');
+  });
+  bindExportClick('btnExpOfudaPdf', 'Building…', async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const w = bleed ? od.w + 6 : od.w,
+      h = bleed ? od.h + 6 : od.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${w}x${h}mm`;
+    toast(`Building ${tag} Ofuda Strip PDF…`);
+    const pxW = Math.round((w / 25.4) * 300),
+      pxH = Math.round((h / 25.4) * 300);
+    const svg = await makeOfudaStripSvg('expofpdf-', {
+      includeGuides: false,
+      includeBleed: bleed,
+      includeCropMarks: ui.cropMarks,
+      widthAttr: `${pxW}px`,
+      heightAttr: `${pxH}px`,
+    });
+    const blob = await makeSinglePagePdfFromSvg(svg, w, h, 300, `${slug} Ofuda Strip`, bleed ? 3 : 0);
+    if (blob) {
+      downloadBlob(blob, `${slug}_OfudaStrip_${tag}_300dpi.pdf`);
+      toast('Downloaded Ofuda Strip PDF');
+    }
+  });
+  const doExportGangOfudaPdf = async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const paper = getGangPaperSpec();
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Building ${paper.label} Gang-Run PDF (${tag} Ofuda Strips)…`);
+    const blob = await makeGangRunOfudaPdfBlob(300, bleed);
+    if (blob) {
+      downloadBlob(blob, `${slug}_GangRun_Ofuda_${paper.label}_${tag}.pdf`);
+      toast(`Downloaded ${paper.label} Gang-Run Ofuda PDF`);
+    }
+  };
+  bindExportClick('btnExpGangOfudaPdf', 'Building PDF…', doExportGangOfudaPdf);
+  bindExportClick('btnExpGangOfudaPdf2', 'Building PDF…', doExportGangOfudaPdf);
+
+  bindExportClick('btnExpOfudaPsd', 'Building PSD…', async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const tag = bleed ? `bleed_${od.w + 6}x${od.h + 6}mm` : `${od.w}x${od.h}mm`;
+    toast(`Building layered ${tag} Ofuda Strip PSD (300 DPI)…`);
+    const blob = await makeOfudaPsdBlob(300, bleed);
+    if (blob) {
+      downloadBlob(blob, `${slug}_OfudaStrip_${tag}_300dpi.psd`);
+      toast('Downloaded Layered Ofuda Strip PSD');
+    }
+  });
+
+  document.getElementById('btnOpenExportWizard')?.addEventListener('click', () => {
+    document.getElementById('menuExportPopover')?.hidePopover?.();
+    if (typeof openExportWizard94 === 'function') openExportWizard94();
+  });
+
+  bindExportClick('btnExpOfudaSvg', 'Building…', async () => {
+    const slug = sanitizeFilenameSlug(card.brandLeft, 'SOFUBI');
+    const bleed = !!ui.packBleed;
+    const od = typeof getOfudaDims === 'function' ? getOfudaDims() : { w: 30, h: 110 };
+    const w = bleed ? od.w + 6 : od.w,
+      h = bleed ? od.h + 6 : od.h;
+    const tag = bleed ? `bleed_${w}x${h}mm` : `${w}x${h}mm`;
+    toast('Building Ofuda Strip SVG…');
+    const svg = await makeOfudaStripSvg('expofs-', {
+      includeGuides: false,
+      includeBleed: bleed,
+      includeCropMarks: ui.cropMarks,
+      widthAttr: `${w}mm`,
+      heightAttr: `${h}mm`,
+      forVectorExport: true,
+    });
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${slug}_OfudaStrip_${tag}.svg`);
+    notifyStandaloneSvgExport(svg, 'Downloaded Ofuda Strip SVG');
+  });
+
+  bindExportClick('btnExpReleaseKit1', 'Building Kit…', exportCompleteReleaseKit);
+}

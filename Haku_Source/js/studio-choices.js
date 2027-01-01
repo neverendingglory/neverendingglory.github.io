@@ -1,0 +1,262 @@
+'use strict';
+
+// Selects remain the binding points for saved projects, Quick Edit and undo.
+const studioSamples = new Map();
+const letteringTargets = {
+  sTitleFont: ['Monster name', () => labEl('sTitleText').value || 'HAKU'],
+  sKanjiFont: ['Japanese seal', () => labEl('sKanjiText').value || '鬼'],
+  sBadgeFont: ['Number badge', () => labEl('sBadgePrefix').value + labEl('sBadgeNum').value || '01']
+};
+
+function setStudioChoice(source, value) {
+  source.value = value;
+  source.dispatchEvent(new Event('change', {bubbles:true}));
+  syncStudioChoices();
+}
+
+function installLetteringBrowser() {
+  const dialog = document.createElement('dialog');
+  dialog.id = 'letteringBrowser';
+  dialog.setAttribute('aria-labelledby','typeTarget');
+  dialog.innerHTML = '<header><h2 id="typeTarget"></h2><button type="button">Close</button></header>' +
+    '<div class="fontActions"><label><input type="checkbox" checked> Compatible fonts</label>' +
+    '<button type="button">Import font…</button></div><p>TTF, OTF, WOFF or WOFF2. Imported fonts are embedded in the project.</p>' +
+    '<div class="choiceGrid"></div>';
+  document.body.append(dialog);
+  const grid = dialog.lastElementChild;
+  const compatible = dialog.querySelector('input');
+  const upload = labEl('inpLocalFont');
+  const sizes = document.createElement('summary');
+  window._attachGallerySizePills(sizes);
+  dialog.querySelector('.fontActions').append(...sizes.childNodes);
+  let source, observer;
+  function paint() {
+    observer?.disconnect();
+    const sample = letteringTargets[source.id][1]();
+    const catalogue = getAllLetteringFonts38();
+    grid.replaceChildren();
+    const load = node => {
+      const font = findFont(node.dataset.family, [...LOCAL_FONTS,...TITLE_FONTS,...KANJI_FONTS,...BADGE_FONTS]);
+      if (font) ensureFontLoaded(font,sample).catch(() => { node.title = 'Font unavailable. Showing a fallback.'; });
+    };
+    if ('IntersectionObserver' in window) observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        load(entry.target);
+      }
+    }, {root:dialog});
+    for (const opt of source.options) {
+      const entry = catalogue.find(f => f.family === opt.value);
+      const coverage = checkFontGlyphCoverage38(entry, sample);
+      if (!coverage.ok && compatible.checked && opt.value !== source.value) continue;
+      const btn = makeLabButton(opt.text, () => {
+        dialog.close();
+        setStudioChoice(source,opt.value);
+        recordRecentFont38(opt.value);
+      });
+      btn.dataset.family = opt.value;
+      btn.setAttribute('aria-pressed',String(opt.selected));
+      const line = document.createElement('span');
+      line.style.fontFamily = JSON.stringify(opt.value);
+      line.style.fontWeight = entry?.weight || 400;
+      line.textContent = sample;
+      btn.prepend(line);
+      if (!coverage.ok || !entry || entry.isCustom) {
+        const note = document.createElement('small');
+        note.textContent = coverage.reason || 'Glyph coverage unknown. Fallback possible.';
+        btn.append(note);
+      }
+      grid.append(btn);
+      if (observer) observer.observe(btn);
+      else load(btn);
+    }
+  }
+  compatible.onchange = paint;
+  dialog.onclose = () => observer?.disconnect();
+  dialog.querySelector('header button').onclick = () => dialog.close();
+  dialog.querySelector('.fontActions button').onclick = () => {
+    upload.dataset.fontTarget = source.id;
+    upload.value = '';
+    upload.click();
+  };
+  upload.addEventListener('change', () => { if (upload.files.length) dialog.close(); });
+  for (const [id,[name,sample]] of Object.entries(letteringTargets)) {
+    const field = labEl(id);
+    field.hidden = true;
+    const browse = () => {
+      source = field;
+      labEl('typeTarget').textContent = tUi(name)+' · '+tUi('Choose font');
+      dialog.showModal();
+      paint();
+      grid.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    };
+    const isTitle = id === 'sTitleFont';
+    if (isTitle) field.browseFonts = browse;
+    const trigger = makeLabButton('', isTitle ? () => openCreateChoice('createNameFont') : browse);
+    trigger.className = isTitle ? 'createJump' : 'typeChoice';
+    trigger.dataset.choiceFor = id;
+    field.after(trigger);
+    studioSamples.set(id, () => {
+      if (isTitle) {
+        trigger.textContent = tUi('Font')+' · '+field.value+' → '+tUi('Create')+' / '+tUi('Creature');
+        return;
+      }
+      const line = document.createElement('span');
+      line.textContent = sample();
+      line.style.fontFamily = JSON.stringify(field.value);
+      line.style.fontWeight = findFont(field.value,[...LOCAL_FONTS,...TITLE_FONTS,...KANJI_FONTS,...BADGE_FONTS])?.weight || 400;
+      trigger.replaceChildren(line,field.value+' · Browse');
+    });
+  }
+}
+
+function studioGalleryLabel(id, panel, label) {
+  const source = labEl(id);
+  source.hidden = true;
+  const summary = panel.querySelector('summary');
+  summary.dataset.choiceFor = id;
+  studioSamples.set(id, () => {
+    const option = source.selectedOptions[0];
+    const value = option?.value || '';
+    const key = value === 'match' ? labEl('sBorderStyle').value : value;
+    const text = label+' · '+(option?.text || 'Choose');
+    summary.dataset.selected = value;
+    if (summary.dataset.renderKey === key+text && summary.textContent === text) return;
+    summary.dataset.renderKey = key+text;
+    summary.replaceChildren(text);
+  });
+}
+
+function installStudioStudies(sourceId, name, options) {
+  const source = labEl(sourceId);
+  const host = options.anchor || source;
+  const gallery = document.createElement('details');
+  gallery.className = 'pressFine';
+  gallery.innerHTML = '<summary></summary><div class="choiceGrid"></div>';
+  host.after(gallery);
+  const grid = gallery.lastElementChild;
+  if (!options.effects) studioGalleryLabel(sourceId,gallery,name);
+  else gallery.firstElementChild.textContent = name;
+  let generation = 0;
+  gallery.ontoggle = async () => {
+    const seq = ++generation;
+    grid.replaceChildren();
+    if (!gallery.open) return;
+    const base = {...stickers[ui.activeIdx]};
+    const list = options.effects || Array.from(source.options, opt => [opt.text,opt.value]);
+    for (const [label,value] of list) {
+      if (seq !== generation || !gallery.open) return;
+      const patch = options.patch(value);
+      if (!patch) continue;
+      const draft = {...base,...patch};
+      const button = makeLabButton(label, () => {
+        if (options.effects) {
+          Object.assign(stickers[ui.activeIdx],patch);
+          commitHistoryNow();
+          syncAllControls();
+          renderStage();
+        } else setStudioChoice(source,value);
+        gallery.open = false;
+        gallery.firstElementChild.focus();
+      });
+      button.setAttribute('aria-pressed', String(options.effects
+        ? Object.keys(patch).every(k => patch[k] === base[k]) : source.value === value));
+      if (options.vinyl) {
+        const img = document.createElement('img');
+        img.alt = '';
+        const url = await processHeadArt(draft,true);
+        if (seq !== generation || !gallery.open) return;
+        if (url) { img.src = url; button.prepend(img); }
+      } else {
+        const art = createSvgNode(labPreview(draft));
+        if (options.effects) {
+          const y = Math.max(0,Math.min(600,(draft.titleY || 188)-200));
+          art.setAttribute('viewBox','0 '+y+' 1000 400');
+        }
+        art.setAttribute('aria-hidden','true');
+        button.prepend(art);
+      }
+      if (options.swatches) button.append(inkStudyStrip(draft));
+      grid.append(button);
+      if (grid.childElementCount % 4 === 0) await new Promise(requestAnimationFrame);
+    }
+  };
+}
+
+function syncStudioChoices() {
+  if (!studioSamples.size) return;
+  const current = stickers[ui.activeIdx];
+  const pane = labEl('stickerPanes');
+  if (pane.samplePlate !== current) {
+    pane.samplePlate = current;
+    for (const detail of pane.querySelectorAll('details[open]:has(.choiceGrid),details.visual-gallery[open]')) detail.open = false;
+  }
+  for (const paint of studioSamples.values()) paint();
+  const saved = labEl('sStylePresetSelect').value !== '';
+  for (const id of ['btnDelStylePreset','btnApplyStylePreset','btnApplyStylePresetAll']) labEl(id).disabled = !saved;
+  const vertical = labEl('sTategakiSide').value;
+  labEl('sTategakiText').hidden = vertical === 'none';
+  labEl('sPlateText').hidden = !labEl('sShowPlate').checked;
+  for (const [id,value] of [
+    ['sTitleText',labEl('sTitleText').value],
+    ['sCrestMode',labEl('sCrestMode').value === 'kanji' ? labEl('sKanjiText').value : labEl('sCrestMode').selectedOptions[0]?.text],
+    ['sBadgeNum',letteringTargets.sBadgeFont[1]()],
+    ['sShowPlate',labEl('sShowPlate').checked ? labEl('sPlateText').value : 'Off'],
+    ['sTategakiSide',vertical === 'none' ? 'Off' : labEl('sTategakiText').value]
+  ]) {
+    const head = labEl(id).closest('.folio-card')?.querySelector('.folio-collapse-btn');
+    if (head) head.dataset.current = value || '';
+  }
+}
+
+function installStudioChoices() {
+  installLetteringBrowser();
+  mountStudioSampleRows();
+  for (const [key,id] of [['shape','sDieCutShape']]) {
+    const jump = labEl(key+'Jump');
+    // While mounted in Create these selects no longer bubble to stickerPanes.
+    labEl(key+'Picker').addEventListener('change',syncStudioChoices);
+    jump.onclick = () => openCreateChoice(key+'Picker');
+    studioSamples.set(key+'Jump', () => {
+      jump.textContent = (labEl(id).selectedOptions[0]?.text || '')+' → '+tUi('Create')+' / '+tUi('Design');
+    });
+  }
+  for (const [id,panel,name] of [
+    ['sCrestShape',labEl('hankoVisualBrowser73'),'Frame'],
+    ['sKamonType',labEl('crestVisualBrowser73'),'Crest'],
+  ]) studioGalleryLabel(id,panel,name);
+  for (const [id,name,key] of [
+    ['sBorderFill','Fill','borderFill'],['sTitleFill','Title fill','titleFill'],
+    ['sCenterFillMode','Centre fill','centerFillMode'],
+    ['sStarburstMode','Rays and speedlines','starburstMode'],['sArtVinylFilter','Finish','artVinylFilter']
+  ]) installStudioStudies(id,name,{patch:value => ({[key]:value}),vinyl:key === 'artVinylFilter',swatches:key === 'titleFill'});
+  labEl('sStylePresetSelect').addEventListener('change',syncStudioChoices);
+  installStudioStudies('sKasaneSelect','Series inks',{
+    anchor:labEl('sKasaneSelect').parentElement, swatches:true,
+    patch:key => {
+      const plates = KASANE_SETS.find(item => item.id === key)?.plates;
+      return plates?.[ui.activeIdx % plates.length];
+    }
+  });
+  installStudioStudies('letteringStudies','Lettering effects',{
+    effects:[['Gold relief',{titleFill:'gold',extrude:20,outline:12}],
+      ['Manga dots',{titleFill:'gradient',titleHalftone:true,extrude:8}],
+      ['Vintage print',{plateShift:4,titleJitter:true,inkBleed:true}]],
+    patch:effect => effect
+  });
+  labEl('letteringStudies').remove();
+  labEl('presetPicker').querySelector('summary').textContent = tUi('Lettering presets');
+  for (const id of ['sKasaneSelect']) {
+    const row = labEl(id).parentElement;
+    row.before(row.nextElementSibling);
+  }
+  const pane = labEl('stickerPanes');
+  pane.addEventListener('change',syncStudioChoices);
+  pane.addEventListener('input',e => {
+    if (e.target.type === 'text') syncStudioChoices();
+  });
+  pane.addEventListener('click', e => {
+    if (e.target.closest('[data-kchip]')) syncStudioChoices();
+  });
+  document.querySelectorAll('.stab-btn').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.stab === 'colors')));
+}

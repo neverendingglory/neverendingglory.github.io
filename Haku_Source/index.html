@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="washi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5EFE3" />
+  <meta name="description" content="Free browser-based prepress studio for Japanese jisaku prism seals (48-60mm), 63x88mm backing cards, and sofubi bag header cards." />
+  <meta property="og:title" content="Haku Press Studio — Sofubi Prism Seal &amp; Header Card Press" />
+  <meta property="og:description" content="Design 48-60mm Japanese jisaku prism seals, 63x88mm backing cards, folded sofubi bag headers, and print-ready Spot White masks locally in your browser." />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Haku Press Studio jisaku prism seal and backing card designs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://neverendingglory.github.io/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://neverendingglory.github.io/og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script id="manifestLoader">if(location.protocol==='http:'||location.protocol==='https:'){var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);}</script>
+  <title>Haku Press Studio — Sofubi Prism Seal &amp; Backing Card Press</title>
+
+  <link rel="stylesheet" href="vendor/layout.css" />
+  <link rel="stylesheet" href="vendor/coloris.min.css" />
+  <script defer src="vendor/coloris.min.js"></script>
+  <script defer src="vendor/embla-carousel.umd.js"></script>
+  <script defer src="vendor/floating-ui.core.umd.min.js"></script>
+  <script defer src="vendor/floating-ui.dom.umd.min.js"></script>
+  <script defer src="vendor/fuse.basic.min.js"></script>
+  <script defer src="vendor/wanakana.min.js"></script>
+  <script defer src="vendor/paths.js"></script>
+  <!-- Core startup libraries (heavy export/prepress libs load on demand via ensureLib) -->
+  <script defer src="vendor/qrcode.min.js"></script>
+  <script defer src="vendor/rough.js"></script>
+  <script defer src="vendor/JsBarcode.all.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="washi" class="bg-washi-ground text-sumi font-sans antialiased flex flex-col">
+
+  <a href="#deskFrame" class="skip-to-stage41">Skip to workbench stage</a>
+  <!-- if you're inspecting source: congrats, you found the secret chase pull. (no actual toy included) -->
+  <!-- Offscreen Font Probe for CJK Glyph Loading -->
+  <div id="fontProbe" aria-hidden="true">首鬼怪獣魔龍妖魂毒呪牙頭TOY01</div>
+
+  <!-- Header and mode switcher -->
+<header id="pressHeader">
+  <div id="headerTopBar">
+    <div class="headerBrandMark"><!-- Hanko stamp -->
+        <div class="w-7 h-7 rounded-[2px] bg-oxblood border border-oxblood-deep flex items-center justify-center text-washi-sheet font-serif font-extrabold text-sm leading-none shadow-[inset_0_0_0_2px_rgba(250,246,238,0.35)]" title="Haku (箔) — Metallic Foil Leaf">
+          箔
+        </div>
+        <div>
+          <h1 class="font-serif text-[14px] font-bold tracking-wide text-sumi flex items-center gap-2 leading-tight">
+            <span id="mastheadBrandTitle">Haku Press Studio</span>
+            <span class="hidden sm:inline-block font-mono text-[9px] font-medium uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">
+              Sofubi · Prism Seals
+            </span>
+          </h1>
+          <p id="mastheadSubTitle" class="hidden sm:block font-mono text-[9.5px] text-sumi-muted tracking-tight">63×88mm Backing Card (3mm Bleed) · 48–60mm Prism Seals · Vector Prepress</p>
+        </div>
+</div>
+    <div id="workspaceTabs" role="group" aria-label="Workspace">
+          <button type="button" data-workspace="Create">Create</button>
+          <button type="button" data-workspace="Studio" hidden>Seal editor</button>
+          <button type="button" data-workspace="Lab">Design Lab</button>
+          <button type="button" data-workspace="Finish">Finish</button>
+        </div>
+    <select hidden style="display:none" aria-label="Workspace" id="selWorkspace"><option value="Create">Create</option><option value="Studio">Studio</option><option value="Lab">Design Lab</option><option value="Finish">Finish</option></select>
+    <div id="headerActions">
+      <button id="btnMainUndo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Undo (Ctrl+Z)">↶ Undo</button>
+<button id="btnMainRedo" type="button" disabled class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-sumi hover:bg-washi-sheet disabled:opacity-35 disabled:pointer-events-none" title="Redo (Ctrl+Y)">↷ Redo</button>
+      <button popovertarget="menuFilesPopover" id="btnHeaderMenu" type="button" title="Projects, themes, artwork tools &amp; settings">Menu</button>
+      <select id="selStudioLang" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-1 text-[11px] font-mono font-semibold text-oxblood focus:outline-none focus:border-oxblood cursor-pointer" title="Interface Language (UI only — never alters artwork text)">
+          <option value="en">EN</option>
+          <option value="ja">日本語</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ko">한국어</option>
+          <option value="th">ไทย</option>
+        </select>
+      <button id="btnSaveJson" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Download complete project as a portable .JSON file">Save project</button>
+      <button popovertarget="menuExportPopover" id="btnHeaderExport" type="button" title="Export print-ready PNG, SVG, PDF, PSD &amp; ZIP files">Export</button>
+    </div>
+  </div>
+  <div id="headerModeStrip">
+    <div id="headerLabGroup" role="group" aria-label="Editing tools"><button type="button" class="ink-btn px-2 py-1 text-[11px]" id="btnLabSearch" aria-keyshortcuts="Control+k Meta+k" title="Search · Ctrl/⌘ K">Search</button>
+<button type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" id="btnLayers" title="Manage seal layers, extra motifs &amp; depth order">Layers</button>
+<button type="button" id="explore" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Explore instant design variations in Design Lab">Variations</button></div>
+    <button type="button" popovertarget="menuSeriesPopover" id="btnSeriesMenu" aria-controls="menuSeriesPopover"><span id="seriesNumber"></span><span id="seriesTitle"></span><span id="seriesCount"></span></button>
+    <div id="headerViewModes" role="group" aria-label="Product views"><button aria-label="Toggle sidebar" id="btnToggleSidebar" aria-controls="studioSidebar" aria-expanded="true" type="button" class="items-center px-2 py-1 rounded-[2px] text-[10.5px] font-mono font-semibold bg-washi-well text-sumi hover:border-sumi border border-brass-rule transition mr-0.5" title="Hide or show inspector sidebar (\)">◀ Panel</button><button id="btnModeKit" data-mode="kit" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-semibold tracking-wide transition bg-sumi text-washi-sheet border border-sumi" title="View prism seal alongside 63×88 mm backing card front &amp; back">
+          Full Kit (Seal + Card)
+        </button>
+        <button id="lblStickerModeBtn" data-mode="sticker" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Focus on the 48×48 mm prism seal face">
+          48×48 Seal
+        </button>
+        <button id="btnModeStickerBack" data-mode="sticker-back" title="48×48 mm ura-seal peel-off liner back" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+          Seal back
+        </button>
+        <button title="63 × 88 mm" id="btnModeCardFront" data-mode="card-front" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+          Card Front (63×88)
+        </button>
+        <button title="63 × 88 mm" id="btnModeCardBack" data-mode="card-back" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">
+          Card Back (63×88)
+        </button>
+        <button id="btnModeSpread" data-mode="spread" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="View 63×88 mm backing card front and back side-by-side">
+          Card Front &amp; Back
+        </button>
+        <button id="btnModeHeader" data-mode="header-card" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" aria-haspopup="dialog" title="Open Header Studio">
+          Header Card
+        </button>
+        <button id="btnModeOfuda" data-mode="ofuda" class="mode-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" aria-haspopup="dialog" title="Open Ofuda &amp; Senjafuda Studio">
+          Ofuda Strip
+        </button>
+    </div>
+    <button type="button" id="shelf90" class="ink-btn" aria-haspopup="dialog" aria-label="Favourites and recent designs" title="Favourites and recent designs">★</button>
+    <button id="btnShuffleStyle" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Shuffle both card faces. Sticker and Full Kit views also shuffle the active sticker.">Shuffle Style</button>
+  </div>
+  <div popover id="menuFilesPopover" class="header-popover">
+    <div id="phoneTools73" role="group" aria-label="Editing tools" hidden></div>
+    <strong class="menu-sec-lbl">Project</strong>
+    <button id="btnOpenStartScreen" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Open visual format launcher (Sticker, Full Kit, Bag Header, Projects)">Choose format…</button>
+    <button id="btnSaveJsonMobile" title="Download complete project as a portable .JSON file">Save project</button>
+    <button id="btnProjects" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Save &amp; switch between multiple toy line projects in IndexedDB">Projects</button>
+    <label class="ink-btn px-2 py-1 text-[11px] font-medium cursor-pointer">
+          <span id="lblLoadJsonText">Open project</span>
+          <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+    <button id="btnDownloadSelfContainedHtml" type="button" title="Save an offline copy with this project's artwork">Save portable HTML</button>
+    <button id="btnResetStudio" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-oxblood hover:bg-oxblood-wash" title="Clear autosave &amp; start a fresh studio project">New</button>
+    <hr>
+    <strong id="lblStageHeads" class="menu-sec-lbl">Artwork</strong>
+    <button id="btnMenuAssetLib89" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Browse artwork, logos, borders, crests, patterns, palettes &amp; materials in one visual library">Asset Library…</button>
+    <button id="btnStageAddHead" type="button" class="ink-btn-oxblood px-2 py-0.5 text-[10.5px] font-semibold" title="Upload artwork onto the active seal plate">+ Add Artwork</button>
+    <button id="btnStageBulkHeads" type="button" class="ink-btn-sumi px-2 py-0.5 text-[10.5px] font-semibold" title="Import multiple artwork files across series plates">+ Bulk Artwork</button>
+    <button id="btnStageJumpFilters" type="button" class="ink-btn px-2 py-0.5 text-[10.5px] font-medium" title="Jump to artwork cleanup, outline &amp; colour filters">Picker &amp; Filters</button>
+    <button id="btnRollNames" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Generate a fresh random sofubi store &amp; toy name">Roll Sofubi Name</button>
+    <span id="stageHeadStatus" class="font-mono text-[9.5px] text-sumi-muted hidden xl:inline">1 / 1 art</span>
+    <hr>
+    <strong class="menu-sec-lbl">Workbench</strong>
+    <details id="workbenchAppearance">
+      <summary id="appearanceSummary">Appearance</summary>
+    </details>
+    <button id="btnOpenQuickTour" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Take a 4-step guided walkthrough of the studio">Quick Tour…</button>
+    <button id="btnShowShortcuts" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi flex items-center justify-between gap-2" title="Keyboard &amp; Mouse Shortcuts (?)"><span>Keyboard Shortcuts</span><kbd class="kbd-hint">?</kbd></button>
+    <button id="btnOpenDiagnostics" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Inspect render performance, asset memory, and runtime errors">Diagnostics…</button>
+    <button id="btnClearCacheUpdate" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium text-sumi" title="Clear cached app files and reload the latest version (keeps saved projects)">Clear Cache &amp; Update</button>
+  </div>
+  <div popover id="menuExportPopover" class="header-popover">
+    <button data-files="art">Artwork files…</button>
+    <button data-files="ready">Print-ready files…</button>
+    <button data-files="promo">Social and promotional…</button>
+    <strong id="lblExportSticker"></strong>
+    <button data-output="btnExpStickerPng" id="btnQuickStickerPng" title="Download active seal as a high-resolution PNG">Seal PNG</button>
+    <button data-output="btnExpStickerSvg" id="btnQuickStickerSvg" title="Download active seal as a layered vector SVG">Seal SVG</button>
+    <strong id="lblExportCard"></strong>
+    <button data-output="btnExpFrontPng" id="btnQuickFrontPng" title="Download 63×88 mm backing card front PNG">Card front PNG</button>
+    <button data-output="btnExpBackPng" id="btnQuickBackPng" title="Download 63×88 mm backing card back PNG">Card back PNG</button>
+    <button data-output="btnExpCardPdf" id="btnQuickCardPdf" title="Download 2-page front &amp; back backing card PDF">Front + back PDF</button>
+    <strong id="lblExportSeries"></strong>
+    <button data-files="kit" id="btnQuickReleaseZip" title="Download complete print release package (.ZIP)">Release ZIP</button>
+    <button id="btnOpenExportWizard" type="button" class="ink-btn-oxblood px-2 py-1 text-[11px] font-semibold" title="Open step-by-step guided print &amp; social export wizard">Guided export</button>
+    <button id="btnExportSocialKit" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold" title="Download coordinated Instagram &amp; shop promo images (.ZIP)">Social Launch Kit (.ZIP)</button>
+    <button id="btnCopyStyleLink" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy a compact URL sharing colours, border, font, and foil (no images)">Copy Style Link</button>
+    <strong id="lblExportActive"></strong>
+    <button id="btnQuickExport" class="ink-btn-oxblood px-2.5 py-1 text-[11px] font-semibold tracking-wide" title="Export the currently displayed product as PNG">
+          Quick Export PNG
+        </button>
+<button id="btnCopyPng" type="button" class="ink-btn px-2 py-1 text-[11px] font-medium" title="Copy active plate PNG directly to clipboard">Copy PNG</button>
+<button id="btnSharePng" type="button" class="hidden ink-btn px-2 py-1 text-[11px] font-semibold text-oxblood" title="Share active plate PNG to Photos or apps">Share PNG</button>
+  </div>
+  <div popover id="menuSeriesPopover" class="header-popover" aria-labelledby="lblSeriesPlates">
+    <strong id="lblSeriesPlates" class="menu-sec-lbl">Series</strong>
+    <div id="seriesChoices" role="group" aria-labelledby="lblSeriesPlates"></div>
+    <div id="seriesStudioActions">
+      <button id="btnAddCard">Add new design</button>
+      <button id="btnDupCard">Duplicate current design</button>
+      <button id="btnManageSeries" aria-haspopup="dialog">Organise designs</button>
+    </div>
+    <div id="seriesPrintActions" hidden>
+      <button id="seriesRun">Print quantities and costs</button>
+      <button id="seriesSheets">Print gang-run sheets</button>
+      <button id="seriesKit">Export complete series kit</button>
+    </div>
+  </div>
+</header>
+  <dialog id="seriesManager" aria-labelledby="seriesHeading">
+    <div class="series-heading"><h2 id="seriesHeading">Organise designs</h2>
+      <button id="seriesDone" autofocus>Done</button>
+    </div>
+    <div id="seriesOrder"></div>
+    <div class="series-actions">
+      <button id="seriesEarlier">Move earlier</button>
+      <button id="seriesLater">Move later</button>
+      <button id="btnComparePair">Compare designs</button>
+      <button id="seriesNames">Edit series names</button>
+      <button id="btnRenumberCards">Renumber all designs from 01</button>
+      <button id="btnSyncAllCards">Apply style to other designs</button>
+      <button id="btnBatchImport">Import or export series data</button>
+    </div>
+    <details id="savedSealStyles" class="pressFine">
+      <summary>Saved seal styles</summary>
+<p>Saved seal styling only. Keeps the backing card unchanged.</p>
+              <div class="flex gap-1">
+                <input aria-label="Style name" id="sStylePresetName" type="text" maxlength="28" placeholder="Preset name (e.g. Showa Gold)" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" />
+                <button id="btnSaveStylePreset" type="button" class="ink-btn-sumi px-2.5 py-1 text-[10px] font-semibold shrink-0" title="Save current seal styling as a named preset">Save</button>
+              </div>
+              <div class="flex gap-1 items-center">
+                <select id="sStylePresetSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood">
+                  <option value="">No saved presets yet</option>
+                </select>
+                <button id="btnApplyStylePreset" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-sumi shrink-0" title="Apply preset to active seal">Apply to seal</button>
+                <button id="btnApplyStylePresetAll" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply preset to all seals in series">Series</button>
+                <button id="btnDelStylePreset" type="button" class="ink-btn px-1.5 py-1 text-[10px] font-semibold text-oxblood hover:bg-oxblood-wash shrink-0" title="Delete selected preset">Delete</button>
+              </div>
+    </details>
+    <div class="series-actions series-danger">
+      <button id="btnResetPlate">Reset current design</button>
+      <button id="btnDelCard">Delete current design</button>
+    </div>
+  </dialog>
+  <!-- Main workspace -->
+  <div class="flex-1 flex flex-col-reverse lg:flex-row min-h-0">
+
+    <!-- Inspector sidebar -->
+    <aside id="studioSidebar" class="w-full lg:w-[356px] xl:w-[370px] border-t lg:border-t-0 double-rule-r washi-texture flex flex-col min-h-0 shrink-0">
+
+      <!-- Active Sticker Series Strip -->
+      <div id="seriesStripWrap91" class="px-2.5 py-2 border-b border-brass-rule bg-washi-ground/75 shrink-0">
+        <div id="seriesStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Editor target switcher (sticker vs card) -->
+      <div id="editTargets98" class="p-2 border-b border-brass-rule bg-washi-well/70 grid grid-cols-2 gap-1.5 shrink-0">
+        <button id="btnSideSticker" class="py-1.5 px-2 rounded-[2px] text-[11px] font-semibold transition bg-sumi text-washi-sheet border border-sumi" title="Switch inspector to seal border, lettering, colours &amp; export">
+          <span id="lblSideStickerBtn">Edit 48×48 Seal</span>
+        </button>
+        <button id="btnSideCard" class="py-1.5 px-2 rounded-[2px] text-[11px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Switch inspector to backing card, header card &amp; Ofuda settings">
+          Edit 63×88 Backing Card
+        </button>
+        <button type="button" id="toggleLayers98" aria-controls="layerDrawer98" aria-expanded="false" title="Layers">Layers</button>
+        <button type="button" id="studioPins" aria-expanded="false" aria-controls="pinnedToolsBar">Pins</button>
+        <button type="button" id="studioTools" aria-expanded="false" aria-controls="studioOptions">Tools</button>
+        <div id="layerDrawer98" hidden>
+          <button type="button" id="layerTitle98">Title</button>
+          <button type="button" id="layerArt98">Artwork</button>
+          <button type="button" id="layerBorder98">Border</button>
+        </div>
+      </div>
+
+      <!-- Card & header tabs -->
+      <div id="cardTabsNav" class="hidden grid-cols-4 border-b border-brass-rule bg-washi-ground text-[9.5px] font-semibold tracking-wide shrink-0">
+        <button data-ctab="style" class="ctab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet" title="Card palette, background pattern, and frame"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q2 2 2 12T12 22T22 12T12 2M12 12C3 5 21 5 12 12C19 3 19 21 12 12C21 19 3 19 12 12C5 21 5 3 12 12Z"/></svg><span class="tab-lbl">Style</span></button>
+        <button data-ctab="front" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Card front header, logos, and seal pocket"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2H19V22H5ZM8 10H16V18H8ZM8 6H16"/></svg><span class="tab-lbl">Front</span></button>
+        <button data-ctab="back" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Card back credits, QR code, and barcode"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2H19V22H5ZM8 6H16M8 10H16M10 14H14V18H10Z"/></svg><span class="tab-lbl">Back</span></button>
+        <button data-ctab="header" class="ctab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Folded sofubi bag header card and ofuda strip"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5H22V19H2ZM2 11H22M10 8H14M5 15H11"/></svg><span class="tab-lbl">Header</span></button>
+      </div>
+
+      <!-- Sticker tabs -->
+      <div id="stickerTabsNav" class="grid grid-cols-5 border-b border-brass-rule bg-washi-ground text-[10px] font-semibold tracking-wide shrink-0">
+        <button data-stab="colors" class="stab-btn py-2 border-b-2 border-oxblood text-oxblood bg-washi-sheet" title="Artwork, placement, cleanup and finish"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9Q12 -2 22 9L14 19H10ZM7 6L11 19M12 4V19M17 6L13 19M10 19L14 22M14 19L10 22"/></svg><span class="tab-lbl">Artwork</span></button>
+        <button data-stab="text" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Title lettering, badge number, crest, and fonts"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14L18 3Q21 1 21 5L12 17ZM8 14C3 14 6 19 2 21Q11 22 12 17M11 11L15 14"/></svg><span class="tab-lbl">Lettering</span></button>
+        <button data-stab="border" class="stab-btn py-2 border-b-2 border-transparent text-sumi-muted hover:text-sumi" title="Seal marks and inks"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3H21V21H3ZM7 7H17V17H7ZM3 3L7 7M21 3L17 7M3 21L7 17M21 21L17 17"/></svg><span class="tab-lbl">Seals &amp; inks</span></button>
+        <button type="button" data-stab="background" class="stab-btn"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12L12 6L22 12L12 18ZM2 16L12 22L22 16M2 8L12 2L22 8"/></svg><span class="tab-lbl">Background</span></button>
+        <button type="button" data-stab="shape" title="Seal silhouette and custom cut" class="stab-btn"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4H16V17H3ZM8 17V21H21V8H16M3 12L9 7L16 13"/></svg><span class="tab-lbl">Shape</span></button>
+      </div>
+
+      <!-- Inspector body -->
+      <div class="flex-1 overflow-y-auto min-h-0 p-2.5 space-y-2.5">
+
+        <section id="reverseInspector" hidden></section>
+        <!-- Backing card panes -->
+        <div id="cardPanes" class="hidden space-y-2.5"></div>
+
+        <!-- Sticker panes -->
+        <div id="stickerPanes" class="space-y-2.5"></div>
+      </div>
+    </aside>
+    <div id="sidebarResizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset"></div>
+
+    <!-- Live SVG proofing stage -->
+    <main class="sticky top-0 z-20 h-[44vh] max-h-[44vh] overflow-hidden lg:static lg:h-auto lg:max-h-none lg:overflow-visible flex-1 flex flex-col min-h-0 workbench-desk relative border-b-2 border-brass lg:border-b-0">
+      <div id="stageSurfaceBar">
+       <div id="stickerViewToggle" class="hidden items-center gap-0.5 bg-washi-well p-0.5 rounded-[2px] border border-brass-rule text-[11px] font-medium">
+        <button id="btnStickerSingle" class="px-2 py-0.5 rounded-[1px] bg-sumi text-washi-sheet font-semibold" title="Single seal view">Single</button>
+        <button id="btnStickerCompare" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi" title="Compare two seals side-by-side">Compare 2</button>
+        <button id="btnStickerGrid" class="px-2 py-0.5 rounded-[1px] text-sumi-muted hover:text-sumi" title="View all seals in the series as a grid">All Grid</button>
+        <select hidden id="selCompareFace"></select>
+      </div>
+               <div id="stickerBackdropBar" class="flex flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
+          <span id="lblStageSurface" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Surface:</span>
+          <button data-bg="transparent" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition bg-sumi text-washi-sheet border border-sumi">Clear</button>
+          <button data-bg="white" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">White</button>
+          <button data-bg="black" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">Black</button>
+          <button data-bg="holo" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">Foil</button>
+          <select id="sHoloStyle" class="hidden bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10px] font-mono text-sumi focus:outline-none focus:border-oxblood" title="Foil stock pattern (preview &amp; promo mockup)">
+            <option value="prism">Square Prism</option>
+            <option value="cracked">Cracked Ice</option>
+            <option value="rainbow">Rainbow Holo</option>
+            <option value="glitter">Fine Glitter</option>
+            <option value="cosmos">Cosmos Galaxy</option>
+            <option value="radiant">Radiant Criss-Cross</option>
+            <option value="reverse">Reverse Holo</option>
+            <option value="secret-gold">Secret Rare Gold</option>
+            <option value="gold">Brushed Gold</option>
+            <option value="silver">Brushed Silver</option>
+          </select>
+          <select id="studioSurface" aria-label="Surface"></select>
+          <button type="button" id="studioEffects" popovertarget="studioEffectsPanel">Effects</button>
+          <div id="studioEffectsPanel">
+          <select id="sHoloTexture" class="hidden bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10px] font-mono text-sumi focus:outline-none focus:border-oxblood" title="Holographic micro-texture mask (preview only)">
+            <option value="diamond">Tex: Diamond</option>
+            <option value="dot">Tex: Dot</option>
+            <option value="cross">Tex: Cross</option>
+            <option value="ring">Tex: Ring</option>
+            <option value="triangle">Tex: Triangle</option>
+            <option value="wave">Tex: Wave</option>
+            <option value="noise">Tex: Noise</option>
+            <option value="none">Tex: Smooth</option>
+          </select>
+          <button id="btnHolo3d" type="button" class="hidden px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-sumi text-washi-sheet border border-sumi" title="Toggle 3D perspective tilt on hover / shimmer">3D Tilt</button>
+          <button id="btnAutoShimmer" type="button" class="hidden px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule" title="Animate light sweeping across the foil">Shimmer</button>
+          </div>
+          <button data-bg="mat" class="bg-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition bg-washi-sheet text-sumi-soft hover:border-sumi border border-brass-rule">Mat</button>
+        </div>
+        <div id="stickerBackBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
+          <span id="lblUraStock" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Liner:</span>
+          <button type="button" data-ura-stock="washi" aria-pressed="true" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition">Washi</button>
+          <button type="button" data-ura-stock="showa" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Shōwa</button>
+          <button type="button" data-ura-stock="sky" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Sky</button>
+          <button type="button" data-ura-stock="kraft" aria-pressed="false" class="ura-stock-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Kraft</button>
+          <button type="button" id="btnTogglePeelSlit" aria-pressed="true" class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold transition" title="Toggle center peel-slit preview (never included in print exports)">Peel Slit</button>
+          <button type="button" id="btnEditUraCopy" popovertarget="uraBackPopover" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Edit Seal Back">Edit Seal Back</button>
+        </div>
+        <div id="ofudaQuickBar" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0">
+          <span class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Ofuda:</span>
+          <button type="button" data-ofuda-layout="fuin" aria-pressed="true" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition">Fūin</button>
+          <button type="button" data-ofuda-layout="talisman" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">3-Col</button>
+          <button type="button" data-ofuda-layout="senjafuda" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Senjafuda</button>
+          <button type="button" data-ofuda-layout="classic" aria-pressed="false" class="ofuda-layout-pill px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition">Classic</button>
+          <button type="button" id="btnQuickOfudaEdit" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Open Ofuda &amp; Senjafuda controls in the sidebar">Customize</button>
+        </div>
+        <div id="headerCardQuickBar90" class="hidden flex-nowrap lg:flex-wrap items-center gap-1 shrink-0" role="group" aria-label="Header card views">
+          <span id="lblHeaderQuick90" class="font-serif text-[9.5px] font-bold uppercase tracking-[0.08em] text-sumi-muted hidden xl:inline mr-0.5">Header:</span>
+          <button type="button" data-hc-view90="flat" aria-pressed="true" class="hc-view-pill90 px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition" title="Flat unfolded header card with fold crease and dieline">Flat</button>
+          <button type="button" data-hc-view90="folded-front" aria-pressed="false" class="hc-view-pill90 px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition" title="Folded header front preview">Folded Front</button>
+          <button type="button" data-hc-view90="folded-back" aria-pressed="false" class="hc-view-pill90 px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition" title="Folded header back preview">Folded Back</button>
+          <button type="button" data-hc-view90="flip-3d" aria-pressed="false" class="hc-view-pill90 px-2 py-0.5 rounded-[2px] text-[10.5px] font-medium transition" title="Interactive 3D bagged header card preview">3D Bagged</button>
+          <button type="button" id="btnQuickHeaderEdit90" class="ink-btn-oxblood px-2 py-0.5 text-[10px] font-semibold" title="Open full Header Card &amp; Bag Studio">Header Studio</button>
+        </div>
+        <div popover id="uraBackPopover" class="header-popover ura-back-popover">
+          <div class="flex items-center justify-between gap-2 pb-1 border-b border-brass-hair">
+            <strong class="font-serif text-xs text-oxblood">Seal Back Editor</strong>
+            <button type="button" class="ink-btn" popovertarget="uraBackPopover" popovertargetaction="hide">Close</button>
+          </div>
+          <div id="reverseFields">
+          <label class="block text-[10px] text-sumi-muted">Description Source
+            <select id="sUraInfoMode" class="folio-field-sm mt-0.5">
+              <option value="">Use Backing Card Description</option>
+              <option value="lore">Field Notes</option>
+              <option value="rumour">Rumours</option>
+              <option value="stats">Kaiju Specimen Stats</option>
+            </select>
+          </label>
+          <div class="ura-actions">
+            <button type="button" id="btnFieldGuide43" class="ink-btn">Monster Description</button>
+            <button type="button" id="btnRandomLore" class="ink-btn">Randomise description</button>
+          </div>
+          <div id="boxUraLore">
+            <label for="sUraLore">Description</label>
+            <textarea id="sUraLore" rows="2" maxlength="140" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] text-sumi mt-0.5 resize-none" aria-describedby="uraHelp" placeholder="Describe its habitat, powers or unusual habits."></textarea>
+          </div>
+          <small id="uraHelp" hidden></small>
+          <div id="boxUraStats" class="hidden space-y-1">
+            <div class="grid grid-cols-3 gap-1">
+              <input id="sUraHeight" type="text" maxlength="12" placeholder="HT 45m" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+              <input id="sUraWeight" type="text" maxlength="12" placeholder="WT 22kt" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+              <input id="sUraOrigin" type="text" maxlength="14" placeholder="ORIGIN" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] font-mono text-sumi" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[9.5px] font-mono">
+              <label>PWR <span id="vUraPwr">85</span><input id="sUraPower" type="range" min="10" max="100" step="5" value="85" class="w-full" /></label>
+              <label>DEF <span id="vUraDef">70</span><input id="sUraDefense" type="range" min="10" max="100" step="5" value="70" class="w-full" /></label>
+              <label>SPD <span id="vUraSpd">60</span><input id="sUraSpeed" type="range" min="10" max="100" step="5" value="60" class="w-full" /></label>
+            </div>
+          </div>
+          <label id="uraLongBox">Rumours
+            <textarea id="sUraRumours" rows="4" maxlength="140" class="folio-field" placeholder="Automatic rumours"></textarea>
+          </label>
+          <label id="uraCaptionBox">Lower box
+            <select id="sUraCaption" class="folio-field"><option value="rumour">Rumour</option><option value="note">Field Note</option></select>
+          </label>
+          <label id="uraFieldBox">Field Note
+            <input id="sUraFieldNote" maxlength="72" class="folio-field" placeholder="From field notes" />
+          </label>
+          <label id="uraShortBox" class="block text-[10px] text-sumi-muted">Collector Rumour (ウワサ)
+            <input id="sUraRumor" type="text" maxlength="72" class="folio-field-sm mt-0.5" placeholder="Blank = automatic rumour" />
+          </label>
+          <button type="button" id="btnResetUraBack" class="ink-btn" disabled>Reset all seal back overrides</button>
+          </div>
+        </div>
+      </div>
+      <div id="stageStatusRail">
+        <div class="stage-status-group">
+          <span id="stageSubInfo" class="font-mono text-oxblood font-semibold shrink-0">No. 01 · WANYUDO</span>
+          <span id="stageInfo" class="font-serif italic text-sumi-soft truncate hidden sm:inline">48×48mm Japanese Prism Seal · Transparent (Clear)</span>
+        </div>
+        <div id="stageZoomGroup">
+          <button type="button" id="panDesk" aria-pressed="false" title="Drag anywhere to move the view. Fit centres it again.">Pan</button><button id="btnZoomOut" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom Out">−</button><button type="button" id="zoomLabel" title="Centre view at the current zoom" class="font-mono text-oxblood font-semibold w-10 text-center">100%</button><button id="btnZoomIn" class="px-1.5 py-0.5 rounded-[1px] hover:bg-washi-well text-sumi font-mono font-semibold" title="Zoom In">+</button>
+<button id="btnZoomFit" title="Fit artwork to desk (F)" class="ml-0.5 px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase">Fit</button>
+<button id="btnZoomActual" type="button" class="px-1.5 py-0.5 rounded-[1px] bg-washi-well hover:bg-brass-wash text-sumi border border-brass-hair text-[10px] font-mono uppercase" title="Actual physical print size on a 96 DPI screen (48mm / 63×88mm)">1:1</button>
+<button id="fitMobile" type="button" class="lg:hidden ink-btn px-2 py-1" title="Fit artwork to screen">Fit</button>
+        </div>
+        <div id="stageBenchGroup">
+          <select id="selDeskSurface" class="bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10px] font-mono text-sumi" title="Proofing bench surface">
+            <option value="washi">Desk: Washi</option>
+            <option value="yakisugi">Desk: Yakisugi</option>
+            <option value="hinoki">Desk: Hinoki</option>
+            <option value="mat">Desk: Cutting Mat</option>
+          </select>
+          <button id="btnToggleRulers" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-sumi text-washi-sheet border border-sumi" title="Toggle engraved millimeter stage rulers">mm</button>
+<button id="btnCmykProof" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Simulate CMYK ink gamut compression on stage (preview only)">CMYK</button>
+<button id="btnProofSplit" type="button" class="hidden px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Split-view comparison: RGB Original (Left) vs. CMYK/Matte Proof (Right)">Split</button>
+<button id="btnCardRound" type="button" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-washi-sheet text-sumi-soft border border-brass-rule" title="Preview 2.5mm die-cut rounded corners on Backing Card">2.5mm R</button>
+          <button id="btnFocusStage" aria-pressed="false" title="Hide sidebars and header for distraction-free inspection (Esc to exit)">Focus</button>
+          <button type="button" id="studioKitView" aria-haspopup="dialog">Full kit</button>
+          <button id="btnOpenPresent79" type="button" title="Open full-screen Product Presentation Mode for showcasing &amp; sharing releases">Present</button>
+        </div>
+      </div>
+      <div id="deskFrame" tabindex="-1" class="relative flex-1 min-h-0 overflow-hidden">
+        <div id="stageRulerTop" aria-hidden="true"></div>
+        <div id="stageRulerLeft" aria-hidden="true"></div>
+        <div id="stageScroll" class="absolute inset-0 overflow-auto">
+        <div id="stageCanvas"><div id="previewMount" class="m-auto p-3 sm:p-7 flex flex-wrap items-start gap-4 sm:gap-5"></div></div>
+        </div>
+        <div id="deskProofSlug" aria-hidden="true">試刷 · 48mm</div>
+        <div class="desk-tonbo desk-tonbo-tl" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-tr" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-bl" aria-hidden="true"></div>
+        <div class="desk-tonbo desk-tonbo-br" aria-hidden="true"></div>
+        <div id="stagePlateFilmstrip" aria-label="Series plates" hidden></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Workbench Modals (mounted synchronously on startup by js/tpl-modals.js) -->
+  <div id="modalsMount"></div>
+
+  <!-- Status toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-[2px] bg-sumi border border-brass text-xs font-medium text-washi-sheet shadow-[3px_3px_0_rgba(29,27,24,0.28)] translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
+    <span class="w-2 h-2 bg-oxblood border border-washi-sheet/60 shrink-0"></span>
+    <span id="toastMsg">Ready</span>
+  </div>
+
+  <!-- Inline state slot so 'Save HTML w/ Heads' keeps working inside this folder -->
+  <script id="embeddedStateScript">
+    const EMBEDDED_STATE = /*__EMBEDDED_STATE_START__*/null/*__EMBEDDED_STATE_END__*/;
+  </script>
+
+  <!-- Studio Modules (classic scripts in dependency order — works by double-clicking index.html) -->
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/typefaces.js"></script>
+  <script defer src="js/composer.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/art-engine.js"></script>
+  <script defer src="js/svg-patterns.js"></script>
+  <script defer src="js/svg-sticker.js"></script>
+  <script defer src="js/svg-card.js"></script>
+  <script defer src="js/stage.js"></script>
+  <script defer src="js/export-outlines.js"></script>
+  <script defer src="js/export-print.js"></script>
+  <script defer src="js/export-psd.js"></script>
+  <script defer src="js/export-promo.js"></script>
+  <script defer src="js/light.js"></script>
+  <script defer src="js/export-kit.js"></script>
+  <script defer src="js/ui-sync.js"></script>
+  <script defer src="js/events-card.js"></script>
+  <script defer src="js/guide-ecology.js"></script>
+  <script defer src="js/field-guide.js"></script>
+  <script defer src="js/events-sticker.js"></script>
+  <script defer src="js/events-media.js"></script>
+  <script defer src="js/events-export.js"></script>
+  <script defer src="js/tpl-card-panes.js"></script>
+  <script defer src="js/tpl-sticker-panes.js"></script>
+  <script defer src="js/tpl-modals.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/atelier.js"></script>
+  <script defer src="js/pattern-names.js"></script>
+  <script defer src="js/textiles.js"></script>
+  <script defer src="js/crests.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/collection.js"></script>
+  <script defer src="js/photos.js"></script>
+  <script defer src="js/bag.js"></script>
+  <script defer src="js/header.js"></script>
+  <script defer src="js/japanese.js"></script>
+  <script defer src="js/foils.js"></script>
+  <script defer src="js/collections.js"></script>
+  <script defer src="js/catalogue.js"></script>
+  <script defer src="js/starter-gallery.js"></script>
+  <script defer src="js/inks.js"></script>
+  <script defer src="js/create.js"></script>
+  <script defer src="js/lab-home.js"></script>
+  <script defer src="js/workshop.js"></script>
+  <script defer src="js/galleries.js"></script>
+  <script defer src="js/quick-edit.js"></script>
+  <script defer src="js/direct-edit.js"></script>
+  <script defer src="js/versions.js"></script>
+  <script defer src="js/shelf.js"></script>
+  <script defer src="js/project-hub.js"></script>
+  <script defer src="js/tpl-output.js"></script>
+  <script defer src="js/studio-choices.js"></script>
+  <script defer src="js/card-studio.js"></script>
+  <script defer src="js/production.js"></script>
+  <script defer src="js/output.js"></script>
+  <script defer src="js/desk.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+/* Haku editor chrome only. Artwork retains its own type and print colours. */
+#pressHeader, #compactToolsBar, #pressLab {font-family:var(--hp-ui)}
+:is(#pressHeader,#compactToolsBar,#pressLab) button {
+  transition:background-color .14s,color .14s,border-color .14s;
+}
+:is(#pressHeader,#compactToolsBar,#pressLab) :is(button,summary,input,select):focus-visible {
+  outline:2px solid var(--red);outline-offset:2px;
+}
+#studioSidebar #compactToolsBar :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),select) {
+  border:1px solid var(--hp-edge);border-radius:4px;font-family:var(--hp-ui);
+}
+#studioSidebar #compactToolsBar > label:not(.create-field-lbl) {
+  font:700 17px/1.3 var(--hp-serif);letter-spacing:.01em;margin:4px 0 0;
+  border-top:1px solid var(--line);padding:10px 0 2px;
+}
+#studioSidebar #compactToolsBar .create-btn-row button {border-radius:4px}
+#studioSidebar #compactToolsBar .create-field-lbl {color:var(--muted);font:600 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui)}
+#headerModeStrip #headerViewModes button.mode-btn {font:600 var(--hp-type-control) var(--hp-ui);padding:0 10px;border-radius:4px}
+#headerModeStrip #headerViewModes button.mode-btn:not([aria-pressed=true]):hover {background:var(--hp-accent);color:var(--red)}
+#headerViewModes:not([data-family=card]) :is(#btnModeSpread,#btnModeCardBack) {display:none!important}
+#headerModeStrip #headerViewModes :is(#btnModeCardFront,#btnModeHeader) {margin-left:3px}
+@media(max-width:1300px){
+  #headerModeStrip #headerViewModes button.mode-btn {font-size:12px;padding:0 7px}
+}
+#studioSidebar #compactToolsBar > .step-away62,
+#studioSidebar #compactToolsBar #createPager62[hidden],
+#studioSidebar #compactToolsBar .create-quick-look > [hidden],
+#studioSidebar #compactToolsBar #summary62[hidden] {display:none!important}
+#studioSidebar #compactToolsBar #createStepNav {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) repeat(2,minmax(0,1fr));
+}
+#studioSidebar #compactToolsBar #createStepNav button {
+  gap:3px;
+}
+#studioSidebar #compactToolsBar #createStepNav button:not([aria-current=step]) {
+  background:transparent;border:0;color:var(--muted);
+}
+#studioSidebar #compactToolsBar #createStepNav button:hover:not([aria-current=step]) {background:var(--wash)}
+#studioSidebar #compactToolsBar #createStepNav button::before {display:none}
+#summary62 {font:600 var(--hp-type-label)/var(--hp-leading-copy) var(--hp-ui);color:var(--muted);overflow-wrap:anywhere}
+#createPager62 {display:flex;gap:8px;margin-top:6px;padding:10px 0;border-top:1px solid var(--line)}
+#studioSidebar #compactToolsBar #createPager62 button {min-height:40px;border-radius:4px;width:auto;padding:6px 15px}
+#studioSidebar #compactToolsBar #createPager62 button:last-child {
+  flex:1;
+}
+#moreFinish62 {border:1px solid var(--line);padding:10px;border-radius:4px}
+#moreFinish62 summary {cursor:pointer;color:var(--red);font-weight:600}
+#moreFinish62 button {margin-top:8px;width:100%}
+#pressLab.production-print #labToolSwitch,
+#pressLab.production-print #lblLabPath #labMobileMenu,
+#pressLab.lab-home #labToolSwitch,
+#pressLab.lab-home #labMobileMenu,
+#pressLab:not(.lab-home) #btnLabHomeAssetLib89 {display:none}
+#pressLab #labToolSwitch {flex:none;padding:6px 12px}
+#pressLab #btnLabHomeAssetLib89 {display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
+#pressLab.lab-home #labClose {margin-inline-start:0}
+#pressLab > section.is-home63 {background:var(--paper);color:var(--ink);min-width:0;padding:clamp(var(--hp-space-3),2vw,var(--hp-space-8))}
+.rooms63 {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(var(--hp-space-3),1.25vw,var(--hp-space-4));
+  max-width:1380px;margin:auto;align-content:start;
+}
+.roomBar63 {grid-column:1/-1;display:flex;align-items:center;gap:var(--hp-gap);flex-wrap:wrap}
+#pressLab .rooms63 h2 {font:700 34px/1.25 var(--hp-serif);margin:0 auto 0 0;color:var(--ink)}
+#pressLab .rooms63 article {
+  display:flex;flex-direction:column;overflow:hidden;min-width:0;background:var(--sheet);
+  padding:0;
+}
+#pressLab .rooms63 article[hidden] {display:none}
+#pressLab .rooms63 h3 {margin:var(--hp-space-3) var(--hp-space-3) var(--hp-gap);color:var(--ink)}
+#pressLab .rooms63 .roomArt63 {
+  position:relative;display:grid;place-items:center;width:100%;height:clamp(96px,8vw,138px);
+  background-color:var(--room-ink);background-image:repeating-radial-gradient(circle at 100% 100%,transparent 0 7px,#ffffff0c 7px 8px);
+  border:0;border-radius:0;box-shadow:none;padding:0;overflow:hidden;
+}
+#pressLab .rooms63 .roomArt63 svg {width:100%;height:100%;position:absolute;inset:0}
+#pressLab .rooms63 .roomArt63 span {
+  position:absolute;top:9px;right:10px;writing-mode:vertical-rl;border:1px solid #ffefbc85;
+  color:#ffefbc;padding:4px 1px;font:500 13px/1.3 serif;letter-spacing:.12em;
+}
+#pressLab .rooms63 .roomArt63:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #edca80;outline-offset:-4px}
+#pressLab .rooms63 article>div {display:flex;flex-wrap:wrap;gap:var(--hp-step);padding:0 var(--hp-space-3) var(--hp-space-3)}
+#pressLab .rooms63 button[data-tool]:not(.roomArt63) {
+  font:500 13px/1.25 var(--hp-ui);padding:6px 8px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:4px;white-space:normal;text-align:left;
+}
+#pressLab .rooms63 button[data-tool]:not(.roomArt63):hover {color:var(--red);border-color:var(--red);background:var(--hp-accent)}
+@media(max-width:1200px){.rooms63{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:998px){.rooms63{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  #pressLab #labToolSwitch, #pressLab #btnLabBack, #pressLab #lblLabPath #labHome63,
+  #pressLab .lab-breadcrumb76 :is(.lab-crumb-cur76,.lab-crumb-sep76,.lab-crumb-cat76) {display:none}
+  #pressLab #lblLabPath #labMobileMenu {flex:1;min-width:0;width:0;margin:0;font-size:14px}
+  #pressLab:not(.lab-home) > header > strong {display:none}
+  #pressLab .rooms63 button[data-tool]:not(.roomArt63){min-height:40px}
+  #pressLab .rooms63 h2 {font-size:26px}
+}
+@media(max-width:510px){.rooms63{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){
+  :is(#pressHeader,#compactToolsBar,#pressLab) button {transition:none}
+}
+#studioSidebar #compactToolsBar .singleField62 {grid-template-columns:1fr}
+#studioSidebar #compactToolsBar #previewBack62 {color:var(--red);background:var(--wash)}
+@media(max-width:760px){
+  #pressLab.lab-home > header {flex-wrap:wrap}
+}
+
+#pressLab.production-print #lblLabPath .lab-crumb-cur76 {
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Collections uses the Lab grid's remaining height. Only the library scrolls. */
+body[data-theme].is-lab-page #pressLab:has(.collections-layout) > header {padding-bottom:5px}
+body[data-theme].is-lab-page #pressLab:has(.collections-layout) > header::after {content:none}
+#pressLab > section:has(> .collections-layout) {
+  min-height:0;
+  min-width:0;
+  padding:clamp(8px,1.1vw,18px);
+  display:grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.collections-layout {
+  --collection-gap:clamp(8px,1vw,16px);
+  display:grid;
+  grid-template-columns:clamp(280px,26%,390px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  gap:var(--collection-gap);
+  min-height:0;
+  color:var(--ink);
+}
+.collection-library,.collection-proof {
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.collection-library {
+  border-inline-end:1px solid var(--line);
+  padding-inline-end:var(--collection-gap);
+}
+.collection-toolbar,.collection-heading,.collection-views,.collection-apply {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  min-width:0;
+}
+#pressLab .collections-layout :is(button,select) {
+  min-width:0;
+  min-height:36px;
+  padding:5px 8px;
+  border-radius:var(--hp-radius);
+  font:600 13px/1.25 var(--hp-ui);
+}
+#pressLab .collections-layout select {
+  background-color:var(--sheet);
+  border:1px solid var(--line);
+  color:var(--ink);
+  text-overflow:ellipsis;
+}
+#pressLab .collection-toolbar select {padding-inline:5px}
+#collectionEraBar {flex:1 1 0}
+#collectionActions {width:5.5em}
+#pressLab .collection-toolbar button {flex:none}
+#pressLab .collection-toolbar button:first-child {flex:1}
+#pressLab .collection-list {
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  overflow:auto;
+  overscroll-behavior:contain;
+  gap:8px;
+  padding:3px;
+  scrollbar-width:thin;
+}
+#pressLab .collection-list button.collection-thumb-btn {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+  height:auto;
+  padding:5px;
+  background:var(--sheet);
+  color:var(--ink);
+  border:1px solid var(--line);
+  font-size:12px;
+  white-space:normal;
+  text-align:center;
+}
+#pressLab .collection-list button.collection-thumb-btn:hover {border-color:var(--red)}
+#pressLab .collection-list button.collection-thumb-btn[aria-pressed=true] {
+  border-color:var(--red);
+  box-shadow:0 0 0 1px var(--red);
+  background:var(--wash);
+}
+#pressLab .collections-layout [hidden] {display:none!important}
+.collection-mini-svg {display:block;width:100%;aspect-ratio:1}
+.collection-thumb-meta {overflow-wrap:anywhere}
+.collection-heading {justify-content:space-between}
+.collection-heading > div {min-width:0;overflow-wrap:anywhere}
+#pressLab #lblCollectionName {font:700 clamp(16px,1.4vw,22px)/1.25 var(--hp-serif)}
+#collectionMotifNote {font:500 12px/1.4 var(--hp-ui);color:var(--muted)}
+#pressLab #btnFavouriteCollection {
+  flex:none;
+  width:40px;
+  font-size:20px;
+  color:var(--red);
+  background:transparent;
+  border:1px solid var(--line);
+}
+.collection-views {justify-content:space-between}
+.collection-views [role=group] {display:flex;flex:none}
+#pressLab #btnProofBefore {border-start-end-radius:0;border-end-end-radius:0}
+#pressLab #btnProofAfter {border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px}
+#pressLab .collection-views button[aria-pressed=true] {
+  background:var(--wash);
+  color:var(--ink);
+  border-color:var(--ink);
+  z-index:1;
+}
+#collectionProofArt {
+  flex:1 1 0;
+  min-height:120px;
+  display:grid;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  gap:var(--collection-gap);
+  background:var(--paper);
+}
+#collectionProofArt .style-trio-preview {
+  display:grid;
+  grid-template:minmax(0,1fr) / minmax(0,1.4fr) repeat(2,minmax(0,1fr));
+  min-height:0;
+  gap:1.5%;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+}
+#collectionProofArt.split-proof {grid-template-columns:repeat(2,minmax(0,1fr))}
+#collectionProofArt figure {
+  margin:0;
+  min-height:0;
+  display:grid;
+  grid-template:auto minmax(0,1fr) / minmax(0,1fr);
+}
+#collectionProofArt figcaption {text-align:center;font:600 12px/2 var(--hp-ui)}
+#collectionProofArt :is(.style-trio-preview,figure) > svg,
+#collectionProofArt > svg, #pressLab .collection-mini-svg > svg {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  min-width:0;
+  max-height:none;
+  background:none;
+}
+.collection-apply {justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px}
+#pressLab #btnApplyCollection {flex:none;min-height:42px;padding-inline:16px}
+#pressLab .collections-layout :is(select,button):focus-visible {outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:1023px) {
+  #pressLab[open]:has(.collections-layout) {min-height:0}
+  #pressLab .collections-layout :is(button,select) {min-height:44px}
+  #pressLab #btnFavouriteCollection {width:44px}
+}
+@media (max-width:960px) {
+  .collections-layout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  .collection-library {border:0;padding:0;gap:5px}
+  #pressLab .collection-list {
+    display:flex;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
+  }
+  #pressLab .collection-list button.collection-thumb-btn {
+    flex:0 0 clamp(84px,12dvh,116px);
+    padding:3px;
+    gap:3px;
+    scroll-snap-align:start;
+    font-size:11px;
+  }
+  .collection-thumb-meta {line-height:1.2}
+  #pressLab .collection-toolbar select {padding-inline:7px}
+  #pressLab #btnApplyCollection {min-height:44px;padding-inline:9px}
+  #collectionScope {flex:1}
+  #collectionProofArt {min-height:clamp(150px,24dvh,300px)}
+  .collection-proof {gap:5px}
+  .collection-apply {padding-top:5px}
+  #collectionProofArt .style-trio-preview {
+    grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+  }
+  #collectionProofArt .style-trio-preview > svg:first-child {grid-column:1/-1}
+}
+@media (max-width:960px) and (max-height:730px) {
+  #pressLab .collection-list button.collection-thumb-btn {
+    flex:0 0 144px;
+    flex-direction:row;
+    align-items:center;
+    text-align:start;
+  }
+  .collection-mini-svg {flex:none;width:48px}
+}

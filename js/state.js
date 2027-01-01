@@ -1562,6 +1562,7 @@ function makeSticker(o) {
     artHue: 0,
     artTemp: 0,
     artVinylFilter: 'none',
+    artCustomInks: null,
     artOutlineW: 0,
     artOutlineCol: '#ffffff',
     artOutlineSmooth: true,

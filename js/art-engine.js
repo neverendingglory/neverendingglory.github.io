@@ -399,7 +399,9 @@ function processHeadArt(sticker, previewOnly = false) {
         if (temp !== 0 || vinyl !== 'none') {
           const gImg = gctx.getImageData(0, 0, cropW, cropH);
           const gd = gImg.data;
-          const ramp = Object.hasOwn(creatureInks,vinyl) ? creatureInkRamp(creatureInks[vinyl][2]) : null;
+          const custom = sticker.artCustomInks;
+          const ramp = vinyl === 'custom' && Array.isArray(custom) && custom.length === 6 && custom.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c))
+            ? creatureInkRamp(custom) : Object.hasOwn(creatureInks,vinyl) ? creatureInkRamp(creatureInks[vinyl][2]) : null;
           const original20 = ['etching', 'manga', 'riso', 'catalogue', 'woodprint'].includes(vinyl)
             ? gd.slice()
             : null;

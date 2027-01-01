@@ -1,0 +1,9 @@
+/* Keep these imports unlayered, after the vendor reset, just like the standalone build. */
+
+@import url("css/tokens-base.css");
+@import url("css/layout-chrome.css");
+@import url("css/foils-studio.css");
+@import url("css/modals-themes.css");
+@import url("css/workspace.css");
+@import url("css/printshop.css");
+@import url("css/studio-choices.css");

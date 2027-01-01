@@ -90,6 +90,31 @@ function mountCreatureColours(group) {
   list.setAttribute('role','group');
   list.setAttribute('aria-labelledby','appearanceTitle');
   group.prepend(list);
+  const custom = document.createElement('div');
+  custom.id = 'createCustomCreatureInks';
+  custom.innerHTML = '<div class="customCreatureHeader"><strong></strong><button type="button"></button></div><div class="customCreatureSwatches"></div>';
+  list.after(custom);
+  const fields = custom.querySelector('.customCreatureSwatches');
+  const random = custom.querySelector('button');
+  const labels = [['Ink','墨'],['Shadow','影'],['Midtone','中間色'],['Light','明色'],['Highlight','光'],['Paper light','白']];
+  const inputs = labels.map(() => {
+    const label = document.createElement('label');
+    label.innerHTML = '<span></span><input type="color">';
+    fields.append(label);
+    const input = label.lastElementChild;
+    input.onchange = () => apply('custom', inputs.map(i => i.value));
+    return input;
+  });
+  random.onclick = () => {
+    const hue = Math.random() * 360;
+    const colours = [8,20,38,57,76,96].map((l,i) => {
+      const a = (i === 5 ? 0.12 : 0.65) * Math.min(l/100,1-l/100);
+      const channel = n => { const k = (n+hue/30)%12; return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0'); };
+      return '#'+channel(0)+channel(8)+channel(4);
+    });
+    apply('custom',colours);
+  };
+
   const variants = {none:['Original','元の色',[]], ...creatureInks};
   const buttons = new Map();
   const matched = labEl('createArtPalettes');
@@ -107,14 +132,14 @@ function mountCreatureColours(group) {
       return chip;
     }));
   }
-  async function apply(key) {
+  async function apply(key, colours = null) {
     const s = stickers[ui.activeIdx];
     const id = ++request;
-    if ((s.artVinylFilter || 'none') === key) {
+    if ((s.artVinylFilter || 'none') === key && key !== 'custom') {
       list.removeAttribute('aria-busy');
       return;
     }
-    const draft = {...s,artVinylFilter:key};
+    const draft = {...s,artVinylFilter:key,artCustomInks:key === 'custom' ? colours.slice() : null};
     const previous = s.artCleanAssetId;
     list.setAttribute('aria-busy','true');
     try {
@@ -127,12 +152,14 @@ function mountCreatureColours(group) {
       }
       if (historyDebounceTimer !== null) commitHistoryNow();
       s.artVinylFilter = key;
+      s.artCustomInks = draft.artCustomInks;
       s.artCleanAssetId = draft.artCleanAssetId;
       s.headBoundsCache = draft.headBoundsCache;
       matched.hidden = true;
       syncAllControls();
       renderStage();
       commitHistoryNow();
+      sync(s);
     } finally {
       if (id === request) list.removeAttribute('aria-busy');
     }
@@ -162,9 +189,18 @@ function mountCreatureColours(group) {
       }
     }
   }
-  return function sync(s) {
+  function sync(s) {
     const src = getStickerSourceArtUrl(s);
     const signature = src && artKey(s);
+    const active = s.artVinylFilter === 'custom';
+    const palette = active && Array.isArray(s.artCustomInks) && s.artCustomInks.length === 6 ? s.artCustomInks : (creatureInks[s.artVinylFilter]?.[2] || creatureInks.aizome[2]);
+    custom.hidden = !src;
+    custom.querySelector('strong').textContent = active ? pickEnJa('Custom colours · Active','カスタム色・適用中') : pickEnJa('Custom colours','カスタム色');
+    random.textContent = pickEnJa('Randomise','ランダム');
+    inputs.forEach((input,i) => {
+      input.previousElementSibling.textContent = pickEnJa(...labels[i]);
+      if (input.value !== palette[i]) input.value = palette[i];
+    });
     for (const [key,b] of buttons) {
       b.querySelector('strong').textContent = pickEnJa(variants[key][0],variants[key][1]);
       b.setAttribute('aria-pressed',String(key === (s.artVinylFilter || 'none')));
@@ -180,7 +216,8 @@ function mountCreatureColours(group) {
       b.firstElementChild.removeAttribute('src');
     }
     preview({...s},generation);
-  };
+  }
+  return sync;
 }
 
 function mountNameColours(group) {
@@ -388,6 +425,7 @@ function createInspectors(box, stage, addAdjustments) {
   function paint(s) {
     if (!enabled) return;
     effects.sync(s);
+    if (step === 1) syncColours?.(s);
     lift.hidden = s.backdrop !== 'holo';
     range.value = resolveFoilCentreLift(s.holoStyle,s.foilLift38);
     lift.querySelector('output').value = range.value + '%';

@@ -1,0 +1,431 @@
+'use strict';
+
+// sticker inspector panes markup
+// yes this is a big template literal. beats running a local dev server just to make a sticker.
+const TPL_STICKER_PANES = `
+
+          <div id="stab-shape" class="stab-pane hidden space-y-2.5">
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Seal shape</span>
+                  <button type="button" class="createJump" id="shapeJump"></button>
+              <div id="shapePicker" hidden><select id="sDieCutShape" aria-label="Seal shape" class="folio-field text-[11px]">
+                    <option value="square">Square Seal</option>
+                    <option value="circle">Circle Die-Cut</option>
+                    <option value="octagon">Octagon Seal</option>
+                    <option value="shield">Showa Shield</option>
+                    <option value="ema">Shrine Ema Plaque</option>
+                    <option value="scallop">Scalloped Medallion</option>
+                    <option value="diamond">Kamon Diamond</option>
+                    <option value="stamp">Vintage Stamp</option>
+                  </select>
+              <div class="studioSampleRow" role="group" id="shapeSamples"></div></div>
+                <label class="flex items-center gap-1.5 cursor-pointer" title="Clip sticker to realistic 1.2mm die-cut rounded corners">
+                  <input id="sDieCutCorners" type="checkbox" class="folio-chk" />
+                  Round square corners · 1.2 mm
+                </label>
+            </div>
+          </div>
+          <!-- STAB 1: BORDER -->
+          <div id="stab-border" class="stab-pane hidden space-y-2.5">
+            <button id="borderCornersJump" type="button" class="createJump">Corner ornaments &amp; trim</button>
+            <div id="legacyCornerControls" class="folio-card p-2.5 space-y-2"><span class="folio-head">Corner ornaments</span>
+              <select id="sBorderStyle" hidden></select>
+
+              <div id="cornerPicker"><div class="cornerChoice">
+                <select id="sCornerStyle" aria-label="Corner ornaments" class="folio-field text-[11px]"></select>
+                <button type="button" id="favouriteCorner" class="ink-btn" aria-pressed="false" aria-label="Favourite corner ornament">☆</button>
+              </div>
+              <div class="studioSampleRow" role="group" id="cornerSamples"></div></div>
+              <details class="pressFine"><summary>Fine adjustments</summary>
+                <div>
+                  <select id="sBorderFill" class="folio-field text-[11px]">
+                    <option value="solid">Flat Gold Trim</option>
+                    <option value="gold-grad">Gold Foil Grad</option>
+                    <option value="silver-grad">Silver Foil Grad</option>
+                    <option value="copper-grad">Copper Foil Grad</option>
+                    <option value="rainbow-grad">Rainbow Prism</option>
+                  </select>
+                </div>
+              <div class="grid grid-cols-2 gap-1 bg-washi-well p-1 rounded-[2px] border border-brass-rule">
+                <button id="btnLayoutRails" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Clean side rails with framed corner ornaments">Clean Rails + Corners</button>
+                <button id="btnLayoutBand" class="py-1 px-2 rounded-[1px] text-[11px] font-semibold transition" title="Full continuous pattern border band">Full Pattern Band</button>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <div><div class="folio-range-row"><span>Border Width</span><span id="vBorderW" class="folio-val">1.00×</span></div><input id="sBorderW" type="range" min="0.7" max="1.45" step="0.05" value="1.0" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Corner Size</span><span id="vCornerScale" class="folio-val">1.00×</span></div><input id="sCornerScale" type="range" min="0.75" max="1.3" step="0.05" value="1.0" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Pattern Density</span><span id="vPatternDens" class="folio-val">1.00×</span></div><input id="sPatternDens" type="range" min="0.6" max="1.6" step="0.05" value="1.0" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Keyline Width</span><span id="vKeyline" class="folio-val">3.0</span></div><input id="sKeyline" type="range" min="1.0" max="7.0" step="0.5" value="3.0" class="w-full" /></div>
+              </div>
+              <div class="pt-2 border-t border-brass-hair flex items-center justify-between">
+                <label class="flex items-center gap-2 text-xs text-sumi cursor-pointer"><input id="sCornerInlay" type="checkbox" class="folio-chk" />Solid Lacquer Corner Inlays</label>
+                <input id="sCornerInlayCol" type="color" class="w-6 h-6" value="#531166" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-oxblood font-semibold cursor-pointer pt-1" title="Replace crisp geometric rails with hand-cut woodblock vector strokes via rough.js">
+                <input id="sRoughBorder" type="checkbox" class="folio-chk" />
+                Woodblock border
+              </label>
+              </details>
+            </div>
+            <div id="studioSeal" data-folded class="folio-card p-2.5 space-y-2">
+              <span class="folio-head">Japanese seal</span>
+                <select aria-label="Japanese seal mode" id="sCrestMode" class="folio-field">
+                  <option value="kanji">Kanji / Text</option>
+                  <option value="kamon">Emblem</option>
+                  <option value="custom">Custom PNG/SVG</option>
+                  <option value="none">Hidden</option>
+                </select>
+              <div id="boxKanji" class="space-y-2">
+                  <input aria-label="Seal text" id="sKanjiText" type="text" maxlength="4" class="w-16 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-center font-serif text-base font-bold text-oxblood" />
+                  <select id="sKanjiFont" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs text-sumi"></select>
+                <div id="kanjiChips" class="grid grid-cols-6 gap-1"></div>
+              <details class="pressFine"><summary>Fine adjustments</summary>
+                <div><div class="folio-range-row"><span>Brush Thickening</span><span id="vKanjiThick" class="folio-val">3.5</span></div><input id="sKanjiThick" type="range" min="0" max="10" step="0.5" value="3.5" class="w-full" /></div>
+              </details>
+              </div>
+              <div id="boxKamon" class="hidden">
+                <select id="sKamonType" class="folio-field"></select>
+              </div>
+              <div id="boxCustomCrest" class="hidden flex items-center gap-1.5">
+                <label class="flex-1 text-center py-1 px-2 rounded-[2px] bg-washi-well hover:bg-brass-wash border border-dashed border-brass-dark text-[11px] text-sumi cursor-pointer">
+                  Upload Crest Logo (PNG/SVG)
+                  <input id="inpCrestCustom" type="file" accept="image/png,image/svg+xml,image/webp" class="hidden" />
+                </label>
+                <button id="btnTraceCrestSvg" type="button" class="ink-btn px-1.5 py-1 text-brass-dark text-[10px] font-semibold" title="Trace uploaded raster PNG into pure vector SVG paths via imagetracerjs">Vectorize</button>
+                <button id="btnClearCrestCustom" type="button" class="ink-btn px-2 py-1 text-oxblood text-[10px] font-semibold" title="Remove uploaded custom crest image">Clear</button>
+              </div>
+              <select id="sCrestShape" class="folio-field-sm">
+                <option value="double-circle">Double Circle</option>
+                <option value="single-circle">Single Circle</option>
+                <option value="octagon">Octagon</option>
+                <option value="square">Rounded Square</option>
+                <option value="diamond">Diamond</option>
+                <option value="hanko">Hand-Carved Vermilion Hanko (Square)</option>
+                <option value="hanko-gourd">Hand-Carved Vermilion Gourd (Hyōtan)</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div id="studioInks" data-folded class="folio-card p-2.5 space-y-2"><span class="folio-head">Colours and inks</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Gold Trim</span><input id="sGold" type="color" class="w-5 h-5" /></label>
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Accent</span><input id="sAccent" type="color" class="w-5 h-5" /></label>
+              </div>
+              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi-muted">Dentōshoku Pigments</span>
+                  <button id="btnScreenEyeDropper" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Sample any pixel from your screen into Primary color">Eyedropper</button>
+                </div>
+                <div id="dentoshokuSwatches" class="grid grid-cols-6 gap-1"></div>
+                <div class="flex gap-1 pt-1">
+                  <select id="sKasaneSelect" class="flex-1 bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-1 text-[10.5px] text-sumi"></select>
+                  <button type="button" class="ink-btn px-2" id="applyKasaneSeal">Apply to seal</button>
+                  <button id="btnApplyKasane" type="button" class="ink-btn px-2 py-1 text-[10px] font-semibold text-brass-dark shrink-0" title="Apply this traditional Kasane colorway to the project designs">Apply to all designs</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- STAB 2: TEXT & FONTS -->
+          <div id="stab-text" class="stab-pane hidden space-y-2.5">
+            <div class="folio-card p-2.5 space-y-2">
+              <div class="flex items-center justify-between border-b border-brass-hair pb-1">
+                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Monster name</span>
+                <span id="fontStatusBadge" class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] bg-brass-wash text-brass-dark border border-brass">Ready</span>
+              </div>
+              <input aria-label="Monster name" id="sTitleText" type="text" maxlength="20" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2.5 py-1.5 text-sm font-bold text-sumi focus:outline-none focus:border-oxblood" placeholder="CHARACTER" />
+              <input aria-label="Subtitle" id="sSubTitleText" type="text" maxlength="26" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-[11px] font-semibold text-sumi-soft focus:outline-none focus:border-oxblood" placeholder="Optional arched subtitle" />
+              <select id="sTitleFont" class="folio-field"></select>
+              <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="folio-chk" id="sAutoTitle31" checked><span id="fitLabel31">Keep title clear of frame and artwork</span></label>
+              <div class="titleFitRow text-xs"><button type="button" class="ink-btn" id="check36" title="Check title clearance against border, corner seals &amp; artwork">Layout check</button> <output id="fitInfo31" aria-live="polite"></output> <button type="button" id="room31" class="ink-btn" hidden title="Adjust artwork position so it clears the title">Make room</button></div>
+              <select id="sTitleFill" class="folio-field">
+                <option value="solid">Solid</option>
+                <option value="gradient">2-Color Gradient</option>
+                <option value="chrome">80s Chrome Horizon</option>
+                <option value="gold">Gold Metallic</option>
+                <option value="sunset">Neon Sunset</option>
+                <option value="rainbow">7-Color Prism Rainbow</option>
+              </select>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Primary</span><input id="sCol1" type="color" class="w-5 h-5" /></label>
+                <label class="folio-swatch"><span class="text-[10px] font-medium text-sumi-soft">Secondary</span><input id="sCol2" type="color" class="w-5 h-5" /></label>
+                <label class="folio-swatch col-span-2"><span class="text-[10px] font-medium text-sumi-soft">Extrude Shadow</span><input id="sShadow" type="color" class="w-5 h-5" /></label>
+              </div>
+              <button id="btnStudioOpenTypo75" type="button" class="ink-btn w-full py-1.5 text-[11px] font-semibold" title="Open visual Typography Studio with Japanese &amp; Latin aesthetic groups, title treatments, and collision detection">Typography Studio · 書体スタジオ</button>
+<div id="presetPicker"><div id="letteringStudies"></div></div>
+              <details class="pressFine"><summary>Fine adjustments</summary>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <div><div class="folio-range-row"><span>Arch Curve</span><span id="vArch" class="folio-val">18</span></div><input id="sArch" type="range" min="-30" max="55" value="18" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Font Size</span><span id="vTitleSize" class="folio-val">136</span></div><input id="sTitleSize" type="range" min="60" max="190" value="136" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Letter Spacing</span><span id="vTitleTrack" class="folio-val">6</span></div><input id="sTitleTrack" type="range" min="-8" max="36" value="6" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Vertical position</span><span id="vTitleY" class="folio-val">188</span></div><input id="sTitleY" type="range" min="130" max="260" value="188" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>3D Extrude</span><span id="vExtrude" class="folio-val">18</span></div><input id="sExtrude" type="range" min="0" max="36" value="18" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Gold Outline</span><span id="vOutline" class="folio-val">16</span></div><input id="sOutline" type="range" min="4" max="30" value="16" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Outer Stroke</span><span id="vOuterStroke" class="folio-val">7</span></div><input id="sOuterStroke" type="range" min="0" max="24" value="7" class="w-full" /></div>
+                <div><div class="folio-range-row"><span>Drop Shadow</span><span id="vShadowOffset" class="folio-val">0</span></div><input id="sShadowOffset" type="range" min="0" max="18" value="0" class="w-full" /></div>
+              </div>
+              <div class="pt-0.5">
+                <div class="folio-range-row"><span>Vintage Plate Shift</span><span id="vPlateShift" class="folio-val">0</span></div>
+                <input id="sPlateShift" type="range" min="0" max="8" step="0.5" value="0" class="w-full" title="Subtle Shōwa offset-press cyan/vermilion plate misregistration" />
+              </div>
+<p>Plate shift offsets the ink. Halftone adds dots, jitter varies letter placement and ink traps soften tight corners.</p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-brass-hair text-[11px] text-sumi">
+                <label class="flex items-center gap-1.5 cursor-pointer" title="Overlay 45° offset halftone dots on the title fill">
+                  <input id="sTitleHalftone" type="checkbox" class="folio-chk" />
+                  Halftone (Ami-ten)
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer" title="Subtle per-letter baseline shift &amp; tilt like hand-set Showa type">
+                  <input id="sTitleJitter" type="checkbox" class="folio-chk" />
+                  Hand-Set Jitter
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer" title="Subtle ink-trap softening on dark outlines">
+                  <input id="sInkBleed" type="checkbox" class="folio-chk" />
+                  Ink-Trap Soften
+                </label>
+              </div>
+              <div class="flex justify-end pt-0.5">
+                <button id="btnResetLetteringFx" type="button" class="ink-btn px-2 py-0.5 text-[10px] font-semibold" title="Reset 3D extrude, outlines, drop shadow, plate shift, halftone &amp; jitter to defaults">Reset Lettering FX</button>
+              </div>
+              </details>
+            </div>
+
+
+            <div class="folio-card p-2.5 space-y-2">
+              <span class="folio-head">Number badge</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input aria-label="Badge prefix" id="sBadgePrefix" type="text" maxlength="6" class="bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs font-semibold text-sumi" />
+                <input aria-label="Badge number" id="sBadgeNum" type="text" maxlength="6" class="bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 font-mono text-xs font-semibold text-sumi" />
+              </div>
+              <select id="sBadgeFont" class="folio-field-sm"></select>
+            </div>
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Nameplate</span>
+              <label class="flex items-center gap-2 text-xs text-sumi cursor-pointer pt-1"><input id="sShowPlate" type="checkbox" class="folio-chk" />Bottom Nameplate Banner</label>
+              <input aria-label="Nameplate text" id="sPlateText" type="text" maxlength="28" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 text-xs font-semibold text-sumi" />
+            </div>
+            <div class="folio-card p-2.5 space-y-2"><span class="folio-head">Vertical Japanese lettering</span>
+              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="font-serif text-[10.5px] font-bold text-oxblood">Tategaki <span id="vTategakiCount" class="font-mono text-[9.5px] text-sumi-muted">(4/12)</span></span>
+                  <select aria-label="Lettering position" id="sTategakiSide" class="bg-washi-well border border-brass-rule rounded-[2px] px-1.5 py-0.5 text-[10.5px] text-sumi">
+                    <option value="none">Off</option>
+                    <option value="left">Left Margin</option>
+                    <option value="right">Right Margin</option>
+                  </select>
+                </div>
+                <input aria-label="Vertical Japanese lettering" id="sTategakiText" type="text" maxlength="12" placeholder="怪獣標本" class="w-full bg-washi-well border border-brass-rule rounded-[2px] px-2 py-1 font-serif text-xs font-bold text-sumi" />
+              </div>
+            </div>
+                <input id="inpLocalFont" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+          </div>
+          <!-- STAB 3: ART & CENTER -->
+          <div id="stab-colors" class="stab-pane space-y-2.5">
+            <div class="folio-card p-2.5 space-y-2">
+              <div class="flex items-center justify-between border-b border-brass-hair pb-1">
+                <span class="font-serif text-xs font-bold uppercase tracking-[0.1em] text-oxblood">Artwork</span>
+                <button id="btnClearArt" class="hidden text-[11px] text-oxblood hover:underline font-semibold" title="Remove artwork from this design">Clear</button>
+              </div>
+              <details class="pressFine" id="artSourceOptions">
+                <summary>Change artwork</summary>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label id="artDropZone" class="block border border-dashed border-brass-dark hover:border-sumi rounded-[2px] p-2 text-center cursor-pointer bg-washi-well/70 hover:bg-brass-wash/60 transition">
+                  <span class="text-[11px] font-semibold text-sumi block">Add artwork</span>
+                  <span class="font-mono text-[9px] text-sumi-muted block">PNG / JPG / WebP / SVG</span>
+                  <input id="inpArtFile" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
+                </label>
+                <label class="block border border-dashed border-oxblood hover:bg-oxblood-wash rounded-[2px] p-2 text-center cursor-pointer bg-oxblood-wash/40 transition">
+                  <span class="text-[11px] font-semibold text-oxblood block">Bulk Add Artwork</span>
+                  <span class="font-mono text-[9px] text-sumi-muted block">Adds designs as needed</span>
+                  <input id="inpBulkArt" type="file" multiple accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
+                </label>
+              </div>
+              <input id="inpSlotArt" type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" class="hidden" />
+
+              <!-- Artwork Library Picker -->
+              <div class="bg-washi-well border border-brass-rule rounded-[2px] p-2 space-y-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-serif text-[10px] font-bold uppercase tracking-wider text-sumi truncate">Artwork Library</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="headAssetStats" class="font-mono text-[9px] text-sumi-muted" title="Deduplicated image assets currently stored in memory">0 imgs</span>
+                    <button id="btnAddHeadSlot" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Add a new artwork slot">+ Slot</button>
+                  </div>
+                </div>
+                <div id="headLibraryGrid" class="grid grid-cols-5 gap-1.5"></div>
+              </div>
+              </details>
+
+              <button type="button" id="openArtworkLab" class="createJump">Placement, cleanup &amp; effects</button>
+              <div id="artControls" class="hidden">
+                <div id="headPlacementCard" class="space-y-1.5">
+                  <div class="placement-actions">
+                      <button id="btnFlipHeadX" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi" title="Flip head horizontally">Flip horizontally</button>
+                      <button id="btnResetHeadPos" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="Reset Scale, X, Y, Flip &amp; Rotation to defaults">Reset position</button>
+                  <button id="btnOpenArtEditor" type="button" class="ink-btn-oxblood py-1.5 px-2 text-[11px] font-semibold" title="Open brush, lasso &amp; magic wand touch-up editor">
+                    Touch-up brush
+                  </button>
+                  </div>
+                  <div><div class="folio-range-row"><span>Scale</span><span id="vArtScale" class="folio-val">${DEFAULT_HEAD_SCALE}%</span></div><input id="sArtScale" type="range" min="20" max="125" value="${DEFAULT_HEAD_SCALE}" class="w-full" /></div>
+                  <div id="headSizeQuickBar">
+                    <button type="button" data-step="-5">−5%</button>
+                    <button type="button" data-step="0">Default</button>
+                    <button type="button" data-step="5">+5%</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div><div class="folio-range-row"><span>Horizontal</span><span id="vArtX" class="folio-val">0</span></div><input id="sArtX" type="range" min="-300" max="300" value="0" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Vertical</span><span id="vArtY" class="folio-val">85</span></div><input id="sArtY" type="range" min="-300" max="300" value="85" class="w-full" /></div>
+                  </div>
+                  <div><div class="folio-range-row"><span>Rotation</span><span id="vArtRot" class="folio-val">0°</span></div><input id="sArtRot" type="range" min="-180" max="180" value="0" class="w-full" /></div>
+                  <div class="art-guards">
+                  <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer pt-0.5" title="Automatically nudge head Y and scale clear of the title and bottom frame as you edit">
+                    <input id="chkAutoAvoidOverlap" type="checkbox" class="folio-chk" />
+                    <span>Auto-avoid overlap</span>
+                  </label>
+                    <label class="flex items-center gap-1.5 text-[10.5px] font-medium text-sumi cursor-pointer" title="Protect curved title, corner seal, number and border by moving head down before scaling">
+                      <input id="chkProtectTitle" type="checkbox" class="folio-chk" />
+                      <span>Protect title</span>
+                    </label>
+                    <button id="btnProtectTitleFix" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-oxblood" title="One-click undoable fix: move head clear of title without shrinking title size">Fix overlap</button>
+                  </div>
+                  <div id="protectTitleConflict" class="hidden text-[10px] text-oxblood font-medium" role="status"></div>
+                </div>
+                <details id="artCleanup" class="pressFine">
+                  <summary>Background cleanup</summary>
+                  <div class="flex items-center gap-1.5">
+                    <select id="sArtBgMode" class="flex-1 bg-washi-sheet border border-brass-rule rounded-[2px] px-1.5 py-1 text-[11px] text-sumi focus:outline-none focus:border-oxblood" title="Edge flood-fill removes solid backgrounds without cutting enclosed interior details">
+                      <option value="none">Keep Original BG (Off)</option>
+                      <option value="auto">Auto-Detect Corners</option>
+                      <option value="black">Remove Black BG</option>
+                      <option value="white">Remove White BG</option>
+                      <option value="custom">Remove Custom Color…</option>
+                    </select>
+                    <input id="sArtBgColor" type="color" value="#ffffff" class="hidden w-6 h-6 shrink-0" title="Target background color to flood-remove" />
+                  </div>
+                  <div id="boxBgOpts" class="space-y-1.5 pl-1 border-l-2 border-brass-rule">
+                    <div>
+                      <div class="folio-range-row"><span>BG Tolerance</span><span id="vArtBgTol" class="folio-val">42</span></div>
+                      <input id="sArtBgTol" type="range" min="5" max="110" value="42" class="w-full" />
+                    </div>
+                    <label class="folio-check" title="Decontaminates and softens colored halo pixels bordering the removed background">
+                      <input id="sArtDefringe" type="checkbox" checked class="folio-chk" />
+                      Defringe &amp; Soften Halo Edges
+                    </label>
+                  </div>
+                  <label class="folio-check">
+                    <input id="sArtRemoveIslands" type="checkbox" checked class="folio-chk" />
+                    Remove Stray Floating Bits
+                  </label>
+                  <label class="folio-check">
+                    <input id="sArtAutoTrim" type="checkbox" checked class="folio-chk" />
+                    Auto-Trim &amp; Center Head
+                  </label>
+                </details>
+                  <select id="sArtVinylFilter" class="folio-field-sm" title="One-click sofubi vinyl material preview">
+                    <option value="none">Standard (Original Paint)</option>
+                    ${Object.entries(creatureInks).map(([key,[label]]) => '<option value="'+key+'">'+label+'</option>').join('')}
+                    <option value="etching">Engraving</option><option value="manga">Manga ink</option><option value="riso">Risograph</option><option value="catalogue">Aged catalogue</option><option value="woodprint">Woodblock</option><option value="stamp">Red ink stamp</option><option value="stencil">Black stencil</option><option value="screen">Three ink screen print</option><option value="negative">Negative</option>
+                    <option value="gid">GID (Glow-in-the-Dark)</option>
+                    <option value="clear">Clear Vinyl (Translucent)</option>
+                    <option value="blank">Unpainted Blank (Test Pull)</option>
+                    <option value="halftone">Manga Halftone (Screen Tone)</option>
+                  </select>
+                <details id="artGrade" class="pressFine">
+                  <summary>Colour adjustments</summary>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div><div class="folio-range-row"><span>Hue Shift</span><span id="vArtHue" class="folio-val">0°</span></div><input id="sArtHue" type="range" min="-180" max="180" step="5" value="0" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Temperature</span><span id="vArtTemp" class="folio-val">0</span></div><input id="sArtTemp" type="range" min="-100" max="100" step="5" value="0" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Vibrance</span><span id="vArtVib" class="folio-val">100%</span></div><input id="sArtVib" type="range" min="0" max="200" value="100" class="w-full" /></div>
+                    <div><div class="folio-range-row"><span>Contrast</span><span id="vArtCon" class="folio-val">100%</span></div><input id="sArtCon" type="range" min="50" max="170" value="100" class="w-full" /></div>
+                  </div>
+                    <button id="btnResetArtGrade" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono text-oxblood" title="Reset Hue, Saturation, Temperature, Contrast &amp; Vinyl Filter">Reset colour and finish</button>
+                </details>
+                <details id="artOutline" class="pressFine">
+                  <summary>Outline and shadow</summary>
+                  <div class="pt-1 border-t border-brass-hair space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <div class="flex-1">
+                        <div class="folio-range-row"><span>Die-Cut Outline</span><span id="vArtOutW" class="folio-val">0px</span></div>
+                        <input id="sArtOutW" type="range" min="0" max="30" value="0" class="w-full" />
+                      </div>
+                      <input id="sArtOutCol" type="color" value="#ffffff" class="w-6 h-6 mt-2 shrink-0" title="Outline Colour" />
+                    </div>
+                    <div class="flex items-center justify-between gap-1.5">
+                      <label class="folio-check" title="Smooth multi-ring dilation with rounded kiss-cut edges">
+                        <input id="sArtOutlineSmooth" type="checkbox" checked class="folio-chk" />
+                        Smooth Rounded Contour
+                      </label>
+                      <button id="btnAutoWhiteOutline" type="button" class="ink-btn px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-sumi shrink-0" title="Apply a crisp 12px white die-cut sticker border">Auto White</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="folio-range-row"><span>Drop Shadow</span><span id="vArtShadow" class="folio-val">0px</span></div>
+                    <input id="sArtShadow" type="range" min="0" max="24" value="0" class="w-full" />
+                  </div>
+              </details>
+                <button id="btnSampleHeadColors" type="button" class="ink-btn w-full py-1.5 px-2 text-[11px] font-semibold text-brass-dark">
+                  Sample colours from artwork
+                </button>
+
+
+              </div>
+            </div>
+            </div>
+          <div id="stab-background" class="stab-pane hidden space-y-2.5">
+            <div class="folio-card p-2.5 space-y-2">
+              <span class="folio-head">Printed background</span>
+              <select id="sCenterFillMode" class="folio-field" title="Leave on None / Fully Transparent so real prism holo paper shines through the center">
+                <option value="none">Transparent</option>
+                <option value="wash">Translucent Tint Wash</option>
+                <option value="solid">Solid Color Fill</option>
+                <option value="pattern">Foil Knockout Pattern</option>
+              </select>
+              <div id="boxCenterFillOpts" class="hidden space-y-2 pt-1">
+                <label class="folio-swatch">
+                  <span class="text-[10px] text-sumi-soft">Centre Colour</span>
+                  <input id="sCenterFillCol" type="color" class="w-5 h-5" value="#111114" />
+                </label>
+                <div id="boxCenterPatOpts" class="hidden space-y-2">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <select id="sCenterFillPattern" aria-label="Knockout pattern" class="folio-field" title="Bold graphic pattern placed below the monster and above the foil">
+                      <option value="rays">Sunburst Rays</option>
+                      <option value="speedlines">Radial Speedlines</option>
+                      <option value="halftone">Chunky Halftone</option>
+                      <option value="rings">Concentric Rings</option>
+                      <option value="stripes">Diagonal Stripes</option>
+                      <option value="seigaiha">Seigaiha Waves</option>
+                    </select>
+                    <select id="sCenterFillFoilMode" class="folio-field" title="Block Foil prints Spot White underneath; Tint Foil prints translucent ink straight on metallic stock">
+                      <option value="block">Block Foil (Spot White)</option>
+                      <option value="tint">Tint Foil (Metallic)</option>
+                    </select>
+                  </div>
+              <div class="studioSampleRow" role="group" id="knockoutSamples"></div>
+                  <div>
+                    <div class="folio-range-row"><span>Pattern Scale</span><span id="vCenterFillScale" class="folio-val">100%</span></div>
+                    <input id="sCenterFillScale" type="range" min="40" max="220" value="100" class="w-full" />
+                  </div>
+                  <label class="flex items-center gap-1.5 text-[10.5px] text-sumi cursor-pointer select-none">
+                    <input id="sCenterFillInvert" type="checkbox" class="accent-oxblood" />
+                    <span>Invert (Pattern Reveals Foil)</span>
+                  </label>
+                </div>
+                <div id="boxCenterFillOp">
+                  <div class="folio-range-row"><span>Ink Opacity</span><span id="vCenterFillOp" class="folio-val">85%</span></div>
+                  <input id="sCenterFillOp" type="range" min="5" max="100" value="85" class="w-full" />
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-brass-hair space-y-1.5">
+                <select id="sStarburstMode" class="folio-field" title="Optional radial sunburst rays or comic speedlines behind monster artwork">
+                  <option value="none">Off</option>
+                  <option value="rays">Sunburst Rays</option>
+                  <option value="speedlines">Comic Speedlines</option>
+                </select>
+                <div id="boxStarburstOpts" class="hidden space-y-2 pt-0.5">
+                  <label class="folio-swatch">
+                    <span class="text-[10px] text-sumi-soft">Ray Colour</span>
+                    <input id="sStarburstCol" type="color" class="w-5 h-5" value="#ffffff" />
+                  </label>
+                  <div>
+                    <div class="folio-range-row"><span>Ray Opacity</span><span id="vStarburstOp" class="folio-val">22%</span></div>
+                    <input id="sStarburstOp" type="range" min="5" max="100" value="22" class="w-full" />
+                  </div>
+                </div>
+              </div>
+              <details id="previewEffects" class="pressFine"><summary>Preview effects</summary></details>
+            </div>
+          </div>
+`;
