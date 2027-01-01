@@ -741,9 +741,14 @@ function init() {
     const s = stickers[ui.activeIdx];
     const res =
       typeof pressContextShuffle === 'function'
-        ? pressContextShuffle(ui.mode, s)
+        ? pressContextShuffle(document.body.dataset.createStep === 'foil' ? 'sticker' : ui.mode, s)
         : { mode: ui.mode, label: 'Style', plateStyle: pressVariation(s), cardStyle: pressCardVariation(), uiStyle: {} };
-    const hasPlate = Object.keys(res.plateStyle || {}).length > 0;
+    if (createFoilLocked()) {
+    res.plateStyle = foilSurfaceOnly(res.plateStyle || {});
+    res.cardStyle = {};
+    res.uiStyle = {};
+  }
+  const hasPlate = Object.keys(res.plateStyle || {}).length > 0;
     const hasCard = Object.keys(res.cardStyle || {}).length > 0;
     const hasUi = Object.keys(res.uiStyle || {}).length > 0;
     if (!hasPlate && !hasCard && !hasUi) {

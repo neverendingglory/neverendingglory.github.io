@@ -390,86 +390,125 @@ function mountNameColours(group) {
   return {sync,nav,panel,choose};
 }
 
-// One reusable HSL wheel keeps the three colour controls compact.
+// The ring sets hue. Triangle coordinates mix that hue with white and black.
 function mountBorderWheel(inks) {
   const host = document.createElement('div');
   host.className = 'borderWheel';
-  host.hidden = true;
-  host.innerHTML = '<div class="inkDisc"><i></i></div><div class="wheelRanges"></div>';
+  host.innerHTML = `<div class="inkDisc" aria-hidden="true">
+    <canvas width="400" height="400"></canvas><i></i><i></i>
+  </div><div class="inkTools"><label>HEX <input type="text" spellcheck="false" maxlength="7"></label>
+  <button type="button" hidden></button></div>`;
   inks.after(host);
-  const disc = host.firstChild;
-  const ranges = ['Hue','Saturation','Lightness'].map((name,i) => {
-    const label = document.createElement('label');
-    label.innerHTML = '<span></span><input type="range" min="0">';
-    const range = label.lastChild;
-    range.max = i ? 100 : 359;
-    range.oninput = apply;
-    range.onchange = finish;
-    host.lastChild.append(label);
-    return range;
-  });
-  let active, dragging = false, applying = false;
-  const buttons = [...inks.querySelectorAll('input')].map(input => {
+  const disc = host.firstChild, canvas = disc.querySelector('canvas');
+  const [ring, dot] = disc.querySelectorAll('i');
+  const hex = host.querySelector('input'), drop = host.querySelector('button');
+  const ctx = canvas.getContext('2d');
+  const rgb = value => value.slice(1).match(/../g).map(c => parseInt(c,16));
+  const controls = [...inks.querySelectorAll('input')].map(input => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'wheelSwatch';
-    button.onclick = () => {
-      host.hidden = active === input && !host.hidden;
-      active = input;
-      sync();
-    };
-    // Keep the native colour input for text entry and the OS eyedropper.
-    const wrapper = document.createElement('div');
-    wrapper.className = 'wheelControl';
-    input.parentNode.before(wrapper);
-    wrapper.append(button,input.parentNode);
+    const label = input.parentNode;
+    label.before(button);
+    button.append(label.lastChild);
+    label.hidden = true;
+    button.onclick = () => { active = input; sync(); };
     return {button,input};
   });
-  function position() {
-    const [h,s,l] = ranges.map(r=>+r.value);
-    disc.firstChild.style.transform = 'rotate('+h+'deg) translateY(-'+(s*.48)+'px)';
-    disc.firstChild.style.background = active.value;
-    disc.style.setProperty('--shade',Math.abs(l-50)/50);
-    disc.style.setProperty('--tone',l>50?'white':'black');
+  let active = controls[0].input, hue = 0, colour = 0, white = 0;
+  let paintedHue, pure, drag, current;
+  const radius = 37, half = radius * Math.sqrt(3)/2;
+  const top = 50-radius, base = 50+radius/2;
+  function paint() {
+    if (paintedHue !== hue) {
+      paintedHue = hue;
+      pure = rgb(hslToHex4236(hue,100,50));
+      const image = ctx.createImageData(400,400);
+      for (let y = top*4; y < base*4; y++) {
+        const c = (base-y/4)/(base-top);
+        for (let x = Math.ceil(4*(50-half*(1-c))); x <= 4*(50+half*(1-c)); x++) {
+          const w = (1-c-(x/4-50)/half)/2;
+          const i = 4*(400*y+x);
+          for (let k=0;k<3;k++) image.data[i+k] = pure[k]*c+255*w;
+          image.data[i+3] = 255;
+        }
+      }
+      ctx.putImageData(image,0,0);
+    }
+    const angle = hue*Math.PI/180;
+    ring.style.left = 50+45*Math.sin(angle)+'%';
+    ring.style.top = 50-45*Math.cos(angle)+'%';
+    dot.style.left = 50+half*(1-colour-2*white)+'%';
+    dot.style.top = base-colour*(base-top)+'%';
   }
   function sync() {
-    for (const {button,input} of buttons) {
-      button.style.backgroundColor = input.value;
+    if (active.disabled) active = controls[0].input;
+    for (const {button,input} of controls) {
+      button.style.setProperty('--ink',input.value);
       button.disabled = input.disabled;
-      button.setAttribute('aria-label',input.nextSibling.textContent);
-      if (input === active && input.disabled) host.hidden = true;
-      button.setAttribute('aria-expanded',String(input === active && !host.hidden));
+      button.setAttribute('aria-pressed',String(input===active));
     }
-    if (!active || host.hidden || applying) return;
-    const {h,s,l} = hexToHsl4236(active.value);
-    [h,s,l].forEach((v,i)=>ranges[i].value=v);
-    position();
+    if (current === active.value) return;
+    current = active.value;
+    hex.value = current.toUpperCase();
+    if (!drag) {
+      const channels = rgb(current);
+      white = Math.min(...channels)/255;
+      colour = Math.max(...channels)/255-white;
+      if (colour) hue = hexToHsl4236(current).h;
+    }
+    paint();
   }
-  function apply() {
-    applying = true;
-    active.value = hslToHex4236(...ranges.map(r=>+r.value));
+  function apply(value,commit) {
+    active.value = value;
     active.dispatchEvent(new Event('input',{bubbles:true}));
-    applying = false;
-    position();
+    sync();
+    if (commit) finish();
   }
-  function finish() {active.dispatchEvent(new Event('change',{bubbles:true}));}
+  function finish() { active.dispatchEvent(new Event('change',{bubbles:true})); }
   function point(e) {
     const r = disc.getBoundingClientRect();
-    const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
-    ranges[0].value = (Math.atan2(x,-y)*180/Math.PI+360)%360;
-    ranges[1].value = Math.min(100,Math.hypot(x,y)*200/r.width);
-    apply();
+    const x = (e.clientX-r.left)*100/r.width, y = (e.clientY-r.top)*100/r.height;
+    if (drag === 'ring') {
+      hue = (Math.atan2(x-50,50-y)*180/Math.PI+360)%360;
+    } else {
+      colour = Math.max(0,Math.min(1,(base-y)/(base-top)));
+      white = Math.max(0,Math.min(1-colour,(1-colour-(x-50)/half)/2));
+    }
+    paint();
+    apply('#'+pure.map(v=>Math.round(v*colour+255*white).toString(16).padStart(2,'0')).join(''));
   }
-  disc.onpointerdown = e => {dragging=true;disc.setPointerCapture(e.pointerId);point(e);};
-  disc.onpointermove = e => {if(dragging) point(e);};
-  disc.onlostpointercapture = () => {if(dragging) finish();dragging=false;};
+  disc.onpointerdown = e => {
+    if (drag || e.button !== 0) return;
+    const r = disc.getBoundingClientRect();
+    const distance = Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+    drag = distance >= r.width*.39 ? 'ring' : 'triangle';
+    disc.setPointerCapture(e.pointerId);
+    point(e);
+  };
+  disc.onpointermove = e => {if (drag && disc.hasPointerCapture(e.pointerId)) point(e);};
+  disc.onlostpointercapture = () => {drag = null;finish();};
+  hex.onchange = () => {
+    const value = hex.value.trim().replace(/^#/,'');
+    if (/^[a-f0-9]{6}$/i.test(value)) apply('#'+value,true);
+    hex.value = active.value.toUpperCase();
+  };
+  hex.onkeydown = e => {
+    if (e.key === 'Escape') hex.value = active.value.toUpperCase();
+    if (['Escape','Enter'].includes(e.key)) {e.preventDefault();hex.blur();}
+  };
+  drop.hidden = !window.EyeDropper;
+  drop.onclick = async () => {
+    const target = active;
+    try {
+      const result = await new EyeDropper().open();
+      if (host.isConnected && active === target && !active.disabled) apply(result.sRGBHex,true);
+    } catch (error) {
+      if (error.name !== 'AbortError') target.click();
+    }
+  };
   function localize() {
-    const labels = [
-      ['Hue','色相','色相','色相','색조','สี'],
-      ['Saturation','彩度','飽和度','饱和度','채도','ความอิ่มสี'],
-      ['Lightness','明度','明度','明度','명도','ความสว่าง']
-    ];
-    ranges.forEach((r,i)=>r.previousSibling.textContent=pickLocaleLabel(labels[i]));
+    drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
     sync();
   }
   return {sync,localize};
@@ -560,34 +599,6 @@ function createInspectors(box, stage, addAdjustments) {
     input.onchange = () => commitHistoryNow();
     inks.append(label);
   }
-  const presets = document.createElement('div');
-  presets.className = 'trimPalettes';
-  const schemes = document.createElement('details');
-  schemes.innerHTML = '<summary></summary>';
-  schemes.append(presets);
-  groups[3].append(schemes);
-  for (const [name,ja,gold,accent] of [
-    ['Classic','金と墨','#eac568','#29211f'],['Aizome','藍染','#f6ebcc','#193d61'],
-    ['Vermilion','朱色','#ffd071','#9d261c'],['Jade','翡翠','#e3d6a3','#155649']
-  ]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.gold = gold;
-      b.dataset.fill = ({Classic:'#0c0d10',Aizome:'#10263e',Vermilion:'#550e14',Jade:'#10392e'})[name];
-    b.dataset.accent = accent;
-    b.style.setProperty('--trim',gold);
-    b.style.setProperty('--ink-sample',accent);
-    b.dataset.name = name;
-    b.dataset.ja = ja;
-    b.onclick = () => {
-      protectLettering(gold);
-      Object.assign(stickers[ui.activeIdx],{gold,accent,cornerInlay:true,cornerInlayCol:b.dataset.fill});
-      syncAllControls();
-      renderStage();
-      commitHistoryNow();
-    };
-    presets.append(b);
-  }
   inks.after(inkHelp);
   addAdjustments(inkHelp,['Border details','枠の調整','边框细节','邊框細節','테두리 설정','รายละเอียดกรอบ'],[
     ['sBorderW',['Width','幅','宽度','寬度','너비','ความกว้าง'],'×'],
@@ -619,8 +630,6 @@ function createInspectors(box, stage, addAdjustments) {
     inks.querySelector('#create-sAccent').value = s.accent;
     linked.checked = !!s.syncBorderLettering;
     syncCorners(s);
-    for (const b of presets.children)
-      b.setAttribute('aria-pressed',String(b.dataset.gold === s.gold && b.dataset.accent === s.accent && b.dataset.fill === fill));
   }
   box.paintAppearance = paint;
   const advancedBack = box.querySelector('[data-seal-tool="Seal back"]');
@@ -640,9 +649,7 @@ function createInspectors(box, stage, addAdjustments) {
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = t('Corner ornaments','角飾り');
     border.querySelector('[data-seal-tool]').textContent = pickLocaleLabel(['Edit corners in Design Lab','デザイン工房で角を編集','在設計工房編輯角飾','在设计工房编辑角饰','디자인 랩에서 모서리 편집','แก้ไขมุมในห้องออกแบบ']) + ' →';
-    schemes.firstChild.textContent = pickLocaleLabel(['Colour presets','配色見本','配色預設','配色预设','색상 프리셋','ชุดสี']);
     cornerNote.textContent = pickLocaleLabel(['Corner ornaments are available on square seals.','角飾りは正方形のみです。','方形貼紙才有角飾。','方形贴纸才有角饰。','정사각형 씰에만 모서리 장식이 있습니다.','ใช้ลายมุมได้กับสติกเกอร์สี่เหลี่ยมจัตุรัส']);
-    for (const b of presets.children) b.textContent = t(b.dataset.name,b.dataset.ja);
     lift.firstElementChild.textContent = t('Foil brightness','箔の明るさ');
     inks.children[0].querySelector("span").textContent = pickLocaleLabel(['Trim','縁の色','自訂飾邊','自定义饰边','테두리 색상','สีขอบ']);
       inks.children[1].querySelector("span").textContent = pickLocaleLabel(['Corner fill','隅の地色','角落填色','角落填色','모서리 채움','สีพื้นมุม']);
@@ -862,6 +869,9 @@ function mountCreateSidebar(box, open) {
 `;
   const shuffle = labEl('btnShuffleStyle');
   labEl('createShuffleSlot').append(shuffle);
+  function labelShuffle() {
+    shuffle.textContent = shuffle.title = pickLocaleLabel(['Shuffle Foil','箔をシャッフル','隨機箔紙','随机箔纸','포일 섞기','สุ่มฟอยล์']);
+  }
   const lock = labEl('lockCreature');
   lock.onchange = () => {renderFeaturedLooks(); window.syncCreatePane();};
   labEl('btnCreateUpload').style.setProperty('--chrome-ico', studioIconMask('Upload'));
@@ -1390,6 +1400,10 @@ function mountCreateSidebar(box, open) {
   const inspectors = createInspectors(box,stage,addAdjustments);
   function describeStep() {
     inspectors.select(selected);
+    if (selected === 0 && desktopCreate.matches) {
+      labelShuffle();
+      renderFeaturedLooks();
+    }
     if (selected === 2) syncGuide();
     const labels = steps.map(([,names]) => pickLocaleLabel(names));
     if (desktopCreate.matches) {
@@ -1503,7 +1517,7 @@ function mountCreateSidebar(box, open) {
     box.querySelector('label[for="inpCreateJpName"]').textContent = pickLocaleLabel(['Japanese name','日本語名','日文名稱','日文名称','일본어 이름','ชื่อภาษาญี่ปุ่น']);
     labEl('styleHeading').textContent = pickLocaleLabel(['Foil presets','箔の見本','箔紙預設','箔纸预设','포일 프리셋','ชุดฟอยล์']);
     lock.nextElementSibling.textContent = pickLocaleLabel(['Lock creature & lettering','キャラと文字を固定','鎖定角色與文字','锁定角色与文字','캐릭터 및 글자 잠금','ล็อกตัวละครและตัวอักษร']);
-    shuffle.textContent = shuffle.title = pickLocaleLabel(['Shuffle Foil','箔をシャッフル','隨機箔紙','随机箔纸','포일 섞기','สุ่มฟอยล์']);
+    labelShuffle();
       labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
       labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
       labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);

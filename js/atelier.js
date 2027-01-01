@@ -3607,7 +3607,7 @@ function installLabShell(open, dlg) {
       ui.stickerGrid = ui.stickerCompare = false;
     }
     if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
-      ui.mode = box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
+      ui.mode = desktopCreate.matches ? 'sticker' : box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
       ui.selectedProduct71 = 'sticker';
       ui.stickerGrid = ui.stickerCompare = false;
     }

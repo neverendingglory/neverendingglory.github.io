@@ -1846,14 +1846,14 @@ const URA_SEAL_STOCKS = {
 };
 
 // Classic Japanese 48x48mm ura-seal (裏書 / peel-off paper liner back) generator
-function wrapSealBack43(text, maxUnits, maxLines) {
+function wrapSealBack43(text, maxUnits, maxLines, stripSize = 0) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];
   // The main story panel has about 800 SVG units of usable width.
   // Normalise measured glyph widths to the existing 35-unit budget so
   // story generation and preflight use the same line count as the artwork.
-  const ctx = maxUnits === 35 ? document.createElement('canvas').getContext('2d') : null;
-  if (ctx) ctx.font = "600 27px 'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif";
+  const ctx = stripSize || maxUnits === 35 ? document.createElement('canvas').getContext('2d') : null;
+  if (ctx) ctx.font = "600 "+(stripSize || 27)+"px 'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif";
   const charW = ctx ? ch => ctx.measureText(ch).width * 35 / 770 : (ch) => (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.75 : 1);
   const lines = [];
   let cur = '';
@@ -2132,7 +2132,14 @@ function renderStickerBackSVG(c, idPrefix, opts) {
             </g>`).join('')}
         </g>`;
     }
-    const rumorLines = wrapSealBack43(stripText, 38, 2);
+    // Measure the narrow strip separately from the main story panel.
+  let stripFont = 22;
+  let rumorLines = wrapSealBack43(stripText,35,Infinity,stripFont);
+  while (rumorLines.length > 3 && stripFont > 1) {
+    rumorLines = wrapSealBack43(stripText,35,Infinity,--stripFont);
+  }
+  const series = card?.credits?.find(row => /series/i.test(row.label))?.value?.trim() || '';
+  const imprint = '非売品 · '+stMm+'㎜角 URA-SEAL · '+(series ? series+' · ' : '')+st.label.toUpperCase();
 
   // Square rakkan hanko seal & optional circular 検 (inspected) press mark
   const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
@@ -2242,7 +2249,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     ${rumorLines
       .map(
         (ln, i) =>
-          `<text x="500" y="${rumorLines.length === 1 ? 736 : 724 + i * 32}" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="24" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+          `<text x="500" y="${rumorLines.length === 1 ? 736 : rumorLines.length === 3 ? 711 + i * 23 : 722 + i * 31}" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="${stripFont}" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
       )
       .join('')}
 
@@ -2250,7 +2257,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
     <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
     <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>
-    <text x="72" y="886" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="20" font-weight="600" fill="${inkSoft}">非売品 · ${stMm}㎜角 URA-SEAL · ${escXml(st.label.toUpperCase())}</text>
+    <text x="72" y="886" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="20" font-weight="600" fill="${inkSoft}" ${imprint.length>49?'textLength="640" lengthAdjust="spacingAndGlyphs"':''}>${escXml(imprint)}</text>
     ${kenMarkup}
     ${hankoMarkup}
 

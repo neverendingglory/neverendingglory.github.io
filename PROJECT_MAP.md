@@ -4,7 +4,7 @@ Use [VERSION](VERSION) for the working version and [DESIGN.md](DESIGN.md) for cu
 
 ## Current navigation
 
-- `mountCreateSidebar` in `js/create.js` owns `#createStepNav`. Keep saved step IDs stable. Desktop (≥1200 px) orders Foil (0), Border (3), Creature (1), Seal Back (2). Below that breakpoint the order is Design (0), Creature (1), Seal Back (2). `createInspectors` moves existing nodes and restores them on teardown.
+- `mountCreateSidebar` in `js/create.js` owns `#createStepNav`. Keep saved step IDs stable. Desktop (≥1200 px) opens on Creature (1), followed by Foil (0), Border (3) and Seal Back (2). Below that breakpoint the order is Design (0), Creature (1), Seal Back (2). `createInspectors` moves existing nodes and restores them on teardown.
 - `sampleRow99` drives foil, border, corner and font thumbnails. Hidden desktop selects still carry bindings. `buildFoilSampleSvg97` lives in `js/stage.js`. See `js/galleries.js` for corners. Check paging without edits and selection with undo.
 - `mountSealGuide` opens `openFieldGuide43`. Advanced lettering, corners and artwork route via `openSealEditor` in `js/lab-home.js`. Preserve the remaining advanced back route.
 - `mountFinishSidebar` uses `#createSealSize` and the shared `#selStickerMm` setting. Finish PNGs use 2048 x 2048 pixels without bleed. Verify front, transparent front, reverse and both sides, separately from bleed-aware Export.

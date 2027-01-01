@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             assert not page.is_visible('#btnToggleSidebar') and not page.is_visible('#toggleAppearance')
             tabs = page.locator('#headerModeStrip > #createStepNav').bounding_box()
             proof = page.locator(front).bounding_box()
-            assert tabs and tabs['x']+tabs['width'] <= proof['x'] and abs(tabs['y']-proof['y']) < 6
+            assert tabs and proof and tabs['y'] < proof['y'] and page.is_visible('#stageStatusRail #headerViewModes')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def fits():
             page.wait_for_function('''() => {
@@ -38,7 +38,28 @@ with sync_playwright() as pw:
               });
             }''',timeout=5000)
         panels(True,True)
-        assert page.locator('#createStepNav button').all_text_contents() == ['Foil','Border','Creature','Seal Back']
+        assert page.locator('#createStepNav button').all_text_contents() == ['Creature','Foil','Border','Seal Back']
+        assert page.evaluate("document.body.dataset.createStep === 'creature'")
+        assert page.is_visible('#previewMount .art-h-rot')
+        page.focus('#simpleTitle20')
+        assert page.is_visible('#nameColours')
+        page.click('#shapeOptions button[title*="Circle"]')
+        page.click('#createStepNav [data-step="3"]')
+        assert not page.is_visible('#cornerSamples') and not page.is_visible('#create-sCornerScale')
+        page.click('#createStepNav [data-step="1"]')
+        page.click('#shapeOptions button[title*="Square"]')
+        page.click('#colourSubjects button:first-child')
+        page.click('#createStepNav [data-step="0"]')
+        assert not page.is_visible('#previewMount .art-h-rot')
+        assert page.is_checked('#lockCreature')
+        protected = """() => {
+            const s=stickers[ui.activeIdx];
+            return [s.artEditedAssetId,s.titleText,s.titleFont,sealTitleInks(s),s.borderStyle,s.accent];
+        }"""
+        initial = page.evaluate(protected)
+        page.click('#featuredLooksGrid button:nth-child(2)')
+        page.click('#btnShuffleStyle')
+        assert page.evaluate(protected) == initial
         def catalogue(row, source):
             assert not page.is_visible(source)
             tiles = page.locator(row + ' button[aria-pressed]:visible')
@@ -61,9 +82,20 @@ with sync_playwright() as pw:
         page.click('#createBorder #borderSamples99 button[aria-pressed=false]')
         page.click('#createBorder #cornerSamples button[aria-pressed=false]')
         assert page.input_value('#sCornerStyle') == page.evaluate('stickers[ui.activeIdx].cornerStyle')
-        page.click('.trimPalettes button:nth-child(2)')
+        assert not page.locator('.trimPalettes').count()
+        def set_ink(index, value):
+            page.locator('.wheelSwatch').nth(index).click()
+            page.fill('.inkTools input',value)
+            page.press('.inkTools input','Enter')
+        assert not page.is_checked('#syncLettering')
+        original_title = page.evaluate('sealTitleInks(stickers[ui.activeIdx])')
+        set_ink(2,'#193d61')
+        set_ink(1,'#10263e')
+        assert page.evaluate("stickers[ui.activeIdx].cornerInlayCol === '#10263e'")
+        set_ink(0,'#f6ebcc')
+        assert page.evaluate('sealTitleInks(stickers[ui.activeIdx])') == original_title
         assert page.evaluate("stickers[ui.activeIdx].accent === '#193d61'")
-        page.locator('#create-sGold').fill('#884422')
+        set_ink(0,'884422')
         assert page.evaluate("stickers[ui.activeIdx].gold === '#884422'")
         page.click('#btnMainUndo')
         page.wait_for_function("stickers[ui.activeIdx].gold === '#f6ebcc'", timeout=5000)
@@ -71,16 +103,17 @@ with sync_playwright() as pw:
         assert page.input_value('#create-sBorderW') == page.input_value('#sBorderW')
         assert page.input_value('#selCreateBorder99') == page.evaluate('stickers[ui.activeIdx].borderStyle')
         page.click(pair)
-        panels(False,False)
-        assert not page.is_visible("#createInspectorTools")
+        panels(True,True)
         fits()
         page.click(front)
         panels(True,True)
         page.click(pair)
         page.click('#createStepNav [data-step="3"]')
         panels(True,True)
+        assert page.evaluate("ui.mode === 'kit'")
+        page.click(front)
         for i in (1,2,3,4):
-            page.click('#createStepNav button:nth-child('+str(i)+')')
+            page.click('#createStepNav button:nth-child('+str([2,3,1,4][i-1])+')')
             tools = page.locator('#createAppearance > #createInspectorTools').bounding_box()
             sidebar = page.locator(right).bounding_box()
             assert tools and sidebar and tools['x'] >= sidebar['x']
@@ -141,6 +174,12 @@ with sync_playwright() as pw:
             if i==4:
                 stats = page.locator('#simpleGuide section:last-of-type input[role=switch]')
                 stats.check()
+                page.locator('#simpleGuide input[aria-label="Show Rumours"]').uncheck()
+                assert not page.locator('#simpleGuide textarea').nth(1).is_visible()
+                note = 'First recorded near a glasshouse. Known ability: self-repair. Weakness: power cuts. It avoids crowds.'
+                page.locator('#simpleGuide textarea').first.fill(note)
+                page.wait_for_function("""note => [...document.querySelectorAll('#previewMount svg text')]
+                    .map(e=>e.textContent.trim()).join(' ').includes(note)""",arg=note,timeout=5000)
                 assert page.is_visible('#simpleGuide input[aria-label=PWR]')
                 assert page.get_attribute('#btnTogglePeelSlit','aria-pressed') == 'false'
                 assert page.locator('#simpleGuide .regenerateSection').count() == 3

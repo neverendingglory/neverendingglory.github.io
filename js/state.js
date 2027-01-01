@@ -1302,6 +1302,22 @@ function getFreshProjectIdentity(profOpt) {
   };
 }
 
+function applyLastSealMetadata(target) {
+  const brand = readStudioPref('lastSealBrand', null);
+  const series = readStudioPref('lastSealSeries', null);
+  if (typeof brand === 'string') {
+    const maker = target.credits?.[0];
+    if (maker && !maker.linkedTitle20 && maker.value === target.brandLeft) maker.value = brand;
+    if (target.backTitle === target.brandLeft) target.backTitle = brand;
+    target.brandLeft = brand;
+  }
+  if (typeof series === 'string') {
+    const row = target.credits.find(r => /series/i.test(r.label));
+    if (row) row.value = series;
+    else target.credits.push({label:'SERIES:',value:series});
+  }
+}
+
 function applySavedBrandProfileToCard(targetCard, prof) {
   if (!targetCard || !prof) return;
   if (prof.brandLeft) targetCard.brandLeft = prof.brandLeft;
@@ -1336,6 +1352,7 @@ async function resetStudioProject() {
   });
   sharedCard = createDefaultCard(freshId);
   applySavedBrandProfileToCard(sharedCard, prof);
+  applyLastSealMetadata(sharedCard);
   card = sharedCard;
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;
@@ -1372,6 +1389,7 @@ async function startProjectFromTemplate(templateId) {
   }
   sharedCard = createDefaultCard(freshId);
   applySavedBrandProfileToCard(sharedCard, prof);
+  applyLastSealMetadata(sharedCard);
   card = sharedCard;
   ui.activeIdx = 0;
   ui.exportArt = ui.exportTransparent = true;

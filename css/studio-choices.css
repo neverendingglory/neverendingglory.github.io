@@ -588,11 +588,7 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
   #createBorder button[data-seal-tool] {color:var(--red);padding:10px;border:1px solid var(--hp-brass-rule)}
   #createAppearance section > label {display:grid;grid-template-columns:1fr auto;gap:10px}
   #createAppearance section > label input {grid-column:1/-1}
-  #createAppearance .trimPalettes,#createAppearance .createInks {display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  #createAppearance .trimPalettes button {display:grid;gap:7px;padding:9px;border:1px solid var(--hp-brass-rule);font-weight:600}
-  #createAppearance .trimPalettes button::before {
-    content:"";height:36px;background:linear-gradient(115deg,var(--trim) 50%,var(--ink-sample) 50%)
-  }
+  #createAppearance .createInks {display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #createAppearance .createInks label {display:grid;gap:5px;font-size:13px;text-align:center}
   #createAppearance .createInks input {width:100%;height:38px;cursor:pointer}
 }
@@ -643,7 +639,7 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
     padding-block:var(--panel-gap)
   }
   #createAppearance section:not([hidden]),#createAppearance section > label,
-  #createAppearance .trimPalettes,#createAppearance .createInks {gap:var(--panel-gap)}
+  #createAppearance .createInks {gap:var(--panel-gap)}
   #createAppearance summary {padding-block:var(--panel-gap)}
   #createAppearance .seal-adjust label {margin:var(--panel-gap) 0 0}
   #createAppearance .seal-adjust button {margin-top:var(--panel-gap)}
@@ -653,8 +649,6 @@ body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)
 }
 @media (min-width:1200px) and (max-height:680px) {
   #createEffects svg {height:36px;width:36px}
-  #createAppearance .trimPalettes button {padding:6px;gap:4px}
-  #createAppearance .trimPalettes button::before {height:30px}
   #createAppearance .createInks input {height:32px}
   #createAppearance #shapeSamples button {max-height:48px}
   #createAppearance #shapeSamples svg {max-height:44px}
@@ -812,11 +806,11 @@ body[data-workspace=Create] .desk-tonbo {display:none!important}
 .sampleDots i {width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.38}
 .sampleDots i.current {background:var(--red);opacity:1}
 :is(#compactToolsBar,#createAppearance) button .yabane {width:8px;height:12px;clip-path:polygon(0 0,30% 0,100% 50%,30% 100%,0 100%,66% 50%)}
-:is(#featuredLooksGrid,#createEffects .effectGrid,.trimPalettes) button,#createAppearance .ura-stock-pill {position:relative}
+:is(#featuredLooksGrid,#createEffects .effectGrid) button,#createAppearance .ura-stock-pill {position:relative}
 #compactToolsBar #featuredLooksGrid button[aria-pressed=true],
-#createAppearance :is(.effectGrid,.trimPalettes) button[aria-pressed=true] {border-color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red);outline:none}
+#createAppearance :is(.effectGrid) button[aria-pressed=true] {border-color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red);outline:none}
 #compactToolsBar #featuredLooksGrid button[aria-pressed=true]::after,
-#createAppearance :is(.effectGrid button,.trimPalettes button,.ura-stock-pill,.nameFinishes button)[aria-pressed=true]::after {
+#createAppearance :is(.effectGrid button,.ura-stock-pill,.nameFinishes button)[aria-pressed=true]::after {
   content:"✓";position:absolute;inset:3px 3px auto auto;display:grid;place-items:center;
   width:17px;height:17px;border-radius:50%;font:700 12px/1 sans-serif;background:var(--red);color:var(--on-red,#fff);z-index:2
 }
@@ -892,7 +886,6 @@ body[data-workspace=Create] .desk-tonbo {display:none!important}
   }
 }
 @media (min-width:1200px) and (max-height:720px) {
-  #createAppearance [data-create-panel="3"] .trimPalettes button::before {height:24px}
   #createAppearance [data-create-panel="3"] .seal-adjust label {margin-top:4px}
   #createAppearance [data-create-panel="3"] .createInks input {height:30px}
   #studioSidebar #compactToolsBar #createBorder:not(.step-away62) {
@@ -986,3 +979,53 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
 #nameColours .popLetters:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(31px,1fr));gap:5px}
 .popLetters label {text-align:center;font:600 13px var(--hp-ui);min-width:0}
 .popLetters input {display:block;width:100%;height:30px;cursor:pointer}
+
+/* Desktop Create uses one proof switch beside the stage zoom controls. */
+@media (min-width:1200px) {
+  body[data-workspace=Create] #stageStatusRail #headerViewModes {
+    display:flex;align-items:center;gap:3px;flex-shrink:0
+  }
+  #stageStatusRail #headerViewModes > :not([data-mode=sticker],[data-mode=sticker-back],[data-mode=kit]),
+  #studioSidebar #compactToolsBar #shapeOptions select,
+  #studioSidebar #compactToolsBar #createBorder [hidden],
+  #studioSidebar #compactToolsBar #simpleGuide label[hidden],
+  #createAppearance .borderWheel[hidden] {display:none!important}
+  #stageStatusRail #headerViewModes button {font:600 var(--hp-type-control) var(--hp-ui);padding:5px 9px}
+  #stageStatusRail #headerViewModes button[aria-pressed=true] {background:var(--red);color:white}
+  body[data-workspace=Create] #previewMount .holo-3d-card {transform:none!important}
+  body[data-create-step=creature] #previewMount .art-selection-box {opacity:1;visibility:visible}
+  body:is([data-create-step=foil],[data-create-step=border]) #previewMount .art-selection-box {display:none!important}
+  #studioSidebar #compactToolsBar #createBorder button[data-seal-tool]::after,
+  #createAppearance #createInspectorTools [data-seal-tool="Seal back"]::after {content:none}
+  #studioSidebar #compactToolsBar #foilLockRow label,#createAppearance label.createSwitch {
+    display:flex;align-items:center;gap:10px;font:600 14px var(--hp-ui);cursor:pointer
+  }
+  #studioSidebar #compactToolsBar #foilLockRow input,#createAppearance label.createSwitch input {
+    appearance:none;flex:none;width:36px;height:20px;min-height:0;padding:0;border:0;border-radius:16px!important;cursor:pointer;
+    background:radial-gradient(circle at 10px,white 7px,transparent 8px) var(--muted)
+  }
+  #studioSidebar #compactToolsBar #foilLockRow input:checked,#createAppearance label.createSwitch input:checked {
+    background:radial-gradient(circle at 26px,white 7px,transparent 8px) var(--red)
+  }
+  #createAppearance .createPaperGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #createAppearance .createPaperGrid .ura-stock-pill {width:100%;gap:8px;padding:10px}
+  #createAppearance .sealMeta {border-top:1px solid var(--hp-brass-rule);padding-top:16px}
+  #createAppearance .sealMeta .create-grid-2 {display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}
+  #createAppearance .sealMeta .scope-badge {display:none}
+  #createAppearance .sealMeta label {display:block;font-size:14px;margin-bottom:5px}
+  #createAppearance .sealMeta input {background:var(--sheet);border:1px solid var(--hp-brass-rule);padding:8px;width:100%;border-radius:3px}
+  #createAppearance .createInks label[hidden] {display:none}
+  #createAppearance .wheelSwatch {display:grid;gap:7px;text-align:center;font:600 14px var(--hp-ui);cursor:pointer}
+  #createAppearance .wheelSwatch::before {content:"";height:42px;background:var(--ink);border:1px solid var(--hp-brass-rule);border-radius:3px}
+  #createAppearance .wheelSwatch[aria-pressed=true]::before {outline:2px solid var(--red);outline-offset:2px}
+  #createAppearance .wheelSwatch:disabled {opacity:.45;cursor:default}
+  .borderWheel {display:grid;justify-items:center;gap:14px;padding:6px 0}
+  .borderWheel .inkDisc {width:min(100%,32vh,340px);aspect-ratio:1;position:relative;touch-action:none;cursor:crosshair;border-radius:50%;
+    background:radial-gradient(circle closest-side,var(--sheet) 79%,transparent 80%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+  .borderWheel canvas {position:absolute;inset:0;width:100%;height:100%}
+  .borderWheel i {position:absolute;margin:-8px;width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px black,inset 0 0 0 1px #0008;pointer-events:none}
+  .inkTools,.inkTools label {display:flex;align-items:center;gap:10px;font:600 13px var(--hp-ui)}
+  #createAppearance .inkTools :is(input,button) {height:36px;padding:5px 10px;border:1px solid var(--hp-brass-rule);border-radius:3px;background:var(--sheet)}
+  #createAppearance .inkTools input {width:104px;font:600 16px monospace}
+  #createAppearance .inkTools button {color:var(--red)}
+}
