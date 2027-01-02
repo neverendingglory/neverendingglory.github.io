@@ -327,7 +327,7 @@ function writeStudioPref(key, val) {
 }
 const STYLE_FIELD_KEYS = {
   style:
-    'borderStyle cornerStyle cornerOverrides borderFill layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill letterInks comicSound comicSoundX comicSoundY comicSoundAngle titleInk1 titleInk2 titleTrimInk titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
+    'borderStyle cornerStyle cornerOverrides borderFill borderFinishes layoutMode roughBorder borderW cornerScale patternDens keyline cornerInlay cornerInlayCol titleFont kanjiFont titleFill letterInks comicSound comicSoundX comicSoundY comicSoundAngle titleInk1 titleInk2 titleTrimInk titleHalftone titleJitter inkBleed dieCutCorners outerStroke shadowOffset plateShift crestShape col1 col2 gold accent backdrop holoStyle holoTexture foilTint30 foilLift38 centerFillMode centerFillPattern centerFillCol centerFillOp centerFillFoilMode centerFillInvert centerFillScale starburstMode starburstCol starburstOp colourway',
   card: 'palettePreset baseBg accent gold patInk textCol frameStyle frameWidth pocketFrameStyle overlay pattern patOp groundStyle groundHalftone washiGrain headFont headEmblem backEmblem ofudaSize ofudaLayout ofudaStock ofudaBorder ofudaStampStyle ofudaWeathered ofudaFoldPos',
 };
 function extractStylePatch(s, c) {

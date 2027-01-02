@@ -573,6 +573,122 @@ function mountNameColours(group) {
   return {sync,nav,panel,choose};
 }
 
+function mountBorderFinishes(host, getActive, syncWheel) {
+  const slots = {'create-sGold':'gold','create-sAccent':'accent','create-cornerInk':'cornerInk',
+    'create-cornerAccent':'cornerAccent','create-sCornerInlayCol':'cornerInlayCol'};
+  const root = document.createElement('div');
+  root.className = 'borderFinishes';
+  root.innerHTML = `<div class="finishModes"></div>
+    <div class="finishBlend" hidden>
+      <div class="finishProof"></div>
+      <div class="finishStops"><button type="button"></button><button type="button"></button></div>
+      <strong></strong><div class="finishDirections"></div>
+    </div><div class="finishPresets" hidden></div>`;
+  host.before(root);
+  const [modes,blend,presets] = root.children;
+  const directions = blend.lastElementChild;
+  const stops = [...blend.querySelectorAll('.finishStops button')];
+  let endpoint = 0, lastSlot;
+  const key = () => slots[getActive().id];
+  const read = () => borderFinish(stickers[ui.activeIdx],key());
+  function swatch(f) {
+    return 'linear-gradient('+[90,135,180,225][f.dir]+'deg,'+borderStops(f).join(',')+')';
+  }
+  function change(value,live=false) {
+    const s = stickers[ui.activeIdx], slot = key();
+    if (!live && historyDebounceTimer !== null) commitHistoryNow();
+    const next = {...s.borderFinishes};
+    if (value) next[slot] = value;
+    else delete next[slot];
+    if (slot === 'gold') s.borderFill = 'solid';
+    if (slot === 'cornerInlayCol' && value && !s.cornerInlay) {
+      s.cornerInlayCol = getActive().value;
+      s.cornerInlay = true;
+    }
+    if (Object.keys(next).length) s.borderFinishes = next;
+    else s.borderFinishes = null;
+    if (live) window.syncCreatePane();
+    else syncAllControls();
+    renderStage();
+    if (live) scheduleHistoryCommit();
+    else commitHistoryNow();
+  }
+  const add = (parent,handler) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = handler;
+    parent.append(b);
+    return b;
+  };
+  const labels = [
+    ['Solid','単色','單色','纯色','단색','สีเดียว'],
+    ['Gradient','グラデーション','漸層','渐变','그라데이션','ไล่สี'],
+    ['Rainbow','虹色','彩虹','彩虹','무지개','รุ้ง']
+  ];
+  const mode = f => !f ? 0 : f.preset ? 2 : 1;
+  labels.forEach((_,i)=>add(modes,()=>{
+    if (mode(read()) === i) return;
+    const from = getActive().value;
+    change(i===0 ? null : i===1 ? {from,to:from==='#27375c' ? '#eac568' : '#27375c',dir:1} : {preset:'nishiki'});
+  }));
+  stops.forEach((button,i)=>{
+    button.onclick = () => { endpoint = i; syncWheel(); };
+  });
+  ['→','↘','↓','↙'].forEach((arrow,dir)=>{
+    add(directions,()=>{ if (read()?.dir !== dir) change({...read(),dir}); }).textContent = arrow;
+  });
+  for (const [preset,[jp,en]] of Object.entries(borderRamps)) {
+    const b = add(presets,()=>{ if (read()?.preset !== preset) change({preset}); });
+    b.dataset.preset = preset;
+    b.textContent = jp+' · '+en;
+    b.style.setProperty('--ramp',swatch({preset,dir:1}));
+  }
+  function localize() {
+    const t = pickLocaleLabel;
+    labels.forEach((names,i)=>{
+      const b = modes.children[i];
+      b.textContent = t(names);
+      b.dataset.jp = ['単色','ぼかし','虹色'][i];
+    });
+    stops[0].textContent = t(['Start','始点','起點','起点','시작','เริ่ม']);
+    stops[1].textContent = t(['End','終点','終點','终点','끝','สิ้นสุด']);
+    blend.querySelector('strong').textContent = t(['Direction','方向','方向','方向','방향','ทิศทาง']);
+    [...directions.children].forEach((b,i)=>b.setAttribute('aria-label',t([
+      ['Right','右','向右','向右','오른쪽','ขวา'],['Down right','右下','右下','右下','오른쪽 아래','ขวาล่าง'],
+      ['Down','下','向下','向下','아래','ลง'],['Down left','左下','左下','左下','왼쪽 아래','ซ้ายล่าง']
+    ][i])));
+  }
+  function sync() {
+    const f = read(), selected = mode(f);
+    if (lastSlot !== key() || selected !== 1) endpoint = 0;
+    lastSlot = key();
+    host.hidden = selected === 2;
+    blend.hidden = selected !== 1;
+    presets.hidden = selected !== 2;
+    [...modes.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    if (selected === 1) {
+      blend.firstElementChild.style.background = swatch(f);
+      stops.forEach((button,i)=>{
+        button.value = (i ? f.to : f.from).toLowerCase();
+        button.style.setProperty('--stop-ink',button.value);
+        button.setAttribute('aria-pressed',String(i===endpoint));
+      });
+      [...directions.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===f.dir)));
+    }
+    for (const b of presets.children) b.setAttribute('aria-pressed',String(b.dataset.preset===f?.preset));
+  }
+  return {localize,sync,
+    stop: () => blend.hidden ? null : stops[endpoint],
+    setStop(value) {
+      change({...read(),[endpoint ? 'to' : 'from']:value},true);
+    },
+    ink(input) {
+      const f = borderFinish(stickers[ui.activeIdx],slots[input.id]);
+      return f ? swatch(f) : input.value;
+    }
+  };
+}
+
 // PCCS-inspired tone families for the screen. These are curated RGB inks,
 // not calibrated print values. Each column follows the same 24 hue positions.
 function mountInkWheel(inks,creature = false) {
@@ -662,6 +778,8 @@ function mountInkWheel(inks,creature = false) {
   const corner = controls[1].input;
   let active = controls[0].input, tone = 1, hue = 4, layer = 0;
   let renderedTone, current, owner, dragging = false;
+  const finishes = creature ? null : mountBorderFinishes(host,()=>active,sync);
+  const targetInk = () => finishes?.stop() || active;
   const matched = new Map();
   const point = (angle,r) => [Math.sin(angle*Math.PI/180)*r,-Math.cos(angle*Math.PI/180)*r];
   const sector = (r,R) => `M${point(-7.5,R)} A${R} ${R} 0 0 1 ${point(7.5,R)} L${point(7.5,r)} A${r} ${r} 0 0 0 ${point(-7.5,r)} Z`;
@@ -682,7 +800,7 @@ function mountInkWheel(inks,creature = false) {
   tones.forEach((labels,t) => button(chips,() => {
     if (tone === t) return;
     tone = t;
-    if (hexToHsl4236(active.value).s > 8 && !greys.includes(active.value)) apply(palette[hue].inks[tone][layer],true);
+    if (hexToHsl4236(current).s > 8 && !greys.includes(current)) apply(palette[hue].inks[tone][layer],true);
     else paint();
   }));
   greys.forEach(value => {
@@ -699,10 +817,10 @@ function mountInkWheel(inks,creature = false) {
         path.setAttribute('aria-label',item.name+' '+value);
       }
     }
-    const selected = matched.get(active.value);
-    const nearest = selected ? null : findClosestJapaneseInk74(active.value);
-    name.textContent = selected ? palette[hue].name : (nearest.hex.toLowerCase() === active.value ? '' : '≈ ')+nearest.jp+' · '+nearest.en;
-    centre.setAttribute('fill',active.value);
+    const selected = matched.get(current);
+    const nearest = selected ? null : findClosestJapaneseInk74(current);
+    name.textContent = selected ? palette[hue].name : (nearest.hex.toLowerCase() === current ? '' : '≈ ')+nearest.jp+' · '+nearest.en;
+    centre.setAttribute('fill',current);
     const [x,y] = point(hue*15,layer ? 52 : 83);
     marker.setAttribute('cx',x);
     marker.setAttribute('cy',y);
@@ -714,17 +832,21 @@ function mountInkWheel(inks,creature = false) {
   }
   function sync() {
     if (active.disabled) active = controls.find(item => !item.input.disabled).input;
+    finishes?.sync();
     for (const {button,input} of controls) {
-      button.style.setProperty('--ink',input.value);
+      button.style.setProperty('--ink',finishes ? finishes.ink(input) : input.value);
       button.disabled = input.disabled;
-      button.setAttribute('aria-pressed',String(input===active && !host.hidden));
+      button.setAttribute('aria-pressed',String(input===active && (!creature || !host.hidden)));
     }
-    strip.hidden = creature || corner.disabled;
+    strip.hidden = creature || corner.disabled || (active !== corner &&
+      (!!finishes.stop() || !!borderFinish(stickers[ui.activeIdx],'cornerInlayCol')));
     strip.previousElementSibling.hidden = strip.hidden;
-    [...strip.children].forEach((b,i) => b.setAttribute('aria-pressed',String(greys[i]===corner.value)));
-    if (current === active.value && owner === active) return;
-    current = active.value;
-    owner = active;
+    const target = targetInk();
+    const greyInk = active === corner ? target.value : corner.value;
+    [...strip.children].forEach((b,i) => b.setAttribute('aria-pressed',String(greys[i]===greyInk)));
+    if (current === target.value && owner === target) return;
+    current = target.value;
+    owner = target;
     hex.value = current.toUpperCase();
     if (matched.has(current)) [hue,tone,layer] = matched.get(current);
     else {
@@ -737,8 +859,11 @@ function mountInkWheel(inks,creature = false) {
   }
   function apply(value,commit) {
     if (commit && historyDebounceTimer !== null) commitHistoryNow();
-    active.value = value;
-    active.dispatchEvent(new Event('input',{bubbles:true}));
+    if (finishes?.stop()) finishes.setStop(value);
+    else {
+      active.value = value;
+      active.dispatchEvent(new Event('input',{bubbles:true}));
+    }
     sync();
     if (commit) finish();
     else {
@@ -750,10 +875,13 @@ function mountInkWheel(inks,creature = false) {
     }
   }
   let sampled = false;
-  function finish() { active.dispatchEvent(new Event('change',{bubbles:true})); }
+  function finish() {
+    if (finishes?.stop()) commitHistoryNow();
+    else active.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   function choose(path,commit) {
     const ink = palette[path.dataset.hue].inks[tone][path.dataset.layer];
-    if (ink !== active.value) apply(ink,commit);
+    if (ink !== current) apply(ink,commit);
   }
   rings.onpointerdown = e => {
     if (e.button !== 0 || dragging || !e.target.matches('path')) return;
@@ -785,23 +913,24 @@ function mountInkWheel(inks,creature = false) {
   hex.onchange = () => {
     const value = hex.value.trim().replace(/^#/,'');
     if (/^[a-f0-9]{6}$/i.test(value)) apply('#'+value,true);
-    hex.value = active.value.toUpperCase();
+    hex.value = current.toUpperCase();
   };
   hex.onkeydown = e => {
-    if (e.key === 'Escape') hex.value = active.value.toUpperCase();
+    if (e.key === 'Escape') hex.value = current.toUpperCase();
     if (['Escape','Enter'].includes(e.key)) {e.preventDefault();hex.blur();}
   };
   drop.hidden = !window.EyeDropper;
   drop.onclick = async () => {
-    const target = active;
+    const target = targetInk(), slot = active;
     try {
       const result = await new EyeDropper().open();
-      if (host.isConnected && active === target && !active.disabled) apply(result.sRGBHex,true);
+      if (host.isConnected && active === slot && targetInk() === target && !active.disabled) apply(result.sRGBHex,true);
     } catch (error) {
-      if (error.name !== 'AbortError') target.click();
+      if (error.name !== 'AbortError' && target === active) target.click();
     }
   };
   function localize() {
+    finishes?.localize();
     tones.forEach((labels,i) => chips.children[i].textContent = pickLocaleLabel(labels));
     disc.setAttribute('aria-label',pickLocaleLabel(['Ink wheel','色相環','色相環','色相环','색상환','วงล้อสี']));
     const label = controls[1].button.textContent;
@@ -2593,23 +2722,27 @@ function mountBorderSamples(row, borderQuick) {
   return sampleRow99(row, borderQuick, 'borderStyle', 'border', [
     ['Previous borders','前の飾り枠','上一組邊框','上一组边框','이전 테두리','กรอบก่อนหน้า'],
     ['Next borders','次の飾り枠','下一組邊框','下一组边框','다음 테두리','กรอบถัดไป']
-  ], s => [s.gold,s.accent,s.patternDens,s.borderW], (s, value, i) => {
+  ], s => [s.gold,s.accent,s.patternDens,s.borderW,s.borderFill,s.borderFinishes], (s, value, i) => {
     const id = row.id + '-' + i;
-    const ink = escXml(s.accent || '#29211f');
-    const paper = escXml(s.gold || '#eac568');
+    const frame = borderPaints(s,id+'-',3,76,0);
+    const ink = escXml(frame.accent || '#29211f');
+    const paper = escXml(frame.gold || '#eac568');
     if (desktopCreate.matches) {
       const band = Math.max(16,Math.min(30,Math.round(23*(s.borderW || 1))));
       const tile = Math.max(8,Math.min(32,band/(s.patternDens || 1)));
       const edge = 3+band;
+      const bandPath = `<path d="M72 4H4V76H${edge-1}V${edge-1}H72" fill="url(#${id})"/>`;
+      const patternInk = frame.accent === s.accent ? ink : '#fff';
+      const overlay = frame.accent === s.accent ? bandPath : paintBorderBand(id+'mask',bandPath,ink,76);
       return `<svg viewBox="-1 -1 74 78" aria-hidden="true">
-        <defs>${buildCutlerPatternDef(id,value,ink,ink,tile,1.45)}</defs>
+        <defs>${frame.defs}${buildCutlerPatternDef(id,value,patternInk,patternInk,tile,1.45)}</defs>
         <path d="M72 3H3V76H${edge}V${edge}H72" fill="${paper}" stroke="${ink}" stroke-width="3"/>
-        <path d="M72 4H4V76H${edge-1}V${edge-1}H72" fill="url(#${id})"/>
+        ${overlay}
         <path d="M72 ${edge+4}H${edge+4}V76" fill="none" stroke="${ink}"/>
       </svg>`;
     }
     const height = 40;
-    return `<svg viewBox="0 0 60 ${height}"><defs>${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
+    return `<svg viewBox="0 0 60 ${height}"><defs>${frame.defs}${buildCutlerPatternDef(id, value, ink, ink, 23, 1.7)}</defs>
       <rect width="60" height="${height}" fill="${paper}"/><rect width="60" height="${height}" fill="url(#${id})"/></svg>`;
   }, 'meet');
 }

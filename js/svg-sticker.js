@@ -281,6 +281,57 @@ function buildStickerBackdropBaseSVG(idPrefix, backdrop, col1, holoStyle, sticke
   return `<g id="${idPrefix}backdrop">${rects}<rect width="1000" height="1000" fill="url(#${idPrefix}holoSheen)"/></g>`;
 }
 
+// These are printed colour ramps. Keep the underlying solid inks for other layers.
+const borderRamps = {
+  nishiki: ['錦','Nishiki',['#a51b38','#ed7735','#f4cd67','#318575','#294073','#933d73']],
+  raden: ['螺鈿','Raden',['#163c49','#7ad5c9','#f9ebd9','#ac95cc','#5088a6','#153443']],
+  kinpaku: ['金箔','Kinpaku',['#946013','#eabd54','#fff3b3','#ce932e','#f6dc85','#a66b15']],
+  ginpaku: ['銀箔','Ginpaku',['#656e80','#c2ccda','#ffffff','#8c99a9','#e7ecf0','#717888']],
+  yuyake: ['夕焼け','Yūyake',['#a92c39','#ed5631','#f39436','#ffdf82']],
+  fuji: ['藤','Fuji',['#453783','#9775b8','#e4cbee','#8b91d2','#283b72']],
+  kyokko: ['極光','Kyokkō',['#fa517e','#ffdf72','#68efbd','#68c6fa','#a982f4','#f695de']],
+  dohaku: ['銅箔','Dōhaku',['#8a3b1b','#e89a6b','#ffe4c2','#a9522c','#efab80']]
+};
+const borderDirections = [[0,0,1,0],[0,0,1,1],[0,0,0,1],[1,0,0,1]];
+function borderFinish(s,key) {
+  const legacy = key === 'gold' && ({'gold-grad':'kinpaku','silver-grad':'ginpaku',
+    'rainbow-grad':'kyokko','copper-grad':'dohaku'})[s.borderFill];
+  if (legacy && Object.hasOwn(borderRamps,legacy)) return {preset:legacy,dir:1,legacy:true};
+  const value = s.borderFinishes?.[key];
+  if (!value) return null;
+  if (typeof value.preset === 'string' && Object.hasOwn(borderRamps,value.preset))
+    return {preset:value.preset,dir:1};
+  if (![value.from,value.to].every(col => typeof col === 'string' && /^#[a-f0-9]{6}$/i.test(col))) return null;
+  return {from:value.from,to:value.to,dir:[0,1,2,3].includes(value.dir) ? value.dir : 1};
+}
+function borderStops(f) {
+  return f.preset ? borderRamps[f.preset][2] : [f.from,f.to];
+}
+function borderPaints(s,prefix,outer,side,cornerSize,keepLegacy=false) {
+  const defs = [];
+  function paint(key,corner=false) {
+    const f = borderFinish(s,key);
+    if (!f || (f.legacy && keepLegacy)) return s[key];
+    const id = prefix+'ink-'+key;
+    const size = corner ? cornerSize : side-2*outer;
+    const [x1,y1,x2,y2] = borderDirections[f.dir].map(n=>outer+n*size);
+    const stops = borderStops(f).map((col,i,a)=>
+      `<stop offset="${i/(a.length-1)}" stop-color="${col}"/>`).join('');
+    defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops}</linearGradient>`);
+    return `url(#${id})`;
+  }
+  const gold = paint('gold'), accent = paint('accent');
+  const corners = {...s,cornerInk:paint('cornerInk',true),cornerInlayCol:paint('cornerInlayCol',true),
+    cornerAccent:paint('cornerAccent',true)};
+  return {gold,accent,corners,defs:defs.join('')};
+}
+
+// Colour the whole band through its motif so the ramp does not restart on each tile.
+function paintBorderBand(id,markup,ink,side) {
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${side}" height="${side}">${markup}</mask>
+    <rect width="${side}" height="${side}" stroke="none" fill="${ink}" mask="url(#${id})"/>`;
+}
+
 // Preserve the shared motif for old projects; define extra motifs only for overridden corners.
 function buildStickerCornerSVG(c, outer, b, bw, kl) {
   c = {...c, gold:c.cornerInk ?? c.gold, accent:c.cornerAccent ?? c.accent};
@@ -1076,13 +1127,18 @@ function renderStickerSVG(c, idPrefix, opts) {
   const tile = +(railW / (c.patternDens || 1.0)).toFixed(1);
   const sashCfg = c.sashiko37 && c.sashiko37.enabled && typeof buildSashikoPatternDef37 === 'function' ? c.sashiko37 : null;
   const useSashBorder = Boolean(sashCfg && sashCfg.borderEnabled);
+  const frame = borderPaints(c,idPrefix,outer,1000,b,true);
+  const tintBand = !useSashBorder && frame.accent !== c.accent;
+  const patternInk = tintBand ? '#ffffff' : c.accent;
+  const paintBand = markup => tintBand && markup
+    ? paintBorderBand(idPrefix+'bandMask',markup,frame.accent,1000) : markup;
   const patDef = useSashBorder
     ? buildSashikoPatternDef37(`${idPrefix}bandPat`, sashCfg, 0.55)
     : buildCutlerPatternDef(
         `${idPrefix}bandPat`,
         c.borderStyle,
-        c.accent,
-        c.accent,
+        patternInk,
+        patternInk,
         tile,
         Math.max(1.6, kl * 0.72)
       );
@@ -1679,7 +1735,7 @@ function renderStickerSVG(c, idPrefix, opts) {
         const optsR = {
           roughness: 1.8,
           bowing: 1.4,
-          stroke: c.accent,
+          stroke: frame.accent,
           strokeWidth: Math.max(2.5, kl * 1.15),
           seed: 1880,
         };
@@ -1699,7 +1755,7 @@ function renderStickerSVG(c, idPrefix, opts) {
       console.warn('[js/svg-sticker.js]', e);
     }
     if (!paths) {
-      paths = `<rect x="${outer}" y="${outer}" width="${1000 - outer * 2}" height="${1000 - outer * 2}" fill="none" stroke="${c.accent}" stroke-width="${(kl * 1.2).toFixed(1)}" stroke-dasharray="38,3,52,2"/>`;
+      paths = `<rect x="${outer}" y="${outer}" width="${1000 - outer * 2}" height="${1000 - outer * 2}" fill="none" stroke="${frame.accent}" stroke-width="${(kl * 1.2).toFixed(1)}" stroke-dasharray="38,3,52,2"/>`;
     }
     roughBorderOverlay = `<g id="${idPrefix}rough-woodblock-border">${paths}</g>`;
   }
@@ -1742,7 +1798,7 @@ function renderStickerSVG(c, idPrefix, opts) {
           ? `url(#${idPrefix}copperFoilGrad)`
           : c.borderFill === 'rainbow-grad'
             ? `url(#${idPrefix}rainbowGrad)`
-            : c.gold;
+            : frame.gold;
 
   const vintage49 = buildVintagePrintEffects49(c, idPrefix);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${widthAttr}" height="${heightAttr}">
@@ -1767,12 +1823,13 @@ function renderStickerSVG(c, idPrefix, opts) {
       <clipPath id="${idPrefix}dieCutClip">${getDieCutGeom(0)}</clipPath>
       <clipPath id="${idPrefix}innerArtClip">${getDieCutGeom(inOff)}</clipPath>
       <pattern id="${idPrefix}matGrid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50,0 L0,0 0,50" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/></pattern>
+      ${frame.defs}
       ${patDef}
       ${centerFillDefs}
       <path id="${idPrefix}archPath" d="${archPathD}" fill="none"/>
       <path id="${idPrefix}subArchPath" d="${subArchPathD}" fill="none"/>
-      <g id="${idPrefix}cornerMotif">${buildStickerCornerSVG(c, outer, b, bw, kl)}</g>
-      ${Array.from({length:4}, (_,i) => c.cornerOverrides?.[i] ? `<g id="${idPrefix}cornerMotif${i}">${buildStickerCornerSVG({...c,cornerStyle:c.cornerOverrides[i]}, outer, b, bw, kl)}</g>` : '').join('')}
+      <g id="${idPrefix}cornerMotif">${buildStickerCornerSVG(frame.corners, outer, b, bw, kl)}</g>
+      ${Array.from({length:4}, (_,i) => c.cornerOverrides?.[i] ? `<g id="${idPrefix}cornerMotif${i}">${buildStickerCornerSVG({...frame.corners,cornerStyle:c.cornerOverrides[i]}, outer, b, bw, kl)}</g>` : '').join('')}
       ${vintage49.defs}
     </defs>
     <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}${vintage49.filterAttr}>
@@ -1786,12 +1843,12 @@ function renderStickerSVG(c, idPrefix, opts) {
     ${
       showBorderLayer
         ? dcShape === 'square'
-          ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${c.accent}" stroke-width="${kl}" stroke-linejoin="round">
+          ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${frame.accent}" stroke-width="${kl}" stroke-linejoin="round">
       <rect x="${outer + cut}" y="${outer}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer + cut}" y="${1000 - outer - railW}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer}" y="${outer + cut}" width="${railW}" height="${1000 - (outer + cut) * 2}"/>
       <rect x="${1000 - outer - railW}" y="${outer + cut}" width="${railW}" height="${1000 - (outer + cut) * 2}"/>
-      ${railOverlay}
+      ${paintBand(railOverlay)}
       <rect x="${outer + inCut}" y="${inOff}" width="${1000 - (outer + inCut) * 2}" height="${innerW}"/>
       <rect x="${outer + inCut}" y="${1000 - inOff - innerW}" width="${1000 - (outer + inCut) * 2}" height="${innerW}"/>
       <rect x="${inOff}" y="${outer + inCut}" width="${innerW}" height="${1000 - (outer + inCut) * 2}"/>
@@ -1802,10 +1859,10 @@ function renderStickerSVG(c, idPrefix, opts) {
       ${['','translate(1000,0) scale(-1,1)','translate(0,1000) scale(1,-1)','translate(1000,1000) scale(-1,-1)'].map((transform,i) => `<use href="#${idPrefix}cornerMotif${c.cornerOverrides?.[i] ? i : ''}"${transform ? ` transform="${transform}"` : ''}/>`).join('')}
     </g>`
           : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
-      <g stroke="${c.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
+      <g stroke="${frame.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
-      ${c.layoutMode === 'band' ? `<g stroke="url(#${idPrefix}bandPat)" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>` : ''}
-      <g stroke="${c.accent}" stroke-width="${(innerW + kl * 1.4).toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
+      ${c.layoutMode === 'band' ? paintBand(`<g fill="none" stroke="url(#${idPrefix}bandPat)" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>`) : ''}
+      <g stroke="${frame.accent}" stroke-width="${(innerW + kl * 1.4).toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${innerW.toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
     </g>`
         : ''

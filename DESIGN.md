@@ -11,6 +11,8 @@ Show **Create** and **Finish** in the main navigation. Open **Design Lab 工房*
 
 On desktop, Browse creatures opens the same picker from Create and Global Search. Preview eight creatures per page or choose from saved artwork. Only Use artwork updates the seal. Open full library retains the existing editing and profile tools.
 
+Create → Border keeps separate solid, two-colour gradient and curated rainbow finishes for pattern trim, pattern accent, ornament trim, corner fill and supported ornament accents. Start and End share the Japanese colour wheel, tone chips, HEX field and eyedropper. Selecting a stop only changes the editing target. Returning to Solid restores the underlying ink. Finish colours are local to the frame and ornaments. Lettering sync uses the solid trim ink. Metallic and iridescent previews are printed colour simulations.
+
 Global Search lists the four desktop Create tabs first. Resolve Create controls after switching workspaces and use the current specialist editors for advanced settings. Exclude retired controls, unavailable corner ornaments and hidden Production tools. Keep keyboard navigation and Japanese search terms available.
 
 | Desktop Create step | Primary choices |

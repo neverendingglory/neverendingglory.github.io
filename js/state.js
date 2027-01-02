@@ -643,6 +643,8 @@ const STYLE_PRESET_KEYS = [
   'centerFillInvert',
   'centerFillFoilMode',
   'sashiko37',
+  'borderFill',
+  'borderFinishes',
 ];
 const SYNC_CARD_EXTRA_KEYS = ['plateText', 'artScale', 'artX', 'artY', 'artRot', 'artFlipX', 'artShadow'];
 const STYLE_SHARE_SCHEMA_KEYS = Array.from(
@@ -1489,6 +1491,7 @@ function makeSticker(o) {
     cornerStyle: 'match',
     cornerOverrides: null, // Optional TL, TR, BL, BR overrides; null inherits the linked style.
     borderFill: 'solid',
+    borderFinishes: null,
     dieCutShape: 'square',
     layoutMode: 'band',
     borderW: 1.0,

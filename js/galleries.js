@@ -161,14 +161,15 @@ function registerFontGallery(selectId, summaryText, sampleFn) {
 }
 
 function cornerSampleKey(s) {
-  return [s.cornerInk ?? s.gold,s.cornerAccent ?? s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle].join('/');
+  return [s.cornerInk ?? s.gold,s.cornerAccent ?? s.accent,s.cornerScale,s.borderW,s.keyline,s.cornerInlay,s.cornerInlayCol,s.bare32,s.borderStyle,JSON.stringify(s.borderFinishes)].join('/');
 }
 
-function cornerSample(s, cornerStyle) {
+function cornerSample(s, cornerStyle, index) {
   const size = 106 * (s.cornerScale || 1);
   const edge = size + 16;
-  const motif = buildStickerCornerSVG({...s,cornerStyle}, 8, size, s.borderW || 1, s.keyline || 3);
-  return '<svg viewBox="0 0 '+edge+' '+edge+'">'+motif+'</svg>';
+  const frame = borderPaints(s,'ornament-'+index+'-',8,edge,size);
+  const motif = buildStickerCornerSVG({...frame.corners,cornerStyle}, 8, size, s.borderW || 1, s.keyline || 3);
+  return '<svg viewBox="0 0 '+edge+' '+edge+'"><defs>'+frame.defs+'</defs>'+motif+'</svg>';
 }
 
 // The Borders specialist workbench uses an isolated draft and the existing four-sample carousel.
