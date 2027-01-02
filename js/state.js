@@ -998,7 +998,9 @@ function createDefaultHeadLibrary() {
   ];
 }
 
-function createWaveStickers(idObj) {
+// New seals start on classic square foil. Keep the demo and legacy load fallback intact.
+const NEW_SEAL_FOIL = 'prism';
+function createWaveStickers(idObj, firstFoil = 'star38') {
   const id = idObj || INITIAL_IDENTITY;
   const ids = seedDefaultSampleAssets();
   return [
@@ -1021,7 +1023,7 @@ function createWaveStickers(idObj) {
       roughBorder: true,
       titleHalftone: true,
       backdrop: 'holo',
-      holoStyle: 'star38',
+      holoStyle: firstFoil,
       starburstCol: '#ff9c25',
       starburstOp: 23,
       artLibraryId: ids.wanyudoId ? 'sample' : null,
@@ -1114,7 +1116,7 @@ function createWaveStickers(idObj) {
 }
 
 function createDefaultStickers(idObj) {
-  return createWaveStickers(idObj).slice(0, 1);
+  return createWaveStickers(idObj, NEW_SEAL_FOIL).slice(0, 1);
 }
 
 function createDefaultCard(idObj) {
@@ -1434,6 +1436,7 @@ async function startProjectFromTemplate(templateId) {
 function resetActiveSticker() {
   const cur = stickers[ui.activeIdx];
   const fresh = makeSticker({
+    holoStyle: NEW_SEAL_FOIL,
     name: cur.name,
     badgePrefix: cur.badgePrefix,
     badgeNum: cur.badgeNum,

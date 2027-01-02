@@ -255,6 +255,7 @@ function initStickerEvents() {
     const nextNum = String(stickers.length + 1).padStart(2, '0');
     stickers.push(
       makeSticker({
+        holoStyle: NEW_SEAL_FOIL,
         name: `No. ${nextNum}`,
         badgeNum: nextNum,
         titleText: stickers[ui.activeIdx].titleText,

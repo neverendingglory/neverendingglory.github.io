@@ -241,7 +241,7 @@ function mountBackgroundEffects(host) {
   function sync(s) {
     tabs.enableSecond(!s.tategakiSide || s.tategakiSide === 'none');
     sound.sync(s);
-    const nextStock = [s.backdrop,s.holoStyle,s.foilTint30,s.foilLift38,s.foilAsset21,s.col1].join('|');
+    const nextStock = JSON.stringify([s.backdrop, s.holoStyle, ...foilSampleSignature(s)]);
     if (nextStock !== stockKey) {
       stockKey = nextStock;
       const sample = s.backdrop === 'holo' ? buildFoilSampleSvg97(s,'effect-preview-') :
@@ -1752,8 +1752,7 @@ function mountCreateSidebar(box, open, initialStep = 1) {
     const src = labEl('sHoloStyle');
     if (!src || !foilQuick) return;
     foilQuick.replaceChildren();
-    for (const opt of src.options) {
-      if (!opt.value || opt.value === 'custom21') continue;
+    for (const opt of orderedCreateFoils(src.options)) {
       foilQuick.add(new Option(opt.textContent, opt.value));
     }
     foilQuick.value = stickers[ui.activeIdx]?.holoStyle || 'prism';
@@ -2861,10 +2860,35 @@ function mountBorderSamples(row, borderQuick) {
   }, 'meet');
 }
 
+// Create only. Six per desktop page, ordered by expected appeal, not finish number.
+const createFoilOrder = [
+  NEW_SEAL_FOIL, 'star38', 'diamond38', 'cracked', 'rainbow', 'secret-gold',
+  'blackprism38', 'cosmos', 'glitter', 'aurora', 'radiant', 'grid38',
+  'gold', 'silver', 'leaf38', 'silver38', 'angel38', 'pearl38',
+  'fan38', 'faninv38', 'wave38', 'kirikane', 'raden', 'scale',
+  'ice22', 'glass38', 'confetti', 'oil', 'reverse', 'phosphor',
+  'satinGold', 'satinSilver', 'emboss38', 'lathe22', 'dotfoil', 'omamori38',
+];
+
+function orderedCreateFoils(options) {
+  const priority = opt => {
+    const index = createFoilOrder.indexOf(opt.value);
+    return index < 0 ? createFoilOrder.length : index;
+  };
+  return Array.from(options)
+    .filter(opt => opt.value && opt.value !== 'custom21')
+    .sort((a, b) => priority(a) - priority(b));
+}
+
+// Keep the stock picker and Background FX thumbnails in sync with the live proof.
+function foilSampleSignature(s) {
+  return [s.col1, s.foilTint30, s.foilLift38, s.foilAsset21, s.foilEditor48?.enabled ? s.foilEditor48 : null];
+}
+
 function mountFoilSamples(row, foilQuick) {
   return sampleRow99(row, foilQuick, 'holoStyle', 'stock', [
     ['Previous foils','前の箔','上一組箔紙','上一组箔纸','이전 포일','ฟอยล์ก่อนหน้า'],
     ['Next foils','次の箔','下一組箔紙','下一组箔纸','다음 포일','ฟอยล์ถัดไป']
-  ], s => [s.col1, s.foilTint30, s.foilLift38, s.foilAsset21], (s, holoStyle, i) =>
-    buildFoilSampleSvg97({ holoStyle, foilAsset21: s.foilAsset21, col1: s.col1, foilTint30: s.foilTint30, foilLift38: s.foilLift38 }, row.id + '-' + i + '-'));
+  ], foilSampleSignature, (s, holoStyle, i) =>
+    buildFoilSampleSvg97({ ...s, holoStyle }, row.id + '-' + i + '-'));
 }
