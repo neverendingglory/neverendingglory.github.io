@@ -448,6 +448,8 @@ function mountNameColours(group) {
   nav.innerHTML = '<button type="button"></button><button type="button"></button>';
 
   const [creature,lettering] = nav.children;
+  creature.dataset.jp = '怪獣';
+  lettering.dataset.jp = '文字';
   const panel = document.createElement('div');
   panel.id = 'nameColours';
   panel.innerHTML = '<div class="letteringHeader"><strong></strong></div><div class="nameFinishes"></div><div class="nameInks"></div>' +
@@ -777,11 +779,12 @@ function mountInkWheel(inks,creature = false,existingInput = null) {
     'Akabeni d52332 c5454c 994d50 941f27 571f24 f4b3b6',
     'Shinsyu e8322a d74a42 a8524c 9e261e 5e2522 f6b1aa'
   ];
-  const names = new Map(JAPAN_INKS.map(([jp,en]) => [en,jp+' · '+en]));
+  const names = new Map(JAPAN_INKS.map(([jp,en,hex]) => [en,{label:jp+' · '+en,hex:hex.toLowerCase()}]));
   const greys = ['#262525','#505459','#99988f','#d1cabd','#f2ebdc'];
   const palette = rows.map(row => {
     const [name,...hexes] = row.split(' ');
-    return {name:names.get(name), inks:hexes.map(h => {
+    const ink = names.get(name);
+    return {name:ink.label,reference:ink.hex, inks:hexes.map(h => {
       const tint = hexToRgb74(h).map((v,i) => Math.round(v*.45+[250,244,229][i]*.55).toString(16).padStart(2,'0')).join('');
       return ['#'+h,'#'+tint];
     })};
@@ -870,7 +873,10 @@ function mountInkWheel(inks,creature = false,existingInput = null) {
     }
     const selected = matched.get(current);
     const nearest = selected ? null : findClosestJapaneseInk74(current);
-    name.textContent = selected ? palette[hue].name : (nearest.hex.toLowerCase() === current ? '' : '≈ ')+nearest.jp+' · '+nearest.en;
+    const reference = selected ? palette[hue].reference : nearest.hex.toLowerCase();
+    const label = selected ? palette[hue].name : nearest.jp+' · '+nearest.en;
+    name.textContent = (reference === current ? '' : '≈ ')+label;
+    name.title = label+' · '+reference.toUpperCase();
     centre.setAttribute('fill',current);
     const [x,y] = point(hue*15,layer ? 52 : 83);
     marker.setAttribute('cx',x);
@@ -1164,22 +1170,27 @@ function createInspectors(box, stage, addAdjustments) {
     pane.setAttribute('aria-labelledby',step === 0 ? 'foilSubjects' : 'appearanceTitle');
     heading.dataset.jp = ['','','台紙',editingCorners ? '角飾りの色' : '枠の色'][step];
     nameColours.nav.hidden = step !== 1;
-    heading.textContent = ['',pickEnJa('Colour variations','色違い'),pickEnJa('Backing paper','裏紙'),editingCorners ? pickLocaleLabel(['Corner colours','角飾りの色','角飾顏色','角饰颜色','모서리 색상','สีลายมุม']) : pickEnJa('Border colours','枠の色')][step];
+    heading.textContent = ['',pickEnJa('Colour variations','色違い'),pickLocaleLabel(['Backing paper','台紙','底紙','底纸','박리지','กระดาษรอง']),editingCorners ? pickLocaleLabel(['Corner colours','角飾りの色','角飾顏色','角饰颜色','모서리 색상','สีลายมุม']) : pickLocaleLabel(['Border colours','枠の色','邊框顏色','边框颜色','테두리 색상','สีกรอบ'])][step];
   }
   function localize() {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
+    for (const button of paper.querySelectorAll('[data-ura-stock]')) {
+      const key = URA_SEAL_STOCKS[button.dataset.uraStock].label;
+      button.textContent = tUi(key);
+      button.title = studioLang === 'en' ? key+' · '+I18N_TEXT_MAP[key][0] : button.textContent;
+    }
     for (const button of box.querySelectorAll('.artworkHeader .artPosition')) button.updateLabel();
     for (const [node,jp] of [
-      [labEl('artHeading'),'原画'],[labEl('letterHeading'),'表文字'],[labEl('styleHeading'),'箔見本'],
+      [labEl('artHeading'),'原画'],[labEl('letterHeading'),'表の文字'],[labEl('styleHeading'),'箔見本'],
       [labEl('effectsTitle'),'背景効果'],[labEl('soundTitle'),'擬音'],[labEl('backHeading'),'裏書き'],
       [pane.querySelector('.paletteHeading strong'),'配色'],[corners,'角飾り'],
       [labEl('selCreateBorder99').previousElementSibling,'枠模様'],[borderDetails.firstElementChild,'枠の調整']
     ]) node.dataset.jp = jp;
     document.body.classList.toggle('createBilingual',studioLang === 'en');
       pane.querySelector('.paletteHeading strong').textContent = pickLocaleLabel(['Colour palette','配色','配色','配色','색상 팔레트','ชุดสี']);
-    advancedBack.textContent = pickLocaleLabel(['Advanced backing paper','裏紙の詳細設定','底紙進階設定','底纸高级设置','뒷지 상세 설정','ตั้งค่ากระดาษรองขั้นสูง']) + ' →';
+    advancedBack.textContent = pickLocaleLabel(['Advanced backing paper','台紙の詳細設定','底紙進階設定','底纸高级设置','뒷지 상세 설정','ตั้งค่ากระดาษรองขั้นสูง']) + ' →';
     const peel = labEl('btnTogglePeelSlit');
     peel.textContent = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
     corners.textContent = pickLocaleLabel(['Corner ornaments','角飾り','角飾','角饰','모서리 장식','ลายมุม']);
@@ -2052,12 +2063,12 @@ function mountCreateSidebar(box, open, initialStep = 1) {
     labEl('btnBrowseCollections').textContent = pickLocaleLabel(['Browse collections','コレクションを見る','瀏覽系列','浏览系列','컬렉션 보기','ดูคอลเลกชัน']);
     renderFeaturedLooks();
     box.querySelector('label[for="inpCreateJpName"]').textContent = pickLocaleLabel(['Japanese name','日本語名','日文名稱','日文名称','일본어 이름','ชื่อภาษาญี่ปุ่น']);
-    labEl('styleHeading').textContent = pickLocaleLabel(['Foil presets','箔の見本','箔紙預設','箔纸预设','포일 프리셋','ชุดฟอยล์']);
+    labEl('styleHeading').textContent = pickLocaleLabel(['Foil presets','箔見本','箔紙預設','箔纸预设','포일 프리셋','ชุดฟอยล์']);
     lock.nextElementSibling.textContent = pickLocaleLabel(['Lock creature & lettering','キャラと文字を固定','鎖定角色與文字','锁定角色与文字','캐릭터 및 글자 잠금','ล็อกตัวละครและตัวอักษร']);
     labelShuffle();
       labEl('artHeading').textContent = pickLocaleLabel(['Artwork','原画','原圖','原图','원화','ภาพต้นฉบับ']);
       labEl('letterHeading').textContent = pickLocaleLabel(['Front lettering','表の文字','正面文字','正面文字','앞면 글자','อักษรด้านหน้า']);
-      labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏面の内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
+      labEl('backHeading').textContent = pickLocaleLabel(['Back content','裏書き','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง']);
       labEl('metaHeading').textContent = pickLocaleLabel(['Brand & series','ブランドとシリーズ','品牌與系列','品牌与系列','브랜드 및 시리즈','แบรนด์และซีรีส์']);
       labEl('seriesNameLabel').textContent = pickLocaleLabel(['Series name (optional)','シリーズ名（任意）','系列名稱（選填）','系列名称（选填）','시리즈 이름(선택 사항)','ชื่อซีรีส์ (ไม่บังคับ)']);
     previous128.setAttribute('aria-label',pickLocaleLabel(['Previous looks','前のスタイル','上一組','上一组','이전 스타일','แบบก่อนหน้า']));
@@ -2285,7 +2296,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
     }
     for (const [step,id,index,names,tags] of [
       [0,'foilSubjects',0,['Background FX','背景効果','背景效果','背景效果','배경 효과','เอฟเฟกต์พื้นหลัง'],'background effects patterns'],
-      [0,'foilSubjects',1,['Manga SFX','効果音','漫畫音效','漫画音效','만화 효과음','เสียงการ์ตูน'],'manga sound effects sound FX onomatopoeia rotate'],
+      [0,'foilSubjects',1,['Manga SFX','擬音','漫畫音效','漫画音效','만화 효과음','เสียงการ์ตูน'],'manga sound effects sound FX onomatopoeia rotate'],
       [3,'borderSubjects',0,['Border pattern','枠模様','邊框圖案','边框图案','테두리 무늬','ลายกรอบ'],'border patterns trim accent'],
       [3,'borderSubjects',1,['Corner ornaments','角飾り','角飾','角饰','모서리 장식','ลายมุม'],'corner ornaments fill size']
     ]) {
@@ -2533,7 +2544,7 @@ function restoreSidebarTabs() {
       for (const [key,labels] of [
         ['lore',['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก']],
         ['rumour',['Rumour','噂','傳聞','传闻','소문','ข่าวลือ']],
-        ['stats',['Specimen stats','個体データ','標本數據','标本数据','표본 정보','ค่าสถานะ']]
+        ['stats',['Specimen stats','標本データ','標本數據','标本数据','표본 정보','ค่าสถานะ']]
       ]) {
         const section = document.createElement('section');
         section.innerHTML = '<div><strong></strong><label><input type="checkbox" role="switch"> </label></div>';
@@ -2793,6 +2804,10 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
         if (!opt) return;
         chip.dataset[dataKey] = opt.value;
         chip.title = opt.textContent;
+        if (studioLang === 'en' && (field === 'holoStyle' || field === 'dieCutShape')) {
+          const jp = I18N_TEXT_MAP[chip.title.replace(/^\d+\.\s*/, '')]?.[0];
+          if (jp) chip.title += ' · '+jp;
+        }
         delete chip.dataset.match;
         if (row.id === 'cornerSamples' && opt.value === 'match') {
           chip.dataset.match = pickLocaleLabel(['Match','連動','匹配','匹配','일치','จับคู่']);

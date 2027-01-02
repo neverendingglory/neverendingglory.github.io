@@ -18,8 +18,12 @@ const FOIL_STOCK_NAMES = {
   omamori38: 'Tinted clear film',
   satinGold: 'Satin gold',
   satinSilver: 'Satin silver',
+  kirikane: 'Kirikane gold lattice',
+  raden: 'Raden cherry blossom',
 };
 const FOIL_REFLECTION_PROFILES = {
+  kirikane: ['#000000','#56370d','#efbc53','#fff4ba','#c9801c','#000000'],
+  raden: ['#000000','#235466','#93e5d8','#f5d4f0','#968ded','#000000'],
   leaf38: ['#000000', '#4b2603', '#df9029', '#fff5ba', '#cf741a', '#000000'],
   silver38: ['#000000', '#475268', '#edf6ff', '#909aab', '#000000'],
   pearl38: ['#000000', '#a6f4fa', '#ffd6ee', '#f9f3d1', '#b1c6ff', '#000000'],
@@ -45,6 +49,8 @@ function resolveFoilCentreLift(key, value) {
     angel38: 18,
     emboss38: 24,
     omamori38: 8,
+    kirikane: 12,
+    raden: 6,
   };
   const fallback = Object.hasOwn(defaults, key) ? defaults[key] : 20;
   return value == null ? fallback : clampNumber(value, 0, 100, fallback);
@@ -65,7 +71,40 @@ function renderFoilStockSvg(prefix, key, value) {
     baseOp = 1,
     sheenOp = 0.26,
     extra = '';
-  if (key === 'satinGold' || key === 'satinSilver') {
+  if (key === 'kirikane') {
+    // Paired strips of cut leaf and four lozenges on an indigo ground.
+    base = ['#0d2036','#254765','#10283e','#1b4355','#101d33'];
+    size = 160;
+    sheenOp = .12;
+    extra = `<linearGradient id="${id}leaf" x2=".82" y2=".58">${stops(['#aa691b','#ebc468','#fff3b6','#c28a32','#ffda7c'])}</linearGradient>`;
+    texture = `<path d="M0 80L80 0L160 80L80 160Z M9 80L80 9L151 80L80 151Z"
+      fill="none" stroke="url(#${id}leaf)" stroke-width="2.5"/>
+      <path d="M0 0H18L0 18Z M160 0H142L160 18Z M0 160H18L0 142Z M160 160H142L160 142Z" fill="#dfb458"/>`;
+    for (let i=0;i<4;i++) {
+      texture += `<g transform="translate(80 80) rotate(${i*90})">
+        <path d="M0-60L18-32L0-5L-18-32Z M0-51L-12-32L0-13L12-32Z M0-43L7-32L0-21L-7-32Z"
+          fill-rule="evenodd" fill="url(#${id}leaf)"/>
+        <path d="M7-7L22-29L29-22Z" fill="#ffdfa0"/></g>`;
+    }
+  } else if (key === 'raden') {
+    // Notched shell petals and scattered chips set into black lacquer.
+    base = ['#080e16','#182131','#100f1d','#12262c','#080d19'];
+    size = 256;
+    sheenOp = .08;
+    extra = `<linearGradient id="${id}shell" x2=".72" y2="1">${stops(['#598fab','#b7fae0','#fff4d6','#e8bce7','#9084cc','#68c9cd'])}</linearGradient>`;
+    for (const [x,y,angle,scale] of [[64,64,12,1],[192,192,-15,.8]]) {
+      texture += `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" fill="url(#${id}shell)">`;
+      for (let i=0;i<5;i++) {
+        texture += `<path transform="rotate(${i*72})" d="M0-8C-15-17-27-44-6-54L0-46L6-54C27-44 15-17 0-8Z"/>`;
+      }
+      texture += '<circle r="5" fill="#f4d097"/></g>';
+    }
+    for (let i=0;i<95;i++) {
+      const x=Math.round(6+244*random()), y=Math.round(6+244*random());
+      if (Math.hypot(x-64,y-64)<59 || Math.hypot(x-192,y-192)<48) continue;
+      texture += `<path transform="translate(${x} ${y}) rotate(${i*137%360}) scale(${(.35+random()*.65).toFixed(2)})" d="M-4-2L2-4L4 1L-2 4Z" fill="url(#${id}shell)"/>`;
+    }
+  } else if (key === 'satinGold' || key === 'satinSilver') {
       // Broad, soft reflection without the brushed lines or prism pattern.
       base = key === 'satinGold'
         ? ['#b88029','#e9bd57','#ffea9d','#e9bd56','#bc8733']

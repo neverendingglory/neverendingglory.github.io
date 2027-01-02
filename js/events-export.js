@@ -164,17 +164,22 @@ async function renderActivePlatePng(clipboard = false) {
   const target = activePngTarget();
   const index = ui.activeIdx;
   if (['sticker','sticker-back','pair'].includes(target)) {
+    // Copy and Share in the seal workspaces show the finished design. Keep
+    // plate separation and bleed settings for the explicit print exports.
+    const proof = ['Create','Finish'].includes(document.body.dataset.workspace);
     const res = clipboard ? 1024 : Number(labEl('selStickerRes').value) || 2048;
-    const bleed = !!ui.stickerBleed;
+    const bleed = !proof && !!ui.stickerBleed;
+    const transparent = !proof && ui.exportTransparent;
+    const art = proof || ui.exportArt;
     const name = pressName(stickers[index],index);
     const pixels = stickerPngPixels68(res,bleed);
     if (target === 'pair') return {
-      blob: await sealPairPng(index,res,bleed,ui.exportTransparent,ui.exportArt),
+      blob: await sealPairPng(index,res,bleed,transparent,art),
       filename: name+'_both_'+(2*pixels)+'x'+pixels+'.png', label:'Both sides PNG'
     };
     const back = target === 'sticker-back';
     return {
-      blob: back ? await makeStickerBackPng(index,res,bleed) : await makeStickerPng(index,res,bleed),
+      blob: back ? await makeStickerBackPng(index,res,bleed) : await makeStickerPng(index,res,bleed,transparent,art),
       filename: name+(back ? '_back_' : '_front_')+pixels+'px.png',
       label: back ? 'Seal back PNG' : 'Seal front PNG'
     };

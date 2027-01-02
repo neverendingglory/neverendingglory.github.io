@@ -1165,7 +1165,8 @@ body[data-create-step] #previewMount [data-comic-sound]:hover > rect {
   body.createBilingual :is(#createAppearance #foilSubjects,#studioSidebar #compactToolsBar #borderSubjects) button[data-jp]::after {
     display:block;margin:1px 0 0
   }
-  body.createBilingual :is(#createAppearance #foilSubjects,#studioSidebar #compactToolsBar #borderSubjects) button[aria-pressed=true]::after {color:inherit}
+  body.createBilingual :is(#createAppearance #foilSubjects,#createAppearance #colourSubjects,#studioSidebar #compactToolsBar #borderSubjects) button[aria-pressed=true]::after {color:inherit}
+  body.createBilingual #createAppearance #colourSubjects button[data-jp]::after {font-size:12px;margin-left:5px}
 
   #studioSidebar #compactToolsBar #foilSamples97 + .sampleDots[hidden] {display:none}
   #createAppearance #createSound .soundChoices button {position:relative;display:grid;place-items:center;min-width:0;padding:5px 1px;font-size:12px}

@@ -96,6 +96,7 @@ function renderLayerStackSvg(s, zone, layers, prefix = '') {
     .map((o, i) => {
       if (o.hidden || o.zone !== zone || layers?.pressPart) return '';
       if (layers?.onlyObject != null && layers.onlyObject !== i) return '';
+      if (layers?.previewInk) return foilCoverageSvg(renderLayerObjectSvg(o, i, prefix), o.white === false ? 0 : 100);
       if (layers?.foilPreview && o.white !== false) return '';
       if (layers?.whiteProof && o.white === false) return '';
       return renderLayerObjectSvg(o, i, prefix);

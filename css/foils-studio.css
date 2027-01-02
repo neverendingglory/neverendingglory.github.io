@@ -324,6 +324,9 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   --foil-sweep: calc(50% + var(--holo-px) * 46% + var(--holo-py) * 12%);
   --foil-flash: .54;
 }
+#previewMount [data-foil-light] .foil-reflect-on {
+  mask-mode: luminance;
+}
 #previewMount [data-foil-light] .holo-fx-under::after {
   background-position: var(--foil-sweep) 50%;
 }
@@ -337,6 +340,57 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
 #previewMount [data-foil-light=prism] .holo-refraction-1 {
   background: repeating-linear-gradient(var(--foil-angle),#7050cb 0%,#46caff 5%,#9affe3 9%,
     #fff4ac 12%,#ff89a7 16%,#7050cb 21%);
+}
+/* The moving band reveals fixed engraving. Only the Cosmos particles drift. */
+#previewMount .foil-optics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: calc(.64 * var(--lab-glare, 1));
+  mask-image: linear-gradient(var(--foil-angle), transparent 28%, black 50%, transparent 72%);
+  mask-size: 180% 100%;
+  mask-position: var(--foil-sweep) 50%;
+}
+#previewMount :is(.stock-prism,.stock-diamond38) .foil-optics {
+  background: repeating-linear-gradient(var(--foil-angle),
+    #a1faff70 0 1px, transparent 1px 3px, #ffb6e960 3px 4px, transparent 4px 7px);
+}
+#previewMount :is(.stock-radiant,.stock-grid38,.stock-emboss38) .foil-optics {
+  background:
+    repeating-linear-gradient(45deg, #fffbc995 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, #e5faff88 0 1px, transparent 1px 6px);
+}
+/* Seigaiha waves, offset by half a shell on alternating rows. */
+#previewMount .stock-secret-gold .foil-optics {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cdefs%3E%3Cpath id='w' fill='none' stroke='%23fff1ad' d='M-16 8Q0 -7 16 8M-12 10Q0 -1 12 10M-8 12Q0 5 8 12M-4 14Q0 11 4 14'/%3E%3C/defs%3E%3Cuse href='%23w' x='16'/%3E%3Cuse href='%23w' y='8'/%3E%3Cuse href='%23w' x='32' y='8'/%3E%3Cuse href='%23w' y='-8'/%3E%3Cuse href='%23w' x='32' y='-8'/%3E%3C/svg%3E") 0 0 / 32px 16px;
+}
+#previewMount .stock-cosmos .foil-optics {
+  mask-image: radial-gradient(ellipse at calc(50% + var(--holo-px) * 42%) calc(50% + var(--holo-py) * 42%), black, #0004 65%);
+  mask-size: 100% 100%;
+}
+#previewMount .stock-cosmos .foil-optics i {
+  position: absolute;
+  inset: -6%;
+  --depth: -1%;
+  transform: translate(calc(var(--holo-px) * var(--depth)), calc(var(--holo-py) * var(--depth)));
+  background:
+    radial-gradient(circle, white .6px, transparent 1.3px) 0 0 / 37px 43px,
+    radial-gradient(circle, #acfaff .7px, transparent 1.5px) 0 0 / 61px 53px;
+}
+#previewMount .stock-cosmos .foil-optics i:nth-child(2) {
+  --depth: 1.7%;
+  background:
+    radial-gradient(circle, #ffedc4 1px, transparent 2px) 0 0 / 73px 89px,
+    radial-gradient(circle, #ffcced 1px, transparent 2.5px) 0 0 / 113px 97px;
+}
+#previewMount .stock-cosmos .foil-optics i:last-child {
+  --depth: 4%;
+  background:
+    radial-gradient(ellipse 2px 8px, white, transparent),
+    radial-gradient(ellipse 7px 2px, #ceffff, transparent),
+    radial-gradient(circle, #fff9, transparent 7px);
+  background-size: 149px 131px;
 }
 #previewMount [data-foil-light=gold] {
   --metal-light: #fff2b0;

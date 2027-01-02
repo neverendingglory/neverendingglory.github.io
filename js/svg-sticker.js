@@ -1175,6 +1175,13 @@ function sealTitleStops(c) {
   return gradStops;
 }
 
+// In the Create luminance mask, black blocks reflection and white reveals it.
+// Preserve the source alpha so overlapping artwork composites in print order.
+function foilCoverageSvg(markup, whiteInk) {
+  if (!markup || whiteInk == null) return markup;
+  return `<g style="filter:brightness(0) invert(${100 - whiteInk}%)">${markup}</g>`;
+}
+
 function renderStickerSVG(c, idPrefix, opts) {
   // Derive the treatment on a copy so switching fills restores the original lettering geometry.
   if (Object.hasOwn(comicFinishes,c.titleFill)) {
@@ -1434,6 +1441,8 @@ function renderStickerSVG(c, idPrefix, opts) {
       artLayer = '';
     }
   }
+  const ink = layers?.previewInk;
+  const expose = (key, markup) => foilCoverageSvg(markup, ink?.[key]);
   const splitArt = pressSplit(artLayer, c, idPrefix, layers);
   if (c.tint21)
     for (const k of ['back', 'frame', 'front']) splitArt[k] = tint21(c, idPrefix + k, splitArt[k]);
@@ -1937,15 +1946,15 @@ function renderStickerSVG(c, idPrefix, opts) {
       ${Array.from({length:4}, (_,i) => c.cornerOverrides?.[i] ? `<g id="${idPrefix}cornerMotif${i}">${buildStickerCornerSVG({...frame.corners,cornerStyle:c.cornerOverrides[i]}, outer, b, bw, kl)}</g>` : '').join('')}
       ${vintage49.defs}
     </defs>
-    <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}${vintage49.filterAttr}>
+    <g${useClip ? ` clip-path="url(#${idPrefix}dieCutClip)"` : ''}${ink ? '' : vintage49.filterAttr}>
     ${opts?.showChecker && isClearSurface(c) ? `<defs><pattern id="${idPrefix}preview-checker" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#efe8dc"/><path d="M0 0H32V32H0Z M32 32H64V64H32Z" fill="#dfd5c4"/></pattern></defs><rect width="1000" height="1000" fill="url(#${idPrefix}preview-checker)"/>` : ''}
     ${backdropMarkup}
-    ${showBorderLayer ? centerFillLayer : ''}
-    ${showBorderLayer ? starburstLayer : ''}
+    ${showBorderLayer ? expose('border', centerFillLayer) : ''}
+    ${showBorderLayer ? expose('border', starburstLayer) : ''}
     ${extras('base')}
-    ${splitArt.back}
+    ${expose('art', splitArt.back)}
     ${extras('middle')}
-    ${
+    ${expose('border',
       showBorderLayer && (!noFrame || dcShape === 'square')
         ? dcShape === 'square'
           ? `${noFrame ? '' : `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${frame.accent}" stroke-width="${kl}" stroke-linejoin="round">
@@ -1976,13 +1985,12 @@ function renderStickerSVG(c, idPrefix, opts) {
       <g stroke="${railFill}" stroke-width="${innerW.toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
     </g>`
         : ''
-    }
-    ${splitArt.frame}
-    ${showCrestBadgeLayer && c.crestMode !== 'none' ? `<g id="${idPrefix}kanji-crest">${crestFrame}${crestInner}</g>` : ''}
-    ${showTitleLayer ? `<g ${fit31}><g id="${idPrefix}main-title" font-family="'${tFont.family}', 'Dela Gothic One', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}</g>` : ''}
-    ${splitArt.front}
+    )}${expose('art', splitArt.frame)}
+    ${expose('crestBadge', showCrestBadgeLayer && c.crestMode !== 'none' ? `<g id="${idPrefix}kanji-crest">${crestFrame}${crestInner}</g>` : '')}
+    ${expose('title', showTitleLayer ? `<g ${fit31}><g id="${idPrefix}main-title" font-family="'${tFont.family}', 'Dela Gothic One', sans-serif" font-weight="${tFont.weight}" font-size="${effTitleSize}">${titleLayers}</g>${subTitleLayer}</g>` : '')}
+    ${expose('art', splitArt.front)}
     ${extras('top')}
-    ${
+    ${expose('crestBadge',
       showCrestBadgeLayer
         ? `<g id="${idPrefix}number-badge" transform="translate(${badgeX},${badgeY})" font-family="'${bFont.family}', 'Dela Gothic One', sans-serif" font-weight="${bFont.weight}" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">
       ${c.badgePrefix ? `<text x="0" y="-26" font-size="${prefixSize31}" fill="none" stroke="#0a0a0c" stroke-width="11">${escXml(c.badgePrefix)}</text><text x="0" y="-26" font-size="${prefixSize31}" fill="#ffffff">${escXml(c.badgePrefix)}</text>` : ''}
@@ -2024,8 +2032,8 @@ function renderStickerSVG(c, idPrefix, opts) {
         : ''
     }`
         : ''
-    }
-    ${vintage49.overlay}
+    )}
+    ${ink ? '' : vintage49.overlay}
     </g>
     ${includeCutContour ? `<g id="CutContour" fill="none" stroke="#EC008C" stroke-width="1.5">${getDieCutGeom(0.5)}</g>` : ''}
     ${bleedCropMarks}
@@ -2485,13 +2493,20 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
   // Square rakkan hanko seal & optional circular 検 (inspected) press mark
   const rakUrl = card && typeof getCardRakkanCustomUrl === 'function' ? getCardRakkanCustomUrl() : null;
-  const rakGlyph = (card && card.rakkanText) || (c && c.kanjiText) || '箔';
+  const rakGlyphs = Array.from(card?.rakkanText?.trim() || c?.kanjiText?.trim() || '箔').slice(0,4);
+  // Read down each column, starting at the right. Keep the single-glyph seal unchanged.
+  const rakText = rakGlyphs.map((glyph,i) => {
+    const single = rakGlyphs.length === 1;
+    const x = rakGlyphs.length <= 2 ? 0 : i < 2 ? 16 : -16;
+    const y = single ? 4 : i === 2 && rakGlyphs.length === 3 ? 1 : i%2 ? 17 : -15;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="${single ? 52 : 30}" font-weight="400" fill="${stamp}">${escXml(glyph)}</text>`;
+  }).join('');
   const hankoMarkup = rakUrl
     ? `<image href="${rakUrl}" x="832" y="810" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>`
     : `<g transform="translate(880,858)">
         <rect x="-46" y="-46" width="92" height="92" rx="3" fill="none" stroke="${stamp}" stroke-width="7"/>
         <rect x="-36" y="-36" width="72" height="72" rx="1" fill="none" stroke="${stamp}" stroke-width="2"/>
-        <text x="0" y="4" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="52" font-weight="400" fill="${stamp}">${escXml(Array.from(rakGlyph)[0] || '箔')}</text>
+        ${rakText}
       </g>`;
 
   const kenMarkup = `<g transform="translate(778,858)" opacity="${card && card.showKenStamp === false ? '0.45' : '0.92'}">

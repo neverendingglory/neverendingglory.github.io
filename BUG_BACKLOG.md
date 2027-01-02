@@ -2,7 +2,7 @@
 
 ## Active seal PNG routing · current working tree
 
-In Create, select Back or Both sides and use Copy PNG or Share PNG. Both previously selected the backing card front in isolated handler checks, independent of viewport. Updated routing targets the seal back or a side-by-side seal PNG. Live clipboard and sharing retests remain open.
+In Create and Finish, Copy PNG and Share PNG previously inherited print options that could hide foil or artwork. Both now include the finished seal without bleed. Back targets the seal back and Both sides places the front on the left. The isolated routing checks passed for all three views in both workspaces, including with transparent print output, excluded artwork and bleed enabled. ZIP packaging passed with two distinct PNG fixtures. Live clipboard, native sharing and browser rasterization checks remain open.
 
 ## Status and evidence
 

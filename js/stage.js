@@ -3,6 +3,105 @@
 // live proofing desk renderer, drag-to-place head art, holo shimmer, and mm rulers
 // yes, staring at fake holographic shimmer for 20 minutes counts as design work
 const manualFoilLight = new WeakSet();
+const foilHandoffs = new WeakMap();
+function readFoilPosition(box, axis) {
+  return (Number(box.style.getPropertyValue('--holo-p' + axis)) + 1) / 2;
+}
+
+function paintFoilLight(box, nx, ny, strength = .22) {
+  box.style.setProperty('--holo-px', (nx * 2 - 1).toFixed(3));
+  box.style.setProperty('--holo-py', (ny * 2 - 1).toFixed(3));
+  box.querySelectorAll('linearGradient[id$="holoSheen"]').forEach((grad) => {
+    grad.setAttribute('x1', `${Math.round((1 - nx) * 40)}%`);
+    grad.setAttribute('y1', `${Math.round((1 - ny) * 40)}%`);
+    grad.setAttribute('x2', `${Math.round(60 + nx * 40)}%`);
+    grad.setAttribute('y2', `${Math.round(60 + ny * 40)}%`);
+    const stops = grad.querySelectorAll('stop');
+    if (stops.length >= 4) {
+      const mid1 = Math.max(15, Math.min(60, Math.round(nx * 55 + 12)));
+      const mid2 = Math.max(mid1 + 12, Math.min(88, Math.round(ny * 45 + 42)));
+      stops[1].setAttribute('offset', `${mid1}%`);
+      stops[1].setAttribute('stop-opacity', (0.14 + nx * strength).toFixed(2));
+      stops[2].setAttribute('offset', `${mid2}%`);
+      stops[2].setAttribute('stop-opacity', (0.16 + ny * strength).toFixed(2));
+    }
+  });
+}
+
+function clearFoilLight(box) {
+  foilHandoffs.delete(box);
+  box.style.setProperty('--holo-px', '0');
+  box.style.setProperty('--holo-py', '0');
+  box.querySelectorAll('linearGradient[id$="holoSheen"]').forEach((grad) => {
+    const stops = grad.querySelectorAll('stop');
+    if (stops.length >= 4) {
+      stops[1].setAttribute('offset','38%');
+      stops[1].setAttribute('stop-opacity','0.10');
+      stops[2].setAttribute('offset','68%');
+      stops[2].setAttribute('stop-opacity','0.16');
+    }
+    grad.setAttribute('x1', '0%');
+    grad.setAttribute('y1', '0%');
+    grad.setAttribute('x2', '100%');
+    grad.setAttribute('y2', '100%');
+  });
+}
+
+function bindFoilLight(box) {
+  const create = !!box.dataset.foilLight;
+  const reduced = create && window.matchMedia('(prefers-reduced-motion: reduce)');
+  let x, y, tx, ty, frame = 0, last = 0;
+  let vx = 0, vy = 0;
+  function tick(now) {
+    frame = 0;
+    if (!box.isConnected) return;
+    // Critically damped spring, with time in seconds so high refresh rates feel the same.
+    const dt = Math.max(0, Math.min((now - last) / 1000, .05));
+    last = now;
+    const k = 30, decay = Math.exp(-k * dt);
+    const ax = vx + k * (x - tx), ay = vy + k * (y - ty);
+    x = tx + (x - tx + ax * dt) * decay;
+    y = ty + (y - ty + ay * dt) * decay;
+    vx = (vx - k * ax * dt) * decay;
+    vy = (vy - k * ay * dt) * decay;
+    if (Math.hypot(x - tx, y - ty, vx / k, vy / k) < .001) {
+      paintFoilLight(box, tx, ty);
+      return;
+    }
+    paintFoilLight(box, x, y);
+    frame = requestAnimationFrame(tick);
+  }
+  const resetShimmer = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    const manual = manualFoilLight.delete(box);
+    if (!ui.autoShimmer) clearFoilLight(box);
+    else if (manual && !reduced.matches) {
+      foilHandoffs.set(box, { time: performance.now(), x: readFoilPosition(box, 'x'), y: readFoilPosition(box, 'y') });
+    }
+  };
+  box.addEventListener('pointermove', (e) => {
+    if (reduced.matches) return;
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    if (!create) return paintFoilLight(box, nx, ny);
+    manualFoilLight.add(box);
+    foilHandoffs.delete(box);
+    tx = nx;
+    ty = ny;
+    if (frame) return;
+    x = readFoilPosition(box, 'x');
+    y = readFoilPosition(box, 'y');
+    vx = vy = 0;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  });
+  box.addEventListener('pointerleave', resetShimmer);
+  box.addEventListener('pointercancel', resetShimmer);
+}
+
 function bindInteractiveStageFeatures(mount) {
   const meta = mount.querySelector('[data-fit31]'),
     info = document.getElementById('fitInfo31'),
@@ -47,54 +146,7 @@ function bindInteractiveStageFeatures(mount) {
     applyLiveCollisionGuard(s);
   }
 
-  // 1. Interactive 3D Holo Foil Refraction, Spotlight & Shimmer on pointer move
-  mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
-    const resetShimmer = () => {
-      manualFoilLight.delete(box);
-      if (!ui.autoShimmer) {
-        box.style.setProperty('--holo-px', '0');
-        box.style.setProperty('--holo-py', '0');
-      }
-      const grad = box.querySelector('linearGradient[id$="holoSheen"]');
-      if (!grad) return;
-      const stops = grad.querySelectorAll('stop');
-      if (stops.length >= 4) {
-        stops[1].setAttribute('offset','38%');
-        stops[1].setAttribute('stop-opacity','0.10');
-        stops[2].setAttribute('offset','68%');
-        stops[2].setAttribute('stop-opacity','0.16');
-      }
-      grad.setAttribute('x1', '0%');
-      grad.setAttribute('y1', '0%');
-      grad.setAttribute('x2', '100%');
-      grad.setAttribute('y2', '100%');
-    };
-    box.addEventListener('pointermove', (e) => {
-      if (box.dataset.foilLight) manualFoilLight.add(box);
-      const rect = box.getBoundingClientRect();
-      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      box.style.setProperty('--holo-px', (nx * 2 - 1).toFixed(3));
-      box.style.setProperty('--holo-py', (ny * 2 - 1).toFixed(3));
-      const grad = box.querySelector('linearGradient[id$="holoSheen"]');
-      if (!grad) return;
-      grad.setAttribute('x1', `${Math.round((1 - nx) * 40)}%`);
-      grad.setAttribute('y1', `${Math.round((1 - ny) * 40)}%`);
-      grad.setAttribute('x2', `${Math.round(60 + nx * 40)}%`);
-      grad.setAttribute('y2', `${Math.round(60 + ny * 40)}%`);
-      const stops = grad.querySelectorAll('stop');
-      if (stops.length >= 4) {
-        const mid1 = Math.max(15, Math.min(60, Math.round(nx * 55 + 12)));
-        const mid2 = Math.max(mid1 + 12, Math.min(88, Math.round(ny * 45 + 42)));
-        stops[1].setAttribute('offset', `${mid1}%`);
-        stops[1].setAttribute('stop-opacity', (0.14 + nx * 0.22).toFixed(2));
-        stops[2].setAttribute('offset', `${mid2}%`);
-        stops[2].setAttribute('stop-opacity', (0.16 + ny * 0.22).toFixed(2));
-      }
-    });
-    box.addEventListener('pointerleave', resetShimmer);
-    box.addEventListener('pointercancel', resetShimmer);
-  });
+  mount.querySelectorAll('[data-holo-interactive="1"]').forEach(bindFoilLight);
 
   // 1B. Interactive Before/After CMYK & Matte Proof Split Divider
   mount.querySelectorAll('[data-proof-split="1"]').forEach((wrap) => {
@@ -339,8 +391,7 @@ function startAutoShimmerLoop() {
       if (mount) {
         mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
           box.classList.remove('is-shimmering');
-          box.style.setProperty('--holo-px', '0');
-          box.style.setProperty('--holo-py', '0');
+          if (!manualFoilLight.has(box)) clearFoilLight(box);
         });
       }
       return;
@@ -360,23 +411,16 @@ function startAutoShimmerLoop() {
       mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
         box.classList.add('is-shimmering');
         if (manualFoilLight.has(box)) return;
-        box.style.setProperty('--holo-px', (nx * 2 - 1).toFixed(3));
-        box.style.setProperty('--holo-py', (ny * 2 - 1).toFixed(3));
-        box.querySelectorAll('linearGradient[id$="holoSheen"]').forEach((grad) => {
-          grad.setAttribute('x1', `${Math.round((1 - nx) * 40)}%`);
-          grad.setAttribute('y1', `${Math.round((1 - ny) * 40)}%`);
-          grad.setAttribute('x2', `${Math.round(60 + nx * 40)}%`);
-          grad.setAttribute('y2', `${Math.round(60 + ny * 40)}%`);
-          const stops = grad.querySelectorAll('stop');
-          if (stops.length >= 4) {
-            const mid1 = Math.max(15, Math.min(60, Math.round(nx * 55 + 12)));
-            const mid2 = Math.max(mid1 + 12, Math.min(88, Math.round(ny * 45 + 42)));
-            stops[1].setAttribute('offset', `${mid1}%`);
-            stops[1].setAttribute('stop-opacity', (0.14 + nx * 0.24).toFixed(2));
-            stops[2].setAttribute('offset', `${mid2}%`);
-            stops[2].setAttribute('stop-opacity', (0.16 + ny * 0.24).toFixed(2));
-          }
-        });
+        const from = foilHandoffs.get(box);
+        if (from) {
+          // Blend into the moving light without restarting its cycle.
+          const t01 = Math.max(0, Math.min(1, (t - from.time) / 220));
+          const mix = t01 * t01 * (3 - 2 * t01);
+          paintFoilLight(box, from.x + (nx - from.x) * mix, from.y + (ny - from.y) * mix, .22 + .02 * mix);
+          if (t01 === 1) foilHandoffs.delete(box);
+        } else {
+          paintFoilLight(box, nx, ny, .24);
+        }
       });
     }
     _shimmerRaf = requestAnimationFrame(tick);
@@ -449,7 +493,12 @@ function buildFoilSampleSvg97(stickerObj, idPrefix) {
     ${buildStickerBackdropSVG(idPrefix, 'holo', stickerObj.col1, stickerObj.holoStyle, stickerObj)}
   </svg>`;
 }
-function buildHoloUnderHtml(stickerObj, idPrefix) {
+function buildHoloUnderHtml(stickerObj, idPrefix, preview = false) {
+  const stock = stickerObj.holoStyle || 'prism';
+  const optics = !preview ? '' : stock === 'cosmos'
+    ? '<div class="foil-optics"><i></i><i></i><i></i></div>'
+    : ['prism','diamond38','grid38','radiant','emboss38','secret-gold'].includes(stock)
+      ? '<div class="foil-optics"></div>' : '';
   const tex = stickerObj.holoTexture || 'diamond';
   const texLayer = tex !== 'none' ? `<div class="holo-micro-pattern holo-tex-${escXml(tex)}"></div>` : '';
   const foilSvg = buildFoilSampleSvg97(stickerObj, idPrefix);
@@ -457,7 +506,7 @@ function buildHoloUnderHtml(stickerObj, idPrefix) {
     ${foilSvg}
     <div class="holo-refraction holo-refraction-1"></div>
     <div class="holo-refraction holo-refraction-2"></div>
-    ${texLayer}
+    ${texLayer}${optics}
   </div>`;
 }
 
@@ -565,9 +614,9 @@ function getStickerBackdropClass(backdrop) {
 
 const _shineMaskCache42 = new Map();
 function createFoilLight(stock) {
-  if (['gold','leaf38','secret-gold','emboss38','confetti','satinGold'].includes(stock)) return 'gold';
+  if (['gold','leaf38','secret-gold','emboss38','confetti','satinGold','kirikane'].includes(stock)) return 'gold';
   if (['silver','silver38','angel38','lathe22','satinSilver'].includes(stock)) return 'silver';
-  if (['pearl38','omamori38','custom21','phosphor'].includes(stock)) return 'soft';
+  if (['pearl38','omamori38','custom21','phosphor','raden'].includes(stock)) return 'soft';
   return 'prism';
 }
 function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
@@ -597,12 +646,13 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     includeArt: true,
     includeBleed: showBleed42,
   });
-  const underHtml = isHolo ? buildHoloUnderHtml(stickerObj, `${idPrefix}foil-`) : '';
+  const underHtml = isHolo ? buildHoloUnderHtml(stickerObj, `${idPrefix}foil-`, !!light) : '';
   let overHtml = isHolo ? buildHoloOverHtml() : '';
   if (isHolo && ui.whiteMaskLayers) {
-    const shiny = Object.fromEntries(Object.entries(normalizeWhiteMaskLayers(ui.whiteMaskLayers)).map(([k, lv]) => [k, lv < 100]));
-    if (Object.values(shiny).some(Boolean) || objects21(stickerObj).some((o) => !o.white)) {
-      const cacheKey = JSON.stringify([stickerObj, showBleed42, shiny, getStickerMm()], (_k, v) =>
+    const ink = normalizeWhiteMaskLayers(ui.whiteMaskLayers);
+    const shiny = Object.fromEntries(Object.entries(ink).map(([k, lv]) => [k, lv < 100]));
+    if (Object.values(shiny).some(Boolean) || objects21(stickerObj).some((o) => !o.hidden && o.white === false)) {
+      const cacheKey = JSON.stringify([stickerObj, showBleed42, light ? ink : shiny, getStickerMm()], (_k, v) =>
         typeof v === 'string' && v.length > 256 ? v.length + ':' + v.slice(0, 32) + v.slice(-16) : v
       );
       let mask = _shineMaskCache42.get(cacheKey);
@@ -611,7 +661,8 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
           includeBackdrop: false,
           includeArt: true,
           includeBleed: showBleed42,
-          layers: { ...shiny, foilPreview: true },
+          // Opaque ink still needs to cover reflective layers underneath it.
+          layers: light ? { foilPreview: true, previewInk: ink } : { ...shiny, foilPreview: true },
           widthAttr: 900,
           heightAttr: 900,
         });

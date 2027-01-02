@@ -13,7 +13,9 @@ Desktop Create previews single raster uploads, drops and pastes beside the origi
 
 In Creature, Centre preserves scale and rotation. Reset restores the default placement, size and angle. Auto-fit uses the visible artwork bounds and the inner cut outline. Drag to snap to the centre or thirds, hold Alt for free movement or Shift to constrain an axis. Shift rotates in 15° steps. Arrow keys nudge by one unit, or ten with Shift.
 
-Create keeps the seal flat. Match preview reflections to the foil stock, with warm gold, cool silver, diffuse satin and pearl, and spectral prism highlights. Pointer movement takes priority over auto-shimmer until the pointer leaves. These lighting effects stay out of print and export.
+Create keeps the seal flat. Match preview reflections to the foil stock, with warm gold, cool silver, diffuse satin and pearl, and spectral prism highlights. Pointer movement takes priority over auto-shimmer until the pointer leaves. Cosmos uses three depths of sparkle, prisms use directional diffraction, Radiant and laser lattice use crosshatching, and Secret Rare Gold uses seigaiha engraving. White ink attenuates reflections by layer. These lighting effects stay out of print and export.
+
+Keep foil stock identifiers and catalogue numbers stable. Kirikane pairs gold lozenges with an indigo ground. Raden uses shell-coloured cherry blossoms on dark lacquer. English foil and shape tooltips include Japanese names. The ink wheel marks approximate traditional shades with ≈ and shows the reference hex on hover.
 
 Foil’s Manga SFX controls adjust size and rotation independently of creature artwork. Keep the Japanese lettering transparent between glyphs. Drag or use arrow keys while the panel is active. Reset restores the default placement, angle and size without removing the selected effect. The displayed percentage reflects any reduction needed to fit the cut.
 
