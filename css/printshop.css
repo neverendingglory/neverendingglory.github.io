@@ -9536,6 +9536,52 @@ body[data-theme] #ofudaStudioModal :is(#ofudaExportToggle,#ofudaExpGangBtn) {
   #rowsSeries49 span {grid-column:2}
 }
 
+/* Keep the proof, writing controls and actions together at desktop display scaling. */
+#fieldGuide43.guide-desk[open] {
+  display:flex; flex-direction:column; width:min(96vw,1480px);
+  max-height:96dvh; font-size:clamp(13px,1.45dvh,15px); line-height:1.35;
+}
+#fieldGuide43.guide-desk :is(header,footer) {flex:none;padding:clamp(5px,1dvh,12px) 16px}
+#fieldGuide43.guide-desk header {border-bottom:1px solid var(--hp-brass-hair)}
+#fieldGuide43.guide-desk footer {justify-content:flex-end;border-top:1px solid var(--hp-brass-hair)}
+#fieldGuide43.guide-desk .guideLock49 {margin:0 auto 0 0}
+#fieldGuide43.guide-desk .guideBody43 {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);
+  gap:clamp(12px,1.4vw,24px);padding:clamp(9px,1.6dvh,20px) 16px;
+  min-height:0;overflow:auto;
+}
+#fieldGuide43.guide-desk :is(select,button) {
+  font-size:inherit;min-height:clamp(30px,4dvh,38px);padding-block:4px;line-height:1.25;
+}
+#fieldGuide43.guide-desk select {height:clamp(30px,4dvh,38px);padding-left:7px}
+#fieldGuide43.guide-desk .guideIdentity43 {flex-wrap:nowrap}
+#fieldGuide43.guide-desk .guideIdentity43 img {width:clamp(46px,8dvh,76px);height:auto;aspect-ratio:1}
+#fieldGuide43.guide-desk .guideIdentity43 div {display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0}
+#fieldGuide43.guide-desk .guideIdentity43 strong {min-width:0;margin:0}
+#fieldGuide43.guide-desk #analyseGuide43 {flex:none}
+#fieldGuide43.guide-desk p {margin:clamp(4px,1dvh,10px) 0;line-height:1.35}
+#fieldGuide43.guide-desk .guideSettings {display:grid;grid-template-columns:2fr 3fr;gap:10px}
+#fieldGuide43.guide-desk .guideFields43 {gap:clamp(4px,.9dvh,10px) 10px;margin-bottom:6px}
+#fieldGuide43.guide-desk #draftsGuide43 label {padding:clamp(6px,1.2dvh,14px);margin:clamp(5px,1dvh,12px) 0}
+#fieldGuide43.guide-desk #draftsGuide43 strong {margin-bottom:2px}
+#fieldGuide43.guide-desk #guidePreview46 {width:min(100%,clamp(190px,36dvh,410px));margin:1dvh auto}
+#fieldGuide43.guide-desk .guideOutput46:has(#guidePreview46:last-child) #guidePreview46 {width:min(100%,60dvh)}
+#fieldGuide43.guide-desk #guidePowers47 {line-height:1.35;margin:6px 0;padding:6px}
+#fieldGuide43.guide-desk #guideStats47 {margin:10px 0}
+#fieldGuide43.guide-desk :is(#ecologyGuide60,#guideScan55) {padding:5px 0;margin:5px 0}
+#fieldGuide43.guide-desk #guideScan55[hidden] {display:none}
+#fieldGuide43.guide-desk #ecologyGuide60 label {margin-top:4px}
+#fieldGuide43.guide-desk #guideBio60 {height:clamp(80px,15dvh,220px)}
+#fieldGuide43.guide-desk section:has(details[open]:not([hidden])) .guideFields43,
+#fieldGuide43.guide-desk section:has(#ecologyGuide60[open]) :is([role=status],#resetGuide43) {display:none}
+@media (max-height:760px) {
+  #fieldGuide43.guide-desk p {font-size:12px}
+  #fieldGuide43.guide-desk #guidePreview46 {width:min(100%,33dvh)}
+  #fieldGuide43.guide-desk #draftsGuide43 strong {display:inline;margin-right:7px}
+  #fieldGuide43.guide-desk #draftsGuide43 label {padding:5px 7px}
+  #fieldGuide43.guide-desk #guidePowers47 {font-size:12px}
+}
+
 /* Optional local image measurements in the Monster Field Guide. */
 #guideScan55 {background:var(--hp-well);border:1px solid var(--hp-brass-hair);padding:8px;margin:8px 0}
 #guideScan55 summary {font-weight:600;cursor:pointer}

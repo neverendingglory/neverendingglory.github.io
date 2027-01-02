@@ -35,7 +35,7 @@ function createCatalogueSwitch(host,id,choose) {
 }
 
 // Page the existing buttons without mutating the selected effect or seal.
-function createEffectPager(grid,size) {
+function createEffectPager(grid,size,onVisible) {
   const pager = document.createElement('div');
   pager.className = 'effectPager';
   pager.innerHTML = '<button type="button">‹</button><div class="sampleDots"></div><button type="button">›</button>';
@@ -46,7 +46,10 @@ function createEffectPager(grid,size) {
   let page = 0, previous;
   function show(n) {
     page = (n+count)%count;
-    items.forEach((b,i)=>b.hidden = Math.floor(i/size)!==page);
+    items.forEach((b,i)=>{
+      b.hidden = Math.floor(i/size)!==page;
+      if (!b.hidden) onVisible?.(b,i);
+    });
     marks.forEach((dot,i)=>dot.classList.toggle('current',i===page));
     dots.setAttribute('aria-label',(page+1)+' / '+count);
   }
@@ -1382,7 +1385,7 @@ function mountCreateSidebar(box, open) {
   };
   const starter = labEl('btnChooseStarter');
   starter.lastElementChild.innerHTML = getLabToolIconSvg76('Character library', 22);
-  starter.onclick = () => window.openCharacters84('gallery');
+  starter.onclick = () => desktopCreate.matches ? browseCreateCreatures() : window.openCharacters84('gallery');
   labEl('btnCreateUpload').onclick = () => labEl('inpArtFile').click();
   // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
   labEl('btnCreateAutoFit').onclick = async () => {
@@ -1915,6 +1918,112 @@ function mountFinishSidebar(box, open) {
   };
 }
 
+function creaturePickerTitle() {
+  return pickLocaleLabel(['Browse creatures','怪獣を選ぶ','選擇怪獸','选择怪兽','괴수 선택','เลือกสัตว์ประหลาด']);
+}
+
+// The preview stays local to the dialog until the user chooses Use artwork.
+async function browseCreateCreatures() {
+  if (labEl('creaturePicker')) return;
+  const seal = stickers[ui.activeIdx], t = pickLocaleLabel;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'creaturePicker';
+  dialog.setAttribute('aria-labelledby','creaturePickerTitle');
+  dialog.innerHTML = `<header><h2 id="creaturePickerTitle"></h2><button type="button" class="ink-btn"></button></header>
+    <div class="creatureShelf">
+      <section><div class="creatureSources"><button type="button"></button><button type="button" disabled></button></div>
+        <div class="creatureTiles"></div></section>
+      <aside><img alt=""><strong aria-live="polite"></strong><small></small>
+        <button type="button" class="ink-btn-oxblood" disabled></button>
+        <button type="button" class="libraryLink"></button>
+      </aside>
+    </div>`;
+  const q = selector => dialog.querySelector(selector);
+  const [close, presets, saved, apply, library] = dialog.querySelectorAll('button');
+  const grid = q('.creatureTiles'), proof = q('aside img');
+  q('h2').textContent = creaturePickerTitle();
+  close.textContent = t(['Cancel','キャンセル','取消','取消','취소','ยกเลิก']);
+  presets.textContent = t(['Creatures','怪獣','怪獸','怪兽','괴수','สัตว์ประหลาด']);
+  saved.textContent = t(['My creatures','保存済み','我的怪獸','我的怪兽','내 괴수','สัตว์ประหลาดของฉัน']);
+  apply.textContent = t(['Use artwork','原画を使う','使用原畫','使用原画','그림 사용','ใช้ภาพ']);
+  library.textContent = t(['Open full library','ライブラリを開く','開啟完整圖庫','打开完整图库','전체 라이브러리 열기','เปิดคลังทั้งหมด']) + ' →';
+  const builtIn = characterPresets84().map(({model,labels}) => ({
+    kind:'generated', model, name:t(labels), jpName:labels[studioLang === 'ja' ? 0 : 1]
+  }));
+  const current = getStickerArtUrl(seal);
+  const currentLabel = t(['Current artwork','現在の原画','目前原畫','当前原画','현재 그림','ภาพปัจจุบัน']);
+  let selected, busy = false;
+  function preview(item, src) {
+    selected = item;
+    proof.hidden = !src;
+    if (src) proof.src = src;
+    q('aside strong').textContent = item ? item.name : currentLabel;
+    q('aside small').textContent = item?.jpName || '';
+    apply.disabled = !item;
+  }
+  function show(items) {
+    presets.setAttribute('aria-pressed',String(items === builtIn));
+    saved.setAttribute('aria-pressed',String(items !== builtIn));
+    preview(null,current);
+    grid.nextElementSibling?.remove();
+    grid.replaceChildren();
+    for (const item of items) {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.setAttribute('aria-pressed','false');
+      const img = new Image();
+      img.alt = '';
+      const name = document.createElement('strong'), jp = document.createElement('small');
+      name.textContent = item.name;
+      jp.textContent = item.jpName || '';
+      tile.title = [item.name,item.jpName].filter(Boolean).join(' · ');
+      tile.append(img,name,jp);
+      tile.onclick = () => {
+        grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+        tile.setAttribute('aria-pressed','true');
+        preview(item,img.src);
+      };
+      grid.append(tile);
+    }
+    const pages = createEffectPager(grid,8,(tile,i) => {
+      const img = tile.firstElementChild, item = items[i];
+      if (!img.hasAttribute('src')) img.src = item.kind === 'uploaded'
+        ? item.dataUrl : svgToDataUrl(buildMonsterSvg(item.model));
+    });
+    pages.localize();
+    grid.nextElementSibling.hidden = items.length <= 8;
+  }
+  presets.onclick = () => show(builtIn);
+  close.onclick = () => dialog.close();
+  library.onclick = () => { dialog.close(); window.openCharacters84('gallery'); };
+  dialog.onkeydown = e => e.stopPropagation();
+  dialog.oncancel = e => { if (busy) e.preventDefault(); };
+  dialog.onclose = () => dialog.remove();
+  apply.onclick = async () => {
+    if (busy || !selected || seal !== stickers[ui.activeIdx]) return;
+    busy = true;
+    q('.creatureShelf').inert = close.disabled = true;
+    try {
+      if (await applyCharacterLibraryItemToSeal86(selected,seal)) dialog.close();
+    } catch (error) {
+      console.warn('Creature artwork',error);
+      toast(t(['Could not apply artwork','原画を適用できません','無法套用原畫','无法应用原画','그림 적용 실패','ใช้ภาพไม่ได้']));
+    } finally {
+      busy = false;
+      q('.creatureShelf').inert = close.disabled = false;
+    }
+  };
+  document.body.append(dialog);
+  show(builtIn);
+  dialog.showModal();
+  const items = (await loadCharacterLibrary86()).filter(item =>
+    item.kind === 'uploaded' ? item.dataUrl : item.kind === 'generated' && item.model);
+  if (!dialog.open) return;
+  saved.textContent += ' · ' + items.length;
+  saved.disabled = !items.length;
+  saved.onclick = () => show(items);
+}
+
 function renderStudioFinder(area, open, previousQuery = '') {
   area.innerHTML =
     '<input type="search" id="inpFinderQuery" placeholder="Search tools, settings or styles" aria-label="Search"><div id="finderResults"></div>';
@@ -1934,23 +2043,79 @@ function renderStudioFinder(area, open, previousQuery = '') {
   };
   const view = pickLocaleLabel(['View','表示','檢視','视图','보기','มุมมอง']);
   const workspace = pickLocaleLabel(['Workspace','作業画面','工作區','工作区','작업 공간','พื้นที่ทำงาน']);
-  rows.push([
-    pickEnJa('Creature Builder', 'キャラクター作成 · Character Creator'),
-    'character creator builder yokai chibi body props parts キャラクター作成 妖怪',
-    () => open('Builder'),
-    'Design Lab',
-  ]);
+  const createTab = document.querySelector('#workspaceTabs [data-workspace="Create"]');
+  const create = createTab.textContent.trim();
+  const lab = labEl('btnMenuDesignLab').textContent.trim();
+  const stepButton = step => document.querySelector('#createStepNav [data-step="'+step+'"]');
+  const goCreate = (step, then) => leave(() => {
+    createTab.click();
+    stepButton(step)?.click();
+    then?.();
+  });
+  if (desktopCreate.matches) {
+    for (const [step, names, tags] of [
+      [1,['Creature','怪獣','怪獸','怪兽','괴수','สัตว์ประหลาด'],'creature monster artwork upload auto fit shape die cut custom colours palette'],
+      [0,['Foil','箔','箔','箔','박','ฟอยล์'],'foil holographic brightness surface background presets shuffle'],
+      [3,['Border','枠','邊框','边框','테두리','กรอบ'],'border frame pattern trim accent width density colour wheel'],
+      [2,['Seal Back','裏面','背面','背面','뒷면','ด้านหลัง'],'seal back backing paper peel line field notes rumour specimen stats']
+    ]) {
+      const button = stepButton(step);
+      rows.push([button?.textContent.trim() || pickLocaleLabel(names),tags+' '+(button?.dataset.jp || names[1]),goCreate(step),create]);
+    }
+    for (const [step,id,index,names,tags] of [
+      [0,'foilSubjects',0,['Background FX','背景効果','背景效果','背景效果','배경 효과','เอฟเฟกต์พื้นหลัง'],'background effects patterns'],
+      [0,'foilSubjects',1,['Manga SFX','効果音','漫畫音效','漫画音效','만화 효과음','เสียงการ์ตูน'],'manga sound effects sound FX onomatopoeia rotate'],
+      [3,'borderSubjects',0,['Border pattern','枠模様','邊框圖案','边框图案','테두리 무늬','ลายกรอบ'],'border patterns trim accent'],
+      [3,'borderSubjects',1,['Corner ornaments','角飾り','角飾','角饰','모서리 장식','ลายมุม'],'corner ornaments fill size']
+    ]) {
+      const shape = stickers[ui.activeIdx].dieCutShape;
+      if (step === 3 && index === 1 && shape && shape !== 'square') continue;
+      const button = () => labEl(id)?.querySelectorAll('button')[index];
+      rows.push([button()?.textContent.trim() || pickLocaleLabel(names),tags+' '+names[1],goCreate(step,()=>button()?.click()),create]);
+    }
+    // Finish unmounts the Create sidebar. Resolve controls after switching workspaces.
+    for (const [step,id,tags,names] of [
+      [1,'simpleTitle20','monster name title lettering',['Monster name','怪獣名','怪獸名稱','怪兽名称','괴수 이름','ชื่อสัตว์ประหลาด']],
+      [1,'inpCreateJpName','japanese name katakana',['Japanese name','日本語名','日文名稱','日文名称','일본어 이름','ชื่อภาษาญี่ปุ่น']],
+      [1,'inpCreateBadgeNum','seal number badge',['Seal No.','シール番号','貼紙編號','贴纸编号','씰 번호','หมายเลขซีล']],
+      [2,'inpStudioBrand','store brand',['Store / brand','店名・ブランド','商店／品牌','商店／品牌','상점 / 브랜드','ร้านค้า / แบรนด์']],
+      [2,'inpCreateSeriesName','series name',['Series name','シリーズ名','系列名稱','系列名称','시리즈 이름','ชื่อซีรีส์']]
+    ]) {
+      const label = document.querySelector('label[for="'+id+'"]');
+      const name = label?.querySelector('span')?.textContent || label?.firstChild?.textContent;
+      rows.push([name?.trim() || pickLocaleLabel(names),tags+' '+names[1],goCreate(step,()=>revealCreateControl66(id,true)),create]);
+    }
+    rows.push([labEl('monsterGuideLink')?.textContent || pickLocaleLabel(['Advanced field guide','妖怪生態図鑑','進階圖鑑','高级图鉴','고급 도감','คู่มือขั้นสูง']),
+      'monster field guide ecology biography traits analyse artwork 妖怪生態図鑑',goCreate(2,()=>labEl('monsterGuideLink').click()),create]);
+  }
+  for (const [id,tags] of [
+    ['btnProjects','my projects library'],['btnOpenQuickTour','help quick tour'],
+    ['btnShowShortcuts','keyboard shortcuts'],['btnHeaderExport','export download png svg psd zip'],
+    ['btnOpenExportWizard','guided export wizard']
+  ]) {
+    const button = labEl(id);
+    rows.push([button.textContent.trim(),tags,leave(()=>button.click()),workspace]);
+  }
+  rows.push([pickLocaleLabel(['White ink and registration','白版と見当','白墨與套準','白墨与套准','흰색 잉크 및 정합','หมึกขาวและการจัดตำแหน่ง']),'spot white underbase choke mask',leave(()=>openPressOutput('white')),workspace]);
   rows.push([labEl('studioKitView').textContent, 'preview sticker card full kit', leave(openStudioKit), view]);
   rows.push([pickEnJa('Asset Library', '素材ライブラリ · Asset Library'), "assets library artwork logos borders crests patterns palettes materials foil 素材 原画 ロゴ 枠 家紋 地紋 配色", leave(() => openAssetLibrary89('artwork')), view]);
   rows.push([inkLibraryTitle(), "inks colours colors palette dentoshoku traditional japanese 日本の伝統色", leave(() => openInkLibrary()), view]);
   rows.push([catalogueLabel87(), "catalog catalogues swipe templates looks gallery collections 見本帳",leave(() => openLooks87()),view]);
   for (const button of document.querySelectorAll('#headerViewModes .mode-btn')) {
     if (['kit','sticker','sticker-back'].includes(button.dataset.mode)) {
-      rows.push([button.textContent.trim(), button.dataset.mode, leave(() => button.click()), view]);
+      const names = {
+        sticker:['Front','表','正面','正面','앞면','ด้านหน้า'],
+        'sticker-back':['Back','裏','背面','背面','뒷면','ด้านหลัง'],
+        kit:['Both sides','両面','雙面','双面','양면','ทั้งสองด้าน']
+      }[button.dataset.mode];
+      rows.push([pickLocaleLabel(names),names[0]+' seal view '+names[1],leave(() => {
+        if (!['Create','Finish','Studio'].includes(document.body.dataset.workspace)) createTab.click();
+        button.click();
+      }),view]);
     }
   }
   for (const button of document.querySelectorAll('#workspaceTabs button[data-workspace]')) {
-    if (!button.hidden && button.dataset.workspace !== 'Lab') rows.push([button.textContent.trim(),button.dataset.workspace,
+    if (!button.hidden && ['Create','Finish'].includes(button.dataset.workspace)) rows.push([button.textContent.trim(),button.dataset.workspace,
       leave(() => button.click()),workspace]);
   }
   const aliases = {
@@ -1958,23 +2123,26 @@ function renderStudioFinder(area, open, previousQuery = '') {
     'Header cards': 'Header Studio folded bag packaging sofubi',
     'Ofuda & Senjafuda': 'paper seal talisman strip studio',
     'Box dielines': 'Tuck-Box Studio blind box packaging',
-    'Print check': 'TAC total ink coverage bleed dpi preflight',
-    'ICC proof': 'CMYK channels split separation colour profile gamut',
+    'Character library': 'saved profiles character library folders',
+    Builder: 'creature builder character creator yokai chibi body props parts キャラクター 妖怪',
+    'Seal back': 'advanced backing paper reverse ura seal',
+    Artwork: 'artwork placement filters remove background cutout upload',
+    Borders: 'advanced border corners ornaments individual',
     'Compare foils': 'holographic tilt reflection',
     Crests: 'kamon emblem 紋章',
     History: 'restore autosave recovery backup',
     Layers: 'ornament brocade wave textile',
     Collections: 'theme preset style surprise',
     Surfaces: 'stock foil tint',
-    Lettering: 'Japanese reading furigana kanji',
+    Lettering: 'lettering studio font title name text Japanese reading furigana kanji',
   };
 
   for (const b of document.querySelectorAll('#pressLab nav button')) {
     const tab = b.dataset.panel;
-    if (!tab || tab === 'Search') continue;
-    const owner = PRODUCTION_PRINT_TOOLS.has(tab) ? 'Production' : 'Lab';
-    const label = document.querySelector(`#workspaceTabs [data-workspace="${owner}"]`).textContent.trim();
-    rows.push([b.textContent, tab + ' ' + (aliases[tab] || ''), () => open(tab), label]);
+    if (!tab || ['Search','Recent','Favourites'].includes(tab) || PRODUCTION_PRINT_TOOLS.has(tab)) continue;
+    if (tab === 'Character library' && desktopCreate.matches)
+      rows.push([creaturePickerTitle(),'browse creatures monster gallery 怪獣図鑑',goCreate(1,browseCreateCreatures),create]);
+    rows.push([b.textContent.trim(),tab+' '+(aliases[tab] || ''),() => open(tab),lab]);
   }
   STUDIO_COLLECTIONS.forEach(([jp, en], i) =>
     rows.push([
@@ -1982,50 +2150,46 @@ function renderStudioFinder(area, open, previousQuery = '') {
       'Collections',
       () => {
         open('Collections');
-        area.querySelectorAll('.collection-list button')[i].click();
+        area.querySelectorAll('.collection-list button')[i]?.click();
       }, pickEnJa('Collection','コレクション'),
     ])
   );
+  // Only expose settings with an active editor. The retired artwork and text
+  // panes contain shadow controls used for compatibility with saved projects.
+  const editorByTab = new Map([...SEAL_EDITORS].map(([tool,tab]) => [tab,tool]));
   for (const el of document.querySelectorAll(
-    '#stickerPanes :is(input,select,textarea,button)[id],#cardPanes :is(input,select,textarea,button)[id]'
+    '#stickerPanes :is(input,select,textarea)[id],#cardPanes :is(input,select,textarea)[id]'
   )) {
     const pane = el.closest('.stab-pane,.ctab-pane');
-    if (!pane || el.type === 'hidden' || el.type === 'file') continue;
-    const [side, tab] = pane.id.split('-'),
-      isCard = side === 'ctab';
-    if (tab === 'header') continue; // Packaging editors have dedicated Lab results.
+    if (!pane || ['hidden','file'].includes(el.type) || el.disabled) continue;
+    const [side, tab] = pane.id.split('-'), isCard = side === 'ctab';
+    if (isCard ? !['front','back','style'].includes(tab) : !editorByTab.has(tab)) continue;
+    const owner = document.querySelector(isCard ? '[data-ctab="'+tab+'"]' : '[data-stab="'+tab+'"]');
+    if (!owner) continue;
+    const hidden = el.closest('[hidden],.hidden,#legacyCornerControls,[aria-hidden="true"]');
+    if (hidden && pane.contains(hidden) && hidden !== pane) continue;
     const label = el.closest('label')?.cloneNode(true);
     label?.querySelectorAll('input,select,textarea,button').forEach((n) => n.remove());
     const prev = el.previousElementSibling;
     const name = (
-      el.tagName === 'BUTTON'
-        ? el.textContent
-        : label?.textContent ||
-          el.getAttribute('aria-label') ||
-          el.title ||
-          (prev?.matches('span,div.folio-range-row') ? prev.textContent : '') ||
-          el.placeholder ||
-          ''
+      label?.textContent.trim() ||
+      el.getAttribute('aria-label') ||
+      el.title ||
+      (prev?.matches('span,div.folio-range-row') ? prev.textContent : '') ||
+      el.placeholder ||
+      ''
     )
       .trim()
       .replace(/\s+/g, ' ')
       .slice(0, 82);
+    if (!name) continue;
     const words = el.id.replace(/^(btn|chk|sel|inp|[sc])(?=[A-Z])/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
     rows.push([
-      (name || words) + ' · ' + (isCard ? 'Card' : 'Sticker'),
-      words + ' ' + tab + ' ' + el.id,
+      name + ' · ' + owner.textContent.trim(),
+      words + ' ' + tab,
       () => {
         if (isCard) openBackingCardStudio(tab);
-        else {
-          labEl('pressLab').close();
-          const mode = labEl('selWorkspace');
-          mode.value = 'Studio';
-          mode.onchange();
-          if (labEl('studioSidebar').classList.contains('is-sidebar-collapsed'))
-            labEl('btnToggleSidebar').click();
-          labEl('btnSideSticker').click();
-          document.querySelector('[data-stab="' + tab + '"]').click();
-        }
+        else openSealEditor(editorByTab.get(tab));
         for (let a = el.parentElement; a; a = a.parentElement) {
           if (a.tagName === 'DETAILS') a.open = true;
           if (a.classList && a.classList.contains('is-collapsed')) {
@@ -2042,6 +2206,7 @@ function renderStudioFinder(area, open, previousQuery = '') {
           setTimeout(() => target.classList.remove('control-highlight'), 2000);
         });
       },
+      lab,
     ]);
   }
   const out = labEl('finderResults');
@@ -2054,8 +2219,14 @@ function renderStudioFinder(area, open, previousQuery = '') {
   input.setAttribute('aria-expanded','true');
   out.setAttribute('role','listbox');
   const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const entries = rows.map(([label,extra,go,group]) => ({
-    label, name:normalize(label), command:group === view ? normalize(extra + ' ' + label).split(/\s+/) : [], tags:normalize(extra), go, group:group || pickEnJa('Studio','スタジオ')
+  const seen = new Set();
+  const entries = rows.filter(([label,,,group]) => {
+    const key = group + ':' + normalize(label);
+    if (!label.trim() || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(([label,extra,go,group]) => ({
+    label, name:normalize(label), command:group === view ? normalize(extra + ' ' + label).split(/\s+/) : [], tags:normalize(extra), go, group
   }));
   let index, selected = -1;
   function select(i, scroll) {
@@ -2074,11 +2245,12 @@ function renderStudioFinder(area, open, previousQuery = '') {
     const score = item => item.name === query ? 0 : item.name.startsWith(query) ? 1 : item.name.includes(query) ? 2 : 3;
     const results = entries.filter(item => terms.every(t => (item.name+' '+item.tags).includes(t)));
     if (query) results.sort((a,b) => score(a)-score(b));
-    if (query.length >= 3 && results.length < 6 && window.Fuse) {
+    if (query.length >= 3 && !results.length && window.Fuse) {
       index ||= new Fuse(entries, {keys:[{name:'command',weight:1},{name:'name',weight:0.8},{name:'tags',weight:0.2}],threshold:0.32,ignoreLocation:true});
       for (const {item} of index.search(query,{limit:10})) if (!results.includes(item)) results.push(item);
     }
     out.replaceChildren();
+    out.scrollTop = 0;
     selected = -1;
     input.removeAttribute('aria-activedescendant');
     results.forEach(({label,group,go},i) => {

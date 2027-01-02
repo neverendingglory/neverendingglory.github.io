@@ -682,7 +682,24 @@ function openFieldGuide43(trigger) {
       ${button('applyGuide43',t('Apply field notes','解説を適用'),true)}</footer>`;
   document.body.append(dlg);
   const q = sel => dlg.querySelector(sel);
-  if (fromCreate) {
+  const desktopGuide = window.matchMedia('(min-width: 1024px)').matches;
+  if (desktopGuide) {
+    dlg.classList.add('guide-desk');
+    const writing = q('#langGuide43').closest('section');
+    const settings = document.createElement('div');
+    settings.className = 'guideSettings';
+    settings.append(q('#langGuide43').closest('label'), q('#voiceGuide50').closest('label'));
+    writing.prepend(settings);
+    writing.append(q('#guideStats47'));
+    q('#batchGuide49').after(q('.guideLock49'));
+    q('#guideScan55').name = q('#ecologyGuide60').name = 'guideTraitDetails';
+    const extras = document.createElement('div');
+    extras.className = 'guideExtras';
+    const ability = q('#powerGuide58').closest('label');
+    ability.before(extras);
+    extras.append(ability, q('#guidePowers47'), q('#guideRumour47').closest('label'),
+      q('#guideLegend47'), q('#guideReroll47'));
+  } else if (fromCreate) {
     dlg.classList.add('create-guide');
     q('#guideTitle43').textContent = trigger.textContent;
     const body = q('.guideBody43');
@@ -735,7 +752,12 @@ function openFieldGuide43(trigger) {
     const kept=Object.keys(specimen.stats).filter(k=>seal[k]!=null && seal[k]!=='');
     q('#guideReplace47').hidden=!kept.length;
     q('#guideStats47').hidden=!stats;
-    if (fromCreate) {
+    if (desktopGuide) {
+      const extras = q('.guideExtras');
+      const column = stats || strip ? q('#guideStats47').parentElement : q('.guideOutput46');
+      if (extras.parentElement !== column) column.append(extras);
+    }
+    if (fromCreate || desktopGuide) {
       voice.closest('label').hidden = stats || strip;
       q('#draftsGuide43').hidden = stats || strip;
       q('#moreGuide43').hidden = stats || strip;
@@ -861,7 +883,7 @@ function openFieldGuide43(trigger) {
       clear(observed);
       Object.assign(observed,report.observed);
       panel.hidden=false;
-      panel.open=true;
+      panel.open=!desktopGuide;
       report.canvas.setAttribute('role','img');
       report.canvas.setAttribute('aria-label',t('Area sampled for measurements','計測した範囲'));
       q('#cutout55').replaceChildren(report.canvas);
