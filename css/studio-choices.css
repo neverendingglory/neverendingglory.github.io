@@ -927,6 +927,18 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
   #createAppearance #nameColours .letteringHeader button {text-decoration:underline;text-underline-offset:3px}
   #createAppearance #nameColours .nameInks label {display:flex;flex-direction:column-reverse;gap:5px}
   #createAppearance #nameColours .nameInks input {height:38px}
+  #createAppearance #nameColours:has(.borderWheel:not([hidden])) {
+    grid-template-columns:minmax(0,1fr);gap:8px;min-width:0
+  }
+  #nameColours:has(.borderWheel:not([hidden])) .nameFinishes {display:none}
+  #nameColours .editingInk {outline:2px solid var(--red);outline-offset:2px}
+  #createAppearance #nameColours .borderWheel {grid-template-columns:minmax(0,1fr);gap:6px}
+  #createAppearance #nameColours .inkDisc {width:min(88%,27vh,290px)}
+  #createAppearance #nameColours .inkTones button {min-width:0;overflow-wrap:anywhere}
+  #createAppearance #nameColours .inkTools {flex-wrap:wrap;justify-content:center;gap:6px}
+  #createAppearance #nameColours .inkTools input {width:88px;padding:3px;font-size:14px}
+  #createAppearance #nameColours .inkTools button {padding:3px 6px}
+  #createAppearance #nameColours .inkDone::before {content:none}
   #nameColours .nameFinishes button {position:relative}
   #studioSidebar #compactToolsBar #createBorder {background:none;border:none;box-shadow:none;padding-inline:0}
   #studioSidebar #compactToolsBar #createBorder :is(.quick-look-row label,strong) {font-size:16px!important}
@@ -975,12 +987,13 @@ body[data-workspace=Create] #previewMount .specimen-mount::after {content:none}
 #createAppearance #nameColours {gap:clamp(6px,1vh,15px)}
 
 #createSound .soundChoices,#createSound .soundPosition:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-#createSound .soundPosition:not([hidden]) {grid-template-columns:1fr 1fr}
 #createSound button {min-height:42px;border:1px solid var(--hp-brass-rule);border-radius:3px;font:600 clamp(13px,.78vw,16px) var(--hp-ui)}
 #createSound button:hover,#createSound button[aria-pressed=true] {color:var(--red);border-color:var(--red);background:var(--wash)}
 body[data-create-step] #previewMount [data-drag-sticker] [data-comic-sound] {cursor:grab;pointer-events:visiblePainted}
 body[data-create-step] #previewMount [data-comic-sound]:active {cursor:grabbing}
-body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shadow(0 0 5px white)}
+body[data-create-step] #previewMount [data-comic-sound]:hover > rect {
+  stroke:var(--red);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke
+}
 #createAppearance #nameColours .nameFinishes {gap:clamp(5px,.8vh,12px)}
 #createAppearance #nameColours .nameFinishes button {padding-block:5px}
 #createAppearance #nameColours .nameFinishes svg {height:clamp(32px,5.5vh,88px)}
@@ -1109,7 +1122,7 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
   body[data-create-step=foil] #createAppearance {container:foilPanel / size}
   #createEffects > header,#createSound > #soundTitle {display:none}
   #createAppearance #createEffects .effectGrid {grid-template-rows:repeat(3,clamp(64px,calc(33cqh - 84px),166px))}
-  #createAppearance #createSound .soundChoices {grid-template-rows:repeat(2,clamp(88px,calc(50cqh - 134px),270px));margin:0}
+  #createAppearance #createSound .soundChoices {grid-template-rows:repeat(2,clamp(88px,calc(50cqh - 158px),270px));margin:0}
   #createAppearance :is(#createEffects .effectGrid,#createSound .soundChoices) button {
     grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0
   }

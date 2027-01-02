@@ -336,12 +336,14 @@ function paintBorderBand(id,markup,ink,side) {
 function buildStickerCornerSVG(c, outer, b, bw, kl) {
   c = {...c, gold:c.cornerInk ?? c.gold, accent:c.cornerAccent ?? c.accent};
   const cStyle = c.cornerStyle && c.cornerStyle !== 'match' ? c.cornerStyle : c.borderStyle;
+  if (cStyle === 'none') return '';
   const inlay = c.bare32
     ? ''
     : c.cornerInlay
       ? `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="${c.cornerInlayCol}" stroke="${c.gold}" stroke-width="${kl}"/>`
       : `<rect x="${outer}" y="${outer}" width="${b}" height="${b}" fill="#0c0d10" stroke="${c.gold}" stroke-width="${kl}"/>`;
 
+  if (cStyle === 'blank') return inlay;
   const x0 = outer + b * 0.14;
   const y0 = outer + b * 0.14;
   const s = b * 0.72;
@@ -645,11 +647,13 @@ function fitDefaultHead(s) {
 
 // Rasterise the same inner contour as the frame once per fit. Each row stores
 // the uninterrupted span around the centre, including petal and burst notches.
-function fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,left,right) {
+let lastCutSpans;
+function sealCutSpans(s,inset) {
+  const key = s.dieCutShape+'-'+inset;
+  if (lastCutSpans?.key === key) return lastCutSpans.rows;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 250;
   const ctx = canvas.getContext('2d');
-  const inset = Math.round(36 + 50 * (s.borderW || 1));
   const geom = getDieCutPathData(s,inset);
   ctx.scale(.25,.25);
   if (geom.startsWith('<circle')) {
@@ -667,8 +671,15 @@ function fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,left,rig
     let l=125, r=125;
     while (l>0 && alpha(l-1)===255) l--;
     while (r<250 && alpha(r)===255) r++;
-    return [Math.max(leftLimit,l*4),Math.min(rightLimit,r*4)];
+    return [l*4,r*4];
   });
+  lastCutSpans = {key,rows:spans};
+  return spans;
+}
+
+function fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,left,right) {
+  const spans = sealCutSpans(s,Math.round(36 + 50 * (s.borderW || 1)));
+  if (!spans) return;
   for (let scale=s.artScale;scale>=20;scale--) {
     const minY = Math.ceil(top+above*scale);
     const maxY = Math.min(800,Math.floor(bottom-below*scale));
@@ -676,8 +687,8 @@ function fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,left,rig
     for (let cy=goal;cy>=minY;cy--) {
       let lo=360, hi=640;
       for (let y=Math.floor((cy-above*scale)/4);y<Math.ceil((cy+below*scale)/4);y++) {
-        lo=Math.max(lo,Math.ceil(spans[y][0]+left*scale));
-        hi=Math.min(hi,Math.floor(spans[y][1]-right*scale));
+        lo=Math.max(lo,Math.ceil(Math.max(leftLimit,spans[y][0])+left*scale));
+        hi=Math.min(hi,Math.floor(Math.min(rightLimit,spans[y][1])-right*scale));
         if (lo>hi) break;
       }
       if (lo>hi) continue;
@@ -993,31 +1004,49 @@ const comicFinishes = {
 function comicSoundPosition(s, x = s.comicSoundX, y = s.comicSoundY) {
   const angle = Number.isFinite(s.comicSoundAngle) ? s.comicSoundAngle : 0;
   const radians = angle * Math.PI/180;
-  const cos = Math.abs(Math.cos(radians)), sin = Math.abs(Math.sin(radians));
+  const cos = Math.cos(radians), sin = Math.sin(radians);
   const length = Math.max(70,Array.from(s.comicSound || '').length*29 + 17);
-  const halfHeight = Math.ceil(length*cos + 47*sin);
-  const extra = Math.max(0,Math.ceil(length*sin + 47*cos)-47);
   const limit = (v,min,max) => Math.max(min,Math.min(max,Math.round(v)));
-  const shape = s.dieCutShape;
-  let inset = 96;
-  let vertical = halfHeight+55;
-  if (shape === 'circle' || shape === 'scallop') {
-    vertical = halfHeight+100;
-  } else if (shape === 'diamond') {
-    vertical = halfHeight+160;
+  const requested = Number.isFinite(s.comicSoundScale) ? limit(s.comicSoundScale,60,150) : 100;
+  const spans = s.dieCutShape && s.dieCutShape !== 'square' ? sealCutSpans(s,24) : null;
+  const targetX = Number.isFinite(x) ? x : 149;
+  const targetY = Number.isFinite(y) ? y : 555;
+  // Test the rotated callout itself, so diagonal text can follow a sloping edge.
+  for (let percent=requested;percent>=60;percent-=1) {
+    const scale = percent/100;
+    const w = 37*scale, h = length*scale;
+    const dx = Math.ceil(w*Math.abs(cos)+h*Math.abs(sin));
+    const dy = Math.ceil(h*Math.abs(cos)+w*Math.abs(sin));
+    let cy = limit(targetY,55+dy,945-dy);
+    if (!spans) return {x:limit(targetX,59+dx,941-dx),y:cy,angle,scale};
+    const edge = [];
+    function sample(u,v) { edge.push([u*cos-v*sin,u*sin+v*cos]); }
+    for (let i=0,n=Math.ceil(h/2);i<=n;i++) {
+      const v = h*(2*i/n-1);
+      sample(-w,v); sample(w,v);
+    }
+    for (let i=1,n=Math.ceil(w/2);i<n;i++) {
+      const u = w*(2*i/n-1);
+      sample(u,-h); sample(u,h);
+    }
+    for (;;) {
+      let lo=24+dx, hi=976-dx;
+      for (const [px,py] of edge) {
+        const row = spans[Math.floor((cy+py)/4)];
+        lo = Math.max(lo,Math.ceil(row[0]-px));
+        hi = Math.min(hi,Math.floor(row[1]-px));
+        if (lo>hi) break;
+      }
+      if (lo<=hi) return {x:limit(targetX,lo,hi),y:cy,angle,scale};
+      if (cy===500) break;
+      cy += Math.sign(500-cy)*Math.min(4,Math.abs(500-cy));
+    }
   }
-  y = limit(Number.isFinite(y) ? y : 555,vertical,1000-vertical);
-  const far = Math.abs(y-500)+halfHeight;
-  if (shape === 'circle' || shape === 'scallop') inset = Math.ceil(547-Math.sqrt(445**2-far**2));
-  if (shape === 'diamond') inset = far+110;
-  if (shape === 'octagon') inset = Math.max(inset,far-90);
-  if (shape === 'shield') inset = Math.max(inset,y+halfHeight-535);
-  if (shape === 'ema') inset = Math.max(inset,2*(285+halfHeight-y));
-  inset = Math.min(500,inset + extra);
-  return {x:limit(Number.isFinite(x) ? x : 149,inset,1000-inset),y,angle};
+  return {x:500,y:500,angle,scale:.6};
 }
 
-function comicSoundTransform({x,y,angle}) {
+function comicSoundTransform({x,y,angle,scale=1}) {
+  if (scale !== 1) return `translate(${x} ${y}) rotate(${angle}) scale(${scale}) translate(-149 -555)`;
   return 'translate('+(x-149)+' '+(y-555)+')' + (angle ? ' rotate('+angle+' 149 555)' : '');
 }
 
@@ -1192,8 +1221,14 @@ function renderStickerSVG(c, idPrefix, opts) {
 
   // Pattern overlay when Full Pattern Band is selected
   // Size tile to railW and render each rail in local (0,0) rotated space so all 4 sides align & wrap symmetrically
-  const railStart = +(outer + cut).toFixed(1);
-  const railLen = +(1000 - (outer + cut) * 2).toFixed(1);
+  const noFrame = c.borderStyle === 'none';
+  const patterned = !noFrame && c.borderStyle !== 'blank';
+  const openCorner = [0,1,2,3].some(i => {
+    const key = c.cornerOverrides?.[i] || c.cornerStyle;
+    return (key && key !== 'match' ? key : c.borderStyle) === 'none';
+  });
+  const railStart = +(outer + (openCorner ? railW : cut)).toFixed(1);
+  const railLen = +(1000 - railStart * 2).toFixed(1);
   const tile = +(railW / (c.patternDens || 1.0)).toFixed(1);
   const sashCfg = c.sashiko37 && c.sashiko37.enabled && typeof buildSashikoPatternDef37 === 'function' ? c.sashiko37 : null;
   const useSashBorder = Boolean(sashCfg && sashCfg.borderEnabled);
@@ -1202,7 +1237,7 @@ function renderStickerSVG(c, idPrefix, opts) {
   const patternInk = tintBand ? '#ffffff' : c.accent;
   const paintBand = markup => tintBand && markup
     ? paintBorderBand(idPrefix+'bandMask',markup,frame.accent,1000) : markup;
-  const patDef = useSashBorder
+  const patDef = !patterned ? '' : useSashBorder
     ? buildSashikoPatternDef37(`${idPrefix}bandPat`, sashCfg, 0.55)
     : buildCutlerPatternDef(
         `${idPrefix}bandPat`,
@@ -1213,7 +1248,7 @@ function renderStickerSVG(c, idPrefix, opts) {
         Math.max(1.6, kl * 0.72)
       );
   const railOverlay =
-    c.layoutMode === 'band' || useSashBorder
+    patterned && (c.layoutMode === 'band' || useSashBorder)
       ? `<g${useSashBorder ? ` id="${idPrefix}sashiko-border" data-sashiko-motif="${escXml(sashCfg.motif)}"` : ''} fill="url(#${idPrefix}bandPat)" stroke="none">
           <g transform="translate(${railStart},${outer})"><rect x="0" y="0" width="${railLen}" height="${railW}"/></g>
           <g transform="translate(${(1000 - railStart).toFixed(1)},${1000 - outer}) rotate(180)"><rect x="0" y="0" width="${railLen}" height="${railW}"/></g>
@@ -1911,29 +1946,32 @@ function renderStickerSVG(c, idPrefix, opts) {
     ${splitArt.back}
     ${extras('middle')}
     ${
-      showBorderLayer
+      showBorderLayer && (!noFrame || dcShape === 'square')
         ? dcShape === 'square'
-          ? `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${frame.accent}" stroke-width="${kl}" stroke-linejoin="round">
+          ? `${noFrame ? '' : `<g id="${idPrefix}border-frame" fill="${railFill}" stroke="${frame.accent}" stroke-width="${kl}" stroke-linejoin="round">
+      ${openCorner ? [[outer,railW],[inOff,innerW]].map(([pad,width]) =>
+        `<path fill-rule="evenodd" d="M${pad} ${pad}H${1000-pad}V${1000-pad}H${pad}Z M${pad+width} ${pad+width}H${1000-pad-width}V${1000-pad-width}H${pad+width}Z"/>`).join('') : `
       <rect x="${outer + cut}" y="${outer}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer + cut}" y="${1000 - outer - railW}" width="${1000 - (outer + cut) * 2}" height="${railW}"/>
       <rect x="${outer}" y="${outer + cut}" width="${railW}" height="${1000 - (outer + cut) * 2}"/>
       <rect x="${1000 - outer - railW}" y="${outer + cut}" width="${railW}" height="${1000 - (outer + cut) * 2}"/>
-      ${paintBand(railOverlay)}
       <rect x="${outer + inCut}" y="${inOff}" width="${1000 - (outer + inCut) * 2}" height="${innerW}"/>
       <rect x="${outer + inCut}" y="${1000 - inOff - innerW}" width="${1000 - (outer + inCut) * 2}" height="${innerW}"/>
       <rect x="${inOff}" y="${outer + inCut}" width="${innerW}" height="${1000 - (outer + inCut) * 2}"/>
       <rect x="${1000 - inOff - innerW}" y="${outer + inCut}" width="${innerW}" height="${1000 - (outer + inCut) * 2}"/>
+      `}
+      ${paintBand(railOverlay)}
     </g>
-    ${roughBorderOverlay}
+    ${roughBorderOverlay}`}
     <g id="${idPrefix}corner-ornaments">
       ${['','translate(1000,0) scale(-1,1)','translate(0,1000) scale(1,-1)','translate(1000,1000) scale(-1,-1)'].map((transform,i) => `<use href="#${idPrefix}cornerMotif${c.cornerOverrides?.[i] ? i : ''}"${transform ? ` transform="${transform}"` : ''}/>`).join('')}
     </g>`
           : ['shield','bloom','burst','torii','scallop','fan'].includes(dcShape)
-          ? shapedBorderFrame(dcShape,idPrefix,railFill,frame.accent,outer,railW,inOff,innerW,kl,c.layoutMode === 'band' ? paintBand : null)
+          ? shapedBorderFrame(dcShape,idPrefix,railFill,frame.accent,outer,railW,inOff,innerW,kl,patterned && c.layoutMode === 'band' ? paintBand : null)
           : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
       <g stroke="${frame.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
-      ${c.layoutMode === 'band' ? paintBand(`<g fill="none" stroke="url(#${idPrefix}bandPat)" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>`) : ''}
+      ${patterned && c.layoutMode === 'band' ? paintBand(`<g fill="none" stroke="url(#${idPrefix}bandPat)" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>`) : ''}
       <g stroke="${frame.accent}" stroke-width="${(innerW + kl * 1.4).toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${innerW.toFixed(1)}">${getDieCutGeom(inOff + innerW / 2)}</g>
     </g>`
@@ -2130,13 +2168,16 @@ function wrapSealBack43(text, maxUnits, maxLines, stripSize = 0) {
   const lines = [];
   let cur = '';
   let curW = 0;
-  const tokens = clean.split(/(\s+)/);
+  // Keep Japanese opening brackets with the next glyph and punctuation with
+  // the previous one. Latin words keep their normal break opportunities.
+  const tokens = clean.match(/\s+|[「『（【〈《]*(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]|[^\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー「『（【〈《]+|.)[、。！？・」』）】〉》ぁぃぅぇぉっゃゅょァィゥェォッャュョー]*/gu) || [];
+  const space = charW(' ');
   for (const tok of tokens) {
     if (!tok) continue;
     if (/^\s+$/.test(tok)) {
-      if (cur && curW + 1 <= maxUnits) {
+      if (cur && curW + space <= maxUnits) {
         cur += ' ';
-        curW += 1;
+        curW += space;
       }
       continue;
     }
@@ -2217,6 +2258,37 @@ function backSections(s) {
   return {mainText,noteBelow,stripText,titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,loreRaw,rumorText};
 }
 
+// The proof, print SVG and preflight share the same visible copy and line limits.
+function sealBackLayout(c,content=sealBackContent(c)) {
+  const shown = backSections(c);
+  const both = shown.stats && shown.lore && shown.rumour;
+  const mode = c?.uraSections ? (shown.stats ? 'stats' : shown.lore ? 'lore' : 'rumour')
+    : c?.uraInfoMode || card?.backInfoMode || 'lore';
+  function fit(text,size,limit,notes) {
+    const parts = notes ? text.split(/(?=\b(?:Known ability|Weakness)\s*:|確認された能力は|弱点は)/iu) : [text];
+    if (parts.length > limit) parts.push(parts.splice(limit-1).join(''));
+    if (parts.length === 3 && limit === 4) {
+      const last = parts[2].split(/(?<=[.!?])\s+|(?<=。)/u);
+      if (last.length > 1) parts.splice(2,1,last[0],last.slice(1).join(' '));
+    }
+    const wrap = () => parts.flatMap(part => wrapSealBack43(part,35,Infinity,size));
+    let lines = wrap();
+    while (lines.length > limit && size > 1) {
+      size--;
+      lines = wrap();
+    }
+    return {lines,size,limit};
+  }
+  const main = fit(both || (!shown.stats && (shown.lore || shown.rumour)) ? content.mainText : '',both ? 23 : 27,4,mode !== 'rumour');
+  const strip = fit(content.stripText,22,3,content.noteBelow);
+  return {shown,both,mode,main,strip};
+}
+
+function sealBackType(text,family,size,width,tracking=0,weight=700) {
+  const fit = fitSvgTextToWidth(text,size,width,tracking,Math.min(size,18),family,weight);
+  return `font-size="${fit.fontSize}" letter-spacing="${fit.tracking}"${fit.textLengthAttr}`;
+}
+
 function renderStickerBackSVG(c, idPrefix, opts) {
   const {
     includeBleed = false,
@@ -2242,14 +2314,17 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   const rule = st.rule;
 
   const numStr = `${(c && c.badgePrefix) || 'No.'}${(c && c.badgeNum) || '01'}`.trim();
-  const {titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,mainText,noteBelow,stripText} = sealBackContent(c);
+  const content = sealBackContent(c);
+  const {titleStr,jpSub,brandStr,colourwayStr,effHeight,effWeight,effOrigin,noteBelow,stripText} = content;
+  const {shown,both,mode:effBackMode,main,strip} = sealBackLayout(c,content);
   const tategakiStr = ((c && c.tategakiText) || '怪獣標本').trim();
   const hasCjkTitle = /[ぁ-ヿ一-龯]/.test(titleStr);
   const titleFontFam = hasCjkTitle
     ? "'Dela Gothic One', 'Yuji Boku', serif"
     : `'${(c && c.titleFont) || 'Anton'}', 'Cormorant Garamond', serif`;
-  const titleLen = Array.from(titleStr).length;
-  const titleSize = titleLen > 14 ? 44 : titleLen > 10 ? 54 : titleLen > 7 ? 62 : 70;
+  const titleFace = hasCjkTitle ? 'Dela Gothic One' : c?.titleFont || 'Anton';
+  const brand = brandStr.toUpperCase();
+  const footer = card?.footerText || `${brandStr} COLLECTIBLE SEAL`;
 
   // Convert hex ink color to normalized RGB for single-ink monochrome SVG cameo filter
   const hexToRgb01 = (hex) => {
@@ -2273,7 +2348,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
   const borderMotif = (c && c.borderStyle) || 'web20';
   const patId = `${idPrefix}ura-cutler`;
   const patDef =
-    typeof buildCutlerPatternDef === 'function'
+    !['none','blank'].includes(borderMotif) && typeof buildCutlerPatternDef === 'function'
       ? buildCutlerPatternDef(patId, borderMotif, ink, 'none', 28, 1.8)
       : '';
 
@@ -2309,8 +2384,6 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     .join('');
 
   // Bilingual-safe word/character wrapper for 48mm lore box
-  const shown = backSections(c);
-    const effBackMode = c?.uraSections ? (shown.stats?'stats':shown.lore?'lore':'rumour') : (c && c.uraInfoMode) || (card && card.backInfoMode) || 'lore';
   const isStatsMode = effBackMode === 'stats';
   const pwr = Math.max(0, Math.min(100, Number(c?.uraPower ?? card?.statPower ?? 85)));
   const def = Math.max(0, Math.min(100, Number(c?.uraDefense ?? card?.statDefense ?? 70)));
@@ -2344,13 +2417,13 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
       <g text-anchor="middle">
         <text x="212" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">身長 · HT</text>
-        <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="38" font-weight="700" fill="${ink}">${escXml(String(effHeight).slice(0, 12))}</text>
+        <text x="212" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" ${sealBackType(String(effHeight),'Cormorant Garamond',38,252,0,700)} font-weight="700" fill="${ink}">${escXml(String(effHeight))}</text>
 
         <text x="500" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">体重 · WT</text>
-        <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="36" font-weight="700" fill="${ink}">${escXml(String(effWeight).slice(0, 12))}</text>
+        <text x="500" y="498" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" ${sealBackType(String(effWeight),'Cormorant Garamond',36,252,0,700)} font-weight="700" fill="${ink}">${escXml(String(effWeight))}</text>
 
         <text x="788" y="454" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" fill="${inkSoft}">出現地 · ORIGIN</text>
-        <text x="788" y="498" font-family="'IBM Plex Sans', 'Dela Gothic One', sans-serif" font-size="25" font-weight="700" fill="${ink}">${escXml(String(effOrigin).slice(0, 14))}</text>
+        <text x="788" y="498" font-family="'IBM Plex Sans', 'Dela Gothic One', sans-serif" ${sealBackType(String(effOrigin),'IBM Plex Sans',25,252,0,700)} font-weight="700" fill="${ink}">${escXml(String(effOrigin))}</text>
       </g>
 
       <!-- Lower square ink-pip ratings -->
@@ -2368,48 +2441,45 @@ function renderStickerBackSVG(c, idPrefix, opts) {
         ${buildPips(spd, 668, 594, ink)}
       </g>`;
   } else {
-    const loreLines = wrapSealBack43(mainText, 35, 4);
+    const loreLines = main.lines;
     const guideLines = [0, 1, 2, 3]
       .map((i) => `<line x1="94" y1="${486 + i * 44}" x2="906" y2="${486 + i * 44}" stroke="${rule}" stroke-width="1.2" stroke-dasharray="4 4"/>`)
       .join('');
     bodySection = `
       <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
       <rect x="86" y="392" width="256" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
-      <text x="214" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', 'Dela Gothic One', 'Yuji Boku', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">${effBackMode === 'rumour' ? '噂 · RUMOURS' : '記録 · FIELD NOTES'}</text>
+      <text x="214" y="409" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Noto Serif JP', 'Dela Gothic One', 'Yuji Boku', monospace" font-size="18" font-weight="700" letter-spacing="1.5" fill="${ink}">${effBackMode === 'rumour' ? '噂 · RUMOUR' : '記録 · FIELD NOTES'}</text>
       ${guideLines}
       ${loreLines
         .map(
           (ln, i) =>
-            `<text x="98" y="${474 + i * 44}" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="27" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
+            `<text x="98" y="${474 + i * 44}" font-family="'IBM Plex Sans', 'Noto Sans JP', 'Dela Gothic One', sans-serif" font-size="${main.size}" font-weight="600" fill="${ink}">${escXml(ln)}</text>`
         )
         .join('')}`;
   }
 
   if (!shown.stats && !shown.lore && !shown.rumour) bodySection = '';
-    const both = shown.stats && shown.lore && shown.rumour;
+
     if (both) {
       // Fit the ledger and notes in the same print area, keeping the rumour strip.
-      const lines = wrapSealBack43(mainText,35,4);
+      const lines = main.lines;
       bodySection = `
         <rect x="68" y="408" width="864" height="248" fill="${paperWell}" stroke="${ink}" stroke-width="2.5"/>
         <rect x="86" y="392" width="424" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/>
         <g font-family="'IBM Plex Sans','Noto Sans JP',sans-serif" font-weight="600" fill="${ink}">
           <text x="100" y="415" font-size="19">記録 · FIELD NOTES / 標本 · SPECIMEN</text>
-          ${lines.map((line,i)=>`<text x="96" y="${452+i*26}" font-size="23">${escXml(line)}</text>`).join('')}
+          ${lines.map((line,i)=>`<text x="96" y="${452+i*26}" font-size="${main.size}">${escXml(line)}</text>`).join('')}
           <path d="M68 550H932 M356 550V656 M644 550V656" stroke="${rule}" stroke-width="2"/>
           ${[['HT',effHeight,'PWR',pwr],['WT',effWeight,'DEF',def],['ORIGIN',effOrigin,'SPD',spd]].map(([label,value,stat,score],i)=>
             `<g text-anchor="middle" font-size="21" transform="translate(${212+288*i} 0)">
-              <text y="583">${label} · ${escXml(String(value))}</text>
+              <text y="583" ${sealBackType(label+' · '+value,'IBM Plex Sans',21,260,0,600)}>${label} · ${escXml(String(value))}</text>
               <text y="627">${stat} · ${score}</text>
             </g>`).join('')}
         </g>`;
     }
-    // Measure the narrow strip separately from the main story panel.
-  let stripFont = 22;
-  let rumorLines = wrapSealBack43(stripText,35,Infinity,stripFont);
-  while (rumorLines.length > 3 && stripFont > 1) {
-    rumorLines = wrapSealBack43(stripText,35,Infinity,--stripFont);
-  }
+  const {lines:rumorLines,size:stripFont} = strip;
+  const motif = PATTERN_CATALOG_MAP.get(borderMotif)?.labels[1].split('(')[0] || '';
+  const detail = [c?.kanjiText || '箔', stMm+'㎜角', motif].filter(Boolean).join(' · ');
   const series = card?.credits?.find(row => /series/i.test(row.label))?.value?.trim() || '';
   const imprint = '非売品 · '+stMm+'㎜角 URA-SEAL · '+(series ? series+' · ' : '')+st.label.toUpperCase();
 
@@ -2483,22 +2553,22 @@ function renderStickerBackSVG(c, idPrefix, opts) {
 
     <!-- Zone 1: Top Register Band -->
     <rect x="68" y="88" width="168" height="48" fill="${ink}"/>
-    <text x="152" y="113" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="30" font-weight="700" letter-spacing="1" fill="${paper}">${escXml(numStr)}</text>
-    <text x="252" y="113" dominant-baseline="central" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="30" font-weight="700" letter-spacing="2.5" fill="${ink}">${escXml(brandStr.toUpperCase().slice(0, 22))}</text>
+    <text x="152" y="113" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" ${sealBackType(numStr,'IBM Plex Mono',30,146,1,700)} font-weight="700" fill="${paper}">${escXml(numStr)}</text>
+    <text x="252" y="113" dominant-baseline="central" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" ${sealBackType(brand,'Cormorant Garamond',30,594,2.5,700)} font-weight="700" fill="${ink}">${escXml(brand)}</text>
     <rect x="866" y="88" width="66" height="48" fill="none" stroke="${stamp}" stroke-width="3"/>
     <text x="899" y="113" text-anchor="middle" dominant-baseline="central" font-family="'Yuji Boku', serif" font-size="26" fill="${stamp}">裏書</text>
     <line x1="68" y1="150" x2="932" y2="150" stroke="${ink}" stroke-width="3"/>
 
     <!-- Zone 2: Character Identity + Monochrome Ink Cameo + Vertical Tategaki Column -->
-    <text x="72" y="182" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" letter-spacing="2" fill="${inkSoft}">SPECIMEN · 標本名称</text>
-    <text x="72" y="256" font-family="${titleFontFam}" font-size="${titleSize}" font-weight="700" letter-spacing="2" fill="${ink}">${escXml(titleStr.slice(0, 18))}</text>
+    <text x="72" y="182" font-family="'IBM Plex Mono', 'Dela Gothic One', monospace" font-size="18" font-weight="600" letter-spacing="2" fill="${inkSoft}">標本名 · SPECIMEN</text>
+    <text x="72" y="256" font-family="${titleFontFam}" ${sealBackType(titleStr,titleFace,70,550,2,700)} font-weight="700" fill="${ink}">${escXml(titleStr)}</text>
     ${
       jpSub
-        ? `<text x="72" y="314" font-family="'Yuji Boku', 'Noto Serif JP', serif" font-size="34" fill="${stamp}">${escXml(jpSub.slice(0, 16))}</text>`
-        : `<text x="72" y="312" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="600" letter-spacing="1" fill="${stamp}">${escXml(colourwayStr.toUpperCase().slice(0, 24))}</text>`
+        ? `<text x="72" y="314" font-family="'Yuji Boku', 'Noto Serif JP', serif" ${sealBackType(jpSub,'Yuji Boku',34,550,0,400)} fill="${stamp}">${escXml(jpSub)}</text>`
+        : `<text x="72" y="312" font-family="'IBM Plex Mono', monospace" ${sealBackType(colourwayStr.toUpperCase(),'IBM Plex Mono',22,550,1,600)} font-weight="600" fill="${stamp}">${escXml(colourwayStr.toUpperCase())}</text>`
     }
     <line x1="72" y1="340" x2="626" y2="340" stroke="${rule}" stroke-width="2"/>
-    <text x="72" y="370" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="19" font-weight="600" fill="${inkSoft}">${escXml((c && c.kanjiText) || '箔')} · ${stMm}㎜角 · ${escXml(borderMotif.toUpperCase())}</text>
+    <text x="72" y="370" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" ${sealBackType(detail,'IBM Plex Mono',19,550,0,600)} font-weight="600" fill="${inkSoft}">${escXml(detail)}</text>
 
     <!-- Monochrome Offset Cameo Frame -->
     <rect x="650" y="166" width="204" height="196" fill="${paperWell}" stroke="${ink}" stroke-width="3"/>
@@ -2517,7 +2587,7 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     <rect x="68" y="684" width="864" height="94" fill="none" stroke="${ink}" stroke-width="2.5"/>
     <rect x="74" y="690" width="852" height="82" fill="none" stroke="${rule}" stroke-width="1.2"/>
     <rect x="260" y="670" width="480" height="28" fill="${paper}"/>
-    <text x="500" y="685" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Yuji Boku', monospace" font-size="19" font-weight="700" letter-spacing="1.5" fill="${stamp}">${noteBelow ? '◆ 記録 · FIELD NOTE ◆' : '◆ 噂 · RUMOUR ◆'}</text>
+    <text x="500" y="685" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', 'Yuji Boku', monospace" font-size="19" font-weight="700" letter-spacing="1.5" fill="${stamp}">${noteBelow ? '◆ 記録 · FIELD NOTES ◆' : '◆ 噂 · RUMOUR ◆'}</text>
     ${rumorLines
       .map(
         (ln, i) =>
@@ -2528,8 +2598,8 @@ function renderStickerBackSVG(c, idPrefix, opts) {
     </g>
     <!-- Zone 5: Atelier Colophon, Inspected Mark (検) & Hanko Seal (落款) -->
     <line x1="68" y1="798" x2="728" y2="798" stroke="${ink}" stroke-width="2"/>
-    <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" font-size="28" font-weight="700" letter-spacing="1" fill="${ink}">${escXml(((card && card.footerText) || `${brandStr} COLLECTIBLE SEAL`).slice(0, 34))}</text>
-    <text x="72" y="886" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" font-size="20" font-weight="600" fill="${inkSoft}" ${imprint.length>49?'textLength="640" lengthAdjust="spacingAndGlyphs"':''}>${escXml(imprint)}</text>
+    <text x="72" y="844" font-family="'Cormorant Garamond', 'IBM Plex Sans', serif" ${sealBackType(footer,'Cormorant Garamond',28,642,1,700)} font-weight="700" fill="${ink}">${escXml(footer)}</text>
+    <text x="72" y="886" font-family="'IBM Plex Mono', 'Yuji Boku', 'Dela Gothic One', monospace" ${sealBackType(imprint,'IBM Plex Mono',20,640,0,600)} font-weight="600" fill="${inkSoft}">${escXml(imprint)}</text>
     ${kenMarkup}
     ${hankoMarkup}
 

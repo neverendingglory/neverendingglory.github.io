@@ -1180,6 +1180,21 @@ function init() {
       performRedo();
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
       if (e.target?.isContentEditable || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.body.dataset.createStep === 'foil' && labEl('createSound')?.hidden === false &&
+          labEl('previewMount')?.querySelector('[data-drag-sticker="1"] [data-comic-sound]')) {
+        e.preventDefault();
+        const seal = stickers[ui.activeIdx], pos = comicSoundPosition(seal);
+        const n = e.shiftKey ? 10 : 1;
+        const dx = e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0;
+        const dy = e.key === 'ArrowUp' ? -n : e.key === 'ArrowDown' ? n : 0;
+        const next = comicSoundPosition(seal,pos.x+dx,pos.y+dy);
+        if (pos.x === next.x && pos.y === next.y) return;
+        seal.comicSoundX = next.x;
+        seal.comicSoundY = next.y;
+        renderStage();
+        scheduleHistoryCommit();
+        return;
+      }
       if (document.body.dataset.workspace === 'Create' &&
           (document.body.dataset.createStep !== 'creature' || !labEl('previewMount')?.querySelector('[data-drag-sticker="1"]'))) return;
       const s = stickers[ui.activeIdx];

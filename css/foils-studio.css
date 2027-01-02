@@ -317,6 +317,69 @@ body.theme-sumi-night #pressLab #ornamentSwatch svg path {
   background-position: calc(50% - var(--seal-light) * 36%) 50%;
   opacity: var(--seal-light-strength, 0);
 }
+
+/* Create proof only. The directional reflection belongs below the printed ink. */
+#previewMount [data-foil-light] {
+  --foil-angle: calc(112deg + var(--holo-py) * 12deg);
+  --foil-sweep: calc(50% + var(--holo-px) * 46% + var(--holo-py) * 12%);
+  --foil-flash: .54;
+}
+#previewMount [data-foil-light] .holo-fx-under::after {
+  background-position: var(--foil-sweep) 50%;
+}
+#previewMount [data-foil-light] .holo-refraction {
+  mix-blend-mode: soft-light;
+  opacity: .18;
+}
+#previewMount [data-foil-light=prism]:is(:hover,.is-shimmering) .holo-refraction {
+  opacity: .52;
+}
+#previewMount [data-foil-light=prism] .holo-refraction-1 {
+  background: repeating-linear-gradient(var(--foil-angle),#7050cb 0%,#46caff 5%,#9affe3 9%,
+    #fff4ac 12%,#ff89a7 16%,#7050cb 21%);
+}
+#previewMount [data-foil-light=gold] {
+  --metal-light: #fff2b0;
+  --metal-shade: #79370e;
+}
+#previewMount [data-foil-light=silver] {
+  --metal-light: #f4fbff;
+  --metal-shade: #344055;
+}
+#previewMount [data-foil-light]:not([data-foil-light=prism]) .holo-refraction {display:none}
+#previewMount :is([data-foil-light=gold],[data-foil-light=silver]) .holo-fx-under {
+  --metal-sweep: linear-gradient(var(--foil-angle),transparent 30%,#ffffff38 40%,
+    var(--metal-light) 47%,#ffffff66 49%,transparent 52%,#ffffff50 57%,transparent 64%);
+}
+#previewMount :is([data-foil-light=gold],[data-foil-light=silver]) .holo-fx-under::after,
+#previewMount :is([data-foil-light=gold],[data-foil-light=silver]) .foil-reflect-on {
+  background-image: var(--metal-sweep,linear-gradient(var(--foil-angle),transparent 36%,var(--metal-light) 49%,transparent 61%));
+}
+#previewMount :is([data-foil-light=gold],[data-foil-light=silver]) .holo-fx-under [id$="holoSheen"] stop:nth-child(2) {
+  stop-color: var(--metal-shade);
+}
+#previewMount :is([data-foil-light=gold],[data-foil-light=silver]) .holo-fx-under [id$="holoSheen"] stop:nth-child(3) {
+  stop-color: var(--metal-light);
+}
+#previewMount [data-foil-light]:is(.holo-style-satinGold,.holo-style-satinSilver) .holo-fx-under {
+  --foil-flash: .34;
+  --metal-sweep: linear-gradient(var(--foil-angle),transparent 22%,var(--metal-light) 48%,transparent 72%);
+}
+#previewMount [data-foil-light=soft] .holo-fx-under::after {
+  --foil-flash: .32;
+  background-image: radial-gradient(ellipse 29% 75%,#fffdf1,#ffc7e676 40%,#99ecff55 64%,transparent);
+}
+/* A faint laminate highlight keeps names and dark outlines legible. */
+#previewMount [data-foil-light] .holo-glare {
+  background: linear-gradient(var(--foil-angle),transparent 38%,#fffdf622 48%,#ffffff35 50%,transparent 56%);
+  transform: translate(calc(var(--holo-px) * -30%),calc(var(--holo-py) * -12%));
+}
+#previewMount [data-foil-light]:is(:hover,.is-shimmering) .holo-spotlight::before {opacity:.32}
+@media (prefers-reduced-motion:no-preference) {
+  #previewMount [data-foil-light]:is(:hover,.is-shimmering,.toggleMotionTilt) .holo-fx-under::after {
+    opacity:calc(var(--foil-flash) * var(--lab-glare,1));
+  }
+}
 #sealLight {
   display: flex;
   flex-wrap: wrap;

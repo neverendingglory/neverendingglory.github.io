@@ -168,7 +168,12 @@ function bindComicSoundDrag(box, s) {
       if (!moved && Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<4) return;
       moved = true;
       const point = local(ev);
-      next = comicSoundPosition(s,origin.x+point.x-start.x,origin.y+point.y-start.y);
+      let dx=point.x-start.x, dy=point.y-start.y;
+      if (ev.shiftKey) {
+        if (Math.abs(dx)>=Math.abs(dy)) dy=0;
+        else dx=0;
+      }
+      next = comicSoundPosition(s,origin.x+dx,origin.y+dy);
       node.setAttribute('transform',comicSoundTransform(next));
     };
     const end = ev => {

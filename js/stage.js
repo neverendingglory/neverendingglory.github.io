@@ -2,6 +2,7 @@
 
 // live proofing desk renderer, drag-to-place head art, holo shimmer, and mm rulers
 // yes, staring at fake holographic shimmer for 20 minutes counts as design work
+const manualFoilLight = new WeakSet();
 function bindInteractiveStageFeatures(mount) {
   const meta = mount.querySelector('[data-fit31]'),
     info = document.getElementById('fitInfo31'),
@@ -49,6 +50,7 @@ function bindInteractiveStageFeatures(mount) {
   // 1. Interactive 3D Holo Foil Refraction, Spotlight & Shimmer on pointer move
   mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
     const resetShimmer = () => {
+      manualFoilLight.delete(box);
       if (!ui.autoShimmer) {
         box.style.setProperty('--holo-px', '0');
         box.style.setProperty('--holo-py', '0');
@@ -68,6 +70,7 @@ function bindInteractiveStageFeatures(mount) {
       grad.setAttribute('y2', '100%');
     };
     box.addEventListener('pointermove', (e) => {
+      if (box.dataset.foilLight) manualFoilLight.add(box);
       const rect = box.getBoundingClientRect();
       const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
@@ -90,6 +93,7 @@ function bindInteractiveStageFeatures(mount) {
       }
     });
     box.addEventListener('pointerleave', resetShimmer);
+    box.addEventListener('pointercancel', resetShimmer);
   });
 
   // 1B. Interactive Before/After CMYK & Matte Proof Split Divider
@@ -355,12 +359,10 @@ function startAutoShimmerLoop() {
     if (mount) {
       mount.querySelectorAll('[data-holo-interactive="1"]').forEach((box) => {
         box.classList.add('is-shimmering');
+        if (manualFoilLight.has(box)) return;
         box.style.setProperty('--holo-px', (nx * 2 - 1).toFixed(3));
         box.style.setProperty('--holo-py', (ny * 2 - 1).toFixed(3));
-      });
-      mount
-        .querySelectorAll('[data-holo-interactive="1"] linearGradient[id$="holoSheen"]')
-        .forEach((grad) => {
+        box.querySelectorAll('linearGradient[id$="holoSheen"]').forEach((grad) => {
           grad.setAttribute('x1', `${Math.round((1 - nx) * 40)}%`);
           grad.setAttribute('y1', `${Math.round((1 - ny) * 40)}%`);
           grad.setAttribute('x2', `${Math.round(60 + nx * 40)}%`);
@@ -375,6 +377,7 @@ function startAutoShimmerLoop() {
             stops[2].setAttribute('stop-opacity', (0.16 + ny * 0.24).toFixed(2));
           }
         });
+      });
     }
     _shimmerRaf = requestAnimationFrame(tick);
   };
@@ -561,6 +564,12 @@ function getStickerBackdropClass(backdrop) {
 }
 
 const _shineMaskCache42 = new Map();
+function createFoilLight(stock) {
+  if (['gold','leaf38','secret-gold','emboss38','confetti','satinGold'].includes(stock)) return 'gold';
+  if (['silver','silver38','angel38','lathe22','satinSilver'].includes(stock)) return 'silver';
+  if (['pearl38','omamori38','custom21','phosphor'].includes(stock)) return 'soft';
+  return 'prism';
+}
 function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const {
     sizeStyle = '',
@@ -570,7 +579,9 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
     cmykCls = '',
   } = opts || {};
   const isHolo = stickerObj.backdrop === 'holo';
-  const holoAttr = isHolo ? 'data-holo-interactive="1"' : '';
+  const light = isHolo && document.body.dataset.workspace === 'Create'
+    ? ` data-foil-light="${createFoilLight(stickerObj.holoStyle)}"` : '';
+  const holoAttr = isHolo ? 'data-holo-interactive="1"' + light : '';
   const dragAttr = draggable ? 'data-drag-sticker="1"' : '';
   const touchCls = draggable ? 'touch-none' : '';
   const holoCardCls = isHolo

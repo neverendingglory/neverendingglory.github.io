@@ -13,6 +13,14 @@ Desktop Create previews single raster uploads, drops and pastes beside the origi
 
 In Creature, Centre preserves scale and rotation. Reset restores the default placement, size and angle. Auto-fit uses the visible artwork bounds and the inner cut outline. Drag to snap to the centre or thirds, hold Alt for free movement or Shift to constrain an axis. Shift rotates in 15° steps. Arrow keys nudge by one unit, or ten with Shift.
 
+Create keeps the seal flat. Match preview reflections to the foil stock, with warm gold, cool silver, diffuse satin and pearl, and spectral prism highlights. Pointer movement takes priority over auto-shimmer until the pointer leaves. These lighting effects stay out of print and export.
+
+Foil’s Manga SFX controls adjust size and rotation independently of creature artwork. Keep the Japanese lettering transparent between glyphs. Drag or use arrow keys while the panel is active. Reset restores the default placement, angle and size without removing the selected effect. The displayed percentage reflects any reduction needed to fit the cut.
+
+Seal Back uses the Japanese catalogue name for the border motif. Fit names, brand and specimen values to their printed spaces. The preview and preflight share four body lines and three strip lines. Warn when notes or rumours need type smaller than 18 units on the 1000-unit seal.
+
+Start Known ability and Weakness on separate lines in printed field notes. Lettering uses the same Japanese tone wheel as Creature, including individual Pop letters. In Border, Blank keeps plain rails or filled corner blocks. None removes the selected element. Match follows the border choice.
+
 On desktop, Browse creatures opens the same picker from Create and Global Search. Preview eight creatures per page or choose from saved artwork. Only Use artwork updates the seal. Open full library retains the existing editing and profile tools.
 
 Create → Border keeps separate solid, two-colour gradient and curated rainbow finishes for pattern trim, pattern accent, ornament trim, corner fill and supported ornament accents. Start and End share the Japanese colour wheel, tone chips, HEX field and eyedropper. Selecting a stop only changes the editing target. Returning to Solid restores the underlying ink. Finish colours are local to the frame and ornaments. Lettering sync uses the solid trim ink. Metallic and iridescent previews are printed colour simulations.

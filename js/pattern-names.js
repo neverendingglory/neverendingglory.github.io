@@ -51,6 +51,8 @@ function localizePatternSelect(el) {
   const special = el.id === 'sCornerStyle' ? 'match' : el.id === 'cPattern' ? 'none' : '';
   const count = el.id === 'cPattern' ? 30 : 28;
   const keys = PATTERN_CATALOG_TSV.slice(0, count).map((p) => p.key);
+  const seal = ['sBorderStyle','selCreateBorder99','sCornerStyle'].includes(el.id);
+  if (seal) keys.unshift('blank','none');
   if (special) keys.unshift(special);
   if (el.options.length !== keys.length || keys.some((k, i) => k !== el.options[i].value)) {
     const saved = el.value;
@@ -58,7 +60,9 @@ function localizePatternSelect(el) {
     if (keys.includes(saved)) el.value = saved;
   }
   for (const opt of el.options) {
-    const name =
+    const name = seal && opt.value === 'blank' ? pickLocaleLabel(['Blank','無地','素面','素面','무지','พื้นเรียบ'])
+      : seal && opt.value === 'none' ? pickLocaleLabel(['None','なし','無','无','없음','ไม่มี'])
+      :
       opt.value === 'match'
         ? tUi('Match Border Style')
         : opt.value === 'none'

@@ -476,16 +476,14 @@ async function runPreflightPrintCheck() {
     for(const [i,st] of plates.entries()){
       card=st.cardOverride||sharedCard;
       for (const key of checkHeader42(st)) issues.push({level:'error',view:'header',plate:i,text:st.badgeNum+' · Header · '+say42(faults42[key])});
-      const effMode = st.uraInfoMode || card.backInfoMode || 'lore';
-      const {mainText,stripText,noteBelow} = sealBackContent(st);
-      const boxes = [[stripText,38,2,noteBelow ? 'field note' : 'rumour']];
-      if (effMode !== 'stats') boxes.push([mainText,35,4,effMode === 'rumour' ? 'rumours' : 'field notes']);
-      for (const [copy,width,limit,label] of boxes) {
-        const count = wrapUraBackCountLines(copy,width);
-        if (count <= limit) continue;
+      const content = sealBackContent(st);
+      const {main,strip,mode} = sealBackLayout(st,content);
+      for (const [box,label] of [[main,mode === 'rumour' ? 'rumour' : 'field notes'],
+        [strip,content.noteBelow ? 'field notes' : 'rumour']]) {
+        if (box.size >= 18 && box.lines.length <= box.limit) continue;
         uraOverflowCount++;
         issues.push({level:'warn',view:'sticker-back',plate:i,
-          text:`Plate ${i+1} (${st.titleText || 'Seal'}) - Seal back ${label} needs ${count} lines. Shorten it to ${limit} lines.`});
+          text:`Plate ${i+1} (${st.titleText || 'Seal'}) - Shorten the seal back ${label} for legible print.`});
       }
     }
     card = priorCard42;

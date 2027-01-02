@@ -74,21 +74,36 @@ function mountComicSound(host) {
   panel.id = 'createSound';
   panel.innerHTML = `<strong id="soundTitle"></strong>
     <div class="soundChoices" role="group" aria-labelledby="soundTitle"></div>
-    <div class="soundPosition"><button type="button"></button><button type="button"></button>
-      </div>
+    <div class="soundPosition"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <label class="soundAngle soundSize"><span></span><input type="range" min="60" max="150" step="1"><output></output></label>
     <label class="soundAngle"><span></span><input type="range" min="-180" max="180" step="1"><output></output></label>`;
   host.append(panel);
   const choices = panel.querySelector('.soundChoices');
   const position = panel.querySelector('.soundPosition');
-  const angle = panel.querySelector('.soundAngle');
+  const size = panel.querySelector('.soundSize');
+  const scale = size.querySelector('input');
+  const angle = panel.querySelector('.soundAngle:not(.soundSize)');
   const slider = angle.querySelector('input');
+  function showSize(s) {
+    const actual = Math.round(comicSoundPosition(s).scale*100);
+    size.lastElementChild.value = actual+'%';
+    scale.setAttribute('aria-valuetext',actual+'%');
+  }
   slider.oninput = () => {
     stickers[ui.activeIdx].comicSoundAngle = +slider.value;
+    showSize(stickers[ui.activeIdx]);
     angle.lastElementChild.value = slider.value+'°';
     renderStage();
   };
   slider.onchange = () => commitHistoryNow();
-  const [left,right] = position.querySelectorAll('button');
+  scale.oninput = () => {
+    stickers[ui.activeIdx].comicSoundScale = +scale.value;
+    showSize(stickers[ui.activeIdx]);
+    renderStage();
+  };
+  scale.onchange = slider.onchange;
+  const [left,reset,right] = position.querySelectorAll('button');
+  reset.onclick = () => apply({comicSoundX:null,comicSoundY:null,comicSoundAngle:0,comicSoundScale:100});
   function apply(patch) {
     if (historyDebounceTimer !== null) commitHistoryNow();
     Object.assign(stickers[ui.activeIdx],patch);
@@ -116,6 +131,8 @@ function mountComicSound(host) {
   function localize() {
     pages.localize();
     panel.firstElementChild.textContent = pickLocaleLabel(['Manga SFX','擬音','擬聲詞','拟声词','효과음','เสียงประกอบ']);
+    size.firstElementChild.textContent = pickLocaleLabel(['Size','大きさ','大小','大小','크기','ขนาด']);
+    reset.textContent = pickLocaleLabel(['Reset','初期化','重設','重置','초기화','รีเซ็ต']);
     angle.firstElementChild.textContent = pickLocaleLabel(['Rotation','回転','旋轉','旋转','회전','หมุน']);
     choices.firstChild.textContent = pickLocaleLabel(['None','なし','無','无','없음','ไม่มี']);
     left.textContent = '← '+pickLocaleLabel(['Left','左','左','左','왼쪽','ซ้าย']);
@@ -130,13 +147,15 @@ function mountComicSound(host) {
         const text = b.dataset.sound;
         const inscription = {comicSound:text};
         b.setAttribute('aria-label',text);
-        b.innerHTML = `<svg aria-hidden="true" viewBox="90 350 118 410">${renderTategakiLayer(inscription,font,'sound-'+(++pressSequence)+'-')}</svg>`;
+        b.innerHTML = `<svg aria-hidden="true" viewBox="90 325 118 460">${renderTategakiLayer(inscription,font,'sound-'+(++pressSequence)+'-')}</svg>`;
       }
     }
     // A vertical inscription takes precedence over a manga callout.
     for (const b of choices.children) b.setAttribute('aria-pressed',String(b.dataset.sound === (s.comicSound || '')));
     pages.sync();
-    position.hidden = angle.hidden = !s.comicSound;
+    position.hidden = size.hidden = angle.hidden = !s.comicSound;
+    scale.value = s.comicSoundScale ?? 100;
+    if (s.comicSound) showSize(s);
     slider.value = s.comicSoundAngle || 0;
     angle.lastElementChild.value = slider.value+'°';
   }
@@ -472,6 +491,35 @@ function mountNameColours(group) {
     input.onchange = () => commitHistoryNow();
     inputs.append(label);
   }
+  const wheel = mountInkWheel(letters,true,inputs.firstElementChild.lastElementChild);
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.className = 'inkDone';
+  wheel.host.querySelector('.inkTools').append(done);
+  let selectedInk;
+  function closeWheel() {
+    wheel.host.hidden = true;
+    selectedInk?.classList.remove('editingInk');
+    selectedInk = null;
+  }
+  done.onclick = () => {
+    const input = selectedInk;
+    closeWheel();
+    input?.focus({preventScroll:true});
+  };
+  panel.addEventListener('click',e => {
+    const input = e.target;
+    if (!input.matches('.nameInks input,.popLetters input')) return;
+    e.preventDefault();
+    if (selectedInk === input) return closeWheel();
+    closeWheel();
+    selectedInk = input;
+    input.classList.add('editingInk');
+    wheel.open(input);
+  });
+  panel.addEventListener('keydown',e => {
+    if (e.key === 'Escape' && selectedInk && e.target !== wheel.host.querySelector('input')) done.click();
+  });
   match.onclick = async () => {
     const s = stickers[ui.activeIdx], url = getStickerArtUrl(s);
     if (!url) return;
@@ -487,6 +535,7 @@ function mountNameColours(group) {
   };
   reset.onclick = () => change({titleInk1:null,titleInk2:null,titleTrimInk:null,letterInks:null});
   function choose(text) {
+    if (!text) closeWheel();
     group.classList.toggle('editingName',text);
     panel.hidden = !text;
     creature.setAttribute('aria-pressed',String(!text));
@@ -543,6 +592,8 @@ function mountNameColours(group) {
         if (picker.value !== colour) picker.value = colour;
       }
     }
+    if (selectedInk && (!panel.contains(selectedInk) || selectedInk.closest('[hidden]'))) closeWheel();
+    if (selectedInk) wheel.localize();
     const signature = JSON.stringify([name,s.titleFont,inks,s.shadow,s.letterInks,studioLang]);
     if (signature === cache) return;
     cache = signature;
@@ -691,7 +742,7 @@ function mountBorderFinishes(host, getActive, syncWheel) {
 
 // PCCS-inspired tone families for the screen. These are curated RGB inks,
 // not calibrated print values. Each column follows the same 24 hue positions.
-function mountInkWheel(inks,creature = false) {
+function mountInkWheel(inks,creature = false,existingInput = null) {
   const tones = [
     ['Vivid','鮮やか','鮮明','鲜明','선명','สด'],
     ['Soft','柔らか','柔和','柔和','부드러운','นุ่ม'],
@@ -758,7 +809,7 @@ function mountInkWheel(inks,creature = false) {
   const chips = host.querySelector('.inkTones'), strip = host.querySelector('.inkGreys');
   const name = host.querySelector('output');
   const hex = host.querySelector('input'), drop = host.querySelector('.inkTools button');
-  const controls = [...inks.querySelectorAll('input')].map(input => {
+  const controls = (existingInput ? [] : [...inks.querySelectorAll('input')]).map(input => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'wheelSwatch';
@@ -775,8 +826,8 @@ function mountInkWheel(inks,creature = false) {
     };
     return {button,input};
   });
-  const corner = controls[1].input;
-  let active = controls[0].input, tone = 1, hue = 4, layer = 0;
+  const corner = existingInput || controls[1].input;
+  let active = existingInput || controls[0].input, tone = 1, hue = 4, layer = 0;
   let renderedTone, current, owner, dragging = false;
   const finishes = creature ? null : mountBorderFinishes(host,()=>active,sync);
   const targetInk = () => finishes?.stop() || active;
@@ -931,9 +982,10 @@ function mountInkWheel(inks,creature = false) {
   };
   function localize() {
     finishes?.localize();
+    if (existingInput) host.querySelector('.inkDone').textContent = pickLocaleLabel(['Done','完了','完成','完成','완료','เสร็จ']);
     tones.forEach((labels,i) => chips.children[i].textContent = pickLocaleLabel(labels));
     disc.setAttribute('aria-label',pickLocaleLabel(['Ink wheel','色相環','色相環','色相环','색상환','วงล้อสี']));
-    const label = controls[1].button.textContent;
+    const label = controls[1]?.button.textContent || '';
     strip.previousElementSibling.textContent = label+' · 墨 → 和紙';
     strip.setAttribute('aria-label',label+' · 墨 — 和紙');
     [...strip.children].forEach((b,i) => {
@@ -943,7 +995,11 @@ function mountInkWheel(inks,creature = false) {
     drop.title = drop.textContent = pickLocaleLabel(['Eyedropper','スポイト','滴管','吸管','스포이트','หลอดดูดสี']);
     sync();
   }
-  return {sync,localize,host};
+  return {sync,localize,host,open(input) {
+    active = input;
+    host.hidden = false;
+    localize();
+  }};
 }
 
 function createInspectors(box, stage, addAdjustments) {
@@ -2729,14 +2785,20 @@ function sampleRow99(row, select, field, dataKey, arrows, signature, draw, fit =
         if (!opt) return;
         chip.dataset[dataKey] = opt.value;
         chip.title = opt.textContent;
+        delete chip.dataset.match;
         if (row.id === 'cornerSamples' && opt.value === 'match') {
           chip.dataset.match = pickLocaleLabel(['Match','連動','匹配','匹配','일치','จับคู่']);
         }
         chip.setAttribute('aria-label', chip.title);
-        const preview = draw(s, opt.value, i);
+        const plain = ['borderStyle','cornerStyle'].includes(field) && ['blank','none'].includes(opt.value);
+        const preview = plain ? `<svg viewBox="0 0 100 76"><g fill="none" stroke="currentColor" stroke-width="2">${opt.value==='none'
+          ? '<circle cx="50" cy="26" r="15"/><path d="M39 37L61 15"/>'
+          : field==='cornerStyle' ? '<rect x="35" y="11" width="30" height="30"/>'
+          : '<path d="M35 42V13H66M43 42V21H66"/>'}</g><text x="50" y="62" text-anchor="middle" font-size="14" fill="currentColor">${escXml(chip.title)}</text></svg>`
+          : draw(s, opt.value, i);
         if (typeof preview === 'string') {
           chip.innerHTML = preview;
-          chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + fit);
+          chip.firstElementChild.setAttribute('preserveAspectRatio', 'xMidYMid ' + (plain ? 'meet' : fit));
         } else chip.replaceChildren(preview);
         chip.firstElementChild.setAttribute('aria-hidden', 'true');
       });
