@@ -3592,6 +3592,7 @@ function installLabShell(open, dlg) {
     scrollHost(mountedDesk).scrollTop = deskScroll.get(scrollKey75(mountedDesk)) || 0;
     restoreDeskMemory92(mountedDesk);
   }
+  let beforeFinish;
   function renderDesk() {
     if (desks.includes(mode.value)) {
       lastDeskWorkspace = mode.value;
@@ -3616,12 +3617,16 @@ function installLabShell(open, dlg) {
       ui.selectedProduct71 = 'sticker';
     }
     if (mode.value === 'Finish' && prevWorkspace42 !== 'Finish') {
+      beforeFinish = prevWorkspace42 === 'Create' && box.dataset.lastStep !== undefined
+        ? {step:Number(box.dataset.lastStep),face:ui.mode} : null;
       ui.mode = 'kit';
       ui.selectedProduct71 = 'sticker';
       ui.stickerGrid = ui.stickerCompare = false;
     }
+    const returning = desktopCreate.matches && prevWorkspace42 === 'Finish' ? beforeFinish : null;
     if (mode.value === 'Create' && prevWorkspace42 !== 'Create') {
-      ui.mode = desktopCreate.matches ? 'sticker' : box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
+      ui.mode = returning && ['kit','sticker','sticker-back'].includes(returning.face)
+        ? returning.face : desktopCreate.matches ? 'sticker' : box.dataset.lastStep === '2' ? 'sticker-back' : createPreviewMode();
       ui.selectedProduct71 = 'sticker';
       ui.stickerGrid = ui.stickerCompare = false;
     }
@@ -3636,10 +3641,10 @@ function installLabShell(open, dlg) {
     }
     if (mode.value === 'Studio') return;
     if (mode.value === 'Create') {
-      mountCreateSidebar(box, open);
+      mountCreateSidebar(box, open, returning?.step);
       return;
     }
-    if (mode.value === 'Finish') return mountFinishSidebar(box, open);
+    if (mode.value === 'Finish') return mountFinishSidebar(box);
     mountProductionDesk(box, open);
   }
   mode.onchange = update;

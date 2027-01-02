@@ -482,7 +482,14 @@ function initStageContextMenu() {
     const isStickerMount = !!mount.querySelector('[data-drag-sticker="1"]');
 
     const items = [];
-    if (isStickerMount) {
+    const proof = document.body.dataset.workspace === 'Finish';
+    if (proof) {
+      const back = (enlargeMode || ui.mode) === 'sticker-back';
+      for (const id of [back ? 'createBackPng' : 'btnDownloadSticker','createPairZip','createRefine']) {
+        const button = labEl(id);
+        if (button) items.push([button.textContent, () => button.click()]);
+      }
+    } else if (isStickerMount) {
       items.push(['Edit title text', () => {
         jumpToSidebarControl('sticker', 'text', 'sTitleText');
       }]);
@@ -600,10 +607,10 @@ function initStageContextMenu() {
       }]);
     }
 
-    items.push([getShowSelectionBoxes() ? 'Hide selection handles' : 'Show selection handles', () => {
+    if (!proof) items.push([getShowSelectionBoxes() ? 'Hide selection handles' : 'Show selection handles', () => {
       labEl('btnToggleHandles')?.click();
     }]);
-    if (document.body.dataset.workspace !== 'Production') items.push(['Duplicate current design', () => labEl('btnDupCard')?.click()]);
+    if (!proof && document.body.dataset.workspace !== 'Production') items.push(['Duplicate current design', () => labEl('btnDupCard')?.click()]);
 
     menu.replaceChildren();
     for (const [label, fn] of items) {

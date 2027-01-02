@@ -38,7 +38,7 @@ Global Search lists the four desktop Create tabs first. Resolve Create controls 
 | Creature | Artwork, basic placement, colour variations, name, font, lettering, number, Japanese name and branding |
 | Seal Back | Story, statistics, backing paper and peel-line preview |
 
-Finish owns paired proofing, physical seal size and downloads. Keep shared settings and undo history across workspaces. Preserve the originating step and face when returning from specialist editors.
+Finish owns paired proofing, physical seal size and downloads. Its proof omits the peel guide and prevents artwork edits without changing the stored artwork lock. Separate fixed-size digital PNGs from guided print export. Return to Create restores the previous desktop tab and face. Keep shared settings and undo history across workspaces. Preserve the originating step and face when returning from specialist editors.
 
 ## Four Themes & Semantic Tokens
 Always reference CSS custom properties from `css/printshop.css`. Never hardcode hex values into new UI rules.

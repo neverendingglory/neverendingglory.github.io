@@ -43,7 +43,7 @@ function bindInteractiveStageFeatures(mount) {
     }
   }
   const s = stickers[ui.activeIdx];
-  if (ui.autoAvoidOverlap && typeof applyLiveCollisionGuard === 'function' && !mount?.querySelector('.is-dragging-art')) {
+  if (document.body.dataset.workspace !== 'Finish' && ui.autoAvoidOverlap && typeof applyLiveCollisionGuard === 'function' && !mount?.querySelector('.is-dragging-art')) {
     applyLiveCollisionGuard(s);
   }
 
@@ -305,7 +305,7 @@ let _whiteMaskPreviewToken = 0;
 async function applyWhiteMaskPreviewOverlay(mount) {
   mount.querySelectorAll('.white-mask-preview-img').forEach((n) => n.remove());
   if (!ui.previewWhiteMask) return;
-  const targets = mount.querySelectorAll('[data-drag-sticker="1"]');
+  const targets = mount.querySelectorAll('[data-drag-sticker="1"],[data-finish-proof]');
   if (!targets.length || typeof makeWhiteUnderbaseCanvas !== 'function') return;
   const token = ++_whiteMaskPreviewToken;
   try {
@@ -582,8 +582,9 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
   const light = isHolo && document.body.dataset.workspace === 'Create'
     ? ` data-foil-light="${createFoilLight(stickerObj.holoStyle)}"` : '';
   const holoAttr = isHolo ? 'data-holo-interactive="1"' + light : '';
-  const dragAttr = draggable ? 'data-drag-sticker="1"' : '';
-  const touchCls = draggable ? 'touch-none' : '';
+  const proof = document.body.dataset.workspace === 'Finish';
+  const dragAttr = proof ? 'data-finish-proof="1"' : draggable ? 'data-drag-sticker="1"' : '';
+  const touchCls = draggable && !proof ? 'touch-none' : '';
   const holoCardCls = isHolo
     ? `holo-3d-card holo-style-${escXml(stickerObj.holoStyle || 'prism')}${ui.holo3dTilt ? ' holo-tilt-on' : ''}${ui.autoShimmer ? ' is-shimmering' : ''}`
     : '';
@@ -873,7 +874,7 @@ function renderStageNowBody() {
     proofSlug.textContent = slugMap[ui.mode] || `試刷 · ${sm}㎜`;
   }
 
-  const emptyArtOverlay = !hasStickerArt(s)
+  const emptyArtOverlay = document.body.dataset.workspace !== 'Finish' && !hasStickerArt(s)
     ? `<button type="button" class="btn-drop-head-prompt absolute bottom-[16%] left-1/2 -translate-x-1/2 max-w-[90%] truncate px-2 sm:px-3 py-1 sm:py-1.5 rounded-[2px] bg-washi-sheet/95 hover:bg-oxblood text-sumi hover:text-washi-sheet border border-dashed border-oxblood text-[10px] sm:text-[11px] font-semibold shadow-[2px_2px_0_rgba(29,27,24,0.25)] transition">
          ${escXml(tUi('+ Click or Drop Artwork'))}
        </button>`

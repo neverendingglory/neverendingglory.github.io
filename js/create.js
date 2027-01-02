@@ -1401,7 +1401,7 @@ function createPreviewMode() {
   return window.innerWidth < 1024 || desktopCreate.matches ? 'sticker' : 'kit';
 }
 
-function mountCreateSidebar(box, open) {
+function mountCreateSidebar(box, open, initialStep = 1) {
   box.innerHTML = `<label><span class="create-step-title85">Design</span></label>
     <strong class="createHeading" id="styleHeading"></strong>
  <div id="featuredLooksGrid"></div>
@@ -1926,7 +1926,7 @@ function mountCreateSidebar(box, open) {
   });
   next.type = 'button';
   footer.append(next);
-  let selected = desktopCreate.matches ? 1 : Number(box.dataset.lastStep || 0);
+  let selected = desktopCreate.matches ? initialStep : Number(box.dataset.lastStep || 0);
 
   const inspectors = createInspectors(box,stage,addAdjustments);
   function describeStep() {
@@ -2071,16 +2071,21 @@ function mountCreateSidebar(box, open) {
 
 }
 
-function mountFinishSidebar(box, open) {
+function mountFinishSidebar(box) {
   box.innerHTML = `<h2 id="finishTitle" class="pressHeading64" data-seal="仕"></h2>
-    <label class="create-field-lbl" for="createSealSize">Seal size</label>
-    <select id="createSealSize"></select>
- <button type="button" id="createPairZip"></button>
- <button id="btnDownloadSticker">Download seal PNG</button>
- <button type="button" id="createBackPng"></button>
- <button type="button" id="btnCreateTransparent"></button>
- <small id="createPngInfo"></small>
-    <button type="button" id="finishAdvanced"></button>
+    <div class="finishSize"><label for="createSealSize"></label><select id="createSealSize"></select></div>
+    <section aria-labelledby="finishDigital">
+      <h3 id="finishDigital" data-jp="画像保存"></h3>
+      <small id="createPngInfo"></small>
+      <button type="button" id="createPairZip"></button>
+      <div class="finishFaces"><button type="button" id="btnDownloadSticker"></button>
+        <button type="button" id="createBackPng"></button></div>
+      <button type="button" id="btnCreateTransparent"></button>
+    </section>
+    <section aria-labelledby="finishPrint">
+      <h3 id="finishPrint" data-jp="印刷・加工"></h3>
+      <button type="button" id="finishAdvanced"></button>
+    </section>
     <button type="button" id="createRefine"></button>`;
   const size = labEl('createSealSize'), originalSize = labEl('selStickerMm');
   size.replaceChildren(...Array.from(originalSize.options,o=>o.cloneNode(true)));
@@ -2089,7 +2094,7 @@ function mountFinishSidebar(box, open) {
     originalSize.dispatchEvent(new Event('change',{bubbles:true}));
   };
   labEl('createPairZip').style.setProperty('--chrome-ico', studioIconMask('Save'));
-  labEl('createRefine').onclick = () => open('Home');
+  labEl('createRefine').onclick = () => document.querySelector('#workspaceTabs [data-workspace=Create]').click();
   labEl('finishAdvanced').onclick = () => openExportWizard94();
   window.syncCreatePane = () => {
     if (size.isConnected) size.value = String(getStickerMm());
@@ -2097,13 +2102,16 @@ function mountFinishSidebar(box, open) {
   window.localizeCreateExtras = () => {
     if (!size.isConnected) return;
     labEl('finishTitle').textContent = pickLocaleLabel(['Finish','仕上げ','完成','完成','마무리','เสร็จสิ้น']);
-    labEl('finishAdvanced').textContent = pickEnJa('More export options','その他の書き出し');
+    size.previousElementSibling.textContent = pickLocaleLabel(['Seal size','シール寸法','貼紙尺寸','贴纸尺寸','스티커 크기','ขนาดสติกเกอร์']);
+    labEl('finishDigital').textContent = pickLocaleLabel(['Digital downloads','画像保存','下載圖片','下载图片','이미지 다운로드','ดาวน์โหลดภาพ']);
+    labEl('finishPrint').textContent = pickLocaleLabel(['Print & production','印刷・加工','印刷與加工','印刷与加工','인쇄 및 제작','การพิมพ์และการผลิต']);
+    labEl('finishAdvanced').textContent = pickLocaleLabel(['Guided export','書き出しガイド','匯出指南','导出指南','내보내기 안내','คำแนะนำการส่งออก'])+' →';
     labEl('btnCreateTransparent').textContent = pickLocaleLabel(['Transparent front PNG','透過PNG（背景なし）','透明 PNG（無背景）','透明 PNG（无背景）','투명 PNG · 배경 없음','PNG โปร่งใส · ไม่มีพื้นหลัง']);
     labEl('createPngInfo').textContent = '2048 × 2048 px · ' + pickLocaleLabel(['No bleed','塗り足しなし','無出血','无出血','재단 여백 없음','ไม่มีระยะตัดตก']);
     labEl('btnDownloadSticker').textContent = pickLocaleLabel(['Front PNG','表面 PNG','正面 PNG','正面 PNG','앞면 PNG','ด้านหน้า PNG']);
     labEl('createBackPng').textContent = pickLocaleLabel(['Back PNG','裏面 PNG','背面 PNG','背面 PNG','뒷면 PNG','ด้านหลัง PNG']);
     labEl('createPairZip').textContent = pickLocaleLabel(['Download both sides (ZIP)','両面を保存 (ZIP)','下載雙面 (ZIP)','下载双面 (ZIP)','양면 저장 (ZIP)','ดาวน์โหลดทั้งสองด้าน (ZIP)']);
-    labEl('createRefine').textContent = pickLocaleLabel(['Refine in Design Lab','デザインラボで調整','在設計室精修','在设计室精修','디자인 랩에서 조정','ปรับแต่งในดีไซน์แล็บ']);
+    labEl('createRefine').textContent = '← '+pickLocaleLabel(['Return to Create','制作に戻る','返回製作','返回制作','제작으로 돌아가기','กลับไปสร้าง']);
   };
   window.syncCreatePane();
   window.localizeCreateExtras();

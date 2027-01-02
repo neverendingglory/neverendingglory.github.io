@@ -509,11 +509,31 @@ body[data-workspace=Studio] #pressHeader #workspaceTabs [data-workspace=Create] 
 body[data-workspace=Create] #studioSidebar #compactToolsBar #createStepNav {grid-template-columns:repeat(3,minmax(0,1fr))}
 body[data-workspace=Finish] #pressHeader :is(#btnShuffleStyle,#explore,#shelf90),
 body[data-workspace=Finish] #pressHeader #headerViewModes .mode-btn:not([data-mode=kit],[data-mode=sticker],[data-mode=sticker-back]),
-body[data-workspace=Finish] :is(#stickerBackdropBar,#stickerViewToggle,#btnToggleHandles,#reverseInspector) {display:none!important}
+body[data-workspace=Finish] :is(#stickerBackdropBar,#stickerViewToggle,#btnToggleHandles,#btnLockArtwork,#btnTogglePeelSlit,#reverseInspector) {display:none!important}
 body[data-workspace=Finish] #studioSidebar #compactToolsBar {padding:16px;gap:10px;align-content:start}
 body[data-workspace=Finish] #studioSidebar #compactToolsBar > button {min-height:44px}
 body[data-workspace=Finish] #finishTitle {margin:0 0 6px;font:600 20px/1.4 var(--hp-title);color:var(--ink)}
-body[data-workspace=Finish] #createPngInfo {text-align:center;color:var(--muted)}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar > section {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0 4px;
+  border-top:1px solid var(--hp-brass-rule)
+}
+body[data-workspace=Finish] #compactToolsBar h3 {
+  margin:0;font:700 16px/1.4 var(--hp-ui);color:var(--ink)
+}
+html[lang^=en] body[data-workspace=Finish] #compactToolsBar h3::after {
+  content:attr(data-jp);margin-left:9px;font-size:13px;color:var(--red);white-space:nowrap
+}
+body[data-workspace=Finish] #compactToolsBar :is(.finishSize,.finishFaces) {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+body[data-workspace=Finish] #compactToolsBar .finishSize {
+  grid-template-columns:auto minmax(0,1fr);align-items:center;margin-bottom:6px;font-weight:600
+}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar section button {min-height:42px;white-space:normal}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar #createPngInfo {text-align:left;color:var(--muted)}
+body[data-workspace=Finish] #studioSidebar #compactToolsBar #createRefine {
+  background:transparent;border:none;box-shadow:none;justify-self:start;padding-inline:0
+}
 
 /* Desktop Create. Keep the preview in the flexible middle column. */
 @media (min-width:1200px) {

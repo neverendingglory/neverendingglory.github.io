@@ -378,6 +378,7 @@ function initMediaEvents() {
 
   // Direct clipboard image paste (Ctrl+V / Cmd+V) onto the active seal (v40.96)
   document.addEventListener('paste', (e) => {
+    if (document.body.dataset.workspace === 'Finish') return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (document.querySelector('dialog[open], .folio-modal:not(.hidden)')) return;
@@ -432,6 +433,10 @@ function initMediaEvents() {
   stageScroll.addEventListener('dragover', (e) => {
     if (!Array.from(e.dataTransfer?.types||[]).includes('Files')) return;
     e.preventDefault();
+    if (document.body.dataset.workspace === 'Finish') {
+      e.dataTransfer.dropEffect='none';
+      return;
+    }
     e.dataTransfer.dropEffect='copy';
     const box=e.target.closest('[data-gidx],.compare-column') || stageScroll;
     if (marked!==box) {
@@ -452,6 +457,7 @@ function initMediaEvents() {
   stageScroll.addEventListener('drop', (e) => {
     e.preventDefault();
     clearTarget();
+    if (document.body.dataset.workspace === 'Finish') return;
     const files = e.dataTransfer && e.dataTransfer.files;
     if (!files || !files.length) return;
     const jsonFile = Array.from(files).find((f) => /\.json$/i.test(f.name) || f.type === 'application/json');

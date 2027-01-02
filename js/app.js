@@ -43,6 +43,7 @@ function pairedSealView() {
 }
 
 function showPeelPreview() {
+  if (document.body.dataset.workspace === 'Finish') return false;
   return document.body.dataset.workspace === 'Create' ? !!ui.createPeelPreview : ui.stickerBackSlit !== false;
 }
 
@@ -1179,6 +1180,7 @@ function init() {
       e.preventDefault();
       performRedo();
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      if (document.body.dataset.workspace === 'Finish') return;
       if (e.target?.isContentEditable || e.altKey || e.ctrlKey || e.metaKey) return;
       if (document.body.dataset.createStep === 'foil' && labEl('createSound')?.hidden === false &&
           labEl('previewMount')?.querySelector('[data-drag-sticker="1"] [data-comic-sound]')) {
@@ -1215,6 +1217,7 @@ function init() {
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase();
       const km = getActiveShortcutMap41();
+      if (document.body.dataset.workspace === 'Finish' && [km.backdrop,km.shuffle,km.creator].includes(k)) return;
       if (k === km.guides) {
         e.preventDefault();
         if (document.body.dataset.workspace === 'Production') {
