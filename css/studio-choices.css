@@ -31,17 +31,17 @@ body[data-workspace=Studio] #studioSidebar #editTargets98 :is(#toggleLayers98,#s
 body[data-workspace=Studio] #pressHeader #headerViewModes :is(#lblStickerModeBtn,#btnModeStickerBack,#btnModeKit) {
   display:inline-flex!important;justify-content:center;align-items:center;min-width:0
 }
-:is(#pressOutput,#letteringBrowser,#creaturePicker) {
+:is(#pressOutput,#letteringBrowser,#creaturePicker,#artworkReview) {
   margin:auto;inset:0;width:min(580px,95vw);max-width:95vw;max-height:88dvh;padding:0 16px 18px;
   overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--sheet);border:1px solid var(--hp-brass-rule);
   border-top:3px solid var(--red);font:400 14px/1.45 var(--hp-ui);box-shadow:var(--hp-elev-1)
 }
-:is(#pressOutput,#letteringBrowser,#creaturePicker)::backdrop {background:rgb(23 17 12 / .46)}
-:is(#pressOutput,#letteringBrowser,#creaturePicker)>header {
+:is(#pressOutput,#letteringBrowser,#creaturePicker,#artworkReview)::backdrop {background:rgb(23 17 12 / .46)}
+:is(#pressOutput,#letteringBrowser,#creaturePicker,#artworkReview)>header {
   position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
   padding-block:9px;background:var(--sheet);border-bottom:1px solid var(--hp-brass-rule)
 }
-:is(#pressOutput,#letteringBrowser,#creaturePicker) :is(h2,h3) {font:600 18px/1.35 var(--hp-title);color:var(--ink)}
+:is(#pressOutput,#letteringBrowser,#creaturePicker,#artworkReview) :is(h2,h3) {font:600 18px/1.35 var(--hp-title);color:var(--ink)}
 #pressOutput section {display:grid;gap:9px;margin-top:12px}
 #pressOutput section + section {border-top:1px solid var(--hp-brass-rule);padding-top:10px}
 #pressOutput [data-formats] {display:flex;flex-wrap:wrap;gap:6px}
@@ -52,7 +52,7 @@ body[data-workspace=Studio] #pressHeader #headerViewModes :is(#lblStickerModeBtn
   padding:7px;min-height:36px;max-width:100%;font:600 13px/1.4 var(--hp-ui);white-space:normal;overflow-wrap:anywhere
 }
 #pressOutput :is(.ink-btn-oxblood,.ink-btn-sumi) {background:var(--ink);color:var(--sheet)}
-:is(#pressOutput,#letteringBrowser,#creaturePicker) p {font-size:13px;color:var(--muted);margin:8px 0}
+:is(#pressOutput,#letteringBrowser,#creaturePicker,#artworkReview) p {font-size:13px;color:var(--muted);margin:8px 0}
 :is(#studioSidebar,#letteringBrowser) .choiceGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 :is(#studioSidebar,#letteringBrowser) .choiceGrid button {display:grid;align-content:center;justify-items:center;gap:5px}
 :is(#studioSidebar,#letteringBrowser) .choiceGrid button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--red)}
@@ -829,11 +829,13 @@ body[data-workspace=Create] .desk-tonbo {display:none!important}
 }
 #studioSidebar #compactToolsBar #simpleGuide textarea {height:78px;resize:vertical}
 #simpleGuide section small {display:block;text-align:right;font-size:11px;line-height:14px}
-#studioSidebar #compactToolsBar #simpleGuide input[role=switch],#createAppearance #btnTogglePeelSlit::after {
+#studioSidebar #compactToolsBar #simpleGuide input[role=switch],#createAppearance #btnTogglePeelSlit::after,
+#sealBackStudio .reverse-sections input[role=switch],#sealBackStudio .reverse-settings [data-peel]::after {
   appearance:none;display:inline-block;width:32px;height:18px;border-radius:10px;border:none;
   background:radial-gradient(circle at 9px center,white 6px,transparent 7px) var(--muted)!important;cursor:pointer
 }
-#studioSidebar #compactToolsBar #simpleGuide input[role=switch]:checked,#createAppearance #btnTogglePeelSlit[aria-pressed=true]::after {
+#studioSidebar #compactToolsBar #simpleGuide input[role=switch]:checked,#createAppearance #btnTogglePeelSlit[aria-pressed=true]::after,
+#sealBackStudio .reverse-sections input[role=switch]:checked,#sealBackStudio .reverse-settings [data-peel][aria-pressed=true]::after {
   background:radial-gradient(circle at 23px center,white 6px,transparent 7px) var(--red)!important
 }
 @media(min-width:1200px) {
@@ -1077,9 +1079,23 @@ body[data-create-step] #previewMount [data-comic-sound]:hover {filter:drop-shado
   #studioSidebar #compactToolsBar .artworkHeader:not(.step-away62) {
     display:flex;align-items:center;justify-content:space-between
   }
+  #studioSidebar #compactToolsBar .artworkHeader .artPosition,
   #studioSidebar #compactToolsBar .artworkHeader #btnCreateAutoFit {
     flex:none;width:auto;color:var(--red);background:none;border:none;box-shadow:none;min-height:28px;padding:2px
   }
+  #studioSidebar #compactToolsBar .artworkHeader .artPosition:hover {text-decoration:underline}
+  body[data-create-step=creature] #previewMount .art-edit-handle:not(.art-h-rot) {
+    width:34px;height:34px;margin:-17px;touch-action:none
+  }
+  body[data-create-step=creature] #previewMount .art-edit-handle:not(.art-h-rot)::before {
+    width:15px;height:15px;border-width:2px
+  }
+  body[data-create-step=creature] #previewMount .art-h-rot {
+    top:-34px;width:28px;height:28px;font-size:17px;touch-action:none
+  }
+  #previewMount .art-h-w {top:50%;left:0;cursor:ew-resize}
+  #previewMount .art-h-e {top:50%;right:0;cursor:ew-resize}
+  #previewMount .art-h-s {bottom:0;left:50%;cursor:ns-resize}
   #studioSidebar #compactToolsBar .art-helpers85:empty {display:none!important}
   #studioSidebar #compactToolsBar #shapeOptions summary {
     font:700 16px var(--hp-ui);padding:7px 0;cursor:pointer;border-top:1px solid var(--hp-brass-rule)
@@ -1471,3 +1487,93 @@ html:lang(en) #pressHeader [data-menu-jp]::after {
   #createAppearance .borderFinishes + .borderWheel {gap:5px;padding:0}
   #createAppearance .borderFinishes + .borderWheel .inkDisc {width:min(78%,21vh)}
 }
+
+/* Reverse proof uses the existing paper controls and the active back layout. */
+body[data-theme] #sealBackStudio {width:min(1560px,96vw);height:min(940px,94dvh)}
+#sealBackStudio .reverse-layout {grid-template-columns:minmax(245px,21%) minmax(0,1fr) minmax(342px,29%)}
+#sealBackStudio .reverse-settings,#sealBackStudio .reverse-controls {
+  background:var(--sheet);padding:clamp(12px,1.2vw,22px);overflow:auto;min-width:0;min-height:0
+}
+#sealBackStudio .reverse-settings {border-right:1px solid var(--hp-brass-rule)}
+#sealBackStudio .reverse-layout h2 {font:700 18px/1.3 var(--hp-title);margin:0 0 10px}
+#sealBackStudio :lang(en):is(h2,#sealBackTitle)::after {content:attr(data-jp);margin-left:8px;color:var(--red);font:600 12px var(--hp-ui)}
+#sealBackStudio .reverse-paper {grid-template-columns:1fr 1fr;margin-bottom:10px}
+#sealBackStudio .reverse-paper button {padding:clamp(5px,1vh,12px) 3px}
+#sealBackStudio .reverse-settings [data-peel] {width:100%;margin-bottom:20px}
+#sealBackStudio .reverse-settings [data-peel][aria-pressed] {display:flex;align-items:center;justify-content:space-between;outline:none}
+#sealBackStudio .reverse-settings [data-peel]::after {content:"";flex:none}
+#sealBackStudio .reverse-settings > label {font-size:13px}
+#sealBackStudio .reverse-settings select {display:block;width:100%;font-size:14px;min-height:36px;margin-top:4px}
+#sealBackStudio .ura-actions {display:grid;gap:8px;margin-top:14px}
+#sealBackStudio .reverse-settings #btnFieldGuide43 {color:var(--red);background:transparent}
+#sealBackStudio #btnResetUraBack {width:100%;margin-top:8px}
+#sealBackStudio .reverse-layout [hidden],#sealBackStudio #reverseFields .hidden {display:none!important}
+#sealBackStudio #reverseFields textarea {height:clamp(86px,14vh,150px);resize:vertical}
+#sealBackStudio .reverse-sections section {border-top:1px solid var(--hp-brass-hair);padding:10px 0;display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#sealBackStudio .reverse-sections section > div {display:flex;align-items:center;gap:6px;grid-column:1/-1}
+#sealBackStudio .reverse-sections section strong {margin-right:auto}
+#sealBackStudio .reverse-sections section > label:has(textarea) {grid-column:1/-1}
+#sealBackStudio .reverse-sections label {font-size:13px;min-width:0}
+#sealBackStudio .reverse-sections div > label {display:flex;flex:none;align-items:center;gap:5px}
+#sealBackStudio .reverse-sections .regenerateSection {font-size:12px;padding:3px;min-height:28px;border:0;color:var(--red)}
+#sealBackStudio .reverse-sections :is(textarea,input:not([type=checkbox])) {
+  display:block;width:100%;padding:6px;border:1px solid var(--hp-brass-rule);background:var(--hp-well);color:var(--ink);font:14px/1.35 var(--hp-ui)
+}
+#sealBackStudio .reverse-sections textarea {height:clamp(72px,11vh,110px);resize:vertical}
+#sealBackStudio .reverse-sections small {display:block;text-align:right;color:var(--muted)}
+@media(max-height:780px) {
+  #sealBackStudio .reverse-sections section {padding:5px 0;gap:4px}
+  #sealBackStudio .reverse-layout h2 {margin-bottom:6px}
+  #sealBackStudio .reverse-settings [data-peel] {margin-bottom:10px}
+}
+@media(max-width:1023px) {
+  #sealBackStudio .reverse-layout {display:flex;flex-direction:column;overflow:auto}
+  #sealBackStudio .reverse-layout > section {flex:none;overflow:visible}
+  #sealBackStudio .reverse-desk {order:-1;height:48dvh}
+}
+
+@media(min-width:1200px) {
+  body[data-theme] #projectsModal > div {
+    width:min(94vw,1320px);max-width:94vw;max-height:min(94dvh,1100px)
+  }
+  #projectArchiveTitle:lang(en)::after {content:"作品帳";margin-left:9px;font:600 13px var(--hp-ui);color:var(--red)}
+  #projectPaneList .proj-storage-note72 {display:none}
+  #projectPaneList .proj-storage-card72 {padding:6px 10px;gap:4px}
+  body[data-theme] #projectsList:not(.btnProjectsListView) .project-card-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:12px
+  }
+  body[data-theme] #projectsList:not(.btnProjectsListView) .project-thumb {
+    aspect-ratio:auto;height:clamp(132px,calc(48dvh - 200px),280px);min-height:0;padding:8px
+  }
+  body[data-theme] #projectsList .project-thumb img {min-width:0;min-height:0}
+  #projectsList .project-thumb:focus-visible {outline:2px solid var(--red);outline-offset:1px}
+}
+
+/* Single-image Create imports · 原画 */
+#artworkReview {width:min(1160px,94vw);max-height:94dvh;padding-bottom:12px}
+#artworkReview :is(header,footer) button {padding:7px 16px;min-height:36px;font-weight:600}
+#artworkReview h2:lang(en)::after {content:"原画の調整";font:600 12px var(--hp-ui);margin-left:10px;color:var(--red)}
+#artworkReview .artReviewProofs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+#artworkReview figure {margin:0;min-width:0}
+#artworkReview figcaption {font:600 15px/1.4 var(--hp-ui);margin-bottom:6px}
+#artworkReview figure > div {
+  height:clamp(200px,calc(88dvh - 290px),525px);display:grid;place-items:center;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);border:1px solid var(--hp-brass-rule);
+  background:repeating-conic-gradient(#0001 0 25%,transparent 0 50%) 0 0/22px 22px var(--hp-well)
+}
+#artworkReview :is(img,canvas) {display:block;max-height:100%;max-width:100%;height:auto;width:auto}
+#artworkReview img {cursor:crosshair}
+#artworkReview .artReviewSettings {
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;border-block:1px solid var(--hp-brass-rule);
+  padding:12px 0;font:600 13px/1.4 var(--hp-ui)
+}
+#artworkReview .artReviewSettings label:has(select,input[type=range]) {flex:1 1 150px}
+#artworkReview :is(select,input.folio-field,input[type=range]) {display:block;margin-top:4px;width:100%;min-height:32px}
+#artworkReview input.folio-field {width:95px;font-family:var(--hp-mono)}
+#artworkReview label:has(input[type=checkbox]) {display:flex;align-items:center;gap:6px}
+#artworkReview input[type=checkbox] {accent-color:var(--red);width:17px;height:17px}
+#artworkReview output {float:right;color:var(--red);font-family:var(--hp-mono)}
+#artworkReview footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px}
+#artworkReview [role=status] {font-size:13px;color:var(--muted)}
+#artworkReview :disabled {opacity:.52;cursor:default}
+#artworkReview [hidden] {display:none!important}

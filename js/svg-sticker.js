@@ -432,6 +432,27 @@ function buildStickerCornerSVG(c, outer, b, bw, kl) {
   </g>`;
 }
 
+function shieldPath(pad) {
+  return `M ${pad + 40},${pad + 45} Q 500,${pad} ${960 - pad},${pad + 45} L ${1000 - pad},${pad + 120} L ${1000 - pad},540 Q ${1000 - pad},${825 - pad * 0.4} 500,${1000 - pad} Q ${pad},${825 - pad * 0.4} ${pad},540 L ${pad},${pad + 120} Z`;
+}
+
+// Thick strokes collide at narrow petals and tips. Fill the space between
+// contours instead, keeping both rails and their keylines separate.
+function shapedBorderFrame(shape, id, trim, accent, outer, width, inner, innerWidth, keyline, paintBand) {
+  const contour = pad => shape === 'shield' ? shieldPath(pad)
+    : 'M' + getCustomCutPoints(shape,pad).join(' ') + 'Z';
+  const band = (start,end,fill) =>
+    `<path fill="${fill}" fill-rule="evenodd" d="${contour(start)} ${contour(end)}"/>`;
+  const edge = Math.min(keyline,(inner-outer-width)/2);
+  return `<g id="${id}border-frame">
+    ${band(outer-edge,outer+width+edge,accent)}
+    ${band(outer,outer+width,trim)}
+    ${paintBand ? paintBand(band(outer,outer+width,'url(#'+id+'bandPat)')) : ''}
+    ${band(inner-edge*0.7,inner+innerWidth+edge*0.7,accent)}
+    ${band(inner,inner+innerWidth,trim)}
+  </g>`;
+}
+
 function getDieCutPathData(c, inset) {
   const dcShape = c.dieCutShape || 'square';
   const pad = inset || 0;
@@ -448,7 +469,7 @@ function getDieCutPathData(c, inset) {
     return `<polygon points="${k},${pad} ${(1000 - k).toFixed(1)},${pad} ${1000 - pad},${k} ${1000 - pad},${(1000 - k).toFixed(1)} ${(1000 - k).toFixed(1)},${1000 - pad} ${k},${1000 - pad} ${pad},${(1000 - k).toFixed(1)} ${pad},${k}"/>`;
   }
   if (dcShape === 'shield') {
-    return `<path d="M ${(pad + 40).toFixed(1)},${(pad + 45).toFixed(1)} Q 500,${pad} ${(1000 - pad - 40).toFixed(1)},${(pad + 45).toFixed(1)} L ${1000 - pad},${(pad + 120).toFixed(1)} L ${1000 - pad},540 Q ${1000 - pad},${(825 - pad * 0.4).toFixed(1)} 500,${1000 - pad} Q ${pad},${(825 - pad * 0.4).toFixed(1)} ${pad},540 L ${pad},${(pad + 120).toFixed(1)} Z"/>`;
+    return `<path d="${shieldPath(pad)}"/>`;
   }
   if (dcShape === 'ema') {
     const roofY = +(pad + 220).toFixed(1);
@@ -617,6 +638,55 @@ function fitDefaultHead(s) {
   const minX = Math.ceil(leftLimit + leftExt * s.artScale - 500);
   const maxX = Math.floor(rightLimit - rightExt * s.artScale - 500);
   s.artX = Math.max(-140, Math.min(140, maxX >= minX ? Math.max(minX, Math.min(maxX, Math.round(targetX))) : Math.round(zoneCenter)));
+  if (s.dieCutShape && s.dieCutShape !== 'square') {
+    fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,leftExt,rightExt);
+  }
+}
+
+// Rasterise the same inner contour as the frame once per fit. Each row stores
+// the uninterrupted span around the centre, including petal and burst notches.
+function fitHeadInsideCut(s,top,bottom,leftLimit,rightLimit,above,below,left,right) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 250;
+  const ctx = canvas.getContext('2d');
+  const inset = Math.round(36 + 50 * (s.borderW || 1));
+  const geom = getDieCutPathData(s,inset);
+  ctx.scale(.25,.25);
+  if (geom.startsWith('<circle')) {
+    ctx.arc(500,500,500-inset,0,Math.PI*2);
+    ctx.fill();
+  } else {
+    const points = geom.match(/points="([^"]+)"/);
+    const path = points ? 'M'+points[1]+'Z' : geom.match(/ d="([^"]+)"/)?.[1];
+    if (!path) return;
+    ctx.fill(new Path2D(path));
+  }
+  const data = ctx.getImageData(0,0,250,250).data;
+  const spans = Array.from({length:250},(_,y)=>{
+    const alpha = x => data[(250*y+x)*4+3];
+    let l=125, r=125;
+    while (l>0 && alpha(l-1)===255) l--;
+    while (r<250 && alpha(r)===255) r++;
+    return [Math.max(leftLimit,l*4),Math.min(rightLimit,r*4)];
+  });
+  for (let scale=s.artScale;scale>=20;scale--) {
+    const minY = Math.ceil(top+above*scale);
+    const maxY = Math.min(800,Math.floor(bottom-below*scale));
+    const goal = Math.min(maxY,Math.max(minY,500+s.artY));
+    for (let cy=goal;cy>=minY;cy--) {
+      let lo=360, hi=640;
+      for (let y=Math.floor((cy-above*scale)/4);y<Math.ceil((cy+below*scale)/4);y++) {
+        lo=Math.max(lo,Math.ceil(spans[y][0]+left*scale));
+        hi=Math.min(hi,Math.floor(spans[y][1]-right*scale));
+        if (lo>hi) break;
+      }
+      if (lo>hi) continue;
+      s.artX=Math.max(lo,Math.min(hi,500+s.artX))-500;
+      s.artY=cy-500;
+      s.artScale=scale;
+      return;
+    }
+  }
 }
 
 
@@ -1858,6 +1928,8 @@ function renderStickerSVG(c, idPrefix, opts) {
     <g id="${idPrefix}corner-ornaments">
       ${['','translate(1000,0) scale(-1,1)','translate(0,1000) scale(1,-1)','translate(1000,1000) scale(-1,-1)'].map((transform,i) => `<use href="#${idPrefix}cornerMotif${c.cornerOverrides?.[i] ? i : ''}"${transform ? ` transform="${transform}"` : ''}/>`).join('')}
     </g>`
+          : ['shield','bloom','burst','torii','scallop','fan'].includes(dcShape)
+          ? shapedBorderFrame(dcShape,idPrefix,railFill,frame.accent,outer,railW,inOff,innerW,kl,c.layoutMode === 'band' ? paintBand : null)
           : `<g id="${idPrefix}border-frame" fill="none" stroke-linejoin="round">
       <g stroke="${frame.accent}" stroke-width="${(railW + kl * 2).toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>
       <g stroke="${railFill}" stroke-width="${railW.toFixed(1)}">${getDieCutGeom(outer + railW / 2)}</g>

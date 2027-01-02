@@ -342,12 +342,12 @@ const TPL_MODALS = `
     </div>
   </div>
 
-  <dialog id="projectsModal" role="dialog" aria-modal="true" aria-label="Saved Projects" class="hidden folio-modal">
+  <dialog id="projectsModal" role="dialog" aria-modal="true" aria-labelledby="projectArchiveTitle" class="hidden folio-modal">
     <div class="washi-texture border-2 border-sumi shadow-[6px_6px_0_rgba(29,27,24,0.35)] rounded-[2px] w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="px-4 py-2.5 double-rule-b flex items-center justify-between bg-washi-sheet">
         <div>
-          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">蔵</span><h2 class="font-serif text-base font-bold text-sumi tracking-wide">Projects, Branding &amp; Templates</h2></div>
-          <p class="font-mono text-[10px] text-sumi-muted">Stored locally in IndexedDB &amp; browser storage. Zero cloud uploads.</p>
+          <div class="modal-title-row69"><span class="studio-dialog-seal" aria-hidden="true">蔵</span><h2 id="projectArchiveTitle" class="font-serif text-base font-bold text-sumi tracking-wide">My projects</h2></div>
+          <p class="font-mono text-[10px] text-sumi-muted">Projects are saved in this browser. Download a JSON copy to keep a backup.</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btnOpenProjectSnapshots" type="button" class="ink-btn px-2 py-1 text-[11px] font-semibold text-brass-dark" title="Restore an earlier autosaved snapshot">Snapshots</button>

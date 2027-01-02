@@ -153,7 +153,7 @@ function bindInteractiveStageFeatures(mount) {
       startX = e.clientX;
       startY = e.clientY;
       origX = s.artX || 0;
-      origY = s.artY || 0;
+      origY = s.artY ?? 95;
     });
 
     const SNAP_STOPS = [
@@ -223,7 +223,7 @@ function bindInteractiveStageFeatures(mount) {
       const lockX = e.shiftKey && !lockY;
       if (lockY) ny=origY;
       if (lockX) nx=origX;
-      const limit=Math.min(24,Math.max(5,5*factor));
+      const limit=Math.min(24,Math.max(5,(document.body.dataset.createStep==='creature' ? 8 : 5)*factor));
       if (snapEnabled) {
         snappedX = !lockX && findSnapStop(nx,limit);
         if (snappedX) nx = snappedX.val;
@@ -234,6 +234,11 @@ function bindInteractiveStageFeatures(mount) {
       if (e.shiftKey) box.querySelector('.stage-snap-pill').textContent += lockX ? '  ↕' : '  ↔';
       s.artX = nx;
       s.artY = ny;
+      const selection = box.querySelector('.art-selection-box');
+      if (selection) {
+        selection.style.left = (50 + nx/10) + '%';
+        selection.style.top = (50 + ny/10) + '%';
+      }
       for (const artG of box.querySelectorAll(
         'g[id$="creature-art"],g[id$="creature-art-back"],g[id$="creature-art-front"]'
       )) {
@@ -616,7 +621,8 @@ function buildStickerStageCardHtml(stickerObj, idPrefix, opts) {
         : dcShape === 'octagon'
           ? 'clip-path:polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);'
           : dcShape === 'shield'
-            ? 'clip-path:polygon(4% 4.5%, 50% 0%, 96% 4.5%, 100% 12%, 100% 54%, 92% 72%, 75% 88%, 50% 100%, 25% 88%, 8% 72%, 0% 54%, 0% 12%);'
+            ? 'clip-path:polygon(4% 4.5%,50% 2.25%,96% 4.5%,100% 12%,100% 54%,96.875% 67.5625%,87.5% 79.75%,71.875% 90.5625%,50% 100%,28.125% 90.5625%,12.5% 79.75%,3.125% 67.5625%,0% 54%,0% 12%);' +
+              'clip-path:shape(from 4% 4.5%,curve to 96% 4.5% with 50% 0%,line to 100% 12%,line to 100% 54%,curve to 50% 100% with 100% 82.5%,curve to 0% 54% with 0% 82.5%,line to 0% 12%,close);'
             : dcShape === 'ema'
               ? 'clip-path:polygon(50% 0%, 100% 22%, 100% 97%, 0% 97%, 0% 22%);'
               : dcShape === 'diamond'

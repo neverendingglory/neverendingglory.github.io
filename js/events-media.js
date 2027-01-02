@@ -50,6 +50,120 @@ async function importStudioFont(file) {
   return family;
 }
 
+// Preview single Create uploads outside the project and its undo history.
+function reviewCreateArtwork(source, seal, defaults) {
+  const t = pickLocaleLabel;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'artworkReview';
+  dialog.setAttribute('aria-labelledby','artworkReviewTitle');
+  dialog.innerHTML = `<header><h2 id="artworkReviewTitle"></h2><button type="button" class="ink-btn" data-cancel></button></header>
+    <div class="artReviewProofs">
+      <figure><figcaption></figcaption><div><img alt=""></div></figure>
+      <figure><figcaption></figcaption><div data-result></div></figure>
+    </div>
+    <div class="artReviewSettings">
+      <label><span></span><select class="folio-field" name="mode"></select></label>
+      <label hidden>HEX<input class="folio-field" name="colour" maxlength="7" spellcheck="false"></label>
+      <label><span></span> <output></output><input type="range" name="tolerance" min="5" max="110"></label>
+      <label><input type="checkbox" name="edges"></label>
+      <label><input type="checkbox" name="islands"></label>
+      <label><input type="checkbox" name="trim"></label>
+    </div>
+    <footer><span role="status"></span><button type="button" data-apply class="ink-btn-oxblood" disabled></button></footer>`;
+  const q = selector => dialog.querySelector(selector);
+  const image = q('img'), proof = q('[data-result]'), status = q('[role=status]');
+  const mode = q('select'), colour = q('[name=colour]'), tolerance = q('[name=tolerance]');
+  const edges = q('[name=edges]'), islands = q('[name=islands]'), trim = q('[name=trim]');
+  const apply = q('[data-apply]');
+  q('h2').textContent = t(['Prepare artwork','原画の調整','調整原畫','调整原画','원화 조정','ปรับภาพ']);
+  q('[data-cancel]').textContent = t(['Cancel','キャンセル','取消','取消','취소','ยกเลิก']);
+  apply.textContent = t(['Use artwork','原画を使う','使用原畫','使用原画','그림 사용','ใช้ภาพ']);
+  const [before,after] = dialog.querySelectorAll('figcaption');
+  before.textContent = t(['Original','原画','原圖','原图','원본','ต้นฉบับ']);
+  after.textContent = t(['Preview','仕上がり','預覽','预览','미리보기','ตัวอย่าง']);
+  mode.previousElementSibling.textContent = t(['Background','背景','背景','背景','배경','พื้นหลัง']);
+  for (const [value,...names] of [
+    ['none','Keep background','背景を残す','保留背景','保留背景','배경 유지','เก็บพื้นหลัง'],
+    ['auto','Detect corners','四隅から判定','偵測四角','检测四角','모서리 감지','ตรวจจับจากมุม'],
+    ['white','Remove white','白を抜く','移除白色','移除白色','흰색 제거','ลบสีขาว'],
+    ['black','Remove black','黒を抜く','移除黑色','移除黑色','검은색 제거','ลบสีดำ'],
+    ['custom','Sample colour','色を指定','指定顏色','指定颜色','색상 선택','เลือกสี']
+  ]) mode.add(new Option(t(names),value));
+  tolerance.parentElement.firstElementChild.textContent = t(['Tolerance','許容値','容差','容差','허용치','ความคลาดเคลื่อน']);
+  edges.after(t(['Clean edges','輪郭を整える','清理邊緣','清理边缘','가장자리 정리','เก็บขอบ']));
+  islands.after(t(['Remove specks','小さな点を除く','去除雜點','去除杂点','잡티 제거','ลบจุดเล็ก']));
+  trim.after(t(['Trim empty edges','余白を切る','裁去透明邊緣','裁去透明边缘','빈 여백 자르기','ตัดขอบว่าง']));
+  mode.value = defaults.artBgMode;
+  tolerance.value = seal.artBgTol ?? 42;
+  colour.value = seal.artBgColor || '#ffffff';
+  edges.checked = defaults.artDefringe;
+  islands.checked = defaults.artRemoveIslands;
+  trim.checked = defaults.artAutoTrim;
+  const hint = t(['Click the original to remove a colour.','原画をクリックして抜く色を選択。','點選原圖取色去背。','点击原图取色去背。','원본에서 제거할 색을 클릭하세요.','คลิกสีที่ต้องการลบในต้นฉบับ']);
+  let timer, revision = 0, result = null, accepted = false;
+  function refresh() {
+    const token = ++revision;
+    clearTimeout(timer);
+    result = null;
+    apply.disabled = true;
+    colour.parentElement.hidden = mode.value !== 'custom';
+    edges.disabled = tolerance.disabled = mode.value === 'none';
+    q('output').textContent = tolerance.value;
+    const hex = colour.value.trim().replace(/^#/,'');
+    if (mode.value === 'custom' && !/^[a-f0-9]{6}$/i.test(hex)) {
+      status.textContent = 'HEX · #RRGGBB';
+      return;
+    }
+    const settings = {
+      ...defaults, artBgMode:mode.value, artBgTol:Number(tolerance.value),
+      artBgColor:mode.value === 'custom' ? '#'+hex : seal.artBgColor || '#ffffff',
+      artDefringe:edges.checked, artRemoveIslands:islands.checked, artAutoTrim:trim.checked
+    };
+    status.textContent = t(['Processing…','処理中…','處理中…','处理中…','처리 중…','กำลังประมวลผล…']);
+    timer = setTimeout(async()=>{
+      const canvas = await processHeadArt({...seal,...settings},false,source);
+      if (token !== revision || !dialog.open) return;
+      if (!canvas) {
+        proof.replaceChildren();
+        status.textContent = t(['No visible artwork. Try keeping the background or small details.','原画が見えません。背景や小さな点を残してください。','未見圖像，請保留背景或細節。','未见图像，请保留背景或细节。','배경이나 작은 부분을 유지하세요.','ลองเก็บพื้นหลังหรือรายละเอียดเล็ก ๆ']);
+        return;
+      }
+      proof.replaceChildren(canvas);
+      result = {canvas,settings};
+      status.textContent = hint;
+      apply.disabled = false;
+    },100);
+  }
+  image.onclick = e=>{
+    const box = image.getBoundingClientRect();
+    const sample = document.createElement('canvas').getContext('2d');
+    const x = Math.floor((e.clientX-box.left)*image.naturalWidth/box.width);
+    const y = Math.floor((e.clientY-box.top)*image.naturalHeight/box.height);
+    sample.drawImage(image,x,y,1,1,0,0,1,1);
+    const [r,g,b,a] = sample.getImageData(0,0,1,1).data;
+    if (!a) return;
+    colour.value = '#'+[r,g,b].map(n=>n.toString(16).padStart(2,'0')).join('');
+    mode.value = 'custom';
+    refresh();
+  };
+  dialog.onkeydown = e=>e.stopPropagation();
+  q('.artReviewSettings').oninput = refresh;
+  return new Promise(resolve=>{
+    q('[data-cancel]').onclick = ()=>dialog.close();
+    apply.onclick = ()=>{ if (result) { accepted = true; dialog.close(); } };
+    dialog.onclose = ()=>{
+      ++revision;
+      clearTimeout(timer);
+      dialog.remove();
+      resolve(accepted ? result : null);
+    };
+    document.body.append(dialog);
+    image.src = source;
+    dialog.showModal();
+    refresh();
+  });
+}
+
 function initMediaEvents() {
   const openMonstersTab = () => {
     ui.sidebarPanel = 'sticker';
@@ -112,7 +226,7 @@ function initMediaEvents() {
     });
   window.capRasterDataUrl = capRasterDataUrl;
 
-  const loadHeadIntoCard = (file, idx, slotIdx) =>
+  const loadHeadIntoCard = (file, idx, slotIdx, review = false) =>
     new Promise((resolve) => {
       const s = stickers[idx];
       readFileAsDataUrl(file, async (d) => {
@@ -147,26 +261,44 @@ function initMediaEvents() {
             }
           }
         }
+        const defaults = {
+          artBgMode:isJpg ? 'auto' : 'none', artDefringe:true,
+          artRemoveIslands:review && !isPressSvg(d) ? isJpg : true, artAutoTrim:true
+        };
+        let prepared, cleaned;
+        if (review && !isPressSvg(d)) {
+          if (labEl('artworkReview') || stickers[idx] !== s) return resolve(false);
+          prepared = await reviewCreateArtwork(d,s,defaults);
+          if (!prepared || stickers[idx] !== s || s.artLocked) return resolve(false);
+          try {
+            cleaned = prepared.canvas.toDataURL('image/png');
+          } catch {
+            cleaned = null;
+          }
+          if (!cleaned?.startsWith('data:image/png')) {
+            toast(pickLocaleLabel(['Could not prepare artwork.','原画を処理できませんでした。','無法處理原畫。','无法处理原画。','원화를 처리할 수 없습니다.','ไม่สามารถประมวลผลภาพได้']));
+            return resolve(false);
+          }
+        }
         const rawId = registerArtAsset(d);
-        const autoMode = isJpg ? 'auto' : 'none';
+        Object.assign(s,prepared?.settings || defaults);
         s.artLibraryId = libIdx >= 0 ? headLibrary[libIdx].id : null;
         s.artRawAssetId = rawId;
         s.artEditedAssetId = null;
-        s.artBgMode = autoMode; // Auto-detect corner BG color for JPG uploads
-        s.artDefringe = true;
-        s.artRemoveIslands = true;
-        s.artAutoTrim = true;
         if (isPressSvg(d)) pressResetVector(s);
         s.builder20 = null;
         s.pressMask = [];
         s.pressDepth = 'behind';
-        await processHeadArt(s);
+        if (prepared) {
+          s.artCleanAssetId = registerArtAsset(cleaned);
+          measureHeadBounds(s,prepared.canvas);
+        } else await processHeadArt(s);
         if (!s.artLocked) fitDefaultHead(s);
         if (libIdx >= 0) {
           headLibrary[libIdx].rawAssetId = rawId;
           headLibrary[libIdx].editedAssetId = null;
           headLibrary[libIdx].cleanAssetId = s.artCleanAssetId;
-          headLibrary[libIdx].bgMode = autoMode;
+          headLibrary[libIdx].bgMode = s.artBgMode;
           headLibrary[libIdx].bgColor = s.artBgColor || '#ffffff';
           headLibrary[libIdx].bgTol = s.artBgTol ?? 42;
         }
@@ -180,20 +312,16 @@ function initMediaEvents() {
     if (!target) return;
     if (!/^image\//i.test(file.type) && !/\.(png|jpe?g|webp|svg|gif|avif)$/i.test(file.name))
       return toast(pickEnJa('Choose an image file.','画像を選択してください。'));
+    const review = !stayOnDesk && desktopCreate.matches && document.body.dataset.workspace === 'Create' && !labEl('pressLab').open;
+    if (review && target.artLocked) return toast(pickEnJa('Unlock artwork before replacing it.','原画のロックを解除してください。'));
     if (historyDebounceTimer!==null) commitHistoryNow();
-    if ((await loadHeadIntoCard(file, idx)) === false || !stickers.includes(target)) return;
-    if (!stayOnDesk) openMonstersTab();
+    if ((await loadHeadIntoCard(file,idx,undefined,review)) === false || !stickers.includes(target)) return;
+    if (!stayOnDesk && !review) openMonstersTab();
     commitHistoryNow();
     syncAllControls();
     renderStage();
     persistStudioState();
-    toast(
-      target.artBgMode && target.artBgMode !== 'none'
-        ? 'Artwork loaded + background & stray bits auto-cleaned!'
-        : isPressSvg(getStickerArtUrl(target))
-          ? 'Vector artwork loaded'
-          : 'Artwork loaded & auto-trimmed!'
-    );
+    toast(pickLocaleLabel(['Artwork loaded','原画を読み込みました','已載入原畫','已载入原画','그림을 불러왔습니다','โหลดภาพแล้ว']));
     return true;
   };
   window.importCharacter84 = file => handleArtFile(file,ui.activeIdx,true);

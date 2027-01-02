@@ -134,6 +134,15 @@ function getCustomCutPoints(k, pad = 0) {
               : 470 + 28 * Math.cos(12 * t);
       return [500 + r * Math.cos(t), 500 + r * Math.sin(t)];
     });
+  // Keep the crossbeam centred as its two edges move inward. Scaling the
+  // whole gate toward y=500 moves the beam outside the original silhouette.
+  if (k === 'torii' && pad > 0) {
+    const dy = {0:0.65,55:0.65,145:-0.3,245:0.28,330:-0.28,1000:-1};
+    return a.map(([x,y]) => [
+      +(pad + x * (1 - pad / 500)).toFixed(2),
+      +(y + dy[y] * pad).toFixed(2)
+    ]);
+  }
   return a.map((pair) => pair.map((n) => +(pad + n * (1 - pad / 500)).toFixed(2)));
 }
 function isCustomCut(k) {

@@ -1114,6 +1114,7 @@ function createInspectors(box, stage, addAdjustments) {
     if (!enabled) return;
     const t = pickEnJa;
     effects.localize();
+    for (const button of box.querySelectorAll('.artworkHeader .artPosition')) button.updateLabel();
     for (const [node,jp] of [
       [labEl('artHeading'),'原画'],[labEl('letterHeading'),'表文字'],[labEl('styleHeading'),'箔見本'],
       [labEl('effectsTitle'),'背景効果'],[labEl('soundTitle'),'擬音'],[labEl('backHeading'),'裏書き'],
@@ -1222,6 +1223,32 @@ function createInspectors(box, stage, addAdjustments) {
     artwork.dataset.createPanel = '1';
     labEl('artHeading').before(artwork);
     move(labEl('artHeading'),artwork);
+    for (const [reset,labels] of [
+      [false,['Centre','中央','置中','居中','중앙','กึ่งกลาง']],
+      [true,['Reset','初期化','重設','重置','초기화','รีเซ็ต']]
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'artPosition';
+      button.updateLabel = () => {
+        button.textContent = pickLocaleLabel(labels);
+        button.title = pickLocaleLabel(reset
+        ? ['Reset artwork position, size and rotation','原画の位置・大きさ・角度を戻す','重設原畫位置、大小與角度','重置原画位置、大小和角度','원화 위치, 크기, 회전 초기화','รีเซ็ตตำแหน่ง ขนาด และการหมุนภาพ']
+        : ['Centre artwork on the seal','原画をシールの中央へ','將原畫置中','将原画居中','원화를 중앙에 배치','จัดภาพกลางสติกเกอร์']);
+      };
+      button.updateLabel();
+      button.onclick = () => {
+        const s = stickers[ui.activeIdx];
+        if (!hasStickerArt(s)) return;
+        if (s.artLocked) return toast(pickEnJa('Artwork is locked','原画はロックされています'));
+        if (reset) Object.assign(s,{artX:0,artY:85,artScale:DEFAULT_HEAD_SCALE,artRot:0});
+        else s.artX = s.artY = 0;
+        syncAllControls();
+        renderStage();
+        commitHistoryNow();
+      };
+      artwork.append(button);
+    }
     move(labEl('btnCreateAutoFit'),artwork);
     restore.push(() => artwork.remove());
     move(labEl('btnCreateAutoMatch'),bar);
@@ -1519,6 +1546,7 @@ function mountCreateSidebar(box, open) {
   // Automatic artwork fitting (capped at 80% so the monster name stays full-size)
   labEl('btnCreateAutoFit').onclick = async () => {
     const s = stickers[ui.activeIdx];
+    if (s.artLocked) return toast(pickEnJa('Artwork is locked','原画はロックされています'));
     if (!hasStickerArt(s)) return toast('Upload artwork or build a character first');
     const needsTrim = !s.artAutoTrim;
     s.artAutoTrim = true;
@@ -1528,7 +1556,7 @@ function mountCreateSidebar(box, open) {
       await processHeadArt(s);
     }
     await Promise.all([loadActiveFonts(),refreshHeadBounds(s)]);
-    if (stickers[ui.activeIdx]!==s) return;
+    if (stickers[ui.activeIdx]!==s || s.artLocked) return;
     fitDefaultHead(s);
     syncAllControls();
     renderStage();
@@ -2423,7 +2451,7 @@ function restoreSidebarTabs() {
 // Heads use the same editable parts as Design Lab → Builder.
 
 // The guide reads the same effective fields as the printed reverse.
-    function mountSealGuide(root) {
+    function mountSealGuide(root, includeLink = true) {
     let language, fields = [];
     function update(patch, live=false) {
       if (!live && historyDebounceTimer !== null) commitHistoryNow();
@@ -2437,7 +2465,7 @@ function restoreSidebarTabs() {
       language = studioLang;
       fields = [];
       const header = root.querySelector(".backGuideHeader");
-      root.replaceChildren(header);
+      root.replaceChildren(...(header ? [header] : []));
       for (const [key,labels] of [
         ['lore',['Field Notes','観察記録','觀察筆記','观察笔记','관찰 기록','บันทึก']],
         ['rumour',['Rumour','噂','傳聞','传闻','소문','ข่าวลือ']],
@@ -2508,6 +2536,7 @@ function restoreSidebarTabs() {
         fields.push({key,show,inputs,again});
         root.append(section);
       }
+      if (!includeLink) return;
       const guide = makeLabButton(pickLocaleLabel(['Advanced field guide','図鑑の詳細設定','進階描述與數值','高级描述与属性','상세 설명 및 능력치','คำอธิบายและสถิติขั้นสูง']), () => openFieldGuide43(guide));
       guide.id = 'monsterGuideLink';
       guide.classList.add('guide-full');

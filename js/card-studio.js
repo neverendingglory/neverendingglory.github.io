@@ -182,27 +182,52 @@ function openSealBackStudio() {
   const peel = pickLocaleLabel(['Peel line preview','剥離線プレビュー','預覽撕線','预览撕线','박리선 미리보기','ตัวอย่างแนวลอก']);
   dialog.innerHTML = `
     <header>
-      <strong id="sealBackTitle">${tUi('Seal Back Editor')}</strong>
+      <strong id="sealBackTitle" data-jp="裏面">${pickLocaleLabel(['Advanced Seal Back','シール裏面編集','進階背面編輯','高级背面编辑','씰 뒷면 고급 편집','แก้ไขด้านหลังขั้นสูง'])}</strong>
       <button type="button" data-done>${tUi('Close')}</button>
     </header>
     <div class="reverse-layout">
+      <section class="reverse-settings">
+        <h2 data-jp="台紙">${paper}</h2>
+        <div class="reverse-paper" role="group" aria-label="${paper}"></div>
+        <button type="button" data-peel>${peel}</button>
+        <h2 data-jp="組版">${pickLocaleLabel(['Layout','レイアウト','版面','布局','배치','เค้าโครง'])}</h2>
+      </section>
       <section class="reverse-desk">
         <div class="reverse-proof"><div role="img"></div></div>
         <div class="reverse-tools">
           <button type="button" data-undo></button>
           <button type="button" data-redo></button>
-          <button type="button" data-peel>${peel}</button>
         </div>
       </section>
       <section class="reverse-controls">
-        <h2>${paper}</h2>
-        <div class="reverse-paper" role="group" aria-label="${paper}"></div>
+        <h2 data-jp="記載内容">${pickLocaleLabel(['Back content','記載内容','背面內容','背面内容','뒷면 내용','เนื้อหาด้านหลัง'])}</h2>
+        <div class="reverse-sections"></div>
       </section>
     </div>`;
   const fields = labEl('reverseFields');
   const marker = document.createComment('Seal back fields');
   fields.before(marker);
   q('.reverse-controls').append(fields);
+  const settings = q('.reverse-settings');
+  const mode = labEl('sUraInfoMode');
+  const sections = q('.reverse-sections');
+  const syncSections = mountSealGuide(sections,false);
+  const custom = new Option(pickLocaleLabel(['Create sections','制作の表示設定','自訂區段','自定义分区','섹션 설정','กำหนดส่วนเอง']),'sections');
+  // Create can show several sections at once. Display that state without
+  // converting older rumour-first seals into a different printed layout.
+  custom.disabled = true;
+  mode.append(custom);
+  const borrowed = [mode.closest('label'),fields.querySelector('.ura-actions'),labEl('btnResetUraBack')].map(node=>{
+    const anchor = document.createComment('Reverse setting');
+    node.before(anchor);
+    settings.append(node);
+    return () => anchor.replaceWith(node);
+  });
+  const random = labEl('btnRandomLore');
+  const wasHidden = random.hidden;
+  const guide = labEl('btnFieldGuide43');
+  const originalLabel = guide.textContent;
+  guide.textContent = pickLocaleLabel(['Monster Field Guide','妖怪生態図鑑','怪獸圖鑑','怪兽图鉴','괴수 도감','คู่มือสัตว์ประหลาด'])+' →';
   document.body.append(dialog);
   const proof = q('[role=img]');
   const undo = q('[data-undo]'), redo = q('[data-redo]');
@@ -231,6 +256,17 @@ function openSealBackStudio() {
   q('[data-peel]').onclick = () => activate(labEl('btnTogglePeelSlit'));
   dialog.refreshProof = () => {
     const seal = stickers[ui.activeIdx];
+    const independent = !!seal.uraSections;
+    custom.hidden = !independent;
+    fields.hidden = independent;
+    sections.hidden = !independent;
+    random.hidden = independent || (seal.uraInfoMode || card.backInfoMode || 'lore') !== 'lore';
+    if (independent) {
+      mode.value = 'sections';
+      syncSections();
+    } else if (mode.value === 'sections') {
+      mode.value = seal.uraInfoMode || '';
+    }
     proof.setAttribute('aria-label',tUi('Seal back') + ' · ' + seal.titleText);
     proof.innerHTML = renderStickerBackSVG(seal,'reverse-proof-',{showPeelSlit:showPeelPreview()});
     for (const b of dialog.querySelectorAll('[data-paper]'))
@@ -241,6 +277,13 @@ function openSealBackStudio() {
   };
   function finish() {
     if (!marker.parentNode) return;
+    borrowed.forEach(restore=>restore());
+    custom.remove();
+    fields.hidden = false;
+    random.hidden = wasHidden;
+    guide.textContent = originalLabel;
+    const seal = stickers[ui.activeIdx];
+    mode.value = seal.uraInfoMode || ((card.backInfoMode || 'lore') === 'lore' && seal.uraLore?.trim() ? 'lore' : '');
     marker.replaceWith(fields);
     if (dialog.open) dialog.close();
     dialog.remove();

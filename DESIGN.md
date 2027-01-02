@@ -9,9 +9,17 @@
 
 Show **Create** and **Finish** in the main navigation. Open **Design Lab 工房** from Menu under Advanced tools or through contextual editor links. A complete seal can go directly from Create to Finish. Design Lab provides optional specialist editing, reusable assets, creative previews and packaging. Export groups seal downloads, artwork, print, sharing and advanced tools. Keep the guided export wizard under Advanced. Copy and Share use the active face, combining Both sides into one side-by-side PNG. The Both sides ZIP contains separate front and back PNGs. Keep Production hidden. Preserve Studio identifiers and remaining internal editor routes for compatibility.
 
+Desktop Create previews single raster uploads, drops and pastes beside the original. Keep adjustments local until Use artwork. Transparent PNG and WebP files retain detached details by default. JPEGs start with corner detection. SVG and bulk imports use their existing paths.
+
+In Creature, Centre preserves scale and rotation. Reset restores the default placement, size and angle. Auto-fit uses the visible artwork bounds and the inner cut outline. Drag to snap to the centre or thirds, hold Alt for free movement or Shift to constrain an axis. Shift rotates in 15° steps. Arrow keys nudge by one unit, or ten with Shift.
+
 On desktop, Browse creatures opens the same picker from Create and Global Search. Preview eight creatures per page or choose from saved artwork. Only Use artwork updates the seal. Open full library retains the existing editing and profile tools.
 
 Create → Border keeps separate solid, two-colour gradient and curated rainbow finishes for pattern trim, pattern accent, ornament trim, corner fill and supported ornament accents. Start and End share the Japanese colour wheel, tone chips, HEX field and eyedropper. Selecting a stop only changes the editing target. Returning to Solid restores the underlying ink. Finish colours are local to the frame and ornaments. Lettering sync uses the solid trim ink. Metallic and iridescent previews are printed colour simulations.
+
+Advanced Seal Back uses a central live proof, with paper and layout on the left and content on the right. Show Create's section controls when the seal has independent visibility settings. Keep the older backing-card, notes, rumour and stats layouts available. Opening the editor never converts a saved layout.
+
+My projects uses a single gallery or list, with the Recent filter for quick access and inline editing for project names. Project covers open the saved project or the active project's history.
 
 Global Search lists the four desktop Create tabs first. Resolve Create controls after switching workspaces and use the current specialist editors for advanced settings. Exclude retired controls, unavailable corner ornaments and hidden Production tools. Keep keyboard navigation and Japanese search terms available.
 

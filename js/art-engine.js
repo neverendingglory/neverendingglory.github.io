@@ -59,9 +59,10 @@ function creatureInkRamp(colours) {
 }
 
 // capped at 2048px so 3000px sticker exports stay crisp without melting integrated graphics
-function processHeadArt(sticker, previewOnly = false) {
+// A pending raster upload returns the full-size canvas without registering assets.
+function processHeadArt(sticker, previewOnly = false, uploadSource = null) {
   return new Promise((resolve) => {
-    const src = getStickerSourceArtUrl(sticker);
+    const src = uploadSource || getStickerSourceArtUrl(sticker);
     if (
       isPressSvg(src) &&
       sticker.artBgMode === 'none' &&
@@ -272,6 +273,11 @@ function processHeadArt(sticker, previewOnly = false) {
           }
         }
 
+        if (uploadSource) {
+          let offset = 3;
+          while (offset < d.length && d[offset] <= 8) offset += 4;
+          if (offset >= d.length) return resolve(null);
+        }
         ctx.putImageData(imgData, 0, 0);
 
         // 3. Auto-Trim transparent bounds
@@ -548,6 +554,7 @@ function processHeadArt(sticker, previewOnly = false) {
 
         octx.drawImage(gradeC, pad, pad);
 
+        if (uploadSource) return resolve(outC);
         const cleanedPng = outC.toDataURL('image/png');
         if (previewOnly) return resolve(cleanedPng);
         sticker.artCleanAssetId = registerArtAsset(cleanedPng);
@@ -555,6 +562,7 @@ function processHeadArt(sticker, previewOnly = false) {
         resolve(cleanedPng);
       } catch (err) {
         console.error('Head art filter error:', err);
+        if (uploadSource) return resolve(null);
         if (!previewOnly) sticker.artCleanAssetId = registerArtAsset(src);
         resolve(src);
       }

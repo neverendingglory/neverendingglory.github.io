@@ -432,28 +432,7 @@ async function renderProjectsModalList() {
     return;
   }
 
-  // Recently edited quick-jump ribbon (shown in All view without active search)
-  let recentShelfHtml = '';
-  if (activeScope === 'all' && !activeFolder && !q && recentOrdered.length >= 2) {
-    const topRecent = recentOrdered.slice(0, 3);
-    recentShelfHtml =
-      `<div id="projRecentShelf72" class="proj-recent-shelf72">` +
-      `<span class="proj-recent-lbl72">${escXml(pickEnJa('Recently edited', '最近の編集'))}</span>` +
-      `<div class="proj-recent-chips72">` +
-      topRecent
-        .map((rp) => {
-          const isAct = rp.id === activeProjectId;
-          return `<button type="button" class="proj-recent-chip72${isAct ? ' is-current' : ''}" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(rp.id)}" title="${escXml(rp.name)} · ${escXml(formatProjectDate72(rp.updatedAt))}">` +
-            `<strong>${escXml(rp.name)}</strong>` +
-            `<small>${escXml(formatProjectRelative72(rp.updatedAt))} · ${rp.plateCount || 0}${pickEnJa('p', '枚')}</small>` +
-          `</button>`;
-        })
-        .join('') +
-      `</div></div>`;
-  }
-
   listEl.innerHTML =
-    recentShelfHtml +
     '<div class="project-card-grid">' +
     filtered
       .map((p, idx) => {
@@ -466,7 +445,7 @@ async function renderProjectsModalList() {
           <span class="proj-cat-no72" lang="ja">${catNo}</span>
           <span class="proj-store-pill72" title="${escXml(pickEnJa('Stored in this browser (IndexedDB)', 'このブラウザ内に保存'))}">${escXml(pickEnJa('Browser', 'ブラウザ'))}</span>
           <button type="button" class="proj-fav-btn72" data-pact="pin" data-pid="${escXml(p.id)}" aria-pressed="${isFav}" aria-label="${pickEnJa('Favourite project','お気に入り')} · ${escXml(p.name)}" title="${isFav ? pickEnJa('Remove from favourites','お気に入り解除') : pickEnJa('Add to favourites','お気に入り登録')}">${isFav ? '★' : '☆'}</button>
-          <div class="project-thumb project-thumb-empty" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(p.id)}" title="${escXml(isAct ? pickEnJa('Active project','作業中のプロジェクト') : pickEnJa('Click to open project','クリックして開く'))}">箔</div>
+          <button type="button" aria-label="${escXml((isAct ? pickEnJa('History','履歴') : pickEnJa('Open','開く'))+' · '+p.name)}" class="project-thumb project-thumb-empty" data-pact="${isAct ? 'history' : 'load'}" data-pid="${escXml(p.id)}" title="${escXml(isAct ? pickEnJa('Active project','作業中のプロジェクト') : pickEnJa('Click to open project','クリックして開く'))}">箔</button>
           <div class="project-proof-nav">
             <button type="button" data-step="-1" aria-label="${pickEnJa('Previous sticker','前のシール')}" disabled><span class="yabane prev" aria-hidden="true"></span></button>
             <output aria-live="polite">…</output>
@@ -493,7 +472,6 @@ async function renderProjectsModalList() {
           </div>
           <div class="proj-card-actions72 flex items-center flex-wrap gap-1">
             ${isAct ? `<button type="button" data-pact="history" data-pid="${escXml(p.id)}" class="primary">${pickEnJa('History','履歴')}</button>` : `<button type="button" data-pact="load" data-pid="${escXml(p.id)}" class="primary">${escXml(pickEnJa('Open', '開く'))}</button>`}
-            <button type="button" data-pact="rename" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Rename','名前変更')}">${escXml(pickLocaleLabel(['Rename', '名前変更', '重新命名', '重命名', '이름 변경', 'เปลี่ยนชื่อ']))}</button>
             <button type="button" data-pact="tag" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Assign collection folder','フォルダ分類')}">${escXml(pickEnJa('Folder', 'フォルダ'))}</button>
             <button type="button" data-pact="dup" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Duplicate entire project','プロジェクトを複製')}">${escXml(pickLocaleLabel(['Duplicate', '複製', '複製', '复制', '복제', 'ทำสำเนา']))}</button>
             <button type="button" data-pact="colourway" data-pid="${escXml(p.id)}" class="ink-btn" title="${pickEnJa('Clone as new sofubi colourway','別カラー版を複製')}">${escXml(pickEnJa('Colourway', '別色版'))}</button>
@@ -940,15 +918,6 @@ function init() {
         } else {
           toast(pickEnJa('Could not load saved project', 'プロジェクトを読み込めませんでした'));
         }
-      } else if (act === 'rename') {
-        const curCard = btn.closest('.project-card');
-        const curName = curCard?.querySelector('.proj-title-text72')?.textContent?.trim() || '';
-        const nextName = await studioPrompt(pickEnJa('Rename project:', 'プロジェクト名を変更:'), curName, pickEnJa('Rename Project', '名前変更'));
-        if (nextName && nextName.trim()) {
-          await renameSavedProject(pid, nextName.trim());
-          await renderProjectsModalList();
-          toast(pickEnJa('Renamed project', 'プロジェクト名を変更しました'));
-        }
       } else if (act === 'dup') {
         const copy = await duplicateSavedProject(pid);
         if (copy) {
@@ -1210,6 +1179,9 @@ function init() {
       e.preventDefault();
       performRedo();
     } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      if (e.target?.isContentEditable || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.body.dataset.workspace === 'Create' &&
+          (document.body.dataset.createStep !== 'creature' || !labEl('previewMount')?.querySelector('[data-drag-sticker="1"]'))) return;
       const s = stickers[ui.activeIdx];
       if (!hasStickerArt(s)) return;
       if (s.artLocked) {
@@ -1220,8 +1192,8 @@ function init() {
       const step = e.shiftKey ? 10 : 1;
       if (e.key === 'ArrowLeft') s.artX = Math.max(-300, (s.artX || 0) - step);
       if (e.key === 'ArrowRight') s.artX = Math.min(300, (s.artX || 0) + step);
-      if (e.key === 'ArrowUp') s.artY = Math.max(-300, (s.artY || 0) - step);
-      if (e.key === 'ArrowDown') s.artY = Math.min(300, (s.artY || 0) + step);
+      if (e.key === 'ArrowUp') s.artY = Math.max(-300, (s.artY ?? 95) - step);
+      if (e.key === 'ArrowDown') s.artY = Math.min(300, (s.artY ?? 95) + step);
       syncAllControls();
       renderStage();
       scheduleHistoryCommit();

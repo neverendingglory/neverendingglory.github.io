@@ -328,7 +328,8 @@ function enhanceStageDirectEdit(mount) {
     positionBbox();
 
     if (!s.artLocked) {
-      for (const corner of ['nw', 'ne', 'sw', 'se']) {
+      const shaped = document.body.dataset.createStep === 'creature' && s.dieCutShape && s.dieCutShape !== 'square';
+      for (const corner of shaped ? ['w','e','s'] : ['nw', 'ne', 'sw', 'se']) {
         const h = document.createElement('button');
         h.type = 'button';
         h.className = 'art-edit-handle art-h-' + corner;
@@ -398,9 +399,8 @@ function enhanceStageDirectEdit(mount) {
           while (nextRot > 180) nextRot -= 360;
           while (nextRot < -180) nextRot += 360;
           if (ev.shiftKey) nextRot = Math.round(nextRot / 15) * 15;
-          else if (Math.abs(nextRot) <= 4) nextRot = 0;
-          else if (Math.abs(nextRot - 90) <= 4) nextRot = 90;
-          else if (Math.abs(nextRot + 90) <= 4) nextRot = -90;
+          else if (!ev.altKey && Math.abs(nextRot - Math.round(nextRot/90)*90) <= 4)
+            nextRot = Math.round(nextRot/90)*90;
           if (nextRot !== s.artRot) {
             s.artRot = nextRot;
             const rng = labEl('sArtRot');

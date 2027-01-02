@@ -133,6 +133,15 @@ function initProjectsDashboard() {
   }
 
   window.localizeProjectLibrary = () => {
+    const heading = labEl('projectArchiveTitle');
+    heading.textContent = labEl('btnProjects').textContent;
+    heading.parentElement.nextElementSibling.textContent = pickLocaleLabel([
+      'Projects are saved in this browser. Download a JSON copy to keep a backup.',
+      'このブラウザに保存します。バックアップはJSON形式で保存できます。',
+      '專案儲存在此瀏覽器。下載 JSON 副本以備份。','项目保存在此浏览器中。下载 JSON 副本进行备份。',
+      '프로젝트는 이 브라우저에 저장됩니다. JSON 사본을 내려받아 백업하세요.',
+      'บันทึกโปรเจกต์ในเบราว์เซอร์นี้ ดาวน์โหลดไฟล์ JSON เพื่อสำรองข้อมูล'
+    ]);
     gallery.textContent = pickLocaleLabel(['Gallery','図鑑表示','圖庫','图库','갤러리','แกลเลอรี']);
     rows.textContent = pickLocaleLabel(['List','一覧表示','清單','列表','목록','รายการ']);
     if (order.options[0]) order.options[0].textContent = pickLocaleLabel(['Recently edited','更新順','最近編輯','最近编辑','최근 편집','แก้ไขล่าสุด']);
